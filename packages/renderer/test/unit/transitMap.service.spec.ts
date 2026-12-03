@@ -23,20 +23,27 @@ import { fakeMap } from '../support/factories/fakeMap.utils';
 /**
  * The tiny network's map on a stand-in, with frames stepped by hand, and every event it delivers.
  *
- * @param props - Its props at first.
- * @param on - Its listeners, besides the one recording every event.
- * @param style - The basemap's layers.
- * @param minimapContainer - Where to draw a minimap, on a stand-in of its own; none without.
- * @param options - Its other options: where it opens, its credits.
+ * @param setup - Its props and the rest of it: none of each without.
+ * @param setup.props - Its props at first.
+ * @param setup.on - Its listeners, besides the one recording every event.
+ * @param setup.style - The basemap's layers.
+ * @param setup.minimapContainer - Where to draw a minimap, on a stand-in of its own.
+ * @param setup.options - Its other options: where it opens, its credits.
  * @returns The map, the stand-ins, a frame stepper, the events delivered, in order, its network, and where its playheads are.
  */
-const mapOf = (
-  props: MapPropsUpdate = {},
-  on: TransitMapListeners = {},
-  style: LayerSpecification[] = [],
-  minimapContainer?: HTMLElement,
-  options: Partial<TransitMapOptions> = {},
-) => {
+const mapOf = ({
+  props = {},
+  on = {},
+  style = [],
+  minimapContainer,
+  options = {},
+}: {
+  props?: MapPropsUpdate;
+  on?: TransitMapListeners;
+  style?: LayerSpecification[];
+  minimapContainer?: HTMLElement;
+  options?: Partial<TransitMapOptions>;
+} = {}) => {
   const fake = fakeMap(style);
   const mini = fakeMap();
   const pending: ((now: number) => void)[] = [];
@@ -101,7 +108,7 @@ describe('TransitMap', () => {
      * @returns The map, what it is drawn on, and how it moves.
      */
     const focusedThen = (focusedLines: LineId[]) => {
-      const opened = mapOf({ facts: NetworkFacts.create(networkWithAlias(), { today: toTimestamp('2026-01-01') }), focusedLines });
+      const opened = mapOf({ props: { facts: NetworkFacts.create(networkWithAlias(), { today: toTimestamp('2026-01-01') }), focusedLines } });
       opened.ready();
       opened.map.seek(opened.playheads.on(toTimestamp('1985-01-01')));
       opened.frame();
@@ -157,7 +164,7 @@ describe('TransitMap', () => {
   });
 
   test('keeps props given before it is ready, and draws them all once its style loads', () => {
-    const { map, fake, ready } = mapOf({ stationLabels: false });
+    const { map, fake, ready } = mapOf({ props: { stationLabels: false } });
     map.update({ selectedStation: stationId('b'), viewMode: '3d' });
     expect(map.status).toBe('loading');
     expect(fake.moves.filter(move => move.kind === 'ease')).toEqual([]);
@@ -169,7 +176,7 @@ describe('TransitMap', () => {
   });
 
   test('draws planned track bold as its prop says, from the start and as it changes', () => {
-    const { map, fake, ready } = mapOf({ boldPlans: true });
+    const { map, fake, ready } = mapOf({ props: { boldPlans: true } });
     ready();
     expect(fake.layers.get(LAYERS.planned)?.paint['line-opacity']).toBe(1);
     map.update({ boldPlans: false });
@@ -178,7 +185,7 @@ describe('TransitMap', () => {
 
   test("leaves the city's streets unnamed from the start, as it is set, and a theme does not name them again", () => {
     const style = [{ id: 'street-names', type: 'symbol', source: 'tiles', 'source-layer': 'transportation_name' }] as LayerSpecification[];
-    const { map, fake, ready } = mapOf({ streetLabels: false }, {}, style);
+    const { map, fake, ready } = mapOf({ props: { streetLabels: false }, style });
     ready();
     expect(fake.layers.get('street-names')?.layout.visibility).toBe('none');
     map.update({ theme: 'light' });
@@ -189,19 +196,19 @@ describe('TransitMap', () => {
 
   test('keeps the default of a prop it is made with as undefined, as an update does', () => {
     const style = [{ id: 'street-names', type: 'symbol', source: 'tiles', 'source-layer': 'transportation_name' }] as LayerSpecification[];
-    const { fake, ready } = mapOf({ streetLabels: undefined }, {}, style);
+    const { fake, ready } = mapOf({ props: { streetLabels: undefined }, style });
     ready();
     expect(fake.layers.get('street-names')?.layout.visibility).toBe('visible');
   });
 
   test('flies to a station selected from the start, and no later prop moves the camera off it', () => {
-    const { fake, ready } = mapOf({ selectedStation: stationId('c'), cover: { top: 0, right: 0, bottom: 0, left: 340 } });
+    const { fake, ready } = mapOf({ props: { selectedStation: stationId('c'), cover: { top: 0, right: 0, bottom: 0, left: 340 } } });
     ready();
     expect(fake.moves.at(-1)).toMatchObject({ kind: 'ease', target: [2 * 0.0144, 51.5] });
   });
 
   test('says nothing inside a call: what happens is delivered at the end of the frame, to listeners given at the start', () => {
-    const { map, fake, frame, events, playheads } = mapOf({ overlay: { kind: 'reach', from: stationId('b') } });
+    const { map, fake, frame, events, playheads } = mapOf({ props: { overlay: { kind: 'reach', from: stationId('b') } } });
     fake.fire('style.load');
     map.seek(playheads.on(toTimestamp('1935-01-01')));
     expect(events).toEqual([]);
@@ -211,14 +218,13 @@ describe('TransitMap', () => {
 
   test('a listener may call the map: it runs after the call it heard of is done', () => {
     const calls: string[] = [];
-    const { map, ready } = mapOf(
-      {},
-      {
+    const { map, ready } = mapOf({
+      on: {
         status: () => {
           calls.push(`status while ${map.status}`);
         },
       },
-    );
+    });
     ready();
     expect(calls).toEqual(['status while ready']);
   });
@@ -280,7 +286,7 @@ describe('TransitMap', () => {
   test('opens where its arrival says, a change left drawn in part captioned', () => {
     const facts = NetworkFacts.create(tinyNetwork(), { today: toTimestamp('2026-01-01') });
     const moment = facts.playheads.moment(facts.playheads.after(3, 0.5));
-    const { frame, ready, named } = mapOf({ facts, arrival: moment });
+    const { frame, ready, named } = mapOf({ props: { facts, arrival: moment } });
     ready();
     frame();
     expect(named('time')[0]).toMatchObject(facts.playheads.after(3, 0.5));
@@ -289,7 +295,7 @@ describe('TransitMap', () => {
 
   test('opens a network with a plan on the plan built, as a page with no moment asked does', () => {
     const facts = NetworkFacts.create(tinyNetwork(), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
-    const { fake, ready, named } = mapOf({ facts });
+    const { fake, ready, named } = mapOf({ props: { facts } });
     ready();
     expect(named('time')[0]).toMatchObject({ ...facts.playheads.end(), atRest: true });
     expect(fake.featuresIn(SOURCES.planned).length).toBeGreaterThan(0);
@@ -328,7 +334,7 @@ describe('TransitMap', () => {
     ];
     const planned = NetworkFacts.create(tinyNetwork(), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
     for (const overlay of overlays) {
-      const { map, fake, frame, ready, named } = mapOf({ overlay, boundary: TINY_WITH_HOLE });
+      const { map, fake, frame, ready, named } = mapOf({ props: { overlay, boundary: TINY_WITH_HOLE } });
       ready();
       frame();
       const moves = fake.moves.filter(move => move.kind === 'fit').length;
@@ -345,7 +351,7 @@ describe('TransitMap', () => {
   });
 
   test('takes trains off the map as another network comes with them turned off, in one update', () => {
-    const { map, fake, frame, ready } = mapOf({ trains: true });
+    const { map, fake, frame, ready } = mapOf({ props: { trains: true } });
     ready();
     frame();
     fake.paint();
@@ -358,7 +364,7 @@ describe('TransitMap', () => {
   });
 
   test('takes a change off the minimap as another network comes, however it was left drawn', () => {
-    const { map, mini, frame, ready, playheads } = mapOf({}, {}, [], document.createElement('div'));
+    const { map, mini, frame, ready, playheads } = mapOf({ minimapContainer: document.createElement('div') });
     ready();
     mini.fire('style.load');
     map.seek(playheads.after(1, 0.8));
@@ -374,7 +380,7 @@ describe('TransitMap', () => {
   });
 
   test('plays another network at the speed set, as the props have it', () => {
-    const { map, frame, ready, named } = mapOf({ speed: 3 });
+    const { map, frame, ready, named } = mapOf({ props: { speed: 3 } });
     ready();
     const another = NetworkFacts.create(tinyNetwork(), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
     map.update({ facts: another });
@@ -389,7 +395,7 @@ describe('TransitMap', () => {
   });
 
   test('sends lines blending to the minimap no oftener than it takes them, by the clock of the frames', () => {
-    const { map, fake, mini, frame, ready, facts } = mapOf({}, {}, [], document.createElement('div'));
+    const { map, fake, mini, frame, ready, facts } = mapOf({ minimapContainer: document.createElement('div') });
     ready();
     mini.fire('style.load');
     const identity = engineOf(facts).timeline.steps.find(step => step.kind === 'identity')!;
@@ -435,7 +441,7 @@ describe('TransitMap', () => {
   });
 
   test('is drawn once its own tiles are, moving or pulsing, the minimap with it: what a held frame can wait for', () => {
-    const { map, fake, mini, frame, ready } = mapOf({}, {}, [], document.createElement('div'));
+    const { map, fake, mini, frame, ready } = mapOf({ minimapContainer: document.createElement('div') });
     expect(map.drawn).toBe(false);
     ready();
     mini.fire('style.load');
@@ -456,7 +462,7 @@ describe('TransitMap', () => {
   });
 
   test("hides the ring of a station the moment took off the map, says so, and rings it again when it is back: the prop is the app's", () => {
-    const { map, fake, frame, ready, named, playheads } = mapOf({ selectedStation: stationId('c') });
+    const { map, fake, frame, ready, named, playheads } = mapOf({ props: { selectedStation: stationId('c') } });
     ready();
     expect(fake.featuresIn(SOURCES.selection)).toHaveLength(1);
     map.seek(playheads.on(toTimestamp('1905-01-01')));
@@ -499,7 +505,7 @@ describe('TransitMap', () => {
   });
 
   test('works the overlay out again as the date moves on, and reports it', () => {
-    const { map, frame, ready, named, playheads } = mapOf({ overlay: { kind: 'route', from: stationId('a'), to: stationId('c'), option: 0 } });
+    const { map, frame, ready, named, playheads } = mapOf({ props: { overlay: { kind: 'route', from: stationId('a'), to: stationId('c'), option: 0 } } });
     ready();
     map.seek(playheads.on(toTimestamp('1905-01-01')));
     frame();
@@ -510,7 +516,7 @@ describe('TransitMap', () => {
   });
 
   test('draws the way between two stations asked for, or the last there is on the date, and says which', () => {
-    const { frame, ready, named, fake, facts } = mapOf({ overlay: { kind: 'route', from: stationId('a'), to: stationId('c'), option: 9 } });
+    const { frame, ready, named, fake, facts } = mapOf({ props: { overlay: { kind: 'route', from: stationId('a'), to: stationId('c'), option: 9 } } });
     ready();
     frame();
     const ways = facts.asOf(facts.playheads.today()).routes(stationId('a'), stationId('c'));
@@ -661,7 +667,7 @@ describe('TransitMap', () => {
 
   test('draws the network on a minimap, frames another network on it, colours it with the theme, and takes it down with the map', () => {
     const container = document.createElement('div');
-    const { map, mini, ready } = mapOf({}, {}, [], container);
+    const { map, mini, ready } = mapOf({ minimapContainer: container });
     ready();
     mini.fire('style.load');
     expect(mini.featuresIn(MINIMAP_SOURCES.lines).length).toBeGreaterThan(0);
@@ -701,7 +707,7 @@ describe('TransitMap', () => {
   });
 
   test('a listener may destroy the map: no frame is asked for after it', () => {
-    const { map, ready, pending } = mapOf({}, { status: () => map.destroy() });
+    const { map, ready, pending } = mapOf({ on: { status: () => map.destroy() } });
     ready();
     expect([map.status, pending.length]).toEqual(['destroyed', 0]);
   });
@@ -716,9 +722,9 @@ describe('TransitMap', () => {
 
   test('opens on a linked view as it is, its centre in the middle of what the panels leave; else fits the network clear of them', () => {
     const cover = { top: 0, right: 0, bottom: 0, left: 300 };
-    const linked = mapOf({ cover }, {}, [], undefined, { view: { center: [0.01, 51.5], zoom: 13 } });
+    const linked = mapOf({ props: { cover }, options: { view: { center: [0.01, 51.5], zoom: 13 } } });
     expect([linked.fake.view.cover, linked.fake.moves]).toEqual([cover, []]);
-    const fitted = mapOf({ cover });
+    const fitted = mapOf({ props: { cover } });
     expect(fitted.fake.moves).toEqual([expect.objectContaining({ kind: 'jump', options: expect.objectContaining({ padding: cover }) })]);
   });
 
@@ -750,7 +756,7 @@ describe('TransitMap', () => {
      * @returns The frames, and whether the camera moved meanwhile.
      */
     const framesToGrow = (camera: MapProps['camera']) => {
-      const { map, fake, frame, ready, named, playheads } = mapOf({ camera });
+      const { map, fake, frame, ready, named, playheads } = mapOf({ props: { camera } });
       ready();
       map.seek(playheads.before(1));
       const moves = fake.moves.length;

@@ -1,7 +1,8 @@
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/network/coverage.constants';
-import type { NetworkFacts } from '@raillineage/network/facts.service';
+import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { ChangeInfo, PlanInfo } from '@raillineage/network/facts.types';
 import { AROUND_TINY } from '@raillineage/network/testing/boundaries';
+import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import type { PlanStatus } from '@raillineage/schema/network.types';
 import { planId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
@@ -216,7 +217,7 @@ describe('VideoUtils', () => {
   });
 
   describe('videoMapPropsOf', () => {
-    const facts = {} as NetworkFacts;
+    const facts = NetworkFacts.create(tinyNetwork());
     const size = { width: 1920, height: 1080 };
     const input = { facts, size, viewMode: '3d' as const, speed: VIDEO_SPEED, boundary: AROUND_TINY };
 

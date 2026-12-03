@@ -15,7 +15,7 @@ describe('NetworkIndex', () => {
 
   test('cuts a line out of its gaps, the pieces either side apart, a suspension still linking its periods', () => {
     const day = (date: string) => toTimestamp(date);
-    const index = new NetworkIndex(tinyNetwork(), [], new Map([[lineId('blue'), [{ from: day('1932-01-01'), until: day('1935-01-01') }]]]));
+    const index = new NetworkIndex(tinyNetwork(), { gaps: new Map([[lineId('blue'), [{ from: day('1932-01-01'), until: day('1935-01-01') }]]]) });
     const [first, second, third, ...rest] = index.lineSegments.filter(lineSegment => lineSegment.line === 'blue');
     expect(rest).toEqual([]);
     expect(first).toMatchObject({ opens: day('1930-01-01'), closes: day('1932-01-01'), previous: null, next: null });
@@ -25,7 +25,7 @@ describe('NetworkIndex', () => {
 
   test('leaves a suspension unlinked where a gap cuts the period before it short', () => {
     const day = (date: string) => toTimestamp(date);
-    const index = new NetworkIndex(tinyNetwork(), [], new Map([[lineId('blue'), [{ from: day('1938-01-01'), until: day('1942-01-01') }]]]));
+    const index = new NetworkIndex(tinyNetwork(), { gaps: new Map([[lineId('blue'), [{ from: day('1938-01-01'), until: day('1942-01-01') }]]]) });
     const periods = index.lineSegments.filter(lineSegment => lineSegment.line === 'blue');
     expect(periods.map(period => [period.opens, period.closes, period.previous !== null])).toEqual([
       [day('1930-01-01'), day('1938-01-01'), false],
@@ -77,7 +77,7 @@ describe('NetworkIndex', () => {
       sections: [{ line: lineId('purple'), stations: [stationId('a'), stationId('b')] }],
     };
     const plan = buildPlan(network, planId('newLine'));
-    const index = new NetworkIndex(plan.network, plan.sections);
+    const index = new NetworkIndex(plan.network, { sections: plan.sections });
     expect(index.lineOpens(lineId('red'))).toBe(toTimestamp('1900-01-01'));
     expect(index.lineOpens(lineId('green'))).toBe(toTimestamp('1970-01-01'));
     // Drawn as red until 1990.
