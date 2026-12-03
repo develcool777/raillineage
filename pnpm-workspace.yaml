@@ -24,16 +24,24 @@ overrides:
   # Security patches for build and test tools (Dependabot's alerts, `pnpm audit`), where the patched
   # version takes its callers' API: Stryker's HTTP client's `qs`, Nitro's file tracer's `glob`, Nuxt
   # Fonts' `esbuild`, Nitro's dev server's `node-forge` (its self-signed HTTPS certificate),
-  # the sitemap module's `fast-xml-parser`. None of them ships in the site.
+  # the sitemap module's `fast-xml-parser`, ESLint's `cross-spawn`, Vite's `terser`. None of them
+  # ships in the site.
   qs@<6.16.1: ^6.16.1
-  glob@>=13 <14.0.2: ^14.0.2
+  glob@>=13 <14.0.6: ^14.0.6
   esbuild@>=0.27.3 <0.28.1: ^0.28.1
-  node-forge@<1.4.3: ^1.4.3
-  fast-xml-parser@<5.11.3: ^5.11.3
+  node-forge@<1.4.4: ^1.4.4
+  fast-xml-parser@<5.12.1: ^5.12.1
+  cross-spawn@>=7 <7.1.0: ^7.1.0
+  terser@>=5 <5.51.3: ^5.51.3
+  # The tar the file tracer's `@mapbox/node-pre-gyp` asks for (GHSA-25mm-r35j-6hgm and the rest, fixed
+  # in 8 only): it requires tar for its own install and package commands, which the build never runs,
+  # and 8 still answers `require`.
+  tar@<8.0.2: ^8.0.2
   # The static server the browser tests serve the build with (`serve`): GHSA-vc2v-76pw-4v95.
   compression@<1.8.2: ^1.8.2
-  # GHSA-g3hv-75wg-m249, patched in 11.0.1 with no 9.x or 10.x backport: ESLint's glob matching.
-  minimatch@>=7 <11.0.1: ^11.0.1
+  # GHSA-g3hv-75wg-m249, patched in 11.0.1 with no 9.x or 10.x backport, and GHSA-c859-jr93-m5j4 in
+  # 11.0.8: ESLint's glob matching.
+  minimatch@>=7 <11.0.8: ^11.0.8
 
 patchedDependencies:
   # Static mutants switched on before any test imports their module, also when a run names its tests
