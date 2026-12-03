@@ -8,7 +8,7 @@ import { offsetFor, resolveLine } from '../layers/style.utils';
 import { easeInOut } from '../support/drawing.utils';
 import { CLOSE_HOLD_SECONDS, GROWTH_PACE, MIN_DRAW_SECONDS, OPEN_HOLD_SECONDS, STEP_TIMES, UNTOUCHED_BASE } from './animation.constants';
 import type { BaseNetwork, Phase, StepContext, StepDrawing, StepFrame, Stretch } from './animation.types';
-import { arrivalSeconds, chaseAlong, frontKmAt, growthSeconds, stretchOf } from './animation.utils';
+import { arrivalSeconds, chaseAlong, chaseKmAt, frontKmAt, growthSeconds, stretchOf } from './animation.utils';
 
 /**
  * How a step plays, whatever its kind: how long it takes, what the camera frames, what it asks of the
@@ -165,7 +165,7 @@ export class StepAnimation {
   /**
    * An opening: each segment drawn up to the growth front, a glowing head where it is still growing,
    * the stations the front has passed marked, each linked to the stations it changes to as it gets
-   * there, and where a camera following it looks from.
+   * there, and where a camera following it looks from, gliding past the stations the front stops at.
    *
    * @param frame - The frame.
    * @param drawing - Filled in place.
@@ -173,9 +173,11 @@ export class StepAnimation {
   private drawOpening(frame: StepFrame, drawing: StepDrawing): void {
     if (!this.stretch) return;
     const { growth, stops, path, linesByStation } = this.stretch;
-    const frontKm = frontKmAt(frame.progress * this.drawSeconds, stops, growth.totalKm, GROWTH_PACE[this.context.view]);
+    const elapsed = frame.progress * this.drawSeconds;
+    const frontAt = (seconds: number) => frontKmAt(seconds, stops, growth.totalKm, GROWTH_PACE[this.context.view]);
+    const frontKm = frontAt(elapsed);
     for (const plan of growth.plans) this.drawSegment(frame, drawing, plan, frontKm);
-    if (path.length > 0) drawing.chase = chaseAlong(path, frontKm);
+    if (path.length > 0) drawing.chase = chaseAlong(path, chaseKmAt(elapsed, this.drawSeconds, frontAt));
     for (const reached of growth.reach) {
       if (reached.km > frontKm + 1e-9) break;
       for (const line of linesByStation.get(reached.station) ?? []) this.reach(frame, drawing, reached.station, line);
@@ -238,7 +240,7 @@ export class StepAnimation {
   /**
    * A stretch closing: one front retracting from its far end back to the network that stays, at an
    * opening's pace, over the dashed ghost of what closes; a station left with no line fades while the
-   * front stops at it, any other as the step plays.
+   * front stops at it, any other as the step plays; a camera following it glides as an opening's does.
    *
    * @param frame - The frame.
    * @param drawing - Filled in place.
@@ -248,9 +250,10 @@ export class StepAnimation {
     const { growth, stops, path } = this.stretch;
     const pace = GROWTH_PACE[this.context.view];
     const elapsed = frame.progress * this.drawSeconds;
-    const frontKm = growth.totalKm - frontKmAt(elapsed, stops, growth.totalKm, pace);
+    const frontAt = (seconds: number) => growth.totalKm - frontKmAt(seconds, stops, growth.totalKm, pace);
+    const frontKm = frontAt(elapsed);
     for (const plan of growth.plans) this.drawSegment(frame, drawing, plan, frontKm);
-    if (path.length > 0) drawing.chase = chaseAlong(path, frontKm, true);
+    if (path.length > 0) drawing.chase = chaseAlong(path, chaseKmAt(elapsed, this.drawSeconds, frontAt), true);
     const { closingOnly } = frame.snapshot;
     // The stations it takes off the map, in the order the front gets to them: the stops, each with its time.
     const leaving = growth.reach.filter(reached => reached.isNew).toReversed();

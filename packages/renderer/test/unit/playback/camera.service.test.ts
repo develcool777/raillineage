@@ -3,7 +3,8 @@ import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import { stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import {
-  CHASE_GLIDE_KM,
+  CHASE_FLIGHT_MAX_MS,
+  CHASE_FLIGHT_MS_PER_KM,
   CHASE_ZOOM,
   FOLLOW_MAX_ZOOM,
   MIN_MOVE_MS,
@@ -75,12 +76,12 @@ describe('CameraDirector', () => {
     expect(fake.moves).toHaveLength(4);
   });
 
-  test('in 3D, flies down to where a line starts growing, facing it, at one zoom for any stretch, then stays on its front each frame', () => {
+  test('in 3D, flies to where a line starts growing, facing it, at one zoom for any stretch, then stays on its front each frame', () => {
     const { fake, camera, view, animation, coordOf } = stepAfter('1905-01-01');
     view('3d');
     expect(camera.focusStep(animation, new Set(), coordOf, 200)).toBe(MIN_MOVE_MS);
     const start = animation.startPoint()!;
-    expect(fake.moves[1]).toMatchObject({ kind: 'ease', target: start, options: { pitch: VIEW_3D_PITCH, zoom: CHASE_ZOOM, duration: MIN_MOVE_MS } });
+    expect(fake.moves[1]).toMatchObject({ kind: 'fly', target: start, options: { pitch: VIEW_3D_PITCH, zoom: CHASE_ZOOM, duration: MIN_MOVE_MS } });
     // While it flies there, the line is left to it.
     fake.view.moving = true;
     camera.follow(targetAt(coordOf('c')), 0.1);
@@ -115,13 +116,18 @@ describe('CameraDirector', () => {
     expect(fake.moves.at(-1)).toMatchObject({ kind: 'ease', options: { bearing: VIEW_3D_BEARING, zoom: VIEW_3D_ENTRY_ZOOM } });
   });
 
-  test('in 3D, jumps to where a line starts growing from across the city, not gliding there at street level', () => {
+  test('in 3D, flies over the city to where a line starts growing from across it, the farther the longer, never cutting there', () => {
     const { fake, camera, view, animation, coordOf } = stepAfter('1905-01-01');
     view('3d');
-    // About 1 km of longitude is 0.0144° here: the camera stands farther off than it glides.
-    fake.view.center = [(CHASE_GLIDE_KM + 10) * 0.0144, 51.5];
-    expect(camera.focusStep(animation, new Set(), coordOf, 200)).toBe(0);
-    expect(fake.moves[1]).toMatchObject({ kind: 'jump', target: animation.startPoint(), options: { pitch: VIEW_3D_PITCH, zoom: CHASE_ZOOM } });
+    const start = animation.startPoint()!;
+    // About 1 km of longitude is 0.0144° here: 10 km off, then farther than the longest flight crosses.
+    fake.view.center = [start[0] + 10 * 0.0144, start[1]];
+    const flightMs = camera.focusStep(animation, new Set(), coordOf, 200);
+    expect(flightMs).toBeCloseTo(10 * CHASE_FLIGHT_MS_PER_KM, -2);
+    expect(fake.moves[1]).toMatchObject({ kind: 'fly', target: start, options: { pitch: VIEW_3D_PITCH, zoom: CHASE_ZOOM, duration: flightMs } });
+    fake.view.center = [start[0] + 100 * 0.0144, start[1]];
+    expect(camera.focusStep(animation, new Set(), coordOf, 200)).toBe(CHASE_FLIGHT_MAX_MS);
+    expect(fake.moves.map(move => move.kind)).not.toContain('jump');
   });
 
   test('follows nothing on the flat map, or when not following', () => {

@@ -1,7 +1,7 @@
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import { stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { arrivalSeconds, chaseAlong, frontKmAt, growthSeconds, mainPathOf, pointAlong } from '../../../src/steps/animation.utils';
+import { arrivalSeconds, chaseAlong, chaseKmAt, frontKmAt, growthSeconds, mainPathOf, pointAlong } from '../../../src/steps/animation.utils';
 import { stepAfter } from '../../support/stepFrames.utils';
 
 /** 2 km a second, a second to reach it from a stop, a second at each station: 1 km to speed up, 1 to brake. */
@@ -72,6 +72,29 @@ describe('StepAnimationUtils', () => {
       expect(frontKmAt(100, [6], 12, PACE)).toBe(12);
       expect(frontKmAt(0.5, [0, 6], 6, PACE)).toBe(0);
       expect(frontKmAt(1.5, [0, 6], 6, PACE)).toBeCloseTo(0.25);
+    });
+  });
+
+  describe('chaseKmAt', () => {
+    // A station every 3 km: 2.5 s to each, then a second standing there, 14 s in all.
+    const stops = [3, 6, 9, 12];
+    const drawSeconds = growthSeconds(stops, 12, PACE);
+    const frontAt = (seconds: number) => frontKmAt(seconds, stops, 12, PACE);
+    const chaseAt = (seconds: number) => chaseKmAt(seconds, drawSeconds, frontAt);
+
+    test('glides past each station the front stands at, moving on every frame between where the stretch starts and ends', () => {
+      // The front stands at the first station from 2.5 s to 3.5 s; the camera goes on.
+      expect(frontAt(3.05) - frontAt(2.95)).toBe(0);
+      expect(chaseAt(3.05) - chaseAt(2.95)).toBeGreaterThan(0);
+      const frames = Array.from({ length: 60 * 11 }, (_, frame) => 1.5 + frame / 60);
+      expect(frames.every(seconds => chaseAt(seconds + 1 / 60) > chaseAt(seconds))).toBe(true);
+    });
+
+    test('is on the front itself where the stretch starts and ends, and stays near it between', () => {
+      expect(chaseAt(0)).toBe(0);
+      expect(chaseAt(drawSeconds)).toBe(12);
+      expect(chaseAt(drawSeconds + 5)).toBe(12);
+      for (let seconds = 0; seconds < drawSeconds; seconds += 0.25) expect(Math.abs(chaseAt(seconds) - frontAt(seconds))).toBeLessThan(1);
     });
   });
 

@@ -32,11 +32,14 @@ export const VIEW_TILT_MS = 1200;
 export const CHASE_ZOOM = 15.5;
 
 /**
- * In 3D, the farthest the camera glides to where a change starts, km: about what street level shows.
- * Farther, it jumps there: gliding across the city at street level draws every street on the way, and
- * the map and its minimap stutter through it.
+ * In 3D, how long the camera's flight to where a change starts takes for each km it crosses, ms: it
+ * rises as it goes and comes down there, so it never crosses the city at street level, drawing every
+ * street on the way, nor cuts there; a short way takes a calm move (`MIN_MOVE_MS`).
  */
-export const CHASE_GLIDE_KM = 3;
+export const CHASE_FLIGHT_MS_PER_KM = 200;
+
+/** In 3D, the longest the camera's flight to where a change starts takes, ms, however far it is. */
+export const CHASE_FLIGHT_MAX_MS = 3000;
 
 /** Following a line in 3D, how quickly the camera turns to face the way the tip moves. */
 export const TURN_RATE = 1.5;
