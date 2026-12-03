@@ -35,7 +35,7 @@ export class NetworkEngine {
    */
   public constructor(network: Network, plan: PlanId | null, today: number, gaps: ReadonlyMap<LineId, readonly LineGap[]> = new Map()) {
     const built = plan ? buildPlan(network, plan) : null;
-    this.index = new NetworkIndex(built?.network ?? network, built?.sections, gaps);
+    this.index = new NetworkIndex(built?.network ?? network, { sections: built?.sections, gaps });
     this.timeline = new Timeline(this.index);
     this.range = { start: this.timeline.start, end: Math.max(today, this.timeline.lastDate), today };
     this.playheads = new Playheads(this.timeline, this.range);

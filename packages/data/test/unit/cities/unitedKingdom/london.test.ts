@@ -260,7 +260,7 @@ describe('London', () => {
       for (const station of [segment.stationA, segment.stationB]) segmentsAt.set(station, [...(segmentsAt.get(station) ?? []), segment]);
     const plain = [...segmentsAt].filter(([, segments]) => segments.length === 2);
     const broken = plain.filter(([station, [first, second]]) => {
-      const continues = (from?: TrackSegment, to?: TrackSegment) =>
+      const continues = (from: TrackSegment | undefined, to: TrackSegment | undefined) =>
         from !== undefined && to !== undefined && endOf(from) === station && startOf(to) === station;
       return !continues(first, second) && !continues(second, first);
     });

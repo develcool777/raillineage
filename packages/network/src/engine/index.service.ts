@@ -46,10 +46,14 @@ export class NetworkIndex {
 
   /**
    * @param network - The network: with a plan's track, if one is built on it (`buildPlan`).
-   * @param sections - That plan's sections, in order.
-   * @param gaps - The stretches of time each line is left out: the years it was drawn as a line hidden.
+   * @param drawn - What else is drawn on it: none of either without.
+   * @param drawn.sections - That plan's sections, in order.
+   * @param drawn.gaps - The stretches of time each line is left out: the years it was drawn as a line hidden.
    */
-  public constructor(network: Network, sections: BuiltSection[] = [], gaps: ReadonlyMap<LineId, readonly LineGap[]> = new Map()) {
+  public constructor(
+    network: Network,
+    { sections = [], gaps = new Map() }: { sections?: BuiltSection[] | undefined; gaps?: ReadonlyMap<LineId, readonly LineGap[]> } = {},
+  ) {
     this.network = network;
     this.sections = sections;
     this.gaps = gaps;
