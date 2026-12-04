@@ -4,12 +4,13 @@ import type { ChangeInfo, PlanInfo } from '@raillineage/network/facts.types';
 import { AROUND_TINY } from '@raillineage/network/testing/boundaries';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import type { PlanStatus } from '@raillineage/schema/network.types';
-import { planId } from '@raillineage/schema/testing/ids';
+import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { INSIGHTS_COLUMN_VW } from '~/features/video/insights/insights.constants';
 import { FADE_MS, PLAN_END_VW, PLAN_INTRO_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED } from '~/features/video/video.constants';
 import {
   historySpan,
+  openingStationOf,
   pageStateOf,
   sceneEnded,
   shownFor,
@@ -49,10 +50,10 @@ describe('VideoUtils', () => {
   describe('videoScriptOf', () => {
     const plan = planOf('later', 'concept');
 
-    test('ends on today, and opens on it whole: the title, the history, the whole network, its numbers, the end card over them', () => {
+    test('ends on today, and opens on it close in, then whole: the title, the history, the whole network, its numbers, the end card over them', () => {
       const script = videoScriptOf(null);
       expect(script.map(beat => beat.scene)).toEqual(['ready', 'title', 'history', 'overview', 'insights', 'end', 'done']);
-      expect(script.map(beat => beat.framing)).toEqual(['opening', 'opening', 'playing', 'whole', 'insights', 'insights', 'insights']);
+      expect(script.map(beat => beat.framing)).toEqual(['closeUp', 'opening', 'playing', 'whole', 'insights', 'insights', 'insights']);
       expect(script.map(beat => beat.plan)).toEqual(script.map(() => null));
     });
 
@@ -60,9 +61,20 @@ describe('VideoUtils', () => {
       const script = videoScriptOf(plan);
       expect(script.slice(4).map(beat => beat.scene)).toEqual(['insights', 'plan', 'overview', 'end', 'done']);
       expect(script.map(beat => beat.plan)).toEqual([plan, plan, null, null, null, plan, plan, plan, plan]);
-      expect(script.map(beat => beat.framing)).toEqual(['opening', 'opening', 'playing', 'whole', 'insights', 'playing', 'whole', 'ending', 'ending']);
+      expect(script.map(beat => beat.framing)).toEqual(['closeUp', 'opening', 'playing', 'whole', 'insights', 'playing', 'whole', 'ending', 'ending']);
       // The plan plays faster than the history; every other beat at the speed asked.
       expect(script.map(beat => beat.pace)).toEqual([1, 1, 1, 1, 1, VIDEO_PLAN_PACE, 1, 1, 1]);
+    });
+  });
+
+  describe('openingStationOf', () => {
+    test('opens close in on the station most lines call at as the network ends, the first of those that tie', () => {
+      expect(openingStationOf(NetworkFacts.create(tinyNetwork(), { hidden: [lineId('pink')] }))).toBe(stationId('c'));
+      expect(openingStationOf(NetworkFacts.create(tinyNetwork()))).toBe(stationId('a'));
+    });
+
+    test('opens on none for a network with no station', () => {
+      expect(openingStationOf(NetworkFacts.create(tinyNetwork(), { hidden: [lineId('red'), lineId('pink'), lineId('green')] }))).toBeNull();
     });
   });
 
@@ -248,7 +260,8 @@ describe('VideoUtils', () => {
       expect(videoMapPropsOf({ ...input, framing: 'insights', boundary: null }).overlay).toBeNull();
     });
 
-    test('opens flat on the whole network, as large as the frame takes it, nothing drawn over its lines', () => {
+    test('opens close in, seen as asked, then flat on the whole network, as large as the frame takes it, nothing drawn over its lines', () => {
+      expect(videoMapPropsOf({ ...input, framing: 'closeUp' })).toMatchObject({ viewMode: '3d', overlay: null });
       const opening = videoMapPropsOf({ ...input, framing: 'opening' });
       expect(opening).toMatchObject({ viewMode: '2d', overlay: null });
       expect(opening.padding?.top).toBeLessThan(videoPaddingOf(size, 'whole').top);

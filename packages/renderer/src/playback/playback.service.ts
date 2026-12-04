@@ -8,6 +8,7 @@ import { OverlayController } from '../overlay/controller.service';
 import { StepAnimation } from '../steps/animation.service';
 import { SELECTED_STATION_ZOOM, SELECT_FLY_MS } from '../transitMap.constants';
 import { arrivalPlayhead } from '../transitMap.utils';
+import { CHASE_ZOOM } from './camera.constants';
 import { END_OVERVIEW_MS, MAX_TILE_WAIT_SECONDS } from './playback.constants';
 import type { NetworkParts, PlaybackOptions } from './playback.types';
 import { FREE_CAMERA_PRE_SECONDS } from './player.constants';
@@ -126,6 +127,17 @@ export class Playback {
    */
   public fitNetwork(durationMs: number): void {
     this.options.camera.fit(engineOf(this.parts.facts).index.bounds, Infinity, durationMs);
+  }
+
+  /**
+   * Comes down to a station of the network the props name, at street level, keeping the view's tilt:
+   * in 3D, among its buildings.
+   *
+   * @param station - The station.
+   * @param durationMs - How long the move takes.
+   */
+  public closeUp(station: StationId, durationMs: number): void {
+    this.options.camera.flyTo(engineOf(this.partsNow().facts).index.coordOf(station), CHASE_ZOOM, durationMs);
   }
 
   /** The `facts` prop changed: draws the network it gives on the same map, where `arrival` says, the camera where it is, its overlay worked out on it. */

@@ -1,7 +1,9 @@
 import { yearOf } from '@raillineage/core/date.utils';
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/network/coverage.constants';
+import type { NetworkFacts } from '@raillineage/network/facts.service';
 import type { ChangeInfo, PlanInfo } from '@raillineage/network/facts.types';
 import type { MapProps } from '@raillineage/renderer/transitMap.types';
+import type { StationId } from '@raillineage/schema/network.types';
 import { videoPagePathOf } from '@raillineage/video/recording.utils';
 import type { VideoPageState } from '@raillineage/video/videoPage.types';
 import { FADE_MS, PLAN_INTRO_MS, SCENE_MS, VIDEO_PADDING_SHARES, VIDEO_PLAN_PACE, VIDEO_SPEED, VIDEO_SPEEDS } from '~/features/video/video.constants';
@@ -19,8 +21,9 @@ import type {
 import { fadedIn } from '~/utils/motion.utils';
 
 /**
- * A video's script, every beat in order. It opens on where it ends, the whole network flat as the video
- * leaves it, filling the frame, its plan built if it plays one, the title over it; then
+ * A video's script, every beat in order. It opens on where it ends, the network as the video leaves
+ * it, its plan built if it plays one: close in at its heart (`openingStationOf`), seen as asked; then,
+ * as the title shows, the camera rises to look down on the whole of it, flat, filling the frame; then
  * its history from the first change, the whole network flat, and its numbers round it, which its end
  * card comes in over. With a plan it goes on past them: the plan played from today, faster than the
  * history (`VIDEO_PLAN_PACE`), the network with it built flat, and the plan's end card beside it.
@@ -32,7 +35,7 @@ export const videoScriptOf = (plan: PlanInfo | null): VideoBeat[] => {
   const asBuilt = (scene: VideoScene, framing: VideoFraming): VideoBeat => ({ scene, plan: null, framing, pace: 1 });
   const asLeft = (scene: VideoScene, framing: VideoFraming): VideoBeat => ({ scene, plan, framing, pace: 1 });
   const story = [
-    asLeft('ready', 'opening'),
+    asLeft('ready', 'closeUp'),
     asLeft('title', 'opening'),
     asBuilt('history', 'playing'),
     asBuilt('overview', 'whole'),
@@ -41,6 +44,24 @@ export const videoScriptOf = (plan: PlanInfo | null): VideoBeat[] => {
   if (!plan) return [...story, asBuilt('end', 'insights'), asBuilt('done', 'insights')];
   const ending = (['end', 'done'] as const).map(scene => asLeft(scene, 'ending'));
   return [...story, { scene: 'plan', plan, framing: 'playing', pace: VIDEO_PLAN_PACE }, asLeft('overview', 'whole'), ...ending];
+};
+
+/**
+ * Where a video opens, close in, before it rises to the whole network: its heart, the station most
+ * lines call at as the network stands at its end (the first of those that tie).
+ *
+ * @param facts - The network the video opens on.
+ * @returns The station, or `null` for a network with none.
+ */
+export const openingStationOf = (facts: NetworkFacts): StationId | null => {
+  let heart: StationId | null = null;
+  let most = 0;
+  for (const [station, lines] of facts.asOf(facts.playheads.end()).interchanges()) {
+    if (lines.length <= most) continue;
+    heart = station;
+    most = lines.length;
+  }
+  return heart;
 };
 
 /**
@@ -274,7 +295,7 @@ export const videoSetupAddressOf = (city: string, asked: VideoAsked): string => 
 /**
  * What the map shows in a video: the network, dark, at the beat's pace, without the basemap's street
  * names, a plan's track bold wherever one is built, framing clear of what lies over it; seen as asked
- * while it plays, otherwise flat, and with the panels round it the city's coverage
+ * close in at its heart and while it plays, otherwise flat, and with the panels round it the city's coverage
  * drawn within its outline. In 3D the camera comes down to street level only to ride along a line
  * opening or closing; a station, a rename, lines' colours it shows from above, still tilted, and
  * moves on; and it never stands still, drifting round what it looks at while nothing else moves it.
@@ -285,7 +306,7 @@ export const videoSetupAddressOf = (city: string, asked: VideoAsked): string => 
 export const videoMapPropsOf = (input: VideoMapInput): Pick<MapProps, 'facts'> & Partial<MapProps> => ({
   facts: input.facts,
   theme: 'dark',
-  viewMode: input.framing === 'playing' ? input.viewMode : '2d',
+  viewMode: input.framing === 'playing' || input.framing === 'closeUp' ? input.viewMode : '2d',
   overlay: input.framing === 'insights' && input.boundary ? { kind: 'coverage', metres: COVERAGE_DEFAULT_METRES } : null,
   boundary: input.boundary,
   speed: input.speed,

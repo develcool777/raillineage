@@ -11,11 +11,11 @@ import type { Network } from '@raillineage/schema/network.types';
 export type VideoScene = 'loading' | 'ready' | 'title' | 'history' | 'insights' | 'plan' | 'overview' | 'end' | 'done';
 
 /**
- * How the map is seen in a beat: flat, the whole network filling the frame, the title over it; as
- * asked, following what plays; flat, the whole network; flat between the panels, its coverage drawn;
- * or flat beside a plan's end card.
+ * How the map is seen in a beat: as asked, close in at the network's heart; flat, the whole network
+ * filling the frame, the title over it; as asked, following what plays; flat, the whole network; flat
+ * between the panels, its coverage drawn; or flat beside a plan's end card.
  */
-export type VideoFraming = 'opening' | 'playing' | 'whole' | 'insights' | 'ending';
+export type VideoFraming = 'closeUp' | 'opening' | 'playing' | 'whole' | 'insights' | 'ending';
 
 /**
  * One beat of a video's script: its scene, the plan laid on the network, how the map is seen, and how

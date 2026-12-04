@@ -1,5 +1,6 @@
 import { engineOf } from '@raillineage/network/engine.utils';
 import type { Playhead } from '@raillineage/network/facts.types';
+import type { StationId } from '@raillineage/schema/network.types';
 import { Map as MapLibreMap, type MapMouseEvent, setWorkerUrl } from 'maplibre-gl';
 import { LAYERS } from './layers/ids.constants';
 import { MapLayers } from './layers/stack.service';
@@ -217,6 +218,17 @@ export class TransitMap {
    */
   public fitNetwork(durationMs = FIT_NETWORK_MS): void {
     if (this.alive()) this.playback.fitNetwork(durationMs);
+  }
+
+  /**
+   * Comes down to a station at street level, keeping the view's tilt: in 3D, among its buildings; from
+   * there `fitNetwork` draws back to reveal the network round it.
+   *
+   * @param station - A station of the network the props name.
+   * @param durationMs - How long the move takes; 0 for at once.
+   */
+  public closeUp(station: StationId, durationMs: number): void {
+    if (this.alive()) this.playback.closeUp(station, durationMs);
   }
 
   /**

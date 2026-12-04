@@ -27,7 +27,8 @@ export const VIEW_TILT_MS = 1200;
 
 /**
  * Following a line in 3D, how close the camera is: one zoom for every stretch, long or short, so the
- * streets pass at the line's pace alike; street level, where the buildings stand.
+ * streets pass at the line's pace alike; street level, where the buildings stand. A station's close-up
+ * (`closeUp`) comes down to it too.
  */
 export const CHASE_ZOOM = 15.5;
 

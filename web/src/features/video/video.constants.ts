@@ -15,7 +15,8 @@ export const VIDEO_SPEEDS: readonly number[] = [1, 1.25, 1.5, 2];
 
 /** How long the scenes that move on by themselves show, ms; the history and the plan end when their playback does. */
 export const SCENE_MS: Partial<Record<VideoScene, number>> = {
-  title: 4500,
+  // The camera rises from street level to look down on the whole network (`OPENING_REVEAL_MS`), and it holds.
+  title: 6000,
   // The camera draws back to the panels' room, they come in round it, and hold.
   insights: 10_000,
   // The camera lies flat and draws back (`WHOLE_FIT_MS`), and the whole network holds for three seconds.
@@ -23,6 +24,9 @@ export const SCENE_MS: Partial<Record<VideoScene, number>> = {
   // Long enough to read: a plan's card says what it changes.
   end: 8000,
 };
+
+/** How long the camera takes, as the title shows, to rise from street level at the network's heart to look down on the whole of it, ms. */
+export const OPENING_REVEAL_MS = 5000;
 
 /** How long the plan's name shows over the map as it starts to play, ms, its fades included. */
 export const PLAN_INTRO_MS = 6000;
@@ -48,6 +52,9 @@ export const PLAN_END_VW = 30;
 /** How far the network keeps from the edge beside a plan's end card, in `vw`: the card, the margin it stands at and some room. */
 const PLAN_END_CLEAR_VW = PLAN_END_VW + 7;
 
+/** Room kept clear at the map's edges as the video opens: nothing over the map but the title, over its middle. */
+const OPENING_PADDING_SHARES = { top: 0.06, bottom: 0.06, left: 0.06, right: 0.06 };
+
 /** Room kept clear at the map's edges while it plays, or shows the whole network: the year at the top, the caption at the bottom. */
 const OPEN_MAP_PADDING_SHARES = { top: 0.16, bottom: 0.26, left: 0.08, right: 0.08 };
 
@@ -58,7 +65,9 @@ const OPEN_MAP_PADDING_SHARES = { top: 0.16, bottom: 0.26, left: 0.08, right: 0.
  */
 export const VIDEO_PADDING_SHARES: Record<VideoFraming, VideoPadding> = {
   // Nothing over the map but the title, over its middle: the network as large as the frame takes it.
-  opening: { top: 0.06, bottom: 0.06, left: 0.06, right: 0.06 },
+  opening: OPENING_PADDING_SHARES,
+  // Nothing over the map: the camera looks at one station, framing nothing.
+  closeUp: OPENING_PADDING_SHARES,
   playing: OPEN_MAP_PADDING_SHARES,
   whole: OPEN_MAP_PADDING_SHARES,
   insights: { top: 0.08, bottom: 0.22, left: INSIGHTS_CLEAR_VW / 100, right: INSIGHTS_CLEAR_VW / 100 },
