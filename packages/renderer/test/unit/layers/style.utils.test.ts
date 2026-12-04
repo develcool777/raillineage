@@ -8,15 +8,15 @@ import { playbackOf, renderStateOf } from '../../support/playback.utils';
 
 describe('LayerStyleUtils', () => {
   describe('byZoom', () => {
-    test('interpolates from the whole city at zoom 10 to a neighbourhood at 14', () => {
-      expect(byZoom(1, 3)).toEqual(['interpolate', ['linear'], ['zoom'], 10, 1, 14, 3]);
+    test('interpolates from the whole city at zoom 10 to a neighbourhood at 14, and on to half as much again among the buildings at 16', () => {
+      expect(byZoom(1, 3)).toEqual(['interpolate', ['linear'], ['zoom'], 10, 1, 14, 3, 16, 4.5]);
+      expect(byZoom(1, ['get', 'width'])).toEqual(['interpolate', ['linear'], ['zoom'], 10, 1, 14, ['get', 'width'], 16, ['*', ['get', 'width'], 1.5]]);
     });
   });
 
   describe('atZoom', () => {
     test('gives what byZoom draws: in between along the way, held at either end', () => {
-      expect(byZoom(1, 3)).toEqual(['interpolate', ['linear'], ['zoom'], 10, 1, 14, 3]);
-      expect([8, 10, 12, 14, 16].map(zoom => atZoom([1, 3], zoom))).toEqual([1, 1, 2, 3, 3]);
+      expect([8, 10, 12, 14, 15, 16, 18].map(zoom => atZoom([1, 3], zoom))).toEqual([1, 1, 2, 3, 3.75, 4.5, 4.5]);
     });
   });
 
