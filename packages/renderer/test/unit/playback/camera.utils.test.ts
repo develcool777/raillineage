@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { chaseStartOf, followOf, openingOf } from '../../../src/playback/camera.utils';
+import { DRIFT_DEGREES_PER_SECOND } from '../../../src/playback/camera.constants';
+import { chaseStartOf, driftOf, followOf, openingOf } from '../../../src/playback/camera.utils';
 import { OPENING_MAX_ZOOM, OPENING_SIDE_PADDING } from '../../../src/transitMap.constants';
 
 /**
@@ -41,6 +42,19 @@ describe('CameraUtils', () => {
       expect(chaseStartOf([0, 51], [1, 51], 70).bearing).toBeCloseTo(90, 9);
       expect(chaseStartOf([0, 52], [0, 51], 70).bearing).toBeCloseTo(180, 9);
       expect(chaseStartOf([0.5, 51.5], [0.5, 51.5], 70)).toEqual({ center: [0.5, 51.5], bearing: 70 });
+    });
+  });
+
+  describe('driftOf', () => {
+    test('turns on from still, easing up to its own speed, never past it', () => {
+      const first = driftOf({ bearing: 10, speed: 0 }, 0.5);
+      expect(first.speed).toBeGreaterThan(0);
+      expect(first.speed).toBeLessThan(DRIFT_DEGREES_PER_SECOND);
+      expect(first.bearing).toBeCloseTo(10 + first.speed * 0.5);
+      let drift = first;
+      for (let frame = 0; frame < 600; frame++) drift = driftOf(drift, 1 / 60);
+      expect(drift.speed).toBeCloseTo(DRIFT_DEGREES_PER_SECOND, 2);
+      expect(driftOf({ bearing: 0, speed: DRIFT_DEGREES_PER_SECOND }, 1).speed).toBe(DRIFT_DEGREES_PER_SECOND);
     });
   });
 

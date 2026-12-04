@@ -268,6 +268,8 @@ export class TransitMap {
       // takes, a free camera's none (`Playback.focusActive`).
       camera: () => {},
       streetLevel: () => {},
+      // The camera reads it each frame.
+      drift: () => {},
       padding: () => {},
       cover: () => this.camera.coverEdges(this.props.current.cover),
     };

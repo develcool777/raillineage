@@ -128,7 +128,8 @@ network's `NetworkFacts`. A feature picks its channel by what it is.
 
 `facts`, `arrival` (where the map stands on a network as it is given it), `padding`, `cover`, `theme`,
 `viewMode`, `stationLabels`, `streetLabels`, `boldPlans`, `trains`, `focusedLines`, `speed`, `camera`,
-`streetLevel` (in 3D, the changes the camera comes down to street level for), `boundary`,
+`streetLevel` (in 3D, the changes the camera comes down to street level for), `drift` (in 3D, the
+camera turning slowly while nothing else moves it), `boundary`,
 `selectedStation`, `overlay` (a route, a reach, coverage).
 
 - **The app owns them; the map never changes one.** It acts on them and reports facts as events;

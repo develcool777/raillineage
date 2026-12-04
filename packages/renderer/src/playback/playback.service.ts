@@ -331,7 +331,7 @@ export class Playback {
     const { revealed, selectionGone, chase, refreshed } = frames.draw(now, selectedStation);
     // Another moment may draw a line in focus as another.
     if (refreshed) this.applyBackdrop();
-    this.options.camera.follow(chase, seconds);
+    this.options.camera.follow(chase, seconds, this.parts.player.playing);
     if (revealed !== null) this.options.notify('stepProgress', revealed);
     if (selectedStation && selectionGone !== this.selectionAway) {
       this.selectionAway = selectionGone;

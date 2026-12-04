@@ -5,8 +5,8 @@ import type { MapOptions } from 'maplibre-gl';
 import type { ChaseTarget } from '../steps/animation.types';
 import { OPENING_MAX_ZOOM, OPENING_SIDE_PADDING } from '../transitMap.constants';
 import type { MapView, Padding } from '../transitMap.types';
-import { MIN_TURN_KM, TURN_RATE } from './camera.constants';
-import type { Chase } from './camera.types';
+import { DRIFT_DEGREES_PER_SECOND, DRIFT_EASE_RATE, MIN_TURN_KM, TURN_RATE } from './camera.constants';
+import type { Chase, Drift } from './camera.types';
 
 /**
  * Where the map opens: a view the app linked to, or the whole network, fitted clear of the title, the
@@ -78,4 +78,17 @@ export const followOf = (chase: Chase, target: ChaseTarget, seconds: number): Ch
   // The shorter way round, so the camera never spins through a full turn.
   const turn = ((((heading - chase.bearing) % 360) + 540) % 360) - 180;
   return { center: target.center, bearing: chase.bearing + turn * (1 - Math.exp(-seconds * TURN_RATE)) };
+};
+
+/**
+ * The 3D camera's next frame as it drifts: turned a little further round what it looks at, its speed
+ * eased a little nearer the drift's own, so it starts from still without a jolt.
+ *
+ * @param drift - The way it faces, and how fast it turns now.
+ * @param seconds - The time since the last frame.
+ * @returns The way it faces next, and how fast it turns then.
+ */
+export const driftOf = (drift: Drift, seconds: number): Drift => {
+  const speed = drift.speed + (DRIFT_DEGREES_PER_SECOND - drift.speed) * (1 - Math.exp(-seconds * DRIFT_EASE_RATE));
+  return { bearing: drift.bearing + speed * seconds, speed };
 };

@@ -277,7 +277,7 @@ export const videoSetupAddressOf = (city: string, asked: VideoAsked): string => 
  * while it plays, otherwise flat, and with the panels round it the city's coverage
  * drawn within its outline. In 3D the camera comes down to street level only to ride along a line
  * opening or closing; a station, a rename, lines' colours it shows from above, still tilted, and
- * moves on.
+ * moves on; and it never stands still, drifting round what it looks at while nothing else moves it.
  *
  * @param input - The network shown, the frame's size, how it was asked to be seen, the beat's framing, the outline.
  * @returns The map's props.
@@ -290,6 +290,7 @@ export const videoMapPropsOf = (input: VideoMapInput): Pick<MapProps, 'facts'> &
   boundary: input.boundary,
   speed: input.speed,
   streetLevel: 'stretches',
+  drift: true,
   streetLabels: false,
   boldPlans: true,
   padding: videoPaddingOf(input.size, input.framing),
