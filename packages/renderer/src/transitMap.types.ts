@@ -8,6 +8,13 @@ import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
 /** `follow` frames each change, `overview` the change plus the network so far, `free` leaves the camera alone. */
 export type CameraMode = 'follow' | 'overview' | 'free';
 
+/**
+ * In 3D, the changes a camera following playback comes down to street level for: every one, or only a
+ * stretch opening or closing, which it rides along; any other it frames from above, still tilted, the
+ * streets round it in view, and moves on.
+ */
+export type StreetLevel = 'every' | 'stretches';
+
 /** How the map is seen: flat from above, or tilted in 3D, the city's buildings standing as the camera comes down. */
 export type ViewMode = '2d' | '3d';
 
@@ -56,6 +63,8 @@ export type MapProps = {
   speed: number;
   /** How the camera follows playback. */
   camera: CameraMode;
+  /** In 3D, following playback, the changes the camera comes down to street level for. */
+  streetLevel: StreetLevel;
   /** Room the app's own panels take up, kept clear when the camera frames something. */
   padding: Padding;
   /** Panels the app lays over the map's edges, pixels: the map's centre and every frame stay clear of them, what is drawn stays put. */

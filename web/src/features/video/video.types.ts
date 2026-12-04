@@ -17,8 +17,11 @@ export type VideoScene = 'loading' | 'ready' | 'title' | 'history' | 'insights' 
  */
 export type VideoFraming = 'opening' | 'playing' | 'whole' | 'insights' | 'ending';
 
-/** One beat of a video's script: its scene, the plan laid on the network, and how the map is seen. */
-export type VideoBeat = { scene: VideoScene; plan: PlanInfo | null; framing: VideoFraming };
+/**
+ * One beat of a video's script: its scene, the plan laid on the network, how the map is seen, and how
+ * fast it plays, times the speed asked (`VIDEO_PLAN_PACE` for a plan's, else 1).
+ */
+export type VideoBeat = { scene: VideoScene; plan: PlanInfo | null; framing: VideoFraming; pace: number };
 
 /** The video's size, pixels: what the camera keeps room in. */
 export type VideoSize = { width: number; height: number };
@@ -61,7 +64,7 @@ export type VideoMapInput = {
   size: VideoSize;
   /** How the video was asked to be seen, while it plays. */
   viewMode: ViewMode;
-  /** How fast the history plays. */
+  /** How fast the beat plays: the speed asked, times its pace. */
   speed: number;
   framing: VideoFraming;
   /** The city's outline, coverage's; `null` for none (yet). */

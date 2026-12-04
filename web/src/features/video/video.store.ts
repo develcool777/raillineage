@@ -79,7 +79,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
           facts: shown.value,
           size: size.value,
           viewMode: viewMode.value,
-          speed: speed.value,
+          speed: speed.value * (beat.value?.pace ?? 1),
           framing: framing.value,
           boundary: boundary.value,
         })

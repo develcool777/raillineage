@@ -6,7 +6,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, test } from 'vitest';
 import { timeAt } from '@test/support/factories/timeState.utils';
 import { mapOnStandIn, standInMap } from '@test/support/factories/transitMap.utils';
-import { SCENE_MS, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
+import { SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
 import { useVideoStore } from '~/features/video/video.store';
 
 /** How long each scene that moves on by itself shows, ms. */
@@ -184,6 +184,16 @@ describe('VideoStore', () => {
     store.beatIndex = planned;
     store.RESET();
     expect(store.planFacts).toBeNull();
+  });
+
+  test('plays the plan faster than the history, each at the speed asked times its pace', async () => {
+    const network = tinyNetwork();
+    const { store } = await readyVideo(network, keysOf(network.plans ?? {})[0] ?? null);
+    store.beatIndex = store.script.findIndex(beat => beat.scene === 'history');
+    // Its address asked for 2×.
+    expect(store.mapProps?.speed).toBe(2);
+    store.beatIndex = store.script.findIndex(beat => beat.scene === 'plan');
+    expect(store.mapProps?.speed).toBe(2 * VIDEO_PLAN_PACE);
   });
 
   test("gives the panels' charts the same numbers every frame, so none is drawn again", async () => {

@@ -7,7 +7,7 @@ import type { PlanStatus } from '@raillineage/schema/network.types';
 import { planId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { INSIGHTS_COLUMN_VW } from '~/features/video/insights/insights.constants';
-import { FADE_MS, PLAN_END_VW, PLAN_INTRO_MS, SCENE_MS, VIDEO_SPEED } from '~/features/video/video.constants';
+import { FADE_MS, PLAN_END_VW, PLAN_INTRO_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED } from '~/features/video/video.constants';
 import {
   historySpan,
   pageStateOf,
@@ -61,6 +61,8 @@ describe('VideoUtils', () => {
       expect(script.slice(4).map(beat => beat.scene)).toEqual(['insights', 'plan', 'overview', 'end', 'done']);
       expect(script.map(beat => beat.plan)).toEqual([plan, plan, null, null, null, plan, plan, plan, plan]);
       expect(script.map(beat => beat.framing)).toEqual(['opening', 'opening', 'playing', 'whole', 'insights', 'playing', 'whole', 'ending', 'ending']);
+      // The plan plays faster than the history; every other beat at the speed asked.
+      expect(script.map(beat => beat.pace)).toEqual([1, 1, 1, 1, 1, VIDEO_PLAN_PACE, 1, 1, 1]);
     });
   });
 
@@ -221,7 +223,7 @@ describe('VideoUtils', () => {
     const size = { width: 1920, height: 1080 };
     const input = { facts, size, viewMode: '3d' as const, speed: VIDEO_SPEED, boundary: AROUND_TINY };
 
-    test("shows the network dark, seen as asked while it plays, at the video's pace, without street names, a plan bold, framing clear of what lies over it", () => {
+    test("shows the network dark, seen as asked while it plays, down at street level only for a line, at the beat's pace, without street names, a plan bold, framing clear of what lies over it", () => {
       expect(videoMapPropsOf({ ...input, framing: 'playing' })).toEqual({
         facts,
         theme: 'dark',
@@ -229,6 +231,7 @@ describe('VideoUtils', () => {
         overlay: null,
         boundary: AROUND_TINY,
         speed: VIDEO_SPEED,
+        streetLevel: 'stretches',
         streetLabels: false,
         boldPlans: true,
         padding: videoPaddingOf(size, 'playing'),

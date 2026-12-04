@@ -154,6 +154,8 @@ export const mapPropsOf = (input: MapPropsInput): MapProps => ({
   boundary: input.boundary,
   speed: input.player.speed,
   camera: input.player.camera,
+  // Followed in 3D, every change is ridden along at street level, as the explorer's Follow says.
+  streetLevel: 'every',
   padding: input.padding,
   cover: { top: 0, right: 0, bottom: 0, left: input.panelCover },
 });

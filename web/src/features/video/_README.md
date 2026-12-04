@@ -5,8 +5,10 @@ and the script; `insights/` is the panels round the map.
 
 It opens where it ends: its first frame is the network as the video leaves it, whole and flat,
 filling the frame (`opening`), the plan it plays built, the title over it; then the
-history plays from its first change, and the plan after it, seen as asked. Planned track is bold
-wherever the video shows it.
+history plays from its first change, and the plan after it, seen as asked, the plan faster
+(`VIDEO_PLAN_PACE`). In 3D the camera comes down to street level only to ride along a line opening
+or closing; a station, a rename or lines' colours it shows from above, still tilted (the map's
+`streetLevel`). Planned track is bold wherever the video shows it.
 
 Numbers roll on the app's reels, and there is one clock: a recorder replaces `performance.now` and
 `requestAnimationFrame`, and the store's frames and `CountingNumber` both read them. So the year card is
