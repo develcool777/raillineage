@@ -27,7 +27,7 @@ map.destroy();
 
 ## A step, frame by frame
 
-`Player` gives each step three phases, in seconds at 1×: **pre** (the camera moves, up to 1 s, and never quicker than 0.7 s of real time; a beat where what the change touches is already in view, so the camera stays), **draw**
+`Player` gives each step three phases, in seconds at 1×: **pre** (the camera moves, up to 1 s, in 3D up to 3 s as it flies across the city, and never quicker than 0.7 s of real time; a beat where what the change touches is already in view, so the camera stays), **draw**
 (the change animates) and **hold** (what changed stays marked). The clock stops on the step's date
 for all three. Between dates it runs at 4 years/s through quiet periods and slows steadily to 1.2
 years/s over the last years before the next change.
@@ -37,9 +37,12 @@ one pace (`GROWTH_PACE`: 2.5 km/s from above, 0.8 km/s in 3D), brakes into the n
 waits there a beat (0.3 s, 0.6 s in 3D). Its time is its length and its stations, never squeezed or
 stretched, and every stretch, 500 m or 5 km, moves alike. A station the track only passes, opening
 later, is no stop. In 3D the camera follows the front at one zoom (`CHASE_ZOOM`), so the streets pass
-at the line's pace on every stretch: it sits on the line's middle over a short stretch round the
-front, so a sharp bend is rounded, and faces from a little behind the front to a little ahead, so
-it turns before a bend, smoothly, never in it (`chaseAlong`). The minimap, a second map, takes the line
+at the line's pace on every stretch: it keeps the front's pace on the whole, over a moment either side
+(`chaseKmAt`), so it glides past each station the front stops at, never stopping and starting with it;
+it sits on the line's middle over a short stretch round where it is, so a sharp bend is rounded, and
+faces from a little behind to a little ahead, so it turns before a bend, smoothly, never in it
+(`chaseAlong`). To where the next change starts it flies, up over the city and down there, the
+farther the longer (`CHASE_FLIGHT_MS_PER_KM`), never cutting. The minimap, a second map, takes the line
 growing at most thirty times a second, and outlines the camera's view with an element over it, placed every frame. A station reached is linked to those it changes to as the front
 gets there, ringed as an interchange from then. A closed stretch plays the same way backwards
 (`retreatOf`): one front retracts from its far end to the network that stays, at the same pace,

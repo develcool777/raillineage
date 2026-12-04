@@ -28,8 +28,8 @@ export type FakeMap = {
   paint: () => void;
   /** How many repaints were asked for. */
   repaints: () => number;
-  /** Every `fitBounds`, `easeTo` and `jumpTo` asked of the camera, in order. */
-  moves: { kind: 'fit' | 'ease' | 'jump'; target: unknown; options: Record<string, unknown> }[];
+  /** Every `fitBounds`, `easeTo`, `flyTo` and `jumpTo` asked of the camera, in order. */
+  moves: { kind: 'fit' | 'ease' | 'fly' | 'jump'; target: unknown; options: Record<string, unknown> }[];
   /** The camera: where it looks, how close, the container's size and the panels over it (its padding), pixels. Set it to place the camera. */
   view: {
     center: [number, number];

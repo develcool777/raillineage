@@ -6,7 +6,7 @@ import { required } from '@raillineage/core/required.utils';
 import type { Growth, LineSegment, SegmentPlan } from '@raillineage/network/engine.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import { emptyCollection } from '../layers/snapshot.utils';
-import { CHASE_AHEAD_KM, CHASE_BEHIND_KM, CHASE_SMOOTHING_KM } from './animation.constants';
+import { CHASE_AHEAD_KM, CHASE_BEHIND_KM, CHASE_SMOOTHING_KM, CHASE_STEADY_SAMPLES, CHASE_STEADY_SECONDS } from './animation.constants';
 import type { BaseNetwork, ChaseTarget, GrowthMove, GrowthPace, StepDrawing, Stretch } from './animation.types';
 
 /**
@@ -197,6 +197,25 @@ export const pointAlong = (path: SegmentPlan[], km: number): LngLat => {
     return required(sliced.at(-1), 'a point along a segment');
   }
   return [0, 0];
+};
+
+/**
+ * How far along a stretch a camera following its front is: where the front is on the whole over a
+ * moment either side, so it glides past each station the front stops at, at the front's own pace
+ * between them. The moment narrows to nothing at the stretch's start and end, where the camera is
+ * on the front itself.
+ *
+ * @param seconds - Seconds at 1× since the stretch began to grow, or retract.
+ * @param drawSeconds - How long it takes.
+ * @param frontAt - How far along the front is at a moment, km.
+ * @returns The camera's distance along the stretch, km.
+ */
+export const chaseKmAt = (seconds: number, drawSeconds: number, frontAt: (seconds: number) => number): number => {
+  const time = clamp(seconds, 0, drawSeconds);
+  const reach = Math.min(CHASE_STEADY_SECONDS, time, drawSeconds - time);
+  let sum = 0;
+  for (let sample = 0; sample < CHASE_STEADY_SAMPLES; sample++) sum += frontAt(time + reach * ((2 * sample) / (CHASE_STEADY_SAMPLES - 1) - 1));
+  return sum / CHASE_STEADY_SAMPLES;
 };
 
 /**

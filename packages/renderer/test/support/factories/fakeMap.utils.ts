@@ -228,6 +228,9 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
     easeTo: (options: Record<string, unknown>) => {
       moves.push({ kind: 'ease', target: options.center, options });
     },
+    flyTo: (options: Record<string, unknown>) => {
+      moves.push({ kind: 'fly', target: options.center, options });
+    },
     jumpTo: (options: Record<string, unknown>) => {
       moves.push({ kind: 'jump', target: options.center, options });
     },

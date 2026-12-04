@@ -45,6 +45,16 @@ export const STEP_TIMES: Record<Exclude<Step['kind'], 'open' | 'close'>, StepTim
  */
 export const CHASE_SMOOTHING_KM = 0.12;
 
+/**
+ * Following a growing line, the camera keeps the front's pace over this long either side of the
+ * moment, seconds at 1×: the front stops at each station as a train does, and the camera glides
+ * past it, at the pace the front keeps on the whole, never stopping and starting with it.
+ */
+export const CHASE_STEADY_SECONDS = 1.2;
+
+/** How many moments the camera's steady pace is taken over (`CHASE_STEADY_SECONDS`): enough that it never steps. */
+export const CHASE_STEADY_SAMPLES = 13;
+
 /** Following a growing line, the camera faces from this far behind the front, km. */
 export const CHASE_BEHIND_KM = 0.15;
 

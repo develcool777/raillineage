@@ -745,7 +745,8 @@ describe('TransitMap', () => {
     for (let tick = 0; tick < 50 && (named('step').at(-1) ?? null) === null; tick++) frame();
     const moves = fake.moves.length;
     map.update({ viewMode: '3d' });
-    expect(fake.moves.slice(moves).filter(move => move.kind === 'ease' || move.kind === 'fit').length).toBeGreaterThan(1);
+    // It tilts, then flies to the change.
+    expect(fake.moves.slice(moves).map(move => move.kind)).toEqual(expect.arrayContaining(['ease', 'fly']));
   });
 
   test('a free camera starts each change after a beat, the camera left where it is', () => {

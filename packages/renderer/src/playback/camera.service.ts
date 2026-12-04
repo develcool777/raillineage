@@ -8,7 +8,8 @@ import type { ChaseTarget } from '../steps/animation.types';
 import { NO_COVER } from '../transitMap.constants';
 import type { MapView, Padding, ViewMode } from '../transitMap.types';
 import {
-  CHASE_GLIDE_KM,
+  CHASE_FLIGHT_MAX_MS,
+  CHASE_FLIGHT_MS_PER_KM,
   CHASE_ZOOM,
   FOLLOW_MAX_ZOOM,
   MIN_MOVE_MS,
@@ -206,26 +207,23 @@ export class CameraDirector {
   }
 
   /**
-   * In 3D, flies down to where a change starts, facing the rest of it, close enough to see it drawn;
-   * from across the city, it jumps there.
+   * In 3D, flies to where a change starts, facing the rest of it, close enough to see it drawn: up
+   * and over the city, the farther the longer, and the faster playback goes the quicker, and down there.
    *
    * @param animation - The change's animation.
    * @param bounds - The box round it.
-   * @param durationMs - How long the move takes.
-   * @returns How long the move takes, ms; 0 for a jump.
+   * @param durationMs - The least the move takes.
+   * @returns How long the move takes, ms.
    */
   private flyToStart(animation: StepAnimation, bounds: Bounds, durationMs: number): number {
     const [southWest, northEast] = bounds;
     const middle: LngLat = [(southWest[0] + northEast[0]) / 2, (southWest[1] + northEast[1]) / 2];
     this.chase = chaseStartOf(animation.startPoint() ?? middle, middle, this.map.getBearing());
     const here = this.map.getCenter();
-    const view = { center: this.chase.center, bearing: this.chase.bearing, zoom: CHASE_ZOOM, pitch: VIEW_3D_PITCH };
-    if (distanceKm([here.lng, here.lat], this.chase.center) > CHASE_GLIDE_KM) {
-      this.map.jumpTo(view);
-      return 0;
-    }
-    this.map.easeTo({ ...view, duration: durationMs });
-    return durationMs;
+    const flightMs = Math.min(CHASE_FLIGHT_MAX_MS, distanceKm([here.lng, here.lat], this.chase.center) * CHASE_FLIGHT_MS_PER_KM);
+    const duration = Math.max(durationMs, flightMs / this.settings().speed);
+    this.map.flyTo({ center: this.chase.center, bearing: this.chase.bearing, zoom: CHASE_ZOOM, pitch: VIEW_3D_PITCH, duration });
+    return duration;
   }
 
   /**
