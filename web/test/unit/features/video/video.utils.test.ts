@@ -49,18 +49,18 @@ describe('VideoUtils', () => {
   describe('videoScriptOf', () => {
     const plan = planOf('later', 'concept');
 
-    test('ends on today: the history, the whole network, its numbers, the end card over them', () => {
+    test('ends on today, and opens on it whole: the title, the history, the whole network, its numbers, the end card over them', () => {
       const script = videoScriptOf(null);
       expect(script.map(beat => beat.scene)).toEqual(['ready', 'title', 'history', 'overview', 'insights', 'end', 'done']);
-      expect(script.slice(3).map(beat => beat.framing)).toEqual(['whole', 'insights', 'insights', 'insights']);
+      expect(script.map(beat => beat.framing)).toEqual(['opening', 'opening', 'playing', 'whole', 'insights', 'insights', 'insights']);
       expect(script.map(beat => beat.plan)).toEqual(script.map(() => null));
     });
 
-    test('goes on past its numbers with a plan, and ends on it built, flat', () => {
+    test('goes on past its numbers with a plan, and ends on it built, flat; it opens on it built too', () => {
       const script = videoScriptOf(plan);
       expect(script.slice(4).map(beat => beat.scene)).toEqual(['insights', 'plan', 'overview', 'end', 'done']);
-      expect(script.slice(5).map(beat => beat.plan)).toEqual([plan, plan, plan, plan]);
-      expect(script.slice(-3).map(beat => beat.framing)).toEqual(['whole', 'ending', 'ending']);
+      expect(script.map(beat => beat.plan)).toEqual([plan, plan, null, null, null, plan, plan, plan, plan]);
+      expect(script.map(beat => beat.framing)).toEqual(['opening', 'opening', 'playing', 'whole', 'insights', 'playing', 'whole', 'ending', 'ending']);
     });
   });
 
@@ -221,7 +221,7 @@ describe('VideoUtils', () => {
     const size = { width: 1920, height: 1080 };
     const input = { facts, size, viewMode: '3d' as const, speed: VIDEO_SPEED, boundary: AROUND_TINY };
 
-    test("shows the network dark, seen as asked while it plays, at the video's pace, without street names, framing clear of what lies over it", () => {
+    test("shows the network dark, seen as asked while it plays, at the video's pace, without street names, a plan bold, framing clear of what lies over it", () => {
       expect(videoMapPropsOf({ ...input, framing: 'playing' })).toEqual({
         facts,
         theme: 'dark',
@@ -230,7 +230,7 @@ describe('VideoUtils', () => {
         boundary: AROUND_TINY,
         speed: VIDEO_SPEED,
         streetLabels: false,
-        boldPlans: false,
+        boldPlans: true,
         padding: videoPaddingOf(size, 'playing'),
       });
     });
@@ -244,20 +244,24 @@ describe('VideoUtils', () => {
       expect(videoMapPropsOf({ ...input, framing: 'insights', boundary: null }).overlay).toBeNull();
     });
 
+    test('opens flat on the whole network, as large as the frame takes it, nothing drawn over its lines', () => {
+      const opening = videoMapPropsOf({ ...input, framing: 'opening' });
+      expect(opening).toMatchObject({ viewMode: '2d', overlay: null });
+      expect(opening.padding?.top).toBeLessThan(videoPaddingOf(size, 'whole').top);
+    });
+
     test('lies flat for the whole network, nothing drawn over its lines', () => {
       expect(videoMapPropsOf({ ...input, framing: 'whole' })).toMatchObject({
         viewMode: '2d',
         overlay: null,
-        boldPlans: false,
         padding: videoPaddingOf(size, 'whole'),
       });
     });
 
-    test('draws a plan bold beside its end card, flat, clear of it', () => {
+    test("lies flat beside a plan's end card, clear of it", () => {
       expect(videoMapPropsOf({ ...input, framing: 'ending' })).toMatchObject({
         viewMode: '2d',
         overlay: null,
-        boldPlans: true,
         padding: videoPaddingOf(size, 'ending'),
       });
     });

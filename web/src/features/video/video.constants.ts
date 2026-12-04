@@ -51,6 +51,8 @@ const OPEN_MAP_PADDING_SHARES = { top: 0.16, bottom: 0.26, left: 0.08, right: 0.
  * the network given all the rest.
  */
 export const VIDEO_PADDING_SHARES: Record<VideoFraming, VideoPadding> = {
+  // Nothing over the map but the title, over its middle: the network as large as the frame takes it.
+  opening: { top: 0.06, bottom: 0.06, left: 0.06, right: 0.06 },
   playing: OPEN_MAP_PADDING_SHARES,
   whole: OPEN_MAP_PADDING_SHARES,
   insights: { top: 0.08, bottom: 0.22, left: INSIGHTS_CLEAR_VW / 100, right: INSIGHTS_CLEAR_VW / 100 },

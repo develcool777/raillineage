@@ -34,12 +34,35 @@ describe('VideoStore', () => {
     return { store, commands };
   };
 
-  test("is ready once its map is, at the history's start, and once its outline has come", async () => {
+  test("is ready once its map is, at the network's end, framed whole, flat, at once, and once its outline has come", async () => {
     const { store, commands } = await readyVideo();
     expect(store.scene).toBe('ready');
     expect(store.pageState).toBe('ready');
     expect(store.boundary).toEqual(AROUND_TINY);
-    expect(commands.filter(command => command.name !== 'update')).toEqual([{ name: 'seek', args: [store.facts?.playheads.start()] }]);
+    expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '2d' });
+    expect(commands.filter(command => command.name !== 'update')).toEqual([
+      { name: 'seek', args: [store.facts?.playheads.end()] },
+      { name: 'fitNetwork', args: [0] },
+    ]);
+  });
+
+  test('opens on the plan it plays built, its title over it, and plays the history from its start on the network as built', async () => {
+    const network = tinyNetwork();
+    const named = keysOf(network.plans ?? {})[0] ?? null;
+    const { store, commands } = await readyVideo(network, named);
+    const laid = store.planFacts;
+    expect(laid?.plan).toBe(named);
+    expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '2d' });
+    expect(commands.find(command => command.name === 'seek')).toEqual({ name: 'seek', args: [laid?.playheads.end()] });
+    store.START();
+    expect(store.scene).toBe('title');
+    expect(store.layers.title).toBe(0);
+    store.TICK(TITLE_MS / 2);
+    expect(store.layers.title).toBe(1);
+    store.TICK(TITLE_MS);
+    expect(store.scene).toBe('history');
+    expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '3d' });
+    expect(commands.at(-1)).toEqual({ name: 'play', args: [store.facts?.playheads.start()] });
   });
 
   /**
@@ -98,7 +121,7 @@ describe('VideoStore', () => {
     store.TICK(TITLE_MS + OVERVIEW_MS + INSIGHTS_MS);
     expect(store.scene).toBe('plan');
     expect(store.plan?.id).toBe(named);
-    expect(store.mapProps).toMatchObject({ facts: store.planFacts, viewMode: '3d', overlay: null });
+    expect(store.mapProps).toMatchObject({ facts: store.planFacts, viewMode: '3d', overlay: null, boldPlans: true });
     const laid = store.planFacts;
     expect(commands.slice(-2)).toEqual([
       { name: 'update', args: [store.mapProps] },
@@ -111,7 +134,6 @@ describe('VideoStore', () => {
     expect(store.planGain).toBeNull();
     store.TICK(TITLE_MS + OVERVIEW_MS + INSIGHTS_MS + OVERVIEW_MS);
     expect(store.scene).toBe('end');
-    expect(store.mapProps).toMatchObject({ boldPlans: true });
     expect(store.planGain?.map(gain => gain.label)).toContain('Stations');
     expect(commands.at(-1)).toEqual({ name: 'fitNetwork', args: [WHOLE_FIT_MS] });
   });
@@ -149,7 +171,8 @@ describe('VideoStore', () => {
     const network = tinyNetwork();
     const named = keysOf(network.plans ?? {})[0] ?? null;
     const { store } = await readyVideo(network, named);
-    const planned = store.script.findIndex(beat => beat.plan);
+    const planned = store.script.findIndex(beat => beat.scene === 'plan');
+    store.beatIndex = planned - 1;
     expect(store.planFacts).toBeNull();
     store.beatIndex = planned;
     const laid = store.planFacts;
