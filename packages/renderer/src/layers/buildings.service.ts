@@ -1,14 +1,21 @@
 import type { ExpressionSpecification, Map as MapLibreMap } from 'maplibre-gl';
-import { BASEMAP_BUILDINGS, BUILDINGS_FADE_MS, BUILDINGS_FULL_ZOOM, BUILDINGS_OPACITY, BUILDINGS_RISE_ZOOM } from './buildings.constants';
+import {
+  BASEMAP_BUILDINGS,
+  BUILDINGS_FADE_MS,
+  BUILDINGS_FULL_ZOOM,
+  BUILDINGS_LIGHT_POSITION,
+  BUILDINGS_OPACITY,
+  BUILDINGS_RISE_ZOOM,
+} from './buildings.constants';
 import { LAYERS } from './ids.constants';
 import { MapLayer } from './layer.service';
 import type { Palette } from './theme.types';
 
 /**
  * The basemap's own buildings standing in 3D, under the network: flat from afar, rising to their
- * heights as the camera comes down. Hidden until the map is first seen in 3D, they fade in as it tilts
- * and out as it lies flat, never there one frame and gone the next; faded out, MapLibre draws none.
- * A basemap without buildings has none.
+ * heights as the camera comes down, lit from one side. Hidden until the map is first seen in 3D, they
+ * fade in as it tilts and out as it lies flat, never there one frame and gone the next; faded out,
+ * MapLibre draws none. A basemap without buildings has none.
  */
 export class BuildingsLayer extends MapLayer {
   public constructor(map: MapLibreMap) {
@@ -55,12 +62,15 @@ export class BuildingsLayer extends MapLayer {
   }
 
   /**
-   * Colours the buildings as the basemap's built-up ground.
+   * Colours the buildings as the theme has them standing, and lights them: the map's one light, which
+   * nothing else standing uses.
    *
    * @param palette - The theme's colours.
    */
   public applyPalette(palette: Palette): void {
-    if (this.map.getLayer(LAYERS.buildings)) this.map.setPaintProperty(LAYERS.buildings, 'fill-extrusion-color', palette.landuse);
+    if (!this.map.getLayer(LAYERS.buildings)) return;
+    this.map.setPaintProperty(LAYERS.buildings, 'fill-extrusion-color', palette.standingBuilding);
+    this.map.setLight({ anchor: 'map', position: BUILDINGS_LIGHT_POSITION, color: palette.buildingLight, intensity: palette.buildingLightIntensity });
   }
 
   /**

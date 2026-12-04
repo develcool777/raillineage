@@ -66,6 +66,7 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
     styleLoaded: true,
   };
   const data = new Map<string, unknown>();
+  const light: FakeMap['light'] = { current: null };
   const images = new Map<string, { url: string; coordinates: unknown }>();
   const sends = new Map<string, number>();
   const states = new Map<string, Record<string, number>>();
@@ -181,6 +182,11 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
       layer.paint[property] = value;
       assertValid(layer);
     },
+    setLight: (options: Record<string, unknown>) => {
+      const errors = validateStyleMin({ version: 8, sources: {}, layers: [], light: options });
+      if (errors.length > 0) throw new Error(`light: ${errors.map(error => error.message).join('; ')}`);
+      light.current = options;
+    },
     setLayoutProperty: (id: string, property: string, value: unknown) => {
       const layer = layerOf(id);
       layer.layout[property] = value;
@@ -288,6 +294,7 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
     sends,
     states,
     layers,
+    light,
     custom,
     webgl: context,
     paint: () => {
