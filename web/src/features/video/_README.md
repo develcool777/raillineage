@@ -11,7 +11,8 @@ history plays from its first change, and the plan after it, seen as asked, the p
 (`VIDEO_PLAN_PACE`). In 3D the camera comes down to street level only to ride along a line opening
 or closing; a station, a rename or lines' colours it shows from above, still tilted (the map's
 `streetLevel`); and it never stands still, drifting round what it looks at while nothing else moves
-it (`drift`). Planned track is bold wherever the video shows it.
+it (`drift`); the far city fades into a haze at the top of the frame. Planned track is bold
+wherever the video shows it.
 
 Numbers roll on the app's reels, and there is one clock: a recorder replaces `performance.now` and
 `requestAnimationFrame`, and the store's frames and `CountingNumber` both read them. So the year card is

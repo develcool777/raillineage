@@ -99,6 +99,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     videoLayersOf({
       scene: scene.value,
       planned: plan.value !== null,
+      tilted: viewMode.value === '3d',
       elapsed: now.value - sceneStartedAt.value,
       sinceCaption: now.value - captionShownAt.value,
       sinceCaptionGone: captionGoneAt.value === null ? null : now.value - captionGoneAt.value,

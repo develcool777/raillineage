@@ -170,7 +170,7 @@ describe('VideoUtils', () => {
   });
 
   describe('videoLayersOf', () => {
-    const still = { planned: false, elapsed: 0, sinceCaption: 0, sinceCaptionGone: null };
+    const still = { planned: false, tilted: true, elapsed: 0, sinceCaption: 0, sinceCaptionGone: null };
 
     test('shows the title over its scene alone, fading in and out', () => {
       expect(videoLayersOf({ ...still, scene: 'title', elapsed: TITLE_MS / 2 }).title).toBe(1);
@@ -190,6 +190,13 @@ describe('VideoUtils', () => {
       expect(videoLayersOf({ ...still, scene: 'overview', elapsed: FADE_MS / 2 }).minimap).toBe(0.5);
       expect(videoLayersOf({ ...still, scene: 'overview', elapsed: FADE_MS }).minimap).toBe(0);
       expect(['title', 'insights', 'end'].map(scene => videoLayersOf({ ...still, scene: scene as 'end' }).minimap)).toEqual([0, 0, 0]);
+    });
+
+    test('hazes the far city with the minimap, while the map plays tilted, and never over a flat map', () => {
+      expect(videoLayersOf({ ...still, scene: 'history', elapsed: FADE_MS / 2 }).haze).toBe(0.5);
+      expect(videoLayersOf({ ...still, scene: 'plan', elapsed: FADE_MS }).haze).toBe(1);
+      expect(videoLayersOf({ ...still, scene: 'overview', elapsed: FADE_MS }).haze).toBe(0);
+      expect(videoLayersOf({ ...still, tilted: false, scene: 'history', elapsed: FADE_MS }).haze).toBe(0);
     });
 
     test('brings the year in with the history and keeps it to the end, the end card fading in beside it', () => {
@@ -222,7 +229,7 @@ describe('VideoUtils', () => {
     });
 
     test('fades a caption in as its change starts and out once it goes, never more than the year', () => {
-      const playing = { scene: 'history' as const, planned: false, elapsed: 10_000 };
+      const playing = { scene: 'history' as const, planned: false, tilted: true, elapsed: 10_000 };
       expect(videoLayersOf({ ...playing, sinceCaption: FADE_MS / 2, sinceCaptionGone: null }).caption).toBe(0.5);
       expect(videoLayersOf({ ...playing, sinceCaption: 5000, sinceCaptionGone: null }).caption).toBe(1);
       expect(videoLayersOf({ ...playing, sinceCaption: 5000, sinceCaptionGone: FADE_MS }).caption).toBe(0);

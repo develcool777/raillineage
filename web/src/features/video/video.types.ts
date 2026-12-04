@@ -34,6 +34,8 @@ export type VideoMoment = {
   scene: VideoScene;
   /** Whether a plan is laid on the network. */
   planned: boolean;
+  /** Whether the map is seen in 3D while it plays, as asked. */
+  tilted: boolean;
   /** How long the scene has shown, ms. */
   elapsed: number;
   /** How long since the change captioned was shown, ms. */
@@ -43,7 +45,7 @@ export type VideoMoment = {
 };
 
 /** How much of each piece over the map shows, 0 to 1. */
-export type VideoLayers = { title: number; planIntro: number; minimap: number; year: number; totals: number; caption: number; end: number };
+export type VideoLayers = { title: number; planIntro: number; minimap: number; haze: number; year: number; totals: number; caption: number; end: number };
 
 /** What a video opens with: the city's network, the frame's size, how the map is seen, where its outline is served, and the plan its address names. */
 export type VideoOpening = {
