@@ -37,6 +37,8 @@ export type FakeMap = {
     width: number;
     height: number;
     cover: { top: number; right: number; bottom: number; left: number };
+    /** The way it faces, degrees clockwise from north: as `jumpTo` last turned it. */
+    bearing: number;
     /** Whether the camera is moving, as `isMoving` answers. */
     moving: boolean;
     /** Whether every tile in view has loaded, as `areTilesLoaded` answers. */

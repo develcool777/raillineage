@@ -41,6 +41,16 @@ export const CHASE_FLIGHT_MS_PER_KM = 200;
 /** In 3D, the longest the camera's flight to where a change starts takes, ms at 1×, however far it is. */
 export const CHASE_FLIGHT_MAX_MS = 3000;
 
+/**
+ * In 3D, how fast the camera turns round what it looks at while nothing else moves it (`drift`),
+ * degrees a real second: enough that the picture never stands still, little enough to be felt more
+ * than seen.
+ */
+export const DRIFT_DEGREES_PER_SECOND = 2.5;
+
+/** How quickly the camera's drift comes up to its speed from still, per second: it eases in, never starting with a jolt. */
+export const DRIFT_EASE_RATE = 0.8;
+
 /** Following a line in 3D, how quickly the camera turns to face the way the tip moves. */
 export const TURN_RATE = 1.5;
 

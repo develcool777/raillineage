@@ -60,6 +60,7 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
     width: 1000,
     height: 600,
     cover: { top: 0, right: 0, bottom: 0, left: 0 },
+    bearing: 0,
     moving: false,
     tilesLoaded: true,
     styleLoaded: true,
@@ -196,7 +197,7 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
     },
     queryRenderedFeatures: () => rendered,
     getZoom: () => view.zoom,
-    getBearing: () => 0,
+    getBearing: () => view.bearing,
     getPitch: () => 0,
     getPadding: () => view.cover,
     getContainer: () => ({ clientWidth: view.width, clientHeight: view.height }),
@@ -233,6 +234,7 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
     },
     jumpTo: (options: Record<string, unknown>) => {
       moves.push({ kind: 'jump', target: options.center, options });
+      if (typeof options.bearing === 'number') view.bearing = options.bearing;
     },
     isMoving: () => view.moving,
     areTilesLoaded: () => view.tilesLoaded,

@@ -22,7 +22,7 @@ import {
   ZOOM_SLACK,
 } from './camera.constants';
 import type { CameraSettings, Chase } from './camera.types';
-import { chaseStartOf, followOf } from './camera.utils';
+import { chaseStartOf, driftOf, followOf } from './camera.utils';
 
 /**
  * Everything the main map's camera does: where it opens, the room panels take over the map's edges,
@@ -41,6 +41,10 @@ export class CameraDirector {
   private tilted: ViewMode = '2d';
   /** In 3D, where the camera looks from as it follows the change playing; `null` between changes. */
   private chase: Chase | null = null;
+  /** Where the line it follows had grown to last frame: the line stands still when it has not moved since. */
+  private lastFront: LngLat | null = null;
+  /** In 3D, how fast the camera turns as it drifts, degrees a second; 0 while anything else moves it. */
+  private driftSpeed = 0;
 
   public constructor(map: MapLibreMap, settings: () => CameraSettings) {
     this.map = map;
@@ -195,16 +199,44 @@ export class CameraDirector {
   }
 
   /**
-   * In 3D, follows the change playing as it is drawn: called each frame with its growing tips. Leaves the
-   * camera be on the flat map, in another mode, while it is moving (flying to the change, or dragged), or with no tip.
+   * In 3D, follows the change playing as it is drawn: called each frame with its growing tips. While
+   * playback plays and the line stands still (grown and held, or none growing), it drifts instead, if
+   * the settings say so: it turns slowly round what it looks at, easing in. Leaves the camera be on the
+   * flat map, in another mode, while it is moving (flying to the change, or dragged), or with no tip.
    *
    * @param target - Where to look from, and which way, this frame; `null` when nothing grows.
    * @param seconds - The time since the last frame.
+   * @param playing - Whether playback plays: paused, the camera never drifts.
    */
-  public follow(target: ChaseTarget | null, seconds: number): void {
-    if (this.viewMode !== '3d' || this.mode !== 'follow' || !this.chase || !target || this.map.isMoving()) return;
+  public follow(target: ChaseTarget | null, seconds: number, playing: boolean): void {
+    const front = target?.center ?? null;
+    const still = front === null || (this.lastFront?.[0] === front[0] && this.lastFront[1] === front[1]);
+    this.lastFront = front;
+    if (this.viewMode !== '3d' || this.mode !== 'follow' || this.map.isMoving()) {
+      this.driftSpeed = 0;
+      return;
+    }
+    if (playing && still && this.settings().drift) {
+      this.drift(seconds);
+      return;
+    }
+    this.driftSpeed = 0;
+    if (!this.chase || !target) return;
     this.chase = followOf(this.chase, target, seconds);
     this.map.jumpTo({ center: this.chase.center, bearing: this.chase.bearing });
+  }
+
+  /**
+   * Turns the camera a frame further round what it looks at, as it drifts; the line it follows, when it
+   * grows again, is faced from where the drift left it.
+   *
+   * @param seconds - The time since the last frame.
+   */
+  private drift(seconds: number): void {
+    const drift = driftOf({ bearing: this.map.getBearing(), speed: this.driftSpeed }, seconds);
+    this.driftSpeed = drift.speed;
+    if (this.chase) this.chase = { ...this.chase, bearing: drift.bearing };
+    this.map.jumpTo({ bearing: drift.bearing });
   }
 
   /**

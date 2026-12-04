@@ -65,6 +65,11 @@ export type MapProps = {
   camera: CameraMode;
   /** In 3D, following playback, the changes the camera comes down to street level for. */
   streetLevel: StreetLevel;
+  /**
+   * In 3D, following playback, whether the camera turns slowly round what it looks at while playback
+   * plays and nothing else moves it (a change held, or none playing), so the picture never stands still.
+   */
+  drift: boolean;
   /** Room the app's own panels take up, kept clear when the camera frames something. */
   padding: Padding;
   /** Panels the app lays over the map's edges, pixels: the map's centre and every frame stay clear of them, what is drawn stays put. */
