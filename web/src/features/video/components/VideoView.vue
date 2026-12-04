@@ -9,7 +9,7 @@
       :style="{ top: `${MINIMAP_TOP_VMIN}vmin`, height: `${MINIMAP_HEIGHT_VMIN}vmin`, opacity: store.layers.minimap }">
       <div ref="minimapContainer" class="size-full" aria-label="Overview of the whole city" />
     </div>
-    <VideoTitle :name="cityName" :networks="summary.networks" :span="store.span" :shown="store.layers.title" />
+    <VideoTitle :name="cityName" :networks="summary.networks" :span="store.span" :plan="store.plan?.name ?? null" :shown="store.layers.title" />
     <VideoPlanIntro v-if="store.plan" :plan="store.plan" :shown="store.layers.planIntro" />
     <!-- Down the right: the year, and the panels that side filling what it leaves, wherever it ends. -->
     <div class="pointer-events-none absolute top-[4vmin] right-[2.5vmin] bottom-[4vmin] flex flex-col items-end">

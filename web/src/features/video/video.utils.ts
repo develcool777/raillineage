@@ -19,25 +19,28 @@ import type {
 import { fadedIn } from '~/utils/motion.utils';
 
 /**
- * A video's script, every beat in order: its title and history, the whole network flat, then its
- * numbers round it, which its end card comes in over. With a plan it goes on past them: the plan
- * played from today, the network with it built flat, and the plan's end card beside it.
+ * A video's script, every beat in order. It opens on where it ends, the whole network flat as the video
+ * leaves it, filling the frame, its plan built if it plays one, the title over it; then
+ * its history from the first change, the whole network flat, and its numbers round it, which its end
+ * card comes in over. With a plan it goes on past them: the plan played from today, the network with
+ * it built flat, and the plan's end card beside it.
  *
  * @param plan - The plan it plays; `null` for none.
  * @returns The beats.
  */
 export const videoScriptOf = (plan: PlanInfo | null): VideoBeat[] => {
   const asBuilt = (scene: VideoScene, framing: VideoFraming): VideoBeat => ({ scene, plan: null, framing });
-  const opening = [
-    asBuilt('ready', 'playing'),
-    asBuilt('title', 'playing'),
+  const asLeft = (scene: VideoScene, framing: VideoFraming): VideoBeat => ({ scene, plan, framing });
+  const story = [
+    asLeft('ready', 'opening'),
+    asLeft('title', 'opening'),
     asBuilt('history', 'playing'),
     asBuilt('overview', 'whole'),
     asBuilt('insights', 'insights'),
   ];
-  if (!plan) return [...opening, asBuilt('end', 'insights'), asBuilt('done', 'insights')];
+  if (!plan) return [...story, asBuilt('end', 'insights'), asBuilt('done', 'insights')];
   const ending = (['end', 'done'] as const).map((scene): VideoBeat => ({ scene, plan, framing: 'ending' }));
-  return [...opening, { scene: 'plan', plan, framing: 'playing' }, { scene: 'overview', plan, framing: 'whole' }, ...ending];
+  return [...story, { scene: 'plan', plan, framing: 'playing' }, asLeft('overview', 'whole'), ...ending];
 };
 
 /**
@@ -270,8 +273,9 @@ export const videoSetupAddressOf = (city: string, asked: VideoAsked): string => 
 
 /**
  * What the map shows in a video: the network, dark, at the pace asked, without the basemap's street
- * names, framing clear of what lies over it; seen as asked while it plays, otherwise flat, with the
- * panels round it the city's coverage drawn within its outline, and beside a plan's end card the plan bold.
+ * names, a plan's track bold wherever one is built, framing clear of what lies over it; seen as asked
+ * while it plays, otherwise flat, and with the panels round it the city's coverage
+ * drawn within its outline.
  *
  * @param input - The network shown, the frame's size, how it was asked to be seen, the beat's framing, the outline.
  * @returns The map's props.
@@ -284,7 +288,7 @@ export const videoMapPropsOf = (input: VideoMapInput): Pick<MapProps, 'facts'> &
   boundary: input.boundary,
   speed: input.speed,
   streetLabels: false,
-  boldPlans: input.framing === 'ending',
+  boldPlans: true,
   padding: videoPaddingOf(input.size, input.framing),
 });
 

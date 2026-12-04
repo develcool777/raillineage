@@ -115,15 +115,21 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   // ---- Actions
   /**
    * Moves the video on to its next beat: the map given what the beat shows, then told what it does with
-   * it, as a command acts on the props the map has: the history played from its start, the plan from
-   * its start on the plan's network, the whole network framed flat. The effect gives the same props
-   * again as Vue flushes, which does nothing.
+   * it, as a command acts on the props the map has: ready, at the network's end, framed whole at once,
+   * where the title opens on it; the history played from its start, the plan from its start on the
+   * plan's network, the whole network framed flat. The effect gives the same props again as Vue
+   * flushes, which does nothing.
    */
   const ADVANCE = () => {
     beatIndex.value++;
     sceneStartedAt.value = now.value;
     if (mapProps.value) map.value?.update(mapProps.value);
     switch (scene.value) {
+      case 'ready': {
+        if (shown.value) map.value?.seek(shown.value.playheads.end());
+        map.value?.fitNetwork(0);
+        return;
+      }
       case 'history': {
         if (facts.value) map.value?.play(facts.value.playheads.start());
         return;
@@ -139,7 +145,6 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
         return;
       }
       case 'loading':
-      case 'ready':
       case 'title':
       case 'done': {
         return;
@@ -208,10 +213,9 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const DETACH = () => {
     map.value = null;
   };
-  /** The map is ready: at the history's start, nothing built, and the video ready to start. */
+  /** The map is ready, and the video with it, to start (`ADVANCE` sets the map where it opens). */
   const MAP_READY = () => {
-    if (scene.value !== 'loading' || !facts.value || !map.value) return;
-    map.value.seek(facts.value.playheads.start());
+    if (scene.value !== 'loading' || !map.value) return;
     credits.value = map.value.credits;
     ADVANCE();
   };
