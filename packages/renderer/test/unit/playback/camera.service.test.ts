@@ -37,7 +37,7 @@ const stepAfter = (date: string) => {
   const fake = fakeMap();
   const coordOf = (station: string) => playback.index.coordOf(stationId(station));
   // The props the camera reads: changed here as the app would change them.
-  const settings: CameraSettings = { padding: PADDING, camera: 'follow', viewMode: '2d' };
+  const settings: CameraSettings = { padding: PADDING, camera: 'follow', viewMode: '2d', speed: 1 };
   const camera = new CameraDirector(fake.map, () => settings);
   const view = (mode: ViewMode) => {
     settings.viewMode = mode;
@@ -128,6 +128,17 @@ describe('CameraDirector', () => {
     fake.view.center = [start[0] + 100 * 0.0144, start[1]];
     expect(camera.focusStep(animation, new Set(), coordOf, 200)).toBe(CHASE_FLIGHT_MAX_MS);
     expect(fake.moves.map(move => move.kind)).not.toContain('jump');
+  });
+
+  test('in 3D, flies across the city the quicker the faster playback goes, never quicker than a calm move', () => {
+    const { fake, camera, view, settings, animation, coordOf } = stepAfter('1905-01-01');
+    view('3d');
+    const start = animation.startPoint()!;
+    fake.view.center = [start[0] + 10 * 0.0144, start[1]];
+    settings.speed = 2;
+    expect(camera.focusStep(animation, new Set(), coordOf, 200)).toBeCloseTo((10 * CHASE_FLIGHT_MS_PER_KM) / 2, -2);
+    settings.speed = 8;
+    expect(camera.focusStep(animation, new Set(), coordOf, 200)).toBe(MIN_MOVE_MS);
   });
 
   test('follows nothing on the flat map, or when not following', () => {

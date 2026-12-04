@@ -208,7 +208,7 @@ export class CameraDirector {
 
   /**
    * In 3D, flies to where a change starts, facing the rest of it, close enough to see it drawn: up
-   * and over the city, the farther the longer, and down there.
+   * and over the city, the farther the longer, and the faster playback goes the quicker, and down there.
    *
    * @param animation - The change's animation.
    * @param bounds - The box round it.
@@ -221,7 +221,7 @@ export class CameraDirector {
     this.chase = chaseStartOf(animation.startPoint() ?? middle, middle, this.map.getBearing());
     const here = this.map.getCenter();
     const flightMs = Math.min(CHASE_FLIGHT_MAX_MS, distanceKm([here.lng, here.lat], this.chase.center) * CHASE_FLIGHT_MS_PER_KM);
-    const duration = Math.max(durationMs, flightMs);
+    const duration = Math.max(durationMs, flightMs / this.settings().speed);
     this.map.flyTo({ center: this.chase.center, bearing: this.chase.bearing, zoom: CHASE_ZOOM, pitch: VIEW_3D_PITCH, duration });
     return duration;
   }
