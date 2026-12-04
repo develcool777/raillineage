@@ -3,8 +3,10 @@
 A city's history as a video, to record (`pnpm video:record <city>`). The feature's top holds the frame
 and the script; `insights/` is the panels round the map.
 
-It opens where it ends: its first frame is the network as the video leaves it, whole and flat,
-filling the frame (`opening`), the plan it plays built, the title over it; then the
+It opens where it ends: its first frame is the network as the video leaves it, the plan it plays
+built, close in at its heart, the station most lines call at (`closeUp`, seen as asked:
+`openingStationOf`); as the title shows, the camera rises to look down on the whole of it, flat,
+filling the frame (`opening`); then the
 history plays from its first change, and the plan after it, seen as asked, the plan faster
 (`VIDEO_PLAN_PACE`). In 3D the camera comes down to street level only to ride along a line opening
 or closing; a station, a rename or lines' colours it shows from above, still tilted (the map's

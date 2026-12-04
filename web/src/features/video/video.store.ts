@@ -8,9 +8,18 @@ import { defineStore } from 'pinia';
 import { computed, markRaw, ref, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';
 import { insightsMotionOf, planGainOf, videoInsightsOf } from '~/features/video/insights/insights.utils';
-import { VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
+import { OPENING_REVEAL_MS, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
 import type { VideoBeat, VideoOpening, VideoSize } from '~/features/video/video.types';
-import { historySpan, pageStateOf, sceneEnded, videoLayersOf, videoMapPropsOf, videoPlanOf, videoScriptOf } from '~/features/video/video.utils';
+import {
+  historySpan,
+  openingStationOf,
+  pageStateOf,
+  sceneEnded,
+  videoLayersOf,
+  videoMapPropsOf,
+  videoPlanOf,
+  videoScriptOf,
+} from '~/features/video/video.utils';
 import { fetchAskedBoundary } from '~/utils/city.utils';
 
 /**
@@ -115,8 +124,8 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   // ---- Actions
   /**
    * Moves the video on to its next beat: the map given what the beat shows, then told what it does with
-   * it, as a command acts on the props the map has: ready, at the network's end, framed whole at once,
-   * where the title opens on it; the history played from its start, the plan from its start on the
+   * it, as a command acts on the props the map has: ready, at the network's end, close in at its heart
+   * at once; the title, rising from there to the whole network, flat; the history played from its start, the plan from its start on the
    * plan's network, the whole network framed flat. The effect gives the same props again as Vue
    * flushes, which does nothing.
    */
@@ -126,8 +135,14 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     if (mapProps.value) map.value?.update(mapProps.value);
     switch (scene.value) {
       case 'ready': {
+        const heart = shown.value && openingStationOf(shown.value);
         if (shown.value) map.value?.seek(shown.value.playheads.end());
-        map.value?.fitNetwork(0);
+        if (heart) map.value?.closeUp(heart, 0);
+        else map.value?.fitNetwork(0);
+        return;
+      }
+      case 'title': {
+        map.value?.fitNetwork(OPENING_REVEAL_MS);
         return;
       }
       case 'history': {
@@ -145,7 +160,6 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
         return;
       }
       case 'loading':
-      case 'title':
       case 'done': {
         return;
       }

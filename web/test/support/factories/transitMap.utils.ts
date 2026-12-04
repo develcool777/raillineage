@@ -6,7 +6,7 @@ import type { TransitMapListeners, TransitMapOptions } from '@raillineage/render
 export type MapCommand = { name: string; args: unknown[] };
 
 /** What the stores call on the map: its commands, and `update`, where a store gives it props itself. */
-const COMMANDS = ['update', 'seek', 'play', 'pause', 'stop', 'skip', 'previousChange', 'stepYear', 'zoomIn', 'zoomOut', 'fitNetwork'] as const;
+const COMMANDS = ['update', 'seek', 'play', 'pause', 'stop', 'skip', 'previousChange', 'stepYear', 'zoomIn', 'zoomOut', 'fitNetwork', 'closeUp'] as const;
 
 /**
  * A stand-in for the map, as the stores use it: it owes one credit, and records each call it is given,

@@ -164,7 +164,8 @@ previousChange();
 stepYear(-1 | 1);
 zoomIn();
 zoomOut();
-fitNetwork();
+fitNetwork(ms?); // the whole network, keeping the view's tilt
+closeUp(station, ms); // down to a station at street level, keeping the view's tilt
 jumpTo(view);
 destroy();
 ```

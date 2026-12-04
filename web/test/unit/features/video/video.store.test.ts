@@ -6,8 +6,9 @@ import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, test } from 'vitest';
 import { timeAt } from '@test/support/factories/timeState.utils';
 import { mapOnStandIn, standInMap } from '@test/support/factories/transitMap.utils';
-import { SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
+import { OPENING_REVEAL_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
 import { useVideoStore } from '~/features/video/video.store';
+import { openingStationOf } from '~/features/video/video.utils';
 
 /** How long each scene that moves on by itself shows, ms. */
 const { title: TITLE_MS = 0, insights: INSIGHTS_MS = 0, overview: OVERVIEW_MS = 0, end: END_MS = 0 } = SCENE_MS;
@@ -34,28 +35,33 @@ describe('VideoStore', () => {
     return { store, commands };
   };
 
-  test("is ready once its map is, at the network's end, framed whole, flat, at once, and once its outline has come", async () => {
+  test("is ready once its map is, at the network's end, close in at its heart, as asked, at once, and once its outline has come", async () => {
     const { store, commands } = await readyVideo();
     expect(store.scene).toBe('ready');
     expect(store.pageState).toBe('ready');
     expect(store.boundary).toEqual(AROUND_TINY);
-    expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '2d' });
+    expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '3d' });
+    const heart = store.facts && openingStationOf(store.facts);
+    expect(heart).not.toBeNull();
     expect(commands.filter(command => command.name !== 'update')).toEqual([
       { name: 'seek', args: [store.facts?.playheads.end()] },
-      { name: 'fitNetwork', args: [0] },
+      { name: 'closeUp', args: [heart, 0] },
     ]);
   });
 
-  test('opens on the plan it plays built, its title over it, and plays the history from its start on the network as built', async () => {
+  test('opens on the plan it plays built, close in, rises to it whole and flat, its title over it, and plays the history from its start on the network as built', async () => {
     const network = tinyNetwork();
     const named = keysOf(network.plans ?? {})[0] ?? null;
     const { store, commands } = await readyVideo(network, named);
     const laid = store.planFacts;
     expect(laid?.plan).toBe(named);
-    expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '2d' });
+    expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '3d' });
     expect(commands.find(command => command.name === 'seek')).toEqual({ name: 'seek', args: [laid?.playheads.end()] });
+    expect(commands.at(-1)).toEqual({ name: 'closeUp', args: [laid && openingStationOf(laid), 0] });
     store.START();
     expect(store.scene).toBe('title');
+    expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '2d' });
+    expect(commands.at(-1)).toEqual({ name: 'fitNetwork', args: [OPENING_REVEAL_MS] });
     expect(store.layers.title).toBe(0);
     store.TICK(TITLE_MS / 2);
     expect(store.layers.title).toBe(1);

@@ -12,7 +12,7 @@ import { LAYERS, SOURCES, UNFOCUSED_OPACITY } from '../../src/layers/ids.constan
 import type { LineFeature } from '../../src/layers/snapshot.types';
 import { DEFAULT_BASEMAP_CREDITS, OPENSTREETMAP_CREDIT, PALETTES } from '../../src/layers/theme.constants';
 import { MINIMAP_SOURCES, MINIMAP_UPDATE_MS, MINIMAP_VIEWPORT_CLASS, MINIMAP_VIEWPORT_COLOR } from '../../src/minimap/minimap.constants';
-import { VIEW_3D_PITCH } from '../../src/playback/camera.constants';
+import { CHASE_ZOOM, VIEW_3D_PITCH } from '../../src/playback/camera.constants';
 import { END_OVERVIEW_MS, MAX_TILE_WAIT_SECONDS } from '../../src/playback/playback.constants';
 import { FAST_YEARS_PER_SECOND } from '../../src/playback/player.constants';
 import { FIT_NETWORK_MS } from '../../src/transitMap.constants';
@@ -578,6 +578,15 @@ describe('TransitMap', () => {
     expect(fake.moves.at(-1)).toMatchObject({ kind: 'fit', target: engineOf(facts).index.bounds, options: { duration: FIT_NETWORK_MS } });
   });
 
+  test('comes down to a station at street level, tilted in 3D, and draws back from it to the whole network', () => {
+    const { map, fake, ready, facts } = mapOf({ props: { viewMode: '3d' } });
+    ready();
+    map.closeUp(stationId('c'), 0);
+    expect(fake.moves.at(-1)).toMatchObject({ kind: 'ease', target: [2 * 0.0144, 51.5], options: { zoom: CHASE_ZOOM, pitch: VIEW_3D_PITCH, duration: 0 } });
+    map.fitNetwork(4000);
+    expect(fake.moves.at(-1)).toMatchObject({ kind: 'fit', target: engineOf(facts).index.bounds, options: { pitch: VIEW_3D_PITCH, duration: 4000 } });
+  });
+
   test('skips the change drawn in part to its end, then, between changes, starts the next at once', () => {
     const { map, frame, ready, named, playheads } = mapOf();
     ready();
@@ -698,6 +707,7 @@ describe('TransitMap', () => {
     map.zoomIn();
     map.zoomOut();
     map.fitNetwork();
+    map.closeUp(stationId('c'), 0);
     map.jumpTo({ center: [0, 0], zoom: 1 });
     map.destroy();
     fake.fire('click', { point: [0, 0] });
