@@ -3,7 +3,7 @@ import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import { lineId } from '@raillineage/schema/testing/ids';
 import type { LayerSpecification } from 'maplibre-gl';
 import { describe, expect, test } from 'vitest';
-import { BASEMAP_BUILDINGS } from '../../../src/layers/buildings.constants';
+import { BASEMAP_BUILDINGS, BUILDINGS_OPACITY } from '../../../src/layers/buildings.constants';
 import { LAYERS } from '../../../src/layers/ids.constants';
 import { MapLayers } from '../../../src/layers/stack.service';
 import { atZoom } from '../../../src/layers/style.utils';
@@ -82,19 +82,19 @@ describe('MapLayers', () => {
     layers.applyTheme(PALETTES.dark, true);
     layers.motion.show('trains', [TRAIN]);
     /**
-     * The buildings' visibility, and how high the trains' roofs are drawn next.
+     * The buildings' opacity, and how high the trains' roofs are drawn next.
      *
      * @returns Both.
      */
     const stood = () => {
       fake.webgl.draws.length = 0;
       fake.paint();
-      return [fake.layers.get(LAYERS.buildings)?.layout.visibility, (fake.webgl.draws.at(-1)?.uniforms.u_rises as number[]).at(-1)];
+      return [fake.layers.get(LAYERS.buildings)?.paint['fill-extrusion-opacity'], (fake.webgl.draws.at(-1)?.uniforms.u_rises as number[]).at(-1)];
     };
     layers.stand(true);
-    expect(stood()).toEqual(['visible', atZoom(TRAIN_STYLE.risePx, fake.view.zoom)]);
+    expect(stood()).toEqual([BUILDINGS_OPACITY, atZoom(TRAIN_STYLE.risePx, fake.view.zoom)]);
     layers.stand(false);
-    expect(stood()).toEqual(['none', 0]);
+    expect(stood()).toEqual([0, 0]);
   });
 
   test('fades the network and its stations behind what is over it, whatever the lines in focus; else brings those forward', () => {

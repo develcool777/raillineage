@@ -9,3 +9,6 @@ export const BUILDINGS_FULL_ZOOM = 15;
 
 /** How solid they stand: a little see-through, so the streets behind show. */
 export const BUILDINGS_OPACITY = 0.85;
+
+/** How long they take to fade in as the map tilts into 3D, or out as it lies flat, ms: as long as the tilt (`VIEW_TILT_MS`). */
+export const BUILDINGS_FADE_MS = 1200;

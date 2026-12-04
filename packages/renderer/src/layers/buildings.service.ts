@@ -1,13 +1,14 @@
 import type { ExpressionSpecification, Map as MapLibreMap } from 'maplibre-gl';
-import { BASEMAP_BUILDINGS, BUILDINGS_FULL_ZOOM, BUILDINGS_OPACITY, BUILDINGS_RISE_ZOOM } from './buildings.constants';
+import { BASEMAP_BUILDINGS, BUILDINGS_FADE_MS, BUILDINGS_FULL_ZOOM, BUILDINGS_OPACITY, BUILDINGS_RISE_ZOOM } from './buildings.constants';
 import { LAYERS } from './ids.constants';
 import { MapLayer } from './layer.service';
 import type { Palette } from './theme.types';
 
 /**
  * The basemap's own buildings standing in 3D, under the network: flat from afar, rising to their
- * heights as the camera comes down. Hidden until the map is seen in 3D; a basemap without buildings
- * has none.
+ * heights as the camera comes down. Hidden until the map is first seen in 3D, they fade in as it tilts
+ * and out as it lies flat, never there one frame and gone the next; faded out, MapLibre draws none.
+ * A basemap without buildings has none.
  */
 export class BuildingsLayer extends MapLayer {
   public constructor(map: MapLibreMap) {
@@ -15,7 +16,7 @@ export class BuildingsLayer extends MapLayer {
   }
 
   /**
-   * Adds the buildings, lying down.
+   * Adds the buildings, lying down, faded out.
    *
    * @param _font - Unused: nothing here is labelled.
    */
@@ -47,7 +48,8 @@ export class BuildingsLayer extends MapLayer {
       paint: {
         'fill-extrusion-height': rising('render_height'),
         'fill-extrusion-base': rising('render_min_height'),
-        'fill-extrusion-opacity': BUILDINGS_OPACITY,
+        'fill-extrusion-opacity': 0,
+        'fill-extrusion-opacity-transition': { duration: BUILDINGS_FADE_MS, delay: 0 },
       },
     });
   }
@@ -62,11 +64,13 @@ export class BuildingsLayer extends MapLayer {
   }
 
   /**
-   * Stands the buildings up, or lays them down.
+   * Stands the buildings up, fading in, or lays them down, fading out.
    *
    * @param shown - Whether they stand.
    */
   public show(shown: boolean): void {
-    if (this.map.getLayer(LAYERS.buildings)) this.map.setLayoutProperty(LAYERS.buildings, 'visibility', shown ? 'visible' : 'none');
+    if (!this.map.getLayer(LAYERS.buildings)) return;
+    if (shown) this.map.setLayoutProperty(LAYERS.buildings, 'visibility', 'visible');
+    this.map.setPaintProperty(LAYERS.buildings, 'fill-extrusion-opacity', shown ? BUILDINGS_OPACITY : 0);
   }
 }
