@@ -9,5 +9,5 @@ export type Chase = {
   bearing: number;
 };
 
-/** What the camera reads from the map's props: the room to keep clear, how it follows playback, the view, and the playback's speed. */
-export type CameraSettings = Pick<MapProps, 'padding' | 'camera' | 'viewMode' | 'speed'>;
+/** What the camera reads from the map's props: the room to keep clear, how it follows playback and how close in 3D, the view, and the playback's speed. */
+export type CameraSettings = Pick<MapProps, 'padding' | 'camera' | 'streetLevel' | 'viewMode' | 'speed'>;

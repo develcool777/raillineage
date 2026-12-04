@@ -29,7 +29,8 @@ import { chaseStartOf, followOf } from './camera.utils';
  * one-off moves, and playback. `follow` frames just the change, so a single new station gets a
  * close-up; `overview` frames the change with the network already on the map; `free` leaves the
  * camera to the user. Seen in 3D, `follow` flies down to where a change starts and then moves with it
- * as it is drawn, frame by frame, as a drone following a new line.
+ * as it is drawn, frame by frame, as a drone following a new line; a change that grows no stretch,
+ * when the settings keep street level for stretches (`streetLevel`), it frames from above, still tilted.
  */
 export class CameraDirector {
   /** The map whose camera this moves. */
@@ -161,7 +162,7 @@ export class CameraDirector {
     if (this.mode === 'overview') for (const station of stationsOnMap) points.push(coordOf(station));
     const bounds = boundsOf(points);
     if (!bounds) return 0;
-    if (this.viewMode === '3d' && this.mode === 'follow') return this.flyToStart(animation, bounds, Math.max(MIN_MOVE_MS, durationMs));
+    if (this.ridesAlong(animation)) return this.flyToStart(animation, bounds, Math.max(MIN_MOVE_MS, durationMs));
     const maxZoom = this.closestZoom(points.length);
     if (this.frames(points, bounds, maxZoom)) return 0;
     const moveMs = Math.max(MIN_MOVE_MS, durationMs);
@@ -204,6 +205,19 @@ export class CameraDirector {
     if (this.viewMode !== '3d' || this.mode !== 'follow' || !this.chase || !target || this.map.isMoving()) return;
     this.chase = followOf(this.chase, target, seconds);
     this.map.jumpTo({ center: this.chase.center, bearing: this.chase.bearing });
+  }
+
+  /**
+   * Whether the camera comes down to street level for a change, to ride along it as it is drawn: in 3D,
+   * following, for every change or only for a stretch, as the settings say. Any other is framed as on
+   * the flat map, the view still tilted.
+   *
+   * @param animation - The change's animation.
+   * @returns Whether it flies down to where the change starts.
+   */
+  private ridesAlong(animation: StepAnimation): boolean {
+    if (this.viewMode !== '3d' || this.mode !== 'follow') return false;
+    return this.settings().streetLevel === 'every' || animation.stretch !== null;
   }
 
   /**

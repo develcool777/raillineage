@@ -42,7 +42,9 @@ at the line's pace on every stretch: it keeps the front's pace on the whole, ove
 it sits on the line's middle over a short stretch round where it is, so a sharp bend is rounded, and
 faces from a little behind to a little ahead, so it turns before a bend, smoothly, never in it
 (`chaseAlong`). To where the next change starts it flies, up over the city and down there, the
-farther the longer (`CHASE_FLIGHT_MS_PER_KM`), never cutting. The minimap, a second map, takes the line
+farther the longer (`CHASE_FLIGHT_MS_PER_KM`), never cutting. Told to keep street level for stretches (`streetLevel:
+'stretches'`), it rides along only a stretch opening or closing, and frames any other change, a
+station, a rename, lines' colours, from above as the flat map does, still tilted. The minimap, a second map, takes the line
 growing at most thirty times a second, and outlines the camera's view with an element over it, placed every frame. A station reached is linked to those it changes to as the front
 gets there, ringed as an interchange from then. A closed stretch plays the same way backwards
 (`retreatOf`): one front retracts from its far end to the network that stays, at the same pace,

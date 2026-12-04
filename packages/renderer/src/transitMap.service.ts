@@ -267,6 +267,7 @@ export class TransitMap {
       // The camera reads them each time it frames; a change waits as long as the camera's move to it
       // takes, a free camera's none (`Playback.focusActive`).
       camera: () => {},
+      streetLevel: () => {},
       padding: () => {},
       cover: () => this.camera.coverEdges(this.props.current.cover),
     };

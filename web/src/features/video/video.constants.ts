@@ -4,6 +4,12 @@ import type { VideoFraming, VideoPadding, VideoScene } from '~/features/video/vi
 /** How fast the history plays unless its address asks otherwise (`speed`): a little slower than the explorer's does at first, each change given time to be read. */
 export const VIDEO_SPEED = 1.5;
 
+/**
+ * How much faster than its history a plan plays, the speed asked times this: a plan's lines are long
+ * and many, and every station on them new, so ridden at the history's pace it would outlast it.
+ */
+export const VIDEO_PLAN_PACE = 4 / 3;
+
 /** The speeds a video can be asked to play at (`?speed=`), its setup page's choices. */
 export const VIDEO_SPEEDS: readonly number[] = [1, 1.25, 1.5, 2];
 

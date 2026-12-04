@@ -37,7 +37,7 @@ const stepAfter = (date: string) => {
   const fake = fakeMap();
   const coordOf = (station: string) => playback.index.coordOf(stationId(station));
   // The props the camera reads: changed here as the app would change them.
-  const settings: CameraSettings = { padding: PADDING, camera: 'follow', viewMode: '2d', speed: 1 };
+  const settings: CameraSettings = { padding: PADDING, camera: 'follow', streetLevel: 'every', viewMode: '2d', speed: 1 };
   const camera = new CameraDirector(fake.map, () => settings);
   const view = (mode: ViewMode) => {
     settings.viewMode = mode;
@@ -128,6 +128,25 @@ describe('CameraDirector', () => {
     fake.view.center = [start[0] + 100 * 0.0144, start[1]];
     expect(camera.focusStep(animation, new Set(), coordOf, 200)).toBe(CHASE_FLIGHT_MAX_MS);
     expect(fake.moves.map(move => move.kind)).not.toContain('jump');
+  });
+
+  test('in 3D, comes down to street level only for a stretch when told so, framing any other change from above, still tilted', () => {
+    const lone = stepAfter('1915-01-01');
+    lone.view('3d');
+    lone.settings.streetLevel = 'stretches';
+    lone.camera.focusStep(lone.animation, new Set(), lone.coordOf, 1000);
+    // From the whole city, in as close as a lone station is framed on the flat map, no closer.
+    expect(lone.fake.moves.at(-1)).toMatchObject({ kind: 'fit', options: { pitch: VIEW_3D_PITCH, maxZoom: STATION_MIN_ZOOM } });
+    // Every change, as by default: down to it.
+    lone.settings.streetLevel = 'every';
+    lone.camera.focusStep(lone.animation, new Set(), lone.coordOf, 1000);
+    expect(lone.fake.moves.at(-1)).toMatchObject({ kind: 'fly', options: { zoom: CHASE_ZOOM } });
+    // A stretch is ridden along either way.
+    const stretch = stepAfter('1905-01-01');
+    stretch.view('3d');
+    stretch.settings.streetLevel = 'stretches';
+    stretch.camera.focusStep(stretch.animation, new Set(), stretch.coordOf, 1000);
+    expect(stretch.fake.moves.at(-1)).toMatchObject({ kind: 'fly', options: { zoom: CHASE_ZOOM } });
   });
 
   test('in 3D, flies across the city the quicker the faster playback goes, never quicker than a calm move', () => {

@@ -4,7 +4,7 @@ import type { ChangeInfo, PlanInfo } from '@raillineage/network/facts.types';
 import type { MapProps } from '@raillineage/renderer/transitMap.types';
 import { videoPagePathOf } from '@raillineage/video/recording.utils';
 import type { VideoPageState } from '@raillineage/video/videoPage.types';
-import { FADE_MS, PLAN_INTRO_MS, SCENE_MS, VIDEO_PADDING_SHARES, VIDEO_SPEED, VIDEO_SPEEDS } from '~/features/video/video.constants';
+import { FADE_MS, PLAN_INTRO_MS, SCENE_MS, VIDEO_PADDING_SHARES, VIDEO_PLAN_PACE, VIDEO_SPEED, VIDEO_SPEEDS } from '~/features/video/video.constants';
 import type {
   VideoAsked,
   VideoBeat,
@@ -22,15 +22,15 @@ import { fadedIn } from '~/utils/motion.utils';
  * A video's script, every beat in order. It opens on where it ends, the whole network flat as the video
  * leaves it, filling the frame, its plan built if it plays one, the title over it; then
  * its history from the first change, the whole network flat, and its numbers round it, which its end
- * card comes in over. With a plan it goes on past them: the plan played from today, the network with
- * it built flat, and the plan's end card beside it.
+ * card comes in over. With a plan it goes on past them: the plan played from today, faster than the
+ * history (`VIDEO_PLAN_PACE`), the network with it built flat, and the plan's end card beside it.
  *
  * @param plan - The plan it plays; `null` for none.
  * @returns The beats.
  */
 export const videoScriptOf = (plan: PlanInfo | null): VideoBeat[] => {
-  const asBuilt = (scene: VideoScene, framing: VideoFraming): VideoBeat => ({ scene, plan: null, framing });
-  const asLeft = (scene: VideoScene, framing: VideoFraming): VideoBeat => ({ scene, plan, framing });
+  const asBuilt = (scene: VideoScene, framing: VideoFraming): VideoBeat => ({ scene, plan: null, framing, pace: 1 });
+  const asLeft = (scene: VideoScene, framing: VideoFraming): VideoBeat => ({ scene, plan, framing, pace: 1 });
   const story = [
     asLeft('ready', 'opening'),
     asLeft('title', 'opening'),
@@ -39,8 +39,8 @@ export const videoScriptOf = (plan: PlanInfo | null): VideoBeat[] => {
     asBuilt('insights', 'insights'),
   ];
   if (!plan) return [...story, asBuilt('end', 'insights'), asBuilt('done', 'insights')];
-  const ending = (['end', 'done'] as const).map((scene): VideoBeat => ({ scene, plan, framing: 'ending' }));
-  return [...story, { scene: 'plan', plan, framing: 'playing' }, asLeft('overview', 'whole'), ...ending];
+  const ending = (['end', 'done'] as const).map(scene => asLeft(scene, 'ending'));
+  return [...story, { scene: 'plan', plan, framing: 'playing', pace: VIDEO_PLAN_PACE }, asLeft('overview', 'whole'), ...ending];
 };
 
 /**
@@ -272,10 +272,12 @@ export const videoAddressOf = (city: string, asked: VideoAsked): string => addre
 export const videoSetupAddressOf = (city: string, asked: VideoAsked): string => addressOf(`/${encodeURIComponent(city)}/video/`, asked);
 
 /**
- * What the map shows in a video: the network, dark, at the pace asked, without the basemap's street
+ * What the map shows in a video: the network, dark, at the beat's pace, without the basemap's street
  * names, a plan's track bold wherever one is built, framing clear of what lies over it; seen as asked
  * while it plays, otherwise flat, and with the panels round it the city's coverage
- * drawn within its outline.
+ * drawn within its outline. In 3D the camera comes down to street level only to ride along a line
+ * opening or closing; a station, a rename, lines' colours it shows from above, still tilted, and
+ * moves on.
  *
  * @param input - The network shown, the frame's size, how it was asked to be seen, the beat's framing, the outline.
  * @returns The map's props.
@@ -287,6 +289,7 @@ export const videoMapPropsOf = (input: VideoMapInput): Pick<MapProps, 'facts'> &
   overlay: input.framing === 'insights' && input.boundary ? { kind: 'coverage', metres: COVERAGE_DEFAULT_METRES } : null,
   boundary: input.boundary,
   speed: input.speed,
+  streetLevel: 'stretches',
   streetLabels: false,
   boldPlans: true,
   padding: videoPaddingOf(input.size, input.framing),
