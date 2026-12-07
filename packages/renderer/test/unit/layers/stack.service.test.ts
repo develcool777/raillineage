@@ -71,7 +71,8 @@ describe('MapLayers', () => {
     const { fake, layers } = installed();
     layers.applyTheme(PALETTES.light, true);
     expect(fake.layers.get(LAND_LAYER.id)?.paint['background-color']).toBe(PALETTES.light.background);
-    expect(fake.layers.get(LAYERS.buildings)?.paint['fill-extrusion-color']).toBe(PALETTES.light.landuse);
+    expect(fake.layers.get(LAYERS.buildings)?.paint['fill-extrusion-color']).toBe(PALETTES.light.standingBuilding);
+    expect(fake.light.current).toMatchObject({ color: PALETTES.light.buildingLight, intensity: PALETTES.light.buildingLightIntensity });
     layers.motion.show('trains', [TRAIN]);
     fake.paint();
     expect((fake.webgl.draws.at(-1)?.uniforms.u_colors as number[]).slice(-3)).toEqual(rgbOf(PALETTES.light.trainBody));
