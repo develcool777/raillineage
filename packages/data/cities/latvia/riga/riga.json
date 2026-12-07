@@ -17,7 +17,7 @@
       },
       "stations": {
         "aurora": {"name":"Aurora","coordinate":[24.07242,56.93596]},
-        "centrala": {"name":"Centrālā","coordinate":[24.1205,56.947]},
+        "centrala": {"name":"Central","names":{"lv":"Centrālā"},"coordinate":[24.1205,56.947]},
         "daugava": {"name":"Daugava","coordinate":[24.096,56.9422]},
         "kirova": {"name":"Kirova","coordinate":[24.11792,56.95436]},
         "oskalni": {"name":"Oškalni","coordinate":[24.1563,56.9655]},

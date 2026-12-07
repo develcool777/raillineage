@@ -18,7 +18,7 @@
       "stations": {
         "martanovicova": {"name":"Martanovičova","coordinate":[17.1191,48.142]},
         "mlynske-nivy": {"name":"Mlynské Nivy","coordinate":[17.1245,48.1464]},
-        "petrzalka-centrum": {"name":"Petržalka Centrum","coordinate":[17.11686,48.12769]}
+        "petrzalka-centrum": {"name":"Petržalka Centre","names":{"sk":"Petržalka Centrum"},"coordinate":[17.11686,48.12769]}
       },
       "sections": [
         {"line":"t","stations":["petrzalka-centrum","martanovicova","mlynske-nivy"]}
@@ -33,14 +33,14 @@
         "b": {"name":"B","names":{"sk":"Trasa B"},"network":"metro","mode":"metro","color":"#E4312B"}
       },
       "stations": {
-        "dunaj": {"name":"Dunaj","coordinate":[17.117,48.141]},
-        "haje-juh": {"name":"Háje Juh","coordinate":[17.10857,48.11718]},
-        "haje-sever": {"name":"Háje Sever","coordinate":[17.113,48.1222]},
-        "hlavne-nadrazie": {"name":"Hlavné Nádražie","coordinate":[17.10708,48.15809]},
-        "luky-juh": {"name":"Lúky Juh","coordinate":[17.10929,48.1]},
-        "luky-sever": {"name":"Lúky Sever","coordinate":[17.10795,48.11045]},
+        "dunaj": {"name":"Danube","names":{"sk":"Dunaj"},"coordinate":[17.117,48.141]},
+        "haje-juh": {"name":"Háje South","names":{"sk":"Háje Juh"},"coordinate":[17.10857,48.11718]},
+        "haje-sever": {"name":"Háje North","names":{"sk":"Háje Sever"},"coordinate":[17.113,48.1222]},
+        "hlavne-nadrazie": {"name":"Main Station","names":{"sk":"Hlavné Nádražie"},"coordinate":[17.10708,48.15809]},
+        "luky-juh": {"name":"Lúky South","names":{"sk":"Lúky Juh"},"coordinate":[17.10929,48.1]},
+        "luky-sever": {"name":"Lúky North","names":{"sk":"Lúky Sever"},"coordinate":[17.10795,48.11045]},
         "obchodna": {"name":"Obchodná","coordinate":[17.1075,48.1462]},
-        "petrzalka-centrum": {"name":"Petržalka Centrum","coordinate":[17.11686,48.12769]},
+        "petrzalka-centrum": {"name":"Petržalka Centre","names":{"sk":"Petržalka Centrum"},"coordinate":[17.11686,48.12769]},
         "prior": {"name":"Prior","coordinate":[17.11415,48.14527]}
       },
       "sections": [
@@ -58,16 +58,16 @@
       },
       "stations": {
         "drazdiak": {"name":"Draždiak","coordinate":[17.10752,48.10494]},
-        "dunaj": {"name":"Dunaj","coordinate":[17.117,48.141]},
-        "haje-juh": {"name":"Háje Juh","coordinate":[17.10857,48.11718]},
-        "haje-sever": {"name":"Háje Sever","coordinate":[17.113,48.1222]},
-        "hlavna-stanica": {"name":"Hlavná stanica","coordinate":[17.10708,48.15809]},
+        "dunaj": {"name":"Danube","names":{"sk":"Dunaj"},"coordinate":[17.117,48.141]},
+        "haje-juh": {"name":"Háje South","names":{"sk":"Háje Juh"},"coordinate":[17.10857,48.11718]},
+        "haje-sever": {"name":"Háje North","names":{"sk":"Háje Sever"},"coordinate":[17.113,48.1222]},
+        "hlavna-stanica": {"name":"Main Station","names":{"sk":"Hlavná stanica"},"coordinate":[17.10708,48.15809]},
         "janikov-dvor": {"name":"Janíkov dvor","coordinate":[17.10928,48.0939]},
-        "kamenne-namestie": {"name":"Kamenné námestie","coordinate":[17.11415,48.14527]},
-        "luky-juh": {"name":"Lúky Juh","coordinate":[17.10929,48.1]},
-        "luky-sever": {"name":"Lúky Sever","coordinate":[17.10795,48.11045]},
+        "kamenne-namestie": {"name":"Stone Square","names":{"sk":"Kamenné námestie"},"coordinate":[17.11415,48.14527]},
+        "luky-juh": {"name":"Lúky South","names":{"sk":"Lúky Juh"},"coordinate":[17.10929,48.1]},
+        "luky-sever": {"name":"Lúky North","names":{"sk":"Lúky Sever"},"coordinate":[17.10795,48.11045]},
         "obchodna": {"name":"Obchodná","coordinate":[17.1075,48.1462]},
-        "petrzalka-centrum": {"name":"Petržalka Centrum","coordinate":[17.11686,48.12769]},
+        "petrzalka-centrum": {"name":"Petržalka Centre","names":{"sk":"Petržalka Centrum"},"coordinate":[17.11686,48.12769]},
         "trnavske-myto": {"name":"Trnavské mýto","coordinate":[17.1275,48.15783]}
       },
       "sections": [
