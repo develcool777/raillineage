@@ -20,6 +20,8 @@ export type FakeMap = {
   states: Map<string, Record<string, number>>;
   /** The layers, by id, in the order added: a layer that draws itself among them, as its id and type. */
   layers: Map<string, FakeLayer>;
+  /** The light on what stands in 3D, as last set; `null` for MapLibre's own. */
+  light: { current: Record<string, unknown> | null };
   /** The layers that draw themselves, by id: added to the context as they are added to the map. */
   custom: Map<string, CustomLayerInterface>;
   /** The context they draw in. */

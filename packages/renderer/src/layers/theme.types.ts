@@ -5,6 +5,11 @@ export type Palette = {
   green: string;
   landuse: string;
   building: string;
+  /** Buildings standing in 3D: a shade off the ground, so they read as built, lit by `buildingLight`. */
+  standingBuilding: string;
+  /** The light on buildings standing in 3D, and how strong: walls facing it lighter, the rest in shade. */
+  buildingLight: string;
+  buildingLightIntensity: number;
   road: string;
   majorRoad: string;
   rail: string;
