@@ -1,13 +1,18 @@
+import { yearOf } from '@raillineage/core/date.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { StepInfo } from '@raillineage/network/facts.types';
 import type { TransitMap } from '@raillineage/renderer/transitMap.service';
 import type { Credit, TimeState, ViewMode } from '@raillineage/renderer/transitMap.types';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { Network } from '@raillineage/schema/network.types';
+import type { SoundCue } from '@raillineage/video/videoPage.types';
 import { defineStore } from 'pinia';
 import { computed, markRaw, ref, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';
 import { insightsMotionOf, planGainOf, videoInsightsOf } from '~/features/video/insights/insights.utils';
+import { SOUND_VOICES } from '~/features/video/sound/sound.constants';
+import type { VideoSound } from '~/features/video/sound/sound.types';
+import { sceneSoundsOf, soundCueOf, soundHeard, stationsSound, stepSoundOf } from '~/features/video/sound/sound.utils';
 import { OPENING_REVEAL_MS, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
 import type { VideoBeat, VideoCut, VideoOpening, VideoSize } from '~/features/video/video.types';
 import {
@@ -71,12 +76,24 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const credits = shallowRef<Credit[]>([]);
   /** The map, while mounted. */
   const map = shallowRef<TransitMap | null>(null);
+  /** When the video was started, on the page's clock, which its sounds count from; `null` until it is. */
+  const startedAt = ref<number | null>(null);
+  /** Every sound asked for since, for the recorder (`VideoPageHandle.sounds`): added to, never watched. */
+  const sounds = shallowRef<SoundCue[]>([]);
+  /** When each sound was last heard, ms since the start. */
+  const heardAt = ref<Partial<Record<VideoSound, number>>>({});
+  /** How many notes of the melody have played. */
+  const notesPlayed = ref(0);
+  /** How many of the change playing's stations have appeared. */
+  const stationsShown = ref(0);
 
   // ---- Getters
   /** The beat the video is at; `null` while its map loads. */
   const beat = computed(() => script.value[beatIndex.value] ?? null);
   /** The scene shown. */
   const scene = computed(() => beat.value?.scene ?? 'loading');
+  /** Whether the history or a plan plays: what moves on with the map's playback, and sounds as it does. */
+  const playing = computed(() => scene.value === 'history' || scene.value === 'plan');
   /** How the map is seen. */
   const framing = computed(() => beat.value?.framing ?? 'playing');
   /** The plan laid on the network, for the end card; `null` while none is. */
@@ -129,6 +146,21 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
 
   // ---- Actions
   /**
+   * Asks for a sound, from now or a while after, once the video has started, unless it was heard too
+   * lately (`soundHeard`); a note of the melody moves it on.
+   *
+   * @param sound - The sound.
+   * @param afterMs - How long after now, ms.
+   */
+  const hear = (sound: VideoSound, afterMs = 0) => {
+    if (startedAt.value === null) return;
+    const atMs = now.value - startedAt.value + afterMs;
+    if (!soundHeard(sound, atMs, heardAt.value[sound])) return;
+    heardAt.value[sound] = atMs;
+    sounds.value.push(soundCueOf(sound, atMs, notesPlayed.value));
+    if (SOUND_VOICES[sound].melodic) notesPlayed.value += 1;
+  };
+  /**
    * Moves the video on to its next beat: the map given what the beat shows, then told what it does with
    * it, as a command acts on the props the map has: ready, at the network's end, close in at its heart
    * at once; the title, rising from there to the whole network, flat; the history played from its start, the plan from its start on the
@@ -138,6 +170,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const ADVANCE = () => {
     beatIndex.value++;
     sceneStartedAt.value = now.value;
+    for (const { sound, afterMs } of sceneSoundsOf(scene.value)) hear(sound, afterMs);
     if (mapProps.value) map.value?.update(mapProps.value);
     switch (scene.value) {
       case 'ready': {
@@ -186,6 +219,11 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     captionGoneAt.value = null;
     credits.value = [];
     map.value = null;
+    startedAt.value = null;
+    sounds.value = [];
+    heardAt.value = {};
+    notesPlayed.value = 0;
+    stationsShown.value = 0;
   };
   /**
    * Fetches the city's outline, which coverage is measured within; one that comes once another city
@@ -243,7 +281,9 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   };
   /** Starts the video, once ready. */
   const START = () => {
-    if (scene.value === 'ready') ADVANCE();
+    if (scene.value !== 'ready') return;
+    startedAt.value = now.value;
+    ADVANCE();
   };
   /**
    * A frame: the clock moved on, and the video with it as its scene's time runs out.
@@ -255,28 +295,47 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     if (sceneEnded(scene.value, frameTime - sceneStartedAt.value)) ADVANCE();
   };
   /**
-   * The history moved on.
+   * The history moved on: a year gone by as it plays ticks, and a change sounds as it starts to draw
+   * (`stepSoundOf`), not as the camera sets off for it.
    *
    * @param state - Where it is.
    */
   const SET_TIME = (state: TimeState) => {
+    const before = time.value;
     time.value = state;
+    if (!before || !playing.value) return;
+    if (yearOf(state.time) !== yearOf(before.time)) hear('year');
+    const drawing = state.progress > 0 && (before.progress === 0 || before.cursor !== state.cursor);
+    const sound = caption.value && stepSoundOf(caption.value.kind);
+    if (drawing && sound) hear(sound);
   };
   /**
-   * A change starts, captioned; or its caption should go.
+   * A change starts, captioned, none of its stations shown yet; or its caption should go.
    *
    * @param step - The change, or `null`.
    */
   const SET_STEP = (step: StepInfo | null) => {
     if (step) {
+      stationsShown.value = 0;
       caption.value = step;
       captionShownAt.value = now.value;
       captionGoneAt.value = null;
     } else captionGoneAt.value ??= now.value;
   };
+  /**
+   * More of the change playing's stations have appeared: each sounds the melody's next note, if the
+   * change is a line opening or a station added (`stationsSound`).
+   *
+   * @param appeared - How many have appeared.
+   */
+  const SET_STATIONS_SHOWN = (appeared: number) => {
+    const more = appeared > stationsShown.value;
+    stationsShown.value = appeared;
+    if (more && caption.value && stationsSound(caption.value.kind) && playing.value) hear('station');
+  };
   /** The history, or the plan, has played to its end: on to the next beat. */
   const END_PLAYBACK = () => {
-    if (scene.value === 'history' || scene.value === 'plan') ADVANCE();
+    if (playing.value) ADVANCE();
   };
 
   return {
@@ -300,9 +359,15 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     captionGoneAt,
     credits,
     map,
+    startedAt,
+    sounds,
+    heardAt,
+    notesPlayed,
+    stationsShown,
     // Getters
     beat,
     scene,
+    playing,
     framing,
     plan,
     planFacts,
@@ -326,6 +391,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     TICK,
     SET_TIME,
     SET_STEP,
+    SET_STATIONS_SHOWN,
     END_PLAYBACK,
   };
 });

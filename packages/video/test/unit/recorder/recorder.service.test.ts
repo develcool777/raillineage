@@ -1,14 +1,14 @@
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { BrowserContext } from 'playwright-core';
 import { describe, expect, onTestFinished, test, vi } from 'vitest';
-import { OPEN_TIMEOUT_MS, WARM_UP_SECONDS } from '../../../src/recorder/recorder.constants.ts';
+import { OPEN_TIMEOUT_MS, SAMPLE_RATE, WARM_UP_SECONDS } from '../../../src/recorder/recorder.constants.ts';
 import { VideoRecorder } from '../../../src/recorder/recorder.service.ts';
 import type { Recording, RecordingPhase, RecordingStatus } from '../../../src/recorder/recorder.types.ts';
-import { drawnOnceHeld, pageUrlOf, recordingOf, writingOf } from '../../../src/recorder/recorder.utils.ts';
-import type { RecordedWindow, VideoPageState } from '../../../src/recorder/videoPage.types.ts';
+import { drawnOnceHeld, pageUrlOf, recordingOf, soundFilesOf, writingOf } from '../../../src/recorder/recorder.utils.ts';
+import type { RecordedWindow, SoundCue, VideoPageState } from '../../../src/recorder/videoPage.types.ts';
 
 /** The folder the command was typed in. */
 const TYPED_IN = '/home/someone/raillineage';
@@ -29,9 +29,18 @@ const FPS = 4;
  * @param behaviour.onFrame - What else a frame moves.
  * @param behaviour.shotMs - How long a picture takes, ms.
  * @param behaviour.picture - What a picture is: a few bytes unless said.
+ * @param behaviour.sounds - The sounds it asks for; none, with no way to ask, unless said.
  * @returns A browser with that page in it, and what was done to the page.
  */
-const browserWith = ({ readyAfter = 2, playsFor = Infinity, drawnAfter = 0, onFrame = () => {}, shotMs = 0, picture = FRAME }) => {
+const browserWith = ({
+  readyAfter = 2,
+  playsFor = Infinity,
+  drawnAfter = 0,
+  onFrame = () => {},
+  shotMs = 0,
+  picture = FRAME,
+  sounds = undefined as SoundCue[] | undefined,
+}) => {
   const seen = {
     loads: [] as string[],
     starts: 0,
@@ -71,6 +80,7 @@ const browserWith = ({ readyAfter = 2, playsFor = Infinity, drawnAfter = 0, onFr
         timesAsked += 1;
         return timesAsked > drawnAfter;
       },
+      ...(sounds && { sounds: () => sounds }),
     },
   };
   vi.stubGlobal('window', scope);
@@ -150,6 +160,23 @@ const recordingApart = (script: string, overrides: Partial<Recording> = {}) => {
 const KEEPS_FRAMES = 'cat > "$out"';
 
 /**
+ * A stand-in ffmpeg that keeps the frames it is given, and, asked to give the video its sound, writes
+ * the video it was given with `+sound` after it, keeping the soundtrack it was given as `heard.wav` and
+ * how it was called as `called`, both beside it.
+ */
+const KEEPS_SOUND = `here="$(dirname "$out")"
+case "$*" in
+  *filter_complex*)
+    echo "$*" > "$here/called"
+    for given; do case "$given" in *.wav) cp "$given" "$here/heard.wav";; esac; done
+    { cat "$here/.kyiv.mp4"; printf '+sound'; } > "$out";;
+  *) cat > "$out";;
+esac`;
+
+/** A sound the page asks for: a short tone a second in. */
+const SOUND: SoundCue = { atMs: 1000, tone: { partials: [{ hz: 440, level: 1 }], attackMs: 5, releaseMs: 100 }, gain: 0.5 };
+
+/**
  * What a recording's status file says now.
  *
  * @param recording - The recording, which names its status file.
@@ -190,6 +217,39 @@ describe('VideoRecorder', () => {
     await new VideoRecorder({ launch: () => Promise.resolve(context), ffmpeg, report: vi.fn() }).record(recording);
     expect(readFileSync(recording.out)).toEqual(Buffer.concat(Array.from({ length: FPS }, () => FRAME)));
     expect(existsSync(writingOf(recording.out))).toBe(false);
+  });
+
+  test("gives the video the page's sounds, made into a soundtrack laid beside its picture, in its place, what it was made of gone", async () => {
+    const { context } = browserWith({ playsFor: 2000, sounds: [SOUND] });
+    const { recording, ffmpeg } = recordingApart(KEEPS_SOUND, { rehearse: false });
+    const report = vi.fn();
+    await new VideoRecorder({ launch: () => Promise.resolve(context), ffmpeg, report }).record(recording);
+    const frames = 2 * FPS;
+    expect(readFileSync(recording.out).toString()).toBe(`${'frame'.repeat(frames)}+sound`);
+    const folder = dirname(recording.out);
+    const heard = readFileSync(join(folder, 'heard.wav'));
+    // As long as the video: two seconds of 16-bit samples, after its 44-byte header.
+    expect(heard).toHaveLength(44 + 2 * SAMPLE_RATE * 2);
+    expect(readFileSync(join(folder, 'called'), 'utf8')).not.toContain('stream_loop');
+    expect(report).toHaveBeenCalledWith('sound: 1 sounds');
+    expect([writingOf(recording.out), soundFilesOf(recording.out).soundtrack, soundFilesOf(recording.out).sounded].filter(file => existsSync(file))).toEqual(
+      [],
+    );
+  });
+
+  test('lays music under the sounds when given, and says so before Chrome starts when there is none where it says', async () => {
+    const folder = folderApart();
+    const music = join(folder, 'calm.mp3');
+    writeFileSync(music, 'music');
+    const { context } = browserWith({ playsFor: 1000 });
+    const { recording, ffmpeg } = recordingApart(KEEPS_SOUND, { rehearse: false, music });
+    await new VideoRecorder({ launch: () => Promise.resolve(context), ffmpeg, report: vi.fn() }).record(recording);
+    expect(readFileSync(join(dirname(recording.out), 'called'), 'utf8')).toContain(`-stream_loop -1 -i ${music}`);
+
+    const launch = vi.fn();
+    const missing = { ...recording, music: join(folder, 'none.mp3') };
+    await expect(new VideoRecorder({ launch, ffmpeg, report: vi.fn() }).record(missing)).rejects.toThrow(`no music at ${missing.music}`);
+    expect(launch).not.toHaveBeenCalled();
   });
 
   test("cuts the page's live connections to the server, which would have it reload when a file changes", async () => {

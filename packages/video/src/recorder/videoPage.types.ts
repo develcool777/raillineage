@@ -3,7 +3,7 @@
  * which it installs before the page's scripts run (`installRecordingClock`), and the page's handle,
  * which the page sets once it can say where it is. `web` keeps its side, for its video page
  * (`web/src/features/video/`) and its explorer (`web/src/features/explorer/`); the recorder, this one,
- * records a page from `start` until `done`, and knows no more of it.
+ * records a page from `start` until `done`, and what it asks to be heard, and knows no more of it.
  */
 
 /** The clock a page under recording runs on: moved only by the recorder, a frame at a time. */
@@ -19,7 +19,20 @@ export type RecorderClock = {
 /** Where a page is: loading, ready to start, playing, or over, all of it shown. */
 export type VideoPageState = 'loading' | 'ready' | 'playing' | 'done';
 
-/** What a page offers the recorder: where it is, how to start it once `ready`, and when a frame can be taken. */
+/** One partial of a tone: a sine at a frequency, Hz, gliding to another over the tone's length if `toHz` says, at a level, 0 to 1. */
+export type TonePartial = { hz: number; toHz?: number; level: number };
+
+/**
+ * A sound as a page asks for it: its partials summed, under one envelope, rising over `attackMs` and
+ * dying away over `releaseMs` (to a thousandth, -60 dB). Said as data, so the recorder makes it the same
+ * on every take, and knows nothing of what it means.
+ */
+export type Tone = { partials: TonePartial[]; attackMs: number; releaseMs: number };
+
+/** A sound to be heard in the video: the tone, at a gain, 0 to 1, from a time, ms since the page was started, on its clock. */
+export type SoundCue = { atMs: number; tone: Tone; gain: number };
+
+/** What a page offers the recorder: where it is, how to start it once `ready`, when a frame can be taken, and what it asks to be heard. */
 export type VideoPageHandle = {
   state: () => VideoPageState;
   start: () => void;
@@ -28,6 +41,8 @@ export type VideoPageHandle = {
    * move or a pulse under way finishes only as the clock moves.
    */
   drawn: () => boolean;
+  /** Every sound it has asked for since it was started, read once it is over; a page with none has no sound. */
+  sounds?: () => SoundCue[];
 };
 
 /** A page's window under recording: the recorder's clock, and the page's handle. */
