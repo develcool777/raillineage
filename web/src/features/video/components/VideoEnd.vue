@@ -3,7 +3,7 @@
   <div
     v-if="shown > 0"
     class="absolute bottom-[3vmin] flex flex-col items-center gap-[0.8vmin] text-center"
-    :style="{ insetInline: `${INSIGHTS_CLEAR_VW}vw`, opacity: shown, transform: `translateY(${(1 - shown) * 2}vmin)` }">
+    :style="{ insetInline: `${clear}vw`, opacity: shown, transform: `translateY(${(1 - shown) * 2}vmin)` }">
     <h2 class="text-[6vmin] leading-none font-extrabold tracking-tight">{{ name }} today</h2>
     <p v-if="stats" class="text-[2.6vmin] font-medium text-white/85">
       <ReelNumber :count="countOf(0, stats.lines, counted)" /> {{ pluralOf(stats.lines, 'line') }} · <ReelNumber :count="countOf(0, stats.stations, counted)" />
@@ -17,7 +17,6 @@
 
 <script setup lang="ts">
   import type { NetworkStats } from '@raillineage/network/facts.types';
-  import { INSIGHTS_CLEAR_VW } from '~/features/video/insights/insights.constants';
   import { countOf } from '~/utils/count.utils';
   import { pluralOf } from '~/utils/format.utils';
 
@@ -28,6 +27,8 @@
     stats: NetworkStats | null;
     /** How long its numbers have counted, ms. */
     counted: number;
+    /** How far it keeps from each side, in `vw` (`END_CLEAR_VW`). */
+    clear: number;
     /** Where the site is, as said (`example.org`). */
     address: string;
     /** How much of it shows, 0 to 1. */

@@ -21,11 +21,13 @@ const statusWith = (overrides: Partial<RecordingStatus> = {}): RecordingStatus =
 
 describe('RecordUtils', () => {
   describe('videoNameOf', () => {
-    test("names the city and the plan, the city once where the plan's id starts with it, and a flat one -2d", () => {
-      expect(videoNameOf('kyiv', null, '3d')).toBe('kyiv.mp4');
-      expect(videoNameOf('kyiv', 'kyiv-2070', '3d')).toBe('kyiv-2070.mp4');
-      expect(videoNameOf('kyiv', 'long-term', '3d')).toBe('kyiv-long-term.mp4');
-      expect(videoNameOf('kyiv', 'long-term', '2d')).toBe('kyiv-long-term-2d.mp4');
+    test("names the city and the plan, the city once where the plan's id starts with it, or a Short -short, which plays none; and a flat one -2d", () => {
+      expect(videoNameOf('kyiv', null, '3d', 'full')).toBe('kyiv.mp4');
+      expect(videoNameOf('kyiv', 'kyiv-2070', '3d', 'full')).toBe('kyiv-2070.mp4');
+      expect(videoNameOf('kyiv', 'long-term', '3d', 'full')).toBe('kyiv-long-term.mp4');
+      expect(videoNameOf('kyiv', 'long-term', '2d', 'full')).toBe('kyiv-long-term-2d.mp4');
+      expect(videoNameOf('kyiv', 'kyiv-2070', '3d', 'short')).toBe('kyiv-short.mp4');
+      expect(videoNameOf('kyiv', null, '2d', 'short')).toBe('kyiv-short-2d.mp4');
     });
   });
 

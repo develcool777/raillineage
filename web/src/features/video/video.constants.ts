@@ -1,5 +1,5 @@
 import { INSIGHTS_CLEAR_VW } from '~/features/video/insights/insights.constants';
-import type { VideoFraming, VideoPadding, VideoScene } from '~/features/video/video.types';
+import type { VideoCut, VideoFraming, VideoPadding, VideoScene } from '~/features/video/video.types';
 
 /** How fast the history plays unless its address asks otherwise (`speed`): a little slower than the explorer's does at first, each change given time to be read. */
 export const VIDEO_SPEED = 1.5;
@@ -9,6 +9,12 @@ export const VIDEO_SPEED = 1.5;
  * and many, and every station on them new, so ridden at the history's pace it would outlast it.
  */
 export const VIDEO_PLAN_PACE = 4 / 3;
+
+/**
+ * How long a Short's history plays, seconds: as fast as fits it in (`historySpeedOf`), never slower than
+ * a video's own. With its title before it and its end card after, a Short is under a minute.
+ */
+export const SHORT_HISTORY_SECONDS = 45;
 
 /** The speeds a video can be asked to play at (`?speed=`), its setup page's choices. */
 export const VIDEO_SPEEDS: readonly number[] = [1, 1.25, 1.5, 2];
@@ -72,4 +78,9 @@ export const VIDEO_PADDING_SHARES: Record<VideoFraming, VideoPadding> = {
   whole: OPEN_MAP_PADDING_SHARES,
   insights: { top: 0.08, bottom: 0.22, left: INSIGHTS_CLEAR_VW / 100, right: INSIGHTS_CLEAR_VW / 100 },
   ending: { top: 0.06, bottom: 0.06, left: PLAN_END_CLEAR_VW / 100, right: 0.05 },
+  // A tall frame: the year at the top right, the end card along the foot.
+  timelapse: { top: 0.14, bottom: 0.14, left: 0.06, right: 0.06 },
 };
+
+/** How far the end card keeps from each side, in `vw`: clear of the panels beside it, or, in a Short, which has none, of the edge. */
+export const END_CLEAR_VW: Record<VideoCut, number> = { full: INSIGHTS_CLEAR_VW, short: 6 };

@@ -2,13 +2,15 @@ import { keysOf } from '@raillineage/core/collection.utils';
 import { required } from '@raillineage/core/required.utils';
 import { AROUND_TINY } from '@raillineage/network/testing/boundaries';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import type { Network } from '@raillineage/schema/network.types';
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, test } from 'vitest';
 import { timeAt } from '@test/support/factories/timeState.utils';
 import { mapOnStandIn, standInMap } from '@test/support/factories/transitMap.utils';
 import { OPENING_REVEAL_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
 import { useVideoStore } from '~/features/video/video.store';
-import { openingStationOf } from '~/features/video/video.utils';
+import type { VideoSize } from '~/features/video/video.types';
+import { historySpeedOf, openingStationOf } from '~/features/video/video.utils';
 
 /** How long each scene that moves on by itself shows, ms. */
 const { title: TITLE_MS = 0, insights: INSIGHTS_MS = 0, overview: OVERVIEW_MS = 0, end: END_MS = 0 } = SCENE_MS;
@@ -18,22 +20,32 @@ describe('VideoStore', () => {
   const OUTLINE = `data:application/json,${encodeURIComponent(JSON.stringify(AROUND_TINY))}`;
 
   /**
-   * A video opened on a network, its map made and ready, its outline come.
+   * A video opened on a network in a frame, its map made and ready, its outline come.
    *
+   * @param size - The frame's size: wide, or tall for a Short.
    * @param network - The city's network.
    * @param plan - The plan its address names; `null` for none.
    * @returns The store, and the commands its map was given.
    */
-  const readyVideo = async (network = tinyNetwork(), plan: string | null = null) => {
+  const readyIn = async (size: VideoSize, network: Network, plan: string | null) => {
     setActivePinia(createPinia());
     const store = useVideoStore();
-    store.OPEN({ network, size: { width: 1920, height: 1080 }, viewMode: '3d', speed: 2, outline: OUTLINE, plan });
+    store.OPEN({ network, size, viewMode: '3d', speed: 2, outline: OUTLINE, plan });
     const { map, commands } = standInMap();
     store.ATTACH(map);
     store.MAP_READY();
     await expect.poll(() => store.outlineSettled).toBe(true);
     return { store, commands };
   };
+
+  /**
+   * A video opened on a network in a wide frame, its map made and ready, its outline come.
+   *
+   * @param network - The city's network.
+   * @param plan - The plan its address names; `null` for none.
+   * @returns The store, and the commands its map was given.
+   */
+  const readyVideo = async (network = tinyNetwork(), plan: string | null = null) => readyIn({ width: 1920, height: 1080 }, network, plan);
 
   test("is ready once its map is, at the network's end, close in at its heart, as asked, at once, and once its outline has come", async () => {
     const { store, commands } = await readyVideo();
@@ -69,6 +81,24 @@ describe('VideoStore', () => {
     expect(store.scene).toBe('history');
     expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '3d' });
     expect(commands.at(-1)).toEqual({ name: 'play', args: [store.facts?.playheads.start()] });
+  });
+
+  test('plays a Short in a tall frame: its history alone, as fast as fits it in, the whole network held flat, its camera free, then its end card', async () => {
+    const network = tinyNetwork();
+    const { store, commands } = await readyIn({ width: 1080, height: 1920 }, network, keysOf(network.plans ?? {})[0] ?? null);
+    expect(store.cut).toBe('short');
+    expect(store.planFacts).toBeNull();
+    expect(store.mapProps?.speed).toBe(historySpeedOf('short', { speed: 2, viewMode: '3d' }, required(store.facts ?? undefined, 'the network')));
+    store.START();
+    expect(commands.at(-1)).toEqual({ name: 'fitNetwork', args: [OPENING_REVEAL_MS] });
+    store.TICK(TITLE_MS);
+    expect(store.scene).toBe('history');
+    expect(store.mapProps).toMatchObject({ viewMode: '2d', camera: 'free' });
+    expect(commands.at(-1)).toEqual({ name: 'play', args: [store.facts?.playheads.start()] });
+    store.END_PLAYBACK();
+    expect(store.scene).toBe('end');
+    store.TICK(TITLE_MS + END_MS);
+    expect(store.pageState).toBe('done');
   });
 
   /**

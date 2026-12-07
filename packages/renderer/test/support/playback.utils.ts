@@ -7,8 +7,7 @@ import type { NetworkSnapshot } from '../../src/layers/snapshot.types';
 import { buildNetworkSnapshot } from '../../src/layers/snapshot.utils';
 import type { RenderState } from '../../src/layers/style.types';
 import { trainsAt } from '../../src/layers/trains.utils';
-import { Player } from '../../src/playback/player.service';
-import { StepAnimation } from '../../src/steps/animation.service';
+import { playerOf } from '../../src/playback/player.utils';
 import type { StepDrawing } from '../../src/steps/animation.types';
 import { emptyDrawing } from '../../src/steps/animation.utils';
 import type { Playback, PlaybackOptions } from './playback.types';
@@ -26,11 +25,7 @@ import type { Playback, PlaybackOptions } from './playback.types';
 export const playbackOf = (network: Network, { plan, hidden, view = '2d' }: PlaybackOptions = {}): Playback => {
   const facts = NetworkFacts.create(network, { ...(plan && { plan }), ...(hidden && { hidden }), today: Date.UTC(2026, 0, 1) });
   const { index, timeline } = engineOf(facts);
-  const player = new Player(
-    engineOf(facts),
-    step => new StepAnimation(step, { index, timeline, view }),
-    () => ({ speed: 1 }),
-  );
+  const player = playerOf(engineOf(facts), () => ({ speed: 1, viewMode: view }));
   return { facts, index, timeline, player };
 };
 
