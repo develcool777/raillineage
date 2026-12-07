@@ -11,7 +11,8 @@ history plays from its first change, and the plan after it, seen as asked, the p
 (`VIDEO_PLAN_PACE`). In 3D the camera comes down to street level only to ride along a line opening
 or closing; a station, a rename or lines' colours it shows from above, still tilted (the map's
 `streetLevel`); and it never stands still, drifting round what it looks at while nothing else moves
-it (`drift`). Planned track is bold wherever the video shows it.
+it (`drift`); the far city fades into a haze at the top of the frame. Planned track is bold
+wherever the video shows it.
 
 A tall frame is a Short (`videoCutOf`), recorded at a Shorts size (`--size 1080x1920`): it opens as the
 whole video does, then holds the whole network flat in its frame (`timelapse`), the camera free, as its

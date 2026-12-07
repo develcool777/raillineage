@@ -3,6 +3,10 @@
   <div class="relative h-dvh w-full overflow-hidden bg-[#0b0d10] text-white">
     <!-- MapLibre makes the map's own element relative: it fills a frame of its own. -->
     <div class="absolute inset-0"><div ref="container" class="size-full" /></div>
+    <!-- Tilted, the far city fades into a haze at the top of the frame, as distance does: depth, and a calm ground for the year. -->
+    <div
+      class="pointer-events-none absolute inset-x-0 top-0 h-[45%] bg-linear-to-b from-[#141c29] via-[#141c29]/60 to-transparent"
+      :style="{ opacity: store.layers.haze }" />
     <!-- MapLibre makes the minimap's element relative too. Always laid out, so it is framed before it shows. -->
     <div
       class="absolute left-[5vmin] w-[36vmin] overflow-hidden rounded-[1.4vmin] ring-1 ring-white/20"

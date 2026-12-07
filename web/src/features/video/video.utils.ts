@@ -227,7 +227,8 @@ const totalsShownIn = ({ scene, elapsed, planned, cut }: VideoMoment): number =>
 
 /**
  * How much of each piece over the map shows at a moment: the title over its scene, and the plan's
- * name as it starts to play, fading in and out; the minimap (`minimapShownIn`); the year (`yearShownIn`) and its totals (`totalsShownIn`); a caption in as its change starts,
+ * name as it starts to play, fading in and out; the minimap (`minimapShownIn`), and with it, while the
+ * map plays tilted, the haze the far city fades into at the top of the frame; the year (`yearShownIn`) and its totals (`totalsShownIn`); a caption in as its change starts,
  * out once it goes, and never more than the year; the end card in at its scene, staying when the video
  * is over. A Short shows no minimap, its whole network in view, and no captions, its changes come and
  * gone faster than one is read.
@@ -236,11 +237,12 @@ const totalsShownIn = ({ scene, elapsed, planned, cut }: VideoMoment): number =>
  * @returns Each piece's opacity, 0 to 1.
  */
 export const videoLayersOf = (moment: VideoMoment): VideoLayers => {
-  const { scene, cut, planned, elapsed, sinceCaption, sinceCaptionGone } = moment;
+  const { scene, cut, planned, tilted, elapsed, sinceCaption, sinceCaptionGone } = moment;
   const full = cut === 'full';
   const title = scene === 'title' ? shownFor(elapsed, SCENE_MS.title ?? 0, FADE_MS) : 0;
   const planIntro = scene === 'plan' ? shownFor(elapsed, PLAN_INTRO_MS, FADE_MS) : 0;
   const minimap = full ? minimapShownIn(scene, elapsed) : 0;
+  const haze = tilted ? minimap : 0;
   const year = yearShownIn(scene, elapsed, planned);
   const totals = totalsShownIn(moment);
   const captionGone = sinceCaptionGone === null ? 1 : 1 - fadedIn(sinceCaptionGone, FADE_MS);
@@ -248,7 +250,7 @@ export const videoLayersOf = (moment: VideoMoment): VideoLayers => {
   let end = 0;
   if (scene === 'done') end = 1;
   else if (scene === 'end') end = fadedIn(elapsed, FADE_MS);
-  return { title, planIntro, minimap, year, totals, caption, end };
+  return { title, planIntro, minimap, haze, year, totals, caption, end };
 };
 
 /**
