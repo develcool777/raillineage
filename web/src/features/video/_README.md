@@ -13,6 +13,12 @@ or closing; a station, a rename or lines' colours it shows from above, still til
 `streetLevel`); and it never stands still, drifting round what it looks at while nothing else moves
 it (`drift`). Planned track is bold wherever the video shows it.
 
+A tall frame is a Short (`videoCutOf`), recorded at a Shorts size (`--size 1080x1920`): it opens as the
+whole video does, then holds the whole network flat in its frame (`timelapse`), the camera free, as its
+history plays as fast as fits it in `SHORT_HISTORY_SECONDS` (`historySpeedOf`, from the map's own
+length for it, `freePlaybackSeconds`), and ends on its end card: no minimap, no captions, no panels and
+no plan, under a minute in all.
+
 Numbers roll on the app's reels, and there is one clock: a recorder replaces `performance.now` and
 `requestAnimationFrame`, and the store's frames and `CountingNumber` both read them. So the year card is
 `CountingNumber` on where the history is, counting to each value as the explorer's does. What has a

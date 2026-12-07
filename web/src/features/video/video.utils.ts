@@ -2,18 +2,30 @@ import { yearOf } from '@raillineage/core/date.utils';
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/network/coverage.constants';
 import type { NetworkFacts } from '@raillineage/network/facts.service';
 import type { ChangeInfo, PlanInfo } from '@raillineage/network/facts.types';
-import type { MapProps } from '@raillineage/renderer/transitMap.types';
+import type { MapProps, ViewMode } from '@raillineage/renderer/transitMap.types';
+import { freePlaybackSeconds } from '@raillineage/renderer/transitMap.utils';
 import type { StationId } from '@raillineage/schema/network.types';
 import { videoPagePathOf } from '@raillineage/video/recording.utils';
 import type { VideoPageState } from '@raillineage/video/videoPage.types';
-import { FADE_MS, PLAN_INTRO_MS, SCENE_MS, VIDEO_PADDING_SHARES, VIDEO_PLAN_PACE, VIDEO_SPEED, VIDEO_SPEEDS } from '~/features/video/video.constants';
+import {
+  FADE_MS,
+  PLAN_INTRO_MS,
+  SCENE_MS,
+  SHORT_HISTORY_SECONDS,
+  VIDEO_PADDING_SHARES,
+  VIDEO_PLAN_PACE,
+  VIDEO_SPEED,
+  VIDEO_SPEEDS,
+} from '~/features/video/video.constants';
 import type {
   VideoAsked,
   VideoBeat,
+  VideoCut,
   VideoFraming,
   VideoLayers,
   VideoMapInput,
   VideoMoment,
+  VideoOpening,
   VideoPadding,
   VideoScene,
   VideoSize,
@@ -27,12 +39,16 @@ import { fadedIn } from '~/utils/motion.utils';
  * its history from the first change, the whole network flat, and its numbers round it, which its end
  * card comes in over. With a plan it goes on past them: the plan played from today, faster than the
  * history (`VIDEO_PLAN_PACE`), the network with it built flat, and the plan's end card beside it.
+ * A Short opens as it does, rises to the whole network in its tall frame, and holds it there as the
+ * history plays and its end card comes: no numbers, no plan.
  *
  * @param plan - The plan it plays; `null` for none.
+ * @param cut - The whole video, or a Short.
  * @returns The beats.
  */
-export const videoScriptOf = (plan: PlanInfo | null): VideoBeat[] => {
+export const videoScriptOf = (plan: PlanInfo | null, cut: VideoCut): VideoBeat[] => {
   const asBuilt = (scene: VideoScene, framing: VideoFraming): VideoBeat => ({ scene, plan: null, framing, pace: 1 });
+  if (cut === 'short') return [asBuilt('ready', 'closeUp'), ...(['title', 'history', 'end', 'done'] as const).map(scene => asBuilt(scene, 'timelapse'))];
   const asLeft = (scene: VideoScene, framing: VideoFraming): VideoBeat => ({ scene, plan, framing, pace: 1 });
   const story = [
     asLeft('ready', 'closeUp'),
@@ -44,6 +60,39 @@ export const videoScriptOf = (plan: PlanInfo | null): VideoBeat[] => {
   if (!plan) return [...story, asBuilt('end', 'insights'), asBuilt('done', 'insights')];
   const ending = (['end', 'done'] as const).map(scene => asLeft(scene, 'ending'));
   return [...story, { scene: 'plan', plan, framing: 'playing', pace: VIDEO_PLAN_PACE }, asLeft('overview', 'whole'), ...ending];
+};
+
+/**
+ * Which video a frame is for: a tall one is a Short's, as YouTube shows them; any other the whole video's.
+ *
+ * @param size - The video's size.
+ * @returns The cut.
+ */
+export const videoCutOf = (size: VideoSize): VideoCut => (size.height > size.width ? 'short' : 'full');
+
+/**
+ * How the map is seen in a beat: as asked close in at the network's heart and following what plays;
+ * flat for anything else, the whole network in view.
+ *
+ * @param framing - How the beat frames the map.
+ * @param asked - How the video was asked to be seen.
+ * @returns The view.
+ */
+const framedViewOf = (framing: VideoFraming, asked: ViewMode): ViewMode => (framing === 'playing' || framing === 'closeUp' ? asked : '2d');
+
+/**
+ * How fast a video's history plays: as asked; in a Short, as fast as fits it in `SHORT_HISTORY_SECONDS`
+ * (the map's length for it at 1×, seen as its `timelapse` beats see it, their camera free:
+ * `freePlaybackSeconds`), never slower than a video's own.
+ *
+ * @param cut - The whole video, or a Short.
+ * @param asked - The speed and the view its address asks.
+ * @param facts - The network.
+ * @returns The speed.
+ */
+export const historySpeedOf = (cut: VideoCut, asked: Pick<VideoOpening, 'speed' | 'viewMode'>, facts: NetworkFacts): number => {
+  if (cut === 'full') return asked.speed;
+  return Math.max(VIDEO_SPEED, freePlaybackSeconds(facts, framedViewOf('timelapse', asked.viewMode)) / SHORT_HISTORY_SECONDS);
 };
 
 /**
@@ -162,38 +211,40 @@ const yearShownIn = (scene: VideoScene, elapsed: number, planned: boolean): numb
 
 /**
  * How much of the year card's totals show, of the card: out as the panels come, which say them, and
- * back as a plan plays; gone with the panels' end card, staying while a plan's takes the card away.
+ * back as a plan plays; gone with the panels' end card, staying while a plan's takes the card away. A
+ * Short has no panels: they go as its end card, which says them too, comes.
  *
- * @param scene - The scene shown.
- * @param elapsed - How long it has shown, ms.
- * @param planned - Whether a plan is laid on the network.
+ * @param moment - The scene, how long it has shown, whether a plan is laid on the network, and the cut.
  * @returns Their opacity, 0 to 1.
  */
-const totalsShownIn = (scene: VideoScene, elapsed: number, planned: boolean): number => {
+const totalsShownIn = ({ scene, elapsed, planned, cut }: VideoMoment): number => {
   if (scene === 'insights') return 1 - fadedIn(elapsed, FADE_MS);
   if (scene === 'plan') return fadedIn(elapsed, FADE_MS);
-  if (scene === 'end' || scene === 'done') return planned ? 1 : 0;
-  return 1;
+  if (planned) return 1;
+  if (scene === 'end') return cut === 'short' ? 1 - fadedIn(elapsed, FADE_MS) : 0;
+  return scene === 'done' ? 0 : 1;
 };
 
 /**
  * How much of each piece over the map shows at a moment: the title over its scene, and the plan's
  * name as it starts to play, fading in and out; the minimap (`minimapShownIn`); the year (`yearShownIn`) and its totals (`totalsShownIn`); a caption in as its change starts,
  * out once it goes, and never more than the year; the end card in at its scene, staying when the video
- * is over.
+ * is over. A Short shows no minimap, its whole network in view, and no captions, its changes come and
+ * gone faster than one is read.
  *
  * @param moment - The scene and how long it has shown, and how long since the caption came and went.
  * @returns Each piece's opacity, 0 to 1.
  */
 export const videoLayersOf = (moment: VideoMoment): VideoLayers => {
-  const { scene, planned, elapsed, sinceCaption, sinceCaptionGone } = moment;
+  const { scene, cut, planned, elapsed, sinceCaption, sinceCaptionGone } = moment;
+  const full = cut === 'full';
   const title = scene === 'title' ? shownFor(elapsed, SCENE_MS.title ?? 0, FADE_MS) : 0;
   const planIntro = scene === 'plan' ? shownFor(elapsed, PLAN_INTRO_MS, FADE_MS) : 0;
-  const minimap = minimapShownIn(scene, elapsed);
+  const minimap = full ? minimapShownIn(scene, elapsed) : 0;
   const year = yearShownIn(scene, elapsed, planned);
-  const totals = totalsShownIn(scene, elapsed, planned);
+  const totals = totalsShownIn(moment);
   const captionGone = sinceCaptionGone === null ? 1 : 1 - fadedIn(sinceCaptionGone, FADE_MS);
-  const caption = Math.min(fadedIn(sinceCaption, FADE_MS), captionGone, year);
+  const caption = full ? Math.min(fadedIn(sinceCaption, FADE_MS), captionGone, year) : 0;
   let end = 0;
   if (scene === 'done') end = 1;
   else if (scene === 'end') end = fadedIn(elapsed, FADE_MS);
@@ -299,6 +350,7 @@ export const videoSetupAddressOf = (city: string, asked: VideoAsked): string => 
  * drawn within its outline. In 3D the camera comes down to street level only to ride along a line
  * opening or closing; a station, a rename, lines' colours it shows from above, still tilted, and
  * moves on; and it never stands still, drifting round what it looks at while nothing else moves it.
+ * In a Short's tall frame the camera is free: it holds the whole network as it plays.
  *
  * @param input - The network shown, the frame's size, how it was asked to be seen, the beat's framing, the outline.
  * @returns The map's props.
@@ -306,10 +358,11 @@ export const videoSetupAddressOf = (city: string, asked: VideoAsked): string => 
 export const videoMapPropsOf = (input: VideoMapInput): Pick<MapProps, 'facts'> & Partial<MapProps> => ({
   facts: input.facts,
   theme: 'dark',
-  viewMode: input.framing === 'playing' || input.framing === 'closeUp' ? input.viewMode : '2d',
+  viewMode: framedViewOf(input.framing, input.viewMode),
   overlay: input.framing === 'insights' && input.boundary ? { kind: 'coverage', metres: COVERAGE_DEFAULT_METRES } : null,
   boundary: input.boundary,
   speed: input.speed,
+  camera: input.framing === 'timelapse' ? 'free' : 'follow',
   streetLevel: 'stretches',
   drift: true,
   streetLabels: false,

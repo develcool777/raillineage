@@ -110,7 +110,8 @@ src/
 ├── transitMap.service.ts      TransitMap: the facade; owns MapLibre, the props, the frame loop and the event queue,
 │                              and hands each command and effect to the part whose job it is
 ├── transitMap.utils.ts        Where a network's map stands as it comes (`arrivalPlayhead`), what `time` says of a
-│                              playhead, and of a network just given (`arrivalTimeOf`, for the app); no map
+│                              playhead, and of a network just given (`arrivalTimeOf`, for the app); how long it
+│                              plays through, its camera free (`freePlaybackSeconds`); no map
 ├── minimap/                   Minimap: the overview inset, and the box over it following the main camera's view
 │                              (`minimap.utils.ts` places it)
 ├── playback/
@@ -118,6 +119,7 @@ src/
 │   │                          clock moved on (held for the tiles), each change framed and captioned, the moment drawn,
 │   │                          reported; another network or view taken up; it holds what one network is drawn with
 │   ├── player.service.ts      Player: the clock and each step's phases, moved by its commands; pure
+│   │                          (`player.utils.ts`: a map's player, `playerOf`, and how long a change waits, `leadInSeconds`)
 │   └── camera.service.ts      CameraDirector: every move of the camera: where it opens (`camera.utils.ts`), the panels
 │                              over the edges, one-off moves, framing a step; in 3D, following its line as it grows
 ├── steps/                     StepAnimation, one class for every kind of step: how long it takes, what it frames, what it

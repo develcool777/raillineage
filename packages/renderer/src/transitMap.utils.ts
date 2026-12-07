@@ -1,6 +1,9 @@
+import { engineOf } from '@raillineage/network/engine.utils';
 import type { NetworkFacts } from '@raillineage/network/facts.service';
 import type { Playhead } from '@raillineage/network/facts.types';
-import type { MapProps, TimeState } from './transitMap.types';
+import { leadInSeconds, playerOf } from './playback/player.utils';
+import { MAX_FRAME_SECONDS } from './transitMap.constants';
+import type { MapProps, TimeState, ViewMode } from './transitMap.types';
 
 /**
  * Where a network's map stands as it is given the network.
@@ -41,4 +44,26 @@ export const timeStateOf = (facts: NetworkFacts, playhead: Playhead, motion: Pic
 export const arrivalTimeOf = (facts: NetworkFacts, arrival: MapProps['arrival']): TimeState => {
   const playhead = arrivalPlayhead(facts.playheads, arrival);
   return timeStateOf(facts, playhead, { inPlan: facts.playheads.inPlan(playhead), playing: false });
+};
+
+/**
+ * How long a map takes to play a network through, from its history's start to where it ends, at 1×,
+ * its camera free (`camera: 'free'`): the map's own player (`playerOf`), each change waiting as for a
+ * camera that does not move (`leadInSeconds`), ticked as the map ticks. Its speed scales all of it, so
+ * an app that plays a history in a length of its own plays it at this over that length.
+ *
+ * @param facts - The network.
+ * @param viewMode - How it is seen: a stretch grows at its view's pace.
+ * @returns The seconds.
+ */
+export const freePlaybackSeconds = (facts: NetworkFacts, viewMode: ViewMode): number => {
+  const player = playerOf(engineOf(facts), () => ({ speed: 1, viewMode }));
+  player.play(facts.playheads.start());
+  let seconds = 0;
+  while (player.playing) {
+    const events = player.tick(MAX_FRAME_SECONDS);
+    if (events.some(event => event.type === 'stepStart')) player.retimeLeadIn(leadInSeconds(0, player.speed));
+    seconds += MAX_FRAME_SECONDS;
+  }
+  return seconds;
 };

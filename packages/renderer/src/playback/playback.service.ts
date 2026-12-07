@@ -5,15 +5,14 @@ import type { Playhead } from '@raillineage/network/facts.types';
 import type { StationId } from '@raillineage/schema/network.types';
 import { FrameRenderer } from '../layers/frame.service';
 import { OverlayController } from '../overlay/controller.service';
-import { StepAnimation } from '../steps/animation.service';
 import { SELECTED_STATION_ZOOM, SELECT_FLY_MS } from '../transitMap.constants';
 import { arrivalPlayhead } from '../transitMap.utils';
 import { CHASE_ZOOM } from './camera.constants';
 import { END_OVERVIEW_MS, MAX_TILE_WAIT_SECONDS } from './playback.constants';
 import type { NetworkParts, PlaybackOptions } from './playback.types';
-import { FREE_CAMERA_PRE_SECONDS } from './player.constants';
-import { Player } from './player.service';
+import type { Player } from './player.service';
 import type { PlayerEvent } from './player.types';
+import { leadInSeconds, playerOf } from './player.utils';
 
 /**
  * The history played on the map: each frame, the player's clock moved on (held while the map's tiles
@@ -222,7 +221,7 @@ export class Playback {
     const { props, layers, minimap } = this.options;
     const engine = engineOf(facts);
     const { index, timeline, playheads } = engine;
-    const player = new Player(engine, step => new StepAnimation(step, { index, timeline, view: props().viewMode }), props);
+    const player = playerOf(engine, props);
     player.seek(arrivalPlayhead(playheads, props().arrival));
     const frames = new FrameRenderer({
       facts,
@@ -278,7 +277,7 @@ export class Playback {
       (active.preSeconds * 1000) / player.speed,
     );
     // At once, after a beat, where it stays.
-    player.retimeLeadIn(moveMs === 0 ? FREE_CAMERA_PRE_SECONDS : (moveMs / 1000) * player.speed);
+    player.retimeLeadIn(leadInSeconds(moveMs, player.speed));
   }
 
   /** Frames a starting change and announces it: it starts drawing as the camera arrives. */
