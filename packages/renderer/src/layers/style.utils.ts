@@ -2,11 +2,12 @@ import type { TrackSegment } from '@raillineage/network/engine.types';
 import type { LineId } from '@raillineage/schema/network.types';
 import type { ExpressionSpecification } from 'maplibre-gl';
 import { channelsOf } from '../support/drawing.utils';
-import { CITY_ZOOM, SIDE_BY_SIDE_PX, STREET_ZOOM } from './style.constants';
+import { CITY_ZOOM, CLOSE_GROWTH, CLOSE_ZOOM, SIDE_BY_SIDE_PX, STREET_ZOOM } from './style.constants';
 import type { RenderState, ResolvedLine, SideBySide } from './style.types';
 
 /**
- * A value interpolated by zoom between zoom 10 (the whole city) and zoom 14 (a neighbourhood).
+ * A value interpolated by zoom between zoom 10 (the whole city) and zoom 14 (a neighbourhood), and on
+ * to `CLOSE_GROWTH` times that at zoom 16, among the buildings (`CLOSE_ZOOM`).
  *
  * @param atCityZoom - The value at zoom 10.
  * @param atStreetZoom - The value at zoom 14.
@@ -20,6 +21,8 @@ export const byZoom = (atCityZoom: number | ExpressionSpecification, atStreetZoo
   atCityZoom,
   STREET_ZOOM,
   atStreetZoom,
+  CLOSE_ZOOM,
+  typeof atStreetZoom === 'number' ? atStreetZoom * CLOSE_GROWTH : ['*', atStreetZoom, CLOSE_GROWTH],
 ];
 
 /**
@@ -30,7 +33,8 @@ export const byZoom = (atCityZoom: number | ExpressionSpecification, atStreetZoo
  * @returns The value.
  */
 export const atZoom = ([atCityZoom, atStreetZoom]: readonly [number, number], zoom: number): number => {
-  const fraction = Math.min(Math.max((zoom - CITY_ZOOM) / (STREET_ZOOM - CITY_ZOOM), 0), 1);
+  if (zoom > STREET_ZOOM) return atStreetZoom * (1 + (CLOSE_GROWTH - 1) * Math.min((zoom - STREET_ZOOM) / (CLOSE_ZOOM - STREET_ZOOM), 1));
+  const fraction = Math.max((zoom - CITY_ZOOM) / (STREET_ZOOM - CITY_ZOOM), 0);
   return atCityZoom + (atStreetZoom - atCityZoom) * fraction;
 };
 
