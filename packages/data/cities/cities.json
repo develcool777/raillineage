@@ -16,7 +16,7 @@
   "zaporizhzhia": {"name":"Zaporizhzhia","country":"Ukraine","networks":["Zaporizhzhia Metro"],"openedYear":null,"planOnly":true,"plans":1,"lines":1,"stations":14},
   "chernivtsi": {"name":"Chernivtsi","country":"Ukraine","networks":["Chernivtsi Metro"],"openedYear":null,"planOnly":true,"plans":2,"lines":4,"stations":27},
   "prague": {"name":"Prague","country":"Czechia","networks":["Prague Metro"],"openedYear":1974,"planOnly":false,"plans":8,"lines":3,"stations":57},
-  "budapest": {"name":"Budapest","country":"Hungary","networks":["Budapest Metro"],"openedYear":1896,"planOnly":false,"plans":10,"lines":4,"stations":48},
+  "budapest": {"name":"Budapest","country":"Hungary","networks":["Budapest Metro"],"openedYear":1896,"planOnly":false,"plans":11,"lines":4,"stations":48},
   "riga": {"name":"Riga","country":"Latvia","networks":["Riga Metro"],"openedYear":null,"planOnly":true,"plans":1,"lines":1,"stations":8},
   "warsaw": {"name":"Warsaw","country":"Poland","networks":["Warsaw Metro"],"openedYear":1995,"planOnly":false,"plans":6,"lines":2,"stations":38},
   "krakow": {"name":"Kraków","country":"Poland","networks":["Kraków Metro"],"openedYear":null,"planOnly":true,"plans":2,"lines":1,"stations":6},

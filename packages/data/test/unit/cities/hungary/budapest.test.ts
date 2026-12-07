@@ -27,6 +27,7 @@ describe('Budapest', () => {
     'm4-viragpiac-2009',
     'm5-first-phase',
     'm5-2005',
+    'budapest-2070',
   ])('plays on through its %s plan, section by section', plan => {
     const played = playPlan(cityNetwork('budapest'), planId(plan));
     expect(played.steps).toBeGreaterThan(0);
