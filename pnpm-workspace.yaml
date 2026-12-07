@@ -39,9 +39,9 @@ overrides:
   tar@<8.0.2: ^8.0.2
   # The static server the browser tests serve the build with (`serve`): GHSA-vc2v-76pw-4v95.
   compression@<1.8.2: ^1.8.2
-  # GHSA-g3hv-75wg-m249, patched in 11.0.1 with no 9.x or 10.x backport, and GHSA-c859-jr93-m5j4 in
-  # 11.0.8: ESLint's glob matching.
-  minimatch@>=7 <11.0.8: ^11.0.8
+  # GHSA-g3hv-75wg-m249, patched in 11.0.1 with no 9.x or 10.x backport, GHSA-c859-jr93-m5j4 in 11.0.8
+  # and GHSA-3924-r96c-gp9w in 11.0.10: ESLint's glob matching.
+  minimatch@>=7 <11.0.10: ^11.0.10
 
 patchedDependencies:
   # Static mutants switched on before any test imports their module, also when a run names its tests
