@@ -1,7 +1,16 @@
 import { basename, dirname, extname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileIn } from '../recorder/recorder.utils.ts';
-import { CHECK_FILES, SMEARED_SIMILARITY, VP9_SPEED, WORST_GAP_SECONDS, WORST_MOMENTS, YOUTUBE_BITRATES, YOUTUBE_SHORT_SIDE } from './check.constants.ts';
+import {
+  CHECK_FILES,
+  FRAME_COUNT_STAMPS,
+  SMEARED_SIMILARITY,
+  VP9_SPEED,
+  WORST_GAP_SECONDS,
+  WORST_MOMENTS,
+  YOUTUBE_BITRATES,
+  YOUTUBE_SHORT_SIDE,
+} from './check.constants.ts';
 import type { CheckFindings, FrameScore, FrameSize, VideoFacts, YouTubeCheck } from './check.types.ts';
 
 /**
@@ -191,7 +200,7 @@ export const scoreArgsOf = (check: YouTubeCheck, facts: VideoFacts): string[] =>
   '-i',
   check.video,
   '-lavfi',
-  `[1]${scaledTo(youTubeSizeOf(facts))},format=yuv420p[recorded];[0]format=yuv420p[copy];[copy][recorded]ssim=stats_file=${CHECK_FILES.scores}`,
+  `[1]${FRAME_COUNT_STAMPS},${scaledTo(youTubeSizeOf(facts))},format=yuv420p[recorded];[0]${FRAME_COUNT_STAMPS},format=yuv420p[copy];[copy][recorded]ssim=stats_file=${CHECK_FILES.scores}`,
   '-f',
   'null',
   '-',
@@ -243,7 +252,9 @@ export const findingsOf = (scores: FrameScore[]): CheckFindings => ({
 
 /**
  * The picture of a worst moment: the recording, brought to the copy's size, on the left, and YouTube's
- * copy on the right. Run in the check's folder.
+ * copy on the right. Each is sought half a frame early, so each lands on the moment's frame though
+ * the copy's times are rounded to the millisecond, and the two are paired by count. Run in the check's
+ * folder.
  *
  * @param check - The check.
  * @param facts - The video.
@@ -251,24 +262,27 @@ export const findingsOf = (scores: FrameScore[]): CheckFindings => ({
  * @param picture - The picture's file.
  * @returns ffmpeg's arguments.
  */
-export const pictureArgsOf = (check: YouTubeCheck, facts: VideoFacts, moment: FrameScore, picture: string): string[] => [
-  '-y',
-  '-loglevel',
-  'error',
-  '-ss',
-  String(moment.seconds),
-  '-i',
-  check.video,
-  '-ss',
-  String(moment.seconds - check.from),
-  '-i',
-  CHECK_FILES.copy,
-  '-filter_complex',
-  `[0]${scaledTo(youTubeSizeOf(facts))}[recorded];[recorded][1]hstack`,
-  '-frames:v',
-  '1',
-  picture,
-];
+export const pictureArgsOf = (check: YouTubeCheck, facts: VideoFacts, moment: FrameScore, picture: string): string[] => {
+  const early = moment.seconds - 1 / facts.fps / 2;
+  return [
+    '-y',
+    '-loglevel',
+    'error',
+    '-ss',
+    String(Math.max(0, early)),
+    '-i',
+    check.video,
+    '-ss',
+    String(Math.max(0, early - check.from)),
+    '-i',
+    CHECK_FILES.copy,
+    '-filter_complex',
+    `[0]${FRAME_COUNT_STAMPS},${scaledTo(youTubeSizeOf(facts))}[recorded];[1]${FRAME_COUNT_STAMPS}[copy];[recorded][copy]hstack`,
+    '-frames:v',
+    '1',
+    picture,
+  ];
+};
 
 /**
  * A worst moment's picture's file.

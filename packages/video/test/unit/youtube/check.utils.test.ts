@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { VIDEOS_FOLDER } from '../../../src/recorder/recorder.constants.ts';
-import { CHECK_FILES, SMEARED_SIMILARITY, YOUTUBE_BITRATES } from '../../../src/youtube/check.constants.ts';
+import { CHECK_FILES, FRAME_COUNT_STAMPS, SMEARED_SIMILARITY, YOUTUBE_BITRATES } from '../../../src/youtube/check.constants.ts';
 import type { FrameScore, VideoFacts, YouTubeCheck } from '../../../src/youtube/check.types.ts';
 import {
   copyArgsOf,
@@ -116,11 +116,11 @@ describe('CheckUtils', () => {
   });
 
   describe('scoreArgsOf', () => {
-    test('scores the copy against the same part of the recording, brought to its size', () => {
+    test('scores the copy against the same part of the recording, brought to its size, frame paired with frame by count', () => {
       const args = scoreArgsOf(PART, RECORDED).join(' ');
       expect(args).toContain(`-i ${CHECK_FILES.copy} -ss 120 -t 20 -i /videos/kyiv.mp4`);
       expect(args).toContain(
-        `[1]scale=1920:1080:flags=lanczos,format=yuv420p[recorded];[0]format=yuv420p[copy];[copy][recorded]ssim=stats_file=${CHECK_FILES.scores}`,
+        `[1]${FRAME_COUNT_STAMPS},scale=1920:1080:flags=lanczos,format=yuv420p[recorded];[0]${FRAME_COUNT_STAMPS},format=yuv420p[copy];[copy][recorded]ssim=stats_file=${CHECK_FILES.scores}`,
       );
     });
   });
@@ -152,10 +152,18 @@ describe('CheckUtils', () => {
   });
 
   describe('pictureArgsOf', () => {
-    test('puts the recording at a moment beside the copy at the same moment, from where the check started', () => {
+    test('puts the recording at a moment beside the copy at the same moment, from where the check started, each sought half a frame early', () => {
       const args = pictureArgsOf(PART, RECORDED, scoreAt(126.5, 0.75), pictureOf(0));
-      expect(args.join(' ')).toContain(`-ss 126.5 -i /videos/kyiv.mp4 -ss 6.5 -i ${CHECK_FILES.copy}`);
-      expect(args.join(' ')).toContain('[0]scale=1920:1080:flags=lanczos[recorded];[recorded][1]hstack -frames:v 1 worst-1.png');
+      const early = 126.5 - 1 / 120;
+      expect(args.join(' ')).toContain(`-ss ${early} -i /videos/kyiv.mp4 -ss ${early - 120} -i ${CHECK_FILES.copy}`);
+      expect(args.join(' ')).toContain(
+        `[0]${FRAME_COUNT_STAMPS},scale=1920:1080:flags=lanczos[recorded];[1]${FRAME_COUNT_STAMPS}[copy];[recorded][copy]hstack -frames:v 1 worst-1.png`,
+      );
+    });
+
+    test('seeks no earlier than the start, for the first frame', () => {
+      const args = pictureArgsOf({ ...PART, from: 0 }, RECORDED, scoreAt(0, 0.75), pictureOf(0));
+      expect(args.join(' ')).toContain(`-ss 0 -i /videos/kyiv.mp4 -ss 0 -i ${CHECK_FILES.copy}`);
     });
   });
 
