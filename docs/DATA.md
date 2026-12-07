@@ -9,6 +9,10 @@ regenerate it. The tests read every city through the schema, so one it refuses f
 `pnpm data:summaries` rewrites `cities/cities.json`, the site's one list of cities (the app's `CITIES`
 is read from it), in its own order: a new city goes after the last of its country, and a city's
 folder is its `meta.country` as a slug. A test fails while it is out of date.
+A station's `name`, and each of its former names, is its English one, read first: the words saying what
+it is translated (a square, a street, a station, a bridge), the names of people and places kept as the
+city writes them (`Hősök tere` is `Heroes' Square`, `Deák Ferenc tér` `Deák Ferenc Square`). Its name in
+the city's own language goes in `names`, by language code, shown beneath it, unless it is the same.
 A segment's track starts and ends on its stations' coordinates, within 15 m (`STATION_GAP_METRES` in
 `packages/schema/src/validation/checks.constants.ts`), or the schema refuses it: the line would miss the station's dot.
 Nor does track turn sharper than its trains can: measured over `CURVE_SPAN_METRES` either side of each
