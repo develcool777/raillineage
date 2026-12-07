@@ -29,7 +29,14 @@
       :counted="store.endCounted"
       :address
       :shown="store.layers.end" />
-    <VideoEnd v-else :name="cityName" :stats="store.time?.stats ?? null" :counted="store.endCounted" :address :shown="store.layers.end" />
+    <VideoEnd
+      v-else
+      :name="cityName"
+      :stats="store.time?.stats ?? null"
+      :counted="store.endCounted"
+      :clear="END_CLEAR_VW[store.cut]"
+      :address
+      :shown="store.layers.end" />
     <MapCredits :credits="store.credits" plain class="absolute right-[2vmin] bottom-[1.2vmin] opacity-70" />
   </div>
 </template>
@@ -40,7 +47,7 @@
   import { computed, useTemplateRef, watch } from 'vue';
   import { useRoute, useRuntimeConfig } from '#imports';
   import { useVideoMap } from '~/features/video/video.composable';
-  import { MINIMAP_HEIGHT_VMIN, MINIMAP_TOP_VMIN } from '~/features/video/video.constants';
+  import { END_CLEAR_VW, MINIMAP_HEIGHT_VMIN, MINIMAP_TOP_VMIN } from '~/features/video/video.constants';
   import { useVideoStore } from '~/features/video/video.store';
   import { spokenAddress, videoAskedOf } from '~/features/video/video.utils';
   import { boundaryUrlOf, cityNameOf, citySummaryOf } from '~/utils/city.utils';
@@ -57,6 +64,7 @@
   const minimapContainer = useTemplateRef<HTMLElement>('minimapContainer');
   // The video opens on the city's network, as its address asks (`videoAskedOf`): in 3D, or flat
   // (`?view=2d`); at its own speed, or another (`?speed=`); on past today to a plan, if it names one (`?plan=<id>`).
+  // A tall frame plays the city's Short (`videoCutOf`).
   const route = useRoute();
   const baseURL = useRuntimeConfig().app.baseURL;
   const asked = computed(() => videoAskedOf(route.query));

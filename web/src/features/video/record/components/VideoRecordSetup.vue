@@ -35,7 +35,7 @@
           <USelect
             :modelValue="asked.plan ?? NO_PLAN"
             :items="planItems"
-            :disabled="props.planOnly || props.plans === null"
+            :disabled="cut === 'short' || props.planOnly || props.plans === null"
             class="w-full"
             @update:modelValue="pickPlan" />
         </VideoSetting>
@@ -43,7 +43,7 @@
           <UTabs :modelValue="asked.view" :items="VIEWS" :content="false" class="w-full" aria-label="View" @update:modelValue="pickView" />
         </VideoSetting>
         <VideoSetting label="Speed" :tip="TIPS.speed">
-          <USelect :modelValue="asked.speed" :items="SPEED_ITEMS" class="w-full" @update:modelValue="pickSpeed" />
+          <USelect :modelValue="asked.speed" :items="SPEED_ITEMS" :disabled="cut === 'short'" class="w-full" @update:modelValue="pickSpeed" />
         </VideoSetting>
       </UCard>
 
@@ -98,9 +98,9 @@
   import { RECORD_FPS, RECORD_SIZES } from '~/features/video/record/record.constants';
   import { useRecordStore } from '~/features/video/record/record.store';
   import { videoNameOf } from '~/features/video/record/record.utils';
-  import { VIDEO_SPEED, VIDEO_SPEEDS } from '~/features/video/video.constants';
+  import { SHORT_HISTORY_SECONDS, VIDEO_SPEED, VIDEO_SPEEDS } from '~/features/video/video.constants';
   import type { VideoAsked } from '~/features/video/video.types';
-  import { videoAddressOf, videoAskedOf, videoPlanOf, videoQueryOf, videoSetupAddressOf } from '~/features/video/video.utils';
+  import { videoAddressOf, videoAskedOf, videoCutOf, videoPlanOf, videoQueryOf, videoSetupAddressOf } from '~/features/video/video.utils';
 
   const props = defineProps<{
     /** The city, by its id. */
@@ -126,10 +126,10 @@
   const SPEED_ITEMS = VIDEO_SPEEDS.map(offered => ({ label: offered === VIDEO_SPEED ? `${offered}× (its own)` : `${offered}×`, value: offered }));
   /** What each setting does, on the mark beside its name. */
   const TIPS = {
-    plan: 'Played after the history reaches today, the video then ending on the network with it built. A city never built plays its first plan as its history.',
+    plan: 'Played after the history reaches today, the video then ending on the network with it built. A city never built plays its first plan as its history. A Short plays none.',
     view: 'While it plays: 3D tilts the camera over the buildings; flat looks straight down. The scenes between, the whole network and its numbers, are flat either way.',
-    speed: `How fast the history plays: ${VIDEO_SPEED}× is the video's own, each change given time to be read. Faster makes a shorter video.`,
-    size: "The video's size. 4K lays the page out as 1080p and draws it twice as sharp, as a Retina screen; the others draw it a pixel to a pixel, which records faster. Custom takes any size.",
+    speed: `How fast the history plays: ${VIDEO_SPEED}× is the video's own, each change given time to be read. Faster makes a shorter video. A Short plays it as fast as fits it in ${SHORT_HISTORY_SECONDS} seconds.`,
+    size: "The video's size. 4K lays the page out as 1080p and draws it twice as sharp, as a Retina screen; the others draw it a pixel to a pixel, which records faster. Custom takes any size. A tall size records the city's Short: its history in under a minute, the whole network in view.",
     custom: "The video's size, drawn a pixel to a pixel: even, as it is encoded, an odd one taken down to the next.",
     fps: 'Frames a second in the video: 60 is smoother, 30 a smaller file and a faster recording.',
     rehearse:
@@ -211,12 +211,14 @@
     if (preset) return preset;
     return { width: evenSideOf(customWidth.value ?? RECORDING_DEFAULTS.width), height: evenSideOf(customHeight.value ?? RECORDING_DEFAULTS.height), scale: 1 };
   });
+  /** The whole video, or a Short, its frame tall (`videoCutOf`): at its own speed, and no plan. */
+  const cut = computed(() => videoCutOf(size.value));
   const fps = ref(RECORDING_DEFAULTS.fps);
   const rehearse = ref(RECORDING_DEFAULTS.rehearse);
   // Named for the video shown, until renamed.
   const name = ref('');
   watch(
-    () => videoNameOf(props.city, asked.value.plan, asked.value.view),
+    () => videoNameOf(props.city, asked.value.plan, asked.value.view, cut.value),
     named => {
       name.value = named;
     },

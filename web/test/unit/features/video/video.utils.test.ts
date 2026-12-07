@@ -3,13 +3,15 @@ import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { ChangeInfo, PlanInfo } from '@raillineage/network/facts.types';
 import { AROUND_TINY } from '@raillineage/network/testing/boundaries';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { freePlaybackSeconds } from '@raillineage/renderer/transitMap.utils';
 import type { PlanStatus } from '@raillineage/schema/network.types';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { INSIGHTS_COLUMN_VW } from '~/features/video/insights/insights.constants';
-import { FADE_MS, PLAN_END_VW, PLAN_INTRO_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED } from '~/features/video/video.constants';
+import { FADE_MS, PLAN_END_VW, PLAN_INTRO_MS, SCENE_MS, SHORT_HISTORY_SECONDS, VIDEO_PLAN_PACE, VIDEO_SPEED } from '~/features/video/video.constants';
 import {
   historySpan,
+  historySpeedOf,
   openingStationOf,
   pageStateOf,
   sceneEnded,
@@ -17,6 +19,7 @@ import {
   spokenAddress,
   videoAddressOf,
   videoAskedOf,
+  videoCutOf,
   videoLayersOf,
   videoMapPropsOf,
   videoPaddingOf,
@@ -51,19 +54,51 @@ describe('VideoUtils', () => {
     const plan = planOf('later', 'concept');
 
     test('ends on today, and opens on it close in, then whole: the title, the history, the whole network, its numbers, the end card over them', () => {
-      const script = videoScriptOf(null);
+      const script = videoScriptOf(null, 'full');
       expect(script.map(beat => beat.scene)).toEqual(['ready', 'title', 'history', 'overview', 'insights', 'end', 'done']);
       expect(script.map(beat => beat.framing)).toEqual(['closeUp', 'opening', 'playing', 'whole', 'insights', 'insights', 'insights']);
       expect(script.map(beat => beat.plan)).toEqual(script.map(() => null));
     });
 
     test('goes on past its numbers with a plan, and ends on it built, flat; it opens on it built too', () => {
-      const script = videoScriptOf(plan);
+      const script = videoScriptOf(plan, 'full');
       expect(script.slice(4).map(beat => beat.scene)).toEqual(['insights', 'plan', 'overview', 'end', 'done']);
       expect(script.map(beat => beat.plan)).toEqual([plan, plan, null, null, null, plan, plan, plan, plan]);
       expect(script.map(beat => beat.framing)).toEqual(['closeUp', 'opening', 'playing', 'whole', 'insights', 'playing', 'whole', 'ending', 'ending']);
       // The plan plays faster than the history; every other beat at the speed asked.
       expect(script.map(beat => beat.pace)).toEqual([1, 1, 1, 1, 1, VIDEO_PLAN_PACE, 1, 1, 1]);
+    });
+
+    test('opens a Short close in too, then holds the whole network in its tall frame through the history and the end card: no numbers, no plan', () => {
+      const script = videoScriptOf(plan, 'short');
+      expect(script.map(beat => beat.scene)).toEqual(['ready', 'title', 'history', 'end', 'done']);
+      expect(script.map(beat => beat.framing)).toEqual(['closeUp', 'timelapse', 'timelapse', 'timelapse', 'timelapse']);
+      expect(script.map(beat => beat.plan)).toEqual(script.map(() => null));
+      expect(script.map(beat => beat.pace)).toEqual(script.map(() => 1));
+    });
+  });
+
+  describe('videoCutOf', () => {
+    test('makes a tall frame a Short, any other the whole video', () => {
+      expect(videoCutOf({ width: 1080, height: 1920 })).toBe('short');
+      expect(videoCutOf({ width: 1920, height: 1080 })).toBe('full');
+      expect(videoCutOf({ width: 1080, height: 1080 })).toBe('full');
+    });
+  });
+
+  describe('historySpeedOf', () => {
+    const facts = NetworkFacts.create(tinyNetwork());
+
+    test('plays the whole video at the speed asked', () => {
+      expect(historySpeedOf('full', { speed: 2, viewMode: '3d' }, facts)).toBe(2);
+    });
+
+    test("plays a Short's history in its length, flat and its camera free whatever the view asked, never slower than a video's own", () => {
+      const seconds = freePlaybackSeconds(facts, '2d');
+      expect(historySpeedOf('short', { speed: 2, viewMode: '3d' }, facts)).toBe(Math.max(VIDEO_SPEED, seconds / SHORT_HISTORY_SECONDS));
+      expect(
+        historySpeedOf('short', { speed: 2, viewMode: '3d' }, NetworkFacts.create(tinyNetwork(), { hidden: [lineId('red'), lineId('pink'), lineId('green')] })),
+      ).toBe(VIDEO_SPEED);
     });
   });
 
@@ -170,7 +205,7 @@ describe('VideoUtils', () => {
   });
 
   describe('videoLayersOf', () => {
-    const still = { planned: false, tilted: true, elapsed: 0, sinceCaption: 0, sinceCaptionGone: null };
+    const still = { cut: 'full' as const, planned: false, tilted: true, elapsed: 0, sinceCaption: 0, sinceCaptionGone: null };
 
     test('shows the title over its scene alone, fading in and out', () => {
       expect(videoLayersOf({ ...still, scene: 'title', elapsed: TITLE_MS / 2 }).title).toBe(1);
@@ -229,11 +264,18 @@ describe('VideoUtils', () => {
     });
 
     test('fades a caption in as its change starts and out once it goes, never more than the year', () => {
-      const playing = { scene: 'history' as const, planned: false, tilted: true, elapsed: 10_000 };
+      const playing = { scene: 'history' as const, cut: 'full' as const, planned: false, tilted: true, elapsed: 10_000 };
       expect(videoLayersOf({ ...playing, sinceCaption: FADE_MS / 2, sinceCaptionGone: null }).caption).toBe(0.5);
       expect(videoLayersOf({ ...playing, sinceCaption: 5000, sinceCaptionGone: null }).caption).toBe(1);
       expect(videoLayersOf({ ...playing, sinceCaption: 5000, sinceCaptionGone: FADE_MS }).caption).toBe(0);
       expect(videoLayersOf({ ...playing, elapsed: FADE_MS / 4, sinceCaption: 5000, sinceCaptionGone: null }).caption).toBe(0.25);
+    });
+
+    test('shows a Short no minimap and no captions, and its totals go as its end card comes, which says them', () => {
+      const short = { ...still, cut: 'short' as const, elapsed: 10_000, sinceCaption: 5000 };
+      expect(videoLayersOf({ ...short, scene: 'history' })).toMatchObject({ minimap: 0, caption: 0, year: 1, totals: 1 });
+      expect(videoLayersOf({ ...short, scene: 'end', elapsed: FADE_MS / 2 })).toMatchObject({ totals: 0.5, end: 0.5, year: 1 });
+      expect(videoLayersOf({ ...short, scene: 'done' })).toMatchObject({ totals: 0, end: 1, year: 1 });
     });
   });
 
@@ -250,6 +292,7 @@ describe('VideoUtils', () => {
         overlay: null,
         boundary: AROUND_TINY,
         speed: VIDEO_SPEED,
+        camera: 'follow',
         streetLevel: 'stretches',
         drift: true,
         streetLabels: false,
@@ -279,6 +322,16 @@ describe('VideoUtils', () => {
         viewMode: '2d',
         overlay: null,
         padding: videoPaddingOf(size, 'whole'),
+      });
+    });
+
+    test("holds a Short's whole network flat in its tall frame, its camera free as it plays", () => {
+      const tall = { width: 1080, height: 1920 };
+      expect(videoMapPropsOf({ ...input, size: tall, framing: 'timelapse' })).toMatchObject({
+        viewMode: '2d',
+        camera: 'free',
+        overlay: null,
+        padding: videoPaddingOf(tall, 'timelapse'),
       });
     });
 

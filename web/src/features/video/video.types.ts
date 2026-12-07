@@ -11,11 +11,19 @@ import type { Network } from '@raillineage/schema/network.types';
 export type VideoScene = 'loading' | 'ready' | 'title' | 'history' | 'insights' | 'plan' | 'overview' | 'end' | 'done';
 
 /**
+ * Which video it is: the whole one, in a wide frame, the camera close in on what plays, the network's
+ * numbers after it and a plan if asked; or a Short, in a tall frame, its history alone played through
+ * in under a minute with the whole network in view (`videoCutOf`).
+ */
+export type VideoCut = 'full' | 'short';
+
+/**
  * How the map is seen in a beat: as asked, close in at the network's heart; flat, the whole network
  * filling the frame, the title over it; as asked, following what plays; flat, the whole network; flat
- * between the panels, its coverage drawn; or flat beside a plan's end card.
+ * between the panels, its coverage drawn; flat beside a plan's end card; or, in a Short, flat, the
+ * whole network in a tall frame, the camera still while it plays.
  */
-export type VideoFraming = 'closeUp' | 'opening' | 'playing' | 'whole' | 'insights' | 'ending';
+export type VideoFraming = 'closeUp' | 'opening' | 'playing' | 'whole' | 'insights' | 'ending' | 'timelapse';
 
 /**
  * One beat of a video's script: its scene, the plan laid on the network, how the map is seen, and how
@@ -32,6 +40,7 @@ export type VideoPadding = { top: number; bottom: number; left: number; right: n
 /** Where the video is, as each frame shows it: what `videoLayersOf` works out what shows from. */
 export type VideoMoment = {
   scene: VideoScene;
+  cut: VideoCut;
   /** Whether a plan is laid on the network. */
   planned: boolean;
   /** Whether the map is seen in 3D while it plays, as asked. */

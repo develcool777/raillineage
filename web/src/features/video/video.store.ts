@@ -9,12 +9,14 @@ import { computed, markRaw, ref, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';
 import { insightsMotionOf, planGainOf, videoInsightsOf } from '~/features/video/insights/insights.utils';
 import { OPENING_REVEAL_MS, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
-import type { VideoBeat, VideoOpening, VideoSize } from '~/features/video/video.types';
+import type { VideoBeat, VideoCut, VideoOpening, VideoSize } from '~/features/video/video.types';
 import {
   historySpan,
+  historySpeedOf,
   openingStationOf,
   pageStateOf,
   sceneEnded,
+  videoCutOf,
   videoLayersOf,
   videoMapPropsOf,
   videoPlanOf,
@@ -49,9 +51,11 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const outlineSettled = ref(false);
   /** The video's size, once its frame is laid out. */
   const size = ref<VideoSize>({ width: 0, height: 0 });
+  /** The whole video, or a Short, as its frame is wide or tall. */
+  const cut = ref<VideoCut>('full');
   /** In 3D, or flat, while it plays. */
   const viewMode = ref<ViewMode>('3d');
-  /** How fast the history plays. */
+  /** How fast the history plays: as asked, or, in a Short, as fits it in. */
   const speed = ref(VIDEO_SPEED);
   /** The page's clock, ms: moved on each frame, by the recorder when one records it. */
   const now = ref(0);
@@ -98,6 +102,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const layers = computed(() =>
     videoLayersOf({
       scene: scene.value,
+      cut: cut.value,
       planned: plan.value !== null,
       tilted: viewMode.value === '3d',
       elapsed: now.value - sceneStartedAt.value,
@@ -201,8 +206,9 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     );
   };
   /**
-   * Opens a city's network, the video not started, and asks for its outline: its script goes on past
-   * today to the plan its address names, if the network has it.
+   * Opens a city's network, the video not started, and asks for its outline: the whole video, or a
+   * Short in a tall frame (`videoCutOf`); its script goes on past today to the plan its address names,
+   * if the network has it and the video is not a Short.
    *
    * @param opening - The network, the frame's size, how the map is seen, where the outline is served, and the plan named.
    */
@@ -210,10 +216,11 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     RESET();
     network.value = markRaw(opening.network);
     facts.value = markRaw(NetworkFacts.create(opening.network));
-    script.value = videoScriptOf(videoPlanOf(facts.value.plans(), facts.value.planOnly, opening.plan));
+    cut.value = videoCutOf(opening.size);
+    script.value = videoScriptOf(videoPlanOf(facts.value.plans(), facts.value.planOnly, opening.plan), cut.value);
     size.value = opening.size;
     viewMode.value = opening.viewMode;
-    speed.value = opening.speed;
+    speed.value = historySpeedOf(cut.value, opening, facts.value);
     void LOAD_BOUNDARY(opening.outline);
   };
   /**
@@ -282,6 +289,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     outlineAsked,
     outlineSettled,
     size,
+    cut,
     viewMode,
     speed,
     now,
