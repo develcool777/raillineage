@@ -25,6 +25,14 @@ export const WORST_GAP_SECONDS = 2;
  */
 export const VP9_SPEED = 4;
 
+/**
+ * The filter that stamps each frame with its count, so the copy's frames and the recording's are paired
+ * one for one, never by time: the copy's WebM keeps its times in whole milliseconds, so at 60 frames a
+ * second every third frame is stamped a little late and, paired by time, met the recording's frame
+ * before it, scored as smeared wherever the picture moved.
+ */
+export const FRAME_COUNT_STAMPS = 'settb=1,setpts=N';
+
 /** The files a check writes in its folder. */
 export const CHECK_FILES = {
   /** YouTube's copy, to watch. */

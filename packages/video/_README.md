@@ -122,7 +122,10 @@ measured against it rather than guessed.
   where they are needed. Written as `youtube.webm`, to watch.
 - **Each frame scored.** ffmpeg's SSIM, the copy's frame against the recording's at its size: 1 the same
   picture. A frame below `SMEARED_SIMILARITY` (0.93) is smeared: its buildings run together, thin streets
-  fade, a line loses its glow.
+  fade, a line loses its glow. The frames are paired by count (`FRAME_COUNT_STAMPS`), never by time:
+  the WebM copy keeps its times in whole milliseconds, so at 60 frames a second every third is stamped
+  late, and paired by time it met the recording's frame before it, scored as smeared wherever the
+  picture moved.
 - **What it says.** The average, the share of frames smeared, and the worst moments (`WORST_MOMENTS`,
   each `WORST_GAP_SECONDS` from a worse one) at their times in the video, each pictured as
   `worst-<n>.png`: the recording on the left, YouTube's copy on the right.
