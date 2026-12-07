@@ -9,7 +9,8 @@
     "record": "node src/recorder/cli.ts",
     "test-unit": "vitest",
     "test-unit-ci": "vitest run",
-    "thumbnail": "node src/thumbnail/cli.ts"
+    "thumbnail": "node src/thumbnail/cli.ts",
+    "youtube-check": "node src/youtube/cli.ts"
   },
   "exports": {
     "./videoPage.types": "./src/recorder/videoPage.types.ts",

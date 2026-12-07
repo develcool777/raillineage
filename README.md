@@ -47,6 +47,10 @@ pnpm video:thumbnail kyiv --plan kyiv-2070 --hook "WHAT IF?"  # a video's thumbn
                            # (the plan's year) and the hook on the left; 4K, from pnpm dev, into
                            # packages/video/videos/kyiv-kyiv-2070.thumbnail.jpg (no --plan: today's network, its
                            # opening year; --title, --year to choose the words; --no-words: the map alone)
+pnpm video:youtube-check kyiv.mp4 --from 120 --seconds 20  # a recording as YouTube streams it at 1080p:
+                           # its copy made as YouTube makes it (VP9 at its bitrate), each frame scored against
+                           # the recording, the share smeared and the worst moments pictured side by side, into
+                           # packages/video/videos/kyiv.check/ (no --from, --seconds: the whole video, slowly)
 
 ## How it's built
 
@@ -62,7 +66,8 @@ raillineage/
 │                    (cities/cities.json), pnpm data:summaries, and a test per city
 │   ├── tooling/     the repo's own tools: the house's lint rules, pnpm test-mutation
 │   └── video/       videos of the app: pnpm video:record, a page recorded frame by frame into an MP4;
-│                    pnpm video:thumbnail, the picture a video's thumbnail is made on
+│                    pnpm video:thumbnail, the picture a video's thumbnail is made on;
+│                    pnpm video:youtube-check, a recording as YouTube streams it at 1080p
 ├── web/             the app: Nuxt 4 and Nuxt UI around the renderer; src/ by surface (features/explorer,
 │                    features/landing, features/seo), shared code at its top
 └── .github/         CI (checks on every pull request) and the Cloudflare deploy

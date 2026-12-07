@@ -23,6 +23,7 @@ import {
 } from './recorder.utils.ts';
 import { soundtrackOf, wavOf } from './soundtrack.utils.ts';
 import { StatusFile } from './statusFile.service.ts';
+import { runToEnd } from './tool.service.ts';
 import type { RecordedWindow, SoundCue, VideoPageState } from './videoPage.types.ts';
 
 /**
@@ -317,19 +318,13 @@ export class VideoRecorder {
     const files = soundFilesOf(recording.out);
     try {
       writeFileSync(files.soundtrack, wavOf(soundtrackOf(sounds, { seconds, sampleRate: SAMPLE_RATE, offsetMs: -1000 / recording.fps }), SAMPLE_RATE));
-      const muxer = spawn(
+      await runToEnd(
         ffmpeg,
         muxArgsOf({ picture: writingOf(recording.out), soundtrack: files.soundtrack, music: recording.music, out: files.sounded }, seconds),
         {
-          stdio: ['ignore', 'ignore', 'pipe'],
+          doing: 'give the video its sound',
         },
       );
-      const said: string[] = [];
-      muxer.stderr.on('data', (chunk: Buffer) => {
-        said.push(chunk.toString());
-      });
-      const [ended] = (await once(muxer, 'close')) as [number | null];
-      if (ended !== 0) throw new Error(`ffmpeg failed to give the video its sound (${ended}): ${said.join('').trim()}`);
       renameSync(files.sounded, writingOf(recording.out));
     } finally {
       rmSync(files.soundtrack, { force: true });

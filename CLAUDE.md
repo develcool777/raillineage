@@ -22,7 +22,8 @@ camera will look at into Chrome's own cache; it knows a page by its handle alone
 when it is over, and says a frame is drawn, the map answering: the tiles in view, never motion, which
 stands still with the clock; what a video shows stays in `web`; `pnpm video:thumbnail <city> [--plan <id>]`
 takes a video's thumbnail, the explorer map only at 4K with its words over it, the network framed from
-`data`, the one thing `video` knows of a city) and `web` (the app: the Nuxt 4 + Nuxt UI
+`data`, the one thing `video` knows of a city; `pnpm video:youtube-check <video>` makes a recording's copy as
+YouTube streams it at 1080p and scores each frame against it, so a change to how a video looks is measured) and `web` (the app: the Nuxt 4 + Nuxt UI
 explorer; each city's overview, `/<city>/overview/`, its network on one page to read, prerendered
 from its facts by the build's own server, `web/server/api/overviews/`, as the site is static files;
 and a city's video, under `pnpm dev` only: `/<city>/video/preview`, what is recorded, in 3D or flat

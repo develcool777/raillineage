@@ -3,7 +3,8 @@
 A city's video page (`web`'s `/<city>/video/preview`, under `pnpm dev` only) recorded frame by frame
 into an MP4: from its setup page's Record button (`/<city>/video/`), or from the command. What a video shows is
 `web`'s (`features/video/`); this package only records a page, by its city and its address's query.
-And a video's thumbnail (`pnpm video:thumbnail`), the explorer photographed with its words over it.
+And a video's thumbnail (`pnpm video:thumbnail`), the explorer photographed with its words over it;
+and a recording checked as YouTube streams it (`pnpm video:youtube-check`).
 
 ```bash
 pnpm dev                                         # the app; open /kyiv/video/ to set it up and record it from the page
@@ -15,22 +16,27 @@ pnpm video:record kyiv --scale 1                 # 1080p a pixel to a pixel, fas
 pnpm video:record kyiv --size 1080x1920          # its Short, in a tall frame
 pnpm video:record kyiv --music ~/Music/calm.mp3  # a track under the page's own sounds
 pnpm video:thumbnail kyiv --plan kyiv-2070 --hook "WHAT IF?"   # a thumbnail: videos/kyiv-kyiv-2070.thumbnail.jpg
+pnpm video:youtube-check kyiv.mp4 --from 120 --seconds 20       # 20 s of it as YouTube streams it: videos/kyiv.check/
 ```
 
 Its arguments are read in `recorder.utils.ts` (`recordingOf`); its defaults, the command's and the
 page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so the page reads it too.
 
-| Where                            | What                                                                                                       |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `recorder/recorder.service.ts`   | `VideoRecorder`: records one video, the page on a clock only it moves                                      |
-| `recorder/soundtrack.utils.ts`   | Pure: the page's sounds made into one soundtrack (`soundtrackOf`), and that as a WAV file (`wavOf`)        |
-| `recorder/statusFile.service.ts` | `StatusFile`: the one way a recording's status file is written and read                                    |
-| `recorder/cli.ts`                | `pnpm video:record`: the arguments in, Ctrl+C as a cancel                                                  |
-| `jobs/jobs.service.ts`           | `RecordingJobs`: recordings started from elsewhere (the video page, through the dev server), one at a time |
-| `jobs/jobs.utils.ts`             | Pure, the page's too: a request checked, the command's arguments for it, whether one runs, a file's range  |
-| `thumbnail/thumbnail.service.ts` | `ThumbnailShooter`: a thumbnail, the explorer photographed with its words over it                          |
-| `thumbnail/thumbnail.utils.ts`   | Pure: the arguments, the words, the track's points, the framing, the explorer's address, the bare style    |
-| `thumbnail/cli.ts`               | `pnpm video:thumbnail`: the arguments in                                                                   |
+| Where                            | What                                                                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `recorder/recorder.service.ts`   | `VideoRecorder`: records one video, the page on a clock only it moves                                        |
+| `recorder/soundtrack.utils.ts`   | Pure: the page's sounds made into one soundtrack (`soundtrackOf`), and that as a WAV file (`wavOf`)          |
+| `recorder/tool.service.ts`       | `runToEnd`: ffmpeg or ffprobe run to its end, failing with what it said, the one way the package runs a tool |
+| `recorder/statusFile.service.ts` | `StatusFile`: the one way a recording's status file is written and read                                      |
+| `recorder/cli.ts`                | `pnpm video:record`: the arguments in, Ctrl+C as a cancel                                                    |
+| `jobs/jobs.service.ts`           | `RecordingJobs`: recordings started from elsewhere (the video page, through the dev server), one at a time   |
+| `jobs/jobs.utils.ts`             | Pure, the page's too: a request checked, the command's arguments for it, whether one runs, a file's range    |
+| `thumbnail/thumbnail.service.ts` | `ThumbnailShooter`: a thumbnail, the explorer photographed with its words over it                            |
+| `thumbnail/thumbnail.utils.ts`   | Pure: the arguments, the words, the track's points, the framing, the explorer's address, the bare style      |
+| `thumbnail/cli.ts`               | `pnpm video:thumbnail`: the arguments in                                                                     |
+| `youtube/check.service.ts`       | `YouTubeChecker`: a recording's copy made as YouTube streams it at 1080p, each frame scored against it       |
+| `youtube/check.utils.ts`         | Pure: the arguments, ffmpeg's for each step, the scores read, the findings and what is said of them          |
+| `youtube/cli.ts`                 | `pnpm video:youtube-check`: the arguments in                                                                 |
 
 ## How it records (`recorder.service.ts`, `VideoRecorder`)
 
@@ -103,10 +109,31 @@ words and RailLineage's mark.
   for a design of one's own.
 - **Taken once drawn.** The explorer's handle says when the map is ready and drawn, as for a recording.
 
+## A check as YouTube streams it (`check.service.ts`, `YouTubeChecker`)
+
+A video uploaded in 4K still reaches most of its viewers at 1080p or less, in YouTube's own copy,
+whose bitrate is a fraction of the upload's: what a recording looks like there is what that copy keeps.
+The check makes that copy, scores it, and says where it fails, so a change to how a video looks is
+measured against it rather than guessed.
+
+- **YouTube's copy, as YouTube makes it.** The recording brought to 1080p (its short side: a Short's
+  width), encoded in VP9 at about what YouTube streams 1080p at (`YOUTUBE_BITRATES`: 2.5 Mbps at up to 30
+  frames a second, 3.5 above; YouTube publishes no figure), in two passes, as YouTube spends its bits
+  where they are needed. Written as `youtube.webm`, to watch.
+- **Each frame scored.** ffmpeg's SSIM, the copy's frame against the recording's at its size: 1 the same
+  picture. A frame below `SMEARED_SIMILARITY` (0.93) is smeared: its buildings run together, thin streets
+  fade, a line loses its glow.
+- **What it says.** The average, the share of frames smeared, and the worst moments (`WORST_MOMENTS`,
+  each `WORST_GAP_SECONDS` from a worse one) at their times in the video, each pictured as
+  `worst-<n>.png`: the recording on the left, YouTube's copy on the right.
+- **A part, for speed.** VP9 is slow: 20 s of a 4K recording takes about a minute, so `--from` and
+  `--seconds` check a part, the same part of the recording each time.
+
 ## Traps
 
 - **The Chrome installed on this machine**, through `playwright-core`: no browser is downloaded.
-- **ffmpeg installed** where Homebrew or the system puts it (`FFMPEG_LOCATIONS`): `brew install ffmpeg`.
+- **ffmpeg installed** where Homebrew or the system puts it (`FFMPEG_LOCATIONS`): `brew install ffmpeg`;
+  the check also takes ffprobe, beside it, and libvpx, which Homebrew's has.
 - **The app served by `pnpm dev`**: the built site leaves the video pages out.
 - **Ctrl+C is the recorder's own** (`launchOptionsOf`: Playwright's would end the process before it
   could cancel), and ffmpeg cut short is killed, never asked to stop: it hears a stop only between
