@@ -53,11 +53,12 @@ const bearingBetween = (from: LngLat, to: LngLat): number | null => {
 };
 
 /**
- * Where the 3D camera waits for a change: where it starts, facing the rest of it.
+ * Where the 3D camera rides from as the map tilts into 3D while a change grows: where it has grown to,
+ * facing the rest of it.
  *
- * @param start - Where the change starts.
- * @param towards - Somewhere along it: its middle.
- * @param bearing - The way the camera faces now, kept when the change goes nowhere (a lone station).
+ * @param start - Where the change has grown to.
+ * @param towards - Somewhere further along it.
+ * @param bearing - The way the camera faces now, kept when the two are about the same point.
  * @returns Where to look from.
  */
 export const chaseStartOf = (start: LngLat, towards: LngLat, bearing: number): Chase => ({ center: start, bearing: bearingBetween(start, towards) ?? bearing });

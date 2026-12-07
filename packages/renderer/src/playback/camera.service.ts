@@ -10,6 +10,7 @@ import type { MapView, Padding, ViewMode } from '../transitMap.types';
 import {
   CHASE_FLIGHT_MAX_MS,
   CHASE_FLIGHT_MS_PER_KM,
+  CHASE_FLIGHT_PEAK_ZOOM,
   CHASE_ZOOM,
   FOLLOW_MAX_ZOOM,
   MIN_MOVE_MS,
@@ -253,8 +254,10 @@ export class CameraDirector {
   }
 
   /**
-   * In 3D, flies to where a change starts, facing the rest of it, close enough to see it drawn: up
-   * and over the city, the farther the longer, and the faster playback goes the quicker, and down there.
+   * In 3D, flies to where a change starts, close enough to see it drawn: up over the city, high enough
+   * that it lies below as its streets' pattern (`CHASE_FLIGHT_PEAK_ZOOM`), the farther the longer, and
+   * the faster playback goes the quicker, and down there. It faces as it did all the way, as a turn on top
+   * of the flight swings the whole city round at once; it turns to face the change as it grows (`follow`).
    *
    * @param animation - The change's animation.
    * @param bounds - The box round it.
@@ -264,11 +267,11 @@ export class CameraDirector {
   private flyToStart(animation: StepAnimation, bounds: Bounds, durationMs: number): number {
     const [southWest, northEast] = bounds;
     const middle: LngLat = [(southWest[0] + northEast[0]) / 2, (southWest[1] + northEast[1]) / 2];
-    this.chase = chaseStartOf(animation.startPoint() ?? middle, middle, this.map.getBearing());
+    this.chase = { center: animation.startPoint() ?? middle, bearing: this.map.getBearing() };
     const here = this.map.getCenter();
     const flightMs = Math.min(CHASE_FLIGHT_MAX_MS, distanceKm([here.lng, here.lat], this.chase.center) * CHASE_FLIGHT_MS_PER_KM);
     const duration = Math.max(durationMs, flightMs / this.settings().speed);
-    this.map.flyTo({ center: this.chase.center, bearing: this.chase.bearing, zoom: CHASE_ZOOM, pitch: VIEW_3D_PITCH, duration });
+    this.map.flyTo({ center: this.chase.center, zoom: CHASE_ZOOM, minZoom: CHASE_FLIGHT_PEAK_ZOOM, pitch: VIEW_3D_PITCH, duration });
     return duration;
   }
 

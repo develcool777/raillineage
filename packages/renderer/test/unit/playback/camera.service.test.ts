@@ -5,6 +5,7 @@ import { describe, expect, test } from 'vitest';
 import {
   CHASE_FLIGHT_MAX_MS,
   CHASE_FLIGHT_MS_PER_KM,
+  CHASE_FLIGHT_PEAK_ZOOM,
   CHASE_ZOOM,
   FOLLOW_MAX_ZOOM,
   MIN_MOVE_MS,
@@ -76,7 +77,7 @@ describe('CameraDirector', () => {
     expect(fake.moves).toHaveLength(4);
   });
 
-  test('in 3D, flies to where a line starts growing, facing it, at one zoom for any stretch, then stays on its front each frame', () => {
+  test('in 3D, flies to where a line starts growing, at one zoom for any stretch, then stays on its front each frame', () => {
     const { fake, camera, view, animation, coordOf } = stepAfter('1905-01-01');
     view('3d');
     expect(camera.focusStep(animation, new Set(), coordOf, 200)).toBe(MIN_MOVE_MS);
@@ -128,6 +129,22 @@ describe('CameraDirector', () => {
     fake.view.center = [start[0] + 100 * 0.0144, start[1]];
     expect(camera.focusStep(animation, new Set(), coordOf, 200)).toBe(CHASE_FLIGHT_MAX_MS);
     expect(fake.moves.map(move => move.kind)).not.toContain('jump');
+  });
+
+  test('in 3D, flies high over the city facing as it did, and turns to face the line only as it grows', () => {
+    const { fake, camera, view, animation, coordOf } = stepAfter('1905-01-01');
+    view('3d');
+    const facing = fake.view.bearing;
+    camera.focusStep(animation, new Set(), coordOf, 200);
+    const flight = fake.moves.at(-1)!;
+    expect(flight).toMatchObject({ kind: 'fly', options: { minZoom: CHASE_FLIGHT_PEAK_ZOOM } });
+    expect(flight.options).not.toHaveProperty('bearing');
+    // Landed, it faces as it did; the line growing on from b towards d turns it, a little a frame.
+    camera.follow({ center: coordOf('c'), behind: coordOf('b'), ahead: coordOf('d') }, 0.1, true);
+    const turned = fake.view.bearing;
+    expect(turned).not.toBe(facing);
+    camera.follow({ center: coordOf('c'), behind: coordOf('b'), ahead: coordOf('d') }, 0.1, true);
+    expect(Math.abs(fake.view.bearing - facing)).toBeGreaterThan(Math.abs(turned - facing));
   });
 
   test('in 3D, comes down to street level only for a stretch when told so, framing any other change from above, still tilted', () => {

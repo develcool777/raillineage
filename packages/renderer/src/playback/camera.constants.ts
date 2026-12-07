@@ -36,11 +36,20 @@ export const CHASE_ZOOM = 15.5;
  * In 3D, how long the camera's flight to where a change starts takes for each km it crosses, ms at 1×:
  * it rises as it goes and comes down there, so it never crosses the city at street level, drawing every
  * street on the way, nor cuts there; a short way, or a fast playback's, takes a calm move (`MIN_MOVE_MS`).
+ * Slow enough that the city below changes scale gently: a video's copy at 1080p, its bits spread thin,
+ * keeps its buildings through a gentle flight and smears them in a quick one.
  */
-export const CHASE_FLIGHT_MS_PER_KM = 200;
+export const CHASE_FLIGHT_MS_PER_KM = 400;
 
 /** In 3D, the longest the camera's flight to where a change starts takes, ms at 1×, however far it is. */
-export const CHASE_FLIGHT_MAX_MS = 3000;
+export const CHASE_FLIGHT_MAX_MS = 4000;
+
+/**
+ * In 3D, the zoom the camera's flight rises to on its way, at least: high enough that the city below is
+ * its streets' pattern, its buildings too small to pass as blocks of their own, so the flight reads calm
+ * and a video's 1080p copy keeps it sharp.
+ */
+export const CHASE_FLIGHT_PEAK_ZOOM = 12;
 
 /**
  * In 3D, how fast the camera turns round what it looks at while nothing else moves it (`drift`),

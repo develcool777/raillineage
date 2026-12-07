@@ -41,8 +41,11 @@ at the line's pace on every stretch: it keeps the front's pace on the whole, ove
 (`chaseKmAt`), so it glides past each station the front stops at, never stopping and starting with it;
 it sits on the line's middle over a short stretch round where it is, so a sharp bend is rounded, and
 faces from a little behind to a little ahead, so it turns before a bend, smoothly, never in it
-(`chaseAlong`). To where the next change starts it flies, up over the city and down there, the
-farther the longer (`CHASE_FLIGHT_MS_PER_KM`), never cutting. Told to keep street level for stretches (`streetLevel:
+(`chaseAlong`). To where the next change starts it flies, up over the city, high enough that the
+city lies below as its streets' pattern (`CHASE_FLIGHT_PEAK_ZOOM`), and down there, the farther the
+longer (`CHASE_FLIGHT_MS_PER_KM`), never cutting; it faces as it did all the way, and turns to face
+the change as it grows, as a turn on top of the flight swings the whole city round at once, which a
+video's 1080p copy smears. Told to keep street level for stretches (`streetLevel:
 'stretches'`), it rides along only a stretch opening or closing, and frames any other change, a
 station, a rename, lines' colours, from above as the flat map does, still tilted. Told to drift
 (`drift`), it turns slowly round what it looks at whenever playback plays and the line stands still
