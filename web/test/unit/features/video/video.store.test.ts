@@ -1,5 +1,6 @@
 import { keysOf } from '@raillineage/core/collection.utils';
 import { required } from '@raillineage/core/required.utils';
+import type { StepInfo } from '@raillineage/network/facts.types';
 import { AROUND_TINY } from '@raillineage/network/testing/boundaries';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import type { Network } from '@raillineage/schema/network.types';
@@ -7,6 +8,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, test } from 'vitest';
 import { timeAt } from '@test/support/factories/timeState.utils';
 import { mapOnStandIn, standInMap } from '@test/support/factories/transitMap.utils';
+import { soundCueOf } from '~/features/video/sound/sound.utils';
 import { OPENING_REVEAL_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
 import { useVideoStore } from '~/features/video/video.store';
 import type { VideoSize } from '~/features/video/video.types';
@@ -99,6 +101,48 @@ describe('VideoStore', () => {
     expect(store.scene).toBe('end');
     store.TICK(TITLE_MS + END_MS);
     expect(store.pageState).toBe('done');
+  });
+
+  test('asks for its sounds once started, timed from then: a swell as its title rises, a tick as a year goes by, a change as it starts to draw, each station as it appears', async () => {
+    const { store } = await readyVideo();
+    const opening = { kind: 'open', time: null, title: 'A line', stations: [] } as unknown as StepInfo;
+    store.SET_STEP(opening);
+    store.SET_STATIONS_SHOWN(1);
+    expect(store.sounds).toEqual([]);
+    store.TICK(500);
+    store.START();
+    expect(store.sounds).toEqual([soundCueOf('swell', 0, 0)]);
+    store.TICK(500 + TITLE_MS);
+    expect(store.scene).toBe('history');
+    /**
+     * A time into the history, as since the video started.
+     *
+     * @param intoHistory - How far into the history, ms.
+     * @returns Since the start, ms.
+     */
+    const since = (intoHistory: number) => intoHistory + TITLE_MS;
+    store.TICK(500 + since(1000));
+    store.SET_TIME(timeAt({ time: Date.UTC(1960, 5, 1), cursor: 0, progress: 0 }));
+    store.SET_TIME(timeAt({ time: Date.UTC(1960, 8, 1), cursor: 0, progress: 0 }));
+    store.SET_TIME(timeAt({ time: Date.UTC(1961, 0, 1), cursor: 0, progress: 0 }));
+    // The camera sets off: not yet.
+    store.SET_STEP(opening);
+    store.TICK(500 + since(2000));
+    store.SET_TIME(timeAt({ time: Date.UTC(1961, 0, 1), cursor: 0, progress: 0.01 }));
+    store.SET_TIME(timeAt({ time: Date.UTC(1961, 0, 1), cursor: 0, progress: 0.02 }));
+    store.SET_STATIONS_SHOWN(1);
+    store.TICK(500 + since(2500));
+    store.SET_STATIONS_SHOWN(3);
+    store.SET_STATIONS_SHOWN(3);
+    // A year is heard as it goes by, not as the clock moves within it; the change once, as it starts to draw; a station each time more appear.
+    expect(store.sounds.slice(1)).toEqual([
+      soundCueOf('year', since(1000), 0),
+      soundCueOf('opens', since(2000), 0),
+      soundCueOf('station', since(2000), 1),
+      soundCueOf('station', since(2500), 2),
+    ]);
+    store.OPEN({ network: tinyNetwork(), size: { width: 1920, height: 1080 }, viewMode: '3d', speed: 2, outline: OUTLINE, plan: null });
+    expect(store.sounds).toEqual([]);
   });
 
   /**

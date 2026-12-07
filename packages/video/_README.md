@@ -12,6 +12,8 @@ pnpm video:record kyiv --query "plan=<id>" --out kyiv-plan.mp4   # a plan of the
 pnpm video:record kyiv --page explorer --query "mapOnly=1" --seconds 60
 pnpm video:record kyiv --query "view=2d"         # flat
 pnpm video:record kyiv --scale 1                 # 1080p a pixel to a pixel, faster, rather than 4K
+pnpm video:record kyiv --size 1080x1920          # its Short, in a tall frame
+pnpm video:record kyiv --music ~/Music/calm.mp3  # a track under the page's own sounds
 pnpm video:thumbnail kyiv --plan kyiv-2070 --hook "WHAT IF?"   # a thumbnail: videos/kyiv-kyiv-2070.thumbnail.jpg
 ```
 
@@ -21,6 +23,7 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 | Where                            | What                                                                                                       |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `recorder/recorder.service.ts`   | `VideoRecorder`: records one video, the page on a clock only it moves                                      |
+| `recorder/soundtrack.utils.ts`   | Pure: the page's sounds made into one soundtrack (`soundtrackOf`), and that as a WAV file (`wavOf`)        |
 | `recorder/statusFile.service.ts` | `StatusFile`: the one way a recording's status file is written and read                                    |
 | `recorder/cli.ts`                | `pnpm video:record`: the arguments in, Ctrl+C as a cancel                                                  |
 | `jobs/jobs.service.ts`           | `RecordingJobs`: recordings started from elsewhere (the video page, through the dev server), one at a time |
@@ -54,6 +57,14 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 - **Nothing lost.** The video is written beside its file, hidden (`videos/.kyiv.mp4`), and takes its
   name only once whole: a video already of that name stays until a finished one replaces it, never lost
   to one cancelled or failed.
+- **Its sound, the page's.** Once the take is over the page says every sound it asked for
+  (`VideoPageHandle.sounds`): each a tone, its partials and envelope said as data, at a gain, from a
+  time on its clock. The recorder makes them into one soundtrack (`soundtrack.utils.ts`): each tone
+  synthesised, summed and softly limited, the whole a frame earlier than the page's times, as the
+  clock moves a frame before the first is taken. ffmpeg then lays it beside the picture, which it copies
+  as it is, with music under it if `--music` names a track: looped for as long as the video, quieter
+  (`MUSIC_GAIN`), faded in and out (`muxArgsOf`). A page that asks for none, and no music, makes a video
+  without sound. What a sound is, and when, is the page's: the recorder knows only tones.
 - **Saying how it goes.** With `--status <file>` it writes how far it has got (`RecordingStatus`:
   starting, rehearsing, recording, encoding; done, failed or cancelled) to that file as it goes.
 - **Cancelled** by Ctrl+C (or a stop signal): at the next frame, Chrome closed, ffmpeg killed, nothing written.

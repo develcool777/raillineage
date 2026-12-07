@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { FFMPEG_LOCATIONS, VIDEOS_FOLDER } from '../../../src/recorder/recorder.constants.ts';
+import { FFMPEG_LOCATIONS, MUSIC_FADE_SECONDS, MUSIC_GAIN, SAMPLE_RATE, VIDEOS_FOLDER } from '../../../src/recorder/recorder.constants.ts';
 import type { RecordingScope } from '../../../src/recorder/recorder.types.ts';
 import {
   assertServed,
@@ -9,9 +9,11 @@ import {
   fileIn,
   installRecordingClock,
   launchOptionsOf,
+  muxArgsOf,
   originOf,
   pageUrlOf,
   recordingOf,
+  soundFilesOf,
   statusOf,
   untilDrawn,
   writingOf,
@@ -48,6 +50,7 @@ describe('RecorderUtils', () => {
         query: '',
         out: expect.stringMatching(/\/packages\/video\/videos\/kyiv\.mp4$/),
         status: null,
+        music: null,
       });
     });
 
@@ -83,6 +86,7 @@ describe('RecorderUtils', () => {
         query: 'mapOnly=1',
         out: `${VIDEOS_FOLDER}/short.mp4`,
         status: null,
+        music: null,
       });
     });
 
@@ -91,6 +95,7 @@ describe('RecorderUtils', () => {
       expect(recordingOf(['kyiv', '--out', 'clips/kyiv.mp4'], TYPED_IN).out).toBe(`${TYPED_IN}/clips/kyiv.mp4`);
       expect(recordingOf(['kyiv', '--out', '/Volumes/clips/kyiv.mp4'], TYPED_IN).out).toBe('/Volumes/clips/kyiv.mp4');
       expect(recordingOf(['kyiv', '--status', '.cache/status.json'], TYPED_IN).status).toBe(`${TYPED_IN}/.cache/status.json`);
+      expect(recordingOf(['kyiv', '--music', 'tracks/calm.mp3'], TYPED_IN).music).toBe(`${TYPED_IN}/tracks/calm.mp3`);
     });
 
     test('says what is wrong for no city, two, an option it does not know, or a value it cannot read', () => {
@@ -150,6 +155,12 @@ describe('RecorderUtils', () => {
   describe('writingOf', () => {
     test('writes a video beside its file, hidden, until it is whole', () => {
       expect(writingOf('/videos/kyiv-2070.mp4')).toBe('/videos/.kyiv-2070.mp4');
+    });
+  });
+
+  describe('soundFilesOf', () => {
+    test("makes a video's sound beside the video written, hidden", () => {
+      expect(soundFilesOf('/videos/kyiv.mp4')).toEqual({ soundtrack: '/videos/.kyiv.mp4.wav', sounded: '/videos/.kyiv.mp4.sound.mp4' });
     });
   });
 
@@ -235,6 +246,28 @@ describe('RecorderUtils', () => {
       const command = ffmpegArgsOf(recordingOf(['kyiv'], TYPED_IN)).join(' ');
       expect(command).toContain('scale=out_color_matrix=bt709:out_range=tv,format=yuv420p');
       expect(command).toContain('setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709');
+    });
+  });
+
+  describe('muxArgsOf', () => {
+    const files = { picture: '/videos/.kyiv.mp4', soundtrack: '/videos/.kyiv.mp4.wav', music: null, out: '/videos/.kyiv.mp4.sound.mp4' };
+
+    test('lays the soundtrack beside the picture, the picture kept as it is, in stereo AAC', () => {
+      const command = muxArgsOf(files, 60).join(' ');
+      expect(command).toContain('-i /videos/.kyiv.mp4 -i /videos/.kyiv.mp4.wav -filter_complex');
+      expect(command).toContain(`[1:a]aformat=sample_rates=${SAMPLE_RATE}:channel_layouts=stereo[a]`);
+      expect(command).toContain('-map 0:v -map [a] -c:v copy -c:a aac');
+      expect(command).not.toContain('amix');
+      expect(muxArgsOf(files, 60).at(-1)).toBe(files.out);
+    });
+
+    test('lays music under it, looped as long as the video, quieter, faded in at its start and out at its end', () => {
+      const command = muxArgsOf({ ...files, music: '/tracks/calm.mp3' }, 60).join(' ');
+      expect(command).toContain('-stream_loop -1 -i /tracks/calm.mp3');
+      expect(command).toContain(
+        `volume=${MUSIC_GAIN},afade=t=in:d=${MUSIC_FADE_SECONDS.in},afade=t=out:st=${60 - MUSIC_FADE_SECONDS.out}:d=${MUSIC_FADE_SECONDS.out}`,
+      );
+      expect(command).toContain('[s][m]amix=inputs=2:duration=first:normalize=0[a]');
     });
   });
 

@@ -15,7 +15,7 @@ export const LONGEST_SECONDS = 60 * 60;
  * in development, for as long as it plays, up to `LONGEST_SECONDS`. The command's defaults and the video
  * page's alike: this file takes nothing of Node's, so the page reads it too.
  */
-export const RECORDING_DEFAULTS: Omit<Recording, 'city' | 'out' | 'status'> = {
+export const RECORDING_DEFAULTS: Omit<Recording, 'city' | 'out' | 'status' | 'music'> = {
   page: 'video',
   rehearse: true,
   fps: 60,

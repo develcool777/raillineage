@@ -38,3 +38,15 @@ export const FFMPEG_LOCATIONS = ['/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffm
 
 /** A frame's JPEG quality: high enough that the encoder, not the frame, decides what is lost. */
 export const FRAME_QUALITY = 95;
+
+/** The soundtrack's samples a second: video's own rate. */
+export const SAMPLE_RATE = 48_000;
+
+/** How far a tone has died away when it ends: a thousandth, -60 dB, below hearing under anything else. */
+export const TONE_FLOOR = 0.001;
+
+/** How loud music given is under the page's sounds: about -9 dB, a bed they stand out of. */
+export const MUSIC_GAIN = 0.35;
+
+/** How long music given takes to come in at the start, and to go at the end, seconds. */
+export const MUSIC_FADE_SECONDS = { in: 2, out: 4 };

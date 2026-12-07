@@ -14,7 +14,8 @@ import type { TransitMapMount } from '~/utils/transitMap.types';
  * (`ADVANCE`), since a command acts on the props the map has; the watch here delivers what changes
  * between commands (its outline coming), and repeats a beat's as Vue flushes, which does nothing. Each
  * frame gives the store the page's clock (`performance.now`, which a recorder moves itself), and the
- * page's handle tells a recorder where the video is and whether its frame is drawn (`VideoPageHandle`).
+ * page's handle tells a recorder where the video is, whether its frame is drawn, and the sounds it
+ * asked for (`VideoPageHandle`).
  * The video waits to be started: recorded, by the recorder; watched, as soon as it is ready (`VideoView`).
  * Everything on the page that moves is worked out from that clock, never left to a CSS transition,
  * which runs on a clock no recorder moves. Client only.
@@ -51,11 +52,12 @@ export const useVideoMap = (mount: TransitMapMount, opening: MaybeRefOrGetter<Om
         status: () => store.MAP_READY(),
         time: time => store.SET_TIME(time),
         step: step => store.SET_STEP(step),
+        stepProgress: shown => store.SET_STATIONS_SHOWN(shown),
         end: () => store.END_PLAYBACK(),
       },
     });
     store.ATTACH(map);
-    page.raillineageVideo = { state: () => store.pageState, start: () => store.START(), drawn: () => map?.drawn ?? false };
+    page.raillineageVideo = { state: () => store.pageState, start: () => store.START(), drawn: () => map?.drawn ?? false, sounds: () => store.sounds };
     frame = requestAnimationFrame(tick);
   });
 

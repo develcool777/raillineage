@@ -1,11 +1,11 @@
 import { type ChildProcessByStdio, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { Readable, Writable } from 'node:stream';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { type BrowserContext, chromium, type Page } from 'playwright-core';
-import { BROWSER_PROFILE, DRAWN_POLL_MS, DRAWN_TIMEOUT_MS, FRAME_QUALITY, OPEN_TIMEOUT_MS, WARM_UP_SECONDS } from './recorder.constants.ts';
+import { BROWSER_PROFILE, DRAWN_POLL_MS, DRAWN_TIMEOUT_MS, FRAME_QUALITY, OPEN_TIMEOUT_MS, SAMPLE_RATE, WARM_UP_SECONDS } from './recorder.constants.ts';
 import type { RecorderOptions, Recording, RecordingPhase } from './recorder.types.ts';
 import {
   assertServed,
@@ -14,13 +14,16 @@ import {
   ffmpegPathOf,
   installRecordingClock,
   launchOptionsOf,
+  muxArgsOf,
   pageUrlOf,
+  soundFilesOf,
   statusOf,
   untilDrawn,
   writingOf,
 } from './recorder.utils.ts';
+import { soundtrackOf, wavOf } from './soundtrack.utils.ts';
 import { StatusFile } from './statusFile.service.ts';
-import type { RecordedWindow, VideoPageState } from './videoPage.types.ts';
+import type { RecordedWindow, SoundCue, VideoPageState } from './videoPage.types.ts';
 
 /**
  * Records a city's page playing its history as a video: the page, in the Chrome installed on this
@@ -40,6 +43,11 @@ import type { RecordedWindow, VideoPageState } from './videoPage.types.ts';
  * file, hidden (`writingOf`), and takes its name only once whole: a video already there is replaced by a
  * finished one, never lost to one cancelled or failed. Cancelled, it stops at the next frame and closes
  * Chrome and ffmpeg.
+ *
+ * Its sound is the page's: once the take is over, the page says every sound it asked for, each a tone
+ * from a time (`SoundCue`), which the recorder makes into one soundtrack (`soundtrackOf`) and ffmpeg lays
+ * beside the picture, with music under it if given. A page that asks for none, and no music, makes a
+ * video without sound.
  */
 export class VideoRecorder {
   /** Starts the browser. */
@@ -101,6 +109,7 @@ export class VideoRecorder {
    */
   private async take(recording: Recording): Promise<number> {
     await assertServed(recording.origin);
+    if (recording.music !== null && !existsSync(recording.music)) throw new Error(`no music at ${recording.music}`);
     const ffmpeg = this.ffmpegPath();
     try {
       const page = await this.open(recording);
@@ -120,8 +129,10 @@ export class VideoRecorder {
         if (!encoder.stdin.write(frame)) await Promise.race([this.drained(encoder.stdin), this.encoded]);
         return true;
       });
+      const sounds = await this.soundsOf(page);
       this.tell(recording, 'encoding', frames / recording.fps);
       await this.finish();
+      if (sounds.length > 0 || recording.music !== null) await this.sound(recording, ffmpeg, sounds, frames / recording.fps);
       renameSync(writingOf(recording.out), recording.out);
       this.report(`${recording.out}: ${frames} frames, ${(frames / recording.fps).toFixed(1)} s`);
       return frames / recording.fps;
@@ -278,6 +289,52 @@ export class VideoRecorder {
     this.encoder = null;
     if (ended instanceof Error) throw new Error(`ffmpeg did not start: ${ended.message}`, { cause: ended });
     if (ended !== 0) throw new Error(`ffmpeg failed (${ended}): ${this.encoderSaid.join('').trim()}`);
+  }
+
+  /**
+   * Every sound the page asked for, as its handle says once it is over.
+   *
+   * @param page - The page.
+   * @returns Its sounds: none for a page that asks for none.
+   */
+  private soundsOf(page: Page): Promise<SoundCue[]> {
+    return page.evaluate(() => (window as RecordedWindow).raillineageVideo?.sounds?.() ?? []);
+  }
+
+  /**
+   * Gives the video written its sound: the page's sounds made into a soundtrack, laid beside its picture
+   * with music under it if given (`muxArgsOf`), in the written video's place. The soundtrack starts a
+   * frame early: the recorder moves the clock that frame before it takes the first.
+   *
+   * @param recording - The recording.
+   * @param ffmpeg - Where ffmpeg is.
+   * @param sounds - The page's sounds.
+   * @param seconds - How long the video is.
+   * @throws {Error} For ffmpeg failing: what it said.
+   */
+  private async sound(recording: Recording, ffmpeg: string, sounds: SoundCue[], seconds: number): Promise<void> {
+    this.report(`sound: ${sounds.length} sounds${recording.music === null ? '' : ', with music under them'}`);
+    const files = soundFilesOf(recording.out);
+    try {
+      writeFileSync(files.soundtrack, wavOf(soundtrackOf(sounds, { seconds, sampleRate: SAMPLE_RATE, offsetMs: -1000 / recording.fps }), SAMPLE_RATE));
+      const muxer = spawn(
+        ffmpeg,
+        muxArgsOf({ picture: writingOf(recording.out), soundtrack: files.soundtrack, music: recording.music, out: files.sounded }, seconds),
+        {
+          stdio: ['ignore', 'ignore', 'pipe'],
+        },
+      );
+      const said: string[] = [];
+      muxer.stderr.on('data', (chunk: Buffer) => {
+        said.push(chunk.toString());
+      });
+      const [ended] = (await once(muxer, 'close')) as [number | null];
+      if (ended !== 0) throw new Error(`ffmpeg failed to give the video its sound (${ended}): ${said.join('').trim()}`);
+      renameSync(files.sounded, writingOf(recording.out));
+    } finally {
+      rmSync(files.soundtrack, { force: true });
+      rmSync(files.sounded, { force: true });
+    }
   }
 
   /**

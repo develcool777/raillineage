@@ -20,6 +20,15 @@ history plays as fast as fits it in `SHORT_HISTORY_SECONDS` (`historySpeedOf`, f
 length for it, `freePlaybackSeconds`), and ends on its end card: no minimap, no captions, no panels and
 no plan, under a minute in all.
 
+It sounds as it moves (`sound/`): a chord swells as the title rises, and as a plan starts; each
+change sounds as it starts to draw, not as the camera sets off for it, by its kind (`stepSoundOf`);
+each station appearing on a line plays the melody's next note, so a network grows to a tune
+(`MELODY`); a year going by ticks; the panels pop in; the end card rings out. A sound heard again
+before its gap is let go (`soundHeard`), so a Short's fast run never roars. What each sounds like is a
+tone said as data (`SOUND_VOICES`); the store keeps every sound asked for, on the page's clock from
+its start, and the page's handle gives them to the recorder (`sounds`), which makes them into the
+video's soundtrack and lays any music asked for under them (`pnpm video:record --music`).
+
 Numbers roll on the app's reels, and there is one clock: a recorder replaces `performance.now` and
 `requestAnimationFrame`, and the store's frames and `CountingNumber` both read them. So the year card is
 `CountingNumber` on where the history is, counting to each value as the explorer's does. What has a
@@ -33,15 +42,16 @@ minimap's own measures (`PLAN_INTRO_TOP_VMIN`); the right-hand panels start wher
 as they follow it in one column; and a chart measures what its panel leaves (`VideoPanelChart`), as
 the panel mounts, long before it shows.
 
-| Where                        | What                                                                                                        |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `video.utils.ts`             | The rules: the script (`videoScriptOf`, each beat's scene, plan and framing), what shows when               |
-| `video.store.ts`             | The state: walks the script, one beat at a time; `layers`, `insights` and `mapProps` follow the beat        |
-| `video.composable.ts`        | The effect: makes the map, gives the store each frame's clock, tells a recorder where it is, and when drawn |
-| `components/`                | The frame, and what shows over the map: title, minimap, year, caption, the plan's name, the end cards       |
-| `insights/insights.utils.ts` | The panels' numbers, asked of the network, and how each panel comes in                                      |
-| `insights/components/`       | The panels, a column each side; their charts are the app's own (`components/ui/`), as the explorer's        |
-| `record/`                    | The setup page's (`/<city>/video/`): its preview framed, every setting, Record and how the recording goes   |
+| Where                        | What                                                                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `video.utils.ts`             | The rules: the script (`videoScriptOf`, each beat's scene, plan and framing), what shows when                           |
+| `video.store.ts`             | The state: walks the script, one beat at a time; `layers`, `insights` and `mapProps` follow the beat                    |
+| `video.composable.ts`        | The effect: makes the map, gives the store each frame's clock, tells a recorder where it is, and when drawn             |
+| `components/`                | The frame, and what shows over the map: title, minimap, year, caption, the plan's name, the end cards                   |
+| `insights/insights.utils.ts` | The panels' numbers, asked of the network, and how each panel comes in                                                  |
+| `sound/sound.utils.ts`       | The sounds: which a scene and a change make, a melody's note, when one is heard again; `sound.constants.ts` their tones |
+| `insights/components/`       | The panels, a column each side; their charts are the app's own (`components/ui/`), as the explorer's                    |
+| `record/`                    | The setup page's (`/<city>/video/`): its preview framed, every setting, Record and how the recording goes               |
 
 Two pages, under `pnpm dev` only (the site built leaves them out, `nuxt.config.ts`): the video,
 `/<city>/video/preview`, which a recorder records and starts itself, and which, watched, plays as soon as

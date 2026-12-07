@@ -29,6 +29,8 @@ export type Recording = {
   out: string;
   /** Where how far it has got is written as it goes (`RecordingStatus`, as JSON), for whatever started it to read; `null` for nowhere. */
   status: string | null;
+  /** Music to lie under the page's sounds, a file ffmpeg reads; `null` for none. */
+  music: string | null;
 };
 
 /** How far a recording has got: Chrome starting, the page played through first, its frames taken, the video written; or over, and how. */

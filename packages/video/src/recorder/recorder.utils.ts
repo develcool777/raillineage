@@ -1,7 +1,7 @@
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { BrowserType } from 'playwright-core';
-import { FFMPEG_LOCATIONS, VIDEOS_FOLDER } from './recorder.constants.ts';
+import { FFMPEG_LOCATIONS, MUSIC_FADE_SECONDS, MUSIC_GAIN, SAMPLE_RATE, VIDEOS_FOLDER } from './recorder.constants.ts';
 import type { DrawnScope, RecordedPageKind, Recording, RecordingPhase, RecordingScope, RecordingStatus } from './recorder.types.ts';
 import { RECORDING_DEFAULTS } from './recording.constants.ts';
 import { isEvenSide, videoPagePathOf } from './recording.utils.ts';
@@ -84,6 +84,7 @@ export const recordingOf = (args: string[], cwd: string): Recording => {
       origin: { type: 'string' },
       out: { type: 'string' },
       status: { type: 'string' },
+      music: { type: 'string' },
     },
   });
   const [city] = positionals;
@@ -108,6 +109,7 @@ export const recordingOf = (args: string[], cwd: string): Recording => {
     query: (values.query ?? RECORDING_DEFAULTS.query).replace(/^\?/, ''),
     out: fileIn(values.out, `${city}.mp4`, cwd),
     status: values.status === undefined ? null : resolve(cwd, values.status),
+    music: values.music === undefined ? null : resolve(cwd, values.music),
   };
 };
 
@@ -133,6 +135,18 @@ export const assertServed = async (origin: string): Promise<void> => {
  * @returns Where it is written meanwhile (`videos/.kyiv.mp4`).
  */
 export const writingOf = (out: string): string => join(dirname(out), `.${basename(out)}`);
+
+/**
+ * Where a video's sound is made, beside its file, hidden as it is written: its soundtrack, and the
+ * video with it, until that takes the written video's place.
+ *
+ * @param out - The video's file.
+ * @returns The two (`videos/.kyiv.mp4.wav`, `videos/.kyiv.mp4.sound.mp4`).
+ */
+export const soundFilesOf = (out: string): { soundtrack: string; sounded: string } => ({
+  soundtrack: `${writingOf(out)}.wav`,
+  sounded: `${writingOf(out)}.sound.mp4`,
+});
 
 /**
  * A recording as its status file says it.
@@ -213,6 +227,54 @@ export const ffmpegArgsOf = (recording: Recording): string[] => [
   '+faststart',
   recording.out,
 ];
+
+/**
+ * How ffmpeg is called to give a video its sound: its picture kept as it is, frame for frame, and its
+ * soundtrack, with music under it if given (`MUSIC_GAIN`), looped for as long as the video and faded in
+ * at its start and out at its end; in stereo AAC, as YouTube takes it.
+ *
+ * @param files - The video without sound, its soundtrack, the music if any, and the video to write.
+ * @param files.picture - The video without sound.
+ * @param files.soundtrack - Its soundtrack, as long as it (`soundtrackOf`).
+ * @param files.music - Music to lie under it; `null` for none.
+ * @param files.out - The video to write.
+ * @param seconds - How long the video is.
+ * @returns ffmpeg's arguments.
+ */
+export const muxArgsOf = (files: { picture: string; soundtrack: string; music: string | null; out: string }, seconds: number): string[] => {
+  const format = `aformat=sample_rates=${SAMPLE_RATE}:channel_layouts=stereo`;
+  const fadeOut = Math.max(0, seconds - MUSIC_FADE_SECONDS.out);
+  const graph =
+    files.music === null
+      ? `[1:a]${format}[a]`
+      : `[1:a]${format}[s];[2:a]${format},volume=${MUSIC_GAIN},afade=t=in:d=${MUSIC_FADE_SECONDS.in},afade=t=out:st=${fadeOut}:d=${MUSIC_FADE_SECONDS.out}[m];[s][m]amix=inputs=2:duration=first:normalize=0[a]`;
+  return [
+    '-y',
+    '-loglevel',
+    'error',
+    '-i',
+    files.picture,
+    '-i',
+    files.soundtrack,
+    ...(files.music === null ? [] : ['-stream_loop', '-1', '-i', files.music]),
+    '-filter_complex',
+    graph,
+    '-map',
+    '0:v',
+    '-map',
+    '[a]',
+    '-c:v',
+    'copy',
+    '-c:a',
+    'aac',
+    '-b:a',
+    '192k',
+    '-shortest',
+    '-movflags',
+    '+faststart',
+    files.out,
+  ];
+};
 
 /**
  * Puts a page on a clock only the recorder moves: its time stands still, and the frames it asks for
