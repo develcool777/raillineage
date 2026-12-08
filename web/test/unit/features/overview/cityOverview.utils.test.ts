@@ -27,7 +27,7 @@ describe('CityOverviewUtils', () => {
       expect(overview.history).toEqual([]);
       expect(overview.lines).toEqual([expect.objectContaining({ name: 'Red', opened: null, stations: 3 })]);
       // Each stop with its id, which a link to it on the map takes.
-      expect(overview.lines[0]!.runs).toEqual([['a', 'b', 'c'].map(id => ({ id, name: id.toUpperCase() }))]);
+      expect(overview.lines[0]!.runs).toEqual([['a', 'b', 'c'].map(id => ({ id, name: id.toUpperCase(), otherNames: [] }))]);
       expect(overview.plans.map(plan => plan.name)).toEqual(['First', 'Second']);
     });
   });

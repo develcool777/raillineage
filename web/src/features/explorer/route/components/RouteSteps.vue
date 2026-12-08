@@ -3,19 +3,21 @@
   <ol class="flex flex-col" role="list" :aria-label="`The way taking ${Math.round(route.minutes)} min`">
     <li v-for="(leg, position) in route.legs" :key="position" class="relative pb-4 pl-7">
       <template v-if="leg.kind === 'ride'">
-        <span class="absolute top-2 -bottom-2 left-1.25 w-1 rounded-full" :style="{ background: lineColor(leg.color) }" />
-        <span class="bg-default absolute top-0.5 left-0 size-3.5 rounded-full border-[3px]" :style="{ borderColor: lineColor(leg.color) }" />
+        <span class="absolute top-2 -bottom-2 left-1.25 w-1 rounded-full" :style="{ background: lineColor(leg.line.color) }" />
+        <span class="bg-default absolute top-0.5 left-0 size-3.5 rounded-full border-[3px]" :style="{ borderColor: lineColor(leg.line.color) }" />
         <div class="flex items-center justify-between gap-2">
           <UButton
-            :label="leg.stops[0]?.name"
+            v-if="leg.stops[0]"
             color="neutral"
             variant="link"
-            class="text-highlighted p-0 text-sm leading-5 font-semibold"
-            @click="leg.stops[0] && emit('station', leg.stops[0].id)" />
+            class="text-highlighted p-0 text-left text-sm leading-5 font-semibold"
+            @click="leg.stops[0] && emit('station', leg.stops[0].id)">
+            <NameLabel :names="leg.stops[0]" />
+          </UButton>
           <span v-if="position > 0" class="eyebrow text-muted flex-none">Change</span>
         </div>
         <p class="text-default mt-0.5 text-xs">
-          <span class="font-semibold">{{ leg.lineName }}</span>
+          <span class="font-semibold">{{ leg.line.name }}</span>
           <span class="text-muted"> to {{ leg.stops.at(-1)?.name }}</span>
         </p>
         <!-- The stops it passes, on request, each a dot on its line. -->
@@ -31,8 +33,10 @@
           <template #content>
             <ul class="mt-1" role="list">
               <li v-for="stop in leg.stops.slice(1, -1)" :key="stop.id" class="relative flex h-6 items-center">
-                <span class="bg-default absolute -left-6.5 size-2.5 rounded-full border-2" :style="{ borderColor: lineColor(leg.color) }" />
-                <UButton :label="stop.name" color="neutral" variant="link" size="xs" class="text-default p-0" @click="emit('station', stop.id)" />
+                <span class="bg-default absolute -left-6.5 size-2.5 rounded-full border-2" :style="{ borderColor: lineColor(leg.line.color) }" />
+                <UButton color="neutral" variant="link" size="xs" class="text-default min-w-0 p-0" @click="emit('station', stop.id)">
+                  <NameLabel :names="stop" inline />
+                </UButton>
               </li>
             </ul>
           </template>
@@ -50,12 +54,9 @@
     </li>
     <li class="relative pl-7">
       <span class="absolute top-0.5 left-0 size-3.5 rounded-full bg-(--ui-text-highlighted)" />
-      <UButton
-        :label="route.to.name"
-        color="neutral"
-        variant="link"
-        class="text-highlighted p-0 text-sm leading-5 font-semibold"
-        @click="emit('station', route.to.id)" />
+      <UButton color="neutral" variant="link" class="text-highlighted p-0 text-left text-sm leading-5 font-semibold" @click="emit('station', route.to.id)">
+        <NameLabel :names="route.to" />
+      </UButton>
     </li>
   </ol>
 </template>

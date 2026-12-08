@@ -35,6 +35,9 @@
             :style="{ background: lineColor(color) }" />
         </span>
       </template>
+      <template #item-label="{ item }">
+        <NameLabel :names="{ name: item.label, otherNames: item.otherNames }" inline />
+      </template>
       <template #empty>
         <span class="text-muted text-sm">No station on the map matches.</span>
       </template>
@@ -85,12 +88,14 @@
 
   const query = ref('');
   /** The station picked, named as the field shows it: whether the list holds it yet or not. */
-  const chosen = computed((): StationChoice | undefined => (props.stop ? { id: props.stop.id, label: props.stop.name, colors: [] } : undefined));
+  const chosen = computed((): StationChoice | undefined =>
+    props.stop ? { id: props.stop.id, label: props.stop.name, otherNames: props.stop.otherNames, colors: [] } : undefined,
+  );
   /** Every station A to Z as it opens, to scroll through; what the query finds once typed. */
   const matches = computed((): StationChoice[] =>
     stationChoices(props.stations, query.value)
       .filter(station => station.id !== props.omit)
-      .map(station => ({ id: station.id, label: station.name, description: station.otherNames[0], colors: station.colors })),
+      .map(station => ({ id: station.id, label: station.name, otherNames: station.otherNames, colors: station.colors })),
   );
 
   /**

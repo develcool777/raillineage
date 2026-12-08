@@ -2,16 +2,9 @@
   <!-- One plan under another, the column a long read's: two side by side would be narrow, and uneven. -->
   <div class="flex flex-col gap-3">
     <!-- Each plan a card, the whole card a link to it built on the map. -->
-    <UPageCard
-      v-for="plan in plans"
-      :key="plan.id"
-      :to="mapLinkOf(city, { plan: plan.id })"
-      :title="plan.name"
-      :description="plan.description"
-      variant="outline">
-      <template v-if="plan.otherNames.length > 0" #title>
-        {{ plan.name }}
-        <span class="text-muted block text-sm font-normal">{{ plan.otherNames.join(' · ') }}</span>
+    <UPageCard v-for="plan in plans" :key="plan.id" :to="mapLinkOf(city, { plan: plan.id })" :description="plan.description" variant="outline">
+      <template #title>
+        <NameLabel :names="plan" />
       </template>
       <template #footer>
         <span class="flex flex-wrap items-center gap-2">

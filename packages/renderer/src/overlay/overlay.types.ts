@@ -1,4 +1,4 @@
-import type { CoverageCells } from '@raillineage/network/facts.types';
+import type { CoverageCells, Names } from '@raillineage/network/facts.types';
 import type { StationId } from '@raillineage/schema/network.types';
 import type { OutlineFeature } from '../layers/snapshot.types';
 
@@ -8,7 +8,7 @@ export type RouteStopKind = 'pass' | 'board' | 'end';
 /** A stop on a route, as the map marks it. */
 export type RouteStopMark = {
   station: StationId;
-  name: string;
+  names: Names;
   kind: RouteStopKind;
   /** The colour of the line it is on: for a change, the line boarded there. */
   color: string;

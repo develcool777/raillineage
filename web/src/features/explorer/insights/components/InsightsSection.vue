@@ -25,7 +25,7 @@
         <section class="flex flex-col gap-1">
           <h3 class="eyebrow text-muted px-2 pb-1">Open longest{{ year === null ? '' : `, in ${year}` }}</h3>
           <ListRow v-for="station in records.oldest" :key="station.id" @click="emit('station', station.id)">
-            <span class="text-highlighted min-w-0 flex-1 truncate text-sm">{{ station.name }}</span>
+            <NameLabel :names="station" inline class="text-highlighted flex-1 text-sm" />
             <span class="text-muted flex-none text-xs tabular-nums">since {{ station.year }}</span>
           </ListRow>
         </section>
@@ -33,7 +33,7 @@
         <section class="flex flex-col gap-1">
           <h3 class="eyebrow text-muted px-2 pb-1">Most lines</h3>
           <ListRow v-for="station in records.busiest" :key="station.id" @click="emit('station', station.id)">
-            <span class="text-highlighted min-w-0 flex-1 truncate text-sm">{{ station.name }}</span>
+            <NameLabel :names="station" inline class="text-highlighted flex-1 text-sm" />
             <span class="flex flex-none items-center gap-0.5">
               <span
                 v-for="line in station.lines"
@@ -50,7 +50,7 @@
           <h3 class="eyebrow text-muted px-2 pb-1">Longest lines</h3>
           <ListRow v-for="line in records.longest" :key="line.id" @click="emit('line', line.id)">
             <span class="h-1.5 w-5.5 flex-none rounded-full" :style="{ background: lineColor(line.color) }" />
-            <span class="text-highlighted min-w-0 flex-1 truncate text-sm">{{ line.name }}</span>
+            <NameLabel :names="line" inline class="text-highlighted flex-1 text-sm" />
             <span class="text-muted flex-none text-xs tabular-nums">{{ formatMetric(line.km, 'km') }}</span>
           </ListRow>
         </section>

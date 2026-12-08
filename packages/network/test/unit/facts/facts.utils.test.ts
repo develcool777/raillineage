@@ -38,7 +38,14 @@ describe('FactsUtils', () => {
 
   describe('byOpening', () => {
     test("orders a station's lines by when they opened there, a plan's undated ones last", () => {
-      const line = (opened: string | null) => ({ id: lineId('red'), name: 'Red', color: { light: '', dark: '' }, opened: opened as never, calls: true });
+      const line = (opened: string | null) => ({
+        id: lineId('red'),
+        name: 'Red',
+        otherNames: [],
+        color: { light: '', dark: '' },
+        opened: opened as never,
+        calls: true,
+      });
       expect(byOpening(line('1900-01-01'), line('1910-01-01'))).toBeLessThan(0);
       expect(byOpening(line(null), line('1910-01-01'))).toBeGreaterThan(0);
     });

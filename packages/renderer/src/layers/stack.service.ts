@@ -52,7 +52,7 @@ export class MapLayers {
     this.stations = new StationLayer(
       map,
       station => engine().index.coordOf(station),
-      station => engine().index.stationLabel(station, clock()),
+      station => engine().index.stationNames(station, clock()),
       (first, second) => engine().index.compareLines(first, second),
     );
   }

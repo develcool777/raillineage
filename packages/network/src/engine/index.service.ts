@@ -5,10 +5,11 @@ import { boundsOf, cumulativeDistances } from '@raillineage/core/geometry.utils'
 import { required } from '@raillineage/core/required.utils';
 import type { Line, LineId, Network, Segment, SegmentLine, Station, StationId } from '@raillineage/schema/network.types';
 import type { BuiltSection } from '@raillineage/schema/plan.types';
-import type { LineColor } from '../facts/facts.types';
+import type { LineColor, NamedLine, Names, Stop } from '../facts/facts.types';
 import type { LineGap, LineSegment, TrackSegment } from './engine.types';
 import { outsideGaps } from './gaps.utils.ts';
 import { lineColorOf } from './lineColor.utils.ts';
+import { namesOf } from './names.utils.ts';
 import { orientSegments } from './orientation.utils.ts';
 
 /**
@@ -81,19 +82,6 @@ export class NetworkIndex {
   }
 
   /**
-   * Something's names in other languages, by language code, but those the same as its English name.
-   *
-   * @param named - A station, a former name, a line or a plan.
-   * @returns Its other names.
-   */
-  public otherNames(named: Pick<Station, 'name' | 'names'>): string[] {
-    return entriesOf(named.names ?? {})
-      .toSorted(([first], [second]) => first.localeCompare(second))
-      .map(([, name]) => name)
-      .filter(name => name !== named.name);
-  }
-
-  /**
    * Sorts line ids into side-by-side order.
    *
    * @param first - A line id.
@@ -154,15 +142,25 @@ export class NetworkIndex {
   }
 
   /**
-   * A station's label on the map on a date: its name, then its names in other languages beneath.
+   * A station's names on a date, as `namesOf` gives them: former ones until the day they changed.
    *
    * @param station - A station id.
-   * @param time - The date's timestamp; today's name without one.
-   * @returns One name per line.
+   * @param time - The date's timestamp; today's names without one.
+   * @returns Its names then.
    */
-  public stationLabel(station: StationId, time = Infinity): string {
-    const named = this.namedAt(station, time);
-    return [named.name, ...this.otherNames(named)].join('\n');
+  public stationNames(station: StationId, time = Infinity): Names {
+    return namesOf(this.namedAt(station, time));
+  }
+
+  /**
+   * A station on a line or a route: its id and its names on a date.
+   *
+   * @param station - A station id.
+   * @param time - The date's timestamp; today's names without one.
+   * @returns The stop.
+   */
+  public stop(station: StationId, time = Infinity): Stop {
+    return { id: station, ...this.stationNames(station, time) };
   }
 
   /**
@@ -175,6 +173,26 @@ export class NetworkIndex {
     const info = this.lineOf(line);
     if (info.fullName) return info.fullName;
     return info.pseudo ? info.name : `${info.name} line`;
+  }
+
+  /**
+   * A line's names: its name as people say it (`lineName`), and its names in other languages.
+   *
+   * @param line - A line id.
+   * @returns Its names.
+   */
+  public lineNames(line: LineId): Names {
+    return { name: this.lineName(line), otherNames: namesOf(this.lineOf(line)).otherNames };
+  }
+
+  /**
+   * A line by its id, its names as people say them, and its colours.
+   *
+   * @param line - A line id.
+   * @returns The line.
+   */
+  public namedLine(line: LineId): NamedLine {
+    return { id: line, ...this.lineNames(line), color: this.colorOf(line) };
   }
 
   /**

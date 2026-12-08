@@ -1,9 +1,11 @@
 import type { LngLat } from '@raillineage/core/geometry.types';
 import { clamp } from '@raillineage/core/number.utils';
+import type { Names } from '@raillineage/network/facts.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { ExpressionSpecification, Map as MapLibreMap, PointLike, SymbolLayerSpecification } from 'maplibre-gl';
 import { easeOutBack } from '../support/drawing.utils';
 import { BACKDROP_STATION_OPACITY, LABEL_MIN_ZOOM, LAYERS, POP_IN_MS, PULSE_GROWTH, PULSE_MS, SOURCES } from './ids.constants';
+import { localNames, namedLabel } from './label.utils';
 import { MapLayer } from './layer.service';
 import type { PointFeature, PulseLook, PulseProperties, StationLines, StationLook, StationProperties } from './snapshot.types';
 import { emptyCollection, pointFeature } from './snapshot.utils';
@@ -41,8 +43,8 @@ const lookOf = (name: string): ExpressionSpecification => ['coalesce', ['feature
 export class StationLayer extends MapLayer {
   /** Where each station is. */
   private readonly coordOf: (station: StationId) => LngLat;
-  /** A station's display name. */
-  private readonly nameOf: (station: StationId) => string;
+  /** A station's name, and its names in other languages. */
+  private readonly namesOf: (station: StationId) => Names;
   /** Sorts line ids into side-by-side order: a dot takes its first line's colour. */
   private readonly compareLines: (first: LineId, second: LineId) => number;
   /** When each station on the map appeared, for its pop-in. */
@@ -51,8 +53,6 @@ export class StationLayer extends MapLayer {
   private readonly pulsedAt = new Map<StationId, number>();
   /** When each closing station's ring started closing in on it. */
   private readonly closedAt = new Map<StationId, number>();
-  /** The colour a note under a label is in ("closed", a former name): the basemap's own labels'. */
-  private noteColor = '#888888';
   /** Some dot was still popping in, or some pulse running, when last drawn: the next frame differs. */
   private moving = false;
   /**
@@ -65,12 +65,12 @@ export class StationLayer extends MapLayer {
   public constructor(
     map: MapLibreMap,
     coordOf: (station: StationId) => LngLat,
-    nameOf: (station: StationId) => string,
+    namesOf: (station: StationId) => Names,
     compareLines: (first: LineId, second: LineId) => number,
   ) {
     super(map);
     this.coordOf = coordOf;
-    this.nameOf = nameOf;
+    this.namesOf = namesOf;
     this.compareLines = compareLines;
   }
 
@@ -115,7 +115,7 @@ export class StationLayer extends MapLayer {
       },
     });
     const label: SymbolLayerSpecification['layout'] = {
-      'text-field': this.labelText(),
+      'text-field': ['get', 'name'],
       'text-font': font,
       'text-anchor': 'left',
     };
@@ -140,24 +140,29 @@ export class StationLayer extends MapLayer {
   }
 
   /**
-   * A station's label: its name, and under it, smaller and quieter, what the step playing does to it:
-   * the name it had while it takes a new one, that it closes (for now, for a spell), or that it opens
-   * (a plan's, planned; after a spell, reopened).
+   * A station's label: its names (`namedLabel`), and under them what the step playing does to it: the
+   * name it had while it takes a new one, that it closes (for now, for a spell), or that it opens (a
+   * plan's, planned; after a spell, reopened).
    *
-   * @returns The label's text, as MapLibre formats it.
+   * @param palette - The theme's colours.
+   * @returns The label's text.
    */
-  private labelText(): NonNullable<NonNullable<SymbolLayerSpecification['layout']>['text-field']> {
-    const note = { 'font-scale': 0.8, 'text-color': this.noteColor };
-    return [
-      'case',
-      ['!=', ['get', 'former'], ''],
-      ['format', ['get', 'name'], {}, '\n', {}, ['concat', 'formerly ', ['get', 'former']], note],
-      ['get', 'closing'],
-      ['format', ['get', 'name'], {}, '\n', {}, ['case', ['get', 'spell'], 'closed for now', 'closed'], note],
-      ['get', 'highlighted'],
-      ['format', ['get', 'name'], {}, '\n', {}, ['case', ['get', 'planned'], 'planned', ['get', 'spell'], 'reopened', 'opened'], note],
+  private labelText(palette: Palette): ReturnType<typeof namedLabel> {
+    return namedLabel(
+      this.map,
+      palette,
       ['get', 'name'],
-    ];
+      [
+        'case',
+        ['!=', ['get', 'former'], ''],
+        ['concat', 'formerly ', ['get', 'former']],
+        ['get', 'closing'],
+        ['case', ['get', 'spell'], 'closed for now', 'closed'],
+        ['get', 'highlighted'],
+        ['case', ['get', 'planned'], 'planned', ['get', 'spell'], 'reopened', 'opened'],
+        '',
+      ],
+    );
   }
 
   /**
@@ -199,11 +204,10 @@ export class StationLayer extends MapLayer {
       ['get', 'color'],
     ]);
     this.map.setPaintProperty(LAYERS.selection, 'circle-stroke-color', palette.label);
-    this.noteColor = palette.basemapText;
     for (const layer of [LAYERS.labels, LAYERS.newLabels]) {
       this.map.setPaintProperty(layer, 'text-color', palette.label);
       this.map.setPaintProperty(layer, 'text-halo-color', palette.labelHalo);
-      this.map.setLayoutProperty(layer, 'text-field', this.labelText());
+      this.map.setLayoutProperty(layer, 'text-field', this.labelText(palette));
     }
   }
 
@@ -293,10 +297,12 @@ export class StationLayer extends MapLayer {
       this.startRing(frame, station, highlighted, closing);
       const age = (frame.now - appeared) / POP_IN_MS;
       const opacity = clamp(age * 3, 0, 1) * (frame.fading.get(station) ?? 1);
+      const names = this.namesOf(station);
       features.push({
         feature: pointFeature(this.coordOf(station), {
           id: station,
-          name: this.nameOf(station),
+          name: names.name,
+          local: localNames(names),
           interchange: lines.size > 1 || frame.linked.has(station),
           color: this.colorOf(lines),
           highlighted,

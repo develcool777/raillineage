@@ -44,7 +44,7 @@
               <ul class="pb-2 pl-7" role="list">
                 <li v-for="station in group.stations" :key="station.id">
                   <ListRow class="h-7" @click="emit('station', station.id)">
-                    <span class="text-default min-w-0 flex-1 truncate text-xs">{{ station.name }}</span>
+                    <NameLabel :names="station" inline class="text-default flex-1 text-xs" />
                     <span class="text-muted flex-none text-xs tabular-nums">{{ formatMinutes(station.minutes) }}</span>
                   </ListRow>
                 </li>

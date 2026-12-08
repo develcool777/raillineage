@@ -1,5 +1,6 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { LAYERS, LINE_LAYOUT, SOURCES } from '../layers/ids.constants';
+import { namedLabel } from '../layers/label.utils';
 import { MapLayer } from '../layers/layer.service';
 import type { PointFeature, ReachStopProperties, ReachTrackFeature } from '../layers/snapshot.types';
 import { emptyCollection } from '../layers/snapshot.utils';
@@ -84,6 +85,7 @@ export class ReachLayer extends MapLayer {
   public applyPalette(palette: Palette): void {
     this.map.setPaintProperty(LAYERS.reachStops, 'circle-stroke-color', palette.labelHalo);
     for (const layer of [LAYERS.reachLabels, LAYERS.reachOriginLabel]) {
+      this.map.setLayoutProperty(layer, 'text-field', namedLabel(this.map, palette, ['get', 'label']));
       this.map.setPaintProperty(layer, 'text-color', palette.label);
       this.map.setPaintProperty(layer, 'text-halo-color', palette.labelHalo);
     }

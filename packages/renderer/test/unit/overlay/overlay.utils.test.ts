@@ -40,10 +40,8 @@ const CELLS: CoverageCells = {
  */
 const ride = (color: string, stops: string[]): RouteLegInfo => ({
   kind: 'ride',
-  line: lineId(color),
-  lineName: color,
-  color: { light: color, dark: color.toUpperCase() },
-  stops: stops.map(id => ({ id: stationId(id), name: id.toUpperCase() })),
+  line: { id: lineId(color), name: color, otherNames: [], color: { light: color, dark: color.toUpperCase() } },
+  stops: stops.map(id => ({ id: stationId(id), name: id.toUpperCase(), otherNames: [] })),
   minutes: 0,
   km: 0,
 });
@@ -56,8 +54,8 @@ const ride = (color: string, stops: string[]): RouteLegInfo => ({
  * @returns The route.
  */
 const routeOf = (legs: RouteLegInfo[], to: string): RouteInfo => ({
-  from: { id: stationId('a'), name: 'A' },
-  to: { id: stationId(to), name: to.toUpperCase() },
+  from: { id: stationId('a'), name: 'A', otherNames: [] },
+  to: { id: stationId(to), name: to.toUpperCase(), otherNames: [] },
   legs,
   minutes: 0,
   km: 0,
@@ -96,11 +94,11 @@ describe('OverlayUtils', () => {
     test('marks each stop where it is, and none without a route', () => {
       const { index, route } = routeAtoD();
       const stops = routeStops(index, route, 'light');
-      expect(stops.map(stop => [stop.properties.name, stop.properties.kind])).toEqual([
-        ['A', 'board'],
-        ['B', 'pass'],
-        ['C', 'pass'],
-        ['D', 'end'],
+      expect(stops.map(stop => [stop.properties.name, stop.properties.local, stop.properties.kind])).toEqual([
+        ['A', '', 'board'],
+        ['B', '', 'pass'],
+        ['C', '', 'pass'],
+        ['D', 'Д', 'end'],
       ]);
       expect(stops[0]?.geometry.coordinates).toEqual(index.coordOf(stationId('a')));
       expect(routeStops(index, null, 'light')).toEqual([]);
@@ -125,7 +123,12 @@ describe('OverlayUtils', () => {
     });
 
     test('rings both ends of a walk, as changes', () => {
-      const walk: RouteLegInfo = { kind: 'walk', from: { id: stationId('c'), name: 'C' }, to: { id: stationId('x'), name: 'X' }, minutes: 3 };
+      const walk: RouteLegInfo = {
+        kind: 'walk',
+        from: { id: stationId('c'), name: 'C', otherNames: [] },
+        to: { id: stationId('x'), name: 'X', otherNames: [] },
+        minutes: 3,
+      };
       const marks = routeStopMarks(routeOf([ride('red', ['a', 'c']), walk, ride('blue', ['x', 'e'])], 'e'), 'light');
       expect(marks.map(entry => [entry.station, entry.kind])).toEqual([
         ['a', 'board'],
@@ -150,8 +153,10 @@ describe('OverlayUtils', () => {
     test('names the start apart and every other station with its time, and nothing without a reach', () => {
       const { playback, reach } = reachFromA();
       const stops = reachStops(playback.index, reach);
-      expect(stops[0]?.properties).toEqual({ color: reach.bands[0]!.color, label: 'A', minutes: 0, origin: true });
+      expect(stops[0]?.properties).toEqual({ color: reach.bands[0]!.color, label: 'A', local: '', minutes: 0, origin: true });
       expect(stops.slice(1).map(stop => stop.properties.label)).toEqual(reach.stations.map(station => `${station.name} · ${Math.round(station.minutes)} min`));
+      // D is named in another language too: under its label.
+      expect(stops.find(stop => stop.properties.label.startsWith('D '))?.properties.local).toBe('Д');
       expect(stops.every(stop => !stop.properties.origin || stop === stops[0])).toBe(true);
       expect(reachStops(playback.index, null)).toEqual([]);
     });

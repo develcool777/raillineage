@@ -1,4 +1,4 @@
-import type { LineInfo, NetworkChoice } from '@raillineage/network/facts.types';
+import type { LineInfo, Names, NetworkChoice } from '@raillineage/network/facts.types';
 import type { LineGroup } from '~/features/explorer/lines/line.types';
 import { foldName } from '~/features/explorer/stations/station.utils';
 
@@ -29,20 +29,20 @@ export const titleInLine = (title: string, lineName: string): string => {
  */
 export const lineGroups = (lines: LineInfo[], choices: NetworkChoice[], query: string): LineGroup[] => {
   const wanted = foldName(query);
-  const found = (name: string) => !wanted || foldName(name).includes(wanted);
+  const found = (line: Names) => !wanted || [line.name, ...line.otherNames].some(name => foldName(name).includes(wanted));
   const onMap = new Map(lines.map(line => [line.id, line]));
   const networks = choices.map((choice): LineGroup => ({
     network: choice.id,
     name: choice.name,
     entries: choice.lines
-      .filter(line => found(line.name))
-      .map(line => ({ id: line.id, name: line.name, color: line.color, shown: line.shown ? (onMap.get(line.id) ?? null) : null })),
+      .filter(found)
+      .map(line => ({ id: line.id, name: line.name, otherNames: line.otherNames, color: line.color, shown: line.shown ? (onMap.get(line.id) ?? null) : null })),
     toggleable: choice.lines.map(line => line.id),
   }));
   // A plan's own lines come under their own heading, whatever brand they would run as.
   const planned = lines
-    .filter(line => line.opened === null && found(line.name))
-    .map(line => ({ id: line.id, name: line.name, color: line.color, shown: line }));
+    .filter(line => line.opened === null && found(line))
+    .map(line => ({ id: line.id, name: line.name, otherNames: line.otherNames, color: line.color, shown: line }));
   const plannedGroup: LineGroup = { network: 'planned', name: 'Planned', entries: planned, toggleable: [] };
   return [...networks, plannedGroup].filter(group => group.entries.length > 0);
 };

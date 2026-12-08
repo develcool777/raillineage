@@ -60,7 +60,11 @@ export const usePanelStore = defineStore(STORE_IDS.EXPLORER_PANEL, () => {
    * @param id - The station, on the network shown, if there is one.
    * @returns It and its name then, or `null`.
    */
-  const stopOf = (id: StationId | null): Stop | null => (id && settled.value ? { id, name: settled.value.station(id).name } : null);
+  const stopOf = (id: StationId | null): Stop | null => {
+    if (!id || !settled.value) return null;
+    const { name, otherNames } = settled.value.station(id);
+    return { id, name, otherNames };
+  };
   /** The route's ends on the network shown, named on the date shown. */
   const routeStops = computed((): RouteStops => ({ from: stopOf(tools.routeEndsShown.from), to: stopOf(tools.routeEndsShown.to) }));
   /** The reach's start on the network shown, named on the date shown. */

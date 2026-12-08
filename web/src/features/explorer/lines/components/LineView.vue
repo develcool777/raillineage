@@ -14,9 +14,11 @@
         :label="`${line.name} stops`">
         <template #stop="{ stop, terminus, rejoins }">
           <ListRow class="-ms-2 gap-3" @click="emit('station', stop.id)">
-            <span class="text-highlighted flex-1 truncate text-sm" :class="terminus || otherLines(stop.id).length > 0 ? 'font-semibold' : 'font-medium'">
-              {{ stop.name }}
-            </span>
+            <NameLabel
+              :names="stop"
+              inline
+              class="text-highlighted flex-1 text-sm"
+              :class="terminus || otherLines(stop.id).length > 0 ? 'font-semibold' : 'font-medium'" />
             <span v-if="rejoins" class="text-dimmed flex-none text-xs">rejoins the line</span>
             <span class="flex flex-none gap-0.5">
               <span v-for="other in otherLines(stop.id)" :key="other.id" class="h-1 w-2.5 rounded-full" :style="{ background: lineColor(other.color) }" />

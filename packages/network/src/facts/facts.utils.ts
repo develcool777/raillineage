@@ -8,6 +8,7 @@ import { networkAt } from '../engine/history.utils.ts';
 import type { NetworkIndex } from '../engine/index.service';
 import { lineColorOf } from '../engine/lineColor.utils.ts';
 import { lineLengthKm } from '../engine/lineDetails.utils.ts';
+import { namesOf } from '../engine/names.utils.ts';
 import type { Timeline } from '../engine/timeline.service';
 import { REACH_BANDS } from './facts.constants.ts';
 import type { LineInfo, LineSketch, NetworkRecords, Playhead, PlanFacts, ReachedSegment, StationLineInfo } from './facts.types';
@@ -28,7 +29,7 @@ export const planFacts = (plan: Plan, built: BuiltPlan, onMap: ReadonlyMap<Stati
     km: built.laidKm,
     lines: [...new Set(built.sections.map(section => section.line))].map(id => {
       const line = required(built.network.lines[id], `line ${id}`);
-      return { id, name: line.name, color: lineColorOf(line) };
+      return { id, ...namesOf(line), color: lineColorOf(line) };
     }),
   };
 };
@@ -45,8 +46,7 @@ export const lineInfoOf = (index: NetworkIndex, id: LineId): LineInfo => {
   const opens = index.lineOpens(id);
   return {
     id,
-    name: line.name,
-    otherNames: index.otherNames(line),
+    ...namesOf(line),
     network: line.network,
     networkName: required(index.network.networks[line.network], `network ${line.network}`).name,
     color: index.colorOf(id),
@@ -121,28 +121,21 @@ export const reachedSegments = (
 export const recordsOf = (source: RecordsSource, count: number, moment: Playhead): NetworkRecords => {
   const { index, timeline, firstYears } = source;
   const { stations, lines: drawn } = networkAt(index, timeline, moment.cursor);
-  const name = (station: StationId) => index.stationName(station, moment.time);
   const oldest = [...stations.keys()]
     .flatMap(station => {
       const year = firstYears.get(station);
-      return year === undefined ? [] : [{ id: station, name: name(station), year }];
+      return year === undefined ? [] : [{ ...index.stop(station, moment.time), year }];
     })
     .toSorted((first, second) => firstDifference(first.year - second.year, first.name.localeCompare(second.name)))
     .slice(0, count);
   const busiest = [...stations]
-    .map(([station, lines]) => ({
-      id: station,
-      name: name(station),
-      lines: [...lines].toSorted(index.compareLines).map(line => ({ id: line, name: index.lineName(line), color: index.colorOf(line) })),
-    }))
+    .map(([station, lines]) => ({ ...index.stop(station, moment.time), lines: [...lines].toSorted(index.compareLines).map(line => index.namedLine(line)) }))
     .toSorted((first, second) => firstDifference(second.lines.length - first.lines.length, first.name.localeCompare(second.name)))
     .slice(0, count);
   const longest = [...drawn]
     .toSorted(index.compareLines)
     .map(line => ({
-      id: line,
-      name: index.lineName(line),
-      color: index.colorOf(line),
+      ...index.namedLine(line),
       km: lineLengthKm(index, timeline, timeline.linesDrawnAs(line, moment.cursor), moment.cursor),
     }))
     .toSorted((first, second) => second.km - first.km)

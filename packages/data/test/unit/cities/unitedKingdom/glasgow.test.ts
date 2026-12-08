@@ -30,7 +30,8 @@ describe('Glasgow', () => {
 
     test('rides each circle only its own way: the neighbour one way by the Inner, the other way by the Outer', () => {
       const today = facts.today();
-      const ridden = (from: string, to: string) => today.routes(stationId(from), stationId(to))[0]?.legs.map(leg => (leg.kind === 'ride' ? leg.line : 'walk'));
+      const ridden = (from: string, to: string) =>
+        today.routes(stationId(from), stationId(to))[0]?.legs.map(leg => (leg.kind === 'ride' ? leg.line.id : 'walk'));
       expect(ridden('hillhead', 'kelvinhall')).toEqual(['inner']);
       expect(ridden('kelvinhall', 'hillhead')).toEqual(['outer']);
     });

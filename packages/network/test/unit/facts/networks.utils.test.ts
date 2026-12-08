@@ -187,7 +187,11 @@ describe('NetworksUtils', () => {
         ['pink', true],
         ['green', true],
       ]);
-      expect(rail).toEqual({ id: 'rail', name: 'Rail', lines: [{ id: 'grey', name: 'Grey', color: { light: '#888888', dark: '#bbbbbb' }, shown: false }] });
+      expect(rail).toEqual({
+        id: 'rail',
+        name: 'Rail',
+        lines: [{ id: 'grey', name: 'Grey', otherNames: [], color: { light: '#888888', dark: '#bbbbbb' }, shown: false }],
+      });
     });
   });
 });

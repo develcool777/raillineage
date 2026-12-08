@@ -48,24 +48,20 @@ describe('NetworkIndex', () => {
     expect(index.transfersAt(stationId('b'))).toEqual([]);
   });
 
-  test('labels a station with its name, then its names in other languages, as of a date', () => {
+  test('names a station, and a line, in English and in its other languages, a station as of a date', () => {
     const index = new NetworkIndex(tinyNetwork());
-    expect(index.stationLabel(stationId('d'))).toBe('D\nД');
-    expect(index.stationLabel(stationId('d'), toTimestamp('1924-12-31'))).toBe('Old D\nСтарий Д');
-    expect(index.stationLabel(stationId('c'))).toBe('C');
+    expect(index.stationNames(stationId('d'))).toEqual({ name: 'D', otherNames: ['Д'] });
+    expect(index.stationNames(stationId('d'), toTimestamp('1924-12-31'))).toEqual({ name: 'Old D', otherNames: ['Старий Д'] });
+    expect(index.stop(stationId('c'))).toEqual({ id: 'c', name: 'C', otherNames: [] });
     expect(index.stationName(stationId('d'))).toBe('D');
     expect(index.lineName(lineId('red'))).toBe('Red line');
+    expect(index.namedLine(lineId('red'))).toEqual({ id: 'red', name: 'Red line', otherNames: ['Червона лінія'], color: index.colorOf(lineId('red')) });
   });
 
   test('names a line by its full name where "<name> line" is not what people say', () => {
     const network = tinyNetwork();
     network.lines[lineId('red')] = { ...network.lines[lineId('red')]!, fullName: 'Red Light Railway' };
     expect(new NetworkIndex(network).lineName(lineId('red'))).toBe('Red Light Railway');
-  });
-
-  test('leaves out another name that is the same as the English one', () => {
-    const index = new NetworkIndex(tinyNetwork());
-    expect(index.otherNames({ name: 'Arena', names: { uk: 'Арена', pl: 'Arena' } })).toEqual(['Арена']);
   });
 
   test('knows when each line first ran as itself, and that a line only a plan builds has not', () => {
@@ -90,11 +86,6 @@ describe('NetworkIndex', () => {
     // A to D: 0 to 3 km east, on one latitude.
     expect(index.centre[0]).toBeCloseTo(1.5 * 0.0144, 9);
     expect(index.centre[1]).toBeCloseTo(51.5, 9);
-  });
-
-  test('gives other names by their language code, in order', () => {
-    const index = new NetworkIndex(tinyNetwork());
-    expect(index.otherNames({ name: 'D', names: { uk: 'Д', de: 'D-Bahnhof' } })).toEqual(['D-Bahnhof', 'Д']);
   });
 
   test('measures a segment along all its points, and reverses it without turning the original round', () => {

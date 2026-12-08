@@ -13,7 +13,7 @@
         @click="emit('back')" />
     </UTooltip>
     <div class="min-w-0 flex-1">
-      <h2 class="text-highlighted truncate text-lg leading-7 font-bold">{{ title }}</h2>
+      <NameLabel :names="title" tag="h2" class="text-highlighted text-lg leading-7 font-bold" />
       <p v-if="context || dots?.length" class="text-muted flex min-w-0 items-center gap-1.5 text-xs leading-4">
         <span v-if="dots?.length" class="flex flex-none gap-1">
           <span v-for="color in dots" :key="color" class="size-2 rounded-full" :style="{ background: color }" />
@@ -28,9 +28,11 @@
 </template>
 
 <script setup lang="ts">
+  import type { Names } from '@raillineage/network/facts.types';
+
   defineProps<{
-    /** What is open: the section, or the line or station pushed over it. */
-    title: string;
+    /** What is open: the section, or the line or station pushed over it, named. */
+    title: Names;
     /** A line under the title: the section's counts, or what the view is of. */
     context?: string;
     /** Line colours leading the context. */

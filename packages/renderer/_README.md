@@ -56,7 +56,10 @@ gets there, ringed as an interchange from then. A closed stretch plays the same 
 (`retreatOf`): one front retracts from its far end to the network that stays, at the same pace,
 over the dashed ghost of what closes (a suspended stretch's ghost stays until its line is back; one closed for good goes), the stretch standing whole until the front starts on it, the 3D camera following it facing the way it runs, and each
 station it takes off the map fading while the front stops there. A plan's stretch grows dashed, as
-the map draws a plan (`planned` on its features). The player's `progress` is linear: each kind of step moves through its time its own way. A renamed station is labelled with its new name over `formerly <old>`; a closing one
+the map draws a plan (`planned` on its features). The player's `progress` is linear: each kind of step moves through its time its own way. Every label naming a station, a route's stop or a reach's, is written one way (`namedLabel`,
+`layers/label.utils.ts`): its name, under it its names in other languages (the feature's `local`),
+smaller, in the basemap's italic and a shade softer (`localLabel`), so they read as the same name in another
+language; under those, a note. A renamed station is labelled with its new name over `formerly <old>`; a closing one
 stays named, marked `closed` (`closed for now` for a spell, `reopened` as it returns), as its dot fades and a ring closes in on it.
 
 What a step does to the network under it is the step's to say, by phase (`StepAnimation.baseAt`, a `BaseNetwork`):

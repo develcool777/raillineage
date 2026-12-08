@@ -15,8 +15,7 @@
         </template>
         <template #default="{ item }">
           <span class="flex flex-wrap items-baseline gap-x-2 text-start">
-            <span class="text-highlighted font-semibold">{{ item.line.name }}</span>
-            <span v-if="item.line.otherNames.length > 0" class="text-muted text-sm font-normal">{{ item.line.otherNames.join(' · ') }}</span>
+            <NameLabel :names="item.line" inline class="text-highlighted font-semibold" />
             <span class="text-muted text-sm font-normal tabular-nums">{{ lineFactsOf(item.line) }}</span>
           </span>
         </template>
@@ -32,9 +31,9 @@
               <ULink
                 :to="mapLinkOf(city, { station: stop.id })"
                 raw
-                class="hover:text-primary truncate text-sm transition-colors"
+                class="hover:text-primary min-w-0 text-sm transition-colors"
                 :class="terminus ? 'text-highlighted font-semibold' : 'text-default'">
-                {{ stop.name }}
+                <NameLabel :names="stop" inline />
               </ULink>
               <span v-if="rejoins" class="text-dimmed flex-none text-xs"><span class="sr-only">, </span>rejoins the line</span>
               <span v-if="othersAt(stop.id, item.line).length > 0" class="text-muted flex flex-none items-center gap-2 text-xs">

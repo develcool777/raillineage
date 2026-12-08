@@ -266,7 +266,7 @@ export const stepChangesLine = (step: Step, line: LineId): boolean => {
  * @returns The stop toward its end, or `null` for none.
  */
 const toward = (stop: Stop | undefined, end: { name: string } | undefined): StopToward | null =>
-  stop ? { id: stop.id, name: stop.name, towards: end && end.name !== stop.name ? end.name : null } : null;
+  stop ? { ...stop, towards: end && end.name !== stop.name ? end.name : null } : null;
 
 /**
  * The stop one before and one after a station on a line, each with the end of the line that way,

@@ -3,6 +3,7 @@ import type { LineId, StationId } from '@raillineage/schema/network.types';
 import { statsDrawn } from '../engine/history.utils.ts';
 import type { NetworkIndex } from '../engine/index.service';
 import { directionsAt, lineLengthKm, lineRuns, stepChangesLine } from '../engine/lineDetails.utils.ts';
+import { namesOf } from '../engine/names.utils.ts';
 import type { Timeline } from '../engine/timeline.service';
 import type { RouteFinder } from '../route/finder.service';
 import type { TrainService } from '../trains/trains.service';
@@ -80,9 +81,7 @@ export class FactsAt {
         const colors = lines.map(line => this.index.colorOf(line));
         return [
           {
-            id: station,
-            name: this.index.stationName(station, time),
-            otherNames: this.index.otherNames(this.index.namedAt(station, time)),
+            ...this.index.stop(station, time),
             // Lines sharing a colour show it once.
             colors: [...new Map(colors.map(color => [`${color.light} ${color.dark}`, color])).values()],
           },
@@ -103,7 +102,7 @@ export class FactsAt {
       [...this.timeline.stationsOnMap(cursor)].map(station => {
         const across = this.index.transfersAt(station).flatMap(other => this.timeline.linesCallingAt(other, cursor));
         const lines = new Set([...this.timeline.linesCallingAt(station, cursor), ...across]);
-        return [station, [...lines].map(line => this.named(line))] as const;
+        return [station, [...lines].map(line => this.index.namedLine(line))] as const;
       }),
     );
   }
@@ -128,20 +127,16 @@ export class FactsAt {
       closed: info.closed?.[line] ?? (dates.allClosed ? toIsoDate(dates.lastClosed) : undefined),
     }));
     const lines = linesAsDrawn(dated).map(({ drawn, opened, closed }) => ({
-      ...this.named(drawn),
+      ...this.index.namedLine(drawn),
       opened,
       ...(closed && { closed }),
       calls: calling.has(drawn),
     }));
     return {
-      id,
-      name: this.index.stationName(id, time),
-      otherNames: this.index.otherNames(this.index.namedAt(id, time)),
+      ...this.index.stop(id, time),
       lines: lines.toSorted(byOpening),
       // Only the names it had dropped by the moment.
-      formerNames: (info.formerNames ?? [])
-        .filter(former => toTimestamp(former.until) <= time)
-        .map(former => ({ name: former.name, otherNames: this.index.otherNames(former), until: former.until })),
+      formerNames: (info.formerNames ?? []).filter(former => toTimestamp(former.until) <= time).map(former => ({ ...namesOf(former), until: former.until })),
       transfers: this.transfersFrom(id),
     };
   }
@@ -211,9 +206,7 @@ export class FactsAt {
           ? { kind: 'walk', from: stop(leg.from), to: stop(leg.to), minutes: leg.minutes }
           : {
               kind: 'ride',
-              line: leg.line,
-              lineName: this.index.lineName(leg.line),
-              color: this.index.colorOf(leg.line),
+              line: this.index.namedLine(leg.line),
               stops: leg.stops.map(stop),
               minutes: leg.minutes,
               km: leg.km,
@@ -293,7 +286,7 @@ export class FactsAt {
     return this.index.transfersAt(station).flatMap(other => {
       const lines = this.timeline.linesCallingAt(other, this.moment.cursor);
       if (lines.length === 0) return [];
-      return [{ ...this.stop(other), lines: lines.map(line => this.named(line)) }];
+      return [{ ...this.stop(other), lines: lines.map(line => this.index.namedLine(line)) }];
     });
   }
 
@@ -314,16 +307,6 @@ export class FactsAt {
    * @returns The stop.
    */
   private stop(station: StationId): Stop {
-    return { id: station, name: this.index.stationName(station, this.moment.time) };
-  }
-
-  /**
-   * A line by its id, its name as people say it, and its colours.
-   *
-   * @param line - The line id.
-   * @returns The line.
-   */
-  private named(line: LineId): NamedLine {
-    return { id: line, name: this.index.lineName(line), color: this.index.colorOf(line) };
+    return this.index.stop(station, this.moment.time);
   }
 }

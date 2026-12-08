@@ -4,6 +4,7 @@ import type { Line, LineId, Network, Plan, PlanId, Segment, Station } from '@rai
 import { samePair } from '@raillineage/schema/track.utils';
 import type { LineGap } from '../engine/engine.types';
 import { lineColorOf } from '../engine/lineColor.utils.ts';
+import { namesOf } from '../engine/names.utils.ts';
 import { gapsOf, lineWithout, runsOutside, stationOutside } from './aliases.utils.ts';
 import type { NetworkChoice } from './facts.types';
 import type { ShownNetwork } from './networks.types';
@@ -246,7 +247,7 @@ export const networkChoicesOf = (network: Network, hidden: readonly LineId[]): N
       .filter(([, line]) => line.network === id && !line.pseudo)
       .map(([lineId, line]) => ({
         id: lineId,
-        name: line.name,
+        ...namesOf(line),
         color: lineColorOf(line),
         shown: !hidden.includes(lineId),
       }));

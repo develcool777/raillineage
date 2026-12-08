@@ -1,6 +1,6 @@
 import type { LayerSpecification } from 'maplibre-gl';
 import { describe, expect, test } from 'vitest';
-import { basemapFont, guardMissingNumbers, recolorBasemap, showBasemapLabels } from '../../../src/layers/basemap.utils';
+import { basemapFont, basemapItalicFont, guardMissingNumbers, recolorBasemap, showBasemapLabels } from '../../../src/layers/basemap.utils';
 import { FALLBACK_FONT, MISSING_NUMBER, PALETTES } from '../../../src/layers/theme.constants';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 
@@ -93,9 +93,19 @@ describe('BasemapUtils', () => {
   });
 
   describe('basemapFont', () => {
-    test("takes the basemap's own font, or a fallback where it has no labels", () => {
+    test("takes the basemap's own upright font, not its italic first, or a fallback where it has no labels", () => {
       expect(basemapFont(fakeMap(STYLE).map)).toEqual(['Basemap Sans']);
+      const water = { id: 'water-name', type: 'symbol', source: 'tiles', layout: { 'text-font': ['Basemap Italic'] } } as LayerSpecification;
+      expect(basemapFont(fakeMap([water, ...STYLE]).map)).toEqual(['Basemap Sans']);
       expect(basemapFont(fakeMap().map)).toEqual(FALLBACK_FONT);
+    });
+  });
+
+  describe('basemapItalicFont', () => {
+    test("takes the basemap's own italic, or its upright font where it has none", () => {
+      const italic = { id: 'water-name', type: 'symbol', source: 'tiles', layout: { 'text-font': ['Basemap Italic'] } } as LayerSpecification;
+      expect(basemapItalicFont(fakeMap([...STYLE, italic]).map)).toEqual(['Basemap Italic']);
+      expect(basemapItalicFont(fakeMap(STYLE).map)).toEqual(['Basemap Sans']);
     });
   });
 });

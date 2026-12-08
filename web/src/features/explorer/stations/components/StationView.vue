@@ -5,7 +5,7 @@
       <li v-for="line in station.lines" :key="line.id" :class="{ 'opacity-45': !line.calls }">
         <ListRow @click="emit('line', line.id)">
           <span class="h-1.5 w-5.5 flex-none rounded-full" :style="{ background: lineColor(line.color) }" />
-          <span class="text-highlighted flex-1 truncate text-sm font-medium">{{ line.name }}</span>
+          <NameLabel :names="line" inline class="text-highlighted flex-1 text-sm font-medium" />
           <UIcon name="i-lucide-chevron-right" class="text-dimmed size-4 flex-none" />
         </ListRow>
         <!-- A piece of the line, drawn as the line's view draws it: the stop before, this station, the stop after. The line sits over the rows' hover, under the dots. -->
@@ -40,8 +40,8 @@
 
     <section v-if="station.formerNames.length > 0">
       <h3 class="eyebrow text-muted pb-1">Former names</h3>
-      <p v-for="former in station.formerNames" :key="former.until" class="text-default py-1 text-sm">
-        {{ [former.name, ...former.otherNames].join(' / ') }} <span class="text-muted text-xs">until {{ yearOf(toTimestamp(former.until)) }}</span>
+      <p v-for="former in station.formerNames" :key="former.until" class="text-default flex items-baseline gap-2 py-1 text-sm">
+        <NameLabel :names="former" /> <span class="text-muted flex-none text-xs">until {{ yearOf(toTimestamp(former.until)) }}</span>
       </p>
     </section>
   </div>

@@ -24,8 +24,7 @@
                 class="size-1.5 rounded-full"
                 :style="{ background: lineColor(color) }" />
             </span>
-            <span class="text-highlighted min-w-0 flex-1 truncate text-sm font-medium">{{ row.station.name }}</span>
-            <span v-if="row.station.otherNames[0]" class="text-muted max-w-[40%] flex-none truncate text-xs">{{ row.station.otherNames[0] }}</span>
+            <NameLabel :names="row.station" inline class="text-highlighted flex-1 text-sm font-medium" />
           </ListRow>
         </div>
       </template>

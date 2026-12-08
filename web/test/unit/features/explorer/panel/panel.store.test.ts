@@ -20,7 +20,7 @@ describe('PanelStore', () => {
     useTimeStore().SET_TIME(timeAt({}));
     const panel = usePanelStore();
     expect(panel.station?.name).toBe('B');
-    expect(panel.panelTop.title).toBe('B');
+    expect(panel.panelTop.title).toEqual({ name: 'B', otherNames: [] });
     expect(panel.panelTop.backLabel).toBe('Red');
   });
 
@@ -40,8 +40,11 @@ describe('PanelStore', () => {
   test("has a route's ends, a reach's start and their marks from the moment a link opens, before the map is ready", () => {
     openExplorer({ route: 'a,d', reach: 'b', at: '1920-01-01' });
     const panel = usePanelStore();
-    expect(panel.routeStops).toEqual({ from: { id: stationId('a'), name: 'A' }, to: { id: stationId('d'), name: 'Old D' } });
-    expect(panel.reachStop).toEqual({ id: stationId('b'), name: 'B' });
+    expect(panel.routeStops).toEqual({
+      from: { id: stationId('a'), name: 'A', otherNames: [] },
+      to: { id: stationId('d'), name: 'Old D', otherNames: ['Старий Д'] },
+    });
+    expect(panel.reachStop).toEqual({ id: stationId('b'), name: 'B', otherNames: [] });
     expect(panel.marks).toMatchObject({ route: 'A route from A to Old D is set' });
     expect(panel.marks.reach).toContain('B');
   });
@@ -51,10 +54,10 @@ describe('PanelStore', () => {
     const panel = usePanelStore();
     const facts = useNetworkStore().facts!;
     useTimeStore().SET_TIME(timeAt(facts.playheads.on(Date.UTC(1920, 0, 1))));
-    expect(panel.routeStops.to).toEqual({ id: stationId('d'), name: 'Old D' });
-    expect(panel.reachStop).toEqual({ id: stationId('d'), name: 'Old D' });
+    expect(panel.routeStops.to).toEqual({ id: stationId('d'), name: 'Old D', otherNames: ['Старий Д'] });
+    expect(panel.reachStop).toEqual({ id: stationId('d'), name: 'Old D', otherNames: ['Старий Д'] });
     useTimeStore().SET_TIME(timeAt(facts.playheads.on(Date.UTC(1930, 0, 1))));
-    expect(panel.routeStops.to).toEqual({ id: stationId('d'), name: 'D' });
+    expect(panel.routeStops.to).toEqual({ id: stationId('d'), name: 'D', otherNames: ['Д'] });
     expect(panel.marks.route).toBe('A route from A to D is set');
   });
 
@@ -64,7 +67,7 @@ describe('PanelStore', () => {
     useTimeStore().SET_TIME(timeAt({}));
     expect(panel.routeStops.to?.id).toBe('e');
     explorer.SHOW_PLAN(undefined);
-    expect(panel.routeStops).toEqual({ from: { id: stationId('a'), name: 'A' }, to: null });
+    expect(panel.routeStops).toEqual({ from: { id: stationId('a'), name: 'A', otherNames: [] }, to: null });
     explorer.SHOW_PLAN(planId('extension'));
     expect(panel.routeStops.to?.id).toBe('e');
   });

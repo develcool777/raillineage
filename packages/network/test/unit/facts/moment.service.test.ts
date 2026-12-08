@@ -125,9 +125,9 @@ describe('FactsAt', () => {
     const red = queries.line(lineId('red'));
     expect(red.branches).toEqual([
       [
-        { id: 'a', name: 'A' },
-        { id: 'b', name: 'B' },
-        { id: 'd', name: 'Old D' },
+        { id: 'a', name: 'A', otherNames: [] },
+        { id: 'b', name: 'B', otherNames: [] },
+        { id: 'd', name: 'Old D', otherNames: ['Старий Д'] },
       ],
     ]);
     expect(red).toMatchObject({ stations: 3, color: { light: '#ff0000', dark: '#ff0000' } });
@@ -143,10 +143,27 @@ describe('FactsAt', () => {
       id: 'd',
       name: 'D',
       otherNames: ['Д'],
-      lines: [{ id: 'red', name: 'Red line', color: { light: '#ff0000', dark: '#ff0000' }, opened: '1910-01-01', closed: '1960-01-01', calls: true }],
+      lines: [
+        {
+          id: 'red',
+          name: 'Red line',
+          otherNames: ['Червона лінія'],
+          color: { light: '#ff0000', dark: '#ff0000' },
+          opened: '1910-01-01',
+          closed: '1960-01-01',
+          calls: true,
+        },
+      ],
       formerNames: [{ name: 'Old D', otherNames: ['Старий Д'], until: '1925-01-01' }],
       // Pink is still drawn as red at A: one line.
-      transfers: [{ id: 'a', name: 'A', lines: [{ id: 'red', name: 'Red line', color: { light: '#ff0000', dark: '#ff0000' } }] }],
+      transfers: [
+        {
+          id: 'a',
+          name: 'A',
+          otherNames: [],
+          lines: [{ id: 'red', name: 'Red line', otherNames: ['Червона лінія'], color: { light: '#ff0000', dark: '#ff0000' } }],
+        },
+      ],
     });
     // Before it was renamed: its old name, no former ones.
     const early = queriesOn('1915-01-01');
@@ -154,8 +171,8 @@ describe('FactsAt', () => {
     // A line whose track there closed has closed there; an infill station opened on a line on its own date.
     const later = queriesOn('1955-01-01');
     expect(later.queries.station(stationId('c')).lines).toEqual([
-      { id: 'red', name: 'Red line', color: { light: '#ff0000', dark: '#ff0000' }, opened: '1920-06-01', calls: true },
-      { id: 'green', name: 'Green line', color: { light: '#00aa00', dark: '#00aa00' }, opened: '1970-01-01', calls: false },
+      { id: 'red', name: 'Red line', otherNames: ['Червона лінія'], color: { light: '#ff0000', dark: '#ff0000' }, opened: '1920-06-01', calls: true },
+      { id: 'green', name: 'Green line', otherNames: [], color: { light: '#00aa00', dark: '#00aa00' }, opened: '1970-01-01', calls: false },
     ]);
   });
 
@@ -171,7 +188,7 @@ describe('FactsAt', () => {
     expect(interchanges.get(stationId('b'))?.map(line => line.id)).toEqual(['red', 'green']);
     expect(interchanges.get(stationId('g'))?.map(line => line.id)).toEqual(['green', 'red']);
     expect(interchanges.get(stationId('e'))?.map(line => line.id)).toEqual(['blue', 'green', 'yellow']);
-    expect(interchanges.get(stationId('d'))).toEqual([{ id: 'red', name: 'red line', color: { light: '#000000', dark: '#000000' } }]);
+    expect(interchanges.get(stationId('d'))).toEqual([{ id: 'red', name: 'red line', otherNames: [], color: { light: '#000000', dark: '#000000' } }]);
     // A transfer to a station no line calls at yet adds nothing; a station no line calls at is not one.
     const early = queriesOn('1935-01-01').queries.interchanges();
     expect(early.get(stationId('d'))?.map(line => line.id)).toEqual(['red']);
@@ -203,8 +220,13 @@ describe('FactsAt', () => {
   test("finds a route with the stops' names of the date, and none where nothing runs", () => {
     const { queries } = queriesOn('1935-01-01');
     const [route] = queries.routes(stationId('a'), stationId('d'));
-    expect(route).toMatchObject({ from: { id: 'a', name: 'A' }, to: { id: 'd', name: 'D' }, changes: 0 });
-    expect(route?.legs).toEqual([expect.objectContaining({ kind: 'ride', line: 'red', lineName: 'Red line', color: { light: '#ff0000', dark: '#ff0000' } })]);
+    expect(route).toMatchObject({ from: { id: 'a', name: 'A', otherNames: [] }, to: { id: 'd', name: 'D', otherNames: ['Д'] }, changes: 0 });
+    expect(route?.legs).toEqual([
+      expect.objectContaining({
+        kind: 'ride',
+        line: { id: 'red', name: 'Red line', otherNames: ['Червона лінія'], color: { light: '#ff0000', dark: '#ff0000' } },
+      }),
+    ]);
     expect(route?.segments).toEqual([[0, 1, 2]]);
     expect(route?.best).toEqual(['fastest']);
     const before = queriesOn('1899-06-01');
@@ -214,7 +236,7 @@ describe('FactsAt', () => {
   test('offers the ways between two stations fastest first, each with what it is best at', () => {
     const facts = NetworkFacts.create(routeNetwork(), { today: toTimestamp('2026-01-01') });
     const routes = facts.asOf(facts.playheads.today()).routes(stationId('a'), stationId('e'));
-    expect(routes.map(route => route.legs.map(leg => (leg.kind === 'ride' ? leg.line : 'walk')))).toEqual([
+    expect(routes.map(route => route.legs.map(leg => (leg.kind === 'ride' ? leg.line.id : 'walk')))).toEqual([
       ['red', 'blue'],
       ['red', 'walk', 'green'],
       ['yellow'],
@@ -225,7 +247,7 @@ describe('FactsAt', () => {
   test('times every station from one, soonest first, each in its band; nothing from a station no line calls at', () => {
     const { queries } = queriesOn('1935-01-01');
     const reach = queries.reach(stationId('a'));
-    expect(reach?.from).toEqual({ id: 'a', name: 'A' });
+    expect(reach?.from).toEqual({ id: 'a', name: 'A', otherNames: [] });
     expect(reach?.stations.map(station => station.id)).toEqual(['b', 'c', 'd']);
     expect(reach?.stations.every(station => station.band === 0)).toBe(true);
     const before = queriesOn('1899-06-01');
@@ -273,15 +295,15 @@ describe('FactsAt', () => {
     // Blue left B – C in 1950, after a spell away in the 1940s.
     const { queries } = queriesOn('1955-01-01');
     expect(queries.station(stationId('b')).lines).toEqual([
-      { id: 'red', name: 'Red line', color: { light: '#ff0000', dark: '#ff0000' }, opened: '1900-01-01', calls: true },
-      { id: 'blue', name: 'Blue line', color: { light: '#0000ff', dark: '#0000ff' }, opened: '1930-01-01', closed: '1950-01-01', calls: false },
+      { id: 'red', name: 'Red line', otherNames: ['Червона лінія'], color: { light: '#ff0000', dark: '#ff0000' }, opened: '1900-01-01', calls: true },
+      { id: 'blue', name: 'Blue line', otherNames: [], color: { light: '#0000ff', dark: '#0000ff' }, opened: '1930-01-01', closed: '1950-01-01', calls: false },
     ]);
   });
 
   test("lists a plan's undated line at a station of its own, and a former name from the day it was dropped", () => {
     const queries = questionsOn(plainFactsOf(tinyNetwork(), planId('extension')), 'end');
     expect(queries.station(stationId('e')).lines).toEqual([
-      { id: 'red', name: 'Red line', color: { light: '#ff0000', dark: '#ff0000' }, opened: null, calls: true },
+      { id: 'red', name: 'Red line', otherNames: ['Червона лінія'], color: { light: '#ff0000', dark: '#ff0000' }, opened: null, calls: true },
     ]);
     const renamed = queriesOn('1925-01-01');
     expect(renamed.queries.station(stationId('d')).formerNames.map(former => former.name)).toEqual(['Old D']);
@@ -320,7 +342,7 @@ describe('FactsAt', () => {
 
     test("lists a station's lines as drawn: a line drawn as another is that line, dated from the first of them", () => {
       expect(asked('1935-01-01').station(stationId('b')).lines).toEqual([
-        { id: 'red', name: 'Red line', color: { light: '#ff0000', dark: '#ff0000' }, opened: '1900-01-01', calls: true },
+        { id: 'red', name: 'Red line', otherNames: ['Червона лінія'], color: { light: '#ff0000', dark: '#ff0000' }, opened: '1900-01-01', calls: true },
       ]);
       expect(
         asked('1995-01-01')
@@ -351,12 +373,14 @@ describe('FactsAt', () => {
     test('gives the stops either side on a line as drawn', () => {
       const then = asked('1935-01-01').directions(stationId('b'));
       expect([...then.keys()]).toEqual(['red']);
-      expect(then.get(lineId('red'))).toEqual([{ previous: { id: 'a', name: 'A', towards: null }, next: { id: 'c', name: 'C', towards: 'D' } }]);
+      expect(then.get(lineId('red'))).toEqual([
+        { previous: { id: 'a', name: 'A', otherNames: [], towards: null }, next: { id: 'c', name: 'C', otherNames: [], towards: 'D' } },
+      ]);
     });
 
     test('names a route as drawn', () => {
-      expect(asked('1935-01-01').routes(stationId('a'), stationId('c'))[0]?.legs).toMatchObject([{ line: 'red', lineName: 'Red line' }]);
-      expect(asked('1995-01-01').routes(stationId('a'), stationId('c'))[0]?.legs).toMatchObject([{ line: 'pink', lineName: 'Pink line' }]);
+      expect(asked('1935-01-01').routes(stationId('a'), stationId('c'))[0]?.legs).toMatchObject([{ line: { id: 'red', name: 'Red line' } }]);
+      expect(asked('1995-01-01').routes(stationId('a'), stationId('c'))[0]?.legs).toMatchObject([{ line: { id: 'pink', name: 'Pink line' } }]);
     });
 
     test('ranks a line as drawn, its track once', () => {

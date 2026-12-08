@@ -32,7 +32,7 @@ const framesOn = (date: string, plan?: PlanId) => {
   const stations = new StationLayer(
     fake.map,
     station => playback.index.coordOf(station),
-    station => station,
+    station => ({ name: station, otherNames: [] }),
     (first, second) => first.localeCompare(second),
   );
   const motion = new MotionLayer(fake.map, { trains: TRAIN_STYLE });

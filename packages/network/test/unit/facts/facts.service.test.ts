@@ -40,7 +40,7 @@ describe('NetworkFacts', () => {
     expect(withRail.hidden).toEqual(['blue']);
     expect(withRail.lines().map(line => line.id)).toEqual(expect.arrayContaining(['grey']));
     expect(withRail.lines().map(line => line.id)).not.toContain('blue');
-    expect(withRail.findStation('x')).toEqual({ id: 'x', name: 'X' });
+    expect(withRail.findStation('x')).toEqual({ id: 'x', name: 'X', otherNames: [] });
     // A plan's own station is the city's only while the plan is built.
     expect(plain.stationOfCity('y')).toBeNull();
     expect(NetworkFacts.create(network, { today: TODAY, hidden: [], plan: planId('grey-on') }).stationOfCity('y')).toBe('y');
@@ -52,7 +52,7 @@ describe('NetworkFacts', () => {
     expect(facts.stations).toBe(3);
     // D – E alone: F only splits B – C.
     expect(facts.km).toBeCloseTo(1, 1);
-    expect(facts.lines).toEqual([{ id: 'red', name: 'Red', color: { light: '#ff0000', dark: '#ff0000' } }]);
+    expect(facts.lines).toEqual([{ id: 'red', name: 'Red', otherNames: ['Червона лінія'], color: { light: '#ff0000', dark: '#ff0000' } }]);
     const [first] = NetworkFacts.create(planOnlyNetwork(), { today: TODAY }).plans();
     expect(first?.facts.stations).toBe(3);
     // A–B is 0.01° of longitude at 50° N, B–C a little more: about 2 km in all.
@@ -173,7 +173,7 @@ describe('NetworkFacts', () => {
   test('finds a line or station by a string that may be its id, with its name; none it does not have', () => {
     const facts = factsOf();
     expect(facts.findLine('red')).toEqual({ id: 'red', name: 'Red' });
-    expect(facts.findStation('a')).toEqual({ id: 'a', name: 'A' });
+    expect(facts.findStation('a')).toEqual({ id: 'a', name: 'A', otherNames: [] });
     expect(facts.findStation('red')).toBeNull();
     expect(facts.findLine('a')).toBeNull();
     expect(facts.findLine('nowhere')).toBeNull();
@@ -251,7 +251,7 @@ describe('NetworkFacts', () => {
         .asOf(facts.playheads.on(toTimestamp('1935-01-01')))
         .directions(stationId('c'))
         .get(lineId('red')),
-    ).toEqual([{ previous: { id: 'b', name: 'B', towards: 'A' }, next: { id: 'd', name: 'D', towards: null } }]);
+    ).toEqual([{ previous: { id: 'b', name: 'B', otherNames: [], towards: 'A' }, next: { id: 'd', name: 'D', otherNames: ['Д'], towards: null } }]);
   });
 
   test('builds a plan on the network: its changes play last', () => {
