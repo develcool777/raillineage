@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "@raillineage/network": "workspace:*",
-    "playwright-core": "^1.65.1",
-    "vitest": "^5.1.1"
+    "playwright-core": "^1.65.2",
+    "vitest": "^5.1.2"
   }
 }

@@ -108,7 +108,7 @@
 
   // Worked out as the site is built: a page that could not be fails, never published empty.
   const { overview: fetched, error } = await useCityOverview(city);
-  if (!fetched.value) throw createError({ statusCode: 500, statusMessage: `No overview of ${city}: ${error.value?.message ?? 'nothing came'}`, fatal: true });
+  if (!fetched.value) throw createError({ status: 500, statusText: `No overview of ${city}: ${error.value?.message ?? 'nothing came'}`, fatal: true });
   const overview = fetched.value;
   const intro = overviewIntroOf(cityName, entry, overview);
   const contents = overviewContentsOf(overview, entry);
