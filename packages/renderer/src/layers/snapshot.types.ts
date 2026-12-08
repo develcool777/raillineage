@@ -80,6 +80,8 @@ export type PointFeature<Properties> = Feature<{ type: 'Point'; coordinates: Lng
 export type StationProperties = {
   id: StationId;
   name: string;
+  /** Its names in other languages, one to a line, written under its name; `''` for none. */
+  local: string;
   /** Served by more than one (effective) line. */
   interchange: boolean;
   color: string;

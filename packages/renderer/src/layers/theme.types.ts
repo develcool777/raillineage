@@ -19,6 +19,8 @@ export type Palette = {
   basemapHalo: string;
   /** Station labels. */
   label: string;
+  /** A station's names in other languages, in italic under its name: a shade softer than it. */
+  localLabel: string;
   labelHalo: string;
   /** Opacity of the blurred glow under every line. */
   glowOpacity: number;

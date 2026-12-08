@@ -6,7 +6,7 @@ import { required } from '@raillineage/core/required.utils';
 import type { Line, LineId, Network, Segment, SegmentLine, Station, StationId } from '@raillineage/schema/network.types';
 import type { BuiltSection } from '@raillineage/schema/plan.types';
 import type { LineColor } from '../facts/facts.types';
-import type { LineGap, LineSegment, TrackSegment } from './engine.types';
+import type { LineGap, LineSegment, StationLabel, TrackSegment } from './engine.types';
 import { outsideGaps } from './gaps.utils.ts';
 import { lineColorOf } from './lineColor.utils.ts';
 import { orientSegments } from './orientation.utils.ts';
@@ -154,15 +154,16 @@ export class NetworkIndex {
   }
 
   /**
-   * A station's label on the map on a date: its name, then its names in other languages beneath.
+   * A station's label on the map on a date: its name, and its names in other languages, kept apart
+   * so each can be written as it is.
    *
    * @param station - A station id.
-   * @param time - The date's timestamp; today's name without one.
-   * @returns One name per line.
+   * @param time - The date's timestamp; today's names without one.
+   * @returns Its name and its other names.
    */
-  public stationLabel(station: StationId, time = Infinity): string {
+  public stationLabel(station: StationId, time = Infinity): StationLabel {
     const named = this.namedAt(station, time);
-    return [named.name, ...this.otherNames(named)].join('\n');
+    return { name: named.name, otherNames: this.otherNames(named) };
   }
 
   /**

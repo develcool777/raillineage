@@ -169,15 +169,30 @@ export const guardMissingNumbers = (filter: unknown): unknown => {
 };
 
 /**
+ * The fonts the basemap's own labels are written in, each a font stack its glyph server is sure to have.
+ *
+ * @param map - The map, with its style loaded.
+ * @returns Its labels' font stacks, in the style's order.
+ */
+const basemapFonts = (map: MapLibreMap): string[][] =>
+  map.getStyle().layers.flatMap(layer => {
+    const font = layer.type === 'symbol' ? layer.layout?.['text-font'] : undefined;
+    return Array.isArray(font) && font.every(name => typeof name === 'string') ? [font as string[]] : [];
+  });
+
+/**
  * The basemap's own font, which its glyph server is sure to have.
  *
  * @param map - The map, with its style loaded.
  * @returns A font stack.
  */
-export const basemapFont = (map: MapLibreMap): string[] => {
-  for (const layer of map.getStyle().layers) {
-    const font = layer.type === 'symbol' ? layer.layout?.['text-font'] : undefined;
-    if (Array.isArray(font) && font.every(name => typeof name === 'string')) return font as string[];
-  }
-  return FALLBACK_FONT;
-};
+export const basemapFont = (map: MapLibreMap): string[] => basemapFonts(map)[0] ?? FALLBACK_FONT;
+
+/**
+ * The basemap's own italic, which it writes water in: its glyph server has it. A basemap with none
+ * gives its upright font.
+ *
+ * @param map - The map, with its style loaded.
+ * @returns A font stack.
+ */
+export const basemapItalicFont = (map: MapLibreMap): string[] => basemapFonts(map).find(font => font.some(name => /italic/iu.test(name))) ?? basemapFont(map);

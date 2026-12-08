@@ -4,6 +4,9 @@ import type { LineId, StationId } from '@raillineage/schema/network.types';
 // The raw network as the renderer sees it (`NetworkEngine`): its track, the lines over it, the steps
 // its history plays, and how an opening grows.
 
+/** A station's label on the map: its name, and its names in other languages, written beneath it. */
+export type StationLabel = { name: string; otherNames: string[] };
+
 /** Direction of travel along a segment: 1 from station A to B, -1 from B to A. */
 export type Travel = 1 | -1;
 

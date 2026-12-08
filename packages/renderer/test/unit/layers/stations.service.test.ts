@@ -1,4 +1,4 @@
-import { expression, latest } from '@maplibre/maplibre-gl-style-spec';
+import { Color, expression, type Formatted, type FormattedSection, latest } from '@maplibre/maplibre-gl-style-spec';
 import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { LAYERS, POP_IN_MS, PULSE_MS, SOURCES } from '../../../src/layers/ids.constants';
@@ -16,7 +16,8 @@ const installed = () => {
   const layer = new StationLayer(
     fake.map,
     station => [station.length, 0],
-    station => station.toUpperCase(),
+    // A station named in another language too: the one whose id is "bb".
+    station => ({ name: station.toUpperCase(), otherNames: station === 'bb' ? ['Бб', 'Bé'] : [] }),
     compareLines,
   );
   layer.install(['Font']);
@@ -54,6 +55,34 @@ const drawnIn = <Properties extends { id: string }, Look>(fake: ReturnType<typeo
 const dots = (fake: ReturnType<typeof fakeMap>) => drawnIn<StationProperties, StationLook>(fake, SOURCES.stations);
 const pulses = (fake: ReturnType<typeof fakeMap>) => drawnIn<PulseProperties, PulseLook>(fake, SOURCES.pulses);
 
+/**
+ * A label as MapLibre writes it, read by the spec's own entry for a label's text: its sections, each
+ * with its text and how it is written.
+ *
+ * @param fake - The stand-in map, its layers installed.
+ * @param properties - The station's properties, over a plain one named "A".
+ * @returns The label's sections.
+ */
+const labelIn = (fake: ReturnType<typeof fakeMap>, properties: Partial<StationProperties>): FormattedSection[] => {
+  const field = fake.layers.get(LAYERS.newLabels)?.layout['text-field'];
+  // The spec's JSON is typed loosely.
+  const parsed = expression.createExpression(field, latest.layout_symbol['text-field'] as never);
+  if (parsed.result !== 'success') throw new Error('the label is not an expression MapLibre reads');
+  const formatted = parsed.value.evaluate({ zoom: 14 }, {
+    type: 1,
+    properties: { name: 'A', local: '', former: '', closing: false, highlighted: false, planned: false, spell: false, ...properties },
+  } as never) as Formatted;
+  return formatted.sections;
+};
+
+/**
+ * A colour as MapLibre reads it, written back out.
+ *
+ * @param css - The colour, as CSS writes it.
+ * @returns It, as MapLibre writes it.
+ */
+const colorOf = (css: string): string => Color.parse(css)?.toString() ?? '';
+
 describe('StationLayer', () => {
   test('draws each station with a line: named, coloured by its first line, an interchange if it has more or a transfer', () => {
     const { fake, layer } = installed();
@@ -70,10 +99,19 @@ describe('StationLayer', () => {
       [stationId('gone'), new Map()],
     ]);
     layer.update(frameOf({ stations, linked: new Set([stationId('ccc')]), planned: new Set([stationId('a')]), instant: true }));
-    expect(dots(fake).map(dot => [dot.properties.id, dot.properties.name, dot.properties.color, dot.properties.interchange, dot.properties.planned])).toEqual([
-      [stationId('a'), 'A', '#f00', false, true],
-      [stationId('bb'), 'BB', '#00f', true, false],
-      [stationId('ccc'), 'CCC', '#f00', true, false],
+    expect(
+      dots(fake).map(dot => [
+        dot.properties.id,
+        dot.properties.name,
+        dot.properties.local,
+        dot.properties.color,
+        dot.properties.interchange,
+        dot.properties.planned,
+      ]),
+    ).toEqual([
+      [stationId('a'), 'A', '', '#f00', false, true],
+      [stationId('bb'), 'BB', 'Бб\nBé', '#00f', true, false],
+      [stationId('ccc'), 'CCC', '', '#f00', true, false],
     ]);
     expect(dots(fake)[1]?.geometry.coordinates).toEqual([2, 0]);
     // Shown at once: settled, nothing more to draw.
@@ -157,17 +195,10 @@ describe('StationLayer', () => {
 
   test('notes under a label what the step does to its station: renamed, closed (for now), opened, reopened, or planned', () => {
     const { fake } = installed();
-    const field = fake.layers.get(LAYERS.newLabels)?.layout['text-field'];
-    // Read as MapLibre reads it, by the spec's own entry for a label's text, whose JSON is typed loosely.
-    const parsed = expression.createExpression(field, latest.layout_symbol['text-field'] as never);
-    if (parsed.result !== 'success') throw new Error('the label is not an expression MapLibre reads');
     const label = (properties: Partial<StationProperties>) =>
-      String(
-        parsed.value.evaluate({ zoom: 14 }, {
-          type: 1,
-          properties: { name: 'A', former: '', closing: false, highlighted: false, planned: false, spell: false, ...properties },
-        } as never),
-      );
+      labelIn(fake, properties)
+        .map(section => section.text)
+        .join('');
     expect(label({ highlighted: true, former: 'Old A' })).toBe('A\nformerly Old A');
     expect(label({ closing: true })).toBe('A\nclosed');
     expect(label({ highlighted: true })).toBe('A\nopened');
@@ -175,6 +206,25 @@ describe('StationLayer', () => {
     expect(label({ highlighted: true, spell: true })).toBe('A\nreopened');
     expect(label({ highlighted: true, planned: true })).toBe('A\nplanned');
     expect(label({})).toBe('A');
+  });
+
+  test("writes a station's names in other languages under its name, smaller, in the basemap's italic and a softer colour, and the step's note under them", () => {
+    const fake = fakeMap([{ id: 'water-name', type: 'symbol', source: 'tiles', layout: { 'text-font': ['Basemap Italic'] } }]);
+    const layer = new StationLayer(
+      fake.map,
+      () => [0, 0],
+      station => ({ name: station, otherNames: [] }),
+      compareLines,
+    );
+    layer.install(['Font']);
+    layer.applyPalette(PALETTES.light);
+    const sections = labelIn(fake, { local: 'Á', highlighted: true }).filter(section => section.text !== '');
+    expect(sections.map(section => section.text)).toEqual(['A', '\nÁ', '\nopened']);
+    expect(sections.map(section => [section.fontStack ?? '', section.scale ?? 1, section.textColor?.toString() ?? ''])).toEqual([
+      ['', 1, ''],
+      ['Basemap Italic', 0.85, colorOf(PALETTES.light.localLabel)],
+      ['', 0.8, colorOf(PALETTES.light.basemapText)],
+    ]);
   });
 
   test("rings an interchange dark round its white dot, a planned one, all but hollow, in the labels' colour, and any other station in its line's", () => {

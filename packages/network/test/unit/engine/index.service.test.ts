@@ -50,9 +50,9 @@ describe('NetworkIndex', () => {
 
   test('labels a station with its name, then its names in other languages, as of a date', () => {
     const index = new NetworkIndex(tinyNetwork());
-    expect(index.stationLabel(stationId('d'))).toBe('D\nД');
-    expect(index.stationLabel(stationId('d'), toTimestamp('1924-12-31'))).toBe('Old D\nСтарий Д');
-    expect(index.stationLabel(stationId('c'))).toBe('C');
+    expect(index.stationLabel(stationId('d'))).toEqual({ name: 'D', otherNames: ['Д'] });
+    expect(index.stationLabel(stationId('d'), toTimestamp('1924-12-31'))).toEqual({ name: 'Old D', otherNames: ['Старий Д'] });
+    expect(index.stationLabel(stationId('c'))).toEqual({ name: 'C', otherNames: [] });
     expect(index.stationName(stationId('d'))).toBe('D');
     expect(index.lineName(lineId('red'))).toBe('Red line');
   });
