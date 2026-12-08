@@ -214,23 +214,23 @@ describe('LineDetailsUtils', () => {
      * @returns The runs.
      */
     const line = (branches: StationId[][], oneWay = false) =>
-      branches.map(run => ({ stops: run.map(stop => ({ id: stop, name: stop.toUpperCase() })), oneWay }));
+      branches.map(run => ({ stops: run.map(stop => ({ id: stop, name: stop.toUpperCase(), otherNames: [] })), oneWay }));
 
     test('gives the stop either side, each with the end of the line that way', () => {
       expect(directionsAt(stationId('c'), line([[stationId('a'), stationId('b'), stationId('c'), stationId('d'), stationId('e')]]))).toEqual([
-        { previous: { id: 'b', name: 'B', towards: 'A' }, next: { id: 'd', name: 'D', towards: 'E' } },
+        { previous: { id: 'b', name: 'B', otherNames: [], towards: 'A' }, next: { id: 'd', name: 'D', otherNames: [], towards: 'E' } },
       ]);
     });
 
     test('says no "towards" for a stop that is the end', () => {
       expect(directionsAt(stationId('b'), line([[stationId('a'), stationId('b'), stationId('c')]]))).toEqual([
-        { previous: { id: 'a', name: 'A', towards: null }, next: { id: 'c', name: 'C', towards: null } },
+        { previous: { id: 'a', name: 'A', otherNames: [], towards: null }, next: { id: 'c', name: 'C', otherNames: [], towards: null } },
       ]);
     });
 
     test('at an end, goes one way', () => {
       expect(directionsAt(stationId('a'), line([[stationId('a'), stationId('b'), stationId('c')]]))).toEqual([
-        { previous: null, next: { id: 'b', name: 'B', towards: 'C' } },
+        { previous: null, next: { id: 'b', name: 'B', otherNames: [], towards: 'C' } },
       ]);
     });
 
@@ -243,14 +243,14 @@ describe('LineDetailsUtils', () => {
         ]),
       );
       expect(found).toEqual([
-        { previous: { id: 'a', name: 'A', towards: null }, next: { id: 'c', name: 'C', towards: null } },
-        { previous: null, next: { id: 'x', name: 'X', towards: 'Y' } },
+        { previous: { id: 'a', name: 'A', otherNames: [], towards: null }, next: { id: 'c', name: 'C', otherNames: [], towards: null } },
+        { previous: null, next: { id: 'x', name: 'X', otherNames: [], towards: 'Y' } },
       ]);
     });
 
     test('on a run one way, gives only the stop its trains go on to', () => {
       expect(directionsAt(stationId('b'), line([[stationId('a'), stationId('b'), stationId('c'), stationId('a')]], true))).toEqual([
-        { previous: null, next: { id: 'c', name: 'C', towards: 'A' } },
+        { previous: null, next: { id: 'c', name: 'C', otherNames: [], towards: 'A' } },
       ]);
     });
 

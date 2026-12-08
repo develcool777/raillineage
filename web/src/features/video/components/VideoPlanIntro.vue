@@ -5,8 +5,7 @@
     class="absolute left-[5vmin] flex max-w-[42vw] flex-col gap-[1.2vmin] rounded-[1.4vmin] bg-[#0b0d10]/85 px-[3.5vmin] py-[3vmin] ring-1 ring-white/10"
     :style="{ top: `${PLAN_INTRO_TOP_VMIN}vmin`, opacity: shown, transform: `translateX(${(shown - 1) * 6}vmin)` }">
     <p class="text-[2.8vmin] font-semibold tracking-[0.2em] text-white/70 uppercase">{{ PLAN_STATUSES[plan.status].label }}</p>
-    <h2 class="text-[10vmin] leading-none font-extrabold tracking-tight">{{ plan.name }}</h2>
-    <p v-if="plan.otherNames.length > 0" class="text-[3.4vmin] font-semibold text-white/70">{{ plan.otherNames.join(' · ') }}</p>
+    <NameLabel :names="plan" tag="h2" :localScale="0.36" class="gap-[1.2vmin] text-[10vmin] leading-none font-extrabold tracking-tight" />
     <p v-if="adds" class="text-[3.4vmin] font-medium text-white/75">{{ adds }}</p>
   </div>
 </template>

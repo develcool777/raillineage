@@ -1,11 +1,12 @@
-import type { ChangeInfo, LineInfo, Stop } from '@raillineage/network/facts.types';
+import type { ChangeInfo, LineInfo, Names, Stop } from '@raillineage/network/facts.types';
 import type { TimeState } from '@raillineage/renderer/transitMap.types';
 import type { Section } from '~/features/explorer/explorer.types';
 import type { RouteStops } from '~/features/explorer/tools.types';
 
 /** What the panel's top says: the view's title, a line of context, and the way back from a pushed view. */
 export type PanelTopContent = {
-  title: string;
+  /** What is open, named: a station's or a line's names, a section's name. */
+  title: Names;
   context: string;
   /** Line colours leading the context. */
   dots?: string[];

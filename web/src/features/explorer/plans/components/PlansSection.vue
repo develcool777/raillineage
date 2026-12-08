@@ -11,10 +11,7 @@
     @update:modelValue="choose">
     <template #label="{ item }">
       <span class="flex items-start justify-between gap-2">
-        <span class="flex flex-col">
-          <span class="text-highlighted text-sm leading-5 font-bold">{{ item.name }}</span>
-          <span v-if="item.otherNames.length > 0" class="text-muted text-xs leading-4">{{ item.otherNames.join(' · ') }}</span>
-        </span>
+        <NameLabel :names="item" class="text-highlighted text-sm leading-5 font-bold" />
         <UBadge v-if="item.status" :color="PLAN_STATUSES[item.status].color" :label="PLAN_STATUSES[item.status].label" />
       </span>
     </template>

@@ -181,12 +181,21 @@ const basemapFonts = (map: MapLibreMap): string[][] =>
   });
 
 /**
- * The basemap's own font, which its glyph server is sure to have.
+ * Whether a font stack is italic.
+ *
+ * @param font - The font stack.
+ * @returns Whether it is.
+ */
+const isItalic = (font: string[]): boolean => font.some(name => /italic/iu.test(name));
+
+/**
+ * The basemap's own upright font, which its glyph server is sure to have: not the italic it writes
+ * water in, whatever its layers' order.
  *
  * @param map - The map, with its style loaded.
  * @returns A font stack.
  */
-export const basemapFont = (map: MapLibreMap): string[] => basemapFonts(map)[0] ?? FALLBACK_FONT;
+export const basemapFont = (map: MapLibreMap): string[] => basemapFonts(map).find(font => !isItalic(font)) ?? FALLBACK_FONT;
 
 /**
  * The basemap's own italic, which it writes water in: its glyph server has it. A basemap with none
@@ -195,4 +204,4 @@ export const basemapFont = (map: MapLibreMap): string[] => basemapFonts(map)[0] 
  * @param map - The map, with its style loaded.
  * @returns A font stack.
  */
-export const basemapItalicFont = (map: MapLibreMap): string[] => basemapFonts(map).find(font => font.some(name => /italic/iu.test(name))) ?? basemapFont(map);
+export const basemapItalicFont = (map: MapLibreMap): string[] => basemapFonts(map).find(isItalic) ?? basemapFont(map);

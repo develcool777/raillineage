@@ -1,10 +1,9 @@
-import type { LineColor, LineInfo } from '@raillineage/network/facts.types';
+import type { LineColor, LineInfo, Names } from '@raillineage/network/facts.types';
 import type { LineId, NetworkId } from '@raillineage/schema/network.types';
 
 /** A line in the Lines panel: on the map, or hidden in its place, only named. */
-type LineEntry = {
+type LineEntry = Names & {
   id: LineId;
-  name: string;
   color: LineColor;
   /** The line on the map; `null` while it is hidden. */
   shown: LineInfo | null;

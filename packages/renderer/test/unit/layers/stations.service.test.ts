@@ -1,4 +1,4 @@
-import { Color, expression, type Formatted, type FormattedSection, latest } from '@maplibre/maplibre-gl-style-spec';
+import { expression, latest } from '@maplibre/maplibre-gl-style-spec';
 import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { LAYERS, POP_IN_MS, PULSE_MS, SOURCES } from '../../../src/layers/ids.constants';
@@ -7,6 +7,7 @@ import { StationLayer } from '../../../src/layers/stations.service';
 import type { StationFrame } from '../../../src/layers/stations.types';
 import { PALETTES } from '../../../src/layers/theme.constants';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
+import { labelSections, mapColor, sectionLooks } from '../../support/label.utils';
 
 /** Line order: alphabetical, so a dot takes the colour of its alphabetically first line. */
 const compareLines = (first: string, second: string) => first.localeCompare(second);
@@ -56,32 +57,23 @@ const dots = (fake: ReturnType<typeof fakeMap>) => drawnIn<StationProperties, St
 const pulses = (fake: ReturnType<typeof fakeMap>) => drawnIn<PulseProperties, PulseLook>(fake, SOURCES.pulses);
 
 /**
- * A label as MapLibre writes it, read by the spec's own entry for a label's text: its sections, each
- * with its text and how it is written.
+ * A station's label, as MapLibre writes it.
  *
  * @param fake - The stand-in map, its layers installed.
  * @param properties - The station's properties, over a plain one named "A".
  * @returns The label's sections.
  */
-const labelIn = (fake: ReturnType<typeof fakeMap>, properties: Partial<StationProperties>): FormattedSection[] => {
-  const field = fake.layers.get(LAYERS.newLabels)?.layout['text-field'];
-  // The spec's JSON is typed loosely.
-  const parsed = expression.createExpression(field, latest.layout_symbol['text-field'] as never);
-  if (parsed.result !== 'success') throw new Error('the label is not an expression MapLibre reads');
-  const formatted = parsed.value.evaluate({ zoom: 14 }, {
-    type: 1,
-    properties: { name: 'A', local: '', former: '', closing: false, highlighted: false, planned: false, spell: false, ...properties },
-  } as never) as Formatted;
-  return formatted.sections;
-};
-
-/**
- * A colour as MapLibre reads it, written back out.
- *
- * @param css - The colour, as CSS writes it.
- * @returns It, as MapLibre writes it.
- */
-const colorOf = (css: string): string => Color.parse(css)?.toString() ?? '';
+const labelIn = (fake: ReturnType<typeof fakeMap>, properties: Partial<StationProperties>) =>
+  labelSections(fake.layers.get(LAYERS.newLabels)?.layout['text-field'], {
+    name: 'A',
+    local: '',
+    former: '',
+    closing: false,
+    highlighted: false,
+    planned: false,
+    spell: false,
+    ...properties,
+  });
 
 describe('StationLayer', () => {
   test('draws each station with a line: named, coloured by its first line, an interchange if it has more or a transfer', () => {
@@ -218,12 +210,10 @@ describe('StationLayer', () => {
     );
     layer.install(['Font']);
     layer.applyPalette(PALETTES.light);
-    const sections = labelIn(fake, { local: 'Á', highlighted: true }).filter(section => section.text !== '');
-    expect(sections.map(section => section.text)).toEqual(['A', '\nÁ', '\nopened']);
-    expect(sections.map(section => [section.fontStack ?? '', section.scale ?? 1, section.textColor?.toString() ?? ''])).toEqual([
-      ['', 1, ''],
-      ['Basemap Italic', 0.85, colorOf(PALETTES.light.localLabel)],
-      ['', 0.8, colorOf(PALETTES.light.basemapText)],
+    expect(sectionLooks(labelIn(fake, { local: 'Á', highlighted: true }))).toEqual([
+      ['A', '', 1, ''],
+      ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.light.localLabel)],
+      ['\nopened', '', 0.8, mapColor(PALETTES.light.basemapText)],
     ]);
   });
 

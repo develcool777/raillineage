@@ -39,8 +39,8 @@ const line = (id: string, networkName: string): OverviewLine => ({
   km: 21.4,
   runs: [
     [
-      { id: stationId('a'), name: 'A' },
-      { id: stationId('b'), name: 'B' },
+      { id: stationId('a'), name: 'A', otherNames: [] },
+      { id: stationId('b'), name: 'B', otherNames: [] },
     ],
   ],
 });

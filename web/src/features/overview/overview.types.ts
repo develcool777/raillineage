@@ -1,13 +1,10 @@
-import type { ChangeInfo, LineColor, NetworkGrowth, NetworkStats, PlanInfo, Stop } from '@raillineage/network/facts.types';
+import type { ChangeInfo, LineColor, Names, NetworkGrowth, NetworkStats, PlanInfo, Stop } from '@raillineage/network/facts.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { ChangeGroup } from '~/utils/changes.types';
 
 /** One line on a city's overview, as it runs on the network described. */
-export type OverviewLine = {
+export type OverviewLine = Names & {
   id: LineId;
-  name: string;
-  /** Its names in the network's other languages, in full. */
-  otherNames: string[];
   /** The brand it runs under. */
   networkName: string;
   color: LineColor;

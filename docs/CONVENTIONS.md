@@ -141,7 +141,10 @@ nameCompare)` (`@raillineage/core/collection.utils`), not `a - b || nameCompare`
                           DecadeChart, CoverageChart, on YearChart's round years…; a number on rolling reels: ReelNumber draws a count,
                           CountingNumber counts to each value on the page's clock, which a recorder moves;
                           a line's diagram: LineDiagram, its branches forking off, each stop's row its surface's;
-                          the header's city picker, CitySelect, the explorer's and the video page's)
+                          the header's city picker, CitySelect, the explorer's and the video page's;
+                          a station's, a line's or a plan's names, NameLabel: the English, its other
+                          languages' under it or beside it, smaller, in italic and softer, as the map
+                          writes them, wherever one is named on its own)
   constants/  utils/      what more than one surface needs: the city catalogue (CITIES, city.utils,
                           its outline fetched), plans' statuses, how a number, a share, a walk, a day
                           or what a plan adds is written, the changes by decade, a measure's growth

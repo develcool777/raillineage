@@ -87,7 +87,7 @@
                 :key="legPosition"
                 class="rounded-full"
                 :class="{ walk: leg.kind === 'walk' }"
-                :style="{ flexGrow: leg.minutes, background: leg.kind === 'ride' ? lineColor(leg.color) : undefined }" />
+                :style="{ flexGrow: leg.minutes, background: leg.kind === 'ride' ? lineColor(leg.line.color) : undefined }" />
             </span>
             <span v-if="position === found.shown" class="text-default truncate text-xs">
               {{ routeVia(route) }} <span class="text-dimmed tabular-nums">· {{ routeSummary(route) }}</span>

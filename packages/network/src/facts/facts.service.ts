@@ -12,6 +12,7 @@ import { NetworkEngine } from '../engine/engine.service.ts';
 import type { NetworkHistory } from '../engine/history.types';
 import { busiestDecade, networkAt, networkHistory, openingsByDecade } from '../engine/history.utils.ts';
 import type { NetworkIndex } from '../engine/index.service';
+import { namesOf } from '../engine/names.utils.ts';
 import type { Timeline } from '../engine/timeline.service';
 import { RouteFinder } from '../route/finder.service.ts';
 import type {
@@ -170,8 +171,7 @@ export class NetworkFacts {
     const { stations } = networkAt(this.index, this.timeline, this.playheads.today().cursor);
     return entriesOf(network.plans ?? {}).map(([id, plan]) => ({
       id,
-      name: plan.name,
-      otherNames: this.index.otherNames(plan),
+      ...namesOf(plan),
       status: plan.status,
       ...(plan.description && { description: plan.description }),
       facts: planFacts(plan, buildPlan(network, id), stations),
@@ -194,10 +194,10 @@ export class NetworkFacts {
    * address's station becomes one.
    *
    * @param id - The string.
-   * @returns The station's id and name, or `null`.
+   * @returns The station's id and today's names, or `null`.
    */
   public findStation(id: string): Stop | null {
-    return isStationIn(this.index.network, id) ? { id, name: this.index.stationOf(id).name } : null;
+    return isStationIn(this.index.network, id) ? this.index.stop(id) : null;
   }
 
   /**

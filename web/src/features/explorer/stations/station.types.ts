@@ -18,4 +18,4 @@ export type StripStop = {
 };
 
 /** A station as a station field's list holds it: its name, its first other name beneath, its lines' colours beside. */
-export type StationChoice = { id: StationId; label: string; description?: string; colors: LineColor[] };
+export type StationChoice = { id: StationId; label: string; otherNames: string[]; colors: LineColor[] };

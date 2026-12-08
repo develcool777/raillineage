@@ -65,7 +65,8 @@ test.describe('Overview', () => {
 
     await page.goto('/kyiv/overview/');
     await expect(page.getByRole('list', { name: 'Sviatoshynsko-Brovarska stations' }).getByRole('listitem').filter({ hasText: 'Teatralna' })).toContainText(
-      'Teatralna, change for Syretsko-Pecherska',
+      // Its Ukrainian name read apart from its English one.
+      'Teatralna, Театральна, change for Syretsko-Pecherska',
     );
   });
 

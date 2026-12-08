@@ -3,7 +3,7 @@
   <ul class="flex flex-col gap-[1.2vmin]">
     <li v-for="(line, place) in lines" :key="line.id">
       <div class="flex justify-between gap-[1vmin] text-[1.9vmin] leading-tight font-medium">
-        <span class="truncate">{{ line.name }}</span>
+        <NameLabel :names="line" inline />
         <span class="flex-none text-white/60"><ReelNumber :count="countUp(line.km * 10, motion)" :decimals="1" /> km</span>
       </div>
       <div class="mt-[0.3vmin] h-[0.7vmin] rounded-full" :style="{ width: `${(shares[place] ?? 0) * 100}%`, background: lineColor(line.color) }" />

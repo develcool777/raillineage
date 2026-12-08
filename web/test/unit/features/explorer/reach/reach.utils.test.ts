@@ -5,11 +5,11 @@ import { formatMinutes, reachGroups } from '~/features/explorer/reach/reach.util
 
 /** A reach from A: B and C in the first band, D in the third, the second empty. */
 const reach: ReachInfo = {
-  from: { id: stationId('a'), name: 'A' },
+  from: { id: stationId('a'), name: 'A', otherNames: [] },
   stations: [
-    { id: stationId('b'), name: 'B', minutes: 4, band: 0 },
-    { id: stationId('c'), name: 'C', minutes: 12, band: 0 },
-    { id: stationId('d'), name: 'D', minutes: 40, band: 2 },
+    { id: stationId('b'), name: 'B', otherNames: [], minutes: 4, band: 0 },
+    { id: stationId('c'), name: 'C', otherNames: [], minutes: 12, band: 0 },
+    { id: stationId('d'), name: 'D', otherNames: [], minutes: 40, band: 2 },
   ],
   bands: [
     { upTo: 15, label: 'Under 15 min', color: '#000001' },

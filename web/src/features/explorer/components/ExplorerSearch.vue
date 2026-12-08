@@ -14,6 +14,9 @@
       </span>
       <UIcon v-else name="i-lucide-map-pin" class="text-dimmed size-4" />
     </template>
+    <template #item-label="{ item }">
+      <NameLabel :names="{ name: item.label ?? '', otherNames: item.otherNames }" inline />
+    </template>
     <template #item-trailing="{ item }">
       <span class="text-muted text-xs">{{ item.meta }}</span>
     </template>
@@ -72,6 +75,7 @@
       label: 'Cities',
       items: CITIES.filter(entry => entry.value !== props.city).map(entry => ({
         label: entry.label,
+        otherNames: [],
         meta: entry.country,
         onSelect: () => emit('city', entry.value),
       })),

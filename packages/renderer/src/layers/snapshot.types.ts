@@ -62,13 +62,21 @@ export type RouteFeature = Feature<{ type: 'LineString'; coordinates: LngLat[] }
 export type ReachTrackFeature = Feature<{ type: 'LineString'; coordinates: LngLat[] }, { color: string }>;
 
 /** Properties of a station a reach gets to: its band's colour, its name and time, and whether it is the start. */
-export type ReachStopProperties = { color: string; label: string; minutes: number; origin: boolean };
+export type ReachStopProperties = {
+  color: string;
+  /** Its name, and its time but at the start. */
+  label: string;
+  /** Its names in other languages, one to a line, under the label; `''` for none. */
+  local: string;
+  minutes: number;
+  origin: boolean;
+};
 
 /** A ring of a city's outline. */
 export type OutlineFeature = Feature<{ type: 'LineString'; coordinates: LngLat[] }, Record<string, never>>;
 
-/** Properties of a stop on a route: how it is marked, its line's colour, and its name. */
-export type RouteStopProperties = { kind: RouteStopKind; color: string; name: string };
+/** Properties of a stop on a route: how it is marked, its line's colour, and its names (`local` as `StationProperties` has it). */
+export type RouteStopProperties = { kind: RouteStopKind; color: string; name: string; local: string };
 
 /** A drawn point. */
 export type PointFeature<Properties> = Feature<{ type: 'Point'; coordinates: LngLat }, Properties>;

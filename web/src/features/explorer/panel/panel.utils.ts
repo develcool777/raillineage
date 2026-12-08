@@ -1,6 +1,6 @@
 import { toTimestamp, yearOf } from '@raillineage/core/date.utils';
 import { byCodeUnits } from '@raillineage/core/text.utils';
-import type { LineDetails, PlanInfo, StationInfo } from '@raillineage/network/facts.types';
+import type { LineDetails, Names, PlanInfo, StationInfo } from '@raillineage/network/facts.types';
 import { PLAN_STATUSES } from '~/constants/plan.constants';
 import { SECTIONS } from '~/features/explorer/explorer.constants';
 import type { Section, SectionEntry } from '~/features/explorer/explorer.types';
@@ -8,8 +8,8 @@ import type { MarksInput, PanelTopContent, PlanLegend, PlanSummary, SectionTopIn
 import { counted, formatDay, formatPlanFacts, lineColor } from '~/utils/format.utils';
 
 /**
- * The top of a station's view: its name; under it, its names in other languages and the year its
- * first line called there; its lines' colours.
+ * The top of a station's view: its names; under them, the year its first line called there; its
+ * lines' colours.
  *
  * @param station - The station, on the date shown.
  * @param backLabel - What the view was opened over.
@@ -18,16 +18,16 @@ import { counted, formatDay, formatPlanFacts, lineColor } from '~/utils/format.u
 export const stationTop = (station: StationInfo, backLabel: string): PanelTopContent => {
   const opened = station.lines.flatMap(line => (line.opened ? [line.opened] : [])).toSorted(byCodeUnits)[0];
   return {
-    title: station.name,
-    context: [...station.otherNames, opened ? `opened ${yearOf(toTimestamp(opened))}` : 'planned'].join(' · '),
+    title: { name: station.name, otherNames: station.otherNames },
+    context: opened ? `opened ${yearOf(toTimestamp(opened))}` : 'planned',
     dots: station.lines.map(line => lineColor(line.color)),
     backLabel,
   };
 };
 
 /**
- * The top of a line's view: its name; under it, its names in other languages, the year it opened and,
- * while open, its size on the date shown.
+ * The top of a line's view: its names; under them, the year it opened and, while open, its size on
+ * the date shown.
  *
  * @param line - The line, on the date shown.
  * @param backLabel - What the view was opened over.
@@ -36,8 +36,16 @@ export const stationTop = (station: StationInfo, backLabel: string): PanelTopCon
 export const lineTop = (line: LineDetails, backLabel: string): PanelTopContent => {
   const opened = line.opened === null ? 'planned' : `opened ${yearOf(line.opened)}`;
   const size = line.branches.length > 0 ? ` · ${line.stations} stations · ${Math.round(line.km)} km` : '';
-  return { title: line.name, context: `${[...line.otherNames, opened].join(' · ')}${size}`, dots: [lineColor(line.color)], backLabel };
+  return { title: { name: line.name, otherNames: line.otherNames }, context: `${opened}${size}`, dots: [lineColor(line.color)], backLabel };
 };
+
+/**
+ * A section's name as a title: it has no other.
+ *
+ * @param label - The section's name.
+ * @returns The title.
+ */
+const sectionTitle = (label: string): Names => ({ name: label, otherNames: [] });
 
 /**
  * The top of the Lines list: its name and how many lines, and how many of them are hidden.
@@ -47,7 +55,7 @@ export const lineTop = (line: LineDetails, backLabel: string): PanelTopContent =
  */
 const linesTop = (input: SectionTopInput): PanelTopContent => {
   const count = counted(input.lines.length, 'line');
-  return { title: input.label, context: input.hidden > 0 ? `${count} · ${input.hidden} hidden` : count };
+  return { title: sectionTitle(input.label), context: input.hidden > 0 ? `${count} · ${input.hidden} hidden` : count };
 };
 
 /**
@@ -60,7 +68,7 @@ const linesTop = (input: SectionTopInput): PanelTopContent => {
 const changesTop = (input: SectionTopInput): PanelTopContent => {
   const { playing, time, changes, currentChange } = input;
   const playingTitle = input.hasPlan ? 'Playing the plan' : 'Playing history';
-  const title = playing ? playingTitle : input.label;
+  const title = sectionTitle(playing ? playingTitle : input.label);
   if (playing && currentChange !== null && time)
     return { title, context: `${currentChange + 1} of ${changes.length} · ${time.inPlan ? 'Plan' : formatDay(time.time)}` };
   const first = changes.find(change => change.time !== null)?.time;
@@ -77,13 +85,13 @@ const changesTop = (input: SectionTopInput): PanelTopContent => {
 export const sectionTop = (input: SectionTopInput): PanelTopContent => {
   const { section } = input;
   if (section === 'lines') return linesTop(input);
-  if (section === 'stations') return { title: input.label, context: `${counted(input.stationCount, 'station')} on the map` };
+  if (section === 'stations') return { title: sectionTitle(input.label), context: `${counted(input.stationCount, 'station')} on the map` };
   if (section === 'changes') return changesTop(input);
-  if (section === 'route') return { title: input.label, context: 'Between any two stations, on the date shown' };
-  if (section === 'insights') return { title: input.label, context: 'How the network grew, and its records' };
-  if (section === 'reach') return { title: input.label, context: 'How far you get from a station' };
-  if (section === 'coverage') return { title: input.label, context: 'How much of the city is near a station' };
-  return { title: input.label, context: `${counted(input.planCount, 'plan')} drawn up` };
+  if (section === 'route') return { title: sectionTitle(input.label), context: 'Between any two stations, on the date shown' };
+  if (section === 'insights') return { title: sectionTitle(input.label), context: 'How the network grew, and its records' };
+  if (section === 'reach') return { title: sectionTitle(input.label), context: 'How far you get from a station' };
+  if (section === 'coverage') return { title: sectionTitle(input.label), context: 'How much of the city is near a station' };
+  return { title: sectionTitle(input.label), context: `${counted(input.planCount, 'plan')} drawn up` };
 };
 
 /**

@@ -9,6 +9,7 @@ import { PALETTES } from '../../../src/layers/theme.constants';
 import { reachStops, reachTrack } from '../../../src/overlay/overlay.utils';
 import { ReachLayer } from '../../../src/overlay/reach.service';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
+import { labelSections, mapColor, sectionLooks } from '../../support/label.utils';
 import { networkNow, playbackOf } from '../../support/playback.utils';
 
 /** How far one gets from A in 1955, when red runs A–B–C–D, and the network it is found on. */
@@ -39,7 +40,7 @@ describe('ReachLayer', () => {
         ],
       },
     };
-    const start = pointFeature([0, 0], { color: '#0a0', label: 'A', minutes: 0, origin: true });
+    const start = pointFeature([0, 0], { color: '#0a0', label: 'A', local: '', minutes: 0, origin: true });
     layer.update([track], [start]);
     expect(fake.data.get(SOURCES.reachTrack)).toEqual({ type: 'FeatureCollection', features: [track] });
     expect(fake.data.get(SOURCES.reachStops)).toEqual({ type: 'FeatureCollection', features: [start] });
@@ -56,5 +57,17 @@ describe('ReachLayer', () => {
     layer.update(track, reachStops(playback.index, reach));
     // The stand-in map checked what it was sent.
     expect(fake.sends.get(SOURCES.reachTrack)).toBe(1);
+  });
+
+  test("names a station as every label on the map does: its names in other languages under its name and time, in the basemap's italic", () => {
+    const fake = fakeMap([{ id: 'water-name', type: 'symbol', source: 'tiles', layout: { 'text-font': ['Basemap Italic'] } }]);
+    const layer = new ReachLayer(fake.map);
+    layer.install(['Font']);
+    layer.applyPalette(PALETTES.dark);
+    for (const labels of [LAYERS.reachLabels, LAYERS.reachOriginLabel])
+      expect(sectionLooks(labelSections(fake.layers.get(labels)?.layout['text-field'], { label: 'A · 4 min', local: 'Á' }))).toEqual([
+        ['A · 4 min', '', 1, ''],
+        ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.dark.localLabel)],
+      ]);
   });
 });

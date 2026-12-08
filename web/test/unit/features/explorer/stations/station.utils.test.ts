@@ -102,10 +102,13 @@ describe('StationUtils', () => {
   });
 
   describe('stripAround', () => {
-    const HERE = { id: stationId('c'), name: 'C' };
+    const HERE = { id: stationId('c'), name: 'C', otherNames: [] };
 
     test('puts the station between the stops either side, each saying where the line goes on', () => {
-      const rows = stripAround({ previous: { id: stationId('b'), name: 'B', towards: 'A' }, next: { id: stationId('d'), name: 'D', towards: null } }, HERE);
+      const rows = stripAround(
+        { previous: { id: stationId('b'), name: 'B', otherNames: [], towards: 'A' }, next: { id: stationId('d'), name: 'D', otherNames: [], towards: null } },
+        HERE,
+      );
       expect(rows).toEqual([
         { id: stationId('b'), name: 'B', here: false, note: 'towards A' },
         { id: stationId('c'), name: 'C', here: true, note: '' },
@@ -114,7 +117,7 @@ describe('StationUtils', () => {
     });
 
     test('at an end, the station says so, with no stop that way', () => {
-      const rows = stripAround({ previous: null, next: { id: stationId('d'), name: 'D', towards: 'E' } }, HERE);
+      const rows = stripAround({ previous: null, next: { id: stationId('d'), name: 'D', otherNames: [], towards: 'E' } }, HERE);
       expect(rows.map(row => [row.name, row.note])).toEqual([
         ['C', 'end of the line'],
         ['D', 'towards E'],

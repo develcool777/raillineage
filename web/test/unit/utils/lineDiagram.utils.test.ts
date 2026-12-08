@@ -10,7 +10,7 @@ import { lineDiagramOf } from '~/utils/lineDiagram.utils';
  * @param names - Their names, in order.
  * @returns The stops.
  */
-const stops = (...names: string[]): Stop[] => names.map(name => ({ id: stationId(name), name }));
+const stops = (...names: string[]): Stop[] => names.map(name => ({ id: stationId(name), name, otherNames: [] }));
 
 /**
  * A diagram's run written out: each stop's name, its branches' after it in brackets.

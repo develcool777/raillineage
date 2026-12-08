@@ -1,5 +1,6 @@
 import type { ExpressionSpecification, FilterSpecification, Map as MapLibreMap } from 'maplibre-gl';
 import { LAYERS, LINE_LAYOUT, SOURCES } from '../layers/ids.constants';
+import { namedLabel } from '../layers/label.utils';
 import { MapLayer } from '../layers/layer.service';
 import type { PointFeature, RouteFeature, RouteStopProperties } from '../layers/snapshot.types';
 import { emptyCollection } from '../layers/snapshot.utils';
@@ -98,6 +99,7 @@ export class RouteLayer extends MapLayer {
     this.map.setPaintProperty(LAYERS.routeCasing, 'line-color', palette.labelHalo);
     this.map.setPaintProperty(LAYERS.routeWalk, 'line-color', palette.label);
     for (const layer of [LAYERS.routePassLabels, LAYERS.routeLabels]) {
+      this.map.setLayoutProperty(layer, 'text-field', namedLabel(this.map, palette, ['get', 'name']));
       this.map.setPaintProperty(layer, 'text-color', palette.label);
       this.map.setPaintProperty(layer, 'text-halo-color', palette.labelHalo);
     }

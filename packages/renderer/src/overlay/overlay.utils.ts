@@ -1,8 +1,9 @@
 import { required } from '@raillineage/core/required.utils';
 import type { NetworkEngine } from '@raillineage/network/engine.service';
-import type { CoverageCells, ReachInfo, RouteInfo, Theme } from '@raillineage/network/facts.types';
+import type { CoverageCells, ReachInfo, RouteInfo, Stop, Theme } from '@raillineage/network/facts.types';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { StationId } from '@raillineage/schema/network.types';
+import { localNames } from '../layers/label.utils';
 import type { PointFeature, ReachStopProperties, ReachTrackFeature, RouteFeature, RouteStopProperties } from '../layers/snapshot.types';
 import { pointFeature } from '../layers/snapshot.utils';
 import { channelsOf } from '../support/drawing.utils';
@@ -31,7 +32,7 @@ export const routeTrack = (index: NetworkEngine['index'], route: RouteInfo | nul
     }
     return (route?.segments[position] ?? []).map(segment => ({
       type: 'Feature',
-      properties: { color: leg.color[theme], walk: false },
+      properties: { color: leg.line.color[theme], walk: false },
       geometry: { type: 'LineString', coordinates: required(index.segments[segment], `segment ${segment}`).coordinates },
     }));
   });
@@ -45,7 +46,11 @@ export const routeTrack = (index: NetworkEngine['index'], route: RouteInfo | nul
  * @returns Its stops; none without a route.
  */
 export const routeStops = (index: NetworkEngine['index'], route: RouteInfo | null, theme: Theme): PointFeature<RouteStopProperties>[] =>
-  route ? routeStopMarks(route, theme).map(mark => pointFeature(index.coordOf(mark.station), { kind: mark.kind, color: mark.color, name: mark.name })) : [];
+  route
+    ? routeStopMarks(route, theme).map(mark =>
+        pointFeature(index.coordOf(mark.station), { kind: mark.kind, color: mark.color, name: mark.names.name, local: localNames(mark.names) }),
+      )
+    : [];
 
 /** Which mark a stop keeps when two legs give it one: a change outranks a stop passed, the end both; of two alike, the later (at a change, the line boarded). */
 const RANK: Record<RouteStopKind, number> = { pass: 0, board: 1, end: 2 };
@@ -60,18 +65,17 @@ const RANK: Record<RouteStopKind, number> = { pass: 0, board: 1, end: 2 };
  */
 export const routeStopMarks = (route: RouteInfo, theme: Theme): RouteStopMark[] => {
   const marks = new Map<StationId, RouteStopMark>();
-  const mark = (station: StationId, name: string, kind: RouteStopKind, color: string) => {
-    const known = marks.get(station);
-    if (!known || RANK[kind] >= RANK[known.kind]) marks.set(station, { station, name, kind, color });
+  const mark = ({ id, ...names }: Stop, kind: RouteStopKind, color: string) => {
+    const known = marks.get(id);
+    if (!known || RANK[kind] >= RANK[known.kind]) marks.set(id, { station: id, names, kind, color });
   };
   for (const leg of route.legs) {
     if (leg.kind !== 'ride') continue;
     // Where a ride begins or ends is a change, its start, or (marked below) its end.
-    for (const [place, stop] of leg.stops.entries())
-      mark(stop.id, stop.name, place === 0 || place === leg.stops.length - 1 ? 'board' : 'pass', leg.color[theme]);
+    for (const [place, stop] of leg.stops.entries()) mark(stop, place === 0 || place === leg.stops.length - 1 ? 'board' : 'pass', leg.line.color[theme]);
   }
   const lastRide = route.legs.findLast(leg => leg.kind === 'ride');
-  mark(route.to.id, route.to.name, 'end', lastRide?.kind === 'ride' ? lastRide.color[theme] : '');
+  mark(route.to, 'end', lastRide?.kind === 'ride' ? lastRide.line.color[theme] : '');
   return [...marks.values()];
 };
 
@@ -110,11 +114,18 @@ export const reachTrack = (index: NetworkEngine['index'], reach: ReachInfo | nul
 export const reachStops = (index: NetworkEngine['index'], reach: ReachInfo | null): PointFeature<ReachStopProperties>[] =>
   reach
     ? [
-        pointFeature(index.coordOf(reach.from.id), { color: bandColor(reach, 0), label: reach.from.name, minutes: 0, origin: true }),
+        pointFeature(index.coordOf(reach.from.id), {
+          color: bandColor(reach, 0),
+          label: reach.from.name,
+          local: localNames(reach.from),
+          minutes: 0,
+          origin: true,
+        }),
         ...reach.stations.map(station =>
           pointFeature(index.coordOf(station.id), {
             color: bandColor(reach, station.band),
             label: `${station.name} · ${Math.round(station.minutes)} min`,
+            local: localNames(station),
             minutes: station.minutes,
             origin: false,
           }),

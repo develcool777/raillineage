@@ -64,8 +64,8 @@ const STATION: StationInfo = {
   name: 'Centre',
   otherNames: [],
   lines: [
-    { id: lineId('blue'), name: 'Blue', color: { light: '#0000ff', dark: '#0000ff' }, opened: '1950-03-01', calls: true },
-    { id: lineId('red'), name: 'Red', color: { light: '#ff0000', dark: '#ff0000' }, opened: '1900-06-01', calls: true },
+    { id: lineId('blue'), name: 'Blue', otherNames: [], color: { light: '#0000ff', dark: '#0000ff' }, opened: '1950-03-01', calls: true },
+    { id: lineId('red'), name: 'Red', otherNames: [], color: { light: '#ff0000', dark: '#ff0000' }, opened: '1900-06-01', calls: true },
   ],
   formerNames: [],
   transfers: [],
@@ -75,29 +75,34 @@ describe('PanelUtils', () => {
   describe('stationTop', () => {
     test('says when its first line called there, and its lines’ colours', () => {
       expect(stationTop(STATION, 'Lines')).toEqual({
-        title: 'Centre',
+        title: { name: 'Centre', otherNames: [] },
         context: 'opened 1900',
         dots: ['light-dark(#0000ff, #0000ff)', 'light-dark(#ff0000, #ff0000)'],
         backLabel: 'Lines',
       });
     });
 
-    test('gives its names in other languages first', () => {
-      expect(stationTop({ ...STATION, otherNames: ['Центр'] }, 'Lines').context).toBe('Центр · opened 1900');
+    test('titles it with its names in other languages too, the context its own', () => {
+      const top = stationTop({ ...STATION, otherNames: ['Центр'] }, 'Lines');
+      expect(top.title).toEqual({ name: 'Centre', otherNames: ['Центр'] });
+      expect(top.context).toBe('opened 1900');
     });
 
     test('is planned when no line has called there yet', () => {
-      const planned = { ...STATION, lines: [{ id: lineId('green'), name: 'Green', color: { light: '#00ff00', dark: '#00ff00' }, opened: null, calls: false }] };
+      const planned = {
+        ...STATION,
+        lines: [{ id: lineId('green'), name: 'Green', otherNames: [], color: { light: '#00ff00', dark: '#00ff00' }, opened: null, calls: false }],
+      };
       expect(stationTop(planned, 'Plans').context).toBe('planned');
     });
   });
 
   describe('lineTop', () => {
-    const details: LineDetails = { ...line('red', 1900), stations: 12, km: 9.6, branches: [[{ id: stationId('a'), name: 'A' }]], changes: [] };
+    const details: LineDetails = { ...line('red', 1900), stations: 12, km: 9.6, branches: [[{ id: stationId('a'), name: 'A', otherNames: [] }]], changes: [] };
 
     test('gives its size while it is open', () => {
       expect(lineTop(details, 'Lines')).toEqual({
-        title: 'red',
+        title: { name: 'red', otherNames: [] },
         context: 'opened 1900 · 12 stations · 10 km',
         dots: ['light-dark(#ff0000, #ff0000)'],
         backLabel: 'Lines',
@@ -109,34 +114,39 @@ describe('PanelUtils', () => {
       expect(lineTop({ ...details, opened: null, branches: [] }, 'Lines').context).toBe('planned');
     });
 
-    test('puts its names in other languages first under its name', () => {
-      expect(lineTop({ ...details, otherNames: ['Linka Red'] }, 'Lines').context).toBe('Linka Red · opened 1900 · 12 stations · 10 km');
+    test('titles it with its names in other languages too, the context its own', () => {
+      const top = lineTop({ ...details, otherNames: ['Linka Red'] }, 'Lines');
+      expect(top.title).toEqual({ name: 'red', otherNames: ['Linka Red'] });
+      expect(top.context).toBe('opened 1900 · 12 stations · 10 km');
     });
   });
 
   describe('sectionTop', () => {
     test('counts the lines, and those hidden while any are', () => {
-      expect(sectionTop(sectionInput({}))).toEqual({ title: 'Lines', context: '3 lines · 1 hidden' });
-      expect(sectionTop(sectionInput({ hidden: 0 }))).toEqual({ title: 'Lines', context: '3 lines' });
+      expect(sectionTop(sectionInput({}))).toEqual({ title: { name: 'Lines', otherNames: [] }, context: '3 lines · 1 hidden' });
+      expect(sectionTop(sectionInput({ hidden: 0 }))).toEqual({ title: { name: 'Lines', otherNames: [] }, context: '3 lines' });
     });
 
     test('counts the changes since the first dated one', () => {
-      expect(sectionTop(sectionInput({ section: 'changes', label: 'Changes' }))).toEqual({ title: 'Changes', context: '3 changes since 1900' });
+      expect(sectionTop(sectionInput({ section: 'changes', label: 'Changes' }))).toEqual({
+        title: { name: 'Changes', otherNames: [] },
+        context: '3 changes since 1900',
+      });
     });
 
     test('while playing, Changes says what plays and where it is', () => {
       const top = sectionTop(
         sectionInput({ section: 'changes', label: 'Changes', playing: true, currentChange: 1, time: timeAt({ time: Date.UTC(1950, 5, 1) }) }),
       );
-      expect(top.title).toBe('Playing history');
+      expect(top.title.name).toBe('Playing history');
       expect(top.context).toMatch(/^2 of 3 · .*1950$/);
-      expect(sectionTop(sectionInput({ section: 'changes', label: 'Changes', playing: true, hasPlan: true })).title).toBe('Playing the plan');
+      expect(sectionTop(sectionInput({ section: 'changes', label: 'Changes', playing: true, hasPlan: true })).title.name).toBe('Playing the plan');
     });
 
     test('counts the changes alone when none is dated, and while playing between changes', () => {
       expect(sectionTop(sectionInput({ section: 'changes', label: 'Changes', changes: [change(0, null)] })).context).toBe('1 change');
       expect(sectionTop(sectionInput({ section: 'changes', label: 'Changes', playing: true, currentChange: null }))).toEqual({
-        title: 'Playing history',
+        title: { name: 'Playing history', otherNames: [] },
         context: '3 changes since 1900',
       });
     });
@@ -145,7 +155,7 @@ describe('PanelUtils', () => {
       const top = sectionTop(
         sectionInput({ section: 'changes', label: 'Changes', playing: true, hasPlan: true, currentChange: 2, time: timeAt({ inPlan: true }) }),
       );
-      expect(top).toEqual({ title: 'Playing the plan', context: '3 of 3 · Plan' });
+      expect(top).toEqual({ title: { name: 'Playing the plan', otherNames: [] }, context: '3 of 3 · Plan' });
     });
 
     test('while playing with no time yet, Changes counts them', () => {
@@ -155,7 +165,10 @@ describe('PanelUtils', () => {
     });
 
     test('counts the stations on the map', () => {
-      expect(sectionTop(sectionInput({ section: 'stations', label: 'Stations' }))).toEqual({ title: 'Stations', context: '3 stations on the map' });
+      expect(sectionTop(sectionInput({ section: 'stations', label: 'Stations' }))).toEqual({
+        title: { name: 'Stations', otherNames: [] },
+        context: '3 stations on the map',
+      });
     });
 
     test('says what each tool section is for', () => {
@@ -165,7 +178,7 @@ describe('PanelUtils', () => {
         'How far you get from a station',
         'How much of the city is near a station',
       ]);
-      expect(sectionTop(sectionInput({ section: 'route', label: 'Route' })).title).toBe('Route');
+      expect(sectionTop(sectionInput({ section: 'route', label: 'Route' })).title).toEqual({ name: 'Route', otherNames: [] });
     });
 
     test('counts the plans, one in the singular', () => {
@@ -183,8 +196,8 @@ describe('PanelUtils', () => {
   });
 
   describe('marksOf', () => {
-    const bank = { id: stationId('bank'), name: 'Bank' };
-    const oval = { id: stationId('oval'), name: 'Oval' };
+    const bank = { id: stationId('bank'), name: 'Bank', otherNames: [] };
+    const oval = { id: stationId('oval'), name: 'Oval', otherNames: [] };
 
     test('marks a plan shown, a route with both ends, and a reach with its start', () => {
       expect(marksOf({ planShown: true, routeEnds: { from: bank, to: oval }, reachFrom: oval })).toEqual({
@@ -205,7 +218,7 @@ describe('PanelUtils', () => {
       name: 'Extension',
       otherNames: [],
       status: 'planned',
-      facts: { stations: 2, km: 1.6, lines: [{ id: lineId('red'), name: 'Red', color: { light: '#ff0000', dark: '#ff6666' } }] },
+      facts: { stations: 2, km: 1.6, lines: [{ id: lineId('red'), name: 'Red', otherNames: [], color: { light: '#ff0000', dark: '#ff6666' } }] },
     };
 
     test('sums the plan shown up for the time control: its name, its status, what it adds', () => {
