@@ -15,6 +15,7 @@ import { lineTop, marksOf, planLegendOf, planSummaryOf, sectionLabelOf, sectionT
 const line = (id: string, year: number | null): LineInfo => ({
   id: lineId(id),
   name: id,
+  otherNames: [],
   network: networkId('metro'),
   networkName: 'Metro',
   color: { light: '#ff0000', dark: '#ff0000' },
@@ -107,6 +108,10 @@ describe('PanelUtils', () => {
       expect(lineTop({ ...details, branches: [] }, 'Lines').context).toBe('opened 1900');
       expect(lineTop({ ...details, opened: null, branches: [] }, 'Lines').context).toBe('planned');
     });
+
+    test('puts its names in other languages first under its name', () => {
+      expect(lineTop({ ...details, otherNames: ['Linka Red'] }, 'Lines').context).toBe('Linka Red · opened 1900 · 12 stations · 10 km');
+    });
   });
 
   describe('sectionTop', () => {
@@ -198,6 +203,7 @@ describe('PanelUtils', () => {
     const plan: PlanInfo = {
       id: planId('extension'),
       name: 'Extension',
+      otherNames: [],
       status: 'planned',
       facts: { stations: 2, km: 1.6, lines: [{ id: lineId('red'), name: 'Red', color: { light: '#ff0000', dark: '#ff6666' } }] },
     };

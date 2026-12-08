@@ -4,8 +4,8 @@
     "metro": {"name":"Warsaw Metro","names":{"pl":"Metro warszawskie"}}
   },
   "lines": {
-    "m1": {"name":"M1","network":"metro","mode":"metro","color":"#0057B8"},
-    "m2": {"name":"M2","network":"metro","mode":"metro","color":"#C8102E"}
+    "m1": {"name":"M1","names":{"pl":"Linia M1"},"network":"metro","mode":"metro","color":"#0057B8"},
+    "m2": {"name":"M2","names":{"pl":"Linia M2"},"network":"metro","mode":"metro","color":"#C8102E"}
   },
   "stations": {
     "bemowo": {"name":"Bemowo","coordinate":[20.91305,52.23905]},
@@ -121,7 +121,7 @@
       "status": "planned",
       "description": "A third line from the spare platform at Stadion Narodowy, built in 2015 for it, to Gocław through Grochów, with a depot at Kozia Górka; approved in 2021, in design since 2024, construction planned from 2028.",
       "lines": {
-        "m3": {"name":"M3","network":"metro","mode":"metro","color":"#00B050"}
+        "m3": {"name":"M3","names":{"pl":"Linia M3"},"network":"metro","mode":"metro","color":"#00B050"}
       },
       "stations": {
         "dworzec-wschodni": {"name":"East Station","names":{"pl":"Dworzec Wschodni"},"coordinate":[21.05125,52.25255]},
@@ -142,9 +142,9 @@
       "status": "planned",
       "description": "The city's February 2023 plan: M1's two missing stations, M2 extended to Ursus and from Bródno under the Vistula to Marymont, M3 on from Gocław under the river to Żwirki i Wigury, and two new lines, M4 (Tarchomin–Wilanów, stations as designed in 2026) and M5 (Ursus–Gocławek); M4 is in design, the rest are studies, all meant to be built by about 2048.",
       "lines": {
-        "m3": {"name":"M3","network":"metro","mode":"metro","color":"#00B050"},
-        "m4": {"name":"M4","network":"metro","mode":"metro","color":"#FFC000"},
-        "m5": {"name":"M5","network":"metro","mode":"metro","color":"#7030A0"}
+        "m3": {"name":"M3","names":{"pl":"Linia M3"},"network":"metro","mode":"metro","color":"#00B050"},
+        "m4": {"name":"M4","names":{"pl":"Linia M4"},"network":"metro","mode":"metro","color":"#FFC000"},
+        "m5": {"name":"M5","names":{"pl":"Linia M5"},"network":"metro","mode":"metro","color":"#7030A0"}
       },
       "stations": {
         "aleje-jerozolimskie": {"name":"Jerusalem Avenue","names":{"pl":"Aleje Jerozolimskie"},"coordinate":[20.943,52.2035]},
@@ -253,16 +253,17 @@
     },
     "metropolitan-1927": {
       "name": "Metropolitan (1927–1939)",
+      "names": {"pl":"Kolej metropolitalna (1927–1939)"},
       "status": "abandoned",
       "description": "The city's pre-war underground: a north–south line from Plac Wilsona to Plac Unii Lubelskiej and an east–west line from ul. Wolska under the Vistula to Dworzec Wschodni, approved in 1927 and revised from 1938, within a seven-line network to be built over 35 years; preparatory work stopped when the war broke out.",
       "lines": {
-        "a": {"name":"A","network":"metro","mode":"metro","color":"#E71212"},
-        "b": {"name":"B","network":"metro","mode":"metro","color":"#094FA3"},
-        "c": {"name":"C","network":"metro","mode":"metro","color":"#FBAE34"},
-        "d": {"name":"D","network":"metro","mode":"metro","color":"#AE6017"},
-        "e": {"name":"E","network":"metro","mode":"metro","color":"#00A166"},
-        "f": {"name":"F","network":"metro","mode":"metro","color":"#E6C800"},
-        "g": {"name":"G","network":"metro","mode":"metro","color":"#949699"}
+        "a": {"name":"A","names":{"pl":"Linia A"},"network":"metro","mode":"metro","color":"#E71212"},
+        "b": {"name":"B","names":{"pl":"Linia B"},"network":"metro","mode":"metro","color":"#094FA3"},
+        "c": {"name":"C","names":{"pl":"Linia C"},"network":"metro","mode":"metro","color":"#FBAE34"},
+        "d": {"name":"D","names":{"pl":"Linia D"},"network":"metro","mode":"metro","color":"#AE6017"},
+        "e": {"name":"E","names":{"pl":"Linia E"},"network":"metro","mode":"metro","color":"#00A166"},
+        "f": {"name":"F","names":{"pl":"Linia F"},"network":"metro","mode":"metro","color":"#E6C800"},
+        "g": {"name":"G","names":{"pl":"Linia G"},"network":"metro","mode":"metro","color":"#949699"}
       },
       "stations": {
         "agrykola": {"name":"Agrykola","coordinate":[21.02551,52.21876]},

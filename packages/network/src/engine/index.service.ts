@@ -83,7 +83,7 @@ export class NetworkIndex {
   /**
    * Something's names in other languages, by language code, but those the same as its English name.
    *
-   * @param named - A station or former name.
+   * @param named - A station, a former name, a line or a plan.
    * @returns Its other names.
    */
   public otherNames(named: Pick<Station, 'name' | 'names'>): string[] {

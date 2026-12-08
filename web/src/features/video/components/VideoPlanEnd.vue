@@ -7,6 +7,7 @@
     <div>
       <p class="text-[2vmin] font-semibold tracking-[0.2em] text-white/70 uppercase">{{ PLAN_STATUSES[plan.status].label }}</p>
       <h2 class="mt-[0.6vmin] text-[7vmin] leading-none font-extrabold tracking-tight">{{ plan.name }}</h2>
+      <p v-if="plan.otherNames.length > 0" class="mt-[1vmin] text-[2.6vmin] font-semibold text-white/70">{{ plan.otherNames.join(' · ') }}</p>
     </div>
     <dl class="flex flex-col gap-[1.8vmin]">
       <div v-for="gain in gains" :key="gain.label">

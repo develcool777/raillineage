@@ -16,6 +16,7 @@ const RED = { light: '#ff0000', dark: '#ff0000' };
 const lineOf = (id: string, network: string, opened: number | null = 0): LineInfo => ({
   id: lineId(id),
   name: id.charAt(0).toUpperCase() + id.slice(1),
+  otherNames: [],
   network: networkId(network),
   networkName: network.charAt(0).toUpperCase() + network.slice(1),
   color: RED,

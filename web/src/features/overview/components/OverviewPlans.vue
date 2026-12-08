@@ -9,6 +9,10 @@
       :title="plan.name"
       :description="plan.description"
       variant="outline">
+      <template v-if="plan.otherNames.length > 0" #title>
+        {{ plan.name }}
+        <span class="text-muted block text-sm font-normal">{{ plan.otherNames.join(' · ') }}</span>
+      </template>
       <template #footer>
         <span class="flex flex-wrap items-center gap-2">
           <UBadge :color="PLAN_STATUSES[plan.status].color" :label="PLAN_STATUSES[plan.status].label" />

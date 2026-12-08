@@ -196,6 +196,17 @@ describe('NetworkFacts', () => {
     expect(plans[0]?.facts.stations).toBeGreaterThan(0);
   });
 
+  test('gives a line and a plan their names in other languages, those the same as the English left out', () => {
+    const network = tinyNetwork();
+    network.lines[lineId('red')] = { ...network.lines[lineId('red')]!, names: { uk: 'Червона лінія', pl: 'Red' } };
+    const [first, ...others] = keysOf(network.plans ?? {});
+    network.plans![first!] = { ...network.plans![first!]!, names: { uk: 'Продовження' } };
+    const facts = NetworkFacts.create(network, { today: TODAY });
+    expect(facts.lines().find(line => line.id === 'red')?.otherNames).toEqual(['Червона лінія']);
+    expect(facts.lines().find(line => line.id === 'blue')?.otherNames).toEqual([]);
+    expect(facts.plans().map(plan => plan.otherNames)).toEqual([['Продовження'], ...others.map(() => [])]);
+  });
+
   test('sums the network up as stored, whichever plan is built', () => {
     expect(factsOf(planId('extension')).summary()).toEqual(factsOf().summary());
     expect(factsOf().summary()).toMatchObject({ plans: keysOf(tinyNetwork().plans ?? {}).length, planOnly: false });

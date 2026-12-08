@@ -82,6 +82,8 @@ export type TransferInfo = { id: StationId; name: string; lines: NamedLine[] };
 export type LineInfo = {
   id: LineId;
   name: string;
+  /** Its names in the network's other languages, in full. */
+  otherNames: string[];
   network: NetworkId;
   networkName: string;
   color: LineColor;
@@ -283,6 +285,8 @@ export type PlanFacts = {
 export type PlanInfo = {
   id: PlanId;
   name: string;
+  /** Its names in the network's other languages. */
+  otherNames: string[];
   status: PlanStatus;
   description?: string;
   /** What it would add to the network. */

@@ -44,7 +44,7 @@ const changeOn = (date: string | null) => ({ time: date === null ? null : Date.p
  * @param status - How far it has got.
  * @returns The plan.
  */
-const planOf = (id: string, status: PlanStatus): PlanInfo => ({ id: planId(id), name: id, status, facts: { stations: 0, km: 0, lines: [] } });
+const planOf = (id: string, status: PlanStatus): PlanInfo => ({ id: planId(id), name: id, otherNames: [], status, facts: { stations: 0, km: 0, lines: [] } });
 
 /** How long each scene that moves on by itself shows, ms. */
 const { title: TITLE_MS = 0, insights: INSIGHTS_MS = 0, overview: OVERVIEW_MS = 0, end: END_MS = 0 } = SCENE_MS;
