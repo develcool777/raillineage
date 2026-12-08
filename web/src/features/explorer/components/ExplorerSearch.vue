@@ -59,7 +59,13 @@
     {
       id: 'lines',
       label: 'Lines',
-      items: props.lines.map(line => ({ label: line.name, colors: [lineColor(line.color)], meta: line.networkName, onSelect: () => emit('line', line.id) })),
+      items: props.lines.map(line => ({
+        label: line.name,
+        otherNames: line.otherNames,
+        colors: [lineColor(line.color)],
+        meta: line.networkName,
+        onSelect: () => emit('line', line.id),
+      })),
     },
     {
       id: 'cities',

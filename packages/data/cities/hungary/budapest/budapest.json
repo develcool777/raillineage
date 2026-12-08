@@ -115,6 +115,7 @@
   "plans": {
     "m1-bkk-2014": {
       "name": "M1 renewal and extensions (2014)",
+      "names": {"hu":"Az M1 felújítása és meghosszabbításai (2014)"},
       "status": "proposed",
       "description": "The 2014 development plan: extend the line from Vörösmarty tér to Vigadó tér and add a stop under Hungária körút, then take it on from Mexikói út to Kassai tér, Csáktornya park and the Marcheggi bridge rail hub. Design was tendered in 2018; the government withdrew the funding in 2023.",
       "stations": {
@@ -133,6 +134,7 @@
     },
     "m2-hev-link": {
       "name": "M2 – Gödöllő HÉV link",
+      "names": {"hu":"M2 – gödöllői HÉV összekötés"},
       "status": "planned",
       "description": "Through-running of the M2 onto the H8 Gödöllő HÉV, approved by the city assembly in 2015: a link above Fehér út, then dual-system trains to Gödöllő, with some stations moved and renamed, and a branch from Egyenes utcai lakótelep under Rákoskeresztúr. Planned for 2026–2034; not started.",
       "stations": {
@@ -170,6 +172,7 @@
     },
     "m2-budagyongye": {
       "name": "M2 Budagyöngye branch",
+      "names": {"hu":"Az M2 budagyöngyei szárnyvonala"},
       "status": "concept",
       "description": "An old idea, raised again from time to time: a branch leaving the line at Széll Kálmán tér and running under Szilágyi Erzsébet fasor to Budagyöngye. Shelved as too costly.",
       "stations": {
@@ -181,6 +184,7 @@
     },
     "m3-kaposztasmegyer": {
       "name": "M3 to Káposztásmegyer",
+      "names": {"hu":"Az M3 Káposztásmegyerig"},
       "status": "planned",
       "description": "The northern extension planned since the 1980s and redesigned in 2018–2020: 4.9 km from Újpest-központ, partly on the surface track tram 14 uses, to a terminus and depot on Megyeri út. In July 2026 the first stage, to Rákospalota-Újpest station, was announced for 2030.",
       "stations": {
@@ -197,6 +201,7 @@
     },
     "network-1976": {
       "name": "1976 network map",
+      "names": {"hu":"Az 1976-os hálózati térkép"},
       "status": "abandoned",
       "description": "The 1976 map of the future network: the M3 forking at today's Újpest-városkapu, straight on to Káposztásmegyer and east past Rákospalota-Újpest to a new town centre by the Szilas-patak, shared as a terminus and depot with an M4 from Bosnyák tér through Újpalota. Revised a few years later.",
       "stations": {
@@ -220,6 +225,7 @@
     },
     "revision-1980s": {
       "name": "Revised metro plan (late 1970s–1980s)",
+      "names": {"hu":"Módosított metróterv (1970-es évek vége – 1980-as évek)"},
       "status": "abandoned",
       "description": "The revision of the 1976 map: the M3 only east, through Rózsa utca and Rákospalota-Újpest to Káposztásmegyer with a depot at the Szilas-patak; the M4 from Albertfalva via Kondorosi út, Galvani út, Hengermalom utca and Bocskai út (today Újbuda-központ), and beyond Keleti to Bosnyák tér and on to a depot by the present Pólus Center. Dropped for lack of money.",
       "stations": {
@@ -250,6 +256,7 @@
     },
     "m4-extensions": {
       "name": "M4 phases II and III",
+      "names": {"hu":"Az M4 II. és III. szakasza"},
       "status": "proposed",
       "description": "The rest of the line as planned since 1996: phase II from Keleti pályaudvar under Thököly út to Bosnyák tér (3.2 km, four stations), phase III from Kelenföld to Gazdagrét and Madárhegy (2.1 km). Left unfunded when the first phase opened in 2014.",
       "stations": {
@@ -268,6 +275,7 @@
     },
     "m4-viragpiac-2009": {
       "name": "M4 to the Budaörs flower market (2009)",
+      "names": {"hu":"Az M4 a budaörsi virágpiacig (2009)"},
       "status": "abandoned",
       "description": "A 2009 idea: drop phase II's Dózsa György út and Róna utca stations and spend the savings preparing a western extension from Kelenföld to the flower market on Budaörsi út. Not pursued.",
       "stations": {
@@ -279,6 +287,7 @@
     },
     "m5-first-phase": {
       "name": "M5 first phase: southern HÉVs to Kálvin tér",
+      "names": {"hu":"Az M5 első szakasza: a déli HÉV-ek a Kálvin térig"},
       "status": "planned",
       "description": "The first stage of the north–south regional rail line, in the 2018 government decision: the Ráckeve (H6) and Csepel (H7) HÉVs joined at Közvágóhíd and taken underground via Boráros tér to Kálvin tér. Test boreholes were drilled in 2021; not started.",
       "lines": {
@@ -294,6 +303,7 @@
     },
     "m5-2005": {
       "name": "M5 north–south regional rail (2005)",
+      "names": {"hu":"M5 észak–déli regionális gyorsvasút (2005)"},
       "status": "abandoned",
       "description": "The north–south regional rail line first floated in 2002 and mapped in 2005: the Szentendre HÉV from Óbuda over Margaret Island to Lehel tér, then under Oktogon, Klauzál tér, Astoria and Kálvin tér, and out through Boráros tér to the Csepel and Ráckeve HÉVs. EU funding was refused and it was never begun.",
       "lines": {

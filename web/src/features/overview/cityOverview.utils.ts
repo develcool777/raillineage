@@ -16,8 +16,8 @@ import { changesByDecade } from '~/utils/changes.utils';
  * @returns Its stops, track and runs.
  */
 const overviewLineOf = (described: FactsAt, line: LineId): OverviewLine => {
-  const { id, name, networkName, color, opened, stations, km, branches } = described.line(line);
-  return { id, name, networkName, color, opened, stations, km, runs: branches };
+  const { id, name, otherNames, networkName, color, opened, stations, km, branches } = described.line(line);
+  return { id, name, otherNames, networkName, color, opened, stations, km, runs: branches };
 };
 
 /**

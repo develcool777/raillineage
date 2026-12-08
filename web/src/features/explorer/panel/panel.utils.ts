@@ -26,7 +26,8 @@ export const stationTop = (station: StationInfo, backLabel: string): PanelTopCon
 };
 
 /**
- * The top of a line's view: its name, the year it opened and, while open, its size on the date shown.
+ * The top of a line's view: its name; under it, its names in other languages, the year it opened and,
+ * while open, its size on the date shown.
  *
  * @param line - The line, on the date shown.
  * @param backLabel - What the view was opened over.
@@ -35,7 +36,7 @@ export const stationTop = (station: StationInfo, backLabel: string): PanelTopCon
 export const lineTop = (line: LineDetails, backLabel: string): PanelTopContent => {
   const opened = line.opened === null ? 'planned' : `opened ${yearOf(line.opened)}`;
   const size = line.branches.length > 0 ? ` · ${line.stations} stations · ${Math.round(line.km)} km` : '';
-  return { title: line.name, context: `${opened}${size}`, dots: [lineColor(line.color)], backLabel };
+  return { title: line.name, context: `${[...line.otherNames, opened].join(' · ')}${size}`, dots: [lineColor(line.color)], backLabel };
 };
 
 /**

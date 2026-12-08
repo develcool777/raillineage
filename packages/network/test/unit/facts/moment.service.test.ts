@@ -48,10 +48,42 @@ describe('FactsAt', () => {
   test('lists every line, with its network, colour and opening as a line of its own', () => {
     const { facts } = queriesOn('1935-01-01');
     expect(facts.lines()).toEqual([
-      { id: 'red', name: 'Red', network: 'metro', networkName: 'Metro', color: { light: '#ff0000', dark: '#ff0000' }, opened: toTimestamp('1900-01-01') },
-      { id: 'blue', name: 'Blue', network: 'metro', networkName: 'Metro', color: { light: '#0000ff', dark: '#0000ff' }, opened: toTimestamp('1930-01-01') },
-      { id: 'pink', name: 'Pink', network: 'metro', networkName: 'Metro', color: { light: '#ff88cc', dark: '#ff88cc' }, opened: toTimestamp('1990-01-01') },
-      { id: 'green', name: 'Green', network: 'metro', networkName: 'Metro', color: { light: '#00aa00', dark: '#00aa00' }, opened: toTimestamp('1970-01-01') },
+      {
+        id: 'red',
+        name: 'Red',
+        otherNames: ['Червона лінія'],
+        network: 'metro',
+        networkName: 'Metro',
+        color: { light: '#ff0000', dark: '#ff0000' },
+        opened: toTimestamp('1900-01-01'),
+      },
+      {
+        id: 'blue',
+        name: 'Blue',
+        otherNames: [],
+        network: 'metro',
+        networkName: 'Metro',
+        color: { light: '#0000ff', dark: '#0000ff' },
+        opened: toTimestamp('1930-01-01'),
+      },
+      {
+        id: 'pink',
+        name: 'Pink',
+        otherNames: [],
+        network: 'metro',
+        networkName: 'Metro',
+        color: { light: '#ff88cc', dark: '#ff88cc' },
+        opened: toTimestamp('1990-01-01'),
+      },
+      {
+        id: 'green',
+        name: 'Green',
+        otherNames: [],
+        network: 'metro',
+        networkName: 'Metro',
+        color: { light: '#00aa00', dark: '#00aa00' },
+        opened: toTimestamp('1970-01-01'),
+      },
     ]);
   });
 

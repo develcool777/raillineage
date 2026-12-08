@@ -171,6 +171,7 @@ export class NetworkFacts {
     return entriesOf(network.plans ?? {}).map(([id, plan]) => ({
       id,
       name: plan.name,
+      otherNames: this.index.otherNames(plan),
       status: plan.status,
       ...(plan.description && { description: plan.description }),
       facts: planFacts(plan, buildPlan(network, id), stations),

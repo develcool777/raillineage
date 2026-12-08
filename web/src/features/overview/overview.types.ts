@@ -6,6 +6,8 @@ import type { ChangeGroup } from '~/utils/changes.types';
 export type OverviewLine = {
   id: LineId;
   name: string;
+  /** Its names in the network's other languages, in full. */
+  otherNames: string[];
   /** The brand it runs under. */
   networkName: string;
   color: LineColor;

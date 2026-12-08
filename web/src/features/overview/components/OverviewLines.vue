@@ -16,6 +16,7 @@
         <template #default="{ item }">
           <span class="flex flex-wrap items-baseline gap-x-2 text-start">
             <span class="text-highlighted font-semibold">{{ item.line.name }}</span>
+            <span v-if="item.line.otherNames.length > 0" class="text-muted text-sm font-normal">{{ item.line.otherNames.join(' · ') }}</span>
             <span class="text-muted text-sm font-normal tabular-nums">{{ lineFactsOf(item.line) }}</span>
           </span>
         </template>

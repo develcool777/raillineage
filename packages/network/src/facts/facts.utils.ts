@@ -46,6 +46,7 @@ export const lineInfoOf = (index: NetworkIndex, id: LineId): LineInfo => {
   return {
     id,
     name: line.name,
+    otherNames: index.otherNames(line),
     network: line.network,
     networkName: required(index.network.networks[line.network], `network ${line.network}`).name,
     color: index.colorOf(id),

@@ -31,6 +31,7 @@ const NEVER_BUILT = { ...BUILT, openedYear: null, planOnly: true, plans: 2 };
 const line = (id: string, networkName: string): OverviewLine => ({
   id: lineId(id),
   name: id,
+  otherNames: [],
   networkName,
   color: { light: '#000000', dark: '#000000' },
   opened: Date.UTC(1968, 8, 1),

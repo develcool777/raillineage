@@ -11,7 +11,10 @@
     @update:modelValue="choose">
     <template #label="{ item }">
       <span class="flex items-start justify-between gap-2">
-        <span class="text-highlighted text-sm leading-5 font-bold">{{ item.name }}</span>
+        <span class="flex flex-col">
+          <span class="text-highlighted text-sm leading-5 font-bold">{{ item.name }}</span>
+          <span v-if="item.otherNames.length > 0" class="text-muted text-xs leading-4">{{ item.otherNames.join(' · ') }}</span>
+        </span>
         <UBadge v-if="item.status" :color="PLAN_STATUSES[item.status].color" :label="PLAN_STATUSES[item.status].label" />
       </span>
     </template>
@@ -68,6 +71,7 @@
     const plans = props.plans.map(plan => ({
       value: plan.id,
       name: plan.name,
+      otherNames: plan.otherNames,
       status: plan.status,
       description: plan.description,
       // Lines sharing a colour show it once.
@@ -77,7 +81,15 @@
     // A network never built has nothing to show without a plan.
     if (props.planOnly) return plans;
     return [
-      { value: BUILT, name: 'Built', status: undefined, description: 'The network as it is today, and its history.', colors: [], facts: props.built },
+      {
+        value: BUILT,
+        name: 'Built',
+        otherNames: [],
+        status: undefined,
+        description: 'The network as it is today, and its history.',
+        colors: [],
+        facts: props.built,
+      },
       ...plans,
     ];
   });
