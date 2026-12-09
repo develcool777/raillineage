@@ -1,11 +1,12 @@
-import type { CloseStep, Growth, LineSegment, OpenStep } from './engine.types';
+import type { CloseStep, Growth, LineSegment, OpenStep, ResumeStep, StretchStep, SuspendStep } from './engine.types';
 import type { NetworkIndex } from './index.service';
 import type { Timeline } from './timeline.service';
 import { planGrowth } from './timeline.utils.ts';
 
 /**
- * How a change draws itself along its track: an opening's growth, a closure's retreat, each worked out
- * the first time it is asked for. Its caption and its animation both read them.
+ * How a change draws itself along its track: an opening's growth, or a return's after a spell, a
+ * closure's retreat, or a suspension's, each worked out the first time it is asked for. Its caption
+ * and its animation both read them.
  */
 export class Growths {
   /** The network, indexed. */
@@ -13,7 +14,7 @@ export class Growths {
   /** Its history as steps: what is on the map before and after each. */
   private readonly timeline: Timeline;
   /** Each opening's growth and each closure's retreat, once worked out. */
-  private readonly known = new WeakMap<OpenStep | CloseStep, Growth>();
+  private readonly known = new WeakMap<StretchStep, Growth>();
 
   /**
    * @param index - The network, indexed.
@@ -28,10 +29,10 @@ export class Growths {
    * How an opening grows: from the stations on the map before it (else the end nearest the centre),
    * segment by segment, and the order its stations come in.
    *
-   * @param step - The opening.
+   * @param step - The opening, or the return.
    * @returns Its growth, worked out once.
    */
-  public growthOf(step: OpenStep): Growth {
+  public growthOf(step: OpenStep | ResumeStep): Growth {
     const known = this.known.get(step);
     if (known) return known;
     const planned = this.planned(step, step.segments, step.index);
@@ -45,10 +46,10 @@ export class Growths {
    * after it (else the end nearest the centre), played backwards, so its front runs back to the
    * network that stays. A station `isNew` leaves the map with it, where its lines called.
    *
-   * @param step - The closure.
+   * @param step - The closure, or the suspension.
    * @returns Its retreat as a growth, worked out once.
    */
-  public retreatOf(step: CloseStep): Growth {
+  public retreatOf(step: CloseStep | SuspendStep): Growth {
     const known = this.known.get(step);
     if (known) return known;
     const segments = [...new Map(step.lineSegments.map(({ segment }) => [segment.index, segment])).values()];
@@ -67,7 +68,7 @@ export class Growths {
    * @param cursor - The cursor it grows from.
    * @returns The growth as planned.
    */
-  private planned(step: OpenStep | CloseStep, segments: OpenStep['segments'], cursor: number): Growth {
+  private planned(step: StretchStep, segments: OpenStep['segments'], cursor: number): Growth {
     return planGrowth(
       segments,
       this.timeline.stationsOnMap(cursor),

@@ -46,16 +46,20 @@ city lies below as its streets' pattern (`CHASE_FLIGHT_PEAK_ZOOM`), and down the
 longer (`CHASE_FLIGHT_MS_PER_KM`), never cutting; it faces as it did all the way, and turns to face
 the change as it grows, as a turn on top of the flight swings the whole city round at once, which a
 video's 1080p copy smears. Told to keep street level for stretches (`streetLevel:
-'stretches'`), it rides along only a stretch opening or closing, and frames any other change, a
-station, a rename, lines' colours, from above as the flat map does, still tilted. Told to drift
+'stretches'`), it rides along only a stretch opening or closing for good (`StepAnimation.ridden`), and
+frames any other change, a spell's stretch, a station, a rename, lines' colours, from above as the flat
+map does, still tilted. Told to drift
 (`drift`), it turns slowly round what it looks at whenever playback plays and the line stands still
 (held once grown, or none growing), easing in from still (`driftOf`), so the picture never freezes;
 paused, it keeps still. The minimap, a second map, takes the line
 growing at most thirty times a second, and outlines the camera's view with an element over it, placed every frame. A station reached is linked to those it changes to as the front
 gets there, ringed as an interchange from then. A closed stretch plays the same way backwards
 (`retreatOf`): one front retracts from its far end to the network that stays, at the same pace,
-over the dashed ghost of what closes (a suspended stretch's ghost stays until its line is back; one closed for good goes), the stretch standing whole until the front starts on it, the 3D camera following it facing the way it runs, and each
-station it takes off the map fading while the front stops there. A plan's stretch grows dashed, as
+over the dashed ghost of what closes (one closed for good goes), the stretch standing whole until the front starts on it, the 3D camera following it facing the way it runs, and each
+station it takes off the map fading while the front stops there. A spell's stretch, suspended or back
+after it (`suspend`, `resume`), is never ridden: its front sweeps it end to end in one fixed time
+(`STEP_TIMES`), easing in and out, however long it is, its colour draining into its dashed ghost, which
+stays through whatever plays until the line is back, and lighting up along it again as it returns. A plan's stretch grows dashed, as
 the map draws a plan (`planned` on its features). The player's `progress` is linear: each kind of step moves through its time its own way. Every label naming a station, a route's stop or a reach's, is written one way (`namedLabel`,
 `layers/label.utils.ts`): its name, under it its names in other languages (the feature's `local`),
 smaller, in the basemap's italic and a shade softer (`localLabel`), so they read as the same name in another
@@ -143,7 +147,7 @@ src/
 ```
 
 The player and the map only ever talk to `StepAnimation`, one class for every kind of step: each kind's
-times are a row of `STEP_TIMES` (an opening's or a closure's, its stretch's), and `cameraPoints`, `baseAt` and `draw` a case each.
+times are a row of `STEP_TIMES` (an opening's or a closure's for good, its stretch's), and `cameraPoints`, `baseAt` and `draw` a case each.
 
 ## Limits
 

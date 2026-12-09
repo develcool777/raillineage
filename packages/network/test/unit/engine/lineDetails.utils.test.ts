@@ -199,9 +199,9 @@ describe('LineDetailsUtils', () => {
   });
 
   describe('stepChangesLine', () => {
-    test("finds the line's openings, closures, stations and identity, not others'", () => {
+    test("finds the line's openings, closures, spells, stations and identity, not others'", () => {
       const kinds = timeline.steps.filter(step => stepChangesLine(step, lineId('blue'))).map(step => step.kind);
-      expect(kinds).toEqual(['open', 'close', 'open', 'close']);
+      expect(kinds).toEqual(['open', 'suspend', 'resume', 'close']);
       expect(timeline.steps.filter(step => stepChangesLine(step, lineId('pink'))).map(step => step.kind)).toEqual(['open', 'identity']);
     });
   });

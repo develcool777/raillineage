@@ -25,14 +25,23 @@ export const CLOSE_HOLD_SECONDS = 1.4;
 export const MIN_DRAW_SECONDS = 0.2;
 
 /**
- * How long each kind of change but a stretch opening or closing takes, seconds at 1×: to draw, then
- * held. A stretch's time is its length and stations' (`GROWTH_PACE`).
+ * How long each kind of change but a stretch opening or closing for good takes, seconds at 1×: to draw,
+ * then held. That stretch's time is its length and stations' (`GROWTH_PACE`), as a train runs it; a
+ * spell's, suspended or back, is swept along at once, however long, and never ridden.
  */
 export const STEP_TIMES: Record<Exclude<Step['kind'], 'open' | 'close'>, StepTimes> = {
+  // A stretch back after a spell: its ghost lights up along it in one sweep, then held, its stations marked reopened.
+  resume: { drawSeconds: 1.2, holdSeconds: 1.2 },
+  // A stretch suspended for a spell: its colour drains along it into its ghost, which stays until it is back.
+  suspend: { drawSeconds: 1, holdSeconds: 1.4 },
   // A station appears on a line already running through it.
   infill: { drawSeconds: 0.8, holdSeconds: 1.2 },
+  // A station appears again after a spell, marked reopened.
+  stationResume: { drawSeconds: 0.8, holdSeconds: 1.2 },
   // A station fades as its lines stop calling; then held, its name still up, marked closed.
   stationClose: { drawSeconds: 1, holdSeconds: 1.6 },
+  // A station fades for a spell; then held, its name still up, marked closed for now.
+  stationSuspend: { drawSeconds: 1, holdSeconds: 1.6 },
   // A beat before the station pulses; then held, its new name over its old, so both can be read.
   rename: { drawSeconds: 0.5, holdSeconds: 2.4 },
   // Lines' colours blend into their own.

@@ -20,14 +20,15 @@ const collectStationDays = (index: NetworkIndex, stops: StationStops, station: S
     const time = toTimestamp(date);
     // A station opening where its line had already gone for good is no event: the line passed by before it.
     const lineLater = index.lineSegmentsAt(station).some(lineSegment => lineSegment.line === line && (lineSegment.closes ?? Infinity) > time);
-    if (lineLater) day(time).infills.push({ station, line, reopening: false });
+    if (lineLater) day(time).infills.push({ station, line });
     else stops.stopOf(station, line).never = true;
   }
-  for (const [line, date] of entriesOf(info.closed ?? {})) day(toTimestamp(date)).stationCloses.push({ station, line, temporary: false });
+  for (const [line, date] of entriesOf(info.closed ?? {})) day(toTimestamp(date)).stationCloses.push({ station, line });
   for (const [line, spells] of entriesOf(info.suspended ?? {}))
-    for (const { from, until } of spells) {
-      day(toTimestamp(from)).stationCloses.push({ station, line, temporary: true });
-      day(toTimestamp(until)).infills.push({ station, line, reopening: true });
+    for (const spell of spells) {
+      const [from, until] = [toTimestamp(spell.from), toTimestamp(spell.until)];
+      day(from).stationSuspends.push({ station, line, until });
+      day(until).stationResumes.push({ station, line, since: from });
     }
   for (const line of info.passes ?? []) stops.stopOf(station, line).never = true;
   for (const [position, former] of (info.formerNames ?? []).entries()) {
@@ -49,7 +50,16 @@ const collectStationDays = (index: NetworkIndex, stops: StationStops, station: S
 export const collectDays = (index: NetworkIndex, stops: StationStops): Map<number, DayChanges> => {
   const days = new Map<number, DayChanges>();
   const day = (time: number) => {
-    const changes = days.get(time) ?? { opens: [], closes: [], infills: [], stationCloses: [], renames: [], identities: [] };
+    const changes = days.get(time) ?? {
+      opens: [],
+      closes: [],
+      infills: [],
+      stationResumes: [],
+      stationCloses: [],
+      stationSuspends: [],
+      renames: [],
+      identities: [],
+    };
     days.set(time, changes);
     return changes;
   };

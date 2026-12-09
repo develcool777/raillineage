@@ -56,14 +56,35 @@ type StepBase = {
 /** A connected stretch of one (effective) line opens. */
 export type OpenStep = StepBase & { kind: 'open'; line: LineId; lineSegments: LineSegment[]; segments: TrackSegment[] };
 
-/** One line's sections close. */
+/**
+ * A connected stretch of one line comes back after a spell suspended (`suspended` in the schema): its
+ * line segments each the period after one that closed (`previous`), the earliest of those closing `since`.
+ */
+export type ResumeStep = StepBase & { kind: 'resume'; line: LineId; lineSegments: LineSegment[]; segments: TrackSegment[]; since: number };
+
+/** One line's sections close for good. */
 export type CloseStep = StepBase & { kind: 'close'; line: LineId; lineSegments: LineSegment[] };
 
-/** A station opens on track its lines already run over: for the first time, or again after a spell closed (`reopening`). */
-export type InfillStep = StepBase & { kind: 'infill'; station: StationId; lines: LineId[]; reopening?: true };
+/**
+ * One line's sections suspended for a spell: each to come back (`next`), the whole of them back by
+ * `until`, the latest of those returns.
+ */
+export type SuspendStep = StepBase & { kind: 'suspend'; line: LineId; lineSegments: LineSegment[]; until: number };
 
-/** Lines stop calling at a station while still running through it: for good, or for a while (`temporary`). */
-export type StationCloseStep = StepBase & { kind: 'stationClose'; station: StationId; lines: LineId[]; temporary?: true };
+/** A stretch of track that comes onto the map, or leaves it, as one front: what grows and retracts. */
+export type StretchStep = OpenStep | ResumeStep | CloseStep | SuspendStep;
+
+/** A station opens on track its lines already run over, for the first time. */
+export type InfillStep = StepBase & { kind: 'infill'; station: StationId; lines: LineId[] };
+
+/** A station opens again on its lines after a spell closed (`suspended` in the schema): the earliest of those closing `since`. */
+export type StationResumeStep = StepBase & { kind: 'stationResume'; station: StationId; lines: LineId[]; since: number };
+
+/** Lines stop calling at a station for good while still running through it. */
+export type StationCloseStep = StepBase & { kind: 'stationClose'; station: StationId; lines: LineId[] };
+
+/** Lines stop calling at a station for a spell while still running through it: back on every one of them by `until`. */
+export type StationSuspendStep = StepBase & { kind: 'stationSuspend'; station: StationId; lines: LineId[]; until: number };
 
 /** A station takes a new name. */
 export type RenameStep = StepBase & { kind: 'rename'; station: StationId; from: string; to: string };
@@ -73,9 +94,10 @@ export type IdentityStep = StepBase & { kind: 'identity'; lines: LineId[]; text:
 
 /**
  * One thing that happens, played on its own. Several steps can share a date: they play one after
- * another while the clock waits on that date.
+ * another while the clock waits on that date. A spell, a section or a station closed for a while, is
+ * two of them: its suspension, which knows when it comes back, and its return, which knows since when.
  */
-export type Step = OpenStep | CloseStep | InfillStep | StationCloseStep | RenameStep | IdentityStep;
+export type Step = StretchStep | InfillStep | StationResumeStep | StationCloseStep | StationSuspendStep | RenameStep | IdentityStep;
 
 /** How one segment of a growing stretch draws. */
 export type SegmentPlan = {

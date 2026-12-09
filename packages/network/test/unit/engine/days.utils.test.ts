@@ -8,21 +8,22 @@ import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 
 describe('DaysUtils', () => {
   describe('collectDays', () => {
-    test("gathers a station's spell closed as a closing for a while on its first day and a reopening on its last", () => {
+    test("gathers a station's spell closed as a suspension until its last day on its first, and a return since its first on its last", () => {
       const network = tinyNetwork();
       network.stations[stationId('b')] = {
         ...network.stations[stationId('b')]!,
         suspended: { [lineId('red')]: [{ from: '1915-03-15', until: '1926-07-19' }] },
       };
       const days = collectDays(new NetworkIndex(network), new StationStops());
-      expect(days.get(toTimestamp('1915-03-15'))?.stationCloses).toEqual([{ station: 'b', line: 'red', temporary: true }]);
-      expect(days.get(toTimestamp('1926-07-19'))?.infills).toEqual([{ station: 'b', line: 'red', reopening: true }]);
+      expect(days.get(toTimestamp('1915-03-15'))?.stationSuspends).toEqual([{ station: 'b', line: 'red', until: toTimestamp('1926-07-19') }]);
+      expect(days.get(toTimestamp('1926-07-19'))?.stationResumes).toEqual([{ station: 'b', line: 'red', since: toTimestamp('1915-03-15') }]);
+      expect(days.get(toTimestamp('1915-03-15'))?.stationCloses).toEqual([]);
     });
 
     test('gathers a closing for good, an opening on a line already there, and a rename on their days', () => {
       const days = collectDays(new NetworkIndex(tinyNetwork()), new StationStops());
-      expect(days.get(toTimestamp('1960-01-01'))?.stationCloses).toEqual([{ station: 'd', line: 'red', temporary: false }]);
-      expect(days.get(toTimestamp('1920-06-01'))?.infills).toEqual([{ station: 'c', line: 'red', reopening: false }]);
+      expect(days.get(toTimestamp('1960-01-01'))?.stationCloses).toEqual([{ station: 'd', line: 'red' }]);
+      expect(days.get(toTimestamp('1920-06-01'))?.infills).toEqual([{ station: 'c', line: 'red' }]);
       expect(days.get(toTimestamp('1925-01-01'))?.renames).toEqual([{ station: 'd', from: 'Old D', to: 'D' }]);
     });
 

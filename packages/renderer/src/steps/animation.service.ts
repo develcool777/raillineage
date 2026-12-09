@@ -1,7 +1,7 @@
 import type { LngLat } from '@raillineage/core/geometry.types';
 import { sliceAlong } from '@raillineage/core/geometry.utils';
 import { clamp } from '@raillineage/core/number.utils';
-import type { LineSegment, SegmentPlan, StationCloseStep, Step } from '@raillineage/network/engine.types';
+import type { Growth, LineSegment, SegmentPlan, StationCloseStep, StationSuspendStep, Step } from '@raillineage/network/engine.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import { lineFeature, pointFeature } from '../layers/snapshot.utils';
 import { offsetFor, resolveLine } from '../layers/style.utils';
@@ -11,11 +11,42 @@ import type { BaseNetwork, Phase, StepContext, StepDrawing, StepFrame, Stretch }
 import { arrivalSeconds, chaseAlong, chaseKmAt, frontKmAt, growthSeconds, stretchOf } from './animation.utils';
 
 /**
+ * The growth a stretch's step draws along: an opening's or a return's, as it grows; a closure's or a
+ * suspension's, as it retracts.
+ *
+ * @param step - The step.
+ * @param context - The network as the step starts.
+ * @returns Its growth, its line segments, and whether it retracts; `null` for a step of no stretch.
+ */
+const stretchGrowthOf = (step: Step, context: StepContext): { growth: Growth; lineSegments: LineSegment[]; retracts: boolean } | null => {
+  switch (step.kind) {
+    case 'open':
+    case 'resume': {
+      return { growth: context.timeline.growths.growthOf(step), lineSegments: step.lineSegments, retracts: false };
+    }
+    case 'close':
+    case 'suspend': {
+      return { growth: context.timeline.growths.retreatOf(step), lineSegments: step.lineSegments, retracts: true };
+    }
+    case 'infill':
+    case 'stationResume':
+    case 'stationClose':
+    case 'stationSuspend':
+    case 'rename':
+    case 'identity': {
+      return null;
+    }
+  }
+};
+
+/**
  * How a step plays, whatever its kind: how long it takes, what the camera frames, what it asks of the
  * network under it at each phase, and what it draws each frame. A stretch opening grows along its track
  * as a train runs, linking its interchanges as it gets there; a stretch closing retracts the same way,
- * back to the network that stays; a station appears, fades, or pulses under a new name; lines blend
- * into their own colours. Each kind's times are `STEP_TIMES`'s, a stretch's its length's and stations'.
+ * back to the network that stays; a stretch suspended for a spell drains into its ghost in one sweep,
+ * and lights up along it again as it comes back; a station appears, fades, or pulses under a new name;
+ * lines blend into their own colours. Each kind's times are `STEP_TIMES`'s, a stretch opening or
+ * closing for good its length's and stations'.
  */
 export class StepAnimation {
   /** The step being played. */
@@ -24,8 +55,13 @@ export class StepAnimation {
   public readonly drawSeconds: number;
   /** Seconds at 1× what changed stays marked afterwards. */
   public readonly holdSeconds: number;
-  /** The stretch an opening grows or a closure retracts: `null` for any other kind. */
+  /** The stretch an opening grows or a closure retracts, for good or for a spell: `null` for any other kind. */
   public readonly stretch: Stretch | null;
+  /**
+   * Whether it runs as a train does, so a camera can ride along it: a stretch opening or closing for
+   * good. A spell's stretch is swept along at once, however long, seen from above.
+   */
+  public readonly ridden: boolean;
   /** The network as it stood when the step started. */
   private readonly context: StepContext;
   /** The track a stretch opens or closes: one set for the whole step, so a frame sees the same answer. */
@@ -34,23 +70,25 @@ export class StepAnimation {
   public constructor(step: Step, context: StepContext) {
     this.step = step;
     this.context = context;
-    this.track = new Set(step.kind === 'open' || step.kind === 'close' ? step.lineSegments : []);
+    const drawn = stretchGrowthOf(step, context);
+    this.stretch = drawn && stretchOf(drawn.growth, drawn.lineSegments, drawn.retracts);
+    this.track = new Set(drawn?.lineSegments);
+    this.ridden = step.kind === 'open' || step.kind === 'close';
     if (step.kind === 'open' || step.kind === 'close') {
-      const growth = step.kind === 'open' ? context.timeline.growths.growthOf(step) : context.timeline.growths.retreatOf(step);
-      this.stretch = stretchOf(growth, step.lineSegments, step.kind === 'close');
-      this.drawSeconds = Math.max(MIN_DRAW_SECONDS, growthSeconds(this.stretch.stops, growth.totalKm, GROWTH_PACE[context.view]));
+      const stops = this.stretch?.stops ?? [];
+      this.drawSeconds = Math.max(MIN_DRAW_SECONDS, growthSeconds(stops, drawn?.growth.totalKm ?? 0, GROWTH_PACE[context.view]));
       this.holdSeconds = step.kind === 'open' ? OPEN_HOLD_SECONDS : CLOSE_HOLD_SECONDS;
     } else {
-      this.stretch = null;
       this.drawSeconds = STEP_TIMES[step.kind].drawSeconds;
       this.holdSeconds = STEP_TIMES[step.kind].holdSeconds;
     }
   }
 
   /**
-   * What the step asks of the network under it at a phase. An opening has what is on the map make room
-   * from the start, so the track is ready for it before it draws in. A closure takes its stretch from
-   * the network only as it starts retracting it: while the camera gets there the stretch stands whole.
+   * What the step asks of the network under it at a phase. An opening, or a return, has what is on the
+   * map make room from the start, so the track is ready for it before it draws in. A closure, or a
+   * suspension, takes its stretch from the network only as it starts retracting it: while the camera
+   * gets there the stretch stands whole.
    * Lines blend as the step draws, and stay blended while it is held.
    *
    * @param phase - The phase it is in.
@@ -59,16 +97,22 @@ export class StepAnimation {
    */
   public baseAt(phase: Phase, progress: number): BaseNetwork {
     switch (this.step.kind) {
-      case 'open': {
+      case 'open':
+      case 'resume': {
         return { ...UNTOUCHED_BASE, makesRoom: this.track };
       }
-      case 'close': {
+      case 'close':
+      case 'suspend': {
         return phase === 'pre' ? UNTOUCHED_BASE : { ...UNTOUCHED_BASE, leavesOut: this.track };
       }
       case 'identity': {
         return phase === 'pre' ? UNTOUCHED_BASE : { ...UNTOUCHED_BASE, blend: easeInOut(progress) };
       }
-      default: {
+      case 'infill':
+      case 'stationResume':
+      case 'stationClose':
+      case 'stationSuspend':
+      case 'rename': {
         // A station's change: the track stays as it is.
         return UNTOUCHED_BASE;
       }
@@ -85,10 +129,12 @@ export class StepAnimation {
     const { step } = this;
     const { index } = this.context;
     switch (step.kind) {
-      case 'open': {
+      case 'open':
+      case 'resume': {
         return step.segments.flatMap(segment => segment.coordinates);
       }
-      case 'close': {
+      case 'close':
+      case 'suspend': {
         return step.lineSegments.flatMap(lineSegment => lineSegment.segment.coordinates);
       }
       case 'identity': {
@@ -97,7 +143,11 @@ export class StepAnimation {
           .filter(lineSegment => step.lines.includes(lineSegment.line) && this.context.timeline.isOpen(lineSegment, step.index))
           .flatMap(lineSegment => lineSegment.segment.coordinates);
       }
-      default: {
+      case 'infill':
+      case 'stationResume':
+      case 'stationClose':
+      case 'stationSuspend':
+      case 'rename': {
         return [index.coordOf(step.station)];
       }
     }
@@ -127,24 +177,28 @@ export class StepAnimation {
   public draw(frame: StepFrame, drawing: StepDrawing): void {
     const { step } = this;
     switch (step.kind) {
-      case 'open': {
+      case 'open':
+      case 'resume': {
         this.drawOpening(frame, drawing);
         return;
       }
-      case 'close': {
+      case 'close':
+      case 'suspend': {
         this.drawClosing(frame, drawing);
         return;
       }
-      case 'infill': {
+      case 'infill':
+      case 'stationResume': {
         // Its lines call there once this step has played: asked of the network as it stands after it.
         const after = { ...frame, state: { ...frame.state, cursor: step.index + 1 } };
         for (const line of step.lines) this.reach(after, drawing, step.station, line);
         if (drawing.reached.has(step.station)) drawing.highlighted.add(step.station);
-        if (step.reopening) drawing.spells.add(step.station);
+        if (step.kind === 'stationResume') drawing.spells.add(step.station);
         return;
       }
-      case 'stationClose': {
-        if (step.temporary) drawing.spells.add(step.station);
+      case 'stationClose':
+      case 'stationSuspend': {
+        if (step.kind === 'stationSuspend') drawing.spells.add(step.station);
         this.drawStationClosing(step, frame, drawing);
         return;
       }
@@ -163,21 +217,37 @@ export class StepAnimation {
   }
 
   /**
-   * An opening: each segment drawn up to the growth front, a glowing head where it is still growing,
-   * the stations the front has passed marked, each linked to the stations it changes to as it gets
-   * there, and where a camera following it looks from, gliding past the stations the front stops at.
+   * How far a stretch's front has run from where it starts, km: as a train runs, stopping at each
+   * station, for one ridden; else in one sweep, easing in and out, however long the stretch.
+   *
+   * @param stretch - The stretch.
+   * @param seconds - How long it has drawn, at 1×.
+   * @returns The distance.
+   */
+  private frontRunKm(stretch: Stretch, seconds: number): number {
+    const { growth, stops } = stretch;
+    if (this.ridden) return frontKmAt(seconds, stops, growth.totalKm, GROWTH_PACE[this.context.view]);
+    return growth.totalKm * easeInOut(clamp(seconds / this.drawSeconds, 0, 1));
+  }
+
+  /**
+   * An opening, or a return: each segment drawn up to the growth front, a glowing head where it is
+   * still growing, the stations the front has passed marked, each linked to the stations it changes to
+   * as it gets there, and, ridden, where a camera following it looks from, gliding past the stations
+   * the front stops at.
    *
    * @param frame - The frame.
    * @param drawing - Filled in place.
    */
   private drawOpening(frame: StepFrame, drawing: StepDrawing): void {
-    if (!this.stretch) return;
-    const { growth, stops, path, linesByStation } = this.stretch;
+    const { stretch } = this;
+    if (!stretch) return;
+    const { growth, path, linesByStation } = stretch;
     const elapsed = frame.progress * this.drawSeconds;
-    const frontAt = (seconds: number) => frontKmAt(seconds, stops, growth.totalKm, GROWTH_PACE[this.context.view]);
+    const frontAt = (seconds: number) => this.frontRunKm(stretch, seconds);
     const frontKm = frontAt(elapsed);
     for (const plan of growth.plans) this.drawSegment(frame, drawing, plan, frontKm);
-    if (path.length > 0) drawing.chase = chaseAlong(path, chaseKmAt(elapsed, this.drawSeconds, frontAt));
+    if (this.ridden && path.length > 0) drawing.chase = chaseAlong(path, chaseKmAt(elapsed, this.drawSeconds, frontAt));
     for (const reached of growth.reach) {
       if (reached.km > frontKm + 1e-9) break;
       for (const line of linesByStation.get(reached.station) ?? []) this.reach(frame, drawing, reached.station, line);
@@ -238,43 +308,47 @@ export class StepAnimation {
   }
 
   /**
-   * A stretch closing: one front retracting from its far end back to the network that stays, at an
-   * opening's pace, over the dashed ghost of what closes; a station left with no line fades while the
-   * front stops at it, any other as the step plays; a camera following it glides as an opening's does.
+   * A stretch closing, or suspended: one front retracting from its far end back to the network that
+   * stays, over the dashed ghost of what closes. Ridden, at an opening's pace, a station left with no
+   * line fading while the front stops at it, and a camera following it as an opening's does; any other
+   * station, and every one of a sweep, fades as the step plays.
    *
    * @param frame - The frame.
    * @param drawing - Filled in place.
    */
   private drawClosing(frame: StepFrame, drawing: StepDrawing): void {
-    if (!this.stretch) return;
-    const { growth, stops, path } = this.stretch;
-    const pace = GROWTH_PACE[this.context.view];
+    const { stretch } = this;
+    if (!stretch) return;
+    const { growth, stops, path } = stretch;
     const elapsed = frame.progress * this.drawSeconds;
-    const frontAt = (seconds: number) => growth.totalKm - frontKmAt(seconds, stops, growth.totalKm, pace);
+    const frontAt = (seconds: number) => growth.totalKm - this.frontRunKm(stretch, seconds);
     const frontKm = frontAt(elapsed);
     for (const plan of growth.plans) this.drawSegment(frame, drawing, plan, frontKm);
-    if (path.length > 0) drawing.chase = chaseAlong(path, chaseKmAt(elapsed, this.drawSeconds, frontAt), true);
     const { closingOnly } = frame.snapshot;
-    // The stations it takes off the map, in the order the front gets to them: the stops, each with its time.
-    const leaving = growth.reach.filter(reached => reached.isNew).toReversed();
-    const arrivals = arrivalSeconds(stops, growth.totalKm, pace);
-    for (const [order, reached] of leaving.entries()) {
-      const arrived = arrivals[order];
-      if (arrived !== undefined && closingOnly.has(reached.station))
-        drawing.fading.set(reached.station, 1 - clamp((elapsed - arrived) / pace.stationSeconds, 0, 1));
+    if (this.ridden) {
+      const pace = GROWTH_PACE[this.context.view];
+      if (path.length > 0) drawing.chase = chaseAlong(path, chaseKmAt(elapsed, this.drawSeconds, frontAt), true);
+      // The stations it takes off the map, in the order the front gets to them: the stops, each with its time.
+      const leaving = growth.reach.filter(reached => reached.isNew).toReversed();
+      const arrivals = arrivalSeconds(stops, growth.totalKm, pace);
+      for (const [order, reached] of leaving.entries()) {
+        const arrived = arrivals[order];
+        if (arrived !== undefined && closingOnly.has(reached.station))
+          drawing.fading.set(reached.station, 1 - clamp((elapsed - arrived) / pace.stationSeconds, 0, 1));
+      }
     }
     for (const station of closingOnly) if (!drawing.fading.has(station)) drawing.fading.set(station, 1 - easeInOut(frame.progress));
   }
 
   /**
-   * Lines stop calling at a station they still run through: the track stays, and the dot fades
-   * unless another line still calls there.
+   * Lines stop calling at a station they still run through, for good or for a spell: the track stays,
+   * and the dot fades unless another line still calls there.
    *
    * @param step - The step.
    * @param frame - The frame.
    * @param drawing - Filled in place.
    */
-  private drawStationClosing(step: StationCloseStep, frame: StepFrame, drawing: StepDrawing): void {
+  private drawStationClosing(step: StationCloseStep | StationSuspendStep, frame: StepFrame, drawing: StepDrawing): void {
     const { station } = step;
     const { state } = frame;
     // By the lines themselves, not as drawn: a line drawn as a closing one may still call here.

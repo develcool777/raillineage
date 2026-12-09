@@ -6,23 +6,27 @@ import type { TimedSound, VideoSound } from '~/features/video/sound/sound.types'
 import type { VideoScene } from '~/features/video/video.types';
 
 /**
- * The sound a change makes as it starts to draw, by its kind: a line opening, something closing, or a
- * name or colour changed. A station added on a line makes none of its own: its station sounds as it
- * appears (`stationsSound`).
+ * The sound a change makes as it starts to draw, by its kind: a line opening, or back after a spell,
+ * something closing, for good or for a spell, or a name or colour changed. A station added on a line,
+ * or back on it, makes none of its own: its station sounds as it appears (`stationsSound`).
  *
  * @param kind - The change's kind.
  * @returns Its sound, or `null` for none.
  */
 export const stepSoundOf = (kind: StepKind): VideoSound | null => {
   switch (kind) {
-    case 'open': {
+    case 'open':
+    case 'resume': {
       return 'opens';
     }
-    case 'infill': {
+    case 'infill':
+    case 'stationResume': {
       return null;
     }
     case 'close':
-    case 'stationClose': {
+    case 'suspend':
+    case 'stationClose':
+    case 'stationSuspend': {
       return 'closes';
     }
     case 'rename':
@@ -33,12 +37,30 @@ export const stepSoundOf = (kind: StepKind): VideoSound | null => {
 };
 
 /**
- * Whether a change's stations sound as they appear: those of a line opening, or of a station added.
+ * Whether a change's stations sound as they appear: those of a line opening, or back after a spell, or
+ * of a station added, or back.
  *
  * @param kind - The change's kind.
  * @returns Whether they do.
  */
-export const stationsSound = (kind: StepKind): boolean => kind === 'open' || kind === 'infill';
+export const stationsSound = (kind: StepKind): boolean => {
+  switch (kind) {
+    case 'open':
+    case 'resume':
+    case 'infill':
+    case 'stationResume': {
+      return true;
+    }
+    case 'close':
+    case 'suspend':
+    case 'stationClose':
+    case 'stationSuspend':
+    case 'rename':
+    case 'identity': {
+      return false;
+    }
+  }
+};
 
 /**
  * The sounds a scene makes as it starts: the title's swell as the camera rises, a plan's as it starts

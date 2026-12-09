@@ -3,7 +3,7 @@ import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import type { LineSegment, TrackSegment } from '../../../src/engine/engine.types';
 import { engineOf } from '../../../src/engine/engine.utils';
-import { forkedParts, linesByStation, planGrowth } from '../../../src/engine/timeline.utils';
+import { byStation, forkedParts, planGrowth } from '../../../src/engine/timeline.utils';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 import { factsOf } from '../../support/facts.utils';
 
@@ -37,16 +37,14 @@ const track = (index: number, stationA: StationId, stationB: StationId, lengthKm
 const onLine = (segment: TrackSegment): LineSegment => ({ segment, line: lineId('red'), opens: 0, closes: null, section: null, previous: null, next: null });
 
 describe('TimelineUtils', () => {
-  describe('linesByStation', () => {
-    test('groups changes by station, each station first met first, its lines in the order given', () => {
-      const changes = [
-        { station: stationId('b'), line: lineId('red') },
-        { station: stationId('a'), line: lineId('blue') },
-        { station: stationId('b'), line: lineId('pink') },
-      ];
-      expect([...linesByStation(changes)]).toEqual([
-        ['b', ['red', 'pink']],
-        ['a', ['blue']],
+  describe('byStation', () => {
+    test('groups changes by station, each station first met first, its changes in the order given', () => {
+      const red = { station: stationId('b'), line: lineId('red') };
+      const blue = { station: stationId('a'), line: lineId('blue') };
+      const pink = { station: stationId('b'), line: lineId('pink'), until: 1 };
+      expect([...byStation([red, blue, pink])]).toEqual([
+        ['b', [red, pink]],
+        ['a', [blue]],
       ]);
     });
   });

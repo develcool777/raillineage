@@ -1,5 +1,5 @@
-import type { ChangeInfo } from '@raillineage/network/facts.types';
-import type { ChangeGroup } from '~/utils/changes.types';
+import type { ChangeInfo, StepKind } from '@raillineage/network/facts.types';
+import type { ChangeGroup, ChangeMark } from '~/utils/changes.types';
 import { decadeHeading } from '~/utils/format.utils';
 
 /**
@@ -17,4 +17,31 @@ export const changesByDecade = (changes: ChangeInfo[]): ChangeGroup[] => {
     else groups.push({ decade, changes: [change] });
   }
   return groups;
+};
+
+/**
+ * How a change is marked, by its kind: a closure, for good or for a spell; a rename; an opening for the rest.
+ *
+ * @param kind - The change's kind.
+ * @returns Its mark.
+ */
+export const changeMarkOf = (kind: StepKind): ChangeMark => {
+  switch (kind) {
+    case 'close':
+    case 'suspend':
+    case 'stationClose':
+    case 'stationSuspend': {
+      return 'closure';
+    }
+    case 'rename': {
+      return 'rename';
+    }
+    case 'open':
+    case 'resume':
+    case 'infill':
+    case 'stationResume':
+    case 'identity': {
+      return 'opening';
+    }
+  }
 };

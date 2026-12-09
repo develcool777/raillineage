@@ -31,6 +31,7 @@
   import { useAppConfig } from '#imports';
   import { TIMELINE_GAP, TIMELINE_SIZE } from '~/features/explorer/changes/changes.constants';
   import type { ChangeState } from '~/features/explorer/changes/changes.types';
+  import { changeMarkOf } from '~/utils/changes.utils';
   import { lineColor } from '~/utils/format.utils';
 
   defineProps<{
@@ -50,13 +51,13 @@
   const classes = computed(() => tv({ extend: theme, ...appConfig.ui.timeline })({ orientation: 'vertical', size: TIMELINE_SIZE }));
 
   /**
-   * A change's dot: filled in its line's colour for an opening, hollow for a plan's, grey for a closure.
+   * A change's dot: filled in its line's colour for an opening, hollow for a plan's, grey for a closure (`changeMarkOf`).
    *
    * @param change - The change.
    * @returns The dot's colours.
    */
   const dotStyleOf = (change: ChangeInfo) => {
-    if (change.kind === 'close' || change.kind === 'stationClose') return { borderColor: 'var(--ui-text-dimmed)' };
+    if (changeMarkOf(change.kind) === 'closure') return { borderColor: 'var(--ui-text-dimmed)' };
     const color = lineColor(change.color);
     if (change.time === null) return { borderColor: color };
     return { borderColor: color, background: color };

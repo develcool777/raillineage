@@ -10,8 +10,8 @@ export type CameraMode = 'follow' | 'overview' | 'free';
 
 /**
  * In 3D, the changes a camera following playback comes down to street level for: every one, or only a
- * stretch opening or closing, which it rides along; any other it frames from above, still tilted, the
- * streets round it in view, and moves on.
+ * stretch opening or closing for good, which it rides along; any other, a spell's stretch too, it frames
+ * from above, still tilted, the streets round it in view, and moves on.
  */
 export type StreetLevel = 'every' | 'stretches';
 

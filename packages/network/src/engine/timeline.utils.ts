@@ -68,16 +68,35 @@ const collectStretch = (
 };
 
 /**
- * Groups changes at stations by station, keeping each one's lines in order.
+ * Groups changes at stations by station, keeping their order.
  *
  * @param changes - The changes, each a line at a station.
- * @returns Station id to its lines.
+ * @returns Station id to its changes.
  */
-export const linesByStation = (changes: { station: StationId; line: LineId }[]): Map<StationId, LineId[]> => {
-  const byStation = new Map<StationId, LineId[]>();
-  for (const change of changes) pushTo(byStation, change.station, change.line);
-  return byStation;
+export const byStation = <Change extends { station: StationId; line: LineId }>(changes: Change[]): Map<StationId, Change[]> => {
+  const grouped = new Map<StationId, Change[]>();
+  for (const change of changes) pushTo(grouped, change.station, change);
+  return grouped;
 };
+
+/**
+ * Since when a stretch coming back after a spell suspended was closed: the earliest its line segments'
+ * periods before them closed.
+ *
+ * @param lineSegments - The stretch's line segments, each the period after one that closed.
+ * @returns The timestamp.
+ */
+export const suspendedSince = (lineSegments: LineSegment[]): number =>
+  Math.min(...lineSegments.map(lineSegment => required(lineSegment.previous?.closes ?? undefined, 'the closing of a period a line came back after')));
+
+/**
+ * When a stretch suspended for a spell is all back: the latest its line segments' periods after them open.
+ *
+ * @param lineSegments - The stretch's line segments, each with a period after it.
+ * @returns The timestamp.
+ */
+export const suspendedUntil = (lineSegments: LineSegment[]): number =>
+  Math.max(...lineSegments.map(lineSegment => required(lineSegment.next ?? undefined, 'the period a suspended line comes back for').opens));
 
 /**
  * Splits a stretch opening at once where it forks, so each part grows as one front a camera can
