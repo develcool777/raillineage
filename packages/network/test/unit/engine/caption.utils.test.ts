@@ -92,6 +92,7 @@ describe('CaptionUtils', () => {
         title: 'Blue line: section suspended until 1945',
         subtitle: 'C – B',
         color: { light: '#0000ff', dark: '#0000ff' },
+        line: lineId('blue'),
         stations: [],
       });
       expect(captionAfter(tinyNetwork(), '1949-01-01')).toMatchObject({ kind: 'close', title: 'Blue line: section closes', subtitle: 'C – B' });
@@ -104,6 +105,7 @@ describe('CaptionUtils', () => {
         title: 'C opens',
         subtitle: 'on the Red line',
         color: { light: '#ff0000', dark: '#ff0000' },
+        line: lineId('red'),
         stations: ['C'],
       });
       const network = tinyNetwork();
@@ -138,6 +140,7 @@ describe('CaptionUtils', () => {
         title: 'Old D renamed',
         subtitle: 'now D',
         color: { light: '#ff0000', dark: '#ff0000' },
+        line: lineId('red'),
         stations: ['D'],
       });
     });
@@ -160,6 +163,7 @@ describe('CaptionUtils', () => {
         time: toTimestamp('1990-01-01'),
         title: 'Pink becomes its own line',
         color: { light: '#ff88cc', dark: '#ff88cc' },
+        line: lineId('pink'),
         stations: [],
       });
     });

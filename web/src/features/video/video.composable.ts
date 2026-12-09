@@ -57,7 +57,7 @@ export const useVideoMap = (mount: TransitMapMount, opening: MaybeRefOrGetter<Om
       },
     });
     store.ATTACH(map);
-    page.raillineageVideo = { state: () => store.pageState, start: () => store.START(), drawn: () => map?.drawn ?? false, sounds: () => store.sounds };
+    page.raillineageVideo = { state: () => store.pageState, start: () => store.START(), drawn: () => map?.drawn ?? false, sounds: () => store.score.cues };
     frame = requestAnimationFrame(tick);
   });
 

@@ -1,18 +1,59 @@
-import type { Tone } from '@raillineage/video/videoPage.types';
+import type { LineId } from '@raillineage/schema/network.types';
+import type { SoundCue, Tone, TonePartial } from '@raillineage/video/videoPage.types';
 
 /**
  * A sound a video makes: a swell as its title rises, and as a plan starts; a change as it starts to
- * draw, by its kind, a line opening, something closing, or a name or colour changed; a station
- * appearing; a year going by; a panel coming in; and a chord for its end card.
+ * draw, by its kind: a line opening, something closing for good (`closes`) or for a spell (`suspends`),
+ * and coming back (two notes rising, `returnFrom` then `returnTo`), stations renamed (two notes, their
+ * old names and their new, `renameFrom` then `renameTo`), or lines' colours changed; a station
+ * appearing; the hum of a line growing or retracting as a train runs (`ride`); a year going by; a panel coming in;
+ * and a chord for its end card.
  */
-export type VideoSound = 'swell' | 'planSwell' | 'opens' | 'station' | 'closes' | 'changes' | 'year' | 'panel' | 'end';
+export type VideoSound =
+  | 'swell'
+  | 'planSwell'
+  | 'opens'
+  | 'station'
+  | 'ride'
+  | 'closes'
+  | 'suspends'
+  | 'returnFrom'
+  | 'returnTo'
+  | 'renameFrom'
+  | 'renameTo'
+  | 'changes'
+  | 'year'
+  | 'panel'
+  | 'end';
 
 /**
  * How a sound is heard: its tone, at a gain, 0 to 1, and the least time since it was last heard, ms, so
  * a fast run of them never blurs into a roar. A note of the melody (`melodic`) has its partials as
- * multiples of the note it plays, which the melody picks.
+ * multiples of the note it plays, which the melody picks; one its line plays (`instrumental`) is played
+ * on that line's instrument instead (`LineInstrument`).
  */
-export type SoundVoice = { tone: Tone; gain: number; gapMs: number; melodic: boolean };
+export type SoundVoice = { tone: Tone; gain: number; gapMs: number; melodic: boolean; instrumental: boolean };
+
+/**
+ * How a line's stations sound, each line its own, so a line growing is heard as itself: the partials of
+ * a note struck, as multiples of it, how long it dies away, ms, and the octave it plays the melody in,
+ * as a multiple of it.
+ */
+export type LineInstrument = { partials: TonePartial[]; releaseMs: number; octave: number };
 
 /** A sound a moment of the video makes, and how long after the moment, ms. */
 export type TimedSound = { sound: VideoSound; afterMs: number };
+
+/**
+ * What the video has played, all its sound is worked out from: the cues asked of the recorder so far
+ * (`VideoPageHandle.sounds`), when each sound was last heard, ms since the start, how many notes of the
+ * melody have played, the city's lines in order, each playing the instrument in its place
+ * (`LINE_INSTRUMENTS`), and the hum of a line growing, from where its leg started, if one is.
+ */
+export type VideoScore = {
+  cues: SoundCue[];
+  heardAt: Partial<Record<VideoSound, number>>;
+  notesPlayed: number;
+  lines: LineId[];
+  ride: { fromMs: number } | null;
+};

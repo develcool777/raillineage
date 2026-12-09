@@ -26,6 +26,14 @@ describe('SoundtrackUtils', () => {
       expect(envelopeAt(TONE, 0.055)).toBeCloseTo(Math.sqrt(TONE_FLOOR));
       expect(envelopeAt(TONE, 0.1)).toBeCloseTo(TONE_FLOOR);
     });
+
+    test('holds at full over its hold, then dies away as one without', () => {
+      const held: Tone = { ...TONE, holdMs: 200 };
+      expect(envelopeAt(held, 0.01)).toBe(1);
+      expect(envelopeAt(held, 0.15)).toBe(1);
+      expect(envelopeAt(held, 0.255)).toBeCloseTo(Math.sqrt(TONE_FLOOR));
+      expect(envelopeAt(held, 0.3)).toBeCloseTo(TONE_FLOOR);
+    });
   });
 
   describe('soundtrackOf', () => {

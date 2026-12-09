@@ -2,16 +2,16 @@ import { TONE_FLOOR } from './recorder.constants.ts';
 import type { SoundCue, Tone } from './videoPage.types.ts';
 
 /**
- * How long a tone sounds, seconds: its rise and its dying away.
+ * How long a tone sounds, seconds: its rise, its hold and its dying away.
  *
  * @param tone - The tone.
  * @returns The seconds.
  */
-const lengthOf = (tone: Tone): number => (tone.attackMs + tone.releaseMs) / 1000;
+const lengthOf = (tone: Tone): number => (tone.attackMs + (tone.holdMs ?? 0) + tone.releaseMs) / 1000;
 
 /**
- * How loud a tone is a time into it, 0 to 1: rising straight over its attack, then dying away as a
- * struck thing does, by the same share each moment, to `TONE_FLOOR` at its end.
+ * How loud a tone is a time into it, 0 to 1: rising straight over its attack, held at full over its
+ * hold, then dying away as a struck thing does, by the same share each moment, to `TONE_FLOOR` at its end.
  *
  * @param tone - The tone.
  * @param seconds - How far into it.
@@ -20,7 +20,9 @@ const lengthOf = (tone: Tone): number => (tone.attackMs + tone.releaseMs) / 1000
 export const envelopeAt = (tone: Tone, seconds: number): number => {
   const attack = tone.attackMs / 1000;
   if (seconds < attack) return seconds / attack;
-  return TONE_FLOOR ** ((seconds - attack) / (tone.releaseMs / 1000));
+  const held = attack + (tone.holdMs ?? 0) / 1000;
+  if (seconds < held) return 1;
+  return TONE_FLOOR ** ((seconds - held) / (tone.releaseMs / 1000));
 };
 
 /**

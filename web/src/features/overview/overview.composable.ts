@@ -15,7 +15,8 @@ import { sectionReadOf } from '~/features/overview/overview.utils';
  * @returns The overview once fetched, and what went wrong, if anything.
  */
 export const useCityOverview = async (city: string): Promise<{ overview: Ref<CityOverview | undefined>; error: Ref<Error | undefined> }> => {
-  const { data, error } = await useFetch(`/api/overviews/${city}`, { key: `overview-${city}` });
+  // As the route returns it: its ids are strings in the JSON, as they are anywhere, their brands only the types'.
+  const { data, error } = await useFetch<CityOverview>(`/api/overviews/${city}`, { key: `overview-${city}` });
   return { overview: data, error };
 };
 

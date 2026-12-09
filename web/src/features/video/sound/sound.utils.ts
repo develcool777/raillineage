@@ -1,44 +1,58 @@
 import type { StepKind } from '@raillineage/network/facts.types';
-import type { SoundCue, Tone } from '@raillineage/video/videoPage.types';
+import type { LineId } from '@raillineage/schema/network.types';
+import type { Tone } from '@raillineage/video/videoPage.types';
 import { INSIGHTS_PLACES, INSIGHTS_START_MS, INSIGHTS_STAGGER_MS } from '~/features/video/insights/insights.constants';
-import { MELODY, SOUND_VOICES } from '~/features/video/sound/sound.constants';
-import type { TimedSound, VideoSound } from '~/features/video/sound/sound.types';
+import { LINE_INSTRUMENTS, MELODY, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
+import type { LineInstrument, TimedSound, VideoScore, VideoSound } from '~/features/video/sound/sound.types';
 import type { VideoScene } from '~/features/video/video.types';
 
 /**
- * The sound a change makes as it starts to draw, by its kind: a line opening, or back after a spell,
- * something closing, for good or for a spell, or a name or colour changed. A station added on a line,
- * or back on it, makes none of its own: its station sounds as it appears (`stationsSound`).
+ * The sounds a change makes as it starts to draw, by its kind: a line opening; something closing, for
+ * good or for a spell; coming back after one, two notes rising; stations renamed, two notes, the old
+ * name and the new; lines' colours changed. A station added on a line makes none of its own: it sounds
+ * as it appears (`stationsSound`).
  *
  * @param kind - The change's kind.
- * @returns Its sound, or `null` for none.
+ * @returns Its sounds, each with how long after it starts to draw.
  */
-export const stepSoundOf = (kind: StepKind): VideoSound | null => {
+export const stepSoundsOf = (kind: StepKind): TimedSound[] => {
   switch (kind) {
-    case 'open':
-    case 'resume': {
-      return 'opens';
+    case 'open': {
+      return [{ sound: 'opens', afterMs: 0 }];
     }
-    case 'infill':
+    case 'resume':
     case 'stationResume': {
-      return null;
+      return [
+        { sound: 'returnFrom', afterMs: 0 },
+        { sound: 'returnTo', afterMs: SECOND_NOTE_MS },
+      ];
+    }
+    case 'infill': {
+      return [];
     }
     case 'close':
-    case 'suspend':
-    case 'stationClose':
-    case 'stationSuspend': {
-      return 'closes';
+    case 'stationClose': {
+      return [{ sound: 'closes', afterMs: 0 }];
     }
-    case 'rename':
+    case 'suspend':
+    case 'stationSuspend': {
+      return [{ sound: 'suspends', afterMs: 0 }];
+    }
+    case 'rename': {
+      return [
+        { sound: 'renameFrom', afterMs: 0 },
+        { sound: 'renameTo', afterMs: SECOND_NOTE_MS },
+      ];
+    }
     case 'identity': {
-      return 'changes';
+      return [{ sound: 'changes', afterMs: 0 }];
     }
   }
 };
 
 /**
  * Whether a change's stations sound as they appear: those of a line opening, or back after a spell, or
- * of a station added, or back.
+ * of a station added. A station back after a spell has its return's two notes instead.
  *
  * @param kind - The change's kind.
  * @returns Whether they do.
@@ -47,10 +61,10 @@ export const stationsSound = (kind: StepKind): boolean => {
   switch (kind) {
     case 'open':
     case 'resume':
-    case 'infill':
-    case 'stationResume': {
+    case 'infill': {
       return true;
     }
+    case 'stationResume':
     case 'close':
     case 'suspend':
     case 'stationClose':
@@ -95,45 +109,101 @@ export const sceneSoundsOf = (scene: VideoScene): TimedSound[] => {
 };
 
 /**
- * A sound's tone: its own, or, for a note of the melody, its partials played on the melody's note, the
- * one after as many as have played, round again after its last.
+ * The instrument a line plays its stations on: the one in its place among the city's lines, round
+ * again after the last (`LINE_INSTRUMENTS`); the first for a line not among them.
+ *
+ * @param line - The line.
+ * @param lines - The city's lines, in order.
+ * @returns Its instrument.
+ */
+export const instrumentOf = (line: LineId | null, lines: readonly LineId[]): LineInstrument => {
+  const place = line === null ? 0 : Math.max(0, lines.indexOf(line));
+  return LINE_INSTRUMENTS[place % LINE_INSTRUMENTS.length] ?? { partials: [], releaseMs: 0, octave: 1 };
+};
+
+/**
+ * A sound's tone: its own; or, for a note of the melody, its partials played on the melody's note, the
+ * one after as many as have played, round again after its last; struck, if its line plays it, on the
+ * line's instrument, in its octave.
  *
  * @param sound - The sound.
  * @param played - How many notes of the melody have played before it.
+ * @param instrument - The instrument its line plays.
  * @returns The tone.
  */
-export const toneOf = (sound: VideoSound, played: number): Tone => {
-  const { tone, melodic } = SOUND_VOICES[sound];
+export const toneOf = (sound: VideoSound, played: number, instrument: LineInstrument): Tone => {
+  const { tone, melodic, instrumental } = SOUND_VOICES[sound];
   if (!melodic) return tone;
-  const note = MELODY[played % MELODY.length] ?? 0;
+  const struck = instrumental ? { ...tone, partials: instrument.partials, releaseMs: instrument.releaseMs } : tone;
+  const note = (MELODY[played % MELODY.length] ?? 0) * (instrumental ? instrument.octave : 1);
   return {
-    ...tone,
-    partials: tone.partials.map(partial => ({ ...partial, hz: partial.hz * note, ...(partial.toHz !== undefined && { toHz: partial.toHz * note }) })),
+    ...struck,
+    partials: struck.partials.map(partial => ({ ...partial, hz: partial.hz * note, ...(partial.toHz !== undefined && { toHz: partial.toHz * note }) })),
   };
 };
 
 /**
- * Whether a sound is heard at a time: not again until its gap since it was last (`SoundVoice.gapMs`), so
- * a fast run of changes or years never blurs into a roar.
+ * A score with nothing played yet, for a city's video.
  *
- * @param sound - The sound.
- * @param atMs - When, ms since the video started.
- * @param lastMs - When it was last heard, or `undefined` for never.
- * @returns Whether it is.
+ * @param lines - The city's lines, in order: each plays the instrument in its place.
+ * @returns The score.
  */
-export const soundHeard = (sound: VideoSound, atMs: number, lastMs: number | undefined): boolean =>
-  lastMs === undefined || atMs - lastMs >= SOUND_VOICES[sound].gapMs;
+export const emptyScore = (lines: readonly LineId[]): VideoScore => ({ cues: [], heardAt: {}, notesPlayed: 0, lines: [...lines], ride: null });
 
 /**
- * A sound as the recorder is asked for it (`VideoPageHandle.sounds`): its tone, at its gain, from a time.
+ * The score with a sound heard at a time: its tone asked of the recorder, at its gain, unless it was
+ * heard too lately (`SoundVoice.gapMs`), so a fast run of changes or years never blurs into a roar. A
+ * note of the melody moves it on; one its line plays is struck on its instrument (`instrumentOf`).
  *
+ * @param score - The score.
  * @param sound - The sound.
  * @param atMs - When, ms since the video started.
- * @param played - How many notes of the melody have played before it.
- * @returns The cue.
+ * @param line - The line it is for: the change's.
+ * @returns The score after.
  */
-export const soundCueOf = (sound: VideoSound, atMs: number, played: number): SoundCue => ({
-  atMs,
-  tone: toneOf(sound, played),
-  gain: SOUND_VOICES[sound].gain,
-});
+export const heardIn = (score: VideoScore, sound: VideoSound, atMs: number, line: LineId | null): VideoScore => {
+  const { gapMs, gain, melodic } = SOUND_VOICES[sound];
+  const lastMs = score.heardAt[sound];
+  if (lastMs !== undefined && atMs - lastMs < gapMs) return score;
+  return {
+    ...score,
+    cues: [...score.cues, { atMs, tone: toneOf(sound, score.notesPlayed, instrumentOf(line, score.lines)), gain }],
+    heardAt: { ...score.heardAt, [sound]: atMs },
+    notesPlayed: score.notesPlayed + (melodic ? 1 : 0),
+  };
+};
+
+/**
+ * The score with the hum of a line growing stopped at a time, if it hums: its leg asked of the recorder
+ * from where it started, held until now, then dying away.
+ *
+ * @param score - The score.
+ * @param atMs - When, ms since the video started.
+ * @returns The score after.
+ */
+export const rideEnded = (score: VideoScore, atMs: number): VideoScore => {
+  if (!score.ride) return score;
+  const { tone, gain } = SOUND_VOICES.ride;
+  const holdMs = Math.max(0, atMs - score.ride.fromMs - tone.attackMs);
+  return { ...score, cues: [...score.cues, { atMs: score.ride.fromMs, tone: { ...tone, holdMs }, gain }], ride: null };
+};
+
+/**
+ * The score with the hum of a line growing as a train runs started at a time: a leg of it, held until
+ * the next station or the end (`rideEnded`). One humming already stops there.
+ *
+ * @param score - The score.
+ * @param atMs - When, ms since the video started.
+ * @returns The score after.
+ */
+export const rideStarted = (score: VideoScore, atMs: number): VideoScore => ({ ...rideEnded(score, atMs), ride: { fromMs: atMs } });
+
+/**
+ * The score with a station reached as a line grows: the hum's leg there ends, dying away as the next
+ * rises, so the hum dips at each station; nothing if none hums.
+ *
+ * @param score - The score.
+ * @param atMs - When, ms since the video started.
+ * @returns The score after.
+ */
+export const rideAtStation = (score: VideoScore, atMs: number): VideoScore => (score.ride ? rideStarted(score, atMs) : score);

@@ -37,6 +37,8 @@ export type StepInfo = {
   /** The first and last station it reaches: "<station> – <station>". */
   subtitle?: string;
   color: LineColor;
+  /** The line it is about, its colour's: a station's first, as drawn then. */
+  line: LineId;
   /** The names of the stations this step opens, in the order they appear. */
   stations: string[];
 };
