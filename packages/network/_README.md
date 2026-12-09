@@ -84,7 +84,7 @@ src/
 │   ├── playheads.service.ts   Playheads: where in its history the map can be, and the rules of it
 │   ├── stops.service.ts       StationStops: when each line calls at each station, through its spells closed
 │   ├── gaps.utils.ts          a run cut at the years its line is left out
-│   ├── caption.utils.ts       a change in words: what, where, when, in its line's colour
+│   ├── caption.utils.ts       a change in words: what, where, when, in its line's colour; and what it does to each station it is about (`stationChangesOf`), for the map's cards
 │   ├── orientation.utils.ts   a consistent direction of travel per segment
 │   ├── history.utils.ts       the network year by year, openings by decade, its size at a cursor
 │   ├── lineColor.utils.ts     a line's colour in both themes
@@ -129,6 +129,10 @@ animates `steps[k]`. On one date the order is:
    dashed ghost stays until the line is back.
 6. **rename**: the stations that take a new name that day (`formerNames`), together: one step, each
    with the name it had (`renames`), as a step has one date. Labels and captions always use the name a station had on the date shown.
+
+A station's own change, opening or closing on lines running through it or renamed, is said of the
+station too (`stationChangesOf`, a `StationChange` each), in its caption's words, for a card at it on
+the map; a stretch's stations have none, their change their line's.
 
 A spell is two steps, its suspension and its return, each played where its date falls, whatever
 plays between them: neither is moved or merged.

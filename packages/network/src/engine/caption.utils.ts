@@ -11,6 +11,7 @@ import type {
   RenameStep,
   ResumeStep,
   StationCloseStep,
+  StationChange,
   StationResumeStep,
   StationSuspendStep,
   Step,
@@ -19,6 +20,9 @@ import type {
 
 /** A station's change, as a caption says it: opening or closing, for good or for a spell. */
 type StationStep = InfillStep | StationResumeStep | StationCloseStep | StationSuspendStep;
+
+/** What a station renamed does, as a caption says it. */
+const RENAMED = 'renamed';
 
 /**
  * A station's name on a step's date.
@@ -227,7 +231,7 @@ const renameCaption = (step: RenameStep, context: CaptionContext): Omit<StepInfo
   const now = step.renames.map(({ station }) => nameOn(context, station, step.time));
   return {
     kind: 'rename',
-    title: step.renames.length === 1 ? `${nameOn(context, first.station, step.time - DAY_MS)} renamed` : `${step.renames.length} stations renamed`,
+    title: step.renames.length === 1 ? `${nameOn(context, first.station, step.time - DAY_MS)} ${RENAMED}` : `${step.renames.length} stations ${RENAMED}`,
     subtitle: `now ${listed(now)}`,
     color: context.index.colorOf(line),
     line,
@@ -276,6 +280,35 @@ export const captionOf = (step: Step, context: CaptionContext): StepInfo => {
     case 'stationClose':
     case 'stationSuspend': {
       return { time, ...stationCaption(step, context) };
+    }
+  }
+};
+
+/**
+ * What a change does to each station it is about, in words, as its caption says it: a station opening
+ * or closing on lines running through it, for good or for a spell; each station renamed on the day,
+ * with the name it had. A change to a stretch, or to lines' colours, is about its line: none.
+ *
+ * @param step - The change.
+ * @returns Its stations' changes, in the order it has them.
+ */
+export const stationChangesOf = (step: Step): StationChange[] => {
+  switch (step.kind) {
+    case 'infill':
+    case 'stationResume':
+    case 'stationClose':
+    case 'stationSuspend': {
+      return [{ station: step.station, kind: step.kind, said: stationVerb(step), formerName: null }];
+    }
+    case 'rename': {
+      return step.renames.map(({ station, from }) => ({ station, kind: step.kind, said: RENAMED, formerName: from }));
+    }
+    case 'open':
+    case 'resume':
+    case 'close':
+    case 'suspend':
+    case 'identity': {
+      return [];
     }
   }
 };

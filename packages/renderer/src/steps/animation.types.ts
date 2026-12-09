@@ -1,6 +1,6 @@
 import type { LngLat } from '@raillineage/core/geometry.types';
 import type { NetworkEngine } from '@raillineage/network/engine.service';
-import type { Growth, LineSegment, SegmentPlan } from '@raillineage/network/engine.types';
+import type { Growth, LineSegment, SegmentPlan, StationChange } from '@raillineage/network/engine.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { FeatureCollection, HeadProperties, LineFeature, NetworkSnapshot, PointFeature, StationLines } from '../layers/snapshot.types';
 import type { RenderState } from '../layers/style.types';
@@ -101,10 +101,8 @@ export type StepDrawing = {
   highlighted: Set<StationId>;
   /** Station → opacity while it closes: labelled at any zoom, marked closed. */
   fading: Map<StationId, number>;
-  /** Station → the name it had, while it takes a new one: labelled with both. */
-  renamed: Map<StationId, string>;
-  /** Stations closing for a spell, or reopening after one: labelled for now, not for good. */
-  spells: Set<StationId>;
+  /** Station → what it does of its own, while it is on the map: a card at it says so. */
+  changed: Map<StationId, StationChange>;
   /** Transfers the step has linked so far, a station it reached to one on the map: drawn as the network's are. */
   links: FeatureCollection<LineFeature>;
   /** The stations at either end of those links: drawn as interchanges from then on. */

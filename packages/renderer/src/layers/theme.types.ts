@@ -1,3 +1,5 @@
+import type { StationChange } from '@raillineage/network/engine.types';
+
 /** The colours of one theme, for the basemap and the overlay. */
 export type Palette = {
   background: string;
@@ -22,6 +24,8 @@ export type Palette = {
   /** A station's names in other languages, in italic under its name: a shade softer than it. */
   localLabel: string;
   labelHalo: string;
+  /** What a station's card says it does, in a colour for each kind: opening, back, closing, for a spell, renamed. */
+  changes: Record<StationChange['kind'], string>;
   /** Opacity of the blurred glow under every line. */
   glowOpacity: number;
   /** Interchange dot outline. */

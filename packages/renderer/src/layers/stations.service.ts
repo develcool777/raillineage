@@ -4,14 +4,14 @@ import type { Names } from '@raillineage/network/facts.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { ExpressionSpecification, Map as MapLibreMap, PointLike, SymbolLayerSpecification } from 'maplibre-gl';
 import { easeOutBack } from '../support/drawing.utils';
-import { BACKDROP_STATION_OPACITY, LABEL_MIN_ZOOM, LAYERS, POP_IN_MS, PULSE_GROWTH, PULSE_MS, SOURCES, TAG_IMAGE } from './ids.constants';
-import { localNames, namedLabel, renameTagLabel } from './label.utils';
+import { cardImage } from './card.utils';
+import { BACKDROP_STATION_OPACITY, LABEL_MIN_ZOOM, LAYERS, POP_IN_MS, PULSE_GROWTH, PULSE_MS, SOURCES, CARD_IMAGE } from './ids.constants';
+import { localNames, namedLabel, stationCardLabel } from './label.utils';
 import { MapLayer } from './layer.service';
 import type { PointFeature, PulseLook, PulseProperties, StationLines, StationLook, StationProperties } from './snapshot.types';
 import { emptyCollection, pointFeature } from './snapshot.utils';
 import type { StationFrame } from './stations.types';
 import { byZoom } from './style.utils';
-import { tagImage } from './tag.utils';
 import type { Palette } from './theme.types';
 
 /** A birth time far in the past: the station is shown fully, with no pop-in. */
@@ -36,19 +36,19 @@ const keyOf = (values: object): string =>
  */
 const lookOf = (name: string): ExpressionSpecification => ['coalesce', ['feature-state', name], 1];
 
-/** A station taking a new name in the step playing: its tag says so, in place of its label. */
-const RENAMED: ExpressionSpecification = ['!=', ['get', 'former'], ''];
+/** A station changing of its own in the step playing: its card says what it does, in place of its label. */
+const CARDED: ExpressionSpecification = ['!=', ['get', 'change'], ''];
 
-/** Labels the step playing marks, new or closing, at any zoom, those renamed left to their tags. */
-const MARKED: ExpressionSpecification = ['all', ['any', ['get', 'highlighted'], ['get', 'closing']], ['!', RENAMED]];
+/** Labels the step playing marks, new or closing with their line, at any zoom; those changing of their own have cards. */
+const MARKED: ExpressionSpecification = ['all', ['any', ['get', 'highlighted'], ['get', 'closing']], ['!', CARDED]];
 
-/** The layers naming stations: their labels, those the step playing marks, and the tags of those renamed. */
-const NAMING_LAYERS = [LAYERS.labels, LAYERS.newLabels, LAYERS.renameTags] as const;
+/** The layers naming stations: their labels, those the step playing marks, and the cards of those changing of their own. */
+const NAMING_LAYERS = [LAYERS.labels, LAYERS.newLabels, LAYERS.stationCards] as const;
 
 /**
- * Station dots, their labels, the pulse ring around new stations, the tag a renamed one stands under
- * as it takes its new name, and the ring around the selected station. Keeps the timing state those
- * animations need: when each dot appeared and when each pulse started.
+ * Station dots, their labels, the pulse ring around new stations, the card a station changing of its
+ * own stands under, saying what it does, and the ring around the selected station. Keeps the timing
+ * state those animations need: when each dot appeared and when each pulse started.
  */
 export class StationLayer extends MapLayer {
   /** Where each station is. */
@@ -134,7 +134,7 @@ export class StationLayer extends MapLayer {
       type: 'symbol',
       source: SOURCES.stations,
       minzoom: LABEL_MIN_ZOOM,
-      filter: ['!', ['any', ['get', 'highlighted'], ['get', 'closing']]],
+      filter: ['!', ['any', ['get', 'highlighted'], ['get', 'closing'], CARDED]],
       layout: { ...label, 'text-size': byZoom(11, 14), 'text-offset': [0.9, 0] },
       paint: { 'text-halo-width': 1.5 },
     });
@@ -146,14 +146,14 @@ export class StationLayer extends MapLayer {
       layout: { ...label, 'text-size': byZoom(13, 16), 'text-offset': [1, 0], 'text-allow-overlap': true, 'text-ignore-placement': true },
       paint: { 'text-halo-width': 2 },
     });
-    // A renamed station's tag: its text on a box that fits it, beside the dot, over every other label.
-    const { image, options } = tagImage();
-    if (!this.map.hasImage(TAG_IMAGE.id)) this.map.addImage(TAG_IMAGE.id, image, options);
+    // A station's card: its text on a box that fits it, beside the dot, over every other label.
+    const { image, options } = cardImage();
+    if (!this.map.hasImage(CARD_IMAGE.id)) this.map.addImage(CARD_IMAGE.id, image, options);
     this.map.addLayer({
-      id: LAYERS.renameTags,
+      id: LAYERS.stationCards,
       type: 'symbol',
       source: SOURCES.stations,
-      filter: RENAMED,
+      filter: CARDED,
       layout: {
         ...label,
         'text-size': byZoom(15, 19),
@@ -162,7 +162,7 @@ export class StationLayer extends MapLayer {
         'text-line-height': 1.3,
         'text-allow-overlap': true,
         'text-ignore-placement': true,
-        'icon-image': TAG_IMAGE.id,
+        'icon-image': CARD_IMAGE.id,
         'icon-text-fit': 'both',
         'icon-text-fit-padding': [8, 14, 8, 14],
         'icon-allow-overlap': true,
@@ -173,9 +173,9 @@ export class StationLayer extends MapLayer {
   }
 
   /**
-   * A station's label: its names (`namedLabel`), and under them what the step playing does to it: that
-   * it closes (for now, for a spell), or that it opens (a plan's, planned; after a spell, reopened). One
-   * renamed has its tag instead (`renameTagLabel`).
+   * A station's label: its names (`namedLabel`), and under them what the step playing does to it with
+   * its line: that it closes, or that it opens (a plan's, planned). One changing of its own has its card
+   * instead (`stationCardLabel`), saying what it does.
    *
    * @param palette - The theme's colours.
    * @returns The label's text.
@@ -185,14 +185,7 @@ export class StationLayer extends MapLayer {
       this.map,
       palette,
       ['get', 'name'],
-      [
-        'case',
-        ['get', 'closing'],
-        ['case', ['get', 'spell'], 'closed for now', 'closed'],
-        ['get', 'highlighted'],
-        ['case', ['get', 'planned'], 'planned', ['get', 'spell'], 'reopened', 'opened'],
-        '',
-      ],
+      ['case', ['get', 'closing'], 'closed', ['get', 'highlighted'], ['case', ['get', 'planned'], 'planned', 'opened'], ''],
     );
   }
 
@@ -208,7 +201,7 @@ export class StationLayer extends MapLayer {
     this.map.setPaintProperty(LAYERS.stations, 'circle-opacity', ['*', dots, lookOf('opacity'), ['case', ['get', 'planned'], 0.2, 1]]);
     this.map.setPaintProperty(LAYERS.stations, 'circle-stroke-opacity', ['*', dots, lookOf('opacity')]);
     for (const layer of NAMING_LAYERS) this.map.setPaintProperty(layer, 'text-opacity', ['*', faded ? 0 : 1, lookOf('labelOpacity')]);
-    this.map.setPaintProperty(LAYERS.renameTags, 'icon-opacity', ['*', faded ? 0 : 0.92, lookOf('labelOpacity')]);
+    this.map.setPaintProperty(LAYERS.stationCards, 'icon-opacity', ['*', faded ? 0 : 0.92, lookOf('labelOpacity')]);
   }
 
   /**
@@ -241,10 +234,10 @@ export class StationLayer extends MapLayer {
       this.map.setPaintProperty(layer, 'text-halo-color', palette.labelHalo);
       this.map.setLayoutProperty(layer, 'text-field', this.labelText(palette));
     }
-    // The tag stands on a box in the labels' halo colour, its text in theirs.
-    this.map.setPaintProperty(LAYERS.renameTags, 'text-color', palette.label);
-    this.map.setPaintProperty(LAYERS.renameTags, 'icon-color', palette.labelHalo);
-    this.map.setLayoutProperty(LAYERS.renameTags, 'text-field', renameTagLabel(this.map, palette));
+    // The card stands on a box in the labels' halo colour, its text in theirs.
+    this.map.setPaintProperty(LAYERS.stationCards, 'text-color', palette.label);
+    this.map.setPaintProperty(LAYERS.stationCards, 'icon-color', palette.labelHalo);
+    this.map.setLayoutProperty(LAYERS.stationCards, 'text-field', stationCardLabel(this.map, palette));
   }
 
   /**
@@ -330,6 +323,7 @@ export class StationLayer extends MapLayer {
       this.appearedAt.set(station, appeared);
       const highlighted = frame.highlighted.has(station);
       const closing = frame.fading.has(station);
+      const change = frame.changed.get(station);
       this.startRing(frame, station, highlighted, closing);
       const age = (frame.now - appeared) / POP_IN_MS;
       const opacity = clamp(age * 3, 0, 1) * (frame.fading.get(station) ?? 1);
@@ -342,15 +336,16 @@ export class StationLayer extends MapLayer {
           interchange: lines.size > 1 || frame.linked.has(station),
           color: this.colorOf(lines),
           highlighted,
-          former: frame.renamed.get(station) ?? '',
+          change: change?.said ?? '',
+          changeKind: change?.kind ?? '',
+          formerName: change?.formerName ?? '',
           closing,
           planned: frame.planned.has(station),
-          spell: frame.spells.has(station),
         }),
         look: {
           scale: age >= 1 ? 1 : Math.max(0, easeOutBack(clamp(age, 0, 1))),
           opacity,
-          labelOpacity: this.labelOpacityOf(frame, opacity, highlighted, closing),
+          labelOpacity: this.labelOpacityOf(frame, opacity, highlighted || change !== undefined, closing),
         },
       });
     }
@@ -390,13 +385,13 @@ export class StationLayer extends MapLayer {
    *
    * @param frame - The frame.
    * @param opacity - Its dot's.
-   * @param highlighted - It is new, or renamed, in the step playing.
+   * @param marked - The step playing marks it: new, or changing of its own, its card up.
    * @param closing - It closes in the step playing.
    * @returns The label's opacity.
    */
-  private labelOpacityOf(frame: StationFrame, opacity: number, highlighted: boolean, closing: boolean): number {
+  private labelOpacityOf(frame: StationFrame, opacity: number, marked: boolean, closing: boolean): number {
     if (closing) return frame.newLabelOpacity;
-    return highlighted ? opacity * frame.newLabelOpacity : opacity;
+    return marked ? opacity * frame.newLabelOpacity : opacity;
   }
 
   /**

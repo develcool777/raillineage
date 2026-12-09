@@ -2,10 +2,22 @@ import { DAY_MS, toTimestamp } from '@raillineage/core/date.utils';
 import type { Network } from '@raillineage/schema/network.types';
 import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { captionOf, spellLength } from '../../../src/engine/caption.utils';
+import { captionOf, spellLength, stationChangesOf } from '../../../src/engine/caption.utils';
 import { engineOf } from '../../../src/engine/engine.utils';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 import { factsOf } from '../../support/facts.utils';
+
+/**
+ * The first change after a day, and the network it is in.
+ *
+ * @param network - The network.
+ * @param date - The day before it.
+ * @returns The change, and its engine.
+ */
+const stepAfter = (network: Network, date: string) => {
+  const engine = engineOf(factsOf(network));
+  return { step: engine.timeline.steps[engine.timeline.cursorAt(toTimestamp(date))]!, engine };
+};
 
 /**
  * The caption of the first change after a day.
@@ -15,9 +27,8 @@ import { factsOf } from '../../support/facts.utils';
  * @returns Its caption.
  */
 const captionAfter = (network: Network, date: string) => {
-  const facts = factsOf(network);
-  const step = engineOf(facts).timeline.steps[engineOf(facts).timeline.cursorAt(toTimestamp(date))]!;
-  return captionOf(step, { index: engineOf(facts).index, timeline: engineOf(facts).timeline });
+  const { step, engine } = stepAfter(network, date);
+  return captionOf(step, { index: engine.index, timeline: engine.timeline });
 };
 
 describe('CaptionUtils', () => {
@@ -166,6 +177,33 @@ describe('CaptionUtils', () => {
         line: lineId('pink'),
         stations: [],
       });
+    });
+  });
+
+  describe('stationChangesOf', () => {
+    test('says what a station does of its own as its caption says it', () => {
+      const network = tinyNetwork();
+      network.stations[stationId('b')] = {
+        ...network.stations[stationId('b')]!,
+        suspended: { [lineId('red')]: [{ from: '1915-03-15', until: '1926-07-19' }] },
+      };
+      expect([stepAfter(network, '1915-01-01'), stepAfter(network, '1926-01-01')].map(({ step }) => stationChangesOf(step))).toEqual([
+        [{ station: stationId('b'), kind: 'stationSuspend', said: 'closes until 1926', formerName: null }],
+        [{ station: stationId('b'), kind: 'stationResume', said: 'reopens after 11 years', formerName: null }],
+      ]);
+    });
+
+    test('says each station a day renames, with the name it had', () => {
+      const network = tinyNetwork();
+      network.stations[stationId('b')]!.formerNames = [{ name: 'Old B', until: '1925-01-01' }];
+      expect(stationChangesOf(stepAfter(network, '1924-01-01').step)).toEqual([
+        { station: stationId('b'), kind: 'rename', said: 'renamed', formerName: 'Old B' },
+        { station: stationId('d'), kind: 'rename', said: 'renamed', formerName: 'Old D' },
+      ]);
+    });
+
+    test("leaves a line's change to its caption: a stretch's stations have none of their own", () => {
+      expect(stationChangesOf(stepAfter(tinyNetwork(), '1905-01-01').step)).toEqual([]);
     });
   });
 });

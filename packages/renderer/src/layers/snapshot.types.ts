@@ -1,4 +1,5 @@
 import type { LngLat } from '@raillineage/core/geometry.types';
+import type { StationChange } from '@raillineage/network/engine.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { RouteStopKind } from '../overlay/overlay.types';
 import type { SideBySide } from './style.types';
@@ -95,12 +96,14 @@ export type StationProperties = {
   color: string;
   /** Opened in the step playing now: pulses, and is labelled at any zoom. */
   highlighted: boolean;
-  /** The name it had, while the step playing renames it: labelled under the new; `''` for none. */
-  former: string;
+  /** What it does of its own in the step playing, as its card says it (`StationChange`); `''` for nothing. */
+  change: string;
+  /** Which kind of change that is, its card's colour; `''` for none. */
+  changeKind: StationChange['kind'] | '';
+  /** The name it had, renamed in the step playing: on its card over the new; `''` for none. */
+  formerName: string;
   /** Closing in the step playing: labelled at any zoom, marked closed, as its dot fades. */
   closing: boolean;
-  /** Closing for a spell, or reopening after one, in the step playing: its note says for now. */
-  spell: boolean;
   /** Only planned track reaches it: drawn hollow. */
   planned: boolean;
 };

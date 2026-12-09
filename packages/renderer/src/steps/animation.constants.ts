@@ -30,17 +30,17 @@ export const MIN_DRAW_SECONDS = 0.2;
  * spell's, suspended or back, is swept along at once, however long, and never ridden.
  */
 export const STEP_TIMES: Record<Exclude<Step['kind'], 'open' | 'close'>, StepTimes> = {
-  // A stretch back after a spell: its ghost lights up along it in one sweep, then held, its stations marked reopened.
+  // A stretch back after a spell: its ghost lights up along it in one sweep, then held, its stations marked as an opening's.
   resume: { drawSeconds: 1.2, holdSeconds: 1.2 },
   // A stretch suspended for a spell: its colour drains along it into its ghost, which stays until it is back.
   suspend: { drawSeconds: 1, holdSeconds: 1.4 },
-  // A station appears on a line already running through it.
+  // A station appears on a line already running through it, its card saying it opens.
   infill: { drawSeconds: 0.8, holdSeconds: 1.2 },
-  // A station appears again after a spell, marked reopened.
+  // A station appears again after a spell, its card saying how long it was closed.
   stationResume: { drawSeconds: 0.8, holdSeconds: 1.2 },
-  // A station fades as its lines stop calling; then held, its name still up, marked closed.
+  // A station fades as its lines stop calling; then held, its card saying it closes.
   stationClose: { drawSeconds: 1, holdSeconds: 1.6 },
-  // A station fades for a spell; then held, its name still up, marked closed for now.
+  // A station fades for a spell; then held, its card saying until when.
   stationSuspend: { drawSeconds: 1, holdSeconds: 1.6 },
   // A beat before the station pulses; then held, its new name over its old, so both can be read: for one
   // station, and longer for each more renamed that day (`RENAMED_STATION_SECONDS`).
@@ -53,10 +53,10 @@ export const STEP_TIMES: Record<Exclude<Step['kind'], 'open' | 'close'>, StepTim
 export const RENAMED_STATION_SECONDS = 0.8;
 
 /**
- * Room the camera keeps beside the stations a day's renames frame, pixels: each one's tag is written to
+ * Room the camera keeps beside the stations a change is about, pixels: each one's card is written to
  * its right, centred on it, as wide as a long name and as tall as its four lines.
  */
-export const RENAME_TAG_ROOM: Partial<Padding> = { right: 280, top: 60, bottom: 60 };
+export const STATION_CARD_ROOM: Partial<Padding> = { right: 280, top: 60, bottom: 60 };
 
 /**
  * Following a growing line, the camera sits on its middle over this far either side of the front,

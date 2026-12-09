@@ -11,6 +11,7 @@ import {
   GROWTH_PACE,
   OPEN_HOLD_SECONDS,
   RENAMED_STATION_SECONDS,
+  STATION_CARD_ROOM,
   STEP_TIMES,
   UNTOUCHED_BASE,
 } from '../../../src/steps/animation.constants';
@@ -308,7 +309,7 @@ describe('StepAnimation, a station closing', () => {
 });
 
 describe('StepAnimation, a station closed for a spell', () => {
-  test('fades it as a closing for now, and brings it back as a reopening', () => {
+  test('fades it as a closing for now, and brings it back as a reopening, its card saying each, with room kept for it', () => {
     // Both lines calling at B close it for the spell: no line keeps it on the map.
     const spell = [{ from: '1915-03-15', until: '1926-07-19' }];
     const network = tinyNetwork();
@@ -316,11 +317,18 @@ describe('StepAnimation, a station closed for a spell', () => {
     const closing = stepAfter(network, '1915-01-01');
     expect(closing.animation.step).toMatchObject({ kind: 'stationSuspend', station: 'b', until: toTimestamp('1926-07-19') });
     expect(closing.draw(0.5).fading).toEqual(new Map([['b', 0.5]]));
-    expect([...closing.draw(0.5).spells]).toEqual(['b']);
+    expect(closing.draw(0.5).changed).toEqual(new Map([['b', { station: 'b', kind: 'stationSuspend', said: 'closes until 1926', formerName: null }]]));
+    expect(closing.animation.cameraRoom).toBe(STATION_CARD_ROOM);
     const reopening = stepAfter(network, '1926-01-01');
     expect(reopening.animation.step).toMatchObject({ kind: 'stationResume', station: 'b', since: toTimestamp('1915-03-15') });
     expect([...reopening.draw(0.5).highlighted]).toEqual(['b']);
-    expect([...reopening.draw(0.5).spells]).toEqual(['b']);
+    expect(reopening.draw(0.5).changed).toEqual(new Map([['b', { station: 'b', kind: 'stationResume', said: 'reopens after 11 years', formerName: null }]]));
+  });
+
+  test("gives a line's stations no card, nor room for one: its caption tells its change", () => {
+    const { animation, draw } = stepAfter(tinyNetwork(), '1905-01-01');
+    expect(animation.step.kind).toBe('open');
+    expect([draw(1).highlighted.size > 0, draw(1).changed.size, animation.cameraRoom]).toEqual([true, 0, {}]);
   });
 });
 
@@ -384,27 +392,25 @@ describe('StepAnimation, the network under it', () => {
 });
 
 describe('StepAnimation, a station renamed', () => {
-  test('highlights the station renamed with the name it had, and frames it', () => {
+  test('highlights the station renamed, its card saying the name it had, and frames it', () => {
     const { animation, draw, playback } = stepAfter(tinyNetwork(), '1924-01-01');
     expect(animation.step.kind).toBe('rename');
     expect([...draw(0.5).highlighted]).toEqual(['d']);
-    expect(draw(0.5).renamed).toEqual(new Map([['d', 'Old D']]));
+    expect(draw(0.5).changed).toEqual(new Map([['d', { station: 'd', kind: 'rename', said: 'renamed', formerName: 'Old D' }]]));
     expect(animation.cameraPoints()).toEqual([playback.index.coordOf(stationId('d'))]);
     expect(animation.holdSeconds).toBe(STEP_TIMES.rename.holdSeconds);
   });
 
-  test("tags a day's renames together, framed together, held a while longer for each name more to read", () => {
+  test("cards a day's renames together, framed together, held a while longer for each name more to read", () => {
     const network = tinyNetwork();
     network.stations[stationId('b')]!.formerNames = [{ name: 'Old B', until: '1925-01-01' }];
     const { animation, draw, playback } = stepAfter(network, '1924-01-01');
     expect(animation.step.kind).toBe('rename');
     expect(new Set(draw(0.5).highlighted)).toEqual(new Set(['b', 'd']));
-    expect(draw(0.5).renamed).toEqual(
-      new Map([
-        ['b', 'Old B'],
-        ['d', 'Old D'],
-      ]),
-    );
+    expect([...draw(0.5).changed].map(([station, change]) => [station, change.formerName])).toEqual([
+      ['b', 'Old B'],
+      ['d', 'Old D'],
+    ]);
     expect(new Set(animation.cameraPoints())).toEqual(new Set([playback.index.coordOf(stationId('b')), playback.index.coordOf(stationId('d'))]));
     expect(animation.holdSeconds).toBe(STEP_TIMES.rename.holdSeconds + RENAMED_STATION_SECONDS);
   });
@@ -432,7 +438,7 @@ describe('StepAnimation, lines taking their own colour', () => {
       [...drawing.reached],
       [...drawing.highlighted],
       [...drawing.fading],
-      [...drawing.renamed],
+      [...drawing.changed],
     ]).toEqual([[], [], [], [], [], [], []]);
   });
 });

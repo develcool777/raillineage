@@ -1,7 +1,8 @@
 import type { LngLat } from '@raillineage/core/geometry.types';
 import { sliceAlong } from '@raillineage/core/geometry.utils';
 import { clamp } from '@raillineage/core/number.utils';
-import type { Growth, LineSegment, SegmentPlan, StationCloseStep, StationSuspendStep, Step } from '@raillineage/network/engine.types';
+import { stationChangesOf } from '@raillineage/network/caption.utils';
+import type { Growth, LineSegment, SegmentPlan, StationChange, StationCloseStep, StationSuspendStep, Step } from '@raillineage/network/engine.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import { lineFeature, pointFeature } from '../layers/snapshot.utils';
 import { offsetFor, resolveLine } from '../layers/style.utils';
@@ -12,7 +13,7 @@ import {
   GROWTH_PACE,
   MIN_DRAW_SECONDS,
   OPEN_HOLD_SECONDS,
-  RENAME_TAG_ROOM,
+  STATION_CARD_ROOM,
   RENAMED_STATION_SECONDS,
   STEP_TIMES,
   UNTOUCHED_BASE,
@@ -69,7 +70,9 @@ export class StepAnimation {
   public readonly stretch: Stretch | null;
   /** Whether it runs as a train does, so a camera can ride along it (`isRidden`). */
   public readonly ridden: boolean;
-  /** Room the camera keeps beside what it frames, pixels, for what the step writes there: a renamed station's tag. */
+  /** What it does to each station it is about (`stationChangesOf`): each written on a card at its station. */
+  public readonly changes: readonly StationChange[];
+  /** Room the camera keeps beside what it frames, pixels, for what the step writes there: its stations' cards. */
   public readonly cameraRoom: Partial<Padding>;
   /** The network as it stood when the step started. */
   private readonly context: StepContext;
@@ -83,7 +86,8 @@ export class StepAnimation {
     this.stretch = drawn && stretchOf(drawn.growth, drawn.lineSegments, drawn.retracts);
     this.track = new Set(drawn?.lineSegments);
     this.ridden = isRidden(step.kind);
-    this.cameraRoom = step.kind === 'rename' ? RENAME_TAG_ROOM : {};
+    this.changes = stationChangesOf(step);
+    this.cameraRoom = this.changes.length > 0 ? STATION_CARD_ROOM : {};
     if (step.kind === 'open' || step.kind === 'close') {
       const stops = this.stretch?.stops ?? [];
       this.drawSeconds = Math.max(MIN_DRAW_SECONDS, growthSeconds(stops, drawn?.growth.totalKm ?? 0, GROWTH_PACE[context.view]));
@@ -183,12 +187,25 @@ export class StepAnimation {
   }
 
   /**
-   * Adds this frame of the step to the drawing.
+   * Adds this frame of the step to the drawing: the change, and a card at each station it is about
+   * that is on the map, saying what it does.
    *
    * @param frame - The frame.
    * @param drawing - What the step adds to the map; filled in place.
    */
   public draw(frame: StepFrame, drawing: StepDrawing): void {
+    this.drawChange(frame, drawing);
+    for (const change of this.changes)
+      if (frame.snapshot.stations.has(change.station) || drawing.reached.has(change.station)) drawing.changed.set(change.station, change);
+  }
+
+  /**
+   * Draws the change itself, as its kind does.
+   *
+   * @param frame - The frame.
+   * @param drawing - Filled in place.
+   */
+  private drawChange(frame: StepFrame, drawing: StepDrawing): void {
     const { step } = this;
     switch (step.kind) {
       case 'open':
@@ -207,22 +224,16 @@ export class StepAnimation {
         const after = { ...frame, state: { ...frame.state, cursor: step.index + 1 } };
         for (const line of step.lines) this.reach(after, drawing, step.station, line);
         if (drawing.reached.has(step.station)) drawing.highlighted.add(step.station);
-        if (step.kind === 'stationResume') drawing.spells.add(step.station);
         return;
       }
       case 'stationClose':
       case 'stationSuspend': {
-        if (step.kind === 'stationSuspend') drawing.spells.add(step.station);
         this.drawStationClosing(step, frame, drawing);
         return;
       }
       case 'rename': {
-        // The map tags each with its name on the step's date, the new one, under the one it had.
-        for (const { station, from } of step.renames) {
-          if (!frame.snapshot.stations.has(station)) continue;
-          drawing.highlighted.add(station);
-          drawing.renamed.set(station, from);
-        }
+        // Each pulses as it takes its name on the step's date; its card says the one it had.
+        for (const { station } of step.renames) if (frame.snapshot.stations.has(station)) drawing.highlighted.add(station);
         return;
       }
       case 'identity': {
