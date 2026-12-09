@@ -2,7 +2,8 @@ import { yearOf } from '@raillineage/core/date.utils';
 import { clamp } from '@raillineage/core/number.utils';
 import type { ChangeInfo } from '@raillineage/network/facts.types';
 import { PLAN_SHARE, MAX_TICK_LEVEL, TIMELINE_LABEL_YEARS } from '~/features/explorer/time/time.constants';
-import type { TickMark, TimelineLabel, TimelineScale, TimelineTarget, TimelineTick } from '~/features/explorer/time/timeline.types';
+import type { TimelineLabel, TimelineScale, TimelineTarget, TimelineTick } from '~/features/explorer/time/timeline.types';
+import { changeMarkOf } from '~/utils/changes.utils';
 import { lineColor } from '~/utils/format.utils';
 
 /**
@@ -41,17 +42,6 @@ export const thumbPosition = (scale: TimelineScale, time: number, cursor: number
 };
 
 /**
- * How a change's mark looks.
- *
- * @param kind - The change's kind.
- * @returns A closure's (a line or a station closing), a rename's, or an opening's for the rest.
- */
-const markOf = (kind: ChangeInfo['kind']): TickMark => {
-  if (kind === 'close' || kind === 'stationClose') return 'closure';
-  return kind === 'rename' ? 'rename' : 'opening';
-};
-
-/**
  * One mark per change: a dated one on its date, stacked over others of its year; a planned one
  * where the thumb stands once it is built.
  *
@@ -65,7 +55,7 @@ export const timelineTicks = (scale: TimelineScale, changes: ChangeInfo[]): Time
     if (change.time === null) {
       const built = change.index - scale.datedCount + 1;
       const left = 1 - PLAN_SHARE + (PLAN_SHARE * built) / Math.max(1, scale.plannedCount);
-      return { index: change.index, left, level: 0, color: lineColor(change.color), mark: markOf(change.kind), label: `Plan · ${change.title}` };
+      return { index: change.index, left, level: 0, color: lineColor(change.color), mark: changeMarkOf(change.kind), label: `Plan · ${change.title}` };
     }
     const year = yearOf(change.time);
     const level = perYear.get(year) ?? 0;
@@ -75,7 +65,7 @@ export const timelineTicks = (scale: TimelineScale, changes: ChangeInfo[]): Time
       left: positionOf(scale, change.time),
       level: Math.min(level, MAX_TICK_LEVEL),
       color: lineColor(change.color),
-      mark: markOf(change.kind),
+      mark: changeMarkOf(change.kind),
       label: `${year} · ${change.title}`,
     };
   });

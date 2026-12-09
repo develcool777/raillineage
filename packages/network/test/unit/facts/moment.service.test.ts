@@ -41,7 +41,7 @@ describe('FactsAt', () => {
       facts.changes().find(change => sizeAt(change.index + 1).lines < sizeAt(change.index).lines),
       'a change that closes a line',
     );
-    expect(closure.kind).toBe('close');
+    expect(closure.kind).toBe('suspend');
     expect(sizeAt(closure.index, 0.01).lines).toBe(sizeAt(closure.index + 1).lines);
   });
 

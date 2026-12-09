@@ -109,24 +109,29 @@ animates `steps[k]`. On one date the order is:
 1. **identity**: lines stop being drawn as another line (`aliases` in the schema): a branch becoming
    its own line, one line splitting into several.
 2. **open**: one step per line and per connected stretch, nearest the centre first. Three lines
-   opening on the same day play one after another, not at once.
+   opening on the same day play one after another, not at once. Track back after a spell suspended
+   (`suspended` in the schema) is a **resume**, its own stretch after the day's openings: it knows
+   since when it was closed (`since`), and its caption says how long ("reopens after 17 months").
 3. **infill**: a station opening on track already drawn. One that opened after a line had left its
    track for good was never a stop on that line: no step, and the line is not listed there. A station
-   reopening after a spell closed (`suspended` in the schema) is an infill too, `reopening`: its caption
-   says "reopens".
-4. **stationClose**: lines stop calling at a station but keep running through it (`closed` in the
-   schema), or stop for a spell (`suspended`: `temporary`, "closes temporarily"). The dot fades unless another line still calls there. A line that reaches a station only
+   back after a spell closed (`suspended` in the schema) is a **stationResume**, knowing `since` when.
+4. **stationClose**: lines stop calling at a station for good but keep running through it (`closed`
+   in the schema); for a spell (`suspended`) it is a **stationSuspend**, knowing `until` when ("closes
+   until 1926"). The dot fades unless another line still calls there. A line that reaches a station only
    after it closed on every line it served passes it by, as does one the station says `passes`
    (a fast line on the stopping line's track): never a stop, no step. It comes before the day's
    closures: a station closes on its line while the line runs there.
 5. **close**: one step per line and per connected stretch, as openings. Its track retracts as one
    front, the stretch's growth (`retreatOf`) played backwards, from its far end to the stations that
-   stay on the map, over a dashed ghost of it. A line
-   `suspended` on a segment closes there and opens again: each period is its
-   own `LineSegment`, the reopening's caption says "reopens", and the ghost stays until the line is back;
-   track closed for good leaves none.
+   stay on the map. Track closed for good leaves no ghost. A line `suspended` on a segment is a
+   **suspend** there, after the day's closures, knowing `until` when it is all back ("suspended until
+   2019"), and a resume once it is: each period is its own `LineSegment` (`previous`, `next`), and its
+   dashed ghost stays until the line is back.
 6. **rename**: a station takes a new name (`formerNames`).
    Labels and captions always use the name a station had on the date shown.
+
+A spell is two steps, its suspension and its return, each played where its date falls, whatever
+plays between them: neither is moved or merged.
 
 ## Limits
 

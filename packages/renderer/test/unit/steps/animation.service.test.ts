@@ -6,7 +6,7 @@ import type { Network } from '@raillineage/schema/network.types';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { buildNetworkSnapshot } from '../../../src/layers/snapshot.utils';
-import { CLOSE_HOLD_SECONDS, GROWTH_PACE, OPEN_HOLD_SECONDS, UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
+import { CLOSE_HOLD_SECONDS, GROWTH_PACE, OPEN_HOLD_SECONDS, STEP_TIMES, UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
 import { StepAnimation } from '../../../src/steps/animation.service';
 import { emptyDrawing, frontKmAt, growthSeconds, sameBase } from '../../../src/steps/animation.utils';
 import { playbackOf, renderStateOf } from '../../support/playback.utils';
@@ -38,7 +38,13 @@ const withBranch = (): Network => {
 describe('StepAnimation', () => {
   describe('every kind', () => {
     test('frames and draws every kind of step from start to end', () => {
-      const playback = playbackOf(tinyNetwork(), { plan: planId('extension') });
+      // B closed for a spell on red: a station's suspension and its return, as well as the tiny network's own.
+      const network = tinyNetwork();
+      network.stations[stationId('b')] = {
+        ...network.stations[stationId('b')]!,
+        suspended: { [lineId('red')]: [{ from: '1915-03-15', until: '1926-07-19' }] },
+      };
+      const playback = playbackOf(network, { plan: planId('extension') });
       const { index, timeline } = playback;
       const kinds = new Set<string>();
       for (const step of timeline.steps) {
@@ -65,7 +71,7 @@ describe('StepAnimation', () => {
           for (const opacity of drawing.fading.values()) expect(opacity).toBeGreaterThanOrEqual(0);
         }
       }
-      expect(kinds).toEqual(new Set(['open', 'close', 'infill', 'stationClose', 'rename', 'identity']));
+      expect(kinds).toEqual(new Set(['open', 'resume', 'close', 'suspend', 'infill', 'stationResume', 'stationClose', 'stationSuspend', 'rename', 'identity']));
     });
 
     test("draws a plan's stretch as the map draws a plan, dashed, while it grows and once it has", () => {
@@ -179,9 +185,44 @@ describe('StepAnimation, opening a stretch', () => {
 });
 
 describe('StepAnimation, closing track', () => {
-  test('plays a section suspended, or closing for good, as a close', () => {
-    expect(stepAfter(tinyNetwork(), '1939-01-01').animation.step.kind).toBe('close');
-    expect(stepAfter(tinyNetwork(), '1949-01-01').animation.step.kind).toBe('close');
+  test('rides a section closing for good as a train runs, and sweeps one suspended for a spell, or back after it, at once', () => {
+    const closing = stepAfter(tinyNetwork(), '1949-01-01').animation;
+    expect([closing.step.kind, closing.ridden]).toEqual(['close', true]);
+    const suspended = stepAfter(tinyNetwork(), '1939-01-01').animation;
+    expect([suspended.step.kind, suspended.ridden, suspended.drawSeconds, suspended.holdSeconds]).toEqual([
+      'suspend',
+      false,
+      STEP_TIMES.suspend.drawSeconds,
+      STEP_TIMES.suspend.holdSeconds,
+    ]);
+    const back = stepAfter(tinyNetwork(), '1944-01-01').animation;
+    expect([back.step.kind, back.ridden, back.drawSeconds, back.holdSeconds]).toEqual([
+      'resume',
+      false,
+      STEP_TIMES.resume.drawSeconds,
+      STEP_TIMES.resume.holdSeconds,
+    ]);
+  });
+
+  test('sweeps a suspension into its ghost, and a return out of it, half the stretch at half the time, no camera riding it', () => {
+    /**
+     * How much of a stretch is drawn at a moment of its step, km.
+     *
+     * @param date - A day before the step.
+     * @param progress - How far through its drawing time.
+     * @returns The track drawn, km.
+     */
+    const drawnKm = (date: string, progress: number) => {
+      const drawing = stepAfter(tinyNetwork(), date).draw(progress);
+      expect(drawing.chase).toBeNull();
+      const eastings = [...drawing.lines.features, ...drawing.growing.features].flatMap(feature => feature.geometry.coordinates.map(point => point[0]));
+      return eastings.length === 0 ? 0 : (Math.max(...eastings) - Math.min(...eastings)) / ONE_KM;
+    };
+    // Blue's B – C is a hair short of 1 km.
+    expect(drawnKm('1939-01-01', 0.5)).toBeCloseTo(0.5, 1);
+    expect(drawnKm('1944-01-01', 0.5)).toBeCloseTo(0.5, 1);
+    expect(drawnKm('1944-01-01', 1)).toBeCloseTo(1, 1);
+    expect(drawnKm('1939-01-01', 1)).toBe(0);
   });
 
   test('retracts a stretch as one front, from its far end back to the network that stays, at the pace an opening grows', () => {
@@ -266,11 +307,11 @@ describe('StepAnimation, a station closed for a spell', () => {
     const network = tinyNetwork();
     network.stations[stationId('b')] = { ...network.stations[stationId('b')]!, suspended: { [lineId('red')]: spell, [lineId('pink')]: spell } };
     const closing = stepAfter(network, '1915-01-01');
-    expect(closing.animation.step).toMatchObject({ kind: 'stationClose', station: 'b', temporary: true });
+    expect(closing.animation.step).toMatchObject({ kind: 'stationSuspend', station: 'b', until: toTimestamp('1926-07-19') });
     expect(closing.draw(0.5).fading).toEqual(new Map([['b', 0.5]]));
     expect([...closing.draw(0.5).spells]).toEqual(['b']);
     const reopening = stepAfter(network, '1926-01-01');
-    expect(reopening.animation.step).toMatchObject({ kind: 'infill', station: 'b', reopening: true });
+    expect(reopening.animation.step).toMatchObject({ kind: 'stationResume', station: 'b', since: toTimestamp('1915-03-15') });
     expect([...reopening.draw(0.5).highlighted]).toEqual(['b']);
     expect([...reopening.draw(0.5).spells]).toEqual(['b']);
   });
@@ -289,20 +330,24 @@ describe('StepAnimation, the network under it', () => {
     return { animation: new StepAnimation(step, { index, timeline, view: '2d' }), track: new Set('lineSegments' in step ? step.lineSegments : []) };
   };
 
-  test('an opening has what is on the map make room from the start, and takes nothing from it', () => {
-    const { animation, track } = animationOf('open');
-    expect((['pre', 'draw', 'hold'] as const).map(phase => animation.baseAt(phase, 0))).toEqual([
-      { ...UNTOUCHED_BASE, makesRoom: track },
-      { ...UNTOUCHED_BASE, makesRoom: track },
-      { ...UNTOUCHED_BASE, makesRoom: track },
-    ]);
+  test('an opening, or a return, has what is on the map make room from the start, and takes nothing from it', () => {
+    for (const kind of ['open', 'resume'] as const) {
+      const { animation, track } = animationOf(kind);
+      expect((['pre', 'draw', 'hold'] as const).map(phase => animation.baseAt(phase, 0))).toEqual([
+        { ...UNTOUCHED_BASE, makesRoom: track },
+        { ...UNTOUCHED_BASE, makesRoom: track },
+        { ...UNTOUCHED_BASE, makesRoom: track },
+      ]);
+    }
   });
 
-  test('a closure leaves its stretch whole while the camera gets there, and takes it from the network as it retracts', () => {
-    const { animation, track } = animationOf('close');
-    expect(animation.baseAt('pre', 0)).toBe(UNTOUCHED_BASE);
-    expect(animation.baseAt('draw', 0.5)).toEqual({ ...UNTOUCHED_BASE, leavesOut: track });
-    expect(animation.baseAt('hold', 1)).toEqual({ ...UNTOUCHED_BASE, leavesOut: track });
+  test('a closure, or a suspension, leaves its stretch whole while the camera gets there, and takes it from the network as it retracts', () => {
+    for (const kind of ['close', 'suspend'] as const) {
+      const { animation, track } = animationOf(kind);
+      expect(animation.baseAt('pre', 0)).toBe(UNTOUCHED_BASE);
+      expect(animation.baseAt('draw', 0.5)).toEqual({ ...UNTOUCHED_BASE, leavesOut: track });
+      expect(animation.baseAt('hold', 1)).toEqual({ ...UNTOUCHED_BASE, leavesOut: track });
+    }
   });
 
   test('lines blend as they are drawn, eased, and stay blended as they are held; before that, none is', () => {

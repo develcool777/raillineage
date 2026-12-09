@@ -242,15 +242,15 @@ export class CameraDirector {
 
   /**
    * Whether the camera comes down to street level for a change, to ride along it as it is drawn: in 3D,
-   * following, for every change or only for a stretch, as the settings say. Any other is framed as on
-   * the flat map, the view still tilted.
+   * following, for every change or only for a stretch ridden as a train runs (`StepAnimation.ridden`),
+   * as the settings say. Any other is framed as on the flat map, the view still tilted.
    *
    * @param animation - The change's animation.
    * @returns Whether it flies down to where the change starts.
    */
   private ridesAlong(animation: StepAnimation): boolean {
     if (this.viewMode !== '3d' || this.mode !== 'follow') return false;
-    return this.settings().streetLevel === 'every' || animation.stretch !== null;
+    return this.settings().streetLevel === 'every' || animation.ridden;
   }
 
   /**

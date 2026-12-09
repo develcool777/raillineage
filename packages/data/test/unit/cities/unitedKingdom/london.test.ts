@@ -102,8 +102,8 @@ describe('London', () => {
   });
 
   test('suspends the District past the future Hounslow East in 1905 without a stop there: it opened only in 1909', () => {
-    const suspended = stepsOn('1905-06-13').find(step => step.kind === 'close');
-    if (suspended?.kind !== 'close') throw new Error('the District leaves its direct Hounslow line on 13 June 1905');
+    const suspended = stepsOn('1905-06-13').find(step => step.kind === 'suspend');
+    if (suspended?.kind !== 'suspend') throw new Error('the District leaves its direct Hounslow line on 13 June 1905');
     expect(timeline.growths.retreatOf(suspended).reach.filter(reached => reached.isNew)).toEqual([]);
   });
 
@@ -135,7 +135,7 @@ describe('London', () => {
   test('closes City Road in 1922 on its running line, then suspends the City & South London under it', () => {
     const day = stepsOn('1922-08-08');
     const closing = day.find(step => step.kind === 'stationClose' && step.station === 'city-road');
-    const suspended = day.find(step => step.kind === 'close' && step.line === 'northern');
+    const suspended = day.find(step => step.kind === 'suspend' && step.line === 'northern');
     if (!closing || !suspended) throw new Error('City Road closes as the Northern line is suspended on 8 August 1922');
     expect(closing.index).toBeLessThan(suspended.index);
     // As it closes, its line still runs through it: there is a station to fade.
@@ -352,10 +352,10 @@ describe('London', () => {
     });
 
     test('closes Deptford through the war in 1915, the Greenwich line running on, and reopens it in 1926', () => {
-      const closed = railStepsOn('1915-03-15').find(step => step.kind === 'stationClose' && step.station === 'deptford');
-      const reopened = railStepsOn('1926-07-19').find(step => step.kind === 'infill' && step.station === 'deptford');
-      expect(closed).toMatchObject({ temporary: true, lines: ['south-eastern'] });
-      expect(reopened).toMatchObject({ reopening: true, lines: ['south-eastern'] });
+      const closed = railStepsOn('1915-03-15').find(step => step.kind === 'stationSuspend' && step.station === 'deptford');
+      const reopened = railStepsOn('1926-07-19').find(step => step.kind === 'stationResume' && step.station === 'deptford');
+      expect(closed).toMatchObject({ until: toTimestamp('1926-07-19'), lines: ['south-eastern'] });
+      expect(reopened).toMatchObject({ since: toTimestamp('1915-03-15'), lines: ['south-eastern'] });
     });
 
     test('is at its known size today, National Rail with it', () => {

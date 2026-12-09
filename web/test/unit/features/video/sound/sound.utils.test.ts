@@ -6,20 +6,15 @@ import { sceneSoundsOf, soundCueOf, soundHeard, stationsSound, stepSoundOf, tone
 describe('SoundUtils', () => {
   describe('stepSoundOf', () => {
     test('sounds a change by its kind: opening, closing, or a name or colour changed; a station added only by its station', () => {
-      expect((['open', 'infill', 'close', 'stationClose', 'rename', 'identity'] as const).map(stepSoundOf)).toEqual([
-        'opens',
-        null,
-        'closes',
-        'closes',
-        'changes',
-        'changes',
-      ]);
+      const kinds = ['open', 'resume', 'infill', 'stationResume', 'close', 'suspend', 'stationClose', 'stationSuspend', 'rename', 'identity'] as const;
+      expect(kinds.map(stepSoundOf)).toEqual(['opens', 'opens', null, null, 'closes', 'closes', 'closes', 'closes', 'changes', 'changes']);
     });
   });
 
   describe('stationsSound', () => {
-    test("sounds the stations of a line opening or a station added, as they appear, and no other change's", () => {
-      expect((['open', 'infill', 'close', 'stationClose', 'rename', 'identity'] as const).map(stationsSound)).toEqual([true, true, false, false, false, false]);
+    test("sounds the stations of a line opening or a station added, or back after a spell, as they appear, and no other change's", () => {
+      const kinds = ['open', 'resume', 'infill', 'stationResume', 'close', 'suspend', 'stationClose', 'stationSuspend', 'rename', 'identity'] as const;
+      expect(kinds.map(stationsSound)).toEqual([true, true, true, true, false, false, false, false, false, false]);
     });
   });
 

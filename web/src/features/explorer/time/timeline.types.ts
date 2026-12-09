@@ -1,3 +1,5 @@
+import type { ChangeMark } from '~/utils/changes.types';
+
 /** How a timeline maps the network's changes onto its width. */
 export type TimelineScale = {
   /** The first date, as a timestamp: the left end. */
@@ -10,9 +12,6 @@ export type TimelineScale = {
   plannedCount: number;
 };
 
-/** What kind of mark a change has: an opening (or a line taking its own colour), a closure, a rename. */
-export type TickMark = 'opening' | 'closure' | 'rename';
-
 /** A mark on the timeline for one change. */
 export type TimelineTick = {
   /** The change's position in the timeline. */
@@ -22,7 +21,7 @@ export type TimelineTick = {
   /** How many marks of the same year sit under it. */
   level: number;
   color: string;
-  mark: TickMark;
+  mark: ChangeMark;
   /** "1907 · Aldwych branch opened", for its tooltip. */
   label: string;
 };

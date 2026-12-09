@@ -21,8 +21,12 @@ export type LineSketch = { line: LineId; color: LineColor; paths: LngLat[][]; da
 /** What is on the map. */
 export type NetworkStats = { stations: number; km: number; lines: number };
 
-/** What kind of change a step is. */
-export type StepKind = 'open' | 'close' | 'infill' | 'stationClose' | 'rename' | 'identity';
+/**
+ * What a change does: a line's stretch opening, or back after a spell suspended; closing for good, or
+ * suspended for a spell; a station opening on track already there, or back after a spell; closing on
+ * it for good, or for a spell; a station renamed; lines drawn as their own.
+ */
+export type StepKind = 'open' | 'resume' | 'close' | 'suspend' | 'infill' | 'stationResume' | 'stationClose' | 'stationSuspend' | 'rename' | 'identity';
 
 /** The change playing now, for a caption. */
 export type StepInfo = {

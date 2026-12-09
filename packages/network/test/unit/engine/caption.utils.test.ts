@@ -1,8 +1,8 @@
-import { toTimestamp } from '@raillineage/core/date.utils';
+import { DAY_MS, toTimestamp } from '@raillineage/core/date.utils';
 import type { Network } from '@raillineage/schema/network.types';
 import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { captionOf } from '../../../src/engine/caption.utils';
+import { captionOf, spellLength } from '../../../src/engine/caption.utils';
 import { engineOf } from '../../../src/engine/engine.utils';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 import { factsOf } from '../../support/facts.utils';
@@ -21,6 +21,18 @@ const captionAfter = (network: Network, date: string) => {
 };
 
 describe('CaptionUtils', () => {
+  describe('spellLength', () => {
+    test('says a spell in weeks under a month, in months under two years, else in years', () => {
+      expect([3 * DAY_MS, 20 * DAY_MS, 31 * DAY_MS, 512 * DAY_MS, 1461 * DAY_MS].map(spellLength)).toEqual([
+        '1 week',
+        '3 weeks',
+        '1 month',
+        '17 months',
+        '4 years',
+      ]);
+    });
+  });
+
   describe('captionOf', () => {
     test('says a line opens, extended from the station it grows from to the last, naming the stations it opens as they were called then', () => {
       // D opened in 1910 under its name then, Old D; red runs through C, but calls there only from 1920.
@@ -67,22 +79,22 @@ describe('CaptionUtils', () => {
       expect(captionAfter(network, '1934-01-01')).toMatchObject({ title: 'Blue line extended', subtitle: 'B – E' });
     });
 
-    test('says a line opens though another already runs there, and one back on track it left reopens', () => {
+    test('says a line opens though another already runs there, and one back on track it left reopens after how long', () => {
       // B and C are both on the map: the stretch grows one way, from C, nearer the centre.
       expect(captionAfter(tinyNetwork(), '1929-01-01')).toMatchObject({ title: 'Blue line opens', subtitle: 'C – B' });
-      expect(captionAfter(tinyNetwork(), '1944-01-01')).toMatchObject({ title: 'Blue line reopens', subtitle: 'C – B' });
+      expect(captionAfter(tinyNetwork(), '1944-01-01')).toMatchObject({ kind: 'resume', title: 'Blue line reopens after 5 years', subtitle: 'C – B' });
     });
 
-    test('says a section is suspended when its line will return, and closes when it will not', () => {
+    test('says a section is suspended until its line returns, and closes when it will not', () => {
       expect(captionAfter(tinyNetwork(), '1939-01-01')).toEqual({
-        kind: 'close',
+        kind: 'suspend',
         time: toTimestamp('1940-01-01'),
-        title: 'Blue line: section suspended',
+        title: 'Blue line: section suspended until 1945',
         subtitle: 'C – B',
         color: { light: '#0000ff', dark: '#0000ff' },
         stations: [],
       });
-      expect(captionAfter(tinyNetwork(), '1949-01-01')).toMatchObject({ title: 'Blue line: section closes', subtitle: 'C – B' });
+      expect(captionAfter(tinyNetwork(), '1949-01-01')).toMatchObject({ kind: 'close', title: 'Blue line: section closes', subtitle: 'C – B' });
     });
 
     test('says a station opens on its line, and on every line it opens on', () => {
@@ -109,14 +121,14 @@ describe('CaptionUtils', () => {
       });
     });
 
-    test('says a station closes for a spell, and reopens', () => {
+    test('says a station closes until its spell ends, and reopens after it', () => {
       const network = tinyNetwork();
       network.stations[stationId('b')] = {
         ...network.stations[stationId('b')]!,
         suspended: { [lineId('red')]: [{ from: '1915-03-15', until: '1926-07-19' }] },
       };
-      expect(captionAfter(network, '1915-01-01')).toMatchObject({ kind: 'stationClose', title: 'B closes temporarily', stations: [] });
-      expect(captionAfter(network, '1926-01-01')).toMatchObject({ kind: 'infill', title: 'B reopens', stations: ['B'] });
+      expect(captionAfter(network, '1915-01-01')).toMatchObject({ kind: 'stationSuspend', title: 'B closes until 1926', stations: [] });
+      expect(captionAfter(network, '1926-01-01')).toMatchObject({ kind: 'stationResume', title: 'B reopens after 11 years', stations: ['B'] });
     });
 
     test('says what a station was called and is now', () => {

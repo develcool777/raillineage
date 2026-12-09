@@ -245,17 +245,32 @@ export const lineHops = (index: NetworkIndex, timeline: Timeline, line: LineId, 
 };
 
 /**
- * Whether a step changes a line: opens or closes its track, opens or closes a station on it, or
- * changes how it is drawn.
+ * Whether a step changes a line: opens or closes its track, for good or for a spell, opens or closes a
+ * station on it, or changes how it is drawn.
  *
  * @param step - The step.
  * @param line - The line id.
  * @returns True if the step is part of the line's story.
  */
 export const stepChangesLine = (step: Step, line: LineId): boolean => {
-  if (step.kind === 'open' || step.kind === 'close') return step.line === line || step.lineSegments.some(lineSegment => lineSegment.line === line);
-  if (step.kind === 'rename') return false;
-  return step.lines.includes(line);
+  switch (step.kind) {
+    case 'open':
+    case 'resume':
+    case 'close':
+    case 'suspend': {
+      return step.line === line || step.lineSegments.some(lineSegment => lineSegment.line === line);
+    }
+    case 'rename': {
+      return false;
+    }
+    case 'infill':
+    case 'stationResume':
+    case 'stationClose':
+    case 'stationSuspend':
+    case 'identity': {
+      return step.lines.includes(line);
+    }
+  }
 };
 
 /**

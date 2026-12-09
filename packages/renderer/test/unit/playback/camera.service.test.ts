@@ -164,6 +164,12 @@ describe('CameraDirector', () => {
     stretch.settings.streetLevel = 'stretches';
     stretch.camera.focusStep(stretch.animation, new Set(), stretch.coordOf, 1000);
     expect(stretch.fake.moves.at(-1)).toMatchObject({ kind: 'fly', options: { zoom: CHASE_ZOOM } });
+    // A stretch suspended for a spell is swept at once, never ridden: framed from above, still tilted.
+    const suspended = stepAfter('1939-01-01');
+    suspended.view('3d');
+    suspended.settings.streetLevel = 'stretches';
+    suspended.camera.focusStep(suspended.animation, new Set(), suspended.coordOf, 1000);
+    expect(suspended.fake.moves.at(-1)).toMatchObject({ kind: 'fit', options: { pitch: VIEW_3D_PITCH } });
   });
 
   test('in 3D, flies across the city the quicker the faster playback goes, never quicker than a calm move', () => {

@@ -15,7 +15,7 @@ const timelineOf = (network = tinyNetwork()) => {
 };
 
 describe('Timeline', () => {
-  test('orders steps by date, identity changes first on a shared date', () => {
+  test('orders steps by date, identity changes first on a shared date, a spell its suspension and its return', () => {
     const { timeline } = timelineOf();
     expect(timeline.steps.map(step => [new Date(step.time).getUTCFullYear(), step.kind])).toEqual([
       [1900, 'open'],
@@ -23,8 +23,8 @@ describe('Timeline', () => {
       [1920, 'infill'],
       [1925, 'rename'],
       [1930, 'open'],
-      [1940, 'close'],
-      [1945, 'open'],
+      [1940, 'suspend'],
+      [1945, 'resume'],
       [1950, 'close'],
       [1960, 'stationClose'],
       [1970, 'open'],
@@ -62,10 +62,10 @@ describe('Timeline', () => {
     const network = tinyNetwork();
     network.stations[stationId('b')] = { ...network.stations[stationId('b')]!, suspended: { [lineId('red')]: [{ from: '1915-03-15', until: '1926-07-19' }] } };
     const { timeline } = timelineOf(network);
-    const closing = timeline.steps.find(step => step.kind === 'stationClose' && step.station === 'b');
-    const reopening = timeline.steps.find(step => step.kind === 'infill' && step.station === 'b');
-    expect(closing).toEqual(expect.objectContaining({ time: toTimestamp('1915-03-15'), lines: ['red'], temporary: true }));
-    expect(reopening).toEqual(expect.objectContaining({ time: toTimestamp('1926-07-19'), lines: ['red'], reopening: true }));
+    const closing = timeline.steps.find(step => step.kind === 'stationSuspend' && step.station === 'b');
+    const reopening = timeline.steps.find(step => step.kind === 'stationResume' && step.station === 'b');
+    expect(closing).toEqual(expect.objectContaining({ time: toTimestamp('1915-03-15'), lines: ['red'], until: toTimestamp('1926-07-19') }));
+    expect(reopening).toEqual(expect.objectContaining({ time: toTimestamp('1926-07-19'), lines: ['red'], since: toTimestamp('1915-03-15') }));
     if (!closing || !reopening) throw new Error('B closes in 1915 and reopens in 1926');
     // Calls while its closing plays, so it can fade; not again until its reopening has played.
     expect(
@@ -162,7 +162,7 @@ describe('Timeline', () => {
   test('says a line segment has closed only after its closing step', () => {
     const { index, timeline } = timelineOf();
     const blue = index.lineSegments.find(lineSegment => lineSegment.line === 'blue')!;
-    const closes = timeline.steps.findIndex(step => step.kind === 'close' && step.line === 'blue');
+    const closes = timeline.steps.findIndex(step => step.kind === 'suspend' && step.line === 'blue');
     expect([timeline.hasClosed(blue, closes), timeline.hasClosed(blue, closes + 1)]).toEqual([false, true]);
   });
 

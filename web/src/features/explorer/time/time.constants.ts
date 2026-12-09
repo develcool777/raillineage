@@ -1,6 +1,6 @@
 import type { CameraMode } from '@raillineage/renderer/transitMap.types';
 import type { PlayerSettings } from '~/features/explorer/explorer.types';
-import type { TickMark } from '~/features/explorer/time/timeline.types';
+import type { ChangeMark } from '~/utils/changes.types';
 
 /** Playback speeds offered: half speed to follow a line closely, in 3D above all. */
 export const SPEED_OPTIONS = [0.5, 1, 1.5, 2, 4].map(speed => ({ label: `${speed}×`, value: speed }));
@@ -28,7 +28,7 @@ export const MAX_TICK_LEVEL = 3;
 export const TIMELINE_LABEL_YEARS = 25;
 
 /** Each kind of change's mark, all in its line's colour: an opening whole, a closure faded, a rename half as tall. */
-export const TICK_LOOK: Record<TickMark, string> = {
+export const TICK_LOOK: Record<ChangeMark, string> = {
   opening: 'h-2',
   closure: 'h-2 opacity-40',
   rename: 'h-1',
