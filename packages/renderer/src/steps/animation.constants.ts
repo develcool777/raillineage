@@ -18,7 +18,7 @@ export const UNTOUCHED_BASE: BaseNetwork = { leavesOut: new Set(), makesRoom: ne
 /** Time a stretch's new stations stay highlighted once it has grown, seconds at 1×. */
 export const OPEN_HOLD_SECONDS = 1.2;
 
-/** Time a closed stretch is held once it has retracted, its stations' names still up, marked closed, seconds at 1×. */
+/** Time a closed stretch is held once it has retracted, its stations' names still up, seconds at 1×. */
 export const CLOSE_HOLD_SECONDS = 1.4;
 
 /** The shortest any change takes to draw, seconds at 1×: only for one with nothing to draw. */

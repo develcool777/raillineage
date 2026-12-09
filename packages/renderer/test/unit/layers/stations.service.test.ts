@@ -1,7 +1,7 @@
 import { expression, latest } from '@maplibre/maplibre-gl-style-spec';
 import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { CARD_IMAGE, LAYERS, POP_IN_MS, PULSE_MS, SOURCES } from '../../../src/layers/ids.constants';
+import { CARD_IMAGE, LABEL_MIN_ZOOM, LAYERS, POP_IN_MS, PULSE_MS, SOURCES } from '../../../src/layers/ids.constants';
 import type { PointFeature, PulseLook, PulseProperties, StationLook, StationProperties } from '../../../src/layers/snapshot.types';
 import { StationLayer } from '../../../src/layers/stations.service';
 import type { StationFrame } from '../../../src/layers/stations.types';
@@ -54,6 +54,26 @@ const drawnIn = <Properties extends { id: string }, Look>(fake: ReturnType<typeo
   }));
 const dots = (fake: ReturnType<typeof fakeMap>) => drawnIn<StationProperties, StationLook>(fake, SOURCES.stations);
 const pulses = (fake: ReturnType<typeof fakeMap>) => drawnIn<PulseProperties, PulseLook>(fake, SOURCES.pulses);
+
+/**
+ * How clearly a layer writes a station's name, as MapLibre reads its `text-opacity`: at a zoom, by the station's look.
+ *
+ * @param fake - The stand-in map, its layers installed.
+ * @param layer - The layer.
+ * @param zoom - The map's zoom.
+ * @param look - The station's feature state.
+ * @returns The opacity.
+ */
+const nameOpacityIn = (fake: ReturnType<typeof fakeMap>, layer: string, zoom: number, look: Partial<StationLook>): number => {
+  // The spec's JSON is typed loosely.
+  const parsed = expression.createPropertyExpression(
+    fake.layers.get(layer)?.paint['text-opacity'],
+    'text-opacity',
+    latest.paint_symbol['text-opacity'] as never,
+  );
+  if (parsed.result !== 'success') throw new Error('the opacity is not an expression MapLibre reads');
+  return parsed.value.evaluate({ zoom }, { type: 1, properties: {} } as never, look) as number;
+};
 
 /**
  * A station's label, as MapLibre writes it.
@@ -130,11 +150,12 @@ describe('StationLayer', () => {
     const stations = new Map([[stationId('a'), new Map([[lineId('red'), '#f00']])]]);
     const highlighted = new Set([stationId('a')]);
     layer.update(frameOf({ stations, highlighted, stepPlaying: true, now: 0, newLabelOpacity: 0.5 }));
-    expect(dots(fake)[0]?.properties).toMatchObject({ highlighted: true, labelOpacity: 0 });
+    expect(dots(fake)[0]?.properties).toMatchObject({ highlighted: true, labelOpacity: 0, markOpacity: 0 });
     expect(pulses(fake)).toHaveLength(1);
     layer.update(frameOf({ stations, highlighted, stepPlaying: true, now: PULSE_MS / 2, newLabelOpacity: 0.5 }));
     expect(pulses(fake)[0]?.properties).toMatchObject({ color: '#f00', opacity: 0.5 });
-    expect(dots(fake)[0]?.properties.labelOpacity).toBe(0.5);
+    // Where it stays named once the step ends, as its dot; where only the step names it, fading with the step.
+    expect(dots(fake)[0]?.properties).toMatchObject({ labelOpacity: 1, markOpacity: 0.5 });
     // Run out, but the step plays on: kept, so it does not pulse again; and nothing moves on its own, paused or not.
     layer.update(frameOf({ stations, highlighted, stepPlaying: true, now: PULSE_MS * 2 }));
     layer.update(frameOf({ stations, highlighted, stepPlaying: true, now: PULSE_MS * 2 + 1 }));
@@ -182,7 +203,7 @@ describe('StationLayer', () => {
     layer.update(frameOf({ ...step, now: PULSE_MS / 4 }));
     const [renamed, closing, closingHere] = dots(fake);
     expect(renamed?.properties).toMatchObject({ change: 'renamed', changeKind: 'rename', formerName: 'Old A', closing: false, highlighted: true });
-    expect(closing?.properties).toMatchObject({ change: '', changeKind: '', formerName: '', closing: true, opacity: 0, labelOpacity: 0.5 });
+    expect(closing?.properties).toMatchObject({ change: '', changeKind: '', formerName: '', closing: true, opacity: 0, labelOpacity: 0.5, markOpacity: 0.5 });
     // Its card fades as the step ends, as a new station's label does.
     expect(closingHere?.properties).toMatchObject({
       change: 'closes',
@@ -190,7 +211,8 @@ describe('StationLayer', () => {
       formerName: '',
       closing: false,
       opacity: 1,
-      labelOpacity: 0.5,
+      labelOpacity: 1,
+      markOpacity: 0.5,
     });
     // The new station's ring grows; the closing one's shrinks.
     const radii = pulses(fake).map(pulse => pulse.properties.radius);
@@ -240,19 +262,33 @@ describe('StationLayer', () => {
     expect(fake.layers.get(LAYERS.stationCards)?.paint['icon-color']).toBe(PALETTES.dark.labelHalo);
   });
 
-  test("notes under a label what its line's step does to its station: closed, opened, or planned", () => {
+  test("names a station, no more, whatever its line's step does to it: that is the caption's to say", () => {
     const { fake } = installed();
     const label = (properties: Partial<StationProperties>) =>
       labelIn(fake, properties)
         .map(section => section.text)
         .join('');
-    expect(label({ closing: true })).toBe('A\nclosed');
-    expect(label({ highlighted: true })).toBe('A\nopened');
-    expect(label({ highlighted: true, planned: true })).toBe('A\nplanned');
-    expect(label({})).toBe('A');
+    expect([label({ closing: true }), label({ highlighted: true }), label({ highlighted: true, planned: true }), label({})]).toEqual(['A', 'A', 'A', 'A']);
   });
 
-  test("writes a station's names in other languages under its name, smaller, in the basemap's italic and a softer colour, and the step's note under them", () => {
+  test('writes a name the step shows as the label it becomes once the step ends: its size, its place, its halo', () => {
+    const { fake } = installed();
+    const [plain, marked] = [LAYERS.labels, LAYERS.newLabels].map(id => fake.layers.get(id));
+    for (const property of ['text-size', 'text-offset', 'text-anchor', 'text-font', 'text-field'] as const)
+      expect(marked?.layout[property]).toEqual(plain?.layout[property]);
+    expect(marked?.paint['text-halo-width']).toBe(plain?.paint['text-halo-width']);
+  });
+
+  test('keeps a name the step shows, close in, as the step ends, where it stays the label; farther out, where no label shows, it goes with the step', () => {
+    const { fake } = installed();
+    const look = { labelOpacity: 1, markOpacity: 0.2 };
+    expect([LABEL_MIN_ZOOM - 1, LABEL_MIN_ZOOM, LABEL_MIN_ZOOM + 2].map(zoom => nameOpacityIn(fake, LAYERS.newLabels, zoom, look))).toEqual([0.2, 1, 1]);
+    // A card goes with its step wherever it is.
+    expect([LABEL_MIN_ZOOM - 1, LABEL_MIN_ZOOM + 2].map(zoom => nameOpacityIn(fake, LAYERS.stationCards, zoom, look))).toEqual([0.2, 0.2]);
+    expect(nameOpacityIn(fake, LAYERS.labels, LABEL_MIN_ZOOM + 2, look)).toBe(1);
+  });
+
+  test("writes a station's names in other languages under its name, smaller, in the basemap's italic and a softer colour", () => {
     const fake = fakeMap([{ id: 'water-name', type: 'symbol', source: 'tiles', layout: { 'text-font': ['Basemap Italic'] } }]);
     const layer = new StationLayer(
       fake.map,
@@ -265,7 +301,6 @@ describe('StationLayer', () => {
     expect(sectionLooks(labelIn(fake, { local: 'Á', highlighted: true }))).toEqual([
       ['A', '', 1, ''],
       ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.light.localLabel)],
-      ['\nopened', '', 0.8, mapColor(PALETTES.light.basemapText)],
     ]);
   });
 
@@ -323,7 +358,8 @@ describe('StationLayer', () => {
     layer.fade(true);
     expect(fake.layers.get(LAYERS.stations)?.paint['circle-stroke-opacity']).toEqual(['*', 0.25, ['coalesce', ['feature-state', 'opacity'], 1]]);
     expect(fake.layers.get(LAYERS.labels)?.paint['text-opacity']).toEqual(['*', 0, ['coalesce', ['feature-state', 'labelOpacity'], 1]]);
-    expect(fake.layers.get(LAYERS.stationCards)?.paint['icon-opacity']).toEqual(['*', 0, ['coalesce', ['feature-state', 'labelOpacity'], 1]]);
+    expect(fake.layers.get(LAYERS.stationCards)?.paint['icon-opacity']).toEqual(['*', 0, ['coalesce', ['feature-state', 'markOpacity'], 1]]);
+    expect(nameOpacityIn(fake, LAYERS.newLabels, LABEL_MIN_ZOOM + 2, { labelOpacity: 1, markOpacity: 1 })).toBe(0);
     layer.fade(false);
     expect(fake.layers.get(LAYERS.labels)?.paint['text-opacity']).toEqual(['*', 1, ['coalesce', ['feature-state', 'labelOpacity'], 1]]);
     expect(fake.layers.get(LAYERS.labels)?.paint['text-color']).toBe(PALETTES.light.label);

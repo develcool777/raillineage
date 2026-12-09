@@ -124,10 +124,14 @@ export class StationLayer extends MapLayer {
         'circle-stroke-width': byZoom(1.2, 2.5),
       },
     });
+    // One look for every station's name, the step's or not: when a step ends, a name it showed becomes
+    // the station's label as it is, never a smaller one.
     const label: SymbolLayerSpecification['layout'] = {
       'text-field': ['get', 'name'],
       'text-font': font,
       'text-anchor': 'left',
+      'text-size': byZoom(11, 14),
+      'text-offset': [0.9, 0],
     };
     this.map.addLayer({
       id: LAYERS.labels,
@@ -135,7 +139,7 @@ export class StationLayer extends MapLayer {
       source: SOURCES.stations,
       minzoom: LABEL_MIN_ZOOM,
       filter: ['!', ['any', ['get', 'highlighted'], ['get', 'closing'], CARDED]],
-      layout: { ...label, 'text-size': byZoom(11, 14), 'text-offset': [0.9, 0] },
+      layout: label,
       paint: { 'text-halo-width': 1.5 },
     });
     this.map.addLayer({
@@ -143,8 +147,8 @@ export class StationLayer extends MapLayer {
       type: 'symbol',
       source: SOURCES.stations,
       filter: MARKED,
-      layout: { ...label, 'text-size': byZoom(13, 16), 'text-offset': [1, 0], 'text-allow-overlap': true, 'text-ignore-placement': true },
-      paint: { 'text-halo-width': 2 },
+      layout: { ...label, 'text-allow-overlap': true, 'text-ignore-placement': true },
+      paint: { 'text-halo-width': 1.5 },
     });
     // A station's card: its text on a box that fits it, beside the dot, over every other label.
     const { image, options } = cardImage();
@@ -173,23 +177,6 @@ export class StationLayer extends MapLayer {
   }
 
   /**
-   * A station's label: its names (`namedLabel`), and under them what the step playing does to it with
-   * its line: that it closes, or that it opens (a plan's, planned). One changing of its own has its card
-   * instead (`stationCardLabel`), saying what it does.
-   *
-   * @param palette - The theme's colours.
-   * @returns The label's text.
-   */
-  private labelText(palette: Palette): ReturnType<typeof namedLabel> {
-    return namedLabel(
-      this.map,
-      palette,
-      ['get', 'name'],
-      ['case', ['get', 'closing'], 'closed', ['get', 'highlighted'], ['case', ['get', 'planned'], 'planned', 'opened'], ''],
-    );
-  }
-
-  /**
    * Fades the stations to a backdrop behind a route, their names gone; or brings them back.
    *
    * @param faded - Whether they are a backdrop.
@@ -200,8 +187,19 @@ export class StationLayer extends MapLayer {
     // A planned station is a ring: its fill all but gone.
     this.map.setPaintProperty(LAYERS.stations, 'circle-opacity', ['*', dots, lookOf('opacity'), ['case', ['get', 'planned'], 0.2, 1]]);
     this.map.setPaintProperty(LAYERS.stations, 'circle-stroke-opacity', ['*', dots, lookOf('opacity')]);
-    for (const layer of NAMING_LAYERS) this.map.setPaintProperty(layer, 'text-opacity', ['*', faded ? 0 : 1, lookOf('labelOpacity')]);
-    this.map.setPaintProperty(LAYERS.stationCards, 'icon-opacity', ['*', faded ? 0 : 0.92, lookOf('labelOpacity')]);
+    const names = faded ? 0 : 1;
+    this.map.setPaintProperty(LAYERS.labels, 'text-opacity', ['*', names, lookOf('labelOpacity')]);
+    // A name the step shows stays, close in, as the label it becomes when the step ends; farther out,
+    // where no label shows, it goes with the step.
+    this.map.setPaintProperty(LAYERS.newLabels, 'text-opacity', [
+      'step',
+      ['zoom'],
+      ['*', names, lookOf('markOpacity')],
+      LABEL_MIN_ZOOM,
+      ['*', names, lookOf('labelOpacity')],
+    ]);
+    this.map.setPaintProperty(LAYERS.stationCards, 'text-opacity', ['*', names, lookOf('markOpacity')]);
+    this.map.setPaintProperty(LAYERS.stationCards, 'icon-opacity', ['*', faded ? 0 : 0.92, lookOf('markOpacity')]);
   }
 
   /**
@@ -232,7 +230,7 @@ export class StationLayer extends MapLayer {
     for (const layer of [LAYERS.labels, LAYERS.newLabels]) {
       this.map.setPaintProperty(layer, 'text-color', palette.label);
       this.map.setPaintProperty(layer, 'text-halo-color', palette.labelHalo);
-      this.map.setLayoutProperty(layer, 'text-field', this.labelText(palette));
+      this.map.setLayoutProperty(layer, 'text-field', namedLabel(this.map, palette, ['get', 'name']));
     }
     // The card stands on a box in the labels' halo colour, its text in theirs.
     this.map.setPaintProperty(LAYERS.stationCards, 'text-color', palette.label);
@@ -345,7 +343,7 @@ export class StationLayer extends MapLayer {
         look: {
           scale: age >= 1 ? 1 : Math.max(0, easeOutBack(clamp(age, 0, 1))),
           opacity,
-          labelOpacity: this.labelOpacityOf(frame, opacity, highlighted || change !== undefined, closing),
+          ...this.namesLookOf(frame, opacity, highlighted || change !== undefined, closing),
         },
       });
     }
@@ -380,18 +378,19 @@ export class StationLayer extends MapLayer {
   }
 
   /**
-   * How clearly a station's name shows: as its dot, but a step's stations' fade as the step ends, and
-   * a closing station's stays while its dot goes.
+   * How clearly a station's name shows: as its dot, where it stays named; but where only the step
+   * names it, zoomed out or on its card, fading as the step ends. A closing station's stays while its
+   * dot goes, then goes with its step, wherever it is named.
    *
    * @param frame - The frame.
    * @param opacity - Its dot's.
    * @param marked - The step playing marks it: new, or changing of its own, its card up.
    * @param closing - It closes in the step playing.
-   * @returns The label's opacity.
+   * @returns Its names' opacities.
    */
-  private labelOpacityOf(frame: StationFrame, opacity: number, marked: boolean, closing: boolean): number {
-    if (closing) return frame.newLabelOpacity;
-    return marked ? opacity * frame.newLabelOpacity : opacity;
+  private namesLookOf(frame: StationFrame, opacity: number, marked: boolean, closing: boolean): Pick<StationLook, 'labelOpacity' | 'markOpacity'> {
+    if (closing) return { labelOpacity: frame.newLabelOpacity, markOpacity: frame.newLabelOpacity };
+    return { labelOpacity: opacity, markOpacity: marked ? opacity * frame.newLabelOpacity : opacity };
   }
 
   /**

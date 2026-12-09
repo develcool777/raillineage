@@ -25,25 +25,17 @@ const below = (text: ExpressionSpecification): ExpressionSpecification => ['case
 /**
  * A label naming something, as every label on the map names it: its name; under it, its names in
  * other languages (the feature's `local`), smaller, in the basemap's italic and a shade softer, so they
- * read as the same name in another language rather than more of it; and under those, if asked, a
- * note, smaller and quieter still, in the colour of the basemap's own labels.
+ * read as the same name in another language rather than more of it. It names it, no more: what
+ * a change does to it is its caption's, or its card's (`stationCardLabel`).
  *
  * @param map - The map, with its style loaded: its italic.
  * @param palette - The theme's colours.
  * @param name - The first line: the feature's name, or more.
- * @param note - The note's text, `''` for none.
  * @returns The label's text.
  */
-export const namedLabel = (map: MapLibreMap, palette: Palette, name: ExpressionSpecification, note?: ExpressionSpecification): LabelText => {
+export const namedLabel = (map: MapLibreMap, palette: Palette, name: ExpressionSpecification): LabelText => {
   const italic: ExpressionSpecification = ['literal', basemapItalicFont(map)];
-  return [
-    'format',
-    name,
-    {},
-    below(['get', 'local']),
-    { 'font-scale': 0.85, 'text-font': italic, 'text-color': palette.localLabel },
-    ...(note ? [below(note), { 'font-scale': 0.8, 'text-color': palette.basemapText }] : []),
-  ] as LabelText;
+  return ['format', name, {}, below(['get', 'local']), { 'font-scale': 0.85, 'text-font': italic, 'text-color': palette.localLabel }] as LabelText;
 };
 
 /**
