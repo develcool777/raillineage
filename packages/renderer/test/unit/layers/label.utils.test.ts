@@ -23,15 +23,5 @@ describe('LabelUtils', () => {
       ]);
       expect(sectionLooks(labelSections(label, { name: 'A', local: '' }))).toEqual([['A', '', 1, '']]);
     });
-
-    test('writes a note under the other names, quieter still, and nothing for an empty one', () => {
-      const label = namedLabel(fake.map, PALETTES.dark, ['get', 'name'], ['get', 'note']);
-      expect(sectionLooks(labelSections(label, { name: 'A', local: 'Á', note: 'opened' }))).toEqual([
-        ['A', '', 1, ''],
-        ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.dark.localLabel)],
-        ['\nopened', '', 0.8, mapColor(PALETTES.dark.basemapText)],
-      ]);
-      expect(sectionLooks(labelSections(label, { name: 'A', local: '', note: '' }))).toEqual([['A', '', 1, '']]);
-    });
   });
 });

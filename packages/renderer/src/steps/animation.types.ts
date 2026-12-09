@@ -99,7 +99,7 @@ export type StepDrawing = {
   reached: Map<StationId, StationLines>;
   /** Stations new in this step: pulse and label them. */
   highlighted: Set<StationId>;
-  /** Station → opacity while it closes: labelled at any zoom, marked closed. */
+  /** Station → opacity while it closes: labelled at any zoom. */
   fading: Map<StationId, number>;
   /** Station → what it does of its own, while it is on the map: a card at it says so. */
   changed: Map<StationId, StationChange>;

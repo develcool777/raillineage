@@ -63,7 +63,7 @@ stays through whatever plays until the line is back, and lighting up along it ag
 the map draws a plan (`planned` on its features). The player's `progress` is linear: each kind of step moves through its time its own way. Every label naming a station, a route's stop or a reach's, is written one way (`namedLabel`,
 `layers/label.utils.ts`): its name, under it its names in other languages (the feature's `local`),
 smaller, in the basemap's italic and a shade softer (`localLabel`), so they read as the same name in another
-language; under those, a note. A station changing of its own, opening or closing on lines running
+language. A label names, no more: what a change does is its caption's to say. A station changing of its own, opening or closing on lines running
 through it, for good or for a spell, or renamed, has a card instead while its change plays
 (`stationCardLabel`, the `rt-station-cards` layer): its text on a box in the labels' halo colour, what
 it does over its name, in the network's words, as its caption says it (`StationChange`, from
@@ -72,8 +72,10 @@ it does over its name, in the network's words, as its caption says it (`StationC
 and held a while longer for each (`RENAMED_STATION_SECONDS`); the camera keeps room to the right of
 any change's cards (`StepAnimation.cameraRoom`, `STATION_CARD_ROOM`); the box is one image MapLibre
 colours and stretches round the text (`cardImage`, an SDF). A stretch's stations have no card, their
-change their line's, which its caption tells: one closing stays named, marked `closed`, as its dot
-fades and a ring closes in on it; one opening, `opened`.
+change their line's, which its caption tells: while it plays they are named at any zoom, one closing
+named while its dot fades and a ring closes in on it, in the look every label has (`rt-new-labels`), so
+when the step ends, close in, the name stays as the label it becomes; farther out, where no label
+shows, it fades with the step (`markOpacity`).
 
 What a step does to the network under it is the step's to say, by phase (`StepAnimation.baseAt`, a `BaseNetwork`):
 what the network leaves out, what makes room, and how far lines have blended. The snapshot is built by that answer

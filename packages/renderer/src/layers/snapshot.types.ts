@@ -102,7 +102,7 @@ export type StationProperties = {
   changeKind: StationChange['kind'] | '';
   /** The name it had, renamed in the step playing: on its card over the new; `''` for none. */
   formerName: string;
-  /** Closing in the step playing: labelled at any zoom, marked closed, as its dot fades. */
+  /** Closing in the step playing: labelled at any zoom as its dot fades. */
   closing: boolean;
   /** Only planned track reaches it: drawn hollow. */
   planned: boolean;
@@ -113,8 +113,16 @@ export type StationLook = {
   /** Pop-in scale, 0 → 1 (overshoots a little on the way). */
   scale: number;
   opacity: number;
-  /** A new station's label fades at the end of its step while the dot stays. */
+  /**
+   * How its name shows where it stays named once the step playing ends, close in: as its dot; one
+   * closing, up while its dot goes, then going with its step.
+   */
   labelOpacity: number;
+  /**
+   * How its name shows where only the step playing names it, zoomed out, and its card: fading as the
+   * step ends; one not marked, as its label.
+   */
+  markOpacity: number;
 };
 
 /** Properties of a ring round a station: a new one's pulse, or a closing one's, closing in. */
