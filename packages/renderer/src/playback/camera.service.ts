@@ -169,9 +169,9 @@ export class CameraDirector {
     if (!bounds) return 0;
     if (this.ridesAlong(animation)) return this.flyToStart(animation, bounds, Math.max(MIN_MOVE_MS, durationMs));
     const maxZoom = this.closestZoom(points.length);
-    if (this.frames(points, bounds, maxZoom)) return 0;
+    if (this.frames(points, bounds, maxZoom, animation.cameraRoom)) return 0;
     const moveMs = Math.max(MIN_MOVE_MS, durationMs);
-    this.fit(bounds, maxZoom, moveMs);
+    this.fit(bounds, maxZoom, moveMs, animation.cameraRoom);
     return moveMs;
   }
 
@@ -185,13 +185,22 @@ export class CameraDirector {
    * @param room - Room to keep clear beyond the app's padding, pixels: for names drawn beside what is framed.
    */
   public fit(bounds: Bounds, maxZoom: number, durationMs: number, room: Partial<Padding> = {}): void {
-    const padding = {
+    this.map.fitBounds(bounds, { padding: this.paddingWith(room), maxZoom, ...this.viewTilt, duration: durationMs });
+  }
+
+  /**
+   * The app's padding round what the camera frames, and room beyond it.
+   *
+   * @param room - Room to keep clear beyond the app's padding, pixels.
+   * @returns The padding.
+   */
+  private paddingWith(room: Partial<Padding>): Padding {
+    return {
       top: this.padding.top + (room.top ?? 0),
       right: this.padding.right + (room.right ?? 0),
       bottom: this.padding.bottom + (room.bottom ?? 0),
       left: this.padding.left + (room.left ?? 0),
     };
-    this.map.fitBounds(bounds, { padding, maxZoom, ...this.viewTilt, duration: durationMs });
   }
 
   /** The view's tilt, which every move keeps: in 3D its pitch, facing as it does; flat, facing north. */
@@ -276,29 +285,26 @@ export class CameraDirector {
   }
 
   /**
-   * Whether the camera already frames some points: each inside the view, clear of the panels over it, at
-   * about the zoom they would be framed at.
+   * Whether the camera already frames some points: each inside the view, clear of the panels over it and
+   * of the room kept beside them, at about the zoom they would be framed at.
    *
    * @param points - The points.
    * @param bounds - Their bounding box.
    * @param maxZoom - The closest a framing may go.
+   * @param room - Room kept beside them, pixels.
    * @returns Whether to leave the camera be.
    */
-  private frames(points: LngLat[], bounds: Bounds, maxZoom: number): boolean {
+  private frames(points: LngLat[], bounds: Bounds, maxZoom: number, room: Partial<Padding>): boolean {
     const { clientWidth, clientHeight } = this.map.getContainer();
     // Clear of the app's panels over the map (its padding) as well as the room kept round a change.
     const cover = { ...NO_COVER, ...this.map.getPadding() };
-    const [left, right, top, bottom] = [
-      cover.left + this.padding.left,
-      cover.right + this.padding.right,
-      cover.top + this.padding.top,
-      cover.bottom + this.padding.bottom,
-    ];
+    const padding = this.paddingWith(room);
+    const [left, right, top, bottom] = [cover.left + padding.left, cover.right + padding.right, cover.top + padding.top, cover.bottom + padding.bottom];
     const inView = points.every(point => {
       const { x, y } = this.map.project(point);
       return x >= left && x <= clientWidth - right && y >= top && y <= clientHeight - bottom;
     });
-    const framing = this.map.cameraForBounds(bounds, { padding: this.padding, maxZoom });
+    const framing = this.map.cameraForBounds(bounds, { padding, maxZoom });
     return inView && framing?.zoom !== undefined && Math.abs(this.map.getZoom() - framing.zoom) < ZOOM_SLACK;
   }
 

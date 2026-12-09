@@ -1,5 +1,5 @@
 import type { LineId, StationId } from '@raillineage/schema/network.types';
-import type { LineSegment, Step } from './engine.types';
+import type { LineSegment, StationRename, Step } from './engine.types';
 
 /** A step of one kind before the timeline numbers it: spread over a union, each kind its own. */
 type DraftOf<Kind> = Kind extends Step ? Omit<Kind, 'index' | 'planned'> : never;
@@ -25,7 +25,7 @@ export type DayChanges = {
   stationCloses: StationLine[];
   /** Stations closing on a line for a spell, until its end. */
   stationSuspends: (StationLine & { until: number })[];
-  renames: { station: StationId; from: string; to: string }[];
+  renames: StationRename[];
   identities: { line: LineId; text: string }[];
 };
 

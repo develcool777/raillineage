@@ -6,7 +6,14 @@ import type { Network } from '@raillineage/schema/network.types';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { buildNetworkSnapshot } from '../../../src/layers/snapshot.utils';
-import { CLOSE_HOLD_SECONDS, GROWTH_PACE, OPEN_HOLD_SECONDS, STEP_TIMES, UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
+import {
+  CLOSE_HOLD_SECONDS,
+  GROWTH_PACE,
+  OPEN_HOLD_SECONDS,
+  RENAMED_STATION_SECONDS,
+  STEP_TIMES,
+  UNTOUCHED_BASE,
+} from '../../../src/steps/animation.constants';
 import { StepAnimation } from '../../../src/steps/animation.service';
 import { emptyDrawing, frontKmAt, growthSeconds, sameBase } from '../../../src/steps/animation.utils';
 import { playbackOf, renderStateOf } from '../../support/playback.utils';
@@ -383,6 +390,23 @@ describe('StepAnimation, a station renamed', () => {
     expect([...draw(0.5).highlighted]).toEqual(['d']);
     expect(draw(0.5).renamed).toEqual(new Map([['d', 'Old D']]));
     expect(animation.cameraPoints()).toEqual([playback.index.coordOf(stationId('d'))]);
+    expect(animation.holdSeconds).toBe(STEP_TIMES.rename.holdSeconds);
+  });
+
+  test("tags a day's renames together, framed together, held a while longer for each name more to read", () => {
+    const network = tinyNetwork();
+    network.stations[stationId('b')]!.formerNames = [{ name: 'Old B', until: '1925-01-01' }];
+    const { animation, draw, playback } = stepAfter(network, '1924-01-01');
+    expect(animation.step.kind).toBe('rename');
+    expect(new Set(draw(0.5).highlighted)).toEqual(new Set(['b', 'd']));
+    expect(draw(0.5).renamed).toEqual(
+      new Map([
+        ['b', 'Old B'],
+        ['d', 'Old D'],
+      ]),
+    );
+    expect(new Set(animation.cameraPoints())).toEqual(new Set([playback.index.coordOf(stationId('b')), playback.index.coordOf(stationId('d'))]));
+    expect(animation.holdSeconds).toBe(STEP_TIMES.rename.holdSeconds + RENAMED_STATION_SECONDS);
   });
 });
 

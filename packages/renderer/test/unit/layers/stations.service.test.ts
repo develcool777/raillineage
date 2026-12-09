@@ -1,7 +1,7 @@
 import { expression, latest } from '@maplibre/maplibre-gl-style-spec';
 import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { LAYERS, POP_IN_MS, PULSE_MS, SOURCES } from '../../../src/layers/ids.constants';
+import { LAYERS, POP_IN_MS, PULSE_MS, SOURCES, TAG_IMAGE } from '../../../src/layers/ids.constants';
 import type { PointFeature, PulseLook, PulseProperties, StationLook, StationProperties } from '../../../src/layers/snapshot.types';
 import { StationLayer } from '../../../src/layers/stations.service';
 import type { StationFrame } from '../../../src/layers/stations.types';
@@ -63,8 +63,8 @@ const pulses = (fake: ReturnType<typeof fakeMap>) => drawnIn<PulseProperties, Pu
  * @param properties - The station's properties, over a plain one named "A".
  * @returns The label's sections.
  */
-const labelIn = (fake: ReturnType<typeof fakeMap>, properties: Partial<StationProperties>) =>
-  labelSections(fake.layers.get(LAYERS.newLabels)?.layout['text-field'], {
+const labelIn = (fake: ReturnType<typeof fakeMap>, properties: Partial<StationProperties>, layer: string = LAYERS.newLabels) =>
+  labelSections(fake.layers.get(layer)?.layout['text-field'], {
     name: 'A',
     local: '',
     former: '',
@@ -158,7 +158,7 @@ describe('StationLayer', () => {
     expect(dots(fake)[0]?.properties.scale).toBeCloseTo(0);
   });
 
-  test('labels a renamed station with the name it had, and a closing one closed, its name up while its dot goes and a ring closing in', () => {
+  test('tags a renamed station with the name it had, and labels a closing one closed, its name up while its dot goes and a ring closing in', () => {
     const { fake, layer } = installed();
     const stations = new Map([
       [stationId('a'), new Map([[lineId('red'), '#f00']])],
@@ -181,17 +181,49 @@ describe('StationLayer', () => {
     const radii = pulses(fake).map(pulse => pulse.properties.radius);
     expect(radii).toHaveLength(2);
     expect(radii[0]).toBeLessThan(radii[1]!);
-    // Both labelled at any zoom, the rest only when close.
-    expect(fake.layers.get(LAYERS.newLabels)?.filter).toEqual(['any', ['get', 'highlighted'], ['get', 'closing']]);
+    // Both named at any zoom, the rest only when close: the renamed one by its tag, the closing one by its label.
+    expect(fake.layers.get(LAYERS.renameTags)?.filter).toEqual(['!=', ['get', 'former'], '']);
+    expect(fake.layers.get(LAYERS.newLabels)?.filter).toEqual([
+      'all',
+      ['any', ['get', 'highlighted'], ['get', 'closing']],
+      ['!', ['!=', ['get', 'former'], '']],
+    ]);
   });
 
-  test('notes under a label what the step does to its station: renamed, closed (for now), opened, reopened, or planned', () => {
+  test("writes a renamed station's tag: that it was renamed, its old name dimmed, its new one large, and its own language's under it", () => {
+    const fake = fakeMap([{ id: 'water-name', type: 'symbol', source: 'tiles', layout: { 'text-font': ['Basemap Italic'] } }]);
+    const layer = new StationLayer(
+      fake.map,
+      () => [0, 0],
+      station => ({ name: station, otherNames: [] }),
+      compareLines,
+    );
+    layer.install(['Font']);
+    layer.applyPalette(PALETTES.light);
+    expect(sectionLooks(labelIn(fake, { highlighted: true, former: 'Old A', local: 'Á' }, LAYERS.renameTags))).toEqual([
+      ['RENAMED', '', 0.55, mapColor(PALETTES.light.basemapText)],
+      ['\nOld A', '', 0.8, mapColor(PALETTES.light.basemapText)],
+      ['\nA', '', 1.15, ''],
+      ['\nÁ', 'Basemap Italic', 0.75, mapColor(PALETTES.light.localLabel)],
+    ]);
+  });
+
+  test("stands a tag on a box in the labels' halo colour, an image MapLibre colours and stretches round the text", () => {
+    const { fake, layer } = installed();
+    const tag = fake.layers.get(LAYERS.renameTags);
+    expect(tag?.layout).toMatchObject({ 'icon-image': TAG_IMAGE.id, 'icon-text-fit': 'both', 'text-allow-overlap': true, 'icon-allow-overlap': true });
+    expect(tag?.paint).toMatchObject({ 'icon-color': PALETTES.light.labelHalo, 'text-color': PALETTES.light.label });
+    expect(fake.icons.get(TAG_IMAGE.id)?.options).toMatchObject({ sdf: true });
+    layer.applyPalette(PALETTES.dark);
+    expect(fake.layers.get(LAYERS.renameTags)?.paint['icon-color']).toBe(PALETTES.dark.labelHalo);
+  });
+
+  test('notes under a label what the step does to its station: closed (for now), opened, reopened, or planned', () => {
     const { fake } = installed();
     const label = (properties: Partial<StationProperties>) =>
       labelIn(fake, properties)
         .map(section => section.text)
         .join('');
-    expect(label({ highlighted: true, former: 'Old A' })).toBe('A\nformerly Old A');
     expect(label({ closing: true })).toBe('A\nclosed');
     expect(label({ highlighted: true })).toBe('A\nopened');
     expect(label({ closing: true, spell: true })).toBe('A\nclosed for now');
@@ -266,12 +298,12 @@ describe('StationLayer', () => {
     expect(fake.data.get(SOURCES.selection)).toEqual({ type: 'FeatureCollection', features: [] });
 
     layer.showLabels(false);
-    expect(fake.layers.get(LAYERS.labels)?.layout.visibility).toBe('none');
-    expect(fake.layers.get(LAYERS.newLabels)?.layout.visibility).toBe('none');
+    for (const named of [LAYERS.labels, LAYERS.newLabels, LAYERS.renameTags]) expect(fake.layers.get(named)?.layout.visibility).toBe('none');
 
     layer.fade(true);
     expect(fake.layers.get(LAYERS.stations)?.paint['circle-stroke-opacity']).toEqual(['*', 0.25, ['coalesce', ['feature-state', 'opacity'], 1]]);
     expect(fake.layers.get(LAYERS.labels)?.paint['text-opacity']).toEqual(['*', 0, ['coalesce', ['feature-state', 'labelOpacity'], 1]]);
+    expect(fake.layers.get(LAYERS.renameTags)?.paint['icon-opacity']).toEqual(['*', 0, ['coalesce', ['feature-state', 'labelOpacity'], 1]]);
     layer.fade(false);
     expect(fake.layers.get(LAYERS.labels)?.paint['text-opacity']).toEqual(['*', 1, ['coalesce', ['feature-state', 'labelOpacity'], 1]]);
     expect(fake.layers.get(LAYERS.labels)?.paint['text-color']).toBe(PALETTES.light.label);

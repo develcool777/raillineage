@@ -45,3 +45,27 @@ export const namedLabel = (map: MapLibreMap, palette: Palette, name: ExpressionS
     ...(note ? [below(note), { 'font-scale': 0.8, 'text-color': palette.basemapText }] : []),
   ] as LabelText;
 };
+
+/**
+ * A renamed station's tag, as it takes its new name: over it, small, that it is renamed, then the name
+ * it had, quieter, as the basemap's own labels; then its new name, larger than any label on the map;
+ * under that, its names in other languages, as `namedLabel` writes them.
+ *
+ * @param map - The map, with its style loaded: its italic.
+ * @param palette - The theme's colours.
+ * @returns The tag's text.
+ */
+export const renameTagLabel = (map: MapLibreMap, palette: Palette): LabelText => {
+  const italic: ExpressionSpecification = ['literal', basemapItalicFont(map)];
+  return [
+    'format',
+    'RENAMED',
+    { 'font-scale': 0.55, 'text-color': palette.basemapText },
+    below(['get', 'former']),
+    { 'font-scale': 0.8, 'text-color': palette.basemapText },
+    below(['get', 'name']),
+    { 'font-scale': 1.15 },
+    below(['get', 'local']),
+    { 'font-scale': 0.75, 'text-font': italic, 'text-color': palette.localLabel },
+  ] as LabelText;
+};

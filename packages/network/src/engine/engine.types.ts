@@ -86,8 +86,11 @@ export type StationCloseStep = StepBase & { kind: 'stationClose'; station: Stati
 /** Lines stop calling at a station for a spell while still running through it: back on every one of them by `until`. */
 export type StationSuspendStep = StepBase & { kind: 'stationSuspend'; station: StationId; lines: LineId[]; until: number };
 
-/** A station takes a new name. */
-export type RenameStep = StepBase & { kind: 'rename'; station: StationId; from: string; to: string };
+/** A station takes a new name: what it was called the day before, and what it is called from the day. */
+export type StationRename = { station: StationId; from: string; to: string };
+
+/** Stations take new names: every one renamed on the day, together, so a city renaming many at once is one change. */
+export type RenameStep = StepBase & { kind: 'rename'; renames: StationRename[] };
 
 /** Lines stop being drawn as another line (a branch becoming its own line, one line splitting into several). */
 export type IdentityStep = StepBase & { kind: 'identity'; lines: LineId[]; text: string };
