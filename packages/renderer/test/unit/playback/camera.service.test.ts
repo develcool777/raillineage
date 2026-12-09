@@ -18,7 +18,7 @@ import {
 } from '../../../src/playback/camera.constants';
 import { CameraDirector } from '../../../src/playback/camera.service';
 import type { CameraSettings } from '../../../src/playback/camera.types';
-import { RENAME_TAG_ROOM } from '../../../src/steps/animation.constants';
+import { STATION_CARD_ROOM } from '../../../src/steps/animation.constants';
 import type { StepAnimation } from '../../../src/steps/animation.service';
 import type { ViewMode } from '../../../src/transitMap.types';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
@@ -242,18 +242,18 @@ describe('CameraDirector', () => {
     expect(fake.moves).toHaveLength(1);
   });
 
-  test('keeps room beside renamed stations for their tags, written to their right, and pans to make it where it is short', () => {
+  test('keeps room beside renamed stations for their cards, written to their right, and pans to make it where it is short', () => {
     const { fake, camera, animation, coordOf } = stepAfter('1924-01-01');
     expect(animation.step.kind).toBe('rename');
     camera.focusStep(animation, new Set(), coordOf, 1000);
     expect(fake.moves[0]?.options.padding).toEqual({
-      top: PADDING.top + RENAME_TAG_ROOM.top!,
-      right: PADDING.right + RENAME_TAG_ROOM.right!,
-      bottom: PADDING.bottom + RENAME_TAG_ROOM.bottom!,
+      top: PADDING.top + STATION_CARD_ROOM.top!,
+      right: PADDING.right + STATION_CARD_ROOM.right!,
+      bottom: PADDING.bottom + STATION_CARD_ROOM.bottom!,
       left: PADDING.left,
     });
-    // Close and in view, but too near the right edge for its tag: a pan. About 260 pixels right of the
-    // middle, in a 1000-pixel view, it would do but for its tag.
+    // Close and in view, but too near the right edge for its card: a pan. About 260 pixels right of the
+    // middle, in a 1000-pixel view, it would do but for its card.
     fake.view.zoom = 13;
     fake.view.center = coordOf('d');
     expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(0);
@@ -361,28 +361,34 @@ describe('CameraDirector', () => {
     expect(fake.moves).toEqual([]);
   });
 
-  test("moves for a lone station inside the app's padding on any side, though no panel covers it", () => {
+  test("moves for a lone station inside the app's padding, and its card's room, on any side, though no panel covers it", () => {
     const { fake, camera, animation, coordOf } = stepAfter('1915-01-01');
+    expect(animation.cameraRoom).toBe(STATION_CARD_ROOM);
     fake.view.zoom = 13;
     const [longitude, latitude] = coordOf('c');
     const scale = (512 / 360) * 2 ** 13;
     // The view's centre that draws C at a pixel: the stand-in's projection, 1.6× taller in latitude.
     const centreFor = (x: number, y: number): [number, number] => [longitude - (x - 500) / scale, latitude + (y - 300) / (scale * 1.6)];
-    // Inside the padding (top 10, right 20, bottom 30, left 40) on each side, then clear of it.
+    // The edges the station keeps inside, in the 1000 × 600 view: the padding, and its card's room to its right, above and below.
+    const left = PADDING.left;
+    const right = 1000 - PADDING.right - STATION_CARD_ROOM.right!;
+    const top = PADDING.top + STATION_CARD_ROOM.top!;
+    const bottom = 600 - PADDING.bottom - STATION_CARD_ROOM.bottom!;
+    // Just past each edge, then just inside it.
     for (const [x, y] of [
-      [30, 300],
-      [990, 300],
-      [500, 5],
-      [500, 585],
+      [left - 10, 300],
+      [right + 10, 300],
+      [500, top - 10],
+      [500, bottom + 10],
     ] as const) {
       fake.view.center = centreFor(x, y);
       expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(1000);
     }
     for (const [x, y] of [
-      [50, 300],
-      [970, 300],
-      [500, 20],
-      [500, 560],
+      [left + 10, 300],
+      [right - 10, 300],
+      [500, top + 10],
+      [500, bottom - 10],
     ] as const) {
       fake.view.center = centreFor(x, y);
       expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(0);

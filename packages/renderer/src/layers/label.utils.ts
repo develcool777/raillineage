@@ -47,21 +47,36 @@ export const namedLabel = (map: MapLibreMap, palette: Palette, name: ExpressionS
 };
 
 /**
- * A renamed station's tag, as it takes its new name: over it, small, that it is renamed, then the name
- * it had, quieter, as the basemap's own labels; then its new name, larger than any label on the map;
- * under that, its names in other languages, as `namedLabel` writes them.
+ * A station's card, as it changes of its own: over its name, small, in the colour of the kind of change,
+ * what it does (`StationChange`'s words: "closes until 1926", "renamed"); renamed, the name it had,
+ * quieter, as the basemap's own labels; then its name, larger than any label on the map; under that,
+ * its names in other languages, as `namedLabel` writes them.
  *
  * @param map - The map, with its style loaded: its italic.
  * @param palette - The theme's colours.
- * @returns The tag's text.
+ * @returns The card's text.
  */
-export const renameTagLabel = (map: MapLibreMap, palette: Palette): LabelText => {
+export const stationCardLabel = (map: MapLibreMap, palette: Palette): LabelText => {
   const italic: ExpressionSpecification = ['literal', basemapItalicFont(map)];
+  const { infill, stationResume, stationClose, stationSuspend, rename } = palette.changes;
+  const changeColor: ExpressionSpecification = [
+    'match',
+    ['get', 'changeKind'],
+    'infill',
+    infill,
+    'stationResume',
+    stationResume,
+    'stationClose',
+    stationClose,
+    'stationSuspend',
+    stationSuspend,
+    rename,
+  ];
   return [
     'format',
-    'RENAMED',
-    { 'font-scale': 0.55, 'text-color': palette.basemapText },
-    below(['get', 'former']),
+    ['upcase', ['get', 'change']],
+    { 'font-scale': 0.55, 'text-color': changeColor },
+    below(['get', 'formerName']),
     { 'font-scale': 0.8, 'text-color': palette.basemapText },
     below(['get', 'name']),
     { 'font-scale': 1.15 },

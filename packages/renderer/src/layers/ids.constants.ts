@@ -48,7 +48,7 @@ export const LAYERS = {
   stations: 'rt-stations',
   labels: 'rt-labels',
   newLabels: 'rt-new-labels',
-  renameTags: 'rt-rename-tags',
+  stationCards: 'rt-station-cards',
   routeCasing: 'rt-route-casing',
   routeLine: 'rt-route-line',
   routeWalk: 'rt-route-walk',
@@ -77,10 +77,10 @@ export const PLANNED_DASHES = [1.2, 1];
 export const BOLD_PLANNED_DASHES = [2.4, 0.8];
 
 /**
- * The box a renamed station's tag stands on (`tagImage`): its id, its side and its corners' radius in
+ * The box a station's card stands on (`cardImage`): its id, its side and its corners' radius in
  * the image's pixels, and those to a screen pixel, so it is sharp on a video's.
  */
-export const TAG_IMAGE = { id: 'rt-tag', size: 64, radius: 12, pixelRatio: 2 } as const;
+export const CARD_IMAGE = { id: 'rt-card', size: 64, radius: 12, pixelRatio: 2 } as const;
 
 /** Ordinary station labels show from this zoom; new stations are labelled at any zoom. */
 export const LABEL_MIN_ZOOM = 12;

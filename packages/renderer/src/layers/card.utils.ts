@@ -1,6 +1,6 @@
 import { clamp } from '@raillineage/core/number.utils';
-import { TAG_IMAGE } from './ids.constants';
-import type { TagImage } from './tag.types';
+import type { CardImage } from './card.types';
+import { CARD_IMAGE } from './ids.constants';
 
 /**
  * How far a signed distance runs in the image's alpha, pixels: MapLibre's own SDF radius, each pixel
@@ -8,7 +8,7 @@ import type { TagImage } from './tag.types';
  */
 const SDF_RADIUS = 8;
 
-/** Where the tag's edge falls in its alpha, as MapLibre draws an SDF: inside above it, outside below. */
+/** Where the card's edge falls in its alpha, as MapLibre draws an SDF: inside above it, outside below. */
 const SDF_EDGE = 0.75;
 
 /**
@@ -27,14 +27,14 @@ const outsideBox = (x: number, y: number, half: number, radius: number): number 
 };
 
 /**
- * The box a tag on the map stands on, as MapLibre takes an image: a rounded square as a signed
+ * The box a card on the map stands on, as MapLibre takes an image: a rounded square as a signed
  * distance field (`sdf`), so a layer colours it with the theme (`icon-color`), sharp at any size; its
  * middle stretching to fit the text over it (`icon-text-fit`), its corners kept round.
  *
  * @returns The image, and how MapLibre lays it out.
  */
-export const tagImage = (): TagImage => {
-  const { size, radius, pixelRatio } = TAG_IMAGE;
+export const cardImage = (): CardImage => {
+  const { size, radius, pixelRatio } = CARD_IMAGE;
   const half = size / 2 - SDF_RADIUS;
   const data = new Uint8Array(size * size * 4);
   for (let row = 0; row < size; row++)

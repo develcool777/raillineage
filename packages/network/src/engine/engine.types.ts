@@ -92,6 +92,20 @@ export type StationRename = { station: StationId; from: string; to: string };
 /** Stations take new names: every one renamed on the day, together, so a city renaming many at once is one change. */
 export type RenameStep = StepBase & { kind: 'rename'; renames: StationRename[] };
 
+/**
+ * A change a station has of its own, in words, as the map's card at the station says it: it opens or
+ * closes on lines running through it, for good or for a spell, or it is renamed. A stretch's stations
+ * have none: theirs is a line's change, which its caption tells.
+ */
+export type StationChange = {
+  station: StationId;
+  kind: (InfillStep | StationResumeStep | StationCloseStep | StationSuspendStep | RenameStep)['kind'];
+  /** What it does, as its caption says it: "opens", "reopens after 11 years", "closes until 1926", "renamed". */
+  said: string;
+  /** The name it had, renamed; `null` for any other change. */
+  formerName: string | null;
+};
+
 /** Lines stop being drawn as another line (a branch becoming its own line, one line splitting into several). */
 export type IdentityStep = StepBase & { kind: 'identity'; lines: LineId[]; text: string };
 

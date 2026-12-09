@@ -1,3 +1,4 @@
+import type { StationChange } from '@raillineage/network/engine.types';
 import type { StationId } from '@raillineage/schema/network.types';
 import type { StationLines } from './snapshot.types';
 
@@ -15,10 +16,8 @@ export type StationFrame = {
   highlighted: Set<StationId>;
   /** Station → opacity while it closes. */
   fading: Map<StationId, number>;
-  /** Station → the name it had, while it is renamed. */
-  renamed: Map<StationId, string>;
-  /** Stations closing for a spell, or reopening after one, in the step playing. */
-  spells: Set<StationId>;
+  /** Station → what it does of its own in the playing step: written on its card. */
+  changed: Map<StationId, StationChange>;
   /** Opacity of new stations' labels: fades out at the end of their step. */
   newLabelOpacity: number;
   /** Show every station at once, with no pop-in (after a jump in time, a toggle or a theme change). */

@@ -1,7 +1,7 @@
 import { expression, latest } from '@maplibre/maplibre-gl-style-spec';
 import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { LAYERS, POP_IN_MS, PULSE_MS, SOURCES, TAG_IMAGE } from '../../../src/layers/ids.constants';
+import { CARD_IMAGE, LAYERS, POP_IN_MS, PULSE_MS, SOURCES } from '../../../src/layers/ids.constants';
 import type { PointFeature, PulseLook, PulseProperties, StationLook, StationProperties } from '../../../src/layers/snapshot.types';
 import { StationLayer } from '../../../src/layers/stations.service';
 import type { StationFrame } from '../../../src/layers/stations.types';
@@ -33,8 +33,7 @@ const frameOf = (overrides: Partial<StationFrame>): StationFrame => ({
   planned: new Set(),
   highlighted: new Set(),
   fading: new Map(),
-  renamed: new Map(),
-  spells: new Set(),
+  changed: new Map(),
   newLabelOpacity: 1,
   instant: false,
   stepPlaying: false,
@@ -67,11 +66,12 @@ const labelIn = (fake: ReturnType<typeof fakeMap>, properties: Partial<StationPr
   labelSections(fake.layers.get(layer)?.layout['text-field'], {
     name: 'A',
     local: '',
-    former: '',
+    change: '',
+    changeKind: '',
+    formerName: '',
     closing: false,
     highlighted: false,
     planned: false,
-    spell: false,
     ...properties,
   });
 
@@ -158,39 +158,52 @@ describe('StationLayer', () => {
     expect(dots(fake)[0]?.properties.scale).toBeCloseTo(0);
   });
 
-  test('tags a renamed station with the name it had, and labels a closing one closed, its name up while its dot goes and a ring closing in', () => {
+  test("cards a station changing of its own with what it does, and labels a line's closing station closed, its name up while its dot goes and a ring closing in", () => {
     const { fake, layer } = installed();
     const stations = new Map([
       [stationId('a'), new Map([[lineId('red'), '#f00']])],
       [stationId('bb'), new Map([[lineId('red'), '#f00']])],
+      [stationId('ccc'), new Map([[lineId('red'), '#f00']])],
     ]);
     layer.update(frameOf({ stations, instant: true }));
     const step = {
       stations,
       highlighted: new Set([stationId('a')]),
-      renamed: new Map([[stationId('a'), 'Old A']]),
+      changed: new Map([
+        [stationId('a'), { station: stationId('a'), kind: 'rename' as const, said: 'renamed', formerName: 'Old A' }],
+        // Closing on one line, another still calling: its dot stays, its card says it closes.
+        [stationId('ccc'), { station: stationId('ccc'), kind: 'stationClose' as const, said: 'closes', formerName: null }],
+      ]),
       fading: new Map([[stationId('bb'), 0]]),
       stepPlaying: true,
+      newLabelOpacity: 0.5,
     };
     layer.update(frameOf({ ...step, now: 0 }));
     layer.update(frameOf({ ...step, now: PULSE_MS / 4 }));
-    const [renamed, closing] = dots(fake);
-    expect(renamed?.properties).toMatchObject({ former: 'Old A', closing: false, highlighted: true });
-    expect(closing?.properties).toMatchObject({ former: '', closing: true, opacity: 0, labelOpacity: 1 });
+    const [renamed, closing, closingHere] = dots(fake);
+    expect(renamed?.properties).toMatchObject({ change: 'renamed', changeKind: 'rename', formerName: 'Old A', closing: false, highlighted: true });
+    expect(closing?.properties).toMatchObject({ change: '', changeKind: '', formerName: '', closing: true, opacity: 0, labelOpacity: 0.5 });
+    // Its card fades as the step ends, as a new station's label does.
+    expect(closingHere?.properties).toMatchObject({
+      change: 'closes',
+      changeKind: 'stationClose',
+      formerName: '',
+      closing: false,
+      opacity: 1,
+      labelOpacity: 0.5,
+    });
     // The new station's ring grows; the closing one's shrinks.
     const radii = pulses(fake).map(pulse => pulse.properties.radius);
     expect(radii).toHaveLength(2);
     expect(radii[0]).toBeLessThan(radii[1]!);
-    // Both named at any zoom, the rest only when close: the renamed one by its tag, the closing one by its label.
-    expect(fake.layers.get(LAYERS.renameTags)?.filter).toEqual(['!=', ['get', 'former'], '']);
-    expect(fake.layers.get(LAYERS.newLabels)?.filter).toEqual([
-      'all',
-      ['any', ['get', 'highlighted'], ['get', 'closing']],
-      ['!', ['!=', ['get', 'former'], '']],
-    ]);
+    // Named at any zoom, the rest only when close: those changing of their own by their cards, the closing one by its label.
+    const carded = ['!=', ['get', 'change'], ''];
+    expect(fake.layers.get(LAYERS.stationCards)?.filter).toEqual(carded);
+    expect(fake.layers.get(LAYERS.newLabels)?.filter).toEqual(['all', ['any', ['get', 'highlighted'], ['get', 'closing']], ['!', carded]]);
+    expect(fake.layers.get(LAYERS.labels)?.filter).toEqual(['!', ['any', ['get', 'highlighted'], ['get', 'closing'], carded]]);
   });
 
-  test("writes a renamed station's tag: that it was renamed, its old name dimmed, its new one large, and its own language's under it", () => {
+  test("writes a station's card: what it does, in its kind's colour; renamed, its old name dimmed; its name large, and its own language's under it", () => {
     const fake = fakeMap([{ id: 'water-name', type: 'symbol', source: 'tiles', layout: { 'text-font': ['Basemap Italic'] } }]);
     const layer = new StationLayer(
       fake.map,
@@ -200,25 +213,34 @@ describe('StationLayer', () => {
     );
     layer.install(['Font']);
     layer.applyPalette(PALETTES.light);
-    expect(sectionLooks(labelIn(fake, { highlighted: true, former: 'Old A', local: 'Á' }, LAYERS.renameTags))).toEqual([
-      ['RENAMED', '', 0.55, mapColor(PALETTES.light.basemapText)],
+    expect(
+      sectionLooks(labelIn(fake, { highlighted: true, change: 'renamed', changeKind: 'rename', formerName: 'Old A', local: 'Á' }, LAYERS.stationCards)),
+    ).toEqual([
+      ['RENAMED', '', 0.55, mapColor(PALETTES.light.changes.rename)],
       ['\nOld A', '', 0.8, mapColor(PALETTES.light.basemapText)],
       ['\nA', '', 1.15, ''],
       ['\nÁ', 'Basemap Italic', 0.75, mapColor(PALETTES.light.localLabel)],
     ]);
+    const header = (changeKind: StationProperties['changeKind']) =>
+      sectionLooks(labelIn(fake, { change: 'closes until 1926', changeKind }, LAYERS.stationCards))[0];
+    expect(header('stationSuspend')).toEqual(['CLOSES UNTIL 1926', '', 0.55, mapColor(PALETTES.light.changes.stationSuspend)]);
+    expect((['infill', 'stationResume', 'stationClose'] as const).map(kind => header(kind)?.[3])).toEqual(
+      [PALETTES.light.changes.infill, PALETTES.light.changes.stationResume, PALETTES.light.changes.stationClose].map(mapColor),
+    );
+    expect(sectionLooks(labelIn(fake, { change: 'opens', changeKind: 'infill' }, LAYERS.stationCards)).map(([text]) => text)).toEqual(['OPENS', '\nA']);
   });
 
-  test("stands a tag on a box in the labels' halo colour, an image MapLibre colours and stretches round the text", () => {
+  test("stands a card on a box in the labels' halo colour, an image MapLibre colours and stretches round the text", () => {
     const { fake, layer } = installed();
-    const tag = fake.layers.get(LAYERS.renameTags);
-    expect(tag?.layout).toMatchObject({ 'icon-image': TAG_IMAGE.id, 'icon-text-fit': 'both', 'text-allow-overlap': true, 'icon-allow-overlap': true });
-    expect(tag?.paint).toMatchObject({ 'icon-color': PALETTES.light.labelHalo, 'text-color': PALETTES.light.label });
-    expect(fake.icons.get(TAG_IMAGE.id)?.options).toMatchObject({ sdf: true });
+    const card = fake.layers.get(LAYERS.stationCards);
+    expect(card?.layout).toMatchObject({ 'icon-image': CARD_IMAGE.id, 'icon-text-fit': 'both', 'text-allow-overlap': true, 'icon-allow-overlap': true });
+    expect(card?.paint).toMatchObject({ 'icon-color': PALETTES.light.labelHalo, 'text-color': PALETTES.light.label });
+    expect(fake.icons.get(CARD_IMAGE.id)?.options).toMatchObject({ sdf: true });
     layer.applyPalette(PALETTES.dark);
-    expect(fake.layers.get(LAYERS.renameTags)?.paint['icon-color']).toBe(PALETTES.dark.labelHalo);
+    expect(fake.layers.get(LAYERS.stationCards)?.paint['icon-color']).toBe(PALETTES.dark.labelHalo);
   });
 
-  test('notes under a label what the step does to its station: closed (for now), opened, reopened, or planned', () => {
+  test("notes under a label what its line's step does to its station: closed, opened, or planned", () => {
     const { fake } = installed();
     const label = (properties: Partial<StationProperties>) =>
       labelIn(fake, properties)
@@ -226,8 +248,6 @@ describe('StationLayer', () => {
         .join('');
     expect(label({ closing: true })).toBe('A\nclosed');
     expect(label({ highlighted: true })).toBe('A\nopened');
-    expect(label({ closing: true, spell: true })).toBe('A\nclosed for now');
-    expect(label({ highlighted: true, spell: true })).toBe('A\nreopened');
     expect(label({ highlighted: true, planned: true })).toBe('A\nplanned');
     expect(label({})).toBe('A');
   });
@@ -298,12 +318,12 @@ describe('StationLayer', () => {
     expect(fake.data.get(SOURCES.selection)).toEqual({ type: 'FeatureCollection', features: [] });
 
     layer.showLabels(false);
-    for (const named of [LAYERS.labels, LAYERS.newLabels, LAYERS.renameTags]) expect(fake.layers.get(named)?.layout.visibility).toBe('none');
+    for (const named of [LAYERS.labels, LAYERS.newLabels, LAYERS.stationCards]) expect(fake.layers.get(named)?.layout.visibility).toBe('none');
 
     layer.fade(true);
     expect(fake.layers.get(LAYERS.stations)?.paint['circle-stroke-opacity']).toEqual(['*', 0.25, ['coalesce', ['feature-state', 'opacity'], 1]]);
     expect(fake.layers.get(LAYERS.labels)?.paint['text-opacity']).toEqual(['*', 0, ['coalesce', ['feature-state', 'labelOpacity'], 1]]);
-    expect(fake.layers.get(LAYERS.renameTags)?.paint['icon-opacity']).toEqual(['*', 0, ['coalesce', ['feature-state', 'labelOpacity'], 1]]);
+    expect(fake.layers.get(LAYERS.stationCards)?.paint['icon-opacity']).toEqual(['*', 0, ['coalesce', ['feature-state', 'labelOpacity'], 1]]);
     layer.fade(false);
     expect(fake.layers.get(LAYERS.labels)?.paint['text-opacity']).toEqual(['*', 1, ['coalesce', ['feature-state', 'labelOpacity'], 1]]);
     expect(fake.layers.get(LAYERS.labels)?.paint['text-color']).toBe(PALETTES.light.label);
