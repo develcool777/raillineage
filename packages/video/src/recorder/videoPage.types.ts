@@ -23,11 +23,12 @@ export type VideoPageState = 'loading' | 'ready' | 'playing' | 'done';
 export type TonePartial = { hz: number; toHz?: number; level: number };
 
 /**
- * A sound as a page asks for it: its partials summed, under one envelope, rising over `attackMs` and
+ * A sound as a page asks for it: its partials summed, under one envelope, rising over `attackMs`, held
+ * at its full level over `holdMs` if it says (a sound that lasts as long as what it goes with), and
  * dying away over `releaseMs` (to a thousandth, -60 dB). Said as data, so the recorder makes it the same
  * on every take, and knows nothing of what it means.
  */
-export type Tone = { partials: TonePartial[]; attackMs: number; releaseMs: number };
+export type Tone = { partials: TonePartial[]; attackMs: number; holdMs?: number; releaseMs: number };
 
 /** A sound to be heard in the video: the tone, at a gain, 0 to 1, from a time, ms since the page was started, on its clock. */
 export type SoundCue = { atMs: number; tone: Tone; gain: number };

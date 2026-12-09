@@ -18,7 +18,7 @@ import {
   UNTOUCHED_BASE,
 } from './animation.constants';
 import type { BaseNetwork, Phase, StepContext, StepDrawing, StepFrame, Stretch } from './animation.types';
-import { arrivalSeconds, chaseAlong, chaseKmAt, frontKmAt, growthSeconds, stretchOf } from './animation.utils';
+import { arrivalSeconds, chaseAlong, chaseKmAt, frontKmAt, growthSeconds, isRidden, stretchOf } from './animation.utils';
 
 /**
  * The growth a stretch's step draws along: an opening's or a return's, as it grows; a closure's or a
@@ -67,10 +67,7 @@ export class StepAnimation {
   public readonly holdSeconds: number;
   /** The stretch an opening grows or a closure retracts, for good or for a spell: `null` for any other kind. */
   public readonly stretch: Stretch | null;
-  /**
-   * Whether it runs as a train does, so a camera can ride along it: a stretch opening or closing for
-   * good. A spell's stretch is swept along at once, however long, seen from above.
-   */
+  /** Whether it runs as a train does, so a camera can ride along it (`isRidden`). */
   public readonly ridden: boolean;
   /** Room the camera keeps beside what it frames, pixels, for what the step writes there: a renamed station's tag. */
   public readonly cameraRoom: Partial<Padding>;
@@ -85,7 +82,7 @@ export class StepAnimation {
     const drawn = stretchGrowthOf(step, context);
     this.stretch = drawn && stretchOf(drawn.growth, drawn.lineSegments, drawn.retracts);
     this.track = new Set(drawn?.lineSegments);
-    this.ridden = step.kind === 'open' || step.kind === 'close';
+    this.ridden = isRidden(step.kind);
     this.cameraRoom = step.kind === 'rename' ? RENAME_TAG_ROOM : {};
     if (step.kind === 'open' || step.kind === 'close') {
       const stops = this.stretch?.stops ?? [];

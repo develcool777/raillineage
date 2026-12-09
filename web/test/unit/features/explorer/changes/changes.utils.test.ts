@@ -1,4 +1,5 @@
 import type { ChangeInfo } from '@raillineage/network/facts.types';
+import { lineId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { timeAt } from '@test/support/factories/timeState.utils';
 import { changeRows, changeState, currentChangeIndex, findChanges } from '~/features/explorer/changes/changes.utils';
@@ -17,6 +18,7 @@ const change = (index: number, year: number | null): ChangeInfo => ({
   time: year === null ? null : Date.UTC(year, 5, 1),
   title: `Change ${index}`,
   color: { light: '#000000', dark: '#000000' },
+  line: lineId('red'),
   stations: [],
 });
 

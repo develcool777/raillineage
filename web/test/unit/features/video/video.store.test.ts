@@ -4,11 +4,13 @@ import type { StepInfo } from '@raillineage/network/facts.types';
 import { AROUND_TINY } from '@raillineage/network/testing/boundaries';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import type { Network } from '@raillineage/schema/network.types';
+import { lineId } from '@raillineage/schema/testing/ids';
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, test } from 'vitest';
 import { timeAt } from '@test/support/factories/timeState.utils';
 import { mapOnStandIn, standInMap } from '@test/support/factories/transitMap.utils';
-import { soundCueOf } from '~/features/video/sound/sound.utils';
+import { SOUND_VOICES } from '~/features/video/sound/sound.constants';
+import { instrumentOf, toneOf } from '~/features/video/sound/sound.utils';
 import { OPENING_REVEAL_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
 import { useVideoStore } from '~/features/video/video.store';
 import type { VideoSize } from '~/features/video/video.types';
@@ -103,15 +105,15 @@ describe('VideoStore', () => {
     expect(store.pageState).toBe('done');
   });
 
-  test('asks for its sounds once started, timed from then: a swell as its title rises, a tick as a year goes by, a change as it starts to draw, each station as it appears', async () => {
+  test("asks for its sounds once started, timed from then: a swell as its title rises, a tick as a year goes by, a change as it starts to draw, each station as it appears on its line's instrument, a hum under a line growing", async () => {
     const { store } = await readyVideo();
-    const opening = { kind: 'open', time: null, title: 'A line', stations: [] } as unknown as StepInfo;
+    const opening = { kind: 'open', time: null, title: 'A line', line: lineId('red'), stations: [] } as unknown as StepInfo;
     store.SET_STEP(opening);
     store.SET_STATIONS_SHOWN(1);
-    expect(store.sounds).toEqual([]);
+    expect(store.score.cues).toEqual([]);
     store.TICK(500);
     store.START();
-    expect(store.sounds).toEqual([soundCueOf('swell', 0, 0)]);
+    expect(store.score.cues).toEqual([{ atMs: 0, tone: SOUND_VOICES.swell.tone, gain: SOUND_VOICES.swell.gain }]);
     store.TICK(500 + TITLE_MS);
     expect(store.scene).toBe('history');
     /**
@@ -134,15 +136,24 @@ describe('VideoStore', () => {
     store.TICK(500 + since(2500));
     store.SET_STATIONS_SHOWN(3);
     store.SET_STATIONS_SHOWN(3);
-    // A year is heard as it goes by, not as the clock moves within it; the change once, as it starts to draw; a station each time more appear.
-    expect(store.sounds.slice(1)).toEqual([
-      soundCueOf('year', since(1000), 0),
-      soundCueOf('opens', since(2000), 0),
-      soundCueOf('station', since(2000), 1),
-      soundCueOf('station', since(2500), 2),
+    store.TICK(500 + since(3000));
+    store.SET_TIME(timeAt({ time: Date.UTC(1961, 0, 1), cursor: 0, progress: 1 }));
+    // The red line, the city's first, plays the first instrument.
+    const red = instrumentOf(lineId('red'), [lineId('red')]);
+    const { tone: ride, gain: rideGain } = SOUND_VOICES.ride;
+    // A year is heard as it goes by, not as the clock moves within it; the change once, as it starts to
+    // draw; a station each time more appear; the hum from the start of the drawing, a leg to each station, until it is drawn.
+    expect(store.score.cues.slice(1)).toEqual([
+      { atMs: since(1000), tone: SOUND_VOICES.year.tone, gain: SOUND_VOICES.year.gain },
+      { atMs: since(2000), tone: toneOf('opens', 0, red), gain: SOUND_VOICES.opens.gain },
+      { atMs: since(2000), tone: toneOf('station', 1, red), gain: SOUND_VOICES.station.gain },
+      { atMs: since(2000), tone: { ...ride, holdMs: 0 }, gain: rideGain },
+      { atMs: since(2500), tone: toneOf('station', 2, red), gain: SOUND_VOICES.station.gain },
+      { atMs: since(2000), tone: { ...ride, holdMs: 500 - ride.attackMs }, gain: rideGain },
+      { atMs: since(2500), tone: { ...ride, holdMs: 500 - ride.attackMs }, gain: rideGain },
     ]);
     store.OPEN({ network: tinyNetwork(), size: { width: 1920, height: 1080 }, viewMode: '3d', speed: 2, outline: OUTLINE, plan: null });
-    expect(store.sounds).toEqual([]);
+    expect(store.score.cues).toEqual([]);
   });
 
   /**

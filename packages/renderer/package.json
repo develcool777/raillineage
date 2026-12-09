@@ -13,6 +13,7 @@
     "./transitMap.service": "./src/transitMap.service.ts",
     "./transitMap.types": "./src/transitMap.types.ts",
     "./transitMap.utils": "./src/transitMap.utils.ts",
+    "./animation.utils": "./src/steps/animation.utils.ts",
     "./transitMap.css": "./src/transitMap.css",
     "./basemapStill.constants": "./src/still/basemap.constants.ts",
     "./basemapStill.service": "./src/still/basemap.service.ts",

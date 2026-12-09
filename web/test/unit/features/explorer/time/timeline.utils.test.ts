@@ -1,4 +1,5 @@
 import type { ChangeInfo } from '@raillineage/network/facts.types';
+import { lineId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import type { TimelineScale } from '~/features/explorer/time/timeline.types';
 import { positionOf, targetAt, thumbPosition, timelineLabels, timelineTicks } from '~/features/explorer/time/timeline.utils';
@@ -15,6 +16,7 @@ const change = (index: number, time: number | null, kind: ChangeInfo['kind'] = '
   kind,
   title: `Change ${index}`,
   color: { light: '#ff0000', dark: '#ff0000' },
+  line: lineId('red'),
   stations: [],
 });
 

@@ -35,6 +35,7 @@ const change = (index: number, year: number | null): ChangeInfo => ({
   time: year === null ? null : Date.UTC(year, 5, 1),
   title: `Change ${index}`,
   color: { light: '#000000', dark: '#000000' },
+  line: lineId('red'),
   stations: [],
 });
 

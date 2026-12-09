@@ -1,5 +1,5 @@
 import type { TonePartial } from '@raillineage/video/videoPage.types';
-import type { SoundVoice, VideoSound } from '~/features/video/sound/sound.types';
+import type { LineInstrument, SoundVoice, VideoSound } from '~/features/video/sound/sound.types';
 
 /** The notes the video plays, Hz: C major's, on its pentatonic scale, which no two notes of clash on. */
 const NOTE = {
@@ -17,6 +17,7 @@ const NOTE = {
   G5: 783.99,
   A5: 880,
   C6: 1046.5,
+  A6: 1760,
 };
 
 /**
@@ -40,16 +41,87 @@ const chordOf = (notes: number[]): TonePartial[] =>
 export const MELODY: readonly number[] = [NOTE.C5, NOTE.E5, NOTE.G5, NOTE.A5, NOTE.G5, NOTE.E5, NOTE.D5, NOTE.G5, NOTE.C6, NOTE.A5, NOTE.G5, NOTE.E5];
 
 /**
- * How each sound is heard. Each station appearing is a bar struck, a marimba's (its fundamental and
- * fourth harmonic), on the melody's next note; a line opening the same an octave under, longer, a bass
- * note its stations run over. Something
- * closing falls a third; a name or a colour changed is a tick, as is a year going by, quieter. The
- * title and a plan rise on a slow chord, major for the history, minor for what is only planned; a
- * panel pops in; the end card rings out on the chord the history rose on, an octave up.
+ * The instruments the city's lines play their stations on, in the network's order of lines, round again
+ * after the last: each line heard as itself as it grows, all of them on the same melody.
+ */
+export const LINE_INSTRUMENTS: readonly LineInstrument[] = [
+  // A marimba's bar: its fundamental and its fourth harmonic.
+  {
+    partials: [
+      { hz: 1, level: 1 },
+      { hz: 4, level: 0.15 },
+    ],
+    releaseMs: 700,
+    octave: 1,
+  },
+  // A glockenspiel's: its bright overtones, out of tune with the note, ringing on.
+  {
+    partials: [
+      { hz: 1, level: 1 },
+      { hz: 2.76, level: 0.25 },
+      { hz: 5.4, level: 0.08 },
+    ],
+    releaseMs: 1100,
+    octave: 1,
+  },
+  // A harp's string plucked, an octave down: its harmonics, soon gone.
+  {
+    partials: [
+      { hz: 1, level: 1 },
+      { hz: 2, level: 0.4 },
+      { hz: 3, level: 0.18 },
+    ],
+    releaseMs: 550,
+    octave: 0.5,
+  },
+  // A vibraphone's, an octave down: its fourth harmonic soft, long.
+  {
+    partials: [
+      { hz: 1, level: 1 },
+      { hz: 4, level: 0.25 },
+      { hz: 10, level: 0.04 },
+    ],
+    releaseMs: 1400,
+    octave: 0.5,
+  },
+  // A kalimba's tine: its note and a high ping out of tune with it.
+  {
+    partials: [
+      { hz: 1, level: 1 },
+      { hz: 5.9, level: 0.18 },
+    ],
+    releaseMs: 450,
+    octave: 1,
+  },
+  // A soft whistle: all but a pure tone.
+  {
+    partials: [
+      { hz: 1, level: 1 },
+      { hz: 2, level: 0.08 },
+      { hz: 3, level: 0.04 },
+    ],
+    releaseMs: 600,
+    octave: 1,
+  },
+];
+
+/** How a sound is heard, as most are: its own tone, at its gain, never too soon after itself. */
+const VOICE = { melodic: false, instrumental: false } as const;
+
+/**
+ * How each sound is heard. Each station appearing is a note struck on its line's instrument
+ * (`LINE_INSTRUMENTS`), on the melody's next note; a line opening a bass note an octave under, longer,
+ * its stations running over it; and under a line growing or retracting as a train runs, a low hum, a leg of it from
+ * station to station, so it dips at each (`holdMs` set for each leg). Something closing for good falls
+ * a third; for a spell, a soft low thud; back after it, two notes rising. Stations renamed are two
+ * glassy notes, the old name and the new; lines' colours changed a tick, as is a year going by, much
+ * quieter, and never more than a few a second. The title and a plan rise on a slow chord, major for the
+ * history, minor for what is only planned; a panel pops in; the end card rings out on the chord the
+ * history rose on, an octave up.
  */
 export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
-  swell: { tone: { partials: chordOf([NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4]), attackMs: 2500, releaseMs: 3500 }, gain: 0.5, gapMs: 0, melodic: false },
-  planSwell: { tone: { partials: chordOf([NOTE.A2, NOTE.E3, NOTE.A3, NOTE.C4]), attackMs: 1500, releaseMs: 3000 }, gain: 0.5, gapMs: 0, melodic: false },
+  swell: { ...VOICE, tone: { partials: chordOf([NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4]), attackMs: 2500, releaseMs: 3500 }, gain: 0.5, gapMs: 0 },
+  planSwell: { ...VOICE, tone: { partials: chordOf([NOTE.A2, NOTE.E3, NOTE.A3, NOTE.C4]), attackMs: 1500, releaseMs: 3000 }, gain: 0.5, gapMs: 0 },
   opens: {
     tone: {
       partials: [
@@ -62,21 +134,19 @@ export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
     gain: 0.45,
     gapMs: 110,
     melodic: true,
+    instrumental: false,
   },
+  // Struck on its line's instrument, which gives its partials and how long it rings.
   station: {
-    tone: {
-      partials: [
-        { hz: 1, level: 1 },
-        { hz: 4, level: 0.15 },
-      ],
-      attackMs: 4,
-      releaseMs: 700,
-    },
+    tone: { partials: [], attackMs: 4, releaseMs: 0 },
     gain: 0.27,
     gapMs: 110,
     melodic: true,
+    instrumental: true,
   },
+  ride: { ...VOICE, tone: { partials: chordOf([NOTE.C3, NOTE.G3]), attackMs: 140, releaseMs: 260 }, gain: 0.08, gapMs: 0 },
   closes: {
+    ...VOICE,
     tone: {
       partials: [
         { hz: NOTE.G4, toHz: NOTE.E4, level: 1 },
@@ -87,9 +157,50 @@ export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
     },
     gain: 0.33,
     gapMs: 150,
-    melodic: false,
+  },
+  suspends: {
+    ...VOICE,
+    tone: {
+      partials: [
+        { hz: NOTE.E3, toHz: NOTE.C3, level: 1 },
+        { hz: NOTE.E3 * 2, toHz: NOTE.C3 * 2, level: 0.15 },
+      ],
+      attackMs: 6,
+      releaseMs: 650,
+    },
+    gain: 0.32,
+    gapMs: 150,
+  },
+  returnFrom: { ...VOICE, tone: { partials: chordOf([NOTE.E5]), attackMs: 4, releaseMs: 500 }, gain: 0.2, gapMs: 150 },
+  returnTo: { ...VOICE, tone: { partials: chordOf([NOTE.A5]), attackMs: 4, releaseMs: 900 }, gain: 0.22, gapMs: 150 },
+  renameFrom: {
+    ...VOICE,
+    tone: {
+      partials: [
+        { hz: NOTE.G5, level: 1 },
+        { hz: NOTE.G5 * 2.76, level: 0.2 },
+      ],
+      attackMs: 3,
+      releaseMs: 600,
+    },
+    gain: 0.13,
+    gapMs: 150,
+  },
+  renameTo: {
+    ...VOICE,
+    tone: {
+      partials: [
+        { hz: NOTE.C6, level: 1 },
+        { hz: NOTE.C6 * 2.76, level: 0.2 },
+      ],
+      attackMs: 3,
+      releaseMs: 1000,
+    },
+    gain: 0.15,
+    gapMs: 150,
   },
   changes: {
+    ...VOICE,
     tone: {
       partials: [
         { hz: 1568, level: 1 },
@@ -100,22 +211,22 @@ export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
     },
     gain: 0.12,
     gapMs: 150,
-    melodic: false,
   },
   year: {
+    ...VOICE,
     tone: {
       partials: [
-        { hz: 2637, level: 1 },
-        { hz: 5274, level: 0.2 },
+        { hz: NOTE.A6, level: 1 },
+        { hz: NOTE.A6 * 2, level: 0.15 },
       ],
       attackMs: 1,
-      releaseMs: 35,
+      releaseMs: 50,
     },
-    gain: 0.06,
-    gapMs: 90,
-    melodic: false,
+    gain: 0.035,
+    gapMs: 400,
   },
   panel: {
+    ...VOICE,
     tone: {
       partials: [
         { hz: NOTE.C6, level: 1 },
@@ -126,7 +237,9 @@ export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
     },
     gain: 0.18,
     gapMs: 0,
-    melodic: false,
   },
-  end: { tone: { partials: chordOf([NOTE.C4, NOTE.E4, NOTE.G4, NOTE.C5]), attackMs: 40, releaseMs: 4500 }, gain: 0.45, gapMs: 0, melodic: false },
+  end: { ...VOICE, tone: { partials: chordOf([NOTE.C4, NOTE.E4, NOTE.G4, NOTE.C5]), attackMs: 40, releaseMs: 4500 }, gain: 0.45, gapMs: 0 },
 };
+
+/** How long the second of two notes comes after the first, ms: a change coming back, or stations renamed. */
+export const SECOND_NOTE_MS = 180;

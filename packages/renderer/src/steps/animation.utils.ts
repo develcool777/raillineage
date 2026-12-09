@@ -4,10 +4,38 @@ import { sliceAlong } from '@raillineage/core/geometry.utils';
 import { clamp } from '@raillineage/core/number.utils';
 import { required } from '@raillineage/core/required.utils';
 import type { Growth, LineSegment, SegmentPlan } from '@raillineage/network/engine.types';
+import type { StepKind } from '@raillineage/network/facts.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import { emptyCollection } from '../layers/snapshot.utils';
 import { CHASE_AHEAD_KM, CHASE_BEHIND_KM, CHASE_SMOOTHING_KM, CHASE_STEADY_SAMPLES, CHASE_STEADY_SECONDS } from './animation.constants';
 import type { BaseNetwork, ChaseTarget, GrowthMove, GrowthPace, StepDrawing, Stretch } from './animation.types';
+
+/**
+ * Whether a kind of change runs as a train does, so a camera can ride along it, and a video hum under
+ * it: a stretch opening or closing for good. A spell's stretch is swept along at once, however long,
+ * seen from above; any other change is in place.
+ *
+ * @param kind - The change's kind.
+ * @returns Whether it is ridden.
+ */
+export const isRidden = (kind: StepKind): boolean => {
+  switch (kind) {
+    case 'open':
+    case 'close': {
+      return true;
+    }
+    case 'resume':
+    case 'suspend':
+    case 'infill':
+    case 'stationResume':
+    case 'stationClose':
+    case 'stationSuspend':
+    case 'rename':
+    case 'identity': {
+      return false;
+    }
+  }
+};
 
 /**
  * A drawing with nothing in it, for a frame to fill.

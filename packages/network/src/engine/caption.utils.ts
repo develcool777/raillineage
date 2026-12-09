@@ -133,6 +133,7 @@ const openCaption = (step: OpenStep | ResumeStep, context: CaptionContext): Omit
     // Where it starts, on the line before it; where it ends, on the line it makes.
     subtitle: `${name(stopNear(context, required(reach[0], 'first station reached').station, step.line, step.index))} – ${name(stopNear(context, required(reach.at(-1), 'last station reached').station, step.line, step.index + 1))}`,
     color: index.colorOf(step.line),
+    line: step.line,
     stations: reach.filter(reached => reached.isNew).map(reached => name(reached.station)),
   };
 };
@@ -155,6 +156,7 @@ const closeCaption = (step: CloseStep | SuspendStep, context: CaptionContext): O
     // Where it starts, on the line that stays; where it ends, on the line before it closes.
     subtitle: `${name(stopNear(context, required(reach[0], 'first station left').station, step.line, step.index + 1))} – ${name(stopNear(context, required(reach.at(-1), 'last station left').station, step.line, step.index))}`,
     color: context.index.colorOf(step.line),
+    line: step.line,
     stations: [],
   };
 };
@@ -192,11 +194,13 @@ const stationVerb = (step: StationStep): string => {
 const stationCaption = (step: StationStep, context: CaptionContext): Omit<StepInfo, 'time'> => {
   const lines = step.lines.map(line => drawnAs(context, step, line));
   const name = nameOn(context, step.station, step.time);
+  const first = required(lines[0], `line of a ${step.kind} step`);
   return {
     kind: step.kind,
     title: `${name} ${stationVerb(step)}`,
     subtitle: `on the ${lines.map(line => context.index.lineName(line.id)).join(' and ')}`,
-    color: required(lines[0], `line of a ${step.kind} step`).color,
+    color: first.color,
+    line: first.id,
     stations: step.kind === 'infill' || step.kind === 'stationResume' ? [name] : [],
   };
 };
@@ -219,13 +223,14 @@ const listed = (names: string[]): string => (names.length < 2 ? names.join('') :
  */
 const renameCaption = (step: RenameStep, context: CaptionContext): Omit<StepInfo, 'time'> => {
   const first = required(step.renames[0], 'a station renamed');
-  const [line] = context.index.lineSegmentsAt(first.station);
+  const { line } = required(context.index.lineSegmentsAt(first.station)[0], 'a line at a station renamed');
   const now = step.renames.map(({ station }) => nameOn(context, station, step.time));
   return {
     kind: 'rename',
     title: step.renames.length === 1 ? `${nameOn(context, first.station, step.time - DAY_MS)} renamed` : `${step.renames.length} stations renamed`,
     subtitle: `now ${listed(now)}`,
-    color: line ? context.index.colorOf(line.line) : { light: '#ffffff', dark: '#ffffff' },
+    color: context.index.colorOf(line),
+    line,
     stations: now,
   };
 };
@@ -237,12 +242,10 @@ const renameCaption = (step: RenameStep, context: CaptionContext): Omit<StepInfo
  * @param context - The network.
  * @returns Its caption.
  */
-const identityCaption = (step: IdentityStep, context: CaptionContext): Omit<StepInfo, 'time'> => ({
-  kind: 'identity',
-  title: step.text,
-  color: context.index.colorOf(required(step.lines[0], 'line of an identity step')),
-  stations: [],
-});
+const identityCaption = (step: IdentityStep, context: CaptionContext): Omit<StepInfo, 'time'> => {
+  const line = required(step.lines[0], 'line of an identity step');
+  return { kind: 'identity', title: step.text, color: context.index.colorOf(line), line, stations: [] };
+};
 
 /**
  * A change in words, as its caption says it: what happened, where, on which date, in its line's colour.
