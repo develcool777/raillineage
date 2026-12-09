@@ -86,6 +86,14 @@ export const CARD_IMAGE = { id: 'rt-card', size: 64, radius: 12, pixelRatio: 2 }
 export const LABEL_MIN_ZOOM = 12;
 
 /**
+ * The sides of its dot a name tries in turn, where the map may leave it out for want of room (a
+ * station's label, a reach's, a route's passed stop): right of it, then left, under and over it, so
+ * one crowded on its right moves rather than goes; left out only where all four are taken. Each is
+ * the side of the name nearest the dot, as MapLibre anchors it. A name always drawn sits right.
+ */
+export const NAME_SIDES: ('left' | 'right' | 'top' | 'bottom')[] = ['left', 'right', 'top', 'bottom'];
+
+/**
  * The closest zoom the overlay's sources are cut into tiles at: closer, MapLibre stretches those
  * tiles, still within a metre. A source sent new data each frame (a line growing) is cut again for
  * every tile in view: at street level in 3D, a score of them at zoom 18, a few at 14.

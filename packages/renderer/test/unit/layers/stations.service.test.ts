@@ -1,7 +1,7 @@
 import { expression, latest } from '@maplibre/maplibre-gl-style-spec';
 import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { CARD_IMAGE, LABEL_MIN_ZOOM, LAYERS, POP_IN_MS, PULSE_MS, SOURCES } from '../../../src/layers/ids.constants';
+import { CARD_IMAGE, LABEL_MIN_ZOOM, LAYERS, NAME_SIDES, POP_IN_MS, PULSE_MS, SOURCES } from '../../../src/layers/ids.constants';
 import type { PointFeature, PulseLook, PulseProperties, StationLook, StationProperties } from '../../../src/layers/snapshot.types';
 import { StationLayer } from '../../../src/layers/stations.service';
 import type { StationFrame } from '../../../src/layers/stations.types';
@@ -274,9 +274,16 @@ describe('StationLayer', () => {
   test('writes a name the step shows as the label it becomes once the step ends: its size, its place, its halo', () => {
     const { fake } = installed();
     const [plain, marked] = [LAYERS.labels, LAYERS.newLabels].map(id => fake.layers.get(id));
-    for (const property of ['text-size', 'text-offset', 'text-anchor', 'text-font', 'text-field'] as const)
+    for (const property of ['text-size', 'text-variable-anchor', 'text-radial-offset', 'text-font', 'text-field'] as const)
       expect(marked?.layout[property]).toEqual(plain?.layout[property]);
     expect(marked?.paint['text-halo-width']).toBe(plain?.paint['text-halo-width']);
+  });
+
+  test('moves a label crowded on the right of its dot to a free side, rather than leaving it out', () => {
+    const { fake } = installed();
+    expect(fake.layers.get(LAYERS.labels)?.layout['text-variable-anchor']).toBe(NAME_SIDES);
+    expect(NAME_SIDES[0]).toBe('left');
+    expect(new Set(NAME_SIDES)).toEqual(new Set(['left', 'right', 'top', 'bottom']));
   });
 
   test('keeps a name the step shows, close in, as the step ends, where it stays the label; farther out, where no label shows, it goes with the step', () => {

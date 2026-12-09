@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { LAYERS, SOURCES } from '../../../src/layers/ids.constants';
+import { LAYERS, NAME_SIDES, SOURCES } from '../../../src/layers/ids.constants';
 import type { RouteFeature } from '../../../src/layers/snapshot.types';
 import { pointFeature } from '../../../src/layers/snapshot.utils';
 import { PALETTES } from '../../../src/layers/theme.constants';
@@ -15,6 +15,8 @@ describe('RouteLayer', () => {
     layer.applyPalette(PALETTES.dark);
     expect(fake.layers.get(LAYERS.routeCasing)?.paint['line-color']).toBe(PALETTES.dark.labelHalo);
     expect(fake.layers.get(LAYERS.routeLabels)?.layout['text-font']).toEqual(['Font']);
+    // A stop passed may be crowded out: it moves to a free side of its dot first.
+    expect(fake.layers.get(LAYERS.routePassLabels)?.layout['text-variable-anchor']).toBe(NAME_SIDES);
 
     const ride: RouteFeature = {
       type: 'Feature',

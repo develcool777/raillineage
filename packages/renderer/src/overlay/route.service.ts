@@ -1,5 +1,5 @@
 import type { ExpressionSpecification, FilterSpecification, Map as MapLibreMap } from 'maplibre-gl';
-import { LAYERS, LINE_LAYOUT, SOURCES } from '../layers/ids.constants';
+import { LAYERS, LINE_LAYOUT, NAME_SIDES, SOURCES } from '../layers/ids.constants';
 import { namedLabel } from '../layers/label.utils';
 import { MapLayer } from '../layers/layer.service';
 import type { PointFeature, RouteFeature, RouteStopProperties } from '../layers/snapshot.types';
@@ -70,7 +70,13 @@ export class RouteLayer extends MapLayer {
       type: 'symbol',
       source: SOURCES.routeStops,
       filter: isPassed,
-      layout: { 'text-field': ['get', 'name'], 'text-font': font, 'text-size': byZoom(10.5, 13), 'text-anchor': 'left', 'text-offset': [0.8, 0] },
+      layout: {
+        'text-field': ['get', 'name'],
+        'text-font': font,
+        'text-size': byZoom(10.5, 13),
+        'text-variable-anchor': NAME_SIDES,
+        'text-radial-offset': 0.8,
+      },
       paint: { 'text-halo-width': 1.5 },
     });
     this.map.addLayer({

@@ -5,7 +5,7 @@ import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { ExpressionSpecification, Map as MapLibreMap, PointLike, SymbolLayerSpecification } from 'maplibre-gl';
 import { easeOutBack } from '../support/drawing.utils';
 import { cardImage } from './card.utils';
-import { BACKDROP_STATION_OPACITY, LABEL_MIN_ZOOM, LAYERS, POP_IN_MS, PULSE_GROWTH, PULSE_MS, SOURCES, CARD_IMAGE } from './ids.constants';
+import { BACKDROP_STATION_OPACITY, LABEL_MIN_ZOOM, LAYERS, NAME_SIDES, POP_IN_MS, PULSE_GROWTH, PULSE_MS, SOURCES, CARD_IMAGE } from './ids.constants';
 import { localNames, namedLabel, stationCardLabel } from './label.utils';
 import { MapLayer } from './layer.service';
 import type { PointFeature, PulseLook, PulseProperties, StationLines, StationLook, StationProperties } from './snapshot.types';
@@ -125,13 +125,14 @@ export class StationLayer extends MapLayer {
       },
     });
     // One look for every station's name, the step's or not: when a step ends, a name it showed becomes
-    // the station's label as it is, never a smaller one.
+    // the station's label as it is, never a smaller one. The step's are placed first and take no room,
+    // so they sit right of their dots; a label crowded there moves to a free side (`NAME_SIDES`).
     const label: SymbolLayerSpecification['layout'] = {
       'text-field': ['get', 'name'],
       'text-font': font,
-      'text-anchor': 'left',
       'text-size': byZoom(11, 14),
-      'text-offset': [0.9, 0],
+      'text-variable-anchor': NAME_SIDES,
+      'text-radial-offset': 0.9,
     };
     this.map.addLayer({
       id: LAYERS.labels,
