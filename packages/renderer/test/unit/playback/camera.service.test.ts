@@ -18,6 +18,7 @@ import {
 } from '../../../src/playback/camera.constants';
 import { CameraDirector } from '../../../src/playback/camera.service';
 import type { CameraSettings } from '../../../src/playback/camera.types';
+import { RENAME_TAG_ROOM } from '../../../src/steps/animation.constants';
 import type { StepAnimation } from '../../../src/steps/animation.service';
 import type { ViewMode } from '../../../src/transitMap.types';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
@@ -239,6 +240,25 @@ describe('CameraDirector', () => {
     expect(fake.moves[0]).toMatchObject({ kind: 'fit', options: { padding: PADDING, maxZoom: FOLLOW_MAX_ZOOM, duration: MIN_MOVE_MS } });
     expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(0);
     expect(fake.moves).toHaveLength(1);
+  });
+
+  test('keeps room beside renamed stations for their tags, written to their right, and pans to make it where it is short', () => {
+    const { fake, camera, animation, coordOf } = stepAfter('1924-01-01');
+    expect(animation.step.kind).toBe('rename');
+    camera.focusStep(animation, new Set(), coordOf, 1000);
+    expect(fake.moves[0]?.options.padding).toEqual({
+      top: PADDING.top + RENAME_TAG_ROOM.top!,
+      right: PADDING.right + RENAME_TAG_ROOM.right!,
+      bottom: PADDING.bottom + RENAME_TAG_ROOM.bottom!,
+      left: PADDING.left,
+    });
+    // Close and in view, but too near the right edge for its tag: a pan. About 260 pixels right of the
+    // middle, in a 1000-pixel view, it would do but for its tag.
+    fake.view.zoom = 13;
+    fake.view.center = coordOf('d');
+    expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(0);
+    fake.view.center = [coordOf('d')[0] - 0.0225, coordOf('d')[1]];
+    expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(1000);
   });
 
   test('pans to a lone station without diving in, and leaves the camera be where it is already in view', () => {

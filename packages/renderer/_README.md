@@ -63,7 +63,11 @@ stays through whatever plays until the line is back, and lighting up along it ag
 the map draws a plan (`planned` on its features). The player's `progress` is linear: each kind of step moves through its time its own way. Every label naming a station, a route's stop or a reach's, is written one way (`namedLabel`,
 `layers/label.utils.ts`): its name, under it its names in other languages (the feature's `local`),
 smaller, in the basemap's italic and a shade softer (`localLabel`), so they read as the same name in another
-language; under those, a note. A renamed station is labelled with its new name over `formerly <old>`; a closing one
+language; under those, a note. A renamed station has a tag instead (`renameTagLabel`, the `rt-rename-tags`
+layer): its text on a box in the labels' halo colour, `RENAMED`, its old name dimmed, its new one large, a
+day's renames tagged at once and held a while longer for each (`RENAMED_STATION_SECONDS`), the camera
+keeping room to their right for the tags (`StepAnimation.cameraRoom`, `RENAME_TAG_ROOM`); the box is one
+image MapLibre colours and stretches round the text (`tagImage`, an SDF). A closing one
 stays named, marked `closed` (`closed for now` for a spell, `reopened` as it returns), as its dot fades and a ring closes in on it.
 
 What a step does to the network under it is the step's to say, by phase (`StepAnimation.baseAt`, a `BaseNetwork`):

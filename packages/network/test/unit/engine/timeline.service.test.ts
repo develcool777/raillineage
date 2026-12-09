@@ -103,7 +103,15 @@ describe('Timeline', () => {
 
   test('renames a station on the map, but not one renamed before it opened', () => {
     const { timeline } = timelineOf();
-    expect(timeline.steps.filter(step => step.kind === 'rename')).toEqual([expect.objectContaining({ station: 'd', from: 'Old D', to: 'D' })]);
+    expect(timeline.steps.filter(step => step.kind === 'rename')).toEqual([expect.objectContaining({ renames: [{ station: 'd', from: 'Old D', to: 'D' }] })]);
+  });
+
+  test("renames a day's stations in one step, and another day's in another", () => {
+    const network = tinyNetwork();
+    network.stations[stationId('b')]!.formerNames = [{ name: 'Old B', until: '1925-01-01' }];
+    network.stations[stationId('c')]!.formerNames = [{ name: 'Old C', until: '1926-01-01' }];
+    const { timeline } = timelineOf(network);
+    expect(timeline.steps.flatMap(step => (step.kind === 'rename' ? [step.renames.map(rename => rename.station)] : []))).toEqual([['b', 'd'], ['c']]);
   });
 
   test('resolves aliases, switching to the line itself while its identity step plays', () => {
@@ -226,7 +234,7 @@ describe('Timeline', () => {
       lines: { [lineId('blue')]: { open: '1930-01-01', close: '1950-01-01' } },
     });
     const { timeline } = timelineOf(network);
-    expect(timeline.steps.some(step => step.kind === 'rename' && step.station === 'e')).toBe(false);
+    expect(timeline.steps.some(step => step.kind === 'rename' && step.renames.some(rename => rename.station === 'e'))).toBe(false);
   });
 
   test('renames a station through each of its former names in turn', () => {
@@ -236,7 +244,7 @@ describe('Timeline', () => {
       { name: 'Old D', until: '1925-01-01' },
     ];
     const { timeline } = timelineOf(network);
-    expect(timeline.steps.flatMap(step => (step.kind === 'rename' ? [[step.from, step.to]] : []))).toEqual([
+    expect(timeline.steps.flatMap(step => (step.kind === 'rename' ? step.renames.map(rename => [rename.from, rename.to]) : []))).toEqual([
       ['Older D', 'Old D'],
       ['Old D', 'D'],
     ]);

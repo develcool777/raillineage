@@ -142,6 +142,18 @@ describe('CaptionUtils', () => {
       });
     });
 
+    test('says how many stations a day renames, and what each is called now', () => {
+      const network = tinyNetwork();
+      network.stations[stationId('b')]!.formerNames = [{ name: 'Old B', until: '1925-01-01' }];
+      network.stations[stationId('c')]!.formerNames = [{ name: 'Old C', until: '1925-01-01' }];
+      expect(captionAfter(network, '1924-01-01')).toMatchObject({
+        kind: 'rename',
+        title: '3 stations renamed',
+        subtitle: 'now B, C and D',
+        stations: ['B', 'C', 'D'],
+      });
+    });
+
     test("says a line takes its own identity in the data's words", () => {
       expect(captionAfter(tinyNetwork(), '1989-01-01')).toEqual({
         kind: 'identity',

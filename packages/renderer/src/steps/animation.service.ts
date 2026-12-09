@@ -6,7 +6,17 @@ import type { LineId, StationId } from '@raillineage/schema/network.types';
 import { lineFeature, pointFeature } from '../layers/snapshot.utils';
 import { offsetFor, resolveLine } from '../layers/style.utils';
 import { easeInOut } from '../support/drawing.utils';
-import { CLOSE_HOLD_SECONDS, GROWTH_PACE, MIN_DRAW_SECONDS, OPEN_HOLD_SECONDS, STEP_TIMES, UNTOUCHED_BASE } from './animation.constants';
+import type { Padding } from '../transitMap.types';
+import {
+  CLOSE_HOLD_SECONDS,
+  GROWTH_PACE,
+  MIN_DRAW_SECONDS,
+  OPEN_HOLD_SECONDS,
+  RENAME_TAG_ROOM,
+  RENAMED_STATION_SECONDS,
+  STEP_TIMES,
+  UNTOUCHED_BASE,
+} from './animation.constants';
 import type { BaseNetwork, Phase, StepContext, StepDrawing, StepFrame, Stretch } from './animation.types';
 import { arrivalSeconds, chaseAlong, chaseKmAt, frontKmAt, growthSeconds, stretchOf } from './animation.utils';
 
@@ -62,6 +72,8 @@ export class StepAnimation {
    * good. A spell's stretch is swept along at once, however long, seen from above.
    */
   public readonly ridden: boolean;
+  /** Room the camera keeps beside what it frames, pixels, for what the step writes there: a renamed station's tag. */
+  public readonly cameraRoom: Partial<Padding>;
   /** The network as it stood when the step started. */
   private readonly context: StepContext;
   /** The track a stretch opens or closes: one set for the whole step, so a frame sees the same answer. */
@@ -74,13 +86,16 @@ export class StepAnimation {
     this.stretch = drawn && stretchOf(drawn.growth, drawn.lineSegments, drawn.retracts);
     this.track = new Set(drawn?.lineSegments);
     this.ridden = step.kind === 'open' || step.kind === 'close';
+    this.cameraRoom = step.kind === 'rename' ? RENAME_TAG_ROOM : {};
     if (step.kind === 'open' || step.kind === 'close') {
       const stops = this.stretch?.stops ?? [];
       this.drawSeconds = Math.max(MIN_DRAW_SECONDS, growthSeconds(stops, drawn?.growth.totalKm ?? 0, GROWTH_PACE[context.view]));
       this.holdSeconds = step.kind === 'open' ? OPEN_HOLD_SECONDS : CLOSE_HOLD_SECONDS;
     } else {
+      // A day's renames are read one name after another.
+      const more = step.kind === 'rename' ? (step.renames.length - 1) * RENAMED_STATION_SECONDS : 0;
       this.drawSeconds = STEP_TIMES[step.kind].drawSeconds;
-      this.holdSeconds = STEP_TIMES[step.kind].holdSeconds;
+      this.holdSeconds = STEP_TIMES[step.kind].holdSeconds + more;
     }
   }
 
@@ -120,8 +135,8 @@ export class StepAnimation {
   }
 
   /**
-   * The points the camera should frame: the new or closing track, the station, or every segment of
-   * the lines changing colour that is on the map.
+   * The points the camera should frame: the new or closing track, the station, every station renamed
+   * that day, or every segment of the lines changing colour that is on the map.
    *
    * @returns Points around the change.
    */
@@ -146,9 +161,11 @@ export class StepAnimation {
       case 'infill':
       case 'stationResume':
       case 'stationClose':
-      case 'stationSuspend':
-      case 'rename': {
+      case 'stationSuspend': {
         return [index.coordOf(step.station)];
+      }
+      case 'rename': {
+        return step.renames.map(({ station }) => index.coordOf(station));
       }
     }
   }
@@ -203,10 +220,12 @@ export class StepAnimation {
         return;
       }
       case 'rename': {
-        // The map labels it with its name on the step's date, the new one, over the one it had.
-        if (!frame.snapshot.stations.has(step.station)) return;
-        drawing.highlighted.add(step.station);
-        drawing.renamed.set(step.station, step.from);
+        // The map tags each with its name on the step's date, the new one, under the one it had.
+        for (const { station, from } of step.renames) {
+          if (!frame.snapshot.stations.has(station)) continue;
+          drawing.highlighted.add(station);
+          drawing.renamed.set(station, from);
+        }
         return;
       }
       case 'identity': {

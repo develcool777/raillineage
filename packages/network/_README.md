@@ -127,8 +127,8 @@ animates `steps[k]`. On one date the order is:
    **suspend** there, after the day's closures, knowing `until` when it is all back ("suspended until
    2019"), and a resume once it is: each period is its own `LineSegment` (`previous`, `next`), and its
    dashed ghost stays until the line is back.
-6. **rename**: a station takes a new name (`formerNames`).
-   Labels and captions always use the name a station had on the date shown.
+6. **rename**: the stations that take a new name that day (`formerNames`), together: one step, each
+   with the name it had (`renames`), as a step has one date. Labels and captions always use the name a station had on the date shown.
 
 A spell is two steps, its suspension and its return, each played where its date falls, whatever
 plays between them: neither is moved or merged.

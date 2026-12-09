@@ -13,8 +13,9 @@ describe('Kyiv', () => {
     const played = playWholeHistory(cityNetwork('kyiv'));
     expect(played.started).toBe(played.steps);
     expect(played.cursor).toBe(played.steps);
-    // The first line's five stations of 1960: no later opening added more at once.
-    expect(played.mostHighlighted).toBe(5);
+    // The eight stations renamed on 2 February 1993, a day's renames together: no opening marks more
+    // than the first line's five of 1960.
+    expect(played.mostHighlighted).toBe(8);
   });
 
   test("runs its trains at about the metro's published average speed, 36.11 km/h", () => {

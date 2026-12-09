@@ -4,13 +4,14 @@ import type { Names } from '@raillineage/network/facts.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { ExpressionSpecification, Map as MapLibreMap, PointLike, SymbolLayerSpecification } from 'maplibre-gl';
 import { easeOutBack } from '../support/drawing.utils';
-import { BACKDROP_STATION_OPACITY, LABEL_MIN_ZOOM, LAYERS, POP_IN_MS, PULSE_GROWTH, PULSE_MS, SOURCES } from './ids.constants';
-import { localNames, namedLabel } from './label.utils';
+import { BACKDROP_STATION_OPACITY, LABEL_MIN_ZOOM, LAYERS, POP_IN_MS, PULSE_GROWTH, PULSE_MS, SOURCES, TAG_IMAGE } from './ids.constants';
+import { localNames, namedLabel, renameTagLabel } from './label.utils';
 import { MapLayer } from './layer.service';
 import type { PointFeature, PulseLook, PulseProperties, StationLines, StationLook, StationProperties } from './snapshot.types';
 import { emptyCollection, pointFeature } from './snapshot.utils';
 import type { StationFrame } from './stations.types';
 import { byZoom } from './style.utils';
+import { tagImage } from './tag.utils';
 import type { Palette } from './theme.types';
 
 /** A birth time far in the past: the station is shown fully, with no pop-in. */
@@ -35,10 +36,19 @@ const keyOf = (values: object): string =>
  */
 const lookOf = (name: string): ExpressionSpecification => ['coalesce', ['feature-state', name], 1];
 
+/** A station taking a new name in the step playing: its tag says so, in place of its label. */
+const RENAMED: ExpressionSpecification = ['!=', ['get', 'former'], ''];
+
+/** Labels the step playing marks, new or closing, at any zoom, those renamed left to their tags. */
+const MARKED: ExpressionSpecification = ['all', ['any', ['get', 'highlighted'], ['get', 'closing']], ['!', RENAMED]];
+
+/** The layers naming stations: their labels, those the step playing marks, and the tags of those renamed. */
+const NAMING_LAYERS = [LAYERS.labels, LAYERS.newLabels, LAYERS.renameTags] as const;
+
 /**
- * Station dots, their labels, the pulse ring around new stations, and the ring around the selected
- * station. Keeps the timing state those animations need: when each dot appeared and when each pulse
- * started.
+ * Station dots, their labels, the pulse ring around new stations, the tag a renamed one stands under
+ * as it takes its new name, and the ring around the selected station. Keeps the timing state those
+ * animations need: when each dot appeared and when each pulse started.
  */
 export class StationLayer extends MapLayer {
   /** Where each station is. */
@@ -132,17 +142,40 @@ export class StationLayer extends MapLayer {
       id: LAYERS.newLabels,
       type: 'symbol',
       source: SOURCES.stations,
-      filter: ['any', ['get', 'highlighted'], ['get', 'closing']],
+      filter: MARKED,
       layout: { ...label, 'text-size': byZoom(13, 16), 'text-offset': [1, 0], 'text-allow-overlap': true, 'text-ignore-placement': true },
       paint: { 'text-halo-width': 2 },
+    });
+    // A renamed station's tag: its text on a box that fits it, beside the dot, over every other label.
+    const { image, options } = tagImage();
+    if (!this.map.hasImage(TAG_IMAGE.id)) this.map.addImage(TAG_IMAGE.id, image, options);
+    this.map.addLayer({
+      id: LAYERS.renameTags,
+      type: 'symbol',
+      source: SOURCES.stations,
+      filter: RENAMED,
+      layout: {
+        ...label,
+        'text-size': byZoom(15, 19),
+        'text-offset': [1.6, 0],
+        'text-justify': 'left',
+        'text-line-height': 1.3,
+        'text-allow-overlap': true,
+        'text-ignore-placement': true,
+        'icon-image': TAG_IMAGE.id,
+        'icon-text-fit': 'both',
+        'icon-text-fit-padding': [8, 14, 8, 14],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+      },
     });
     this.fade(false);
   }
 
   /**
-   * A station's label: its names (`namedLabel`), and under them what the step playing does to it: the
-   * name it had while it takes a new one, that it closes (for now, for a spell), or that it opens (a
-   * plan's, planned; after a spell, reopened).
+   * A station's label: its names (`namedLabel`), and under them what the step playing does to it: that
+   * it closes (for now, for a spell), or that it opens (a plan's, planned; after a spell, reopened). One
+   * renamed has its tag instead (`renameTagLabel`).
    *
    * @param palette - The theme's colours.
    * @returns The label's text.
@@ -154,8 +187,6 @@ export class StationLayer extends MapLayer {
       ['get', 'name'],
       [
         'case',
-        ['!=', ['get', 'former'], ''],
-        ['concat', 'formerly ', ['get', 'former']],
         ['get', 'closing'],
         ['case', ['get', 'spell'], 'closed for now', 'closed'],
         ['get', 'highlighted'],
@@ -176,7 +207,8 @@ export class StationLayer extends MapLayer {
     // A planned station is a ring: its fill all but gone.
     this.map.setPaintProperty(LAYERS.stations, 'circle-opacity', ['*', dots, lookOf('opacity'), ['case', ['get', 'planned'], 0.2, 1]]);
     this.map.setPaintProperty(LAYERS.stations, 'circle-stroke-opacity', ['*', dots, lookOf('opacity')]);
-    for (const layer of [LAYERS.labels, LAYERS.newLabels]) this.map.setPaintProperty(layer, 'text-opacity', ['*', faded ? 0 : 1, lookOf('labelOpacity')]);
+    for (const layer of NAMING_LAYERS) this.map.setPaintProperty(layer, 'text-opacity', ['*', faded ? 0 : 1, lookOf('labelOpacity')]);
+    this.map.setPaintProperty(LAYERS.renameTags, 'icon-opacity', ['*', faded ? 0 : 0.92, lookOf('labelOpacity')]);
   }
 
   /**
@@ -185,7 +217,7 @@ export class StationLayer extends MapLayer {
    * @param shown - Whether to name them.
    */
   public showLabels(shown: boolean): void {
-    for (const layer of [LAYERS.labels, LAYERS.newLabels]) this.map.setLayoutProperty(layer, 'visibility', shown ? 'visible' : 'none');
+    for (const layer of NAMING_LAYERS) this.map.setLayoutProperty(layer, 'visibility', shown ? 'visible' : 'none');
   }
 
   /**
@@ -209,6 +241,10 @@ export class StationLayer extends MapLayer {
       this.map.setPaintProperty(layer, 'text-halo-color', palette.labelHalo);
       this.map.setLayoutProperty(layer, 'text-field', this.labelText(palette));
     }
+    // The tag stands on a box in the labels' halo colour, its text in theirs.
+    this.map.setPaintProperty(LAYERS.renameTags, 'text-color', palette.label);
+    this.map.setPaintProperty(LAYERS.renameTags, 'icon-color', palette.labelHalo);
+    this.map.setLayoutProperty(LAYERS.renameTags, 'text-field', renameTagLabel(this.map, palette));
   }
 
   /**

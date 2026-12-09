@@ -1,5 +1,5 @@
 import type { Step } from '@raillineage/network/engine.types';
-import type { ViewMode } from '../transitMap.types';
+import type { Padding, ViewMode } from '../transitMap.types';
 import type { BaseNetwork, GrowthPace, StepTimes } from './animation.types';
 
 /**
@@ -42,11 +42,21 @@ export const STEP_TIMES: Record<Exclude<Step['kind'], 'open' | 'close'>, StepTim
   stationClose: { drawSeconds: 1, holdSeconds: 1.6 },
   // A station fades for a spell; then held, its name still up, marked closed for now.
   stationSuspend: { drawSeconds: 1, holdSeconds: 1.6 },
-  // A beat before the station pulses; then held, its new name over its old, so both can be read.
+  // A beat before the station pulses; then held, its new name over its old, so both can be read: for one
+  // station, and longer for each more renamed that day (`RENAMED_STATION_SECONDS`).
   rename: { drawSeconds: 0.5, holdSeconds: 2.4 },
   // Lines' colours blend into their own.
   identity: { drawSeconds: 2.2, holdSeconds: 0.6 },
 };
+
+/** How much longer a day's renames are held for each station renamed after the first, seconds at 1×: time to read its name. */
+export const RENAMED_STATION_SECONDS = 0.8;
+
+/**
+ * Room the camera keeps beside the stations a day's renames frame, pixels: each one's tag is written to
+ * its right, centred on it, as wide as a long name and as tall as its four lines.
+ */
+export const RENAME_TAG_ROOM: Partial<Padding> = { right: 280, top: 60, bottom: 60 };
 
 /**
  * Following a growing line, the camera sits on its middle over this far either side of the front,

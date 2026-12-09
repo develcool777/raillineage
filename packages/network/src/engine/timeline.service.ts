@@ -19,8 +19,8 @@ import { byStation, connectedStretches, forkedParts, suspendedSince, suspendedUn
  * On one date the order is: identity changes, then openings (line by line, one connected stretch
  * per step, a stretch that forks a step per branch), and track back after a spell suspended, then
  * stations opening on existing track, for the first time and again after a spell, then stations
- * closing on it, for good and for a spell, then closures, for good and for a spell, then renames (the
- * steps of `Timeline`'s constructor). A spell is two steps: its suspension, knowing when it comes
+ * closing on it, for good and for a spell, then closures, for good and for a spell, then the day's
+ * renames, all of them one step (the steps of `Timeline`'s constructor). A spell is two steps: its suspension, knowing when it comes
  * back, and its return, knowing since when, played wherever their dates fall among the rest.
  *
  * A plan built on the network follows every dated step, undated, line by line: each line's new track
@@ -58,7 +58,7 @@ export class Timeline {
       this.addStationCloseSteps(time, day.stationCloses);
       this.addStationSuspendSteps(time, day.stationSuspends);
       this.addCloseSteps(time, day.closes);
-      for (const rename of day.renames) this.addStep({ kind: 'rename', time, ...rename });
+      if (day.renames.length > 0) this.addStep({ kind: 'rename', time, renames: day.renames });
     }
     this.datedCount = this.steps.length;
     this.addPlannedSteps();

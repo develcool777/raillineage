@@ -68,6 +68,7 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
   const data = new Map<string, unknown>();
   const light: FakeMap['light'] = { current: null };
   const images = new Map<string, { url: string; coordinates: unknown }>();
+  const icons: FakeMap['icons'] = new Map();
   const sends = new Map<string, number>();
   const states = new Map<string, Record<string, number>>();
   const layers = new Map<string, FakeLayer>(style.map(layer => [layer.id, { paint: {}, layout: {}, ...layer }]));
@@ -91,6 +92,9 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
     ]);
     const errors = validateStyleMin({ version: 8, sources, layers: [layer] });
     if (errors.length > 0) throw new Error(`layer ${layer.id}: ${errors.map(error => error.message).join('; ')}`);
+    // An icon not among the map's images is drawn as nothing.
+    const icon = layer.layout['icon-image'];
+    if (typeof icon === 'string' && !icons.has(icon)) throw new Error(`layer ${layer.id}: no image ${icon}`);
   };
   // A layer reading a property its source's features never carry draws nothing, or its default: each
   // name it reads must be on one of them, once the source holds any.
@@ -176,6 +180,12 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
       layers.set(layer.id, added);
     },
     getLayer: (id: string) => layers.get(id),
+    addImage: (id: string, image: { width: number; height: number; data: Uint8Array }, options: Record<string, unknown> = {}) => {
+      if (icons.has(id)) throw new Error(`image ${id} already added`);
+      if (image.data.length !== image.width * image.height * 4) throw new Error(`image ${id}: not ${image.width} × ${image.height} RGBA pixels`);
+      icons.set(id, { ...image, options });
+    },
+    hasImage: (id: string) => icons.has(id),
     getStyle: () => ({ layers: [...layers.values()] }),
     setPaintProperty: (id: string, property: string, value: unknown) => {
       const layer = layerOf(id);
@@ -291,6 +301,7 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
     data,
     featuresIn: <Feature>(source: string) => (data.get(source) as { features?: Feature[] } | undefined)?.features ?? [],
     images,
+    icons,
     sends,
     states,
     layers,

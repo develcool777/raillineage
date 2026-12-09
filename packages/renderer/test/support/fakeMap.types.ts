@@ -14,6 +14,8 @@ export type FakeMap = {
   featuresIn: <Feature = { type: 'Feature'; properties: Record<string, unknown>; geometry: unknown }>(source: string) => Feature[];
   /** Each image source's picture and corners, as last set. */
   images: Map<string, { url: string; coordinates: unknown }>;
+  /** The pictures added for symbols to draw, by id: their pixels and how MapLibre is to draw them. */
+  icons: Map<string, { width: number; height: number; data: Uint8Array; options: Record<string, unknown> }>;
   /** How many times each source's data was set. */
   sends: Map<string, number>;
   /** Each feature's state, by `<source>|<id>`: how it looks this frame. */

@@ -202,21 +202,31 @@ const stationCaption = (step: StationStep, context: CaptionContext): Omit<StepIn
 };
 
 /**
- * A station renamed: its name the day before, and now.
+ * Names in a sentence: "A", "A and B", "A, B and C".
+ *
+ * @param names - The names.
+ * @returns Them said.
+ */
+const listed = (names: string[]): string => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+
+/**
+ * Stations renamed on a day: one by its name the day before, and now; several by how many, and what
+ * each is called now. In the colour of the first one's first line.
  *
  * @param step - The step.
  * @param context - The network.
  * @returns Its caption.
  */
 const renameCaption = (step: RenameStep, context: CaptionContext): Omit<StepInfo, 'time'> => {
-  const [first] = context.index.lineSegmentsAt(step.station);
-  const now = nameOn(context, step.station, step.time);
+  const first = required(step.renames[0], 'a station renamed');
+  const [line] = context.index.lineSegmentsAt(first.station);
+  const now = step.renames.map(({ station }) => nameOn(context, station, step.time));
   return {
     kind: 'rename',
-    title: `${nameOn(context, step.station, step.time - DAY_MS)} renamed`,
-    subtitle: `now ${now}`,
-    color: first ? context.index.colorOf(first.line) : { light: '#ffffff', dark: '#ffffff' },
-    stations: [now],
+    title: step.renames.length === 1 ? `${nameOn(context, first.station, step.time - DAY_MS)} renamed` : `${step.renames.length} stations renamed`,
+    subtitle: `now ${listed(now)}`,
+    color: line ? context.index.colorOf(line.line) : { light: '#ffffff', dark: '#ffffff' },
+    stations: now,
   };
 };
 
