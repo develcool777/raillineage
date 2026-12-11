@@ -2,7 +2,7 @@ import { toTimestamp } from '@raillineage/core/date.utils';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import { stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { LAYERS, SOURCES } from '../../../src/layers/ids.constants';
+import { LAYERS, NAME_SIDES, SOURCES } from '../../../src/layers/ids.constants';
 import type { ReachTrackFeature } from '../../../src/layers/snapshot.types';
 import { pointFeature } from '../../../src/layers/snapshot.utils';
 import { PALETTES } from '../../../src/layers/theme.constants';
@@ -28,6 +28,8 @@ describe('ReachLayer', () => {
     expect(fake.layers.get(LAYERS.reachStops)?.paint['circle-stroke-color']).toBe(PALETTES.light.labelHalo);
     for (const labels of [LAYERS.reachLabels, LAYERS.reachOriginLabel]) expect(fake.layers.get(labels)?.paint['text-color']).toBe(PALETTES.light.label);
     expect(fake.layers.get(LAYERS.reachOriginLabel)?.filter).toEqual(['get', 'origin']);
+    // A station reached may be crowded out: it moves to a free side of its dot first.
+    expect(fake.layers.get(LAYERS.reachLabels)?.layout['text-variable-anchor']).toBe(NAME_SIDES);
 
     const track: ReachTrackFeature = {
       type: 'Feature',

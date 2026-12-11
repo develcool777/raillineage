@@ -63,7 +63,9 @@ stays through whatever plays until the line is back, and lighting up along it ag
 the map draws a plan (`planned` on its features). The player's `progress` is linear: each kind of step moves through its time its own way. Every label naming a station, a route's stop or a reach's, is written one way (`namedLabel`,
 `layers/label.utils.ts`): its name, under it its names in other languages (the feature's `local`),
 smaller, in the basemap's italic and a shade softer (`localLabel`), so they read as the same name in another
-language. A label names, no more: what a change does is its caption's to say. A station changing of its own, opening or closing on lines running
+language. A name sits right of its dot; one the map may leave out for want of room (a station's label, a
+reach's, a route's passed stop) tries the other sides when that is taken (`NAME_SIDES`), so a crowded name
+moves rather than goes. A label names, no more: what a change does is its caption's to say. A station changing of its own, opening or closing on lines running
 through it, for good or for a spell, or renamed, has a card instead while its change plays
 (`stationCardLabel`, the `rt-station-cards` layer): its text on a box in the labels' halo colour, what
 it does over its name, in the network's words, as its caption says it (`StationChange`, from

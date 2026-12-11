@@ -1,5 +1,5 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
-import { LAYERS, LINE_LAYOUT, SOURCES } from '../layers/ids.constants';
+import { LAYERS, LINE_LAYOUT, NAME_SIDES, SOURCES } from '../layers/ids.constants';
 import { namedLabel } from '../layers/label.utils';
 import { MapLayer } from '../layers/layer.service';
 import type { PointFeature, ReachStopProperties, ReachTrackFeature } from '../layers/snapshot.types';
@@ -53,8 +53,8 @@ export class ReachLayer extends MapLayer {
         'text-field': ['get', 'label'],
         'text-font': font,
         'text-size': byZoom(10.5, 13),
-        'text-anchor': 'left',
-        'text-offset': [0.9, 0],
+        'text-variable-anchor': NAME_SIDES,
+        'text-radial-offset': 0.9,
         'symbol-sort-key': ['get', 'minutes'],
       },
       paint: { 'text-halo-width': 1.5 },
