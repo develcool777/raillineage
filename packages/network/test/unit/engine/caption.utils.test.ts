@@ -96,17 +96,25 @@ describe('CaptionUtils', () => {
       expect(captionAfter(tinyNetwork(), '1944-01-01')).toMatchObject({ kind: 'resume', title: 'Blue line reopens after 5 years', subtitle: 'C – B' });
     });
 
-    test('says a section is suspended until its line returns, and closes when it will not', () => {
+    test('says for how long a section closes when its return is the next change, and closes when it will not return', () => {
       expect(captionAfter(tinyNetwork(), '1939-01-01')).toEqual({
         kind: 'suspend',
         time: toTimestamp('1940-01-01'),
-        title: 'Blue line: section suspended until 1945',
+        title: 'Blue line: section closes for 5 years',
         subtitle: 'C – B',
         color: { light: '#0000ff', dark: '#0000ff' },
         line: lineId('blue'),
         stations: [],
       });
       expect(captionAfter(tinyNetwork(), '1949-01-01')).toMatchObject({ kind: 'close', title: 'Blue line: section closes', subtitle: 'C – B' });
+    });
+
+    test('says until when a section closes when more plays before it returns: its month within two years, else its year', () => {
+      const network = tinyNetwork();
+      network.stations[stationId('b')]!.formerNames = [{ name: 'Old B', until: '1940-06-01' }];
+      expect(captionAfter(network, '1939-01-01')).toMatchObject({ kind: 'suspend', title: 'Blue line: section closes until 1945' });
+      network.segments[1]!.lines[lineId('blue')]!.suspended = [{ from: '1940-01-01', until: '1941-03-01' }];
+      expect(captionAfter(network, '1939-01-01')).toMatchObject({ kind: 'suspend', title: 'Blue line: section closes until March 1941' });
     });
 
     test('says a station opens on its line, and on every line it opens on', () => {
@@ -181,6 +189,17 @@ describe('CaptionUtils', () => {
   });
 
   describe('stationChangesOf', () => {
+    test('says for how long a station closes when it reopens at the next change', () => {
+      const network = tinyNetwork();
+      network.stations[stationId('b')] = {
+        ...network.stations[stationId('b')]!,
+        suspended: { [lineId('red')]: [{ from: '1911-03-01', until: '1911-06-01' }] },
+      };
+      expect(stationChangesOf(stepAfter(network, '1911-01-01').step)).toEqual([
+        { station: stationId('b'), kind: 'stationSuspend', said: 'closes for 3 months', formerName: null },
+      ]);
+    });
+
     test('says what a station does of its own as its caption says it', () => {
       const network = tinyNetwork();
       network.stations[stationId('b')] = {

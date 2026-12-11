@@ -8,7 +8,7 @@ import { Growths } from './growth.service.ts';
 import type { NetworkIndex } from './index.service';
 import { StationStops } from './stops.service.ts';
 import type { AliasEnd, DayChanges, LineIdentity, StepDraft } from './timeline.types';
-import { byStation, connectedStretches, forkedParts, suspendedSince, suspendedUntil } from './timeline.utils.ts';
+import { briefSpellSteps, byStation, connectedStretches, forkedParts, suspendedSince, suspendedUntil } from './timeline.utils.ts';
 
 /**
  * The network's history as an ordered list of steps.
@@ -21,7 +21,8 @@ import { byStation, connectedStretches, forkedParts, suspendedSince, suspendedUn
  * stations opening on existing track, for the first time and again after a spell, then stations
  * closing on it, for good and for a spell, then closures, for good and for a spell, then the day's
  * renames, all of them one step (the steps of `Timeline`'s constructor). A spell is two steps: its suspension, knowing when it comes
- * back, and its return, knowing since when, played wherever their dates fall among the rest.
+ * back, and its return, knowing since when, played wherever their dates fall among the rest; brief
+ * when its return is the very next step (`briefSpellSteps`).
  *
  * A plan built on the network follows every dated step, undated, line by line: each line's new track
  * as one, whatever sections the plan gives it, so a line grows from an end, never from the middle
@@ -61,6 +62,7 @@ export class Timeline {
       if (day.renames.length > 0) this.addStep({ kind: 'rename', time, renames: day.renames });
     }
     this.datedCount = this.steps.length;
+    this.markBriefSpells();
     this.addPlannedSteps();
     this.indexAliasEnds();
     markLinesAfterClosure(index, this.stops);
@@ -278,6 +280,14 @@ export class Timeline {
     return index;
   }
 
+  /** Marks the spells whose return follows them at once, nothing between (`briefSpellSteps`). */
+  private markBriefSpells(): void {
+    for (const index of briefSpellSteps(this.steps)) {
+      const step = this.steps[index];
+      if (step && 'brief' in step) this.steps[index] = { ...step, brief: true };
+    }
+  }
+
   /**
    * Each plan line's steps, in the plan's order, its sections (which come together) as one: its new
    * track, grown as a day's openings grow; then its stations on existing track.
@@ -361,7 +371,7 @@ export class Timeline {
         const segments = [...new Set(part.map(item => item.segment))];
         const step = this.addStep(
           returning
-            ? { kind: 'resume', time, line, lineSegments: part, segments, since: suspendedSince(part) }
+            ? { kind: 'resume', time, line, lineSegments: part, segments, since: suspendedSince(part), brief: false }
             : { kind: 'open', time, line, lineSegments: part, segments },
         );
         for (const lineSegment of part) this.openStep.set(lineSegment, step);
@@ -401,7 +411,9 @@ export class Timeline {
       const stayingOnLine = this.stationsOnLine(line, time, this.steps.length, closing);
       for (const part of forkedParts(stretch, staying, coordOf, this.index.centre, stayingOnLine).toReversed()) {
         const step = this.addStep(
-          suspended ? { kind: 'suspend', time, line, lineSegments: part, until: suspendedUntil(part) } : { kind: 'close', time, line, lineSegments: part },
+          suspended
+            ? { kind: 'suspend', time, line, lineSegments: part, until: suspendedUntil(part), brief: false }
+            : { kind: 'close', time, line, lineSegments: part },
         );
         for (const lineSegment of part) this.closeStep.set(lineSegment, step);
       }
@@ -432,7 +444,8 @@ export class Timeline {
   private addStationResumeSteps(time: number, resumes: DayChanges['stationResumes']): void {
     for (const [station, changes] of byStation(resumes)) {
       const lines = changes.map(change => change.line);
-      const step = this.addStep({ kind: 'stationResume', time, station, lines, since: Math.min(...changes.map(change => change.since)) });
+      const since = Math.min(...changes.map(change => change.since));
+      const step = this.addStep({ kind: 'stationResume', time, station, lines, since, brief: false });
       for (const line of lines) required(this.stops.stopOf(station, line).spells.at(-1), `${station}'s spell closed on ${line}`).reopens = step;
     }
   }
@@ -461,7 +474,8 @@ export class Timeline {
   private addStationSuspendSteps(time: number, suspends: DayChanges['stationSuspends']): void {
     for (const [station, changes] of byStation(suspends)) {
       const lines = changes.map(change => change.line);
-      const step = this.addStep({ kind: 'stationSuspend', time, station, lines, until: Math.max(...changes.map(change => change.until)) });
+      const until = Math.max(...changes.map(change => change.until));
+      const step = this.addStep({ kind: 'stationSuspend', time, station, lines, until, brief: false });
       for (const line of lines) this.stops.stopOf(station, line).spells.push({ closes: step, reopens: Infinity });
     }
   }

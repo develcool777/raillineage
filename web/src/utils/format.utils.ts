@@ -1,9 +1,6 @@
-import { decadeOf, yearOf } from '@raillineage/core/date.utils';
+import { decadeOf, monthYearOf, yearOf } from '@raillineage/core/date.utils';
 import type { LineColor, NetworkStats } from '@raillineage/network/facts.types';
 import { shareNumberOf } from '~/utils/count.utils';
-
-/** The months' names, January first. */
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /**
  * A number as the site writes it: whole, with thousands marked.
@@ -79,10 +76,7 @@ export const formatPlanFacts = (stations: number, km: number): string => {
  * @param time - A timestamp.
  * @returns "1 December 1968".
  */
-export const formatDay = (time: number): string => {
-  const date = new Date(time);
-  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
-};
+export const formatDay = (time: number): string => `${new Date(time).getUTCDate()} ${monthYearOf(time)}`;
 
 /**
  * What is on the map, in a line.

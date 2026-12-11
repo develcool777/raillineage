@@ -117,15 +117,15 @@ animates `steps[k]`. On one date the order is:
    back after a spell closed (`suspended` in the schema) is a **stationResume**, knowing `since` when.
 4. **stationClose**: lines stop calling at a station for good but keep running through it (`closed`
    in the schema); for a spell (`suspended`) it is a **stationSuspend**, knowing `until` when ("closes
-   until 1926"). The dot fades unless another line still calls there. A line that reaches a station only
+   until 1926", or for how long when brief, below). The dot fades unless another line still calls there. A line that reaches a station only
    after it closed on every line it served passes it by, as does one the station says `passes`
    (a fast line on the stopping line's track): never a stop, no step. It comes before the day's
    closures: a station closes on its line while the line runs there.
 5. **close**: one step per line and per connected stretch, as openings. Its track retracts as one
    front, the stretch's growth (`retreatOf`) played backwards, from its far end to the stations that
    stay on the map. Track closed for good leaves no ghost. A line `suspended` on a segment is a
-   **suspend** there, after the day's closures, knowing `until` when it is all back ("suspended until
-   2019"), and a resume once it is: each period is its own `LineSegment` (`previous`, `next`), and its
+   **suspend** there, after the day's closures, knowing `until` when it is all back ("closes until
+   2019"; "closes until August 2006" within two years), and a resume once it is: each period is its own `LineSegment` (`previous`, `next`), and its
    dashed ghost stays until the line is back.
 6. **rename**: the stations that take a new name that day (`formerNames`), together: one step, each
    with the name it had (`renames`), as a step has one date. Labels and captions always use the name a station had on the date shown.
@@ -135,7 +135,11 @@ station too (`stationChangesOf`, a `StationChange` each), in its caption's words
 the map; a stretch's stations have none, their change their line's.
 
 A spell is two steps, its suspension and its return, each played where its date falls, whatever
-plays between them: neither is moved or merged.
+plays between them: neither is moved or merged, so the network between them is as it was, closed.
+One whose return is the very next step, nothing happening while it lasts, is **brief** (`brief` on
+both, `briefSpellSteps`), a stretch closing in parts brief if the next step brings all of it back:
+its caption says for how long ("closes for 2 months"), as that is all there is to say, for the map
+to play the two as one moment.
 
 ## Limits
 

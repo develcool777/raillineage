@@ -3,7 +3,7 @@ import type { LngLat } from '@raillineage/core/geometry.types';
 import { distanceKm } from '@raillineage/core/geometry.utils';
 import { required } from '@raillineage/core/required.utils';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
-import type { Growth, LineSegment, TrackSegment } from './engine.types';
+import type { Growth, LineSegment, Step, TrackSegment } from './engine.types';
 
 /**
  * Splits one day's openings, or closures, for one line into connected stretches, nearest the
@@ -97,6 +97,73 @@ export const suspendedSince = (lineSegments: LineSegment[]): number =>
  */
 export const suspendedUntil = (lineSegments: LineSegment[]): number =>
   Math.max(...lineSegments.map(lineSegment => required(lineSegment.next ?? undefined, 'the period a suspended line comes back for').opens));
+
+/**
+ * The steps of the spells that are brief: those whose return is the very next step, nothing else
+ * happening while they last, so a spell and its return play as one moment. A stretch's spell may close
+ * in parts on different days, one line's suspensions in a row: brief if the next step brings back all
+ * of them and no more. A station's is brief if the next step reopens it on the same lines.
+ *
+ * @param steps - The dated steps, in order.
+ * @returns The indices of each brief spell's suspensions and return.
+ */
+export const briefSpellSteps = (steps: readonly Step[]): Set<number> => {
+  const brief = new Set<number>();
+  for (const [start, step] of steps.entries()) {
+    let spell: number[] = [];
+    if (step.kind === 'suspend') spell = stretchSpellFrom(steps, start);
+    else if (step.kind === 'stationSuspend') spell = stationSpellFrom(steps, start);
+    for (const index of spell) brief.add(index);
+  }
+  return brief;
+};
+
+/**
+ * A stretch's brief spell from a suspension: the line's suspensions in a row from it, and the next
+ * step, if that brings all of them back and no more.
+ *
+ * @param steps - The dated steps, in order.
+ * @param start - The suspension's index.
+ * @returns The spell's steps' indices; none if it is not brief from here.
+ */
+const stretchSpellFrom = (steps: readonly Step[], start: number): number[] => {
+  const first = steps[start];
+  if (first?.kind !== 'suspend') return [];
+  const run: LineSegment[][] = [];
+  for (const step of steps.slice(start)) {
+    if (step.kind !== 'suspend' || step.line !== first.line) break;
+    run.push(step.lineSegments);
+  }
+  const returning = run.flat().flatMap(lineSegment => (lineSegment.next ? [lineSegment.next] : []));
+  const back = steps[start + run.length];
+  const brief = back?.kind === 'resume' && back.line === first.line && sameMembers(back.lineSegments, returning);
+  return brief ? Array.from({ length: run.length + 1 }, (_, offset) => start + offset) : [];
+};
+
+/**
+ * A station's brief spell from its suspension: it and the next step, if that reopens it on the same lines.
+ *
+ * @param steps - The dated steps, in order.
+ * @param start - The suspension's index.
+ * @returns The spell's steps' indices; none if it is not brief.
+ */
+const stationSpellFrom = (steps: readonly Step[], start: number): number[] => {
+  const [first, next] = [steps[start], steps[start + 1]];
+  if (first?.kind !== 'stationSuspend' || next?.kind !== 'stationResume') return [];
+  return next.station === first.station && sameMembers(next.lines, first.lines) ? [start, start + 1] : [];
+};
+
+/**
+ * Whether two lists hold the same members, whatever their order.
+ *
+ * @param first - One list.
+ * @param second - The other.
+ * @returns Whether they match.
+ */
+const sameMembers = <Item>(first: readonly Item[], second: readonly Item[]): boolean => {
+  const members = new Set(first);
+  return members.size === new Set(second).size && second.every(item => members.has(item));
+};
 
 /**
  * Splits a stretch opening at once where it forks, so each part grows as one front a camera can

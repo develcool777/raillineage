@@ -1,4 +1,4 @@
-import { DAY_MS, YEAR_MS, yearOf } from '@raillineage/core/date.utils';
+import { DAY_MS, monthYearOf, YEAR_MS, yearOf } from '@raillineage/core/date.utils';
 import { required } from '@raillineage/core/required.utils';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { LineColor, StepInfo } from '../facts/facts.types';
@@ -23,6 +23,9 @@ type StationStep = InfillStep | StationResumeStep | StationCloseStep | StationSu
 
 /** What a station renamed does, as a caption says it. */
 const RENAMED = 'renamed';
+
+/** What something closing does, for good or for a spell, as a caption says it. */
+const CLOSES = 'closes';
 
 /**
  * A station's name on a step's date.
@@ -107,13 +110,20 @@ export const spellLength = (length: number): string => {
 };
 
 /**
- * Something closed for a spell, as a caption says it: until its year, if it has one.
+ * Something closing for a spell, as a caption says it. Brief, its return the very next change, for how
+ * long, as that is all there is to say; else until when, as more plays before it is back: its month
+ * under two years, as `spellLength` counts months, else its year. The verb alone for a return only a
+ * plan dates.
  *
- * @param verb - What it does: "suspended", "closes".
- * @param until - When it ends; `Infinity` for a return only a plan dates.
- * @returns "suspended until 2019", or the verb alone.
+ * @param step - The spell's start.
+ * @returns "closes for 2 months", "closes until August 2006", "closes until 1956", or "closes".
  */
-const untilSaid = (verb: string, until: number): string => (Number.isFinite(until) ? `${verb} until ${yearOf(until)}` : verb);
+const spellSaid = (step: SuspendStep | StationSuspendStep): string => {
+  const { time, until, brief } = step;
+  if (!Number.isFinite(until)) return CLOSES;
+  if (brief) return `${CLOSES} for ${spellLength(until - time)}`;
+  return `${CLOSES} until ${until - time < 2 * YEAR_MS ? monthYearOf(until) : yearOf(until)}`;
+};
 
 /**
  * A line opening, extended, or back after a spell suspended, from the first station it reaches to the last.
@@ -153,7 +163,7 @@ const openCaption = (step: OpenStep | ResumeStep, context: CaptionContext): Omit
 const closeCaption = (step: CloseStep | SuspendStep, context: CaptionContext): Omit<StepInfo, 'time'> => {
   const { reach } = context.timeline.growths.retreatOf(step);
   const name = (station: StationId) => nameOn(context, station, step.time);
-  const verb = step.kind === 'suspend' ? untilSaid('suspended', step.until) : 'closes';
+  const verb = step.kind === 'suspend' ? spellSaid(step) : CLOSES;
   return {
     kind: step.kind,
     title: `${context.index.lineName(step.line)}: section ${verb}`,
@@ -169,7 +179,7 @@ const closeCaption = (step: CloseStep | SuspendStep, context: CaptionContext): O
  * What a station does on its lines, as a caption says it.
  *
  * @param step - A station's opening or closing.
- * @returns "opens", "reopens after 11 years", "closes", "closes until 1926".
+ * @returns "opens", "reopens after 11 years", "closes", "closes until 1926", "closes for 3 weeks".
  */
 const stationVerb = (step: StationStep): string => {
   switch (step.kind) {
@@ -180,10 +190,10 @@ const stationVerb = (step: StationStep): string => {
       return `reopens after ${spellLength(step.time - step.since)}`;
     }
     case 'stationClose': {
-      return 'closes';
+      return CLOSES;
     }
     case 'stationSuspend': {
-      return untilSaid('closes', step.until);
+      return spellSaid(step);
     }
   }
 };
