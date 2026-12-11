@@ -9,6 +9,7 @@ import { offsetFor, resolveLine } from '../layers/style.utils';
 import { easeInOut } from '../support/drawing.utils';
 import type { Padding } from '../transitMap.types';
 import {
+  BRIEF_SPELL_HOLD_SECONDS,
   CLOSE_HOLD_SECONDS,
   GROWTH_PACE,
   MIN_DRAW_SECONDS,
@@ -96,7 +97,9 @@ export class StepAnimation {
       // A day's renames are read one name after another.
       const more = step.kind === 'rename' ? (step.renames.length - 1) * RENAMED_STATION_SECONDS : 0;
       this.drawSeconds = STEP_TIMES[step.kind].drawSeconds;
-      this.holdSeconds = STEP_TIMES[step.kind].holdSeconds + more;
+      // A spell whose return comes next is held only for its caption to be read: the return follows.
+      const brief = (step.kind === 'suspend' || step.kind === 'stationSuspend') && step.brief;
+      this.holdSeconds = brief ? BRIEF_SPELL_HOLD_SECONDS : STEP_TIMES[step.kind].holdSeconds + more;
     }
   }
 
@@ -137,7 +140,9 @@ export class StepAnimation {
 
   /**
    * The points the camera should frame: the new or closing track, the station, every station renamed
-   * that day, or every segment of the lines changing colour that is on the map.
+   * that day, or every segment of the lines changing colour that is on the map. A spell's stretch is
+   * framed with its line, so it is seen as a part of it closing and coming back: its whole track then,
+   * either way, so the camera stays put from a spell to its return.
    *
    * @returns Points around the change.
    */
@@ -145,19 +150,24 @@ export class StepAnimation {
     const { step } = this;
     const { index } = this.context;
     switch (step.kind) {
-      case 'open':
-      case 'resume': {
+      case 'open': {
         return step.segments.flatMap(segment => segment.coordinates);
       }
-      case 'close':
-      case 'suspend': {
+      case 'close': {
         return step.lineSegments.flatMap(lineSegment => lineSegment.segment.coordinates);
+      }
+      case 'suspend':
+      case 'resume': {
+        const { timeline } = this.context;
+        const drawn = timeline.drawnAs(step.line, step.index);
+        return [
+          ...this.openTrackOf(line => timeline.drawnAs(line, step.index) === drawn),
+          ...step.lineSegments.flatMap(lineSegment => lineSegment.segment.coordinates),
+        ];
       }
       case 'identity': {
         // What changes colour is what is on the map: not track the line has yet to open, or has left.
-        return index.lineSegments
-          .filter(lineSegment => step.lines.includes(lineSegment.line) && this.context.timeline.isOpen(lineSegment, step.index))
-          .flatMap(lineSegment => lineSegment.segment.coordinates);
+        return this.openTrackOf(line => step.lines.includes(line));
       }
       case 'infill':
       case 'stationResume':
@@ -169,6 +179,19 @@ export class StepAnimation {
         return step.renames.map(({ station }) => index.coordOf(station));
       }
     }
+  }
+
+  /**
+   * The track on the map as the step starts of the lines it asks for.
+   *
+   * @param belongs - Whether a line's track is wanted.
+   * @returns Its points.
+   */
+  private openTrackOf(belongs: (line: LineId) => boolean): LngLat[] {
+    const { index, timeline } = this.context;
+    return index.lineSegments
+      .filter(lineSegment => belongs(lineSegment.line) && timeline.isOpen(lineSegment, this.step.index))
+      .flatMap(lineSegment => lineSegment.segment.coordinates);
   }
 
   /**
@@ -338,7 +361,8 @@ export class StepAnimation {
    * A stretch closing, or suspended: one front retracting from its far end back to the network that
    * stays, over the dashed ghost of what closes. Ridden, at an opening's pace, a station left with no
    * line fading while the front stops at it, and a camera following it as an opening's does; any other
-   * station, and every one of a sweep, fades as the step plays.
+   * station, and every one of a sweep, fades as the step plays. A suspension's stations stay, going
+   * out of service as it plays.
    *
    * @param frame - The frame.
    * @param drawing - Filled in place.
@@ -364,12 +388,27 @@ export class StepAnimation {
           drawing.fading.set(reached.station, 1 - clamp((elapsed - arrived) / pace.stationSeconds, 0, 1));
       }
     }
-    for (const station of closingOnly) if (!drawing.fading.has(station)) drawing.fading.set(station, 1 - easeInOut(frame.progress));
+    this.leaveStations(closingOnly, frame.progress, drawing);
+  }
+
+  /**
+   * The stations a stretch takes off the map, those the front has not timed already, as the step plays:
+   * closed for good, fading; suspended, going out of service, hollow, for the line to come back to.
+   *
+   * @param closingOnly - The stations it leaves with no line.
+   * @param progress - How far through its drawing time it is.
+   * @param drawing - Filled in place.
+   */
+  private leaveStations(closingOnly: ReadonlySet<StationId>, progress: number, drawing: StepDrawing): void {
+    const gone = easeInOut(progress);
+    const suspended = this.step.kind === 'suspend';
+    for (const station of closingOnly)
+      if (!drawing.fading.has(station)) (suspended ? drawing.outOfService : drawing.fading).set(station, suspended ? gone : 1 - gone);
   }
 
   /**
    * Lines stop calling at a station they still run through, for good or for a spell: the track stays,
-   * and the dot fades unless another line still calls there.
+   * and the dot fades unless another line still calls there; for a spell, it empties instead.
    *
    * @param step - The step.
    * @param frame - The frame.
@@ -387,7 +426,11 @@ export class StepAnimation {
           state.timeline.isOpen(lineSegment, state.cursor) &&
           state.timeline.servesStation(station, lineSegment.line, state.cursor),
       );
-    if (frame.snapshot.stations.has(station) && !staysServed) drawing.fading.set(station, 1 - easeInOut(frame.progress));
+    if (!frame.snapshot.stations.has(station) || staysServed) return;
+    const gone = easeInOut(frame.progress);
+    // For a spell it stays, out of service, for its lines to call at again.
+    if (step.kind === 'stationSuspend') drawing.outOfService.set(station, gone);
+    else drawing.fading.set(station, 1 - gone);
   }
 
   /**

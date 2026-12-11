@@ -58,7 +58,7 @@ export type OpenStep = StepBase & { kind: 'open'; line: LineId; lineSegments: Li
 
 /**
  * A spell's step, its suspension or its return: whether it is brief, its return the very next step, so
- * nothing else happens while it lasts and the two play as one moment (`briefSpellSteps`).
+ * nothing else happens while it lasts and the two play as one moment (`markBriefSpells`).
  */
 type SpellBase = {
   /** Its suspension and its return follow one another, nothing between them. */

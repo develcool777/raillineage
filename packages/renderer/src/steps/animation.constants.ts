@@ -49,6 +49,12 @@ export const STEP_TIMES: Record<Exclude<Step['kind'], 'open' | 'close'>, StepTim
   identity: { drawSeconds: 2.2, holdSeconds: 0.6 },
 };
 
+/**
+ * Time a spell is held once it has started when its return is the very next change, seconds at 1×: its
+ * caption says for how long, and the return follows at once, so the two read as one event.
+ */
+export const BRIEF_SPELL_HOLD_SECONDS = 0.6;
+
 /** How much longer a day's renames are held for each station renamed after the first, seconds at 1×: time to read its name. */
 export const RENAMED_STATION_SECONDS = 0.8;
 

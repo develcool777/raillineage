@@ -22,6 +22,11 @@ export type NetworkSnapshot = {
   plannedStations: Set<StationId>;
   /** Stations all of whose lines the step playing has taken from the network: they fade out with it. */
   closingOnly: Set<StationId>;
+  /**
+   * Stations no line calls at for now, closed for a spell, on their track or on their own, and the
+   * lines that will call again: kept on the map out of service, hollow and their names dimmed.
+   */
+  outOfService: Map<StationId, StationLines>;
 };
 
 /** The stations on the map as a snapshot gathers them: each with its lines, and those staying and built. */
@@ -32,6 +37,8 @@ export type StationsFound = {
   staying: Set<StationId>;
   /** Stations built track reaches, not only a plan's. */
   built: Set<StationId>;
+  /** Stations a line will call at again after a spell, and those lines, whether or not another calls now. */
+  resting: Map<StationId, StationLines>;
 };
 
 /** Minimal GeoJSON, so the renderer needs no `@types/geojson`. */
@@ -102,7 +109,7 @@ export type StationProperties = {
   changeKind: StationChange['kind'] | '';
   /** The name it had, renamed in the step playing: on its card over the new; `''` for none. */
   formerName: string;
-  /** Closing in the step playing: labelled at any zoom as its dot fades. */
+  /** Closing in the step playing, or going out of service: labelled at any zoom as its dot fades or empties. */
   closing: boolean;
   /** Only planned track reaches it: drawn hollow. */
   planned: boolean;
@@ -113,6 +120,8 @@ export type StationLook = {
   /** Pop-in scale, 0 → 1 (overshoots a little on the way). */
   scale: number;
   opacity: number;
+  /** How far out of service for a spell, 0..1: its fill goes, and its names dim. */
+  out: number;
   /**
    * How its name shows where it stays named once the step playing ends, close in: as its dot; one
    * closing, up while its dot goes, then going with its step.

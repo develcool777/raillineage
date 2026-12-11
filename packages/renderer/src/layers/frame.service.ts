@@ -18,6 +18,27 @@ import { TRAIN_TIME_LAPSE } from './trains.constants';
 import { trainsAt } from './trains.utils';
 
 /**
+ * The stations on the map this frame, and how far out of service each is: the network's, those the
+ * step playing has reached, and those out of service for a spell until a line coming back reaches one.
+ *
+ * @param snapshot - The network on the map.
+ * @param drawing - What the step playing adds to it.
+ * @returns Each station's lines, and each one's out of service, 0..1.
+ */
+const stationsOnMap = (snapshot: NetworkSnapshot, drawing: StepDrawing): { stations: Map<StationId, StationLines>; outOfService: Map<StationId, number> } => {
+  const stations = new Map<StationId, StationLines>([...snapshot.stations].map(([station, lines]) => [station, new Map(lines)]));
+  for (const [station, lines] of drawing.reached)
+    for (const [lineId, color] of lines) stations.set(station, (stations.get(station) ?? new Map<LineId, string>()).set(lineId, color));
+  const outOfService = new Map(drawing.outOfService);
+  for (const [station, lines] of snapshot.outOfService) {
+    if (drawing.reached.has(station)) continue;
+    stations.set(station, new Map(lines));
+    outOfService.set(station, 1);
+  }
+  return { stations, outOfService };
+};
+
+/**
  * Draws each frame on the layers: the network snapshot when it is stale or the step playing asks
  * something else of it, then the playing step and the stations. A frame on which none of them moved
  * sends the map nothing, so MapLibre is left to pan and zoom. Knows no map, only the layers; what
@@ -103,9 +124,7 @@ export class FrameRenderer {
     minimap?.flush(now);
 
     if (refreshed || stepMoved || this.instant || stationLayer.animating) {
-      const stations = new Map<StationId, StationLines>([...snapshot.stations].map(([station, lines]) => [station, new Map(lines)]));
-      for (const [station, lines] of drawing.reached)
-        for (const [lineId, color] of lines) stations.set(station, (stations.get(station) ?? new Map<LineId, string>()).set(lineId, color));
+      const { stations, outOfService } = stationsOnMap(snapshot, drawing);
       stationLayer.update({
         now,
         stations,
@@ -113,6 +132,8 @@ export class FrameRenderer {
         planned: snapshot.plannedStations,
         highlighted: drawing.highlighted,
         fading: drawing.fading,
+        outOfService,
+        suspending: new Set(drawing.outOfService.keys()),
         changed: drawing.changed,
         newLabelOpacity: clamp((1 - player.holdProgress) / NEW_LABEL_FADE_FRACTION, 0, 1),
         instant: this.instant,

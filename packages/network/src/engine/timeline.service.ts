@@ -8,7 +8,7 @@ import { Growths } from './growth.service.ts';
 import type { NetworkIndex } from './index.service';
 import { StationStops } from './stops.service.ts';
 import type { AliasEnd, DayChanges, LineIdentity, StepDraft } from './timeline.types';
-import { briefSpellSteps, byStation, connectedStretches, forkedParts, suspendedSince, suspendedUntil } from './timeline.utils.ts';
+import { byStation, connectedStretches, forkedParts, markBriefSpells, suspendedSince, suspendedUntil } from './timeline.utils.ts';
 
 /**
  * The network's history as an ordered list of steps.
@@ -16,13 +16,12 @@ import { briefSpellSteps, byStation, connectedStretches, forkedParts, suspendedS
  * A **cursor** is a position in that list: cursor `k` means steps `0..k-1` have happened. Explore
  * mode sits on a cursor; playback moves it one step at a time, animating `steps[cursor]`.
  *
- * On one date the order is: identity changes, then openings (line by line, one connected stretch
- * per step, a stretch that forks a step per branch), and track back after a spell suspended, then
- * stations opening on existing track, for the first time and again after a spell, then stations
- * closing on it, for good and for a spell, then closures, for good and for a spell, then the day's
- * renames, all of them one step (the steps of `Timeline`'s constructor). A spell is two steps: its suspension, knowing when it comes
- * back, and its return, knowing since when, played wherever their dates fall among the rest; brief
- * when its return is the very next step (`briefSpellSteps`).
+ * On one date the order is: identity changes, then openings (line by line, one connected stretch per step, a stretch that forks
+ * a step per branch), and track back after a spell suspended, then stations opening on existing track, for the first time and
+ * again after a spell, then stations closing on it, for good and for a spell, then closures, for good and for a spell, then the
+ * day's renames, all of them one step (the steps of `Timeline`'s constructor). A spell is two steps: its suspension, knowing when
+ * it comes back, and its return, knowing since when, played wherever their dates fall among the rest; brief when its return is
+ * the very next step (`markBriefSpells`).
  *
  * A plan built on the network follows every dated step, undated, line by line: each line's new track
  * as one, whatever sections the plan gives it, so a line grows from an end, never from the middle
@@ -62,7 +61,7 @@ export class Timeline {
       if (day.renames.length > 0) this.addStep({ kind: 'rename', time, renames: day.renames });
     }
     this.datedCount = this.steps.length;
-    this.markBriefSpells();
+    markBriefSpells(this.steps);
     this.addPlannedSteps();
     this.indexAliasEnds();
     markLinesAfterClosure(index, this.stops);
@@ -131,6 +130,18 @@ export class Timeline {
    */
   public servesStation(station: StationId, line: LineId, cursor: number): boolean {
     return this.stops.serves(station, line, cursor);
+  }
+
+  /**
+   * Whether a line skips a station for a spell closed (`suspended`), to call again: till its reopening plays.
+   *
+   * @param station - The station id.
+   * @param line - The line id.
+   * @param cursor - The cursor.
+   * @returns True while the spell lasts.
+   */
+  public inStationSpell(station: StationId, line: LineId, cursor: number): boolean {
+    return this.stops.inSpell(station, line, cursor);
   }
 
   /**
@@ -280,14 +291,6 @@ export class Timeline {
     return index;
   }
 
-  /** Marks the spells whose return follows them at once, nothing between (`briefSpellSteps`). */
-  private markBriefSpells(): void {
-    for (const index of briefSpellSteps(this.steps)) {
-      const step = this.steps[index];
-      if (step && 'brief' in step) this.steps[index] = { ...step, brief: true };
-    }
-  }
-
   /**
    * Each plan line's steps, in the plan's order, its sections (which come together) as one: its new
    * track, grown as a day's openings grow; then its stations on existing track.
@@ -410,11 +413,8 @@ export class Timeline {
       // Split as the stretch would open from the network that stays, played backwards: its last branch first.
       const stayingOnLine = this.stationsOnLine(line, time, this.steps.length, closing);
       for (const part of forkedParts(stretch, staying, coordOf, this.index.centre, stayingOnLine).toReversed()) {
-        const step = this.addStep(
-          suspended
-            ? { kind: 'suspend', time, line, lineSegments: part, until: suspendedUntil(part), brief: false }
-            : { kind: 'close', time, line, lineSegments: part },
-        );
+        const closed = { time, line, lineSegments: part };
+        const step = this.addStep(suspended ? { ...closed, kind: 'suspend', until: suspendedUntil(part), brief: false } : { ...closed, kind: 'close' });
         for (const lineSegment of part) this.closeStep.set(lineSegment, step);
       }
     }

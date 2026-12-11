@@ -137,7 +137,7 @@ the map; a stretch's stations have none, their change their line's.
 A spell is two steps, its suspension and its return, each played where its date falls, whatever
 plays between them: neither is moved or merged, so the network between them is as it was, closed.
 One whose return is the very next step, nothing happening while it lasts, is **brief** (`brief` on
-both, `briefSpellSteps`), a stretch closing in parts brief if the next step brings all of it back:
+both, `markBriefSpells`), a stretch closing in parts brief if the next step brings all of it back:
 its caption says for how long ("closes for 2 months"), as that is all there is to say, for the map
 to play the two as one moment.
 

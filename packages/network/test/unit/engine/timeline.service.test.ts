@@ -103,6 +103,10 @@ describe('Timeline', () => {
     expect(
       [closing.index, closing.index + 1, reopening.index, reopening.index + 1].map(cursor => timeline.servesStation(stationId('b'), lineId('red'), cursor)),
     ).toEqual([true, false, false, true]);
+    // Skipped for the spell, to be called at again: not a station closed for good.
+    expect(
+      [closing.index, closing.index + 1, reopening.index, reopening.index + 1].map(cursor => timeline.inStationSpell(stationId('b'), lineId('red'), cursor)),
+    ).toEqual([false, true, true, false]);
     expect(timeline.everServes(stationId('b'), lineId('red'))).toBe(true);
   });
 

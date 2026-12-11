@@ -8,7 +8,7 @@ import { byZoom, highlightedOpacity, highlightedWidth, sideBySideOffset } from '
 import type { Palette } from './theme.types';
 
 /** How opaque each of the layer's line layers is with every line in focus; the glow's is the theme's. */
-const FULL_OPACITY = { [LAYERS.ghosts]: 0.35, [LAYERS.lines]: 1, [LAYERS.planned]: 0.85, [LAYERS.transferCasing]: 1, [LAYERS.transferCore]: 1 } as const;
+const FULL_OPACITY = { [LAYERS.ghosts]: 0.6, [LAYERS.lines]: 1, [LAYERS.planned]: 0.85, [LAYERS.transferCasing]: 1, [LAYERS.transferCore]: 1 } as const;
 
 /** How wide planned track is, by zoom: built track's, or wider drawn bold, for what its gaps take away. */
 const PLANNED_WIDTHS = { usual: [2.2, 5.5], bold: [3.4, 8] } as const;
@@ -40,7 +40,7 @@ export class NetworkLayer extends MapLayer {
       type: 'line',
       source: SOURCES.ghosts,
       layout: LINE_LAYOUT,
-      paint: { 'line-color': ['get', 'color'], 'line-width': byZoom(1.2, 3), 'line-opacity': FULL_OPACITY[LAYERS.ghosts], 'line-dasharray': [1.5, 2] },
+      paint: { 'line-color': ['get', 'color'], 'line-width': byZoom(1.6, 4), 'line-opacity': FULL_OPACITY[LAYERS.ghosts], 'line-dasharray': [2, 1.5] },
     });
     this.map.addLayer({
       id: LAYERS.glow,

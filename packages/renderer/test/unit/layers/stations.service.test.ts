@@ -1,7 +1,17 @@
 import { expression, latest } from '@maplibre/maplibre-gl-style-spec';
 import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { CARD_IMAGE, LABEL_MIN_ZOOM, LAYERS, NAME_SIDES, POP_IN_MS, PULSE_MS, SOURCES } from '../../../src/layers/ids.constants';
+import {
+  CARD_IMAGE,
+  HOLLOW_FILL,
+  LABEL_MIN_ZOOM,
+  LAYERS,
+  NAME_SIDES,
+  OUT_OF_SERVICE_NAME_DIM,
+  POP_IN_MS,
+  PULSE_MS,
+  SOURCES,
+} from '../../../src/layers/ids.constants';
 import type { PointFeature, PulseLook, PulseProperties, StationLook, StationProperties } from '../../../src/layers/snapshot.types';
 import { StationLayer } from '../../../src/layers/stations.service';
 import type { StationFrame } from '../../../src/layers/stations.types';
@@ -33,6 +43,8 @@ const frameOf = (overrides: Partial<StationFrame>): StationFrame => ({
   planned: new Set(),
   highlighted: new Set(),
   fading: new Map(),
+  outOfService: new Map(),
+  suspending: new Set(),
   changed: new Map(),
   newLabelOpacity: 1,
   instant: false,
@@ -177,6 +189,35 @@ describe('StationLayer', () => {
     expect(dots(fake)).toEqual([]);
     layer.update(frameOf({ stations, now: 30 }));
     expect(dots(fake)[0]?.properties.scale).toBeCloseTo(0);
+  });
+
+  test('keeps a station out of service for a spell: its dot emptying to a ring, a ring closing in as it goes, its names dimmed but up', () => {
+    const { fake, layer } = installed();
+    layer.fade(false);
+    const stations = new Map([[stationId('a'), new Map([[lineId('red'), '#f00']])]]);
+    layer.update(frameOf({ stations, instant: true }));
+    const going = { stations, outOfService: new Map([[stationId('a'), 0.5]]), suspending: new Set([stationId('a')]), stepPlaying: true, newLabelOpacity: 0.5 };
+    layer.update(frameOf({ ...going, now: 0 }));
+    expect(pulses(fake)).toHaveLength(1);
+    expect(dots(fake)[0]?.properties).toMatchObject({ closing: true, opacity: 1, out: 0.5 });
+    // Its name stays, dimmed as far as it is out of service; zoomed out, it goes with the step.
+    expect(dots(fake)[0]?.properties.labelOpacity).toBeCloseTo(1 - OUT_OF_SERVICE_NAME_DIM / 2);
+    expect(dots(fake)[0]?.properties.markOpacity).toBeCloseTo((1 - OUT_OF_SERVICE_NAME_DIM / 2) / 2);
+    // Out of service, the step over: a ring, as a planned station is, its name dimmed for good.
+    layer.update(frameOf({ stations, outOfService: new Map([[stationId('a'), 1]]), now: PULSE_MS * 2 }));
+    const [out] = dots(fake);
+    expect(out?.properties).toMatchObject({ closing: false, out: 1, labelOpacity: 1 - OUT_OF_SERVICE_NAME_DIM });
+    const fill = expression.createPropertyExpression(
+      fake.layers.get(LAYERS.stations)?.paint['circle-opacity'],
+      'circle-opacity',
+      latest.paint_circle['circle-opacity'] as never,
+    );
+    if (fill.result !== 'success') throw new Error('the fill is not an expression MapLibre reads');
+    const fillOf = (planned: boolean, look: Partial<StationLook>) =>
+      fill.value.evaluate({ zoom: 12 }, { type: 1, properties: { planned } } as never, look) as number;
+    expect(fillOf(false, { opacity: 1, out: 1 })).toBeCloseTo(HOLLOW_FILL);
+    // A planned station is hollow as it is; one in service, or with no look yet, is filled.
+    expect([fillOf(true, { opacity: 1, out: 0 }), fillOf(false, { opacity: 1, out: 0 }), fillOf(false, {})]).toEqual([HOLLOW_FILL, 1, 1]);
   });
 
   test("cards a station changing of its own with what it does, and labels a line's closing station closed, its name up while its dot goes and a ring closing in", () => {

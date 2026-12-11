@@ -99,15 +99,14 @@ export const suspendedUntil = (lineSegments: LineSegment[]): number =>
   Math.max(...lineSegments.map(lineSegment => required(lineSegment.next ?? undefined, 'the period a suspended line comes back for').opens));
 
 /**
- * The steps of the spells that are brief: those whose return is the very next step, nothing else
- * happening while they last, so a spell and its return play as one moment. A stretch's spell may close
- * in parts on different days, one line's suspensions in a row: brief if the next step brings back all
- * of them and no more. A station's is brief if the next step reopens it on the same lines.
+ * Marks the spells that are brief: those whose return is the very next step, nothing else happening
+ * while they last, so a spell and its return play as one moment. A stretch's spell may close in parts
+ * on different days, one line's suspensions in a row: brief if the next step brings back all of them
+ * and no more. A station's is brief if the next step reopens it on the same lines.
  *
- * @param steps - The dated steps, in order.
- * @returns The indices of each brief spell's suspensions and return.
+ * @param steps - The dated steps, in order: each brief spell's suspensions and return replaced, marked.
  */
-export const briefSpellSteps = (steps: readonly Step[]): Set<number> => {
+export const markBriefSpells = (steps: Step[]): void => {
   const brief = new Set<number>();
   for (const [start, step] of steps.entries()) {
     let spell: number[] = [];
@@ -115,7 +114,10 @@ export const briefSpellSteps = (steps: readonly Step[]): Set<number> => {
     else if (step.kind === 'stationSuspend') spell = stationSpellFrom(steps, start);
     for (const index of spell) brief.add(index);
   }
-  return brief;
+  for (const index of brief) {
+    const step = steps[index];
+    if (step && 'brief' in step) steps[index] = { ...step, brief: true };
+  }
 };
 
 /**

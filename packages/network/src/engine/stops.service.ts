@@ -39,8 +39,25 @@ export class StationStops {
   public serves(station: StationId, line: LineId, cursor: number): boolean {
     const stop = this.stops.get(station)?.get(line);
     if (!stop) return true;
-    const inSpell = stop.spells.some(spell => spell.closes < cursor && cursor <= spell.reopens);
-    return !stop.never && stop.opens < cursor && stop.closes >= cursor && !inSpell;
+    return !stop.never && stop.opens < cursor && stop.closes >= cursor && !this.inSpell(station, line, cursor);
+  }
+
+  /**
+   * Whether a line skips a station at a cursor for a spell closed, to call there again: from once its
+   * closing has played until its reopening has.
+   *
+   * @param station - The station id.
+   * @param line - The line id.
+   * @param cursor - The cursor.
+   * @returns True while the spell lasts.
+   */
+  public inSpell(station: StationId, line: LineId, cursor: number): boolean {
+    return (
+      this.stops
+        .get(station)
+        ?.get(line)
+        ?.spells.some(spell => spell.closes < cursor && cursor <= spell.reopens) ?? false
+    );
   }
 
   /**

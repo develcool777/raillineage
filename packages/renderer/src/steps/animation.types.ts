@@ -101,6 +101,8 @@ export type StepDrawing = {
   highlighted: Set<StationId>;
   /** Station → opacity while it closes: labelled at any zoom. */
   fading: Map<StationId, number>;
+  /** Station → how far out of service it has gone, 0..1, while a spell starts: it stays, hollow, labelled at any zoom. */
+  outOfService: Map<StationId, number>;
   /** Station → what it does of its own, while it is on the map: a card at it says so. */
   changed: Map<StationId, StationChange>;
   /** Transfers the step has linked so far, a station it reached to one on the map: drawn as the network's are. */
