@@ -29,6 +29,9 @@ export const SCENE_MS: Partial<Record<VideoScene, number>> = {
   overview: 5000,
   // Long enough to read: a plan's card says what it changes.
   end: 8000,
+  // Room for YouTube's end screen, which shows over a video's last 5 to 20 seconds: the whole network
+  // alone, dimmed and drifting, nothing else over it.
+  outro: 10_000,
 };
 
 /** How long the camera takes, as the title shows, to rise from street level at the network's heart to look down on the whole of it, ms. */
@@ -39,6 +42,9 @@ export const PLAN_INTRO_MS = 6000;
 
 /** How long the camera takes to draw back to the whole network, ms. */
 export const WHOLE_FIT_MS = 2000;
+
+/** How dark the outro leaves the map, 0 to 1: the network still there, under YouTube's end screen. */
+export const OUTRO_DIM = 0.55;
 
 /** How long anything takes to fade in or out, ms. */
 export const FADE_MS = 600;

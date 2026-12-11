@@ -16,6 +16,7 @@ import {
   VIDEO_PLAN_PACE,
   VIDEO_SPEED,
   VIDEO_SPEEDS,
+  WHOLE_FIT_MS,
 } from '~/features/video/video.constants';
 import type {
   VideoAsked,
@@ -39,7 +40,8 @@ import { fadedIn } from '~/utils/motion.utils';
  * its history from the first change, the whole network flat, and its numbers round it, which its end
  * card comes in over. With a plan it goes on past them: the plan played from today, faster than the
  * history (`VIDEO_PLAN_PACE`), the network with it built flat, and the plan's end card beside it.
- * A Short opens as it does, rises to the whole network in its tall frame, and holds it there as the
+ * Either way it ends on its outro: the whole network flat and dimmed, nothing over it, where YouTube
+ * lays its end screen. A Short, which has none, opens as it does, rises to the whole network in its tall frame, and holds it there as the
  * history plays and its end card comes: no numbers, no plan.
  *
  * @param plan - The plan it plays; `null` for none.
@@ -57,9 +59,9 @@ export const videoScriptOf = (plan: PlanInfo | null, cut: VideoCut): VideoBeat[]
     asBuilt('overview', 'whole'),
     asBuilt('insights', 'insights'),
   ];
-  if (!plan) return [...story, asBuilt('end', 'insights'), asBuilt('done', 'insights')];
-  const ending = (['end', 'done'] as const).map(scene => asLeft(scene, 'ending'));
-  return [...story, { scene: 'plan', plan, framing: 'playing', pace: VIDEO_PLAN_PACE }, asLeft('overview', 'whole'), ...ending];
+  if (!plan) return [...story, asBuilt('end', 'insights'), asBuilt('outro', 'whole'), asBuilt('done', 'whole')];
+  const plays: VideoBeat = { scene: 'plan', plan, framing: 'playing', pace: VIDEO_PLAN_PACE };
+  return [...story, plays, asLeft('overview', 'whole'), asLeft('end', 'ending'), asLeft('outro', 'whole'), asLeft('done', 'whole')];
 };
 
 /**
@@ -177,15 +179,13 @@ const minimapShownIn = (scene: VideoScene, elapsed: number): number => {
 };
 
 /**
- * How much of the year card shows in a scene: in with the history, and on to the video's end; out as
- * a plan's end card comes, which says all it does.
+ * How much of the year card shows in a scene: in with the history, and on to the end card; out as a
+ * plan's end card comes, which says all it does, or as the outro does. A Short, with no outro, ends on it.
  *
- * @param scene - The scene shown.
- * @param elapsed - How long it has shown, ms.
- * @param planned - Whether a plan is laid on the network.
+ * @param moment - The scene, how long it has shown, whether a plan is laid on the network, and the cut.
  * @returns Its opacity, 0 to 1.
  */
-const yearShownIn = (scene: VideoScene, elapsed: number, planned: boolean): number => {
+const yearShownIn = ({ scene, elapsed, planned, cut }: VideoMoment): number => {
   switch (scene) {
     case 'history': {
       return fadedIn(elapsed, FADE_MS);
@@ -193,8 +193,11 @@ const yearShownIn = (scene: VideoScene, elapsed: number, planned: boolean): numb
     case 'end': {
       return planned ? 1 - fadedIn(elapsed, FADE_MS) : 1;
     }
+    case 'outro': {
+      return planned ? 0 : 1 - fadedIn(elapsed, FADE_MS);
+    }
     case 'done': {
-      return planned ? 0 : 1;
+      return planned || cut === 'full' ? 0 : 1;
     }
     case 'insights':
     case 'plan':
@@ -222,35 +225,59 @@ const totalsShownIn = ({ scene, elapsed, planned, cut }: VideoMoment): number =>
   if (scene === 'plan') return fadedIn(elapsed, FADE_MS);
   if (planned) return 1;
   if (scene === 'end') return cut === 'short' ? 1 - fadedIn(elapsed, FADE_MS) : 0;
-  return scene === 'done' ? 0 : 1;
+  return scene === 'outro' || scene === 'done' ? 0 : 1;
+};
+
+/**
+ * How much of the end card shows in a scene: in at its own, out as the outro comes; a Short's stays
+ * when the video is over, as it has no outro.
+ *
+ * @param moment - The scene, how long it has shown, and the cut.
+ * @returns Its opacity, 0 to 1.
+ */
+const endShownIn = ({ scene, elapsed, cut }: VideoMoment): number => {
+  if (scene === 'end') return fadedIn(elapsed, FADE_MS);
+  if (scene === 'outro') return 1 - fadedIn(elapsed, FADE_MS);
+  return scene === 'done' && cut === 'short' ? 1 : 0;
+};
+
+/**
+ * How far the map is dimmed in a scene: in as the outro comes, to the video's end, so YouTube's end
+ * screen stands out over it; never in a Short, which has no outro.
+ *
+ * @param moment - The scene, how long it has shown, and the cut.
+ * @returns How dim, 0 to 1.
+ */
+const dimIn = ({ scene, elapsed, cut }: VideoMoment): number => {
+  // It dims as the camera draws back to the whole network.
+  if (scene === 'outro') return fadedIn(elapsed, WHOLE_FIT_MS);
+  return scene === 'done' && cut === 'full' ? 1 : 0;
 };
 
 /**
  * How much of each piece over the map shows at a moment: the title over its scene, and the plan's
  * name as it starts to play, fading in and out; the minimap (`minimapShownIn`), and with it, while the
  * map plays tilted, the haze the far city fades into at the top of the frame; the year (`yearShownIn`) and its totals (`totalsShownIn`); a caption in as its change starts,
- * out once it goes, and never more than the year; the end card in at its scene, staying when the video
- * is over. A Short shows no minimap, its whole network in view, and no captions, its changes come and
- * gone faster than one is read.
+ * out once it goes, and never more than the year; the end card in at its scene and out as the outro
+ * comes, which dims the map to the video's end (`dim`). A Short shows no minimap, its whole network in
+ * view, no captions, its changes come and gone faster than one is read, and no outro: its end card
+ * stays when the video is over.
  *
  * @param moment - The scene and how long it has shown, and how long since the caption came and went.
  * @returns Each piece's opacity, 0 to 1.
  */
 export const videoLayersOf = (moment: VideoMoment): VideoLayers => {
-  const { scene, cut, planned, tilted, elapsed, sinceCaption, sinceCaptionGone } = moment;
+  const { scene, cut, tilted, elapsed, sinceCaption, sinceCaptionGone } = moment;
   const full = cut === 'full';
   const title = scene === 'title' ? shownFor(elapsed, SCENE_MS.title ?? 0, FADE_MS) : 0;
   const planIntro = scene === 'plan' ? shownFor(elapsed, PLAN_INTRO_MS, FADE_MS) : 0;
   const minimap = full ? minimapShownIn(scene, elapsed) : 0;
   const haze = tilted ? minimap : 0;
-  const year = yearShownIn(scene, elapsed, planned);
+  const year = yearShownIn(moment);
   const totals = totalsShownIn(moment);
   const captionGone = sinceCaptionGone === null ? 1 : 1 - fadedIn(sinceCaptionGone, FADE_MS);
   const caption = full ? Math.min(fadedIn(sinceCaption, FADE_MS), captionGone, year) : 0;
-  let end = 0;
-  if (scene === 'done') end = 1;
-  else if (scene === 'end') end = fadedIn(elapsed, FADE_MS);
-  return { title, planIntro, minimap, haze, year, totals, caption, end };
+  return { title, planIntro, minimap, haze, year, totals, caption, end: endShownIn(moment), dim: dimIn(moment) };
 };
 
 /**

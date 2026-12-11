@@ -6,9 +6,10 @@ import type { Network } from '@raillineage/schema/network.types';
 
 /**
  * What a moment of the video is: loading its map, ready to start, its title, the history playing; the
- * whole network; its numbers round it; the plan playing, if it has one; its end card, then over.
+ * whole network; its numbers round it; the plan playing, if it has one; its end card; its outro, the
+ * network alone and dimmed, for YouTube's end screen; then over.
  */
-export type VideoScene = 'loading' | 'ready' | 'title' | 'history' | 'insights' | 'plan' | 'overview' | 'end' | 'done';
+export type VideoScene = 'loading' | 'ready' | 'title' | 'history' | 'insights' | 'plan' | 'overview' | 'end' | 'outro' | 'done';
 
 /**
  * Which video it is: the whole one, in a wide frame, the camera close in on what plays, the network's
@@ -53,8 +54,18 @@ export type VideoMoment = {
   sinceCaptionGone: number | null;
 };
 
-/** How much of each piece over the map shows, 0 to 1. */
-export type VideoLayers = { title: number; planIntro: number; minimap: number; haze: number; year: number; totals: number; caption: number; end: number };
+/** How much of each piece over the map shows, 0 to 1; and how far the map is dimmed (`dim`), 0 to 1 of `OUTRO_DIM`. */
+export type VideoLayers = {
+  title: number;
+  planIntro: number;
+  minimap: number;
+  haze: number;
+  year: number;
+  totals: number;
+  caption: number;
+  end: number;
+  dim: number;
+};
 
 /** What a video opens with: the city's network, the frame's size, how the map is seen, where its outline is served, and the plan its address names. */
 export type VideoOpening = {

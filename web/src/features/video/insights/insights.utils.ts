@@ -98,7 +98,7 @@ export const planGainOf = (today: NetworkFacts, planned: NetworkFacts, boundary:
 
 /**
  * How far each panel has come at a moment: in from its edge one after another, a moment into its
- * scene; whole in a scene after it, which it stays in; out as its scene ends, if the next has none.
+ * scene; whole in a scene after it, which it stays in; out as the scene it is in ends, if the next has none.
  *
  * @param scene - The scene shown.
  * @param elapsed - How long it has shown, ms.
@@ -107,7 +107,7 @@ export const planGainOf = (today: NetworkFacts, planned: NetworkFacts, boundary:
  */
 export const insightsMotionOf = (scene: VideoScene, elapsed: number, leaving: boolean): Record<InsightsPanel, PanelMotion> => {
   const since = scene === 'insights' ? elapsed - INSIGHTS_START_MS : Infinity;
-  const staying = leaving ? fadedIn((SCENE_MS.insights ?? 0) - elapsed, FADE_MS) : 1;
+  const staying = leaving ? fadedIn((SCENE_MS[scene] ?? 0) - elapsed, FADE_MS) : 1;
   const motionAt = (place: number): PanelMotion => {
     const own = since - place * INSIGHTS_STAGGER_MS;
     const counted = own - FADE_MS / 2;

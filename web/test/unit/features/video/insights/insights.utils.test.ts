@@ -86,8 +86,7 @@ describe('InsightsUtils', () => {
 
     test('has each panel whole once its time is up, and on through an end card over them', () => {
       expect(insightsMotionOf('insights', last, false).coverage).toMatchObject({ shown: 1, drawn: 1 });
-      expect(insightsMotionOf('end', 0, false).coverage).toMatchObject({ shown: 1, drawn: 1 });
-      expect(insightsMotionOf('done', 0, true).growth).toMatchObject({ shown: 1, drawn: 1 });
+      expect(insightsMotionOf('end', 0, true).coverage).toMatchObject({ shown: 1, drawn: 1 });
     });
 
     test('takes them out as their scene ends, if the next has none', () => {
@@ -95,6 +94,10 @@ describe('InsightsUtils', () => {
       expect(insightsMotionOf('insights', scene - FADE_MS / 2, true).growth.shown).toBe(0.5);
       expect(insightsMotionOf('insights', scene, true).coverage.shown).toBe(0);
       expect(insightsMotionOf('insights', scene, false).coverage.shown).toBe(1);
+      // An end card over them: they go as it ends, for the outro, which has none.
+      const end = SCENE_MS.end ?? 0;
+      expect(insightsMotionOf('end', end - FADE_MS / 2, true).lines.shown).toBe(0.5);
+      expect(insightsMotionOf('end', end, true).lines.shown).toBe(0);
     });
   });
 
