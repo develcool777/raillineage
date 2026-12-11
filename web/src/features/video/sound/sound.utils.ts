@@ -102,6 +102,7 @@ export const sceneSoundsOf = (scene: VideoScene): TimedSound[] => {
     case 'ready':
     case 'history':
     case 'overview':
+    case 'outro':
     case 'done': {
       return [];
     }

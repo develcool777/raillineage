@@ -17,7 +17,7 @@ import type { VideoSize } from '~/features/video/video.types';
 import { historySpeedOf, openingStationOf } from '~/features/video/video.utils';
 
 /** How long each scene that moves on by itself shows, ms. */
-const { title: TITLE_MS = 0, insights: INSIGHTS_MS = 0, overview: OVERVIEW_MS = 0, end: END_MS = 0 } = SCENE_MS;
+const { title: TITLE_MS = 0, insights: INSIGHTS_MS = 0, overview: OVERVIEW_MS = 0, end: END_MS = 0, outro: OUTRO_MS = 0 } = SCENE_MS;
 
 describe('VideoStore', () => {
   /** The test network's outline, served as a fetch reads one. */
@@ -171,7 +171,7 @@ describe('VideoStore', () => {
     return video;
   };
 
-  test('plays the history, the whole network, its numbers, and ends on them, playing no plan unless asked', async () => {
+  test('plays the history, the whole network, its numbers, the end card over them, and the outro, playing no plan unless asked', async () => {
     const { store, commands } = await readyVideo();
     store.START();
     store.TICK(TITLE_MS);
@@ -198,7 +198,15 @@ describe('VideoStore', () => {
     store.TICK(clock);
     expect(store.scene).toBe('end');
     expect(store.insights?.stats).toEqual(store.facts?.today().stats());
-    store.TICK(clock + END_MS);
+    clock += END_MS;
+    store.TICK(clock);
+    // The outro: the whole network alone, flat, the panels and their coverage gone.
+    expect(store.scene).toBe('outro');
+    expect(store.pageState).toBe('playing');
+    expect(store.insights).toBeNull();
+    expect(store.mapProps).toMatchObject({ viewMode: '2d', overlay: null });
+    expect(commands.at(-1)).toEqual({ name: 'fitNetwork', args: [WHOLE_FIT_MS] });
+    store.TICK(clock + OUTRO_MS);
     expect(store.pageState).toBe('done');
     expect(store.planFacts).toBeNull();
   });
@@ -227,6 +235,11 @@ describe('VideoStore', () => {
     expect(store.scene).toBe('end');
     expect(store.planGain?.map(gain => gain.label)).toContain('Stations');
     expect(commands.at(-1)).toEqual({ name: 'fitNetwork', args: [WHOLE_FIT_MS] });
+    // The plan's card stays as the outro comes, to fade there, rather than the city's taking its place.
+    store.TICK(TITLE_MS + OVERVIEW_MS + INSIGHTS_MS + OVERVIEW_MS + END_MS);
+    expect(store.scene).toBe('outro');
+    expect(store.planGain).not.toBeNull();
+    expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '2d' });
   });
 
   test("plays the plan on the plan's own network, on the map itself, as its beat starts: no flush between", async () => {

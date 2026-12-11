@@ -7,6 +7,8 @@
     <div
       class="pointer-events-none absolute inset-x-0 top-0 h-[45%] bg-linear-to-b from-[#141c29] via-[#141c29]/60 to-transparent"
       :style="{ opacity: store.layers.haze }" />
+    <!-- The outro dims the map, the network still there under YouTube's end screen. -->
+    <div class="pointer-events-none absolute inset-0 bg-black" :style="{ opacity: store.layers.dim * OUTRO_DIM }" />
     <!-- MapLibre makes the minimap's element relative too. Always laid out, so it is framed before it shows. -->
     <div
       class="absolute left-[5vmin] w-[36vmin] overflow-hidden rounded-[1.4vmin] ring-1 ring-white/20"
@@ -47,7 +49,7 @@
   import { computed, useTemplateRef, watch } from 'vue';
   import { useRoute, useRuntimeConfig } from '#imports';
   import { useVideoMap } from '~/features/video/video.composable';
-  import { END_CLEAR_VW, MINIMAP_HEIGHT_VMIN, MINIMAP_TOP_VMIN } from '~/features/video/video.constants';
+  import { END_CLEAR_VW, MINIMAP_HEIGHT_VMIN, MINIMAP_TOP_VMIN, OUTRO_DIM } from '~/features/video/video.constants';
   import { useVideoStore } from '~/features/video/video.store';
   import { spokenAddress, videoAskedOf } from '~/features/video/video.utils';
   import { boundaryUrlOf, cityNameOf, citySummaryOf } from '~/utils/city.utils';

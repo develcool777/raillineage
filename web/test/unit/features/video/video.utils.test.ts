@@ -8,7 +8,16 @@ import type { PlanStatus } from '@raillineage/schema/network.types';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { INSIGHTS_COLUMN_VW } from '~/features/video/insights/insights.constants';
-import { FADE_MS, PLAN_END_VW, PLAN_INTRO_MS, SCENE_MS, SHORT_HISTORY_SECONDS, VIDEO_PLAN_PACE, VIDEO_SPEED } from '~/features/video/video.constants';
+import {
+  FADE_MS,
+  WHOLE_FIT_MS,
+  PLAN_END_VW,
+  PLAN_INTRO_MS,
+  SCENE_MS,
+  SHORT_HISTORY_SECONDS,
+  VIDEO_PLAN_PACE,
+  VIDEO_SPEED,
+} from '~/features/video/video.constants';
 import {
   historySpan,
   historySpeedOf,
@@ -53,20 +62,20 @@ describe('VideoUtils', () => {
   describe('videoScriptOf', () => {
     const plan = planOf('later', 'concept');
 
-    test('ends on today, and opens on it close in, then whole: the title, the history, the whole network, its numbers, the end card over them', () => {
+    test('ends on today, and opens on it close in, then whole: the title, the history, the whole network, its numbers, the end card over them, the outro', () => {
       const script = videoScriptOf(null, 'full');
-      expect(script.map(beat => beat.scene)).toEqual(['ready', 'title', 'history', 'overview', 'insights', 'end', 'done']);
-      expect(script.map(beat => beat.framing)).toEqual(['closeUp', 'opening', 'playing', 'whole', 'insights', 'insights', 'insights']);
+      expect(script.map(beat => beat.scene)).toEqual(['ready', 'title', 'history', 'overview', 'insights', 'end', 'outro', 'done']);
+      expect(script.map(beat => beat.framing)).toEqual(['closeUp', 'opening', 'playing', 'whole', 'insights', 'insights', 'whole', 'whole']);
       expect(script.map(beat => beat.plan)).toEqual(script.map(() => null));
     });
 
-    test('goes on past its numbers with a plan, and ends on it built, flat; it opens on it built too', () => {
+    test('goes on past its numbers with a plan, and ends on it built, flat, then the outro; it opens on it built too', () => {
       const script = videoScriptOf(plan, 'full');
-      expect(script.slice(4).map(beat => beat.scene)).toEqual(['insights', 'plan', 'overview', 'end', 'done']);
-      expect(script.map(beat => beat.plan)).toEqual([plan, plan, null, null, null, plan, plan, plan, plan]);
-      expect(script.map(beat => beat.framing)).toEqual(['closeUp', 'opening', 'playing', 'whole', 'insights', 'playing', 'whole', 'ending', 'ending']);
+      expect(script.slice(4).map(beat => beat.scene)).toEqual(['insights', 'plan', 'overview', 'end', 'outro', 'done']);
+      expect(script.map(beat => beat.plan)).toEqual([plan, plan, null, null, null, plan, plan, plan, plan, plan]);
+      expect(script.map(beat => beat.framing)).toEqual(['closeUp', 'opening', 'playing', 'whole', 'insights', 'playing', 'whole', 'ending', 'whole', 'whole']);
       // The plan plays faster than the history; every other beat at the speed asked.
-      expect(script.map(beat => beat.pace)).toEqual([1, 1, 1, 1, 1, VIDEO_PLAN_PACE, 1, 1, 1]);
+      expect(script.map(beat => beat.pace)).toEqual([1, 1, 1, 1, 1, VIDEO_PLAN_PACE, 1, 1, 1, 1]);
     });
 
     test('opens a Short close in too, then holds the whole network in its tall frame through the history and the end card: no numbers, no plan', () => {
@@ -234,13 +243,25 @@ describe('VideoUtils', () => {
       expect(videoLayersOf({ ...still, tilted: false, scene: 'history', elapsed: FADE_MS }).haze).toBe(0);
     });
 
-    test('brings the year in with the history and keeps it to the end, the end card fading in beside it', () => {
+    test('brings the year in with the history and keeps it to the end card, the end card fading in beside it', () => {
       expect(videoLayersOf({ ...still, scene: 'history', elapsed: FADE_MS / 2 }).year).toBe(0.5);
-      expect(['insights', 'plan', 'overview', 'end', 'done'].map(scene => videoLayersOf({ ...still, scene: scene as 'plan' }).year)).toEqual([1, 1, 1, 1, 1]);
+      expect(['insights', 'plan', 'overview', 'end'].map(scene => videoLayersOf({ ...still, scene: scene as 'plan' }).year)).toEqual([1, 1, 1, 1]);
       expect(videoLayersOf({ ...still, scene: 'overview' }).end).toBe(0);
       expect(videoLayersOf({ ...still, scene: 'end', elapsed: FADE_MS / 2 }).end).toBe(0.5);
       expect(videoLayersOf({ ...still, scene: 'end', elapsed: FADE_MS }).end).toBe(1);
-      expect(videoLayersOf({ ...still, scene: 'done' }).end).toBe(1);
+    });
+
+    test("ends on the outro: the year and the end card out, the map dimmed under YouTube's end screen to the video's end", () => {
+      expect(videoLayersOf({ ...still, scene: 'end' }).dim).toBe(0);
+      const outro = (elapsed: number) => videoLayersOf({ ...still, scene: 'outro', elapsed });
+      expect([outro(FADE_MS / 2).year, outro(FADE_MS / 2).end]).toEqual([0.5, 0.5]);
+      expect([outro(FADE_MS).year, outro(FADE_MS).end, outro(FADE_MS).totals]).toEqual([0, 0, 0]);
+      expect([outro(WHOLE_FIT_MS / 2).dim, outro(WHOLE_FIT_MS).dim]).toEqual([0.5, 1]);
+      expect(videoLayersOf({ ...still, scene: 'done' })).toMatchObject({ year: 0, end: 0, dim: 1, caption: 0, minimap: 0 });
+    });
+
+    test('keeps a Short on its end card when it is over: it has no outro', () => {
+      expect(videoLayersOf({ ...still, cut: 'short', scene: 'done' })).toMatchObject({ year: 1, end: 1, dim: 0 });
     });
 
     test("takes the year card out as a plan's end card comes, which says all it does", () => {

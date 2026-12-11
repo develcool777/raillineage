@@ -8,7 +8,9 @@ built, close in at its heart, the station most lines call at (`closeUp`, seen as
 `openingStationOf`); as the title shows, the camera rises to look down on the whole of it, flat,
 filling the frame (`opening`); then the
 history plays from its first change, and the plan after it, seen as asked, the plan faster
-(`VIDEO_PLAN_PACE`). In 3D the camera comes down to street level only to ride along a line opening
+(`VIDEO_PLAN_PACE`). After the end card it ends on its outro, ten seconds of the whole network alone,
+flat and dimmed (`OUTRO_DIM`), drifting, nothing over it: where YouTube lays its end screen, which
+shows over a video's last 5 to 20 seconds. In 3D the camera comes down to street level only to ride along a line opening
 or closing; a station, a rename or lines' colours it shows from above, still tilted (the map's
 `streetLevel`); and it never stands still, drifting round what it looks at while nothing else moves
 it (`drift`); the far city fades into a haze at the top of the frame. Planned track is bold
@@ -17,8 +19,8 @@ wherever the video shows it.
 A tall frame is a Short (`videoCutOf`), recorded at a Shorts size (`--size 1080x1920`): it opens as the
 whole video does, then holds the whole network flat in its frame (`timelapse`), the camera free, as its
 history plays as fast as fits it in `SHORT_HISTORY_SECONDS` (`historySpeedOf`, from the map's own
-length for it, `freePlaybackSeconds`), and ends on its end card: no minimap, no captions, no panels and
-no plan, under a minute in all.
+length for it, `freePlaybackSeconds`), and ends on its end card: no minimap, no captions, no panels, no plan
+and no outro, as Shorts have no end screen; under a minute in all.
 
 It sounds as it moves (`sound/`): a chord swells as the title rises, and as a plan starts; each
 change sounds as it starts to draw, not as the camera sets off for it, by its kind (`stepSoundsOf`): a
