@@ -67,6 +67,12 @@ export const UNFOCUSED_OPACITY = 0.15;
 /** How strongly the stations still show behind a route: a fraction of their usual opacity. Their names go. */
 export const BACKDROP_STATION_OPACITY = 0.25;
 
+/** How much of a hollow dot's fill is left: a planned station's, or one out of service for a spell. */
+export const HOLLOW_FILL = 0.2;
+
+/** How much of an out-of-service station's names goes: they stay to read, but quieter than those in service. */
+export const OUT_OF_SERVICE_NAME_DIM = 0.45;
+
 /** Round ends and joins, so segments meet without seams. */
 export const LINE_LAYOUT = { 'line-cap': 'round', 'line-join': 'round' } as const;
 

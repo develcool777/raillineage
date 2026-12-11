@@ -47,6 +47,26 @@ const linkTransfers = (state: RenderState, stations: Map<StationId, StationLines
 };
 
 /**
+ * Whether a line is back on a segment it was suspended from: its period after this one open, or over too.
+ *
+ * @param state - The frame's render state.
+ * @param lineSegment - The line's track on a segment.
+ * @returns Whether it has returned.
+ */
+const hasReturned = ({ timeline, cursor }: RenderState, lineSegment: LineSegment): boolean =>
+  lineSegment.next !== null && (timeline.isOpen(lineSegment.next, cursor) || timeline.hasClosed(lineSegment.next, cursor));
+
+/**
+ * Whether a line is suspended from a segment for a spell now: this period over, the next not yet open.
+ *
+ * @param state - The frame's render state.
+ * @param lineSegment - The line's track on a segment.
+ * @returns Whether its spell lasts.
+ */
+const inLineSpell = (state: RenderState, lineSegment: LineSegment): boolean =>
+  lineSegment.next !== null && state.timeline.hasClosed(lineSegment, state.cursor) && !hasReturned(state, lineSegment);
+
+/**
  * Whether a line's track shows as a ghost: track a line is leaving is one as it goes; suspended, until
  * its line returns there. Closed for good, it is gone.
  *
@@ -55,11 +75,33 @@ const linkTransfers = (state: RenderState, stations: Map<StationId, StationLines
  * @param leaving - The step playing has taken it from the network.
  * @returns Whether it is drawn as a ghost.
  */
-const leavesGhost = (state: RenderState, lineSegment: LineSegment, leaving: boolean): boolean => {
-  const { timeline, cursor } = state;
-  const suspended = lineSegment.next !== null && timeline.hasClosed(lineSegment, cursor);
-  const returned = lineSegment.next !== null && (timeline.isOpen(lineSegment.next, cursor) || timeline.hasClosed(lineSegment.next, cursor));
-  return (leaving || suspended) && !returned;
+const leavesGhost = (state: RenderState, lineSegment: LineSegment, leaving: boolean): boolean =>
+  (leaving && !hasReturned(state, lineSegment)) || inLineSpell(state, lineSegment);
+
+/**
+ * Adds the stations of a line's track suspended for a spell that it will call at again when back.
+ *
+ * @param state - The frame's render state.
+ * @param lineSegment - The line's track on a segment.
+ * @param line - The line as drawn.
+ * @param resting - The stations so far.
+ */
+const addSpellStations = (state: RenderState, lineSegment: LineSegment, line: ResolvedLine, resting: Map<StationId, StationLines>): void => {
+  if (!inLineSpell(state, lineSegment)) return;
+  const { segment } = lineSegment;
+  for (const station of [segment.stationA, segment.stationB])
+    if (state.timeline.servesStation(station, lineSegment.line, state.cursor)) addResting(resting, station, line);
+};
+
+/**
+ * Adds a station a line will call at again after a spell, with the line's colour.
+ *
+ * @param resting - The stations so far.
+ * @param station - The station.
+ * @param line - The line as drawn.
+ */
+const addResting = (resting: Map<StationId, StationLines>, station: StationId, line: ResolvedLine): void => {
+  resting.set(station, (resting.get(station) ?? new Map<LineId, string>()).set(line.id, line.color));
 };
 
 /**
@@ -74,7 +116,11 @@ const leavesGhost = (state: RenderState, lineSegment: LineSegment, leaving: bool
 const addServedStations = (state: RenderState, lineSegment: LineSegment, line: ResolvedLine, leaving: boolean, found: StationsFound): void => {
   const { segment } = lineSegment;
   for (const station of [segment.stationA, segment.stationB]) {
-    if (!state.timeline.servesStation(station, lineSegment.line, state.cursor)) continue;
+    if (!state.timeline.servesStation(station, lineSegment.line, state.cursor)) {
+      // Skipped for a spell, the line running on through: back once it is over.
+      if (state.timeline.inStationSpell(station, lineSegment.line, state.cursor)) addResting(found.resting, station, line);
+      continue;
+    }
     const served = found.stations.get(station) ?? new Map<LineId, string>();
     served.set(line.id, line.color);
     found.stations.set(station, served);
@@ -100,7 +146,7 @@ export const buildNetworkSnapshot = (state: RenderState): NetworkSnapshot => {
   const ghosts: LineFeature[] = [];
   // The lines drawn on each segment: a line drawn as another is drawn once.
   const drawn = new Map<number, Set<LineId>>();
-  const found: StationsFound = { stations: new Map(), staying: new Set(), built: new Set() };
+  const found: StationsFound = { stations: new Map(), staying: new Set(), built: new Set(), resting: new Map() };
   const { stations } = found;
 
   for (const lineSegment of index.lineSegments) {
@@ -108,6 +154,7 @@ export const buildNetworkSnapshot = (state: RenderState): NetworkSnapshot => {
     const leaving = base.leavesOut.has(lineSegment);
     const line = required(resolved.get(lineSegment.line), 'a line as drawn');
     if (leavesGhost(state, lineSegment, leaving)) ghosts.push(lineFeature(segment.coordinates, state.baseColor(lineSegment.line), 0, 0, line.id));
+    addSpellStations(state, lineSegment, line, found.resting);
     if (!timeline.isOpen(lineSegment, cursor)) continue;
     const isPlanned = lineSegment.section !== null;
     const drawnHere = drawn.get(segment.index) ?? new Set<LineId>();
@@ -131,6 +178,7 @@ export const buildNetworkSnapshot = (state: RenderState): NetworkSnapshot => {
     stations,
     plannedStations: new Set([...stations.keys()].filter(station => !found.built.has(station))),
     closingOnly: new Set([...stations.keys()].filter(station => !found.staying.has(station))),
+    outOfService: new Map([...found.resting].filter(([station]) => !stations.has(station))),
   };
 };
 

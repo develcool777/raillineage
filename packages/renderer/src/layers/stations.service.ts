@@ -5,7 +5,19 @@ import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { ExpressionSpecification, Map as MapLibreMap, PointLike, SymbolLayerSpecification } from 'maplibre-gl';
 import { easeOutBack } from '../support/drawing.utils';
 import { cardImage } from './card.utils';
-import { BACKDROP_STATION_OPACITY, LABEL_MIN_ZOOM, LAYERS, NAME_SIDES, POP_IN_MS, PULSE_GROWTH, PULSE_MS, SOURCES, CARD_IMAGE } from './ids.constants';
+import {
+  BACKDROP_STATION_OPACITY,
+  HOLLOW_FILL,
+  LABEL_MIN_ZOOM,
+  LAYERS,
+  NAME_SIDES,
+  OUT_OF_SERVICE_NAME_DIM,
+  POP_IN_MS,
+  PULSE_GROWTH,
+  PULSE_MS,
+  SOURCES,
+  CARD_IMAGE,
+} from './ids.constants';
 import { localNames, namedLabel, stationCardLabel } from './label.utils';
 import { MapLayer } from './layer.service';
 import type { PointFeature, PulseLook, PulseProperties, StationLines, StationLook, StationProperties } from './snapshot.types';
@@ -32,9 +44,10 @@ const keyOf = (values: object): string =>
  * A feature-state value, as the layers read it: what the look says, or, before it is set, as if settled.
  *
  * @param name - The look's field.
+ * @param unset - Its value before it is set: settled, as most are at 1.
  * @returns The expression.
  */
-const lookOf = (name: string): ExpressionSpecification => ['coalesce', ['feature-state', name], 1];
+const lookOf = (name: string, unset = 1): ExpressionSpecification => ['coalesce', ['feature-state', name], unset];
 
 /** A station changing of its own in the step playing: its card says what it does, in place of its label. */
 const CARDED: ExpressionSpecification = ['!=', ['get', 'change'], ''];
@@ -185,8 +198,9 @@ export class StationLayer extends MapLayer {
   public fade(faded: boolean): void {
     // Each frame's own opacities, times the backdrop's.
     const dots = faded ? BACKDROP_STATION_OPACITY : 1;
-    // A planned station is a ring: its fill all but gone.
-    this.map.setPaintProperty(LAYERS.stations, 'circle-opacity', ['*', dots, lookOf('opacity'), ['case', ['get', 'planned'], 0.2, 1]]);
+    // A planned station is a ring: its fill all but gone; one out of service for a spell empties as far.
+    const fill: ExpressionSpecification = ['case', ['get', 'planned'], HOLLOW_FILL, ['-', 1, ['*', 1 - HOLLOW_FILL, lookOf('out', 0)]]];
+    this.map.setPaintProperty(LAYERS.stations, 'circle-opacity', ['*', dots, lookOf('opacity'), fill]);
     this.map.setPaintProperty(LAYERS.stations, 'circle-stroke-opacity', ['*', dots, lookOf('opacity')]);
     const names = faded ? 0 : 1;
     this.map.setPaintProperty(LAYERS.labels, 'text-opacity', ['*', names, lookOf('labelOpacity')]);
@@ -322,10 +336,12 @@ export class StationLayer extends MapLayer {
       this.appearedAt.set(station, appeared);
       const highlighted = frame.highlighted.has(station);
       const closing = frame.fading.has(station);
+      const suspending = frame.suspending.has(station);
       const change = frame.changed.get(station);
-      this.startRing(frame, station, highlighted, closing);
+      this.startRing(frame, station, highlighted, closing || suspending);
       const age = (frame.now - appeared) / POP_IN_MS;
       const opacity = clamp(age * 3, 0, 1) * (frame.fading.get(station) ?? 1);
+      const out = frame.outOfService.get(station) ?? 0;
       const names = this.namesOf(station);
       features.push({
         feature: pointFeature(this.coordOf(station), {
@@ -338,13 +354,14 @@ export class StationLayer extends MapLayer {
           change: change?.said ?? '',
           changeKind: change?.kind ?? '',
           formerName: change?.formerName ?? '',
-          closing,
+          closing: closing || suspending,
           planned: frame.planned.has(station),
         }),
         look: {
           scale: age >= 1 ? 1 : Math.max(0, easeOutBack(clamp(age, 0, 1))),
           opacity,
-          ...this.namesLookOf(frame, opacity, highlighted || change !== undefined, closing),
+          out,
+          ...this.namesLookOf(frame, opacity * (1 - OUT_OF_SERVICE_NAME_DIM * out), highlighted || suspending || change !== undefined, closing),
         },
       });
     }
@@ -365,12 +382,13 @@ export class StationLayer extends MapLayer {
   }
 
   /**
-   * Starts a station's ring the first frame its step marks it: a new one's, or a closing one's.
+   * Starts a station's ring the first frame its step marks it: a new one's, or a closing one's, or one
+   * going out of service.
    *
    * @param frame - The frame.
    * @param station - The station.
    * @param highlighted - It is new, or renamed, in the step playing.
-   * @param closing - It closes in the step playing.
+   * @param closing - It closes, or goes out of service, in the step playing.
    */
   private startRing(frame: StationFrame, station: StationId, highlighted: boolean, closing: boolean): void {
     if (frame.instant) return;
@@ -384,7 +402,7 @@ export class StationLayer extends MapLayer {
    * dot goes, then goes with its step, wherever it is named.
    *
    * @param frame - The frame.
-   * @param opacity - Its dot's.
+   * @param opacity - Its dot's, dimmed as far as it is out of service.
    * @param marked - The step playing marks it: new, or changing of its own, its card up.
    * @param closing - It closes in the step playing.
    * @returns Its names' opacities.

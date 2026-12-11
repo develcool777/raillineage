@@ -48,7 +48,9 @@ the change as it grows, as a turn on top of the flight swings the whole city rou
 video's 1080p copy smears. Told to keep street level for stretches (`streetLevel:
 'stretches'`), it rides along only a stretch opening or closing for good (`StepAnimation.ridden`), and
 frames any other change, a spell's stretch, a station, a rename, lines' colours, from above as the flat
-map does, still tilted. Told to drift
+map does, still tilted. A spell's stretch is framed with the rest of its line, as the map stands when
+it is suspended or back, so it reads as a part of that line: the same whole line both ways, so from a
+spell to its return the camera stays put. Told to drift
 (`drift`), it turns slowly round what it looks at whenever playback plays and the line stands still
 (held once grown, or none growing), easing in from still (`driftOf`), so the picture never freezes;
 paused, it keeps still. The minimap, a second map, takes the line
@@ -59,7 +61,12 @@ over the dashed ghost of what closes (one closed for good goes), the stretch sta
 station it takes off the map fading while the front stops there. A spell's stretch, suspended or back
 after it (`suspend`, `resume`), is never ridden: its front sweeps it end to end in one fixed time
 (`STEP_TIMES`), easing in and out, however long it is, its colour draining into its dashed ghost, which
-stays through whatever plays until the line is back, and lighting up along it again as it returns. A plan's stretch grows dashed, as
+stays through whatever plays until the line is back, and lighting up along it again as it returns. Its
+stations, and a station its lines skip for a spell, are out of service, not gone: they empty to a ring
+in their line's colour as a planned one is (`HOLLOW_FILL`), their names up but dimmed
+(`OUT_OF_SERVICE_NAME_DIM`), until a line calls again (`NetworkSnapshot.outOfService`,
+`StepDrawing.outOfService`). A spell whose return is the very next change is held only for its caption
+to be read (`BRIEF_SPELL_HOLD_SECONDS`): the return follows, as one event. A plan's stretch grows dashed, as
 the map draws a plan (`planned` on its features). The player's `progress` is linear: each kind of step moves through its time its own way. Every label naming a station, a route's stop or a reach's, is written one way (`namedLabel`,
 `layers/label.utils.ts`): its name, under it its names in other languages (the feature's `local`),
 smaller, in the basemap's italic and a shade softer (`localLabel`), so they read as the same name in another

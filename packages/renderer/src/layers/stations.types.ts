@@ -16,6 +16,10 @@ export type StationFrame = {
   highlighted: Set<StationId>;
   /** Station → opacity while it closes. */
   fading: Map<StationId, number>;
+  /** Station → how far out of service for a spell it is, 0..1: its dot hollow and its names dimmed as far. */
+  outOfService: Map<StationId, number>;
+  /** Stations the step playing puts out of service: ringed and named as closing ones, but staying. */
+  suspending: Set<StationId>;
   /** Station → what it does of its own in the playing step: written on its card. */
   changed: Map<StationId, StationChange>;
   /** Opacity of new stations' labels: fades out at the end of their step. */

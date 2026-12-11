@@ -58,6 +58,38 @@ describe('Timeline', () => {
     expect(timeline.hasClosed(after!, timeline.cursorAt(toTimestamp('1950-01-01')))).toBe(true);
   });
 
+  test('marks a spell brief when its return is the very next change, and not when anything plays between', () => {
+    const spell = (timeline: Timeline) =>
+      timeline.steps.filter(step => step.kind === 'suspend' || step.kind === 'resume').map(step => 'brief' in step && step.brief);
+    expect(spell(timelineOf().timeline)).toEqual([true, true]);
+    const network = tinyNetwork();
+    network.stations[stationId('b')]!.formerNames = [{ name: 'Old B', until: '1942-06-01' }];
+    expect(spell(timelineOf(network).timeline)).toEqual([false, false]);
+  });
+
+  test('marks a spell closing in parts brief when the next change brings all of it back', () => {
+    const network = tinyNetwork();
+    const [aToB, bToC] = network.segments;
+    delete bToC!.lines[lineId('blue')]!.suspended;
+    aToB!.lines[lineId('red')]!.suspended = [{ from: '1941-01-01', until: '1945-01-01' }];
+    bToC!.lines[lineId('red')]!.suspended = [{ from: '1942-01-01', until: '1945-01-01' }];
+    const { timeline } = timelineOf(network);
+    const spell = timeline.steps.filter(step => step.kind === 'suspend' || step.kind === 'resume');
+    expect(spell.map(step => [step.kind, 'brief' in step && step.brief])).toEqual([
+      ['suspend', true],
+      ['suspend', true],
+      ['resume', true],
+    ]);
+  });
+
+  test("marks a station's spell brief when the next change reopens it on the same lines", () => {
+    const network = tinyNetwork();
+    network.stations[stationId('b')] = { ...network.stations[stationId('b')]!, suspended: { [lineId('red')]: [{ from: '1911-03-01', until: '1911-06-01' }] } };
+    const { timeline } = timelineOf(network);
+    const spell = timeline.steps.filter(step => step.kind === 'stationSuspend' || step.kind === 'stationResume');
+    expect(spell.map(step => 'brief' in step && step.brief)).toEqual([true, true]);
+  });
+
   test('closes a station for a spell and reopens it, its line running on through it', () => {
     const network = tinyNetwork();
     network.stations[stationId('b')] = { ...network.stations[stationId('b')]!, suspended: { [lineId('red')]: [{ from: '1915-03-15', until: '1926-07-19' }] } };
@@ -71,6 +103,10 @@ describe('Timeline', () => {
     expect(
       [closing.index, closing.index + 1, reopening.index, reopening.index + 1].map(cursor => timeline.servesStation(stationId('b'), lineId('red'), cursor)),
     ).toEqual([true, false, false, true]);
+    // Skipped for the spell, to be called at again: not a station closed for good.
+    expect(
+      [closing.index, closing.index + 1, reopening.index, reopening.index + 1].map(cursor => timeline.inStationSpell(stationId('b'), lineId('red'), cursor)),
+    ).toEqual([false, true, true, false]);
     expect(timeline.everServes(stationId('b'), lineId('red'))).toBe(true);
   });
 

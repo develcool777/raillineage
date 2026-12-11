@@ -1,11 +1,33 @@
 import { toTimestamp } from '@raillineage/core/date.utils';
 import { byCodeUnits } from '@raillineage/core/text.utils';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import type { Network } from '@raillineage/schema/network.types';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { buildNetworkSnapshot } from '../../../src/layers/snapshot.utils';
 import { UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
 import { playbackOf, renderStateOf } from '../../support/playback.utils';
+
+/**
+ * The tiny network with green also on a branch from D to a station E of its own, suspended 1980 – 1985:
+ * E is left with no line for the spell.
+ *
+ * @returns The network.
+ */
+const withGreenSpell = (): Network => {
+  const network = tinyNetwork();
+  network.stations[stationId('e')] = { name: 'E', coordinate: [0.0576, 51.5] };
+  network.segments.push({
+    stationA: stationId('d'),
+    stationB: stationId('e'),
+    lines: { [lineId('green')]: { open: '1970-01-01', suspended: [{ from: '1980-01-01', until: '1985-01-01' }] } },
+    coordinates: [
+      [0.0432, 51.5],
+      [0.0576, 51.5],
+    ],
+  });
+  return network;
+};
 
 describe('NetworkSnapshotUtils', () => {
   describe('buildNetworkSnapshot', () => {
@@ -84,6 +106,25 @@ describe('NetworkSnapshotUtils', () => {
       expect(ghostsOn('1942-01-01')).toBe(1);
       expect(ghostsOn('1947-01-01')).toBe(0);
       expect(ghostsOn('1960-01-01')).toBe(0);
+    });
+
+    test('keeps a station no line calls at for a spell out of service, with the lines to call again, until one is back', () => {
+      // Green runs on from D to E of its own from 1970, suspended there 1980 – 1985; red and pink stop calling at B 1915 – 1926.
+      const network = withGreenSpell();
+      const spell = [{ from: '1915-03-15', until: '1926-07-19' }];
+      network.stations[stationId('b')] = { ...network.stations[stationId('b')]!, suspended: { [lineId('red')]: spell, [lineId('pink')]: spell } };
+      const playback = playbackOf(network);
+      const snapshotOn = (date: string) => {
+        playback.player.seek(playback.facts.playheads.on(toTimestamp(date)));
+        return buildNetworkSnapshot(renderStateOf(playback));
+      };
+      const stationSpell = snapshotOn('1920-01-01');
+      // Pink is drawn as red then: one line.
+      expect([stationSpell.outOfService, stationSpell.stations.has(stationId('b'))]).toEqual([new Map([['b', new Map([['red', '#ff0000']])]]), false]);
+      const lineSpell = snapshotOn('1982-01-01');
+      // D, which green runs through without calling, has nothing to come back to.
+      expect([lineSpell.outOfService, lineSpell.ghosts.features.length]).toEqual([new Map([['e', new Map([['green', '#00aa00']])]]), 1]);
+      expect(snapshotOn('1987-01-01').outOfService.size).toBe(0);
     });
   });
 });

@@ -7,6 +7,7 @@ import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { buildNetworkSnapshot } from '../../../src/layers/snapshot.utils';
 import {
+  BRIEF_SPELL_HOLD_SECONDS,
   CLOSE_HOLD_SECONDS,
   GROWTH_PACE,
   OPEN_HOLD_SECONDS,
@@ -196,12 +197,13 @@ describe('StepAnimation, closing track', () => {
   test('rides a section closing for good as a train runs, and sweeps one suspended for a spell, or back after it, at once', () => {
     const closing = stepAfter(tinyNetwork(), '1949-01-01').animation;
     expect([closing.step.kind, closing.ridden]).toEqual(['close', true]);
+    // Blue's spell ends with the next change: held only for its caption, the return following at once.
     const suspended = stepAfter(tinyNetwork(), '1939-01-01').animation;
     expect([suspended.step.kind, suspended.ridden, suspended.drawSeconds, suspended.holdSeconds]).toEqual([
       'suspend',
       false,
       STEP_TIMES.suspend.drawSeconds,
-      STEP_TIMES.suspend.holdSeconds,
+      BRIEF_SPELL_HOLD_SECONDS,
     ]);
     const back = stepAfter(tinyNetwork(), '1944-01-01').animation;
     expect([back.step.kind, back.ridden, back.drawSeconds, back.holdSeconds]).toEqual([
@@ -231,6 +233,31 @@ describe('StepAnimation, closing track', () => {
     expect(drawnKm('1944-01-01', 0.5)).toBeCloseTo(0.5, 1);
     expect(drawnKm('1944-01-01', 1)).toBeCloseTo(1, 1);
     expect(drawnKm('1939-01-01', 1)).toBe(0);
+  });
+
+  test('keeps the stations a spell leaves with no line out of service, and frames the stretch with its line, the same as it closes and comes back', () => {
+    // Green runs C – D from 1970, and on to E of its own, suspended there 1980 – 1985: E is left with no line.
+    const network = tinyNetwork();
+    network.stations[stationId('e')] = { name: 'E', coordinate: [4 * ONE_KM, 51.5] };
+    network.segments.push({
+      stationA: stationId('d'),
+      stationB: stationId('e'),
+      lines: { [lineId('green')]: { open: '1970-01-01', suspended: [{ from: '1980-01-01', until: '1985-01-01' }] } },
+      coordinates: [
+        [3 * ONE_KM, 51.5],
+        [4 * ONE_KM, 51.5],
+      ],
+    });
+    const suspended = stepAfter(network, '1979-01-01');
+    expect(suspended.animation.step.kind).toBe('suspend');
+    expect([[...suspended.draw(0.5).outOfService.keys()], suspended.draw(0.5).fading.size]).toEqual([['e'], 0]);
+    expect(suspended.draw(0.5).outOfService.get(stationId('e'))).toBeCloseTo(0.5);
+    const back = stepAfter(network, '1984-01-01');
+    expect(back.animation.step.kind).toBe('resume');
+    const framed = (animation: StepAnimation) => new Set(animation.cameraPoints().map(point => point.join(',')));
+    // Green's whole track, C – E, either way.
+    expect(framed(suspended.animation)).toEqual(new Set([2, 3, 4].map(km => `${km * ONE_KM},51.5`)));
+    expect(framed(back.animation)).toEqual(framed(suspended.animation));
   });
 
   test('retracts a stretch as one front, from its far end back to the network that stays, at the pace an opening grows', () => {
@@ -309,14 +336,18 @@ describe('StepAnimation, a station closing', () => {
 });
 
 describe('StepAnimation, a station closed for a spell', () => {
-  test('fades it as a closing for now, and brings it back as a reopening, its card saying each, with room kept for it', () => {
+  test('empties it, out of service for now, and brings it back as a reopening, its card saying each, with room kept for it', () => {
     // Both lines calling at B close it for the spell: no line keeps it on the map.
     const spell = [{ from: '1915-03-15', until: '1926-07-19' }];
     const network = tinyNetwork();
     network.stations[stationId('b')] = { ...network.stations[stationId('b')]!, suspended: { [lineId('red')]: spell, [lineId('pink')]: spell } };
     const closing = stepAfter(network, '1915-01-01');
     expect(closing.animation.step).toMatchObject({ kind: 'stationSuspend', station: 'b', until: toTimestamp('1926-07-19') });
-    expect(closing.draw(0.5).fading).toEqual(new Map([['b', 0.5]]));
+    // Eased: half-way through its time, half out of service; never fading off the map.
+    expect([[...closing.draw(0.5).outOfService.keys()], closing.draw(0.5).fading.size]).toEqual([['b'], 0]);
+    expect(closing.draw(0.5).outOfService.get(stationId('b'))).toBeCloseTo(0.5);
+    // Other changes come before it is back: held as long as any station's change.
+    expect(closing.animation.holdSeconds).toBe(STEP_TIMES.stationSuspend.holdSeconds);
     expect(closing.draw(0.5).changed).toEqual(new Map([['b', { station: 'b', kind: 'stationSuspend', said: 'closes until 1926', formerName: null }]]));
     expect(closing.animation.cameraRoom).toBe(STATION_CARD_ROOM);
     const reopening = stepAfter(network, '1926-01-01');
