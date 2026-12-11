@@ -1,14 +1,12 @@
 # Builds the explorer as a static site and publishes it on Cloudflare, at raillineage.com.
 name: Deploy
 
+# Run by hand only (Actions → Deploy → Run workflow, on main): merging to main does not deploy.
 on:
   workflow_dispatch:
-  # Merging to main deploys.
-  push:
-    branches: [main]
 
 concurrency:
-  # Two merges in quick succession must not deploy in parallel and land out of order. This does NOT
+  # Two deploys started in quick succession must not run in parallel and land out of order. This does NOT
   # cancel in progress: killing a live deploy mid-flight is worse than letting it finish. A queued
   # run supersedes any other queued run, so the newest commit still wins.
   group: deploy
@@ -20,6 +18,8 @@ permissions:
 jobs:
   deploy:
     name: Verify merged tree and deploy
+    # Only main is published: a run started from another branch does nothing.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

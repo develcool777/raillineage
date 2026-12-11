@@ -4,8 +4,9 @@ An interactive map of a city's rail network: explore it as it is today or on any
 opened, play its history from the first line to today, one change at a time, or open a plan for what
 it could become.
 
-Live at **https://raillineage.com/**: every push to `main` is built with `nuxt generate` and published
-on Cloudflare (`.github/workflows/deploy.yml`, `web/wrangler.jsonc`).
+Live at **https://raillineage.com/**: `main` is built with `nuxt generate` and published on Cloudflare when
+the Deploy workflow is run by hand (Actions → Deploy → Run workflow; `.github/workflows/deploy.yml`,
+`web/wrangler.jsonc`): merging to `main` does not deploy.
 
 ## Getting started
 

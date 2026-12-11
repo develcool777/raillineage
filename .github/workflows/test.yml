@@ -1,8 +1,8 @@
 name: Test
 
 # Runs per pull request, not per push: a push to main re-checks a commit that already passed on its
-# branch. The pre-merge gate is the `CI` job below (the required status check), and `deploy.yml` owns
-# the post-merge check.
+# branch. The pre-merge gate is the `CI` job below (the required status check), and `deploy.yml`, run by
+# hand, checks the merged tree again before it publishes.
 on:
   pull_request:
   workflow_dispatch:
