@@ -13,7 +13,7 @@ export const GROWTH_PACE: Record<ViewMode, GrowthPace> = {
 };
 
 /** The network with no step asking anything of it, between changes or from a change that leaves it be. */
-export const UNTOUCHED_BASE: BaseNetwork = { leavesOut: new Set(), makesRoom: new Set(), blend: null };
+export const UNTOUCHED_BASE: BaseNetwork = { leavesOut: new Set(), makesRoom: new Set(), pausing: new Set(), blend: null };
 
 /** Time a stretch's new stations stay highlighted once it has grown, seconds at 1×. */
 export const OPEN_HOLD_SECONDS = 1.2;
@@ -30,9 +30,9 @@ export const MIN_DRAW_SECONDS = 0.2;
  * spell's, suspended or back, is swept along at once, however long, and never ridden.
  */
 export const STEP_TIMES: Record<Exclude<Step['kind'], 'open' | 'close'>, StepTimes> = {
-  // A stretch back after a spell: its ghost lights up along it in one sweep, then held, its stations marked as an opening's.
+  // A stretch back after a spell: its faded track lights up along it in one sweep, its marks going, then held, its stations marked as an opening's.
   resume: { drawSeconds: 1.2, holdSeconds: 1.2 },
-  // A stretch suspended for a spell: its colour drains along it into its ghost, which stays until it is back.
+  // A stretch suspended for a spell: its colour drains along it to its faded own, which stays until it is back, its marks showing as it holds.
   suspend: { drawSeconds: 1, holdSeconds: 1.4 },
   // A station appears on a line already running through it, its card saying it opens.
   infill: { drawSeconds: 0.8, holdSeconds: 1.2 },
@@ -85,3 +85,9 @@ export const CHASE_BEHIND_KM = 0.15;
 
 /** Following a growing line, the camera faces to this far ahead of the front, km: it turns before a bend, not in it. */
 export const CHASE_AHEAD_KM = 0.35;
+
+/**
+ * How much of a spell's hold its marks (pause badges, the day it is back) take to show, once its
+ * colour has drained; and of its return's drawing, to go as it lights up again.
+ */
+export const PAUSE_MARKS_FADE = 0.5;

@@ -1,21 +1,56 @@
 import type { LineId } from '@raillineage/schema/network.types';
-import type { DataDrivenPropertyValueSpecification, FilterSpecification, Map as MapLibreMap } from 'maplibre-gl';
+import type { FilterSpecification, Map as MapLibreMap } from 'maplibre-gl';
 import type { StepDrawing } from '../steps/animation.types';
-import { BOLD_PLANNED_DASHES, GROWING_SOURCE_MAX_ZOOM, LAYERS, LINE_LAYOUT, PLANNED_DASHES, SOURCES, UNFOCUSED_OPACITY } from './ids.constants';
+import { toHundredth } from '../support/drawing.utils';
+import {
+  BOLD_PLANNED_DASHES,
+  GROWING_SOURCE_MAX_ZOOM,
+  LAYERS,
+  LINE_LAYOUT,
+  PAUSE_BADGE_SPACING,
+  PAUSE_IMAGES,
+  PAUSED_OPACITY,
+  PLANNED_DASHES,
+  SOURCES,
+} from './ids.constants';
 import { MapLayer } from './layer.service';
+import { pauseBadgeImage, pauseBarsImage } from './pauses.utils';
 import type { NetworkSnapshot } from './snapshot.types';
-import { byZoom, highlightedOpacity, highlightedWidth, sideBySideOffset } from './style.utils';
+import { byZoom, focusedOpacity, highlightedOpacity, highlightedWidth, marksOpacity, sideBySideOffset } from './style.utils';
 import type { Palette } from './theme.types';
 
 /** How opaque each of the layer's line layers is with every line in focus; the glow's is the theme's. */
-const FULL_OPACITY = { [LAYERS.ghosts]: 0.6, [LAYERS.lines]: 1, [LAYERS.planned]: 0.85, [LAYERS.transferCasing]: 1, [LAYERS.transferCore]: 1 } as const;
+const FULL_OPACITY = {
+  [LAYERS.ghosts]: 0.6,
+  [LAYERS.paused]: PAUSED_OPACITY,
+  [LAYERS.lines]: 1,
+  [LAYERS.planned]: 0.85,
+  [LAYERS.transferCasing]: 1,
+  [LAYERS.transferCore]: 1,
+} as const;
+
+/** A spell's badges along its track, and their bars. */
+const PAUSE_BADGE_LAYERS = [LAYERS.pauseBadges, LAYERS.pauseBars] as const;
+
+/** A spell's badges stand upright and take no room from the labels, whichever way its track runs. */
+const PAUSE_BADGE_LAYOUT = {
+  'symbol-placement': 'line',
+  'symbol-spacing': PAUSE_BADGE_SPACING,
+  'icon-size': byZoom(0.6, 1),
+  'icon-rotation-alignment': 'viewport',
+  'icon-pitch-alignment': 'viewport',
+  'icon-allow-overlap': true,
+  'icon-ignore-placement': true,
+} as const;
 
 /** How wide planned track is, by zoom: built track's, or wider drawn bold, for what its gaps take away. */
 const PLANNED_WIDTHS = { usual: [2.2, 5.5], bold: [3.4, 8] } as const;
 
 /**
- * The network already on the map: every open line, with a soft glow beneath, closed track as dashed
- * ghosts, planned track dashed in its line's colour, and transfers between stations as links drawn like an interchange's ring.
+ * The network already on the map: every open line, with a soft glow beneath, track closing for good as
+ * dashed ghosts, track closed for a spell faded in its place, with its pause badges (‖) along it,
+ * planned track dashed in its line's colour, and transfers between
+ * stations as links drawn like an interchange's ring.
  */
 export class NetworkLayer extends MapLayer {
   /** The lines in focus, the rest faded; `null` when every line is. */
@@ -24,14 +59,18 @@ export class NetworkLayer extends MapLayer {
   private glowOpacity = 0;
   /** Whether planned track is drawn bold. */
   private plansBold = false;
+  /** How strongly the badges of the spell the step playing starts or ends show, to a hundredth, as last set. */
+  private marksShown = 1;
 
   public constructor(map: MapLibreMap) {
     super(map);
   }
 
-  /** Adds the ghost, glow, line, planned and transfer layers. */
+  /** Adds the ghost, paused, glow, line, planned and transfer layers, and a spell's badges. */
   public install(): void {
     this.addSource(SOURCES.ghosts);
+    this.addSource(SOURCES.paused);
+    this.addSource(SOURCES.pauses);
     this.addSource(SOURCES.lines);
     this.addSource(SOURCES.planned);
     this.addSource(SOURCES.transfers);
@@ -41,6 +80,14 @@ export class NetworkLayer extends MapLayer {
       source: SOURCES.ghosts,
       layout: LINE_LAYOUT,
       paint: { 'line-color': ['get', 'color'], 'line-width': byZoom(1.6, 4), 'line-opacity': FULL_OPACITY[LAYERS.ghosts], 'line-dasharray': [2, 1.5] },
+    });
+    // Away for a spell: its line's colour, faded, in its place.
+    this.map.addLayer({
+      id: LAYERS.paused,
+      type: 'line',
+      source: SOURCES.paused,
+      layout: LINE_LAYOUT,
+      paint: { 'line-color': ['get', 'color'], 'line-width': byZoom(2.2, 5.5), 'line-offset': sideBySideOffset() },
     });
     this.map.addLayer({
       id: LAYERS.glow,
@@ -79,6 +126,34 @@ export class NetworkLayer extends MapLayer {
       layout: LINE_LAYOUT,
       paint: { 'line-color': '#ffffff', 'line-width': byZoom(2.5, 6) },
     });
+    this.installPauseBadges();
+  }
+
+  /**
+   * Adds a spell's badges along its track: a disc in its line's colour with bars (‖) on it in ink that
+   * reads there. Its pill is the `PillLayer`'s, over the stations.
+   *
+   */
+  private installPauseBadges(): void {
+    this.addImage(PAUSE_IMAGES.badge, pauseBadgeImage);
+    this.addImage(PAUSE_IMAGES.bars, pauseBarsImage);
+    const along: FilterSpecification = ['==', ['geometry-type'], 'LineString'];
+    this.map.addLayer({
+      id: LAYERS.pauseBadges,
+      type: 'symbol',
+      source: SOURCES.pauses,
+      filter: along,
+      layout: { ...PAUSE_BADGE_LAYOUT, 'icon-image': PAUSE_IMAGES.badge },
+      paint: { 'icon-color': ['get', 'color'] },
+    });
+    this.map.addLayer({
+      id: LAYERS.pauseBars,
+      type: 'symbol',
+      source: SOURCES.pauses,
+      filter: along,
+      layout: { ...PAUSE_BADGE_LAYOUT, 'icon-image': PAUSE_IMAGES.bars },
+      paint: { 'icon-color': ['get', 'ink'] },
+    });
   }
 
   /**
@@ -115,10 +190,29 @@ export class NetworkLayer extends MapLayer {
     this.applyFocus();
   }
 
-  /** Sets each line layer's opacity: full for the lines in focus, faded for the rest. */
+  /**
+   * Shows the badges of the spell the step playing starts or ends as strongly as it says: as a paint
+   * value, so its track's data is not sent again for it.
+   *
+   * @param shown - How strongly, 0..1.
+   */
+  public marks(shown: number): void {
+    const rounded = toHundredth(shown);
+    if (rounded === this.marksShown) return;
+    this.marksShown = rounded;
+    this.applyMarks();
+  }
+
+  /** Sets a spell's badges' opacity: by the lines in focus, and as the step playing shows its own. */
+  private applyMarks(): void {
+    for (const layer of PAUSE_BADGE_LAYERS) this.map.setPaintProperty(layer, 'icon-opacity', marksOpacity(this.focused, this.marksShown));
+  }
+
+  /** Sets each line layer's opacity, and the badges': full for the lines in focus, faded for the rest. */
   private applyFocus(): void {
     const opacities = [
       [LAYERS.ghosts, FULL_OPACITY[LAYERS.ghosts]],
+      [LAYERS.paused, FULL_OPACITY[LAYERS.paused]],
       [LAYERS.glow, this.glowOpacity],
       [LAYERS.lines, FULL_OPACITY[LAYERS.lines]],
       [LAYERS.planned, FULL_OPACITY[this.plansBold ? LAYERS.lines : LAYERS.planned]],
@@ -126,18 +220,8 @@ export class NetworkLayer extends MapLayer {
       [LAYERS.transferCasing, FULL_OPACITY[LAYERS.transferCasing]],
       [LAYERS.transferCore, FULL_OPACITY[LAYERS.transferCore]],
     ] as const;
-    for (const [layer, full] of opacities) this.map.setPaintProperty(layer, 'line-opacity', this.opacityFor(full));
-  }
-
-  /**
-   * A layer's opacity, given how opaque it is in focus.
-   *
-   * @param full - Its opacity in focus.
-   * @returns A constant with every line in focus; else an expression on each feature's line.
-   */
-  private opacityFor(full: number): DataDrivenPropertyValueSpecification<number> {
-    if (this.focused === null) return full;
-    return ['case', ['in', ['get', 'line'], ['literal', this.focused]], full, full * UNFOCUSED_OPACITY];
+    for (const [layer, full] of opacities) this.map.setPaintProperty(layer, 'line-opacity', focusedOpacity(this.focused, full));
+    this.applyMarks();
   }
 
   /**
@@ -148,6 +232,8 @@ export class NetworkLayer extends MapLayer {
   public update(snapshot: NetworkSnapshot): void {
     this.setData(SOURCES.lines, snapshot.lines);
     this.setData(SOURCES.ghosts, snapshot.ghosts);
+    this.setData(SOURCES.paused, snapshot.paused);
+    this.setData(SOURCES.pauses, snapshot.pauses);
     this.setData(SOURCES.planned, snapshot.planned);
     this.setData(SOURCES.transfers, snapshot.transfers);
   }
@@ -260,7 +346,7 @@ export class ActiveStepLayer extends MapLayer {
    * @param drawing - What the step draws now.
    */
   public update(drawing: StepDrawing): void {
-    const fade = Math.round(drawing.highlight * 100) / 100;
+    const fade = toHundredth(drawing.highlight);
     if (fade !== this.fade) {
       this.fade = fade;
       for (const [glow, line] of [

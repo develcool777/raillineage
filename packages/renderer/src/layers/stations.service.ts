@@ -15,11 +15,13 @@ import {
   POP_IN_MS,
   PULSE_GROWTH,
   PULSE_MS,
+  PAUSE_IMAGES,
   SOURCES,
   CARD_IMAGE,
 } from './ids.constants';
 import { localNames, namedLabel, stationCardLabel } from './label.utils';
 import { MapLayer } from './layer.service';
+import { pauseBarsImage } from './pauses.utils';
 import type { PointFeature, PulseLook, PulseProperties, StationLines, StationLook, StationProperties } from './snapshot.types';
 import { emptyCollection, pointFeature } from './snapshot.utils';
 import type { StationFrame } from './stations.types';
@@ -137,6 +139,22 @@ export class StationLayer extends MapLayer {
         'circle-stroke-width': byZoom(1.2, 2.5),
       },
     });
+    // Out of service for a spell: the bars of its line's pause (‖) in its emptied ring, as its fill goes;
+    // from where names show, as farther out the ring is too small to hold them apart.
+    this.addImage(PAUSE_IMAGES.bars, pauseBarsImage);
+    this.map.addLayer({
+      id: LAYERS.stationPauses,
+      type: 'symbol',
+      source: SOURCES.stations,
+      minzoom: LABEL_MIN_ZOOM,
+      layout: {
+        'icon-image': PAUSE_IMAGES.bars,
+        'icon-size': byZoom(['case', ['get', 'interchange'], 0.75, 0.5], ['case', ['get', 'interchange'], 1.6, 1.1]),
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+      },
+      paint: { 'icon-color': ['get', 'color'] },
+    });
     // One look for every station's name, the step's or not: when a step ends, a name it showed becomes
     // the station's label as it is, never a smaller one. The step's are placed first and take no room,
     // so they sit right of their dots; a label crowded there moves to a free side (`NAME_SIDES`).
@@ -165,8 +183,7 @@ export class StationLayer extends MapLayer {
       paint: { 'text-halo-width': 1.5 },
     });
     // A station's card: its text on a box that fits it, beside the dot, over every other label.
-    const { image, options } = cardImage();
-    if (!this.map.hasImage(CARD_IMAGE.id)) this.map.addImage(CARD_IMAGE.id, image, options);
+    this.addImage(CARD_IMAGE.id, cardImage);
     this.map.addLayer({
       id: LAYERS.stationCards,
       type: 'symbol',
@@ -202,6 +219,7 @@ export class StationLayer extends MapLayer {
     const fill: ExpressionSpecification = ['case', ['get', 'planned'], HOLLOW_FILL, ['-', 1, ['*', 1 - HOLLOW_FILL, lookOf('out', 0)]]];
     this.map.setPaintProperty(LAYERS.stations, 'circle-opacity', ['*', dots, lookOf('opacity'), fill]);
     this.map.setPaintProperty(LAYERS.stations, 'circle-stroke-opacity', ['*', dots, lookOf('opacity')]);
+    this.map.setPaintProperty(LAYERS.stationPauses, 'icon-opacity', ['*', dots, lookOf('opacity'), lookOf('out', 0)]);
     const names = faded ? 0 : 1;
     this.map.setPaintProperty(LAYERS.labels, 'text-opacity', ['*', names, lookOf('labelOpacity')]);
     // A name the step shows stays, close in, as the label it becomes when the step ends; farther out,

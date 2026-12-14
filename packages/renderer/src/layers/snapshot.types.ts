@@ -10,8 +10,14 @@ export type NetworkSnapshot = {
   lines: FeatureCollection<LineFeature>;
   /** A plan's track, drawn dashed in its line's colour. */
   planned: FeatureCollection<LineFeature>;
-  /** Closed track, drawn dashed. */
+  /** Track closing for good as the step playing takes it, drawn dashed. */
   ghosts: FeatureCollection<LineFeature>;
+  /** Track closed for a spell, or closing for one as the step playing takes it: its line's colour, faded, where it stands. */
+  paused: FeatureCollection<LineFeature>;
+  /** Each stretch closed for a spell, as lines along it for its pause badges. */
+  pauses: FeatureCollection<PauseFeature>;
+  /** Where each stretch closed for a spell says when it is back: between two stations at its middle. */
+  pills: FeatureCollection<PointFeature<PauseProperties>>;
   /** Stations on the map and the lines serving them. */
   stations: Map<StationId, StationLines>;
   /** Transfers with both stations on the map: a link between their dots. */
@@ -62,6 +68,23 @@ type LineProperties = {
 
 /** A drawn line. */
 export type LineFeature = Feature<{ type: 'LineString'; coordinates: LngLat[] }, LineProperties>;
+
+/** Properties of a spell's stretch, as its marks show it. */
+export type PauseProperties = {
+  /** Its line's colour, the badges'. */
+  color: string;
+  /** The bars' colour on its line's (`inkOn`). */
+  ink: string;
+  /** When it is back, on its pill: "until August 2006". */
+  label: string;
+  /** The line as drawn, so some lines can be brought forward (`focusedLines`). */
+  line: LineId;
+  /** The step playing starts or ends its spell: its marks show as the step says (`StepDrawing.marks`). */
+  stepping: boolean;
+};
+
+/** A spell's stretch, as a line along it for its badges. */
+export type PauseFeature = Feature<{ type: 'LineString'; coordinates: LngLat[] }, PauseProperties>;
 
 /** A stretch of a route: ridden on a line, in its colour, or walked between two stations. */
 export type RouteFeature = Feature<{ type: 'LineString'; coordinates: LngLat[] }, { color: string; walk: boolean }>;

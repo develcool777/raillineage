@@ -193,6 +193,8 @@ export class FrameRenderer {
     this.stepDrawnAt = drawnAt;
     this.drawing = this.drawActive(state, snapshot);
     activeStep.update(this.drawing);
+    this.parts.network.marks(this.drawing.marks);
+    this.parts.pills.marks(this.drawing.marks);
     minimap?.setActive({ type: 'FeatureCollection', features: [...this.drawing.lines.features, ...this.drawing.growing.features] });
     return true;
   }
@@ -221,6 +223,7 @@ export class FrameRenderer {
     this.snapshot = buildNetworkSnapshot(state);
     this.base = state.base;
     this.parts.network.update(this.snapshot);
+    this.parts.pills.update(this.snapshot);
     this.parts.minimap?.setNetwork(this.snapshot);
     this.service = null;
     this.stale = false;

@@ -6,6 +6,7 @@ import type { MotionLayer } from '../motion/motion.service';
 import type { Player } from '../playback/player.service';
 import type { ChaseTarget } from '../steps/animation.types';
 import type { ActiveStepLayer, NetworkLayer } from './network.service';
+import type { PillLayer } from './pills.service';
 import type { MoverKind } from './stack.types';
 import type { StationLayer } from './stations.service';
 
@@ -19,6 +20,8 @@ export type FrameParts = {
   network: NetworkLayer;
   activeStep: ActiveStepLayer;
   stations: StationLayer;
+  /** When each stretch closed for a spell is back, written on it. */
+  pills: PillLayer;
   /** What moves on the map every frame. */
   motion: MotionLayer<MoverKind>;
   /** The trains the network runs at a moment. */

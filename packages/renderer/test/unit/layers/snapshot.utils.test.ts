@@ -1,5 +1,6 @@
 import { toTimestamp } from '@raillineage/core/date.utils';
 import { byCodeUnits } from '@raillineage/core/text.utils';
+import type { LineSegment } from '@raillineage/network/engine.types';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import type { Network } from '@raillineage/schema/network.types';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
@@ -97,15 +98,47 @@ describe('NetworkSnapshotUtils', () => {
       expect([...linked.linked].toSorted(byCodeUnits)).toEqual(['a', 'd']);
     });
 
-    test('draws a suspended section as a ghost until its line is back there, and none once it has closed for good', () => {
+    test('draws a section away for a spell faded in its place, its line keeping its side, with its marks, until its line is back there', () => {
       const playback = playbackOf(tinyNetwork());
-      const ghostsOn = (date: string) => {
+      const blueTrack = playback.index.lineSegments.find(lineSegment => lineSegment.line === 'blue' && lineSegment.next !== null)!.segment;
+      const drawnOn = (date: string) => {
         playback.player.seek(playback.facts.playheads.on(toTimestamp(date)));
-        return buildNetworkSnapshot(renderStateOf(playback)).ghosts.features.length;
+        const snapshot = buildNetworkSnapshot(renderStateOf(playback));
+        return {
+          paused: snapshot.paused.features.map(feature => feature.properties.line),
+          ghosts: snapshot.ghosts.features.length,
+          badges: snapshot.pauses.features.map(({ properties }) => [properties.line, properties.stepping]),
+          pills: snapshot.pills.features.map(({ properties }) => properties.label),
+          sides: snapshot.sideBySide.get(blueTrack.index),
+        };
       };
-      expect(ghostsOn('1942-01-01')).toBe(1);
-      expect(ghostsOn('1947-01-01')).toBe(0);
-      expect(ghostsOn('1960-01-01')).toBe(0);
+      expect(drawnOn('1942-01-01')).toEqual({
+        paused: ['blue'],
+        ghosts: 0,
+        badges: [['blue', false]],
+        pills: ['until January 1945'],
+        sides: ['red', 'blue'],
+      });
+      expect(drawnOn('1947-01-01')).toMatchObject({ paused: [], ghosts: 0, badges: [], pills: [] });
+      expect(drawnOn('1960-01-01')).toMatchObject({ paused: [], ghosts: 0, badges: [], pills: [] });
+    });
+
+    test("draws track the step playing takes for a spell paused, its marks the step's, and track it closes for good as a ghost", () => {
+      const playback = playbackOf(tinyNetwork());
+      playback.player.seek(playback.facts.playheads.on(toTimestamp('1939-01-01')));
+      const onBC = playback.index.lineSegments.filter(lineSegment => lineSegment.segment.stationA === 'b' && lineSegment.segment.stationB === 'c');
+      const blue = new Set(onBC.filter(lineSegment => lineSegment.line === 'blue' && lineSegment.next !== null));
+      const red = new Set(onBC.filter(lineSegment => lineSegment.line === 'red'));
+      const taking = (track: Set<LineSegment>, pausing: Set<LineSegment>) =>
+        buildNetworkSnapshot({ ...renderStateOf(playback), base: { ...UNTOUCHED_BASE, leavesOut: track, pausing } });
+      const suspended = taking(blue, blue);
+      expect([
+        suspended.paused.features.length,
+        suspended.ghosts.features.length,
+        suspended.pauses.features.every(feature => feature.properties.stepping),
+      ]).toEqual([1, 0, true]);
+      const closed = taking(red, new Set());
+      expect([closed.paused.features.length, closed.ghosts.features.map(feature => feature.properties.line)]).toEqual([0, ['red']]);
     });
 
     test('keeps a station no line calls at for a spell out of service, with the lines to call again, until one is back', () => {
@@ -123,7 +156,7 @@ describe('NetworkSnapshotUtils', () => {
       expect([stationSpell.outOfService, stationSpell.stations.has(stationId('b'))]).toEqual([new Map([['b', new Map([['red', '#ff0000']])]]), false]);
       const lineSpell = snapshotOn('1982-01-01');
       // D, which green runs through without calling, has nothing to come back to.
-      expect([lineSpell.outOfService, lineSpell.ghosts.features.length]).toEqual([new Map([['e', new Map([['green', '#00aa00']])]]), 1]);
+      expect([lineSpell.outOfService, lineSpell.paused.features.length]).toEqual([new Map([['e', new Map([['green', '#00aa00']])]]), 1]);
       expect(snapshotOn('1987-01-01').outOfService.size).toBe(0);
     });
   });

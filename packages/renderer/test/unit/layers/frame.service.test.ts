@@ -5,13 +5,15 @@ import type { PlanId } from '@raillineage/schema/network.types';
 import { planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test, vi } from 'vitest';
 import { FrameRenderer } from '../../../src/layers/frame.service';
-import { SOURCES } from '../../../src/layers/ids.constants';
+import { LAYERS, SOURCES } from '../../../src/layers/ids.constants';
 import { ActiveStepLayer, NetworkLayer } from '../../../src/layers/network.service';
-import type { FeatureCollection, LineFeature, NetworkSnapshot } from '../../../src/layers/snapshot.types';
+import { PillLayer } from '../../../src/layers/pills.service';
+import type { FeatureCollection, LineFeature, NetworkSnapshot, PauseFeature, PauseProperties, PointFeature } from '../../../src/layers/snapshot.types';
 import { StationLayer } from '../../../src/layers/stations.service';
 import { PALETTES } from '../../../src/layers/theme.constants';
 import { TRAIN_STYLE } from '../../../src/layers/trains.constants';
 import { MotionLayer } from '../../../src/motion/motion.service';
+import { PAUSE_MARKS_FADE } from '../../../src/steps/animation.constants';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { playbackOf } from '../../support/playback.utils';
 
@@ -36,7 +38,8 @@ const framesOn = (date: string, plan?: PlanId) => {
     (first, second) => first.localeCompare(second),
   );
   const motion = new MotionLayer(fake.map, { trains: TRAIN_STYLE });
-  for (const layer of [network, activeStep, motion, stations]) layer.install(['Font']);
+  const pills = new PillLayer(fake.map);
+  for (const layer of [network, activeStep, motion, stations, pills]) layer.install(['Font']);
   motion.applyPalette(PALETTES.dark);
   const trainsOn = { shown: false };
   const minimap = { networks: [] as Pick<NetworkSnapshot, 'lines' | 'planned'>[], active: [] as FeatureCollection<LineFeature>[], flushes: [] as number[] };
@@ -45,6 +48,7 @@ const framesOn = (date: string, plan?: PlanId) => {
     network,
     activeStep,
     stations,
+    pills,
     motion,
     trainService: cursor => engineOf(playback.facts).trainService(cursor),
     showTrains: () => trainsOn.shown,
@@ -243,6 +247,28 @@ describe('FrameRenderer', () => {
     expect(player.phase).toBe('draw');
     expect(trackIn(SOURCES.ghosts)).toEqual(expect.arrayContaining(track));
     expect(trackIn(SOURCES.lines)).not.toEqual(expect.arrayContaining(track));
+  });
+
+  test("shows a spell's marks as its suspension plays: its own none while its colour drains, all once it has held a while", () => {
+    const { frames, fake, playback } = framesOn('1935-01-01');
+    const { player } = playback;
+    const suspension = playback.timeline.steps.find(step => step.kind === 'suspend')!;
+    const shown = () => fake.layers.get(LAYERS.pauseBadges)?.paint['icon-opacity'];
+    player.seek(playback.facts.playheads.before(suspension.index));
+    frames.draw(0, null);
+    player.play();
+    player.skip();
+    frames.stepStarted();
+    for (let tick = 0; tick < 400 && (player.phase === 'pre' || player.progress < 0.5); tick++) player.tick(1 / 60);
+    frames.draw(16, null);
+    expect(player.phase).toBe('draw');
+    expect(fake.featuresIn<PauseFeature>(SOURCES.pauses).map(feature => feature.properties.stepping)).toEqual([true]);
+    expect(shown()).toEqual(['*', 1, ['case', ['get', 'stepping'], expect.closeTo(0), 1]]);
+    expect(fake.layers.get(LAYERS.pills)?.paint['text-opacity']).toEqual(shown());
+    for (let tick = 0; tick < 400 && (player.phase !== 'hold' || player.holdProgress < PAUSE_MARKS_FADE); tick++) player.tick(1 / 60);
+    frames.draw(32, null);
+    expect(shown()).toEqual(['*', 1, ['case', ['get', 'stepping'], 1, 1]]);
+    expect(fake.featuresIn<PointFeature<PauseProperties>>(SOURCES.pills).map(feature => feature.properties.label)).toEqual(['until January 1945']);
   });
 
   test('builds the map again only as a step asks something new of it: a rename, a station, asks nothing', () => {

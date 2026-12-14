@@ -232,6 +232,7 @@ export class Playback {
       activeStep: layers.activeStep,
       motion: layers.motion,
       stations: layers.stations,
+      pills: layers.pills,
       trainService: cursor => engine.trainService(cursor),
       showTrains: () => props().trains,
       minimap,

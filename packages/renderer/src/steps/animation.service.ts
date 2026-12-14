@@ -14,6 +14,7 @@ import {
   GROWTH_PACE,
   MIN_DRAW_SECONDS,
   OPEN_HOLD_SECONDS,
+  PAUSE_MARKS_FADE,
   STATION_CARD_ROOM,
   RENAMED_STATION_SECONDS,
   STEP_TIMES,
@@ -55,8 +56,8 @@ const stretchGrowthOf = (step: Step, context: StepContext): { growth: Growth; li
  * How a step plays, whatever its kind: how long it takes, what the camera frames, what it asks of the
  * network under it at each phase, and what it draws each frame. A stretch opening grows along its track
  * as a train runs, linking its interchanges as it gets there; a stretch closing retracts the same way,
- * back to the network that stays; a stretch suspended for a spell drains into its ghost in one sweep,
- * and lights up along it again as it comes back; a station appears, fades, or pulses under a new name;
+ * back to the network that stays; a stretch suspended for a spell drains to its faded colour in one
+ * sweep, its marks showing as it holds, and lights up along it again as it comes back; a station appears, fades, or pulses under a new name;
  * lines blend into their own colours. Each kind's times are `STEP_TIMES`'s, a stretch opening or
  * closing for good its length's and stations'.
  */
@@ -107,7 +108,8 @@ export class StepAnimation {
    * What the step asks of the network under it at a phase. An opening, or a return, has what is on the
    * map make room from the start, so the track is ready for it before it draws in. A closure, or a
    * suspension, takes its stretch from the network only as it starts retracting it: while the camera
-   * gets there the stretch stands whole.
+   * gets there the stretch stands whole. A spell's marks on its stretch are the step's, from when it
+   * starts retracting, or, back, from the start.
    * Lines blend as the step draws, and stay blended while it is held.
    *
    * @param phase - The phase it is in.
@@ -116,13 +118,17 @@ export class StepAnimation {
    */
   public baseAt(phase: Phase, progress: number): BaseNetwork {
     switch (this.step.kind) {
-      case 'open':
-      case 'resume': {
+      case 'open': {
         return { ...UNTOUCHED_BASE, makesRoom: this.track };
       }
-      case 'close':
-      case 'suspend': {
+      case 'resume': {
+        return { ...UNTOUCHED_BASE, makesRoom: this.track, pausing: this.track };
+      }
+      case 'close': {
         return phase === 'pre' ? UNTOUCHED_BASE : { ...UNTOUCHED_BASE, leavesOut: this.track };
+      }
+      case 'suspend': {
+        return phase === 'pre' ? UNTOUCHED_BASE : { ...UNTOUCHED_BASE, leavesOut: this.track, pausing: this.track };
       }
       case 'identity': {
         return phase === 'pre' ? UNTOUCHED_BASE : { ...UNTOUCHED_BASE, blend: easeInOut(progress) };
@@ -218,8 +224,22 @@ export class StepAnimation {
    */
   public draw(frame: StepFrame, drawing: StepDrawing): void {
     this.drawChange(frame, drawing);
+    drawing.marks = this.marksAt(frame);
     for (const change of this.changes)
       if (frame.snapshot.stations.has(change.station) || drawing.reached.has(change.station)) drawing.changed.set(change.station, change);
+  }
+
+  /**
+   * How strongly the marks of the spell the step starts or ends show: a suspension's come once its
+   * colour has drained, as it holds; a return's go as it starts lighting up. Any other step's track has none.
+   *
+   * @param frame - The frame.
+   * @returns 0..1.
+   */
+  private marksAt(frame: StepFrame): number {
+    if (this.step.kind === 'suspend') return easeInOut(clamp(frame.holdProgress / PAUSE_MARKS_FADE, 0, 1));
+    if (this.step.kind === 'resume') return 1 - easeInOut(clamp(frame.progress / PAUSE_MARKS_FADE, 0, 1));
+    return 1;
   }
 
   /**
@@ -359,7 +379,7 @@ export class StepAnimation {
 
   /**
    * A stretch closing, or suspended: one front retracting from its far end back to the network that
-   * stays, over the dashed ghost of what closes. Ridden, at an opening's pace, a station left with no
+   * stays, over the dashed ghost of what closes for good, or the faded track of what closes for a spell. Ridden, at an opening's pace, a station left with no
    * line fading while the front stops at it, and a camera following it as an opening's does; any other
    * station, and every one of a sweep, fades as the step plays. A suspension's stations stay, going
    * out of service as it plays.

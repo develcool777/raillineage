@@ -110,6 +110,15 @@ export const spellLength = (length: number): string => {
 };
 
 /**
+ * When track closed for a spell is back, as the map writes it on the track: its month, however far
+ * off, as stretches back months apart differ by it alone.
+ *
+ * @param until - The day its trains are back.
+ * @returns "until August 2006".
+ */
+export const backSaid = (until: number): string => `until ${monthYearOf(until)}`;
+
+/**
  * Something closing for a spell, as a caption says it. Brief, its return the very next change, for how
  * long, as that is all there is to say; else until when, as more plays before it is back: its month
  * under two years, as `spellLength` counts months, else its year. The verb alone for a return only a

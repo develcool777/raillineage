@@ -2,14 +2,17 @@ import { toTimestamp } from '@raillineage/core/date.utils';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import { lineId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { BOLD_PLANNED_DASHES, LAYERS, PLANNED_DASHES, SOURCES, UNFOCUSED_OPACITY } from '../../../src/layers/ids.constants';
+import { BOLD_PLANNED_DASHES, LAYERS, PAUSED_OPACITY, PLANNED_DASHES, SOURCES, UNFOCUSED_OPACITY } from '../../../src/layers/ids.constants';
 import { ActiveStepLayer, NetworkLayer } from '../../../src/layers/network.service';
 import { buildNetworkSnapshot, lineFeature } from '../../../src/layers/snapshot.utils';
-import { byZoom, highlightedOpacity, highlightedWidth } from '../../../src/layers/style.utils';
+import { byZoom, highlightedOpacity, highlightedWidth, marksOpacity } from '../../../src/layers/style.utils';
 import { PALETTES } from '../../../src/layers/theme.constants';
 import { emptyDrawing } from '../../../src/steps/animation.utils';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { playbackOf, renderStateOf } from '../../support/playback.utils';
+
+/** A spell's badges' layers: its discs, and their bars. */
+const PAUSE_BADGE_LAYERS = [LAYERS.pauseBadges, LAYERS.pauseBars];
 
 describe('NetworkLayer', () => {
   test("draws a snapshot's lines, ghosts, plans and transfers", () => {
@@ -22,6 +25,8 @@ describe('NetworkLayer', () => {
     layer.update(snapshot);
     expect(fake.data.get(SOURCES.lines)).toBe(snapshot.lines);
     expect(fake.data.get(SOURCES.ghosts)).toBe(snapshot.ghosts);
+    expect(fake.data.get(SOURCES.paused)).toBe(snapshot.paused);
+    expect(fake.data.get(SOURCES.pauses)).toBe(snapshot.pauses);
     expect(fake.data.get(SOURCES.planned)).toBe(snapshot.planned);
     expect(fake.data.get(SOURCES.transfers)).toBe(snapshot.transfers);
   });
@@ -52,6 +57,31 @@ describe('NetworkLayer', () => {
     ]);
     layer.focus(null);
     expect(fake.layers.get(LAYERS.lines)?.paint['line-opacity']).toBe(1);
+  });
+
+  test("draws a spell's track faded, its badges as the step playing shows its own, and as the lines in focus are", () => {
+    const fake = fakeMap();
+    const layer = new NetworkLayer(fake.map);
+    layer.install();
+    layer.applyPalette(PALETTES.dark);
+    const badgesOpacity = () => PAUSE_BADGE_LAYERS.map(id => fake.layers.get(id)?.paint['icon-opacity']);
+    expect(fake.layers.get(LAYERS.paused)?.paint['line-opacity']).toBe(PAUSED_OPACITY);
+    expect(badgesOpacity()).toEqual(PAUSE_BADGE_LAYERS.map(() => marksOpacity(null, 1)));
+    expect([fake.layers.get(LAYERS.pauseBadges)?.paint['icon-color'], fake.layers.get(LAYERS.pauseBars)?.paint['icon-color']]).toEqual([
+      ['get', 'color'],
+      ['get', 'ink'],
+    ]);
+
+    layer.marks(0.333);
+    expect(badgesOpacity()).toEqual(PAUSE_BADGE_LAYERS.map(() => marksOpacity(null, 0.33)));
+    layer.focus([lineId('red')]);
+    expect(badgesOpacity()).toEqual(PAUSE_BADGE_LAYERS.map(() => marksOpacity([lineId('red')], 0.33)));
+    expect(fake.layers.get(LAYERS.paused)?.paint['line-opacity']).toEqual([
+      'case',
+      ['in', ['get', 'line'], ['literal', ['red']]],
+      PAUSED_OPACITY,
+      PAUSED_OPACITY * UNFOCUSED_OPACITY,
+    ]);
   });
 
   test('draws planned track bold, still broken, and back as usual, keeping lines out of focus faded', () => {

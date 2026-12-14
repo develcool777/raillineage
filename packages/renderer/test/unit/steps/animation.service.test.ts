@@ -252,8 +252,12 @@ describe('StepAnimation, closing track', () => {
     expect(suspended.animation.step.kind).toBe('suspend');
     expect([[...suspended.draw(0.5).outOfService.keys()], suspended.draw(0.5).fading.size]).toEqual([['e'], 0]);
     expect(suspended.draw(0.5).outOfService.get(stationId('e'))).toBeCloseTo(0.5);
+    // Its marks show once its colour has drained, as it holds; back, they go as it starts lighting up.
+    expect([0.5, 1].map(progress => suspended.draw(progress).marks)).toEqual([expect.closeTo(0), expect.closeTo(0)]);
+    expect([0.2, 0.5, 1].map(holdProgress => suspended.draw(1, { holdProgress }).marks)).toEqual([expect.closeTo(0.35, 2), 1, 1]);
     const back = stepAfter(network, '1984-01-01');
     expect(back.animation.step.kind).toBe('resume');
+    expect([0, 0.2, 0.5, 1].map(progress => back.draw(progress).marks)).toEqual([1, expect.closeTo(0.65, 2), 0, 0]);
     const framed = (animation: StepAnimation) => new Set(animation.cameraPoints().map(point => point.join(',')));
     // Green's whole track, C – E, either way.
     expect(framed(suspended.animation)).toEqual(new Set([2, 3, 4].map(km => `${km * ONE_KM},51.5`)));
@@ -376,23 +380,27 @@ describe('StepAnimation, the network under it', () => {
     return { animation: new StepAnimation(step, { index, timeline, view: '2d' }), track: new Set('lineSegments' in step ? step.lineSegments : []) };
   };
 
-  test('an opening, or a return, has what is on the map make room from the start, and takes nothing from it', () => {
-    for (const kind of ['open', 'resume'] as const) {
+  test("an opening, or a return, has what is on the map make room from the start, and takes nothing from it; a return's spell marks are its own throughout", () => {
+    for (const [kind, pausing] of [
+      ['open', false],
+      ['resume', true],
+    ] as const) {
       const { animation, track } = animationOf(kind);
-      expect((['pre', 'draw', 'hold'] as const).map(phase => animation.baseAt(phase, 0))).toEqual([
-        { ...UNTOUCHED_BASE, makesRoom: track },
-        { ...UNTOUCHED_BASE, makesRoom: track },
-        { ...UNTOUCHED_BASE, makesRoom: track },
-      ]);
+      const base = { ...UNTOUCHED_BASE, makesRoom: track, ...(pausing && { pausing: track }) };
+      expect((['pre', 'draw', 'hold'] as const).map(phase => animation.baseAt(phase, 0))).toEqual([base, base, base]);
     }
   });
 
-  test('a closure, or a suspension, leaves its stretch whole while the camera gets there, and takes it from the network as it retracts', () => {
-    for (const kind of ['close', 'suspend'] as const) {
+  test("a closure, or a suspension, leaves its stretch whole while the camera gets there, and takes it from the network as it retracts; a suspension's spell marks are its own from then", () => {
+    for (const [kind, pausing] of [
+      ['close', false],
+      ['suspend', true],
+    ] as const) {
       const { animation, track } = animationOf(kind);
+      const base = { ...UNTOUCHED_BASE, leavesOut: track, ...(pausing && { pausing: track }) };
       expect(animation.baseAt('pre', 0)).toBe(UNTOUCHED_BASE);
-      expect(animation.baseAt('draw', 0.5)).toEqual({ ...UNTOUCHED_BASE, leavesOut: track });
-      expect(animation.baseAt('hold', 1)).toEqual({ ...UNTOUCHED_BASE, leavesOut: track });
+      expect(animation.baseAt('draw', 0.5)).toEqual(base);
+      expect(animation.baseAt('hold', 1)).toEqual(base);
     }
   });
 

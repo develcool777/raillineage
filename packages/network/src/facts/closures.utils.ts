@@ -1,13 +1,12 @@
-import { entriesOf, firstDifference, pushTo } from '@raillineage/core/collection.utils';
+import { entriesOf, firstDifference } from '@raillineage/core/collection.utils';
 import { DAY_MS, toIsoDate, toTimestamp } from '@raillineage/core/date.utils';
 import { required } from '@raillineage/core/required.utils';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { LineSegment } from '../engine/engine.types';
 import type { NetworkIndex } from '../engine/index.service';
 import { lineRuns } from '../engine/lineDetails.utils.ts';
-import { inLineSpell } from '../engine/spells.utils.ts';
+import { inLineSpell, spellStretches } from '../engine/spells.utils.ts';
 import type { Timeline } from '../engine/timeline.service';
-import { connectedStretches } from '../engine/timeline.utils.ts';
 import type { ClosureInfo, Playhead } from './facts.types';
 
 /**
@@ -57,27 +56,15 @@ export const closuresAt = (index: NetworkIndex, timeline: Timeline, moment: Play
   const running = new Set(
     index.lineSegments.filter(lineSegment => timeline.isOpen(lineSegment, cursor)).map(lineSegment => timeline.drawnAs(lineSegment.line, cursor)),
   );
-  const byReturn = new Map<string, LineSegment[]>();
-  for (const lineSegment of index.lineSegments) {
-    if (!inLineSpell(timeline, lineSegment, cursor)) continue;
-    pushTo(byReturn, `${timeline.drawnAs(lineSegment.line, cursor)} ${required(lineSegment.next?.opens, 'the day it returns')}`, lineSegment);
-  }
-
-  const track = [...byReturn.values()].flatMap(group =>
-    connectedStretches(group, station => index.coordOf(station), index.centre).map((stretch): ClosureInfo => {
-      const line = timeline.drawnAs(required(stretch[0], 'a stretch of track').line, cursor);
-      const since = Math.min(...stretch.map(lineSegment => required(lineSegment.closes ?? undefined, 'the day its trains left')));
-      const ends = inLineOrder(index, timeline, timeline.linesDrawnAs(line, cursor), since, stretchEnds(stretch));
-      return {
-        kind: 'track',
-        line: index.namedLine(line),
-        ends: ends.map(station => index.stop(station, time)),
-        since: toIsoDate(since),
-        until: toIsoDate(required(stretch[0]?.next?.opens, 'the day it returns')),
-        wholeLine: !running.has(line),
-      };
-    }),
-  );
+  const away = index.lineSegments.filter(lineSegment => inLineSpell(timeline, lineSegment, cursor));
+  const track = spellStretches(index, timeline, away, cursor).map(({ line, lineSegments, since, until }): ClosureInfo => ({
+    kind: 'track',
+    line: index.namedLine(line),
+    ends: inLineOrder(index, timeline, timeline.linesDrawnAs(line, cursor), since, stretchEnds(lineSegments)).map(station => index.stop(station, time)),
+    since: toIsoDate(since),
+    until: toIsoDate(until),
+    wholeLine: !running.has(line),
+  }));
   // Lines drawn as one, closed at a station together, are one closure there.
   const stations = new Map<string, ClosureInfo>();
   for (const [station, info] of entriesOf(index.network.stations))
