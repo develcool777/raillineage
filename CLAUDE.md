@@ -56,6 +56,10 @@ landing page's pictures in Chrome).
 
 ## Conventions
 
+Before any code change, however small (a one-line fix, a review comment, a CI failure, a feature or a refactor), invoke
+the `proper-architecture` skill ([.claude/skills/proper-architecture/](.claude/skills/proper-architecture/SKILL.md)) and
+follow it: the owner and every occurrence come before the first edit.
+
 Read the one a change touches before writing it:
 
 - [docs/CONVENTIONS.md](docs/CONVENTIONS.md): how the code is written, each convention with the ESLint
