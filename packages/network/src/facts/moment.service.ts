@@ -84,7 +84,7 @@ export class FactsAt {
         const colors = lines.map(line => this.index.colorOf(line));
         return [
           {
-            ...this.index.stop(station, time),
+            ...this.timeline.names.stop(station, cursor, time),
             // Lines sharing a colour show it once.
             colors: [...new Map(colors.map(color => [`${color.light} ${color.dark}`, color])).values()],
           },
@@ -135,11 +135,12 @@ export class FactsAt {
       ...(closed && { closed }),
       calls: calling.has(drawn),
     }));
+    const named = this.timeline.names.namedOn(id, cursor, time);
     return {
-      ...this.index.stop(id, time),
+      ...this.index.stop(id, named),
       lines: lines.toSorted(byOpening),
       // Only the names it had dropped by the moment.
-      formerNames: (info.formerNames ?? []).filter(former => toTimestamp(former.until) <= time).map(former => ({ ...namesOf(former), until: former.until })),
+      formerNames: (info.formerNames ?? []).filter(former => toTimestamp(former.until) <= named).map(former => ({ ...namesOf(former), until: former.until })),
       transfers: this.transfersFrom(id),
     };
   }
@@ -320,6 +321,6 @@ export class FactsAt {
    * @returns The stop.
    */
   private stop(station: StationId): Stop {
-    return this.index.stop(station, this.moment.time);
+    return this.timeline.names.stop(station, this.moment.cursor, this.moment.time);
   }
 }

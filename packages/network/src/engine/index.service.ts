@@ -131,17 +131,6 @@ export class NetworkIndex {
   }
 
   /**
-   * A station's name on a date: a former name until the day it changed.
-   *
-   * @param station - A station id.
-   * @param time - The date's timestamp; today's name without one.
-   * @returns Its display name then.
-   */
-  public stationName(station: StationId, time = Infinity): string {
-    return this.namedAt(station, time).name;
-  }
-
-  /**
    * A station's names on a date, as `namesOf` gives them: former ones until the day they changed.
    *
    * @param station - A station id.

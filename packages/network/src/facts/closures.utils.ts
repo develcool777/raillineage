@@ -60,7 +60,9 @@ export const closuresAt = (index: NetworkIndex, timeline: Timeline, moment: Play
   const track = spellStretches(index, timeline, away, cursor).map(({ line, lineSegments, since, until }): ClosureInfo => ({
     kind: 'track',
     line: index.namedLine(line),
-    ends: inLineOrder(index, timeline, timeline.linesDrawnAs(line, cursor), since, stretchEnds(lineSegments)).map(station => index.stop(station, time)),
+    ends: inLineOrder(index, timeline, timeline.linesDrawnAs(line, cursor), since, stretchEnds(lineSegments)).map(station =>
+      timeline.names.stop(station, cursor, time),
+    ),
     since: toIsoDate(since),
     until: toIsoDate(until),
     wholeLine: !running.has(line),
@@ -75,7 +77,7 @@ export const closuresAt = (index: NetworkIndex, timeline: Timeline, moment: Play
       stations.set(`${drawn} ${station} ${spell.since} ${spell.until}`, {
         kind: 'station',
         line: index.namedLine(drawn),
-        ends: [index.stop(station, time)],
+        ends: [timeline.names.stop(station, cursor, time)],
         since: toIsoDate(spell.since),
         until: toIsoDate(spell.until),
         wholeLine: false,

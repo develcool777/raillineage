@@ -82,7 +82,7 @@ export class TransitMap {
     this.layers = new MapLayers(
       this.map,
       () => engineOf(this.playback.facts),
-      () => this.playback.player.clock,
+      () => this.playback.player.shownAt,
     );
     const { minimapContainer } = options;
     this.minimap = minimapContainer

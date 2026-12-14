@@ -51,6 +51,14 @@ describe('Player', () => {
     expect(player.playhead).toEqual({ cursor: 1, time: toTimestamp('1910-01-01'), progress: expect.closeTo(0.5) });
   });
 
+  test('names the stations with the change playing made, from its start: the map marks it as it plays', () => {
+    const { facts, player } = playbackOf(tinyNetwork());
+    player.seek(facts.playheads.on(toTimestamp('1905-01-01')));
+    expect(player.shownAt).toEqual({ cursor: 1, time: toTimestamp('1905-01-01') });
+    player.skip();
+    expect([player.phase, player.shownAt]).toEqual(['pre', { cursor: 2, time: toTimestamp('1910-01-01') }]);
+  });
+
   test("seeks a change drawn in part, past the camera's beat, and plays it on from there", () => {
     const { facts, player } = playbackOf(tinyNetwork());
     player.seek(facts.playheads.after(1, 0.25));

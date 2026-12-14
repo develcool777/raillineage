@@ -19,3 +19,6 @@ export type PlayerEvent = { type: 'stepStart'; playback: ActivePlayback } | { ty
 
 /** Builds the animation for a step as the network stands at its cursor. */
 export type AnimationFactory = (step: Step) => StepAnimation;
+
+/** Where the map is, as its stations are named: the steps it shows made, the one playing included, and the clock. */
+export type ShownAt = { cursor: number; time: number };

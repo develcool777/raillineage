@@ -81,6 +81,8 @@ src/
 │   ├── index.service.ts       NetworkIndex: segments prepared, a LineSegment per (segment, line, period)
 │   ├── timeline.service.ts    Timeline: the history as ordered steps; the state at any cursor; what a line is drawn as, and where it calls
 │   ├── growth.service.ts      Growths: how each opening grows and each closure retracts, worked out once
+│   ├── stationSteps.utils.ts  a day's stations opening and closing on existing track, a step each, for `Timeline` to number
+│   ├── stationNames.service.ts StationNames: what each station is called at a cursor on a date, a rename shown once its own step has played (`timeline.names`)
 │   ├── timeline.utils.ts      a day's openings cut into stretches, and how a stretch grows (`Growths.growthOf`)
 │   ├── days.utils.ts          every change in the network gathered by its date, before the timeline cuts it into steps
 │   ├── playheads.service.ts   Playheads: where in its history the map can be, and the rules of it
@@ -135,7 +137,7 @@ animates `steps[k]`. On one date the order is:
    there for a spell, "trains pass until May 2022" while they run through without calling, "Red closed
    until August 2006" while only some of its lines are away, or "closed 1973" once every line has left it for good.
 6. **rename**: a station taking a new name that day (`formerNames`), with the name it had (`from`): a
-   step each, so a day renaming many has as many, one after another in the network's order. Labels and captions always use the name a station had on the date shown.
+   step each, so a day renaming many has as many, one after another in the network's order. Labels, captions and the facts name a station at a cursor (`timeline.names`): by the date shown, but a rename of that date waits for its own step, so one later in the day's keeps its old name until it plays.
 
 A station's own change, opening or closing on lines running through it or renamed, is said of the
 station too (`stationChangesOf`, a `StationChange` each), in its caption's words, for the map to say

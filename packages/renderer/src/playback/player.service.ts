@@ -7,7 +7,7 @@ import type { Playhead } from '@raillineage/network/facts.types';
 import { UNTOUCHED_BASE } from '../steps/animation.constants';
 import type { BaseNetwork, Phase } from '../steps/animation.types';
 import { CAMERA_PRE_SECONDS, FAST_YEARS_PER_SECOND, SLOW_YEARS_PER_SECOND } from './player.constants';
-import type { ActivePlayback, AnimationFactory, PlayerEvent, PlayerSettings } from './player.types';
+import type { ActivePlayback, AnimationFactory, PlayerEvent, PlayerSettings, ShownAt } from './player.types';
 
 /**
  * Plays the timeline: the clock runs between dates, stops on a date, and plays that date's steps one
@@ -21,6 +21,11 @@ export class Player {
   private time: number;
   /** Steps that have happened. */
   private stepsDone: number;
+  /** Where the map is, as its stations are named: the steps done and the one playing, marked on the map from its start, and the clock. */
+  public get shownAt(): ShownAt {
+    return { cursor: this.current ? this.stepsDone + 1 : this.stepsDone, time: this.time };
+  }
+
   /** Whether the clock and steps advance on `tick`. */
   private running = false;
   /** The step playing now, if any. */

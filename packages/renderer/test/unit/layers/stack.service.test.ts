@@ -44,7 +44,7 @@ const installed = () => {
   const layers = new MapLayers(
     fake.map,
     () => engineOf(facts),
-    () => player.clock,
+    () => player.shownAt,
   );
   layers.install();
   return { fake, layers };
