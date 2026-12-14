@@ -1,26 +1,11 @@
 import type { ChangeInfo } from '@raillineage/network/facts.types';
-import { lineId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
+import { changeAt } from '@test/support/factories/change.utils';
 import { timeAt } from '@test/support/factories/timeState.utils';
 import { changeRows, changeState, currentChangeIndex, findChanges } from '~/features/explorer/changes/changes.utils';
 import { changesByDecade } from '~/utils/changes.utils';
 
-/**
- * A change in the timeline.
- *
- * @param index - Its position.
- * @param year - Its year; `null` for a plan's.
- * @returns The change.
- */
-const change = (index: number, year: number | null): ChangeInfo => ({
-  index,
-  kind: 'open',
-  time: year === null ? null : Date.UTC(year, 5, 1),
-  title: `Change ${index}`,
-  color: { light: '#000000', dark: '#000000' },
-  line: lineId('red'),
-  stations: [],
-});
+const change = (index: number, year: number | null): ChangeInfo => changeAt(index, year);
 
 const CHANGES = [change(0, 1863), change(1, 1868), change(2, 1933), change(3, 1933), change(4, null)];
 

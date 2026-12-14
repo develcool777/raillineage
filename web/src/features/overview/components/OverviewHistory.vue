@@ -22,10 +22,10 @@
             :to="mapLinkOf(city, { at: { day: change.time } })"
             class="text-highlighted hover:text-primary flex w-fit items-center gap-2 text-sm font-medium">
             <span class="size-2 flex-none rounded-full" :style="{ background: lineColor(change.color) }" />
-            {{ change.title }}
+            {{ changeHeadingOf(change) }}
             <UIcon name="i-lucide-map" class="text-dimmed size-3.5 flex-none" aria-hidden="true" />
           </ULink>
-          <span v-if="change.subtitle" class="text-muted text-sm">{{ change.subtitle }}</span>
+          <span class="text-muted text-sm">{{ changeSubjectOf(change) }}</span>
           <!-- The stations it opened, named where there are more than its two ends. -->
           <span v-if="change.stations.length > 2" class="text-muted text-sm">Stations: {{ change.stations.join(', ') }}</span>
         </li>
@@ -37,6 +37,7 @@
 <script setup lang="ts">
   import { mapLinkOf } from '~/features/overview/overview.utils';
   import type { ChangeGroup } from '~/utils/changes.types';
+  import { changeHeadingOf, changeSubjectOf } from '~/utils/changes.utils';
   import { counted, formatDay, lineColor } from '~/utils/format.utils';
 
   defineProps<{

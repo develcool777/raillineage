@@ -2,7 +2,7 @@ import { pushTo } from '@raillineage/core/collection.utils';
 import { DAY_MS, monthYearOf, YEAR_MS, yearOf } from '@raillineage/core/date.utils';
 import { required } from '@raillineage/core/required.utils';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
-import type { LineColor, StepInfo } from '../facts/facts.types';
+import type { StepInfo } from '../facts/facts.types';
 import type { CaptionContext } from './caption.types';
 import type {
   CloseStep,
@@ -41,19 +41,6 @@ const CLOSES = 'closes';
 const nameOn = (context: CaptionContext, station: StationId, time: number): string => context.index.stationName(station, time);
 
 /**
- * The colour a line is drawn in once a step has happened: its own, or the line it is drawn as then.
- *
- * @param context - The network.
- * @param step - The step.
- * @param line - The line id.
- * @returns The line it is drawn as, and its colour.
- */
-const drawnAs = (context: CaptionContext, step: Step, line: LineId): { id: LineId; color: LineColor } => {
-  const id = context.timeline.drawnAs(line, step.index);
-  return { id, color: context.index.colorOf(id) };
-};
-
-/**
  * An end of a stretch as a passenger knew it: the station itself where the line calls there, else the
  * nearest one along the line's track that it calls at (an extension leaving the line at a junction is
  * named from the station before it, one ending at a junction by the station after it); else the
@@ -90,7 +77,7 @@ const stopNear = (context: CaptionContext, station: StationId, line: LineId, cur
 };
 
 /**
- * A count of something, said: "1 month", "17 months".
+ * A count of something, said: "1 day", "17 months".
  *
  * @param count - How many.
  * @param unit - The unit, singular.
@@ -99,17 +86,45 @@ const stopNear = (context: CaptionContext, station: StationId, line: LineId, cur
 const counted = (count: number, unit: string): string => `${count} ${unit}${count === 1 ? '' : 's'}`;
 
 /**
- * How long a spell lasted, as a caption says it: in weeks under a month, in months under two years,
- * else in years.
+ * Whole calendar months from one day to another: a month passed once the day of the month comes round.
  *
- * @param length - Its length, ms.
- * @returns "3 weeks", "17 months", "4 years".
+ * @param from - The first day.
+ * @param until - The last.
+ * @returns How many, rounded down.
  */
-export const spellLength = (length: number): string => {
-  const month = YEAR_MS / 12;
-  if (length < month) return counted(Math.max(1, Math.round(length / (7 * DAY_MS))), 'week');
-  const months = Math.round(length / month);
-  return months < 24 ? counted(months, 'month') : counted(Math.round(length / YEAR_MS), 'year');
+const monthsBetween = (from: number, until: number): number => {
+  const start = new Date(from);
+  const end = new Date(until);
+  const months = (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + end.getUTCMonth() - start.getUTCMonth();
+  return end.getUTCDate() < start.getUTCDate() ? months - 1 : months;
+};
+
+/** How long a spell lasts, in days, at least, to be said in weeks. */
+const WEEKS_FROM_DAYS = 14;
+
+/** How long a spell lasts, in days, at least, to be said in months. */
+const MONTHS_FROM_DAYS = 13 * 7;
+
+/** How long a spell lasts, in months, to be said in years. */
+const YEARS_FROM_MONTHS = 24;
+
+/**
+ * How long something lasted, from its exact days, as a caption says it: in days under two weeks, in
+ * weeks under 13, in months under two years, then in years to the half; each rounded down, never up
+ * into the next unit.
+ *
+ * @param from - Its first day.
+ * @param until - The day it ended.
+ * @returns "9 days", "9 weeks", "6 months", "2½ years".
+ */
+export const durationSaid = (from: number, until: number): string => {
+  const days = Math.floor((until - from) / DAY_MS);
+  if (days < WEEKS_FROM_DAYS) return counted(Math.max(1, days), 'day');
+  if (days < MONTHS_FROM_DAYS) return counted(Math.floor(days / 7), 'week');
+  const months = monthsBetween(from, until);
+  if (months < YEARS_FROM_MONTHS) return counted(months, 'month');
+  const halves = Math.floor(months / 6);
+  return `${Math.floor(halves / 2)}${halves % 2 === 1 ? '½' : ''} years`;
 };
 
 /**
@@ -163,20 +178,65 @@ export const stationStatusSaid = (index: NetworkIndex, status: StationStatus): s
 };
 
 /**
- * Something closing for a spell, as a caption says it. Brief, its return the very next change, for how
+ * A station closing for a spell, as its changes say it. Brief, its return the very next change, for how
  * long, as that is all there is to say; else until when, as more plays before it is back: its month
- * under two years, as `spellLength` counts months, else its year. The verb alone for a return only a
+ * under two years, as `durationSaid` counts months, else its year. The verb alone for a return only a
  * plan dates.
  *
  * @param step - The spell's start.
  * @returns "closes for 2 months", "closes until August 2006", "closes until 1956", or "closes".
  */
-const spellSaid = (step: SuspendStep | StationSuspendStep): string => {
+const spellSaid = (step: StationSuspendStep): string => {
   const { time, until, brief } = step;
   if (!Number.isFinite(until)) return CLOSES;
-  if (brief) return `${CLOSES} for ${spellLength(until - time)}`;
+  if (brief) return `${CLOSES} for ${durationSaid(time, until)}`;
   return `${CLOSES} until ${until - time < 2 * YEAR_MS ? monthYearOf(until) : yearOf(until)}`;
 };
+
+/** A change's caption, but for its date and its line, which `captionOf` adds. */
+type Caption = Pick<StepInfo, 'kicker' | 'title' | 'detail' | 'until' | 'line' | 'stations'>;
+
+/** What a closure for a spell is called. */
+const CLOSED_FOR_WORKS = 'Closed for works';
+
+/** What a closure for a spell adds when it leaves its line nothing open. */
+const WHOLE_LINE = 'whole line';
+
+/** What a closure for a spell adds when its return is not dated. */
+const NO_RETURN_DATE = 'no return date';
+
+/** What is said of a closure for a spell whose return is not dated. */
+const RETURN_NOT_ANNOUNCED = 'return not announced';
+
+/** What a line or a station back after a spell is said to be. */
+const BACK_IN_SERVICE = 'Back in service';
+
+/** What a line or a station closed for good is said to be. */
+const CLOSED_FOR_GOOD = 'Closed for good';
+
+/**
+ * A closure for a spell, said: its kicker with what it adds, what it lasts, and the day it ends, if dated.
+ *
+ * @param step - Its start.
+ * @param wholeLine - Whether it leaves its line nothing open.
+ * @returns Its kicker, detail and end.
+ */
+const spellParts = (step: SuspendStep | StationSuspendStep, wholeLine: boolean): Pick<Caption, 'kicker' | 'detail' | 'until'> => {
+  const dated = Number.isFinite(step.until);
+  const kicker = [CLOSED_FOR_WORKS, ...(wholeLine ? [WHOLE_LINE] : []), ...(dated ? [] : [NO_RETURN_DATE])].join(' · ');
+  return { kicker, detail: dated ? durationSaid(step.time, step.until) : RETURN_NOT_ANNOUNCED, until: dated ? step.until : null };
+};
+
+/**
+ * Whether a line, as drawn, runs on any track at a cursor.
+ *
+ * @param context - The network.
+ * @param line - The id of the line, as drawn.
+ * @param cursor - The cursor.
+ * @returns Whether it does.
+ */
+const runsAt = (context: CaptionContext, line: LineId, cursor: number): boolean =>
+  context.index.lineSegments.some(lineSegment => context.timeline.isOpen(lineSegment, cursor) && context.timeline.drawnAs(lineSegment.line, cursor) === line);
 
 /**
  * A line opening, extended, or back after a spell suspended, from the first station it reaches to the last.
@@ -185,21 +245,16 @@ const spellSaid = (step: SuspendStep | StationSuspendStep): string => {
  * @param context - The network.
  * @returns Its caption.
  */
-const openCaption = (step: OpenStep | ResumeStep, context: CaptionContext): Omit<StepInfo, 'time'> => {
-  const { index, timeline } = context;
-  const { reach } = timeline.growths.growthOf(step);
-  const existed = index.lineSegments.some(
-    lineSegment => timeline.isOpen(lineSegment, step.index) && timeline.drawnAs(lineSegment.line, step.index) === step.line,
-  );
-  let verb = existed ? 'extended' : 'opens';
-  if (step.kind === 'resume') verb = `reopens after ${spellLength(step.time - step.since)}`;
+const openCaption = (step: OpenStep | ResumeStep, context: CaptionContext): Caption => {
+  const { reach } = context.timeline.growths.growthOf(step);
   const name = (station: StationId) => nameOn(context, station, step.time);
+  const opening = runsAt(context, step.line, step.index) ? 'Extended' : 'Opens';
   return {
-    kind: step.kind,
-    title: `${index.lineName(step.line)} ${verb}`,
+    kicker: step.kind === 'resume' ? BACK_IN_SERVICE : opening,
     // Where it starts, on the line before it; where it ends, on the line it makes.
-    subtitle: `${name(stopNear(context, required(reach[0], 'first station reached').station, step.line, step.index))} – ${name(stopNear(context, required(reach.at(-1), 'last station reached').station, step.line, step.index + 1))}`,
-    color: index.colorOf(step.line),
+    title: `${name(stopNear(context, required(reach[0], 'first station reached').station, step.line, step.index))} – ${name(stopNear(context, required(reach.at(-1), 'last station reached').station, step.line, step.index + 1))}`,
+    detail: step.kind === 'resume' ? `after ${durationSaid(step.since, step.time)}` : null,
+    until: null,
     line: step.line,
     stations: reach.filter(reached => reached.isNew).map(reached => name(reached.station)),
   };
@@ -213,16 +268,13 @@ const openCaption = (step: OpenStep | ResumeStep, context: CaptionContext): Omit
  * @param context - The network.
  * @returns Its caption.
  */
-const closeCaption = (step: CloseStep | SuspendStep, context: CaptionContext): Omit<StepInfo, 'time'> => {
+const closeCaption = (step: CloseStep | SuspendStep, context: CaptionContext): Caption => {
   const { reach } = context.timeline.growths.retreatOf(step);
   const name = (station: StationId) => nameOn(context, station, step.time);
-  const verb = step.kind === 'suspend' ? spellSaid(step) : CLOSES;
   return {
-    kind: step.kind,
-    title: `${context.index.lineName(step.line)}: section ${verb}`,
+    ...(step.kind === 'suspend' ? spellParts(step, !runsAt(context, step.line, step.index + 1)) : { kicker: CLOSED_FOR_GOOD, detail: null, until: null }),
     // Where it starts, on the line that stays; where it ends, on the line before it closes.
-    subtitle: `${name(stopNear(context, required(reach[0], 'first station left').station, step.line, step.index + 1))} – ${name(stopNear(context, required(reach.at(-1), 'last station left').station, step.line, step.index))}`,
-    color: context.index.colorOf(step.line),
+    title: `${name(stopNear(context, required(reach[0], 'first station left').station, step.line, step.index + 1))} – ${name(stopNear(context, required(reach.at(-1), 'last station left').station, step.line, step.index))}`,
     line: step.line,
     stations: [],
   };
@@ -240,7 +292,7 @@ const stationVerb = (step: StationStep): string => {
       return 'opens';
     }
     case 'stationResume': {
-      return `reopens after ${spellLength(step.time - step.since)}`;
+      return `reopens after ${durationSaid(step.since, step.time)}`;
     }
     case 'stationClose': {
       return CLOSES;
@@ -252,22 +304,46 @@ const stationVerb = (step: StationStep): string => {
 };
 
 /**
- * A station opening, or closing, on lines that run through it: for good, or for a spell.
+ * What a station's change is called, and what it adds: how long it was closed, or is to be.
+ *
+ * @param step - A station's opening or closing.
+ * @returns Its kicker, detail and end.
+ */
+const stationParts = (step: StationStep): Pick<Caption, 'kicker' | 'detail' | 'until'> => {
+  switch (step.kind) {
+    case 'infill': {
+      return { kicker: 'New station', detail: null, until: null };
+    }
+    case 'stationResume': {
+      return { kicker: BACK_IN_SERVICE, detail: `after ${durationSaid(step.since, step.time)}`, until: null };
+    }
+    case 'stationClose': {
+      return { kicker: CLOSED_FOR_GOOD, detail: null, until: null };
+    }
+    case 'stationSuspend': {
+      return spellParts(step, false);
+    }
+  }
+};
+
+/**
+ * A station opening, or closing, on lines that run through it: for good, or for a spell. Its first
+ * line is the caption's; the rest are named, as they would go unsaid.
  *
  * @param step - The step.
  * @param context - The network.
  * @returns Its caption.
  */
-const stationCaption = (step: StationStep, context: CaptionContext): Omit<StepInfo, 'time'> => {
-  const lines = step.lines.map(line => drawnAs(context, step, line));
+const stationCaption = (step: StationStep, context: CaptionContext): Caption => {
+  const lines = step.lines.map(line => context.timeline.drawnAs(line, step.index));
   const name = nameOn(context, step.station, step.time);
-  const first = required(lines[0], `line of a ${step.kind} step`);
+  const parts = stationParts(step);
+  const others = lines.length > 1 ? `on the ${lines.map(line => context.index.lineName(line)).join(' and ')}` : null;
   return {
-    kind: step.kind,
-    title: `${name} ${stationVerb(step)}`,
-    subtitle: `on the ${lines.map(line => context.index.lineName(line.id)).join(' and ')}`,
-    color: first.color,
-    line: first.id,
+    ...parts,
+    title: name,
+    detail: [parts.detail, others].filter(said => said !== null).join(' · ') || null,
+    line: required(lines[0], `line of a ${step.kind} step`),
     stations: step.kind === 'infill' || step.kind === 'stationResume' ? [name] : [],
   };
 };
@@ -282,69 +358,104 @@ const listed = (names: string[]): string => (names.length < 2 ? names.join('') :
 
 /**
  * Stations renamed on a day: one by its name the day before, and now; several by how many, and what
- * each is called now. In the colour of the first one's first line.
+ * each is called now. On the first one's first line.
  *
  * @param step - The step.
  * @param context - The network.
  * @returns Its caption.
  */
-const renameCaption = (step: RenameStep, context: CaptionContext): Omit<StepInfo, 'time'> => {
+const renameCaption = (step: RenameStep, context: CaptionContext): Caption => {
   const first = required(step.renames[0], 'a station renamed');
   const { line } = required(context.index.lineSegmentsAt(first.station)[0], 'a line at a station renamed');
   const now = step.renames.map(({ station }) => nameOn(context, station, step.time));
+  const one = step.renames.length === 1;
   return {
-    kind: 'rename',
-    title: step.renames.length === 1 ? `${nameOn(context, first.station, step.time - DAY_MS)} ${RENAMED}` : `${step.renames.length} stations ${RENAMED}`,
-    subtitle: `now ${listed(now)}`,
-    color: context.index.colorOf(line),
+    kicker: 'Renamed',
+    title: one ? `${nameOn(context, first.station, step.time - DAY_MS)} → ${now.join('')}` : `${step.renames.length} stations`,
+    detail: one ? null : `now ${listed(now)}`,
+    until: null,
     line,
     stations: now,
   };
 };
 
 /**
- * Lines drawn as their own, no longer as another.
+ * Lines drawn as their own, no longer as another: in the data's words.
  *
  * @param step - The step.
+ * @returns Its caption.
+ */
+const identityCaption = (step: IdentityStep): Caption => ({
+  kicker: 'Lines redrawn',
+  title: step.text,
+  detail: null,
+  until: null,
+  line: required(step.lines[0], 'line of an identity step'),
+  stations: [],
+});
+
+/** The longest line name that can be a code, written in a badge in its colour rather than as a word. */
+const BADGE_LENGTH = 3;
+
+/**
+ * A line's name where it is a code: short, and no word in it, its letters capitals (a letter and a
+ * number, a letter alone; never "Red").
+ *
+ * @param name - The line's own name.
+ * @returns It, for its badge; `null` for a word.
+ */
+const badgeOf = (name: string): string | null => (name.length <= BADGE_LENGTH && name === name.toUpperCase() ? name : null);
+
+/**
+ * A change's caption, without its line's name and colour.
+ *
+ * @param step - The change.
  * @param context - The network.
  * @returns Its caption.
  */
-const identityCaption = (step: IdentityStep, context: CaptionContext): Omit<StepInfo, 'time'> => {
-  const line = required(step.lines[0], 'line of an identity step');
-  return { kind: 'identity', title: step.text, color: context.index.colorOf(line), line, stations: [] };
+const captionPartsOf = (step: Step, context: CaptionContext): Caption => {
+  switch (step.kind) {
+    case 'open':
+    case 'resume': {
+      return openCaption(step, context);
+    }
+    case 'close':
+    case 'suspend': {
+      return closeCaption(step, context);
+    }
+    case 'rename': {
+      return renameCaption(step, context);
+    }
+    case 'identity': {
+      return identityCaption(step);
+    }
+    case 'infill':
+    case 'stationResume':
+    case 'stationClose':
+    case 'stationSuspend': {
+      return stationCaption(step, context);
+    }
+  }
 };
 
 /**
- * A change in words, as its caption says it: what happened, where, on which date, in its line's colour.
+ * A change in words, as its caption says it: what happened, to what, on which date, and for how long;
+ * on its line, by name, by its code where it has one, and in its colour.
  *
  * @param step - The change.
  * @param context - The network.
  * @returns Its caption; a planned change has no date.
  */
 export const captionOf = (step: Step, context: CaptionContext): StepInfo => {
-  const time = step.planned ? null : step.time;
-  switch (step.kind) {
-    case 'open':
-    case 'resume': {
-      return { time, ...openCaption(step, context) };
-    }
-    case 'close':
-    case 'suspend': {
-      return { time, ...closeCaption(step, context) };
-    }
-    case 'rename': {
-      return { time, ...renameCaption(step, context) };
-    }
-    case 'identity': {
-      return { time, ...identityCaption(step, context) };
-    }
-    case 'infill':
-    case 'stationResume':
-    case 'stationClose':
-    case 'stationSuspend': {
-      return { time, ...stationCaption(step, context) };
-    }
-  }
+  const parts = captionPartsOf(step, context);
+  return {
+    kind: step.kind,
+    time: step.planned ? null : step.time,
+    ...parts,
+    color: context.index.colorOf(parts.line),
+    lineName: context.index.lineName(parts.line),
+    badge: badgeOf(context.index.lineOf(parts.line).name),
+  };
 };
 
 /**

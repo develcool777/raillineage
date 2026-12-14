@@ -28,7 +28,7 @@
       </LineDiagram>
     </template>
 
-    <ChangeTimeline v-else :changes :titleOf="change => titleInLine(change.title, line.name)" @pick="emit('pickChange', $event)" />
+    <ChangeTimeline v-else :changes :headingOf="change => change.kicker" @pick="emit('pickChange', $event)" />
   </div>
 </template>
 
@@ -36,7 +36,6 @@
   import type { ChangeInfo, LineDetails, NamedLine } from '@raillineage/network/facts.types';
   import type { StationId } from '@raillineage/schema/network.types';
   import { ref } from 'vue';
-  import { titleInLine } from '~/features/explorer/lines/line.utils';
   import { lineColor } from '~/utils/format.utils';
 
   const props = defineProps<{

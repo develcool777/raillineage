@@ -28,17 +28,30 @@ export type NetworkStats = { stations: number; km: number; lines: number };
  */
 export type StepKind = 'open' | 'resume' | 'close' | 'suspend' | 'infill' | 'stationResume' | 'stationClose' | 'stationSuspend' | 'rename' | 'identity';
 
-/** The change playing now, for a caption. */
+/**
+ * A change in words, as its caption says it: what happened (`kicker`), to what (`title`), and how long
+ * it lasted or anything else worth a word (`detail`); its line, by name and in its colour. Its dates
+ * are said where it is shown, from `time` and `until`.
+ */
 export type StepInfo = {
   kind: StepKind;
   /** Its date; `null` for a planned step, which has none. */
   time: number | null;
+  /** What happened, in a word or two: "Opens", "Extended", "Closed for works · whole line", "Back in service", "Renamed". */
+  kicker: string;
+  /** What it happened to: a stretch, "<station> – <station>"; a station; "<old name> → <new name>"; a line's new identity in the data's words. */
   title: string;
-  /** The first and last station it reaches: "<station> – <station>". */
-  subtitle?: string;
+  /** How long, or what else it says: "9 weeks", "after 5 years", "return not announced", "now B, C and D"; `null` for nothing more. */
+  detail: string | null;
+  /** The day trains return, for a closure for a spell whose return is dated: its dates are a span; else `null`. */
+  until: number | null;
   color: LineColor;
   /** The line it is about, its colour's: a station's first, as drawn then. */
   line: LineId;
+  /** That line's name as people say it: "Red line". */
+  lineName: string;
+  /** That line's name where it is a code short enough for a badge in its colour (a letter and a number, a letter alone); `null` where it is a word. */
+  badge: string | null;
   /** The names of the stations this step opens, in the order they appear. */
   stations: string[];
 };

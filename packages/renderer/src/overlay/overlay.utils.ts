@@ -1,3 +1,4 @@
+import { channelsOf } from '@raillineage/core/color.utils';
 import { required } from '@raillineage/core/required.utils';
 import type { NetworkEngine } from '@raillineage/network/engine.service';
 import type { CoverageCells, ReachInfo, RouteInfo, Stop, Theme } from '@raillineage/network/facts.types';
@@ -6,7 +7,6 @@ import type { StationId } from '@raillineage/schema/network.types';
 import { localNames } from '../layers/label.utils';
 import type { PointFeature, ReachStopProperties, ReachTrackFeature, RouteFeature, RouteStopProperties } from '../layers/snapshot.types';
 import { pointFeature } from '../layers/snapshot.utils';
-import { channelsOf } from '../support/drawing.utils';
 import { COVERAGE_ALPHA, UNCOVERED_ALPHA, UNCOVERED_COLOR } from './overlay.constants';
 import type { CoverageDrawing, RouteStopKind, RouteStopMark } from './overlay.types';
 

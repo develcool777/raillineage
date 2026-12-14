@@ -13,7 +13,7 @@ test.describe('Overview', () => {
       await expect(page.getByRole('heading', { name: 'Its lines today' })).toBeVisible();
       // Its first decade open, the story's start.
       await expect(page.getByRole('button', { name: /^1960s/ })).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Sviatoshynsko-Brovarska line opens' })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Sviatoshynsko-Brovarska line · Opens' })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Its plans' })).toBeVisible();
     });
   });

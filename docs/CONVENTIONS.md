@@ -144,7 +144,9 @@ nameCompare)` (`@raillineage/core/collection.utils`), not `a - b || nameCompare`
                           the header's city picker, CitySelect, the explorer's and the video page's;
                           a station's, a line's or a plan's names, NameLabel: the English, its other
                           languages' under it or beside it, smaller, in italic and softer, as the map
-                          writes them, wherever one is named on its own)
+                          writes them, wherever one is named on its own;
+                          a change's caption, ChangeCaption, the site's time card's and the video's,
+                          sized by where it is shown (`CAPTION_PX`), its status sample a ChangeGlyph)
   constants/  utils/      what more than one surface needs: the city catalogue (CITIES, city.utils,
                           its outline fetched), plans' statuses, how a number, a share, a walk, a day
                           or what a plan adds is written, the changes by decade, a measure's growth

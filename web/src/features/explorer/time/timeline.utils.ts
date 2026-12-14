@@ -3,7 +3,7 @@ import { clamp } from '@raillineage/core/number.utils';
 import type { ChangeInfo } from '@raillineage/network/facts.types';
 import { PLAN_SHARE, MAX_TICK_LEVEL, TIMELINE_LABEL_YEARS } from '~/features/explorer/time/time.constants';
 import type { TimelineLabel, TimelineScale, TimelineTarget, TimelineTick } from '~/features/explorer/time/timeline.types';
-import { changeMarkOf } from '~/utils/changes.utils';
+import { changeHeadingOf, changeMarkOf } from '~/utils/changes.utils';
 import { lineColor } from '~/utils/format.utils';
 
 /**
@@ -55,7 +55,14 @@ export const timelineTicks = (scale: TimelineScale, changes: ChangeInfo[]): Time
     if (change.time === null) {
       const built = change.index - scale.datedCount + 1;
       const left = 1 - PLAN_SHARE + (PLAN_SHARE * built) / Math.max(1, scale.plannedCount);
-      return { index: change.index, left, level: 0, color: lineColor(change.color), mark: changeMarkOf(change.kind), label: `Plan · ${change.title}` };
+      return {
+        index: change.index,
+        left,
+        level: 0,
+        color: lineColor(change.color),
+        mark: changeMarkOf(change),
+        label: `Plan · ${changeHeadingOf(change)}: ${change.title}`,
+      };
     }
     const year = yearOf(change.time);
     const level = perYear.get(year) ?? 0;
@@ -65,8 +72,8 @@ export const timelineTicks = (scale: TimelineScale, changes: ChangeInfo[]): Time
       left: positionOf(scale, change.time),
       level: Math.min(level, MAX_TICK_LEVEL),
       color: lineColor(change.color),
-      mark: changeMarkOf(change.kind),
-      label: `${year} · ${change.title}`,
+      mark: changeMarkOf(change),
+      label: `${year} · ${changeHeadingOf(change)}: ${change.title}`,
     };
   });
 };

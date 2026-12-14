@@ -1,13 +1,14 @@
 <template>
   <!-- One card, the same shape playing or not: the date and what it says; under them play between the steps back and on, where it always is, and the timeline, whose ends go back to today and to the plan built. -->
   <div class="map-card flex w-full flex-col p-3" :class="phone ? 'gap-1' : 'gap-2'">
-    <div class="flex items-center" :class="phone ? 'gap-2' : 'gap-3'">
+    <!-- As tall as a caption, playing or not, so the card keeps its shape. -->
+    <div class="flex items-center" :class="phone ? 'min-h-13 gap-2' : 'min-h-16 gap-3'">
       <p class="text-highlighted flex-none font-extrabold tracking-[-0.02em] tabular-nums" :class="phone ? 'text-xl leading-6' : 'text-[28px] leading-8'">
         <CountingNumber v-if="shownYear !== null" :value="shownYear" ungrouped />
         <template v-else>{{ yearWord }}</template>
       </p>
-      <span v-if="step && mode === 'playing'" class="w-0.75 flex-none self-stretch rounded-full" :style="{ background: lineColor(step.color) }" />
-      <div class="min-w-0 flex-1">
+      <ChangeCaption v-if="step && mode === 'playing'" class="flex-1" :step :planName="plan?.name ?? 'Plan'" :size="phone ? 'phone' : 'site'" />
+      <div v-else class="min-w-0 flex-1">
         <p v-if="sizes && phone" class="text-muted truncate text-sm">
           <CountingNumber :value="sizes.stations" /> st. · <CountingNumber :value="sizes.km" /> km
         </p>
@@ -15,10 +16,8 @@
           <CountingNumber :value="sizes.stations" /> {{ pluralOf(sizes.stations, 'station') }} · <CountingNumber :value="sizes.km" /> km ·
           <CountingNumber :value="sizes.lines" /> {{ pluralOf(sizes.lines, 'line') }}
         </p>
-        <p v-else-if="headline" class="truncate tabular-nums" :class="headline.strong ? 'text-highlighted text-sm font-bold' : 'text-muted text-sm'">
-          {{ headline.text }}
-        </p>
-        <p v-if="headline?.detail && !phone" class="text-muted truncate text-xs tabular-nums">{{ headline.detail }}</p>
+        <p v-else-if="planBuilt" class="text-highlighted truncate text-sm font-bold">{{ planBuilt.text }}</p>
+        <p v-if="planBuilt && !phone" class="text-muted truncate text-xs tabular-nums">{{ planBuilt.detail }}</p>
       </div>
       <PlayerSettings :settings :phone @settings="emit('settings', $event)" />
     </div>
@@ -75,7 +74,7 @@
   import { computed } from 'vue';
   import type { PlayerSettings, TimeMode } from '~/features/explorer/explorer.types';
   import type { TimelineTarget } from '~/features/explorer/time/timeline.types';
-  import { formatDay, lineColor, pluralOf } from '~/utils/format.utils';
+  import { pluralOf } from '~/utils/format.utils';
 
   const props = defineProps<{
     /** The timeline, or the player playing the history. */
@@ -120,16 +119,10 @@
   const shownYear = computed(() => (props.time && !inPlan.value && !atToday.value ? yearOf(props.time.time) : null));
   const yearWord = computed(() => (inPlan.value ? 'Plan' : 'Today'));
 
-  /** What the card says: the change playing, its line and day; or a plan built. */
-  const headline = computed<{ text: string; detail?: string; strong: boolean } | null>(() => {
-    const step = props.step;
-    if (props.mode === 'playing' && step) {
-      const day = step.time === null ? (props.plan?.name ?? 'Plan') : formatDay(step.time);
-      return { text: step.title, detail: step.subtitle ? `${step.subtitle} · ${day}` : day, strong: true };
-    }
-    if (props.plan && inPlan.value) return { text: `${props.plan.name} built`, detail: `${props.plan.status} · ${props.plan.facts}`, strong: true };
-    return null;
-  });
+  /** What the card says of a plan built, while it shows and no change is captioned. */
+  const planBuilt = computed(() =>
+    props.plan && inPlan.value ? { text: `${props.plan.name} built`, detail: `${props.plan.status} · ${props.plan.facts}` } : null,
+  );
   /** What the map shows, counted, where the card says nothing else. */
-  const sizes = computed(() => (headline.value ? null : (props.time?.stats ?? null)));
+  const sizes = computed(() => (planBuilt.value ? null : (props.time?.stats ?? null)));
 </script>

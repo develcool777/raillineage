@@ -88,7 +88,7 @@ src/
 │   ├── spells.utils.ts        a line away from a segment for a spell at a cursor, or back, or gone for good, and its track away in stretches back on one day: the one rule, for the map and the facts (`engine.spells`)
 │   ├── stationStatus.utils.ts what a station is at a cursor, where not simply served: closed or passed for a spell until when, some of its lines away, or gone since; and each line's dates there (`engine.stations`)
 │   ├── gaps.utils.ts          a run cut at the years its line is left out
-│   ├── caption.utils.ts       a change in words: what, where, when, in its line's colour; and what it does to each station it is about (`stationChangesOf`), for the map's cards
+│   ├── caption.utils.ts       a change in words: what happened (its kicker), to what (its title), how long (`durationSaid`, from the exact days), its line by name, by its code for a badge, and in its colour; and what it does to each station it is about (`stationChangesOf`), for the map's cards
 │   ├── orientation.utils.ts   a consistent direction of travel per segment
 │   ├── history.utils.ts       the network year by year, openings by decade, its size at a cursor
 │   ├── lineColor.utils.ts     a line's colour in both themes
@@ -115,7 +115,7 @@ animates `steps[k]`. On one date the order is:
 2. **open**: one step per line and per connected stretch, nearest the centre first. Three lines
    opening on the same day play one after another, not at once. Track back after a spell suspended
    (`suspended` in the schema) is a **resume**, its own stretch after the day's openings: it knows
-   since when it was closed (`since`), and its caption says how long ("reopens after 17 months").
+   since when it was closed (`since`), and its caption says how long ("Back in service", "after 17 months").
 3. **infill**: a station opening on track already drawn. One that opened after a line had left its
    track for good was never a stop on that line: no step, and the line is not listed there. A station
    back after a spell closed (`suspended` in the schema) is a **stationResume**, knowing `since` when.

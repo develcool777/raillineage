@@ -1,0 +1,45 @@
+<template>
+  <!-- A change as the site's time card and the video say it: its line's badge; the status sample and
+       what happened; what it happened to; when, and for how long. Sized by the surface, in its design
+       pixels (`CAPTION_PX`). -->
+  <div class="flex min-w-0 items-start gap-[calc(var(--caption-px)*12)]" :style="{ '--caption-px': CAPTION_PX[size] }">
+    <!-- Filled in the line's colour, its code in the ink that reads on it; outlined for a plan's; a chip where its name is a word. -->
+    <span
+      class="mt-[calc(var(--caption-px)*2)] flex size-[calc(var(--caption-px)*36)] flex-none items-center justify-center rounded-[calc(var(--caption-px)*8)] border-[calc(var(--caption-px)*2)] text-[calc(var(--caption-px)*15)] leading-none font-bold"
+      :style="badgeStyle">
+      {{ step.badge }}
+    </span>
+    <div class="flex min-w-0 flex-col gap-[calc(var(--caption-px)*2)]">
+      <p class="text-highlighted flex min-w-0 items-center gap-[calc(var(--caption-px)*8)] text-[calc(var(--caption-px)*13)] leading-tight font-semibold">
+        <ChangeGlyph :glyph="changeGlyphOf(step)" :line="step.color" />
+        <span class="truncate">{{ captionKickerOf(step) }}</span>
+      </p>
+      <p class="text-highlighted truncate text-[calc(var(--caption-px)*21)] leading-tight font-bold">{{ step.title }}</p>
+      <p class="text-muted truncate text-[calc(var(--caption-px)*14)] leading-snug tabular-nums">{{ captionMetaOf(step, planName) }}</p>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+  import type { StepInfo } from '@raillineage/network/facts.types';
+  import { computed } from 'vue';
+  import { CAPTION_PX } from '~/constants/caption.constants';
+  import type { CaptionSize } from '~/utils/changes.types';
+  import { captionKickerOf, captionMetaOf, changeGlyphOf } from '~/utils/changes.utils';
+  import { lineColor, lineInk } from '~/utils/format.utils';
+
+  const props = defineProps<{
+    /** The change. */
+    step: StepInfo;
+    /** The plan's name, said for a change it plans in place of a date. */
+    planName: string;
+    /** Where it is shown, which sets its size. */
+    size: CaptionSize;
+  }>();
+
+  const badgeStyle = computed(() => {
+    const color = lineColor(props.step.color);
+    if (props.step.time === null) return { borderColor: color, color };
+    return { borderColor: color, background: color, color: lineInk(props.step.color) };
+  });
+</script>
