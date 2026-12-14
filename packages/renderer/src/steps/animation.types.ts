@@ -15,7 +15,7 @@ export type Phase = 'pre' | 'draw' | 'hold';
  * (`sameBase`).
  */
 export type BaseNetwork = {
-  /** Track the network leaves out, a ghost if it leaves one: the step draws what is left of it. */
+  /** Track the network leaves out, gone or paused under it: the step draws what is left of it. */
   leavesOut: ReadonlySet<LineSegment>;
   /** Track the step brings: what is on the map makes room beside it before it draws in. */
   makesRoom: ReadonlySet<LineSegment>;

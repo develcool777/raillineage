@@ -1,8 +1,9 @@
 import { toTimestamp } from '@raillineage/core/date.utils';
 import { required } from '@raillineage/core/required.utils';
+import { lineId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { NetworkIndex } from '../../../src/engine/index.service';
-import { closesForSpell, hasReturned, inLineSpell, spellStretches } from '../../../src/engine/spells.utils';
+import { closedForGood, closesForGood, closesForSpell, hasReturned, inLineSpell, spellStretches } from '../../../src/engine/spells.utils';
 import { Timeline } from '../../../src/engine/timeline.service';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 
@@ -51,6 +52,31 @@ describe('spells.utils', () => {
   test('a period ends in a spell when the line comes back after it', () => {
     const { blue, red } = spellOnBlue();
     expect([closesForSpell(blue), closesForSpell(red)]).toEqual([true, false]);
+  });
+
+  test('a line has left track for good once its last period there has closed, never while it is away for a spell', () => {
+    const { index, timeline, cursorIn, blue } = spellOnBlue();
+    const back = required(blue.next ?? undefined, "blue's period after its spell");
+    expect(
+      [1935, 1942, 1955].map(year => [closedForGood(index, timeline, blue, cursorIn(year)), closedForGood(index, timeline, back, cursorIn(year))]),
+    ).toEqual([
+      [false, false],
+      [false, false],
+      [false, true],
+    ]);
+    expect(index.lineSegments.filter(lineSegment => closedForGood(index, timeline, lineSegment, cursorIn(1955))).map(lineSegment => lineSegment.line)).toEqual([
+      'blue',
+    ]);
+  });
+
+  test('a line going out in a gap, drawn as a line hidden, has not closed for good', () => {
+    const index = new NetworkIndex(tinyNetwork(), {
+      gaps: new Map([[lineId('red'), [{ from: toTimestamp('1950-01-01'), until: toTimestamp('1960-01-01') }]]]),
+    });
+    const timeline = new Timeline(index);
+    const red = index.lineSegments.filter(lineSegment => lineSegment.line === 'red');
+    expect(red.filter(lineSegment => lineSegment.closes !== null).map(lineSegment => closesForGood(index, lineSegment))).toEqual([false, false, false]);
+    expect(red.some(lineSegment => closedForGood(index, timeline, lineSegment, timeline.cursorAt(toTimestamp('1955-01-01'))))).toBe(false);
   });
 
   test('track away for a spell is one stretch for its line and the day it is back, from the first day without its trains', () => {

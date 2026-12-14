@@ -1,6 +1,6 @@
 import type { LngLat } from '@raillineage/core/geometry.types';
 import { required } from '@raillineage/core/required.utils';
-import { closesForSpell, inLineSpell, spellStretches } from '@raillineage/network/engine.spells';
+import { closedForGood, closesForGood, closesForSpell, inLineSpell, spellStretches } from '@raillineage/network/engine.spells';
 import type { LineSegment } from '@raillineage/network/engine.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import { pauseFeatures } from './pauses.utils';
@@ -61,6 +61,50 @@ const linkTransfers = (state: RenderState, stations: Map<StationId, StationLines
  */
 const isPaused = (state: RenderState, lineSegment: LineSegment, leaving: boolean): boolean =>
   (leaving && closesForSpell(lineSegment)) || inLineSpell(state.timeline, lineSegment, state.cursor);
+
+/**
+ * Whether a line has left its track for good: closed, or as the step playing takes it for good.
+ *
+ * @param state - The frame's render state.
+ * @param lineSegment - The line's track on a segment.
+ * @param leaving - The step playing has taken it from the network.
+ * @returns Whether it is drawn gone.
+ */
+const isGone = (state: RenderState, lineSegment: LineSegment, leaving: boolean): boolean =>
+  (leaving && closesForGood(state.index, lineSegment)) || closedForGood(state.index, state.timeline, lineSegment, state.cursor);
+
+/**
+ * Track gone for good where no line is drawn, open or paused, once a segment, and the stations on it
+ * that a line of it called at and none calls at now, or that the step playing takes off the map.
+ *
+ * @param state - The frame's render state.
+ * @param resolved - Each line as drawn.
+ * @param drawn - Whether a line is drawn on a segment.
+ * @param found - The stations on the map, and those staying.
+ * @returns The track and its stations.
+ */
+const goneFeatures = (
+  state: RenderState,
+  resolved: Map<LineId, ResolvedLine>,
+  drawn: (segment: number) => boolean,
+  found: StationsFound,
+): { track: LineFeature[]; stations: PointFeature<{ line: LineId }>[] } => {
+  const track: LineFeature[] = [];
+  const done = new Set<number>();
+  const stations = new Map<StationId, PointFeature<{ line: LineId }>>();
+  for (const lineSegment of state.index.lineSegments) {
+    const { segment } = lineSegment;
+    if (done.has(segment.index) || drawn(segment.index) || !isGone(state, lineSegment, state.base.leavesOut.has(lineSegment))) continue;
+    done.add(segment.index);
+    const line = required(resolved.get(lineSegment.line), 'a line as drawn').id;
+    track.push(lineFeature(segment.coordinates, '', 0, 0, line));
+    for (const station of [segment.stationA, segment.stationB]) {
+      const left = state.timeline.everServes(station, lineSegment.line) && !found.staying.has(station) && !found.resting.has(station);
+      if (left && !stations.has(station)) stations.set(station, pointFeature(state.index.coordOf(station), { line }));
+    }
+  }
+  return { track, stations: [...stations.values()] };
+};
 
 /**
  * Adds a line's track to those drawn on a segment, unless a line drawn as the same is there already.
@@ -130,7 +174,7 @@ const addServedStations = (state: RenderState, lineSegment: LineSegment, line: R
 
 /**
  * Everything already on the map at the cursor, as the step playing has it: lines, planned track, track
- * closing for good and closed for a spell with its marks, stations and their lines.
+ * gone for good and its stations, track closed for a spell with its marks, stations and their lines.
  *
  * @param state - The frame's render state.
  * @returns The snapshot.
@@ -142,7 +186,6 @@ export const buildNetworkSnapshot = (state: RenderState): NetworkSnapshot => {
 
   const lines: LineFeature[] = [];
   const planned: LineFeature[] = [];
-  const ghosts: LineFeature[] = [];
   const paused: LineFeature[] = [];
   const away: LineSegment[] = [];
   // The lines drawn on each segment, open and paused: a line drawn as another is drawn once.
@@ -159,7 +202,7 @@ export const buildNetworkSnapshot = (state: RenderState): NetworkSnapshot => {
       away.push(lineSegment);
       if (firstDrawn(drawnPaused, lineSegment, line))
         paused.push(lineFeature(segment.coordinates, line.color, offsetFor(sideBySide, segment, line.id), 0, line.id));
-    } else if (leaving) ghosts.push(lineFeature(segment.coordinates, state.baseColor(lineSegment.line), 0, 0, line.id));
+    }
     addSpellStations(state, lineSegment, line, found.resting);
     if (!timeline.isOpen(lineSegment, cursor)) continue;
     const isPlanned = lineSegment.section !== null;
@@ -169,13 +212,15 @@ export const buildNetworkSnapshot = (state: RenderState): NetworkSnapshot => {
   }
 
   const { transfers, linked } = linkTransfers(state, stations);
+  const gone = goneFeatures(state, resolved, segment => drawn.has(segment) || drawnPaused.has(segment), found);
   const marks = pauseFeatures(spellStretches(index, timeline, away, cursor), resolved, base.pausing);
 
   return {
     sideBySide,
     lines: { type: 'FeatureCollection', features: lines },
     planned: { type: 'FeatureCollection', features: planned },
-    ghosts: { type: 'FeatureCollection', features: ghosts },
+    gone: { type: 'FeatureCollection', features: gone.track },
+    goneStations: { type: 'FeatureCollection', features: gone.stations },
     paused: { type: 'FeatureCollection', features: paused },
     pauses: { type: 'FeatureCollection', features: marks.badges },
     pills: { type: 'FeatureCollection', features: marks.pills },

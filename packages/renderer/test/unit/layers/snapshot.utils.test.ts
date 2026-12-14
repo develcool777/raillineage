@@ -2,7 +2,7 @@ import { toTimestamp } from '@raillineage/core/date.utils';
 import { byCodeUnits } from '@raillineage/core/text.utils';
 import type { LineSegment } from '@raillineage/network/engine.types';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import type { Network } from '@raillineage/schema/network.types';
+import type { Network, SegmentLine } from '@raillineage/schema/network.types';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { buildNetworkSnapshot } from '../../../src/layers/snapshot.utils';
@@ -10,18 +10,18 @@ import { UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
 import { playbackOf, renderStateOf } from '../../support/playback.utils';
 
 /**
- * The tiny network with green also on a branch from D to a station E of its own, suspended 1980 – 1985:
- * E is left with no line for the spell.
+ * The tiny network with green also on a branch from D to a station E of its own, opening in 1970.
  *
+ * @param dates - Green's dates there after it opens: a spell, or its closing.
  * @returns The network.
  */
-const withGreenSpell = (): Network => {
+const withGreenBranch = (dates: Omit<SegmentLine, 'open'>): Network => {
   const network = tinyNetwork();
   network.stations[stationId('e')] = { name: 'E', coordinate: [0.0576, 51.5] };
   network.segments.push({
     stationA: stationId('d'),
     stationB: stationId('e'),
-    lines: { [lineId('green')]: { open: '1970-01-01', suspended: [{ from: '1980-01-01', until: '1985-01-01' }] } },
+    lines: { [lineId('green')]: { open: '1970-01-01', ...dates } },
     coordinates: [
       [0.0432, 51.5],
       [0.0576, 51.5],
@@ -40,7 +40,7 @@ describe('NetworkSnapshotUtils', () => {
       expect(snapshot.sideBySide.get(1)).toEqual(['red', 'blue']);
     });
 
-    test('leaves out what a step takes from the network: its track a ghost, and stations only it served marked as going', () => {
+    test('leaves out what a step takes from the network, and stations only it served marked as going', () => {
       const playback = playbackOf(tinyNetwork());
       playback.player.seek(playback.facts.playheads.on(toTimestamp('1935-01-01')));
       const state = renderStateOf(playback);
@@ -51,7 +51,6 @@ describe('NetworkSnapshotUtils', () => {
       expect(new Set(lines(new Set()))).toEqual(new Set(['red', 'blue']));
       expect(new Set(lines(blue))).toEqual(new Set(['red']));
       const taken = buildNetworkSnapshot({ ...state, base: { ...UNTOUCHED_BASE, leavesOut: red } });
-      expect(taken.ghosts.features.map(feature => feature.properties.line)).toEqual(expect.arrayContaining(['red']));
       // Pink, drawn as red, serves A too, and blue B: C and D are red's alone.
       expect([...taken.closingOnly].toSorted(byCodeUnits)).toEqual(['c', 'd']);
       expect(buildNetworkSnapshot(state).closingOnly.size).toBe(0);
@@ -106,7 +105,7 @@ describe('NetworkSnapshotUtils', () => {
         const snapshot = buildNetworkSnapshot(renderStateOf(playback));
         return {
           paused: snapshot.paused.features.map(feature => feature.properties.line),
-          ghosts: snapshot.ghosts.features.length,
+          gone: snapshot.gone.features.length,
           badges: snapshot.pauses.features.map(({ properties }) => [properties.line, properties.stepping]),
           pills: snapshot.pills.features.map(({ properties }) => properties.label),
           sides: snapshot.sideBySide.get(blueTrack.index),
@@ -114,16 +113,16 @@ describe('NetworkSnapshotUtils', () => {
       };
       expect(drawnOn('1942-01-01')).toEqual({
         paused: ['blue'],
-        ghosts: 0,
+        gone: 0,
         badges: [['blue', false]],
         pills: ['until January 1945'],
         sides: ['red', 'blue'],
       });
-      expect(drawnOn('1947-01-01')).toMatchObject({ paused: [], ghosts: 0, badges: [], pills: [] });
-      expect(drawnOn('1960-01-01')).toMatchObject({ paused: [], ghosts: 0, badges: [], pills: [] });
+      expect(drawnOn('1947-01-01')).toMatchObject({ paused: [], gone: 0, badges: [], pills: [] });
+      expect(drawnOn('1960-01-01')).toMatchObject({ paused: [], gone: 0, badges: [], pills: [] });
     });
 
-    test("draws track the step playing takes for a spell paused, its marks the step's, and track it closes for good as a ghost", () => {
+    test("draws track the step playing takes for a spell paused, its marks the step's, and none it closes for good where a line runs on", () => {
       const playback = playbackOf(tinyNetwork());
       playback.player.seek(playback.facts.playheads.on(toTimestamp('1939-01-01')));
       const onBC = playback.index.lineSegments.filter(lineSegment => lineSegment.segment.stationA === 'b' && lineSegment.segment.stationB === 'c');
@@ -134,16 +133,31 @@ describe('NetworkSnapshotUtils', () => {
       const suspended = taking(blue, blue);
       expect([
         suspended.paused.features.length,
-        suspended.ghosts.features.length,
+        suspended.gone.features.length,
         suspended.pauses.features.every(feature => feature.properties.stepping),
       ]).toEqual([1, 0, true]);
       const closed = taking(red, new Set());
-      expect([closed.paused.features.length, closed.ghosts.features.map(feature => feature.properties.line)]).toEqual([0, ['red']]);
+      // Blue runs on over B – C: nothing grey under it.
+      expect([closed.paused.features.length, closed.gone.features.length]).toEqual([0, 0]);
+    });
+
+    test('draws track gone for good grey as its closure takes it and after, with the stations its line called at and none does now', () => {
+      const playback = playbackOf(withGreenBranch({ close: '1980-01-01' }));
+      const branch = new Set(playback.index.lineSegments.filter(lineSegment => lineSegment.line === lineId('green') && lineSegment.closes !== null));
+      const goneOn = (date: string, leavesOut = new Set<LineSegment>()) => {
+        playback.player.seek(playback.facts.playheads.on(toTimestamp(date)));
+        const snapshot = buildNetworkSnapshot({ ...renderStateOf(playback), base: { ...UNTOUCHED_BASE, leavesOut } });
+        return [snapshot.gone.features.map(feature => feature.properties.line), snapshot.goneStations.features.map(feature => feature.geometry.coordinates)];
+      };
+      const gone = [['green'], [[0.0576, 51.5]]];
+      expect(goneOn('1975-01-01')).toEqual([[], []]);
+      expect(goneOn('1975-01-01', branch)).toEqual(gone);
+      expect(goneOn('1985-01-01')).toEqual(gone);
     });
 
     test('keeps a station no line calls at for a spell out of service, with the lines to call again, until one is back', () => {
       // Green runs on from D to E of its own from 1970, suspended there 1980 – 1985; red and pink stop calling at B 1915 – 1926.
-      const network = withGreenSpell();
+      const network = withGreenBranch({ suspended: [{ from: '1980-01-01', until: '1985-01-01' }] });
       const spell = [{ from: '1915-03-15', until: '1926-07-19' }];
       network.stations[stationId('b')] = { ...network.stations[stationId('b')]!, suspended: { [lineId('red')]: spell, [lineId('pink')]: spell } };
       const playback = playbackOf(network);

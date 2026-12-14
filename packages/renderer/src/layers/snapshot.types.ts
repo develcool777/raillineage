@@ -10,8 +10,13 @@ export type NetworkSnapshot = {
   lines: FeatureCollection<LineFeature>;
   /** A plan's track, drawn dashed in its line's colour. */
   planned: FeatureCollection<LineFeature>;
-  /** Track closing for good as the step playing takes it, drawn dashed. */
-  ghosts: FeatureCollection<LineFeature>;
+  /**
+   * Track closed for good, or closing for good as the step playing takes it, where no line is drawn:
+   * thin and grey, under every line.
+   */
+  gone: FeatureCollection<LineFeature>;
+  /** The stations on that track no line calls at any more, or that the step playing takes off the map: grey dots. */
+  goneStations: FeatureCollection<PointFeature<{ line: LineId }>>;
   /** Track closed for a spell, or closing for one as the step playing takes it: its line's colour, faded, where it stands. */
   paused: FeatureCollection<LineFeature>;
   /** Each stretch closed for a spell, as lines along it for its pause badges. */

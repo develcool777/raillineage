@@ -6,7 +6,8 @@ export const SOURCES = {
   coverageHeat: 'rt-coverage-heat',
   coverageOutline: 'rt-coverage-outline',
   lines: 'rt-lines',
-  ghosts: 'rt-ghosts',
+  gone: 'rt-gone',
+  goneStations: 'rt-gone-stations',
   paused: 'rt-paused',
   pauses: 'rt-pauses',
   pills: 'rt-pills',
@@ -29,7 +30,8 @@ export const LAYERS = {
   coverageHeat: 'rt-coverage-heat',
   coverageOutline: 'rt-coverage-outline',
   buildings: 'rt-buildings',
-  ghosts: 'rt-ghosts',
+  gone: 'rt-gone',
+  goneStations: 'rt-gone-stations',
   paused: 'rt-paused',
   glow: 'rt-glow',
   lines: 'rt-lines',
@@ -74,6 +76,9 @@ export const UNFOCUSED_OPACITY = 0.15;
 
 /** How strongly the stations still show behind a route: a fraction of their usual opacity. Their names go. */
 export const BACKDROP_STATION_OPACITY = 0.25;
+
+/** How strongly track gone for good shows, and its stations, in the theme's grey. */
+export const GONE_OPACITY = 0.85;
 
 /** How much of a hollow dot's fill is left: a planned station's, or one out of service for a spell. */
 export const HOLLOW_FILL = 0.2;

@@ -57,7 +57,8 @@ paused, it keeps still. The minimap, a second map, takes the line
 growing at most thirty times a second, and outlines the camera's view with an element over it, placed every frame. A station reached is linked to those it changes to as the front
 gets there, ringed as an interchange from then. A closed stretch plays the same way backwards
 (`retreatOf`): one front retracts from its far end to the network that stays, at the same pace,
-over the dashed ghost of what closes (one closed for good goes), the stretch standing whole until the front starts on it, the 3D camera following it facing the way it runs, and each
+over what it leaves: track gone for good thin and grey under every line, in no line's colour
+(`Palette.gone`), where no line runs on, its stations shrunk to grey dots as theirs fade, there for good after (`closedForGood`). The stretch stands whole until the front starts on it, the 3D camera following it facing the way it runs, and each
 station it takes off the map fading while the front stops there. A spell's stretch, suspended or back
 after it (`suspend`, `resume`), is never ridden: its front sweeps it end to end in one fixed time
 (`STEP_TIMES`), easing in and out, however long it is, its colour draining to its own faded
