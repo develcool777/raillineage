@@ -65,7 +65,8 @@ after it (`suspend`, `resume`), is never ridden: its front sweeps it end to end 
 (`PAUSED_OPACITY`), in its place, its line keeping its side on shared track, which stays through whatever
 plays until the line is back, and lighting up along it again as it returns. While it is away, its marks
 say so: pause badges (‖) along it, a disc in its line's colour with bars in ink that reads on it
-(`inkOn`, by the colour's luminance, never by the line), and a pill saying when it is back, to the
+(`inkOn`, by the colour's luminance, never by the line), each giving way where a name, a pill or a
+badge beside a station is placed over it, and a pill saying when it is back, to the
 month (`backSaid`: `until August 2006`), between two stations at its middle, over the stations, so their
 names make room for it (`PillLayer`), one for each stretch back on one day (`spellStretches`, the
 stretches `then.closures()` lists). They come as the suspension holds, once the colour has drained, and
@@ -75,8 +76,13 @@ the browser's clock, not the player's. Its
 stations, and a station its lines skip for a spell, are out of service, not gone: they empty to a ring
 in their line's colour as a planned one is (`HOLLOW_FILL`), its pause (‖) in the ring, their names up but dimmed
 (`OUT_OF_SERVICE_NAME_DIM`), until a line calls again (`NetworkSnapshot.outOfService`,
-`StepDrawing.outOfService`). Under its names a station says what it is, where it is not simply served,
-as the network words it (`NetworkSnapshot.statuses`, `stationStatusSaid`): smaller, in the colour of a
+`StepDrawing.outOfService`). A station some of whose lines are away while the rest call stays an
+interchange, ringed as one, and each line away has a smaller badge beside it, set off towards that
+line's track, its paused track first, so the badge says which (`NetworkSnapshot.interchangePauses`,
+`INTERCHANGE_PAUSE_OFFSET`); the badge turns with the map, so it keeps to that side as the camera turns,
+and comes and goes with the spell's other marks. Under its names a station says what it is, where it is not simply served,
+as the network words it (`NetworkSnapshot.statuses`, `stationStatusSaid`), and as the step playing leaves
+the network once it takes track, as that track is drawn: smaller, in the colour of a
 closure for a spell ("closed until August 2006", "Red closed until August 2006"); one gone for good is
 named by its grey dot all in grey, "closed 1973" under it, smaller, and placed after every other name, so it gives way (`stationLabel`). A spell whose return is the very next change is held only for its caption
 to be read (`BRIEF_SPELL_HOLD_SECONDS`): the return follows, as one event. A plan's stretch grows dashed, as

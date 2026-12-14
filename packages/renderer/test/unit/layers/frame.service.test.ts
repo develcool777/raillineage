@@ -260,8 +260,12 @@ describe('FrameRenderer', () => {
     for (let tick = 0; tick < 400 && (player.phase === 'pre' || player.progress < 0.5); tick++) player.tick(1 / 60);
     frames.draw(16, null);
     expect(player.phase).toBe('draw');
-    expect(fake.featuresIn<PauseFeature>(SOURCES.pauses).map(feature => feature.properties.stepping)).toEqual([true]);
+    // Its badges along its track, and beside B, where red still calls.
+    expect(
+      [SOURCES.pauses, SOURCES.interchangePauses].flatMap(source => fake.featuresIn<PauseFeature>(source).map(feature => feature.properties.stepping)),
+    ).toEqual([true, true]);
     expect(shown()).toEqual(['*', 1, ['case', ['get', 'stepping'], expect.closeTo(0), 1]]);
+    expect(fake.layers.get(LAYERS.interchangePauseBadges)?.paint['icon-opacity']).toEqual(shown());
     expect(fake.layers.get(LAYERS.pills)?.paint['text-opacity']).toEqual(shown());
     for (let tick = 0; tick < 400 && (player.phase !== 'hold' || player.holdProgress < PAUSE_MARKS_FADE); tick++) player.tick(1 / 60);
     frames.draw(32, null);

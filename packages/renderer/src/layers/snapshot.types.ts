@@ -26,6 +26,8 @@ export type NetworkSnapshot = {
   paused: FeatureCollection<LineFeature>;
   /** Each stretch closed for a spell, as lines along it for its pause badges. */
   pauses: FeatureCollection<PauseFeature>;
+  /** Each line away for a spell from a station the rest of whose lines call: a pause badge beside it, on its track's side. */
+  interchangePauses: FeatureCollection<PointFeature<InterchangePauseProperties>>;
   /** Where each stretch closed for a spell says when it is back: between two stations at its middle. */
   pills: FeatureCollection<PointFeature<PauseProperties>>;
   /** Stations on the map and the lines serving them. */
@@ -34,6 +36,8 @@ export type NetworkSnapshot = {
   transfers: FeatureCollection<LineFeature>;
   /** Stations on the map with a transfer to another on the map: drawn as interchanges. */
   linked: Set<StationId>;
+  /** Stations on the map some of whose lines are away for a spell while the rest call: drawn as interchanges still. */
+  partlyServed: Set<StationId>;
   /** Stations on the map that only a plan's track reaches: drawn as rings. */
   plannedStations: Set<StationId>;
   /** Stations all of whose lines the step playing has taken from the network: they fade out with it. */
@@ -100,6 +104,12 @@ export type PauseProperties = {
   stepping: boolean;
 };
 
+/** Properties of a line's pause badge beside a station the rest of whose lines call: its line's, but for the pill's words. */
+export type InterchangePauseProperties = Omit<PauseProperties, 'label'> & {
+  /** Where it stands from the station's middle, in its own size (`icon-offset`): towards its line's track. */
+  offset: [number, number];
+};
+
 /** A spell's stretch, as a line along it for its badges. */
 export type PauseFeature = Feature<{ type: 'LineString'; coordinates: LngLat[] }, PauseProperties>;
 
@@ -138,7 +148,7 @@ export type StationProperties = {
   name: string;
   /** Its names in other languages, one to a line, written under its name; `''` for none. */
   local: string;
-  /** Served by more than one (effective) line. */
+  /** Served by more than one (effective) line, linked to another by a transfer, or some of its lines away for a spell while the rest call. */
   interchange: boolean;
   color: string;
   /** Opened in the step playing now: pulses, and is labelled at any zoom. */

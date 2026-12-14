@@ -10,6 +10,8 @@ export type StationFrame = {
   stations: Map<StationId, StationLines>;
   /** Stations with a transfer to another on the map: drawn as interchanges. */
   linked: Set<StationId>;
+  /** Stations some of whose lines are away for a spell while the rest call: drawn as interchanges still. */
+  partlyServed: ReadonlySet<StationId>;
   /** Stations only planned track reaches: drawn hollow. */
   planned: Set<StationId>;
   /** Stations opening in the playing step. */

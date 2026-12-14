@@ -107,7 +107,11 @@ describe('NetworkSnapshotUtils', () => {
         return {
           paused: snapshot.paused.features.map(feature => feature.properties.line),
           gone: snapshot.gone.features.length,
-          badges: snapshot.pauses.features.map(({ properties }) => [properties.line, properties.stepping]),
+          badges: [...snapshot.pauses.features, ...snapshot.interchangePauses.features].map(({ geometry, properties }) => [
+            geometry.type,
+            properties.line,
+            properties.stepping,
+          ]),
           pills: snapshot.pills.features.map(({ properties }) => properties.label),
           sides: snapshot.sideBySide.get(blueTrack.index),
         };
@@ -115,7 +119,11 @@ describe('NetworkSnapshotUtils', () => {
       expect(drawnOn('1942-01-01')).toEqual({
         paused: ['blue'],
         gone: 0,
-        badges: [['blue', false]],
+        // Along its track, and beside B, where red still calls.
+        badges: [
+          ['LineString', 'blue', false],
+          ['Point', 'blue', false],
+        ],
         pills: ['until January 1945'],
         sides: ['red', 'blue'],
       });
@@ -123,7 +131,19 @@ describe('NetworkSnapshotUtils', () => {
       expect(drawnOn('1960-01-01')).toMatchObject({ paused: [], gone: 0, badges: [], pills: [] });
     });
 
-    test("draws track the step playing takes for a spell paused, its marks the step's, and none it closes for good where a line runs on", () => {
+    test('sets a pause badge beside a station some of whose lines are away, towards their track, and draws it as an interchange still', () => {
+      const playback = playbackOf(tinyNetwork());
+      playback.player.seek(playback.facts.playheads.on(toTimestamp('1942-01-01')));
+      const snapshot = buildNetworkSnapshot(renderStateOf(playback));
+      // Blue is away from B, red calls: its badge is set off east, where its track to C runs.
+      expect(snapshot.interchangePauses.features.map(({ geometry, properties }) => [geometry.coordinates, properties.offset[0] > 0])).toEqual([
+        [playback.index.coordOf(stationId('b')), true],
+      ]);
+      expect([...snapshot.partlyServed]).toEqual(['b']);
+      expect(snapshot.statuses.get(stationId('b'))).toBe('Blue closed until January 1945');
+    });
+
+    test("draws track the step playing takes for a spell paused, its marks and its stations' words the step's, and none it closes for good where a line runs on", () => {
       const playback = playbackOf(tinyNetwork());
       playback.player.seek(playback.facts.playheads.on(toTimestamp('1939-01-01')));
       const onBC = playback.index.lineSegments.filter(lineSegment => lineSegment.segment.stationA === 'b' && lineSegment.segment.stationB === 'c');
@@ -137,6 +157,12 @@ describe('NetworkSnapshotUtils', () => {
         suspended.gone.features.length,
         suspended.pauses.features.every(feature => feature.properties.stepping),
       ]).toEqual([1, 0, true]);
+      // B says it, and has its badge, the step's, as the track is drawn paused: red still calls there.
+      expect([suspended.statuses.get(stationId('b')), suspended.interchangePauses.features.map(feature => feature.properties.stepping)]).toEqual([
+        'Blue closed until January 1945',
+        [true],
+      ]);
+      expect(buildNetworkSnapshot(renderStateOf(playback)).interchangePauses.features).toEqual([]);
       const closed = taking(red, new Set());
       // Blue runs on over B – C: nothing grey under it.
       expect([closed.paused.features.length, closed.gone.features.length]).toEqual([0, 0]);

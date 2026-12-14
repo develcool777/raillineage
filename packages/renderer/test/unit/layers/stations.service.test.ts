@@ -40,6 +40,7 @@ const frameOf = (overrides: Partial<StationFrame>): StationFrame => ({
   now: 0,
   stations: new Map(),
   linked: new Set(),
+  partlyServed: new Set(),
   planned: new Set(),
   highlighted: new Set(),
   fading: new Map(),
@@ -111,7 +112,7 @@ const labelIn = (fake: ReturnType<typeof fakeMap>, properties: Partial<StationPr
   });
 
 describe('StationLayer', () => {
-  test('draws each station with a line: named, coloured by its first line, an interchange if it has more or a transfer', () => {
+  test('draws each station with a line: named, coloured by its first line, an interchange if it has more, a transfer, or some away for a spell', () => {
     const { fake, layer } = installed();
     const stations = new Map([
       [stationId('a'), new Map([[lineId('red'), '#f00']])],
@@ -123,9 +124,12 @@ describe('StationLayer', () => {
         ]),
       ],
       [stationId('ccc'), new Map([[lineId('red'), '#f00']])],
+      [stationId('dddd'), new Map([[lineId('red'), '#f00']])],
       [stationId('gone'), new Map()],
     ]);
-    layer.update(frameOf({ stations, linked: new Set([stationId('ccc')]), planned: new Set([stationId('a')]), instant: true }));
+    layer.update(
+      frameOf({ stations, linked: new Set([stationId('ccc')]), partlyServed: new Set([stationId('dddd')]), planned: new Set([stationId('a')]), instant: true }),
+    );
     expect(
       dots(fake).map(dot => [
         dot.properties.id,
@@ -139,6 +143,7 @@ describe('StationLayer', () => {
       [stationId('a'), 'A', '', '#f00', false, true],
       [stationId('bb'), 'BB', 'Бб\nBé', '#00f', true, false],
       [stationId('ccc'), 'CCC', '', '#f00', true, false],
+      [stationId('dddd'), 'DDDD', '', '#f00', true, false],
     ]);
     expect(dots(fake)[1]?.geometry.coordinates).toEqual([2, 0]);
     // Shown at once: settled, nothing more to draw.

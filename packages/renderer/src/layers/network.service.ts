@@ -1,5 +1,5 @@
 import type { LineId } from '@raillineage/schema/network.types';
-import type { FilterSpecification, Map as MapLibreMap } from 'maplibre-gl';
+import type { FilterSpecification, Map as MapLibreMap, SymbolLayerSpecification } from 'maplibre-gl';
 import type { StepDrawing } from '../steps/animation.types';
 import { toHundredth } from '../support/drawing.utils';
 import {
@@ -30,26 +30,45 @@ const FULL_OPACITY = {
   [LAYERS.transferCore]: 1,
 } as const;
 
-/** A spell's badges along its track, and their bars. */
-const PAUSE_BADGE_LAYERS = [LAYERS.pauseBadges, LAYERS.pauseBars] as const;
+/** A spell's badges along its track and beside stations, and their bars. */
+const PAUSE_BADGE_LAYERS = [LAYERS.pauseBadges, LAYERS.pauseBars, LAYERS.interchangePauseBadges, LAYERS.interchangePauseBars] as const;
 
-/** A spell's badges stand upright and take no room from the labels, whichever way its track runs. */
+/**
+ * A spell's badges stand upright, whichever way its track runs, and take no room from the labels; one
+ * falling where something over it is placed gives way: a station's name, a pill, a line's badge beside
+ * a station. Its disc and its bars are images of one size, so they give way together.
+ */
 const PAUSE_BADGE_LAYOUT = {
   'symbol-placement': 'line',
   'symbol-spacing': PAUSE_BADGE_SPACING,
   'icon-size': byZoom(0.6, 1),
   'icon-rotation-alignment': 'viewport',
   'icon-pitch-alignment': 'viewport',
-  'icon-allow-overlap': true,
+  'icon-allow-overlap': false,
   'icon-ignore-placement': true,
 } as const;
+
+/**
+ * A line's badge beside a station, smaller, set off towards its track: turned with the map, bars and
+ * all, so it stays on that side as the camera turns; standing up as the map tilts. Always drawn, it
+ * takes its room from the badges along the track, placed after it.
+ */
+const INTERCHANGE_PAUSE_LAYOUT: SymbolLayerSpecification['layout'] = {
+  'icon-size': byZoom(0.5, 0.85),
+  'icon-offset': ['get', 'offset'],
+  'icon-rotation-alignment': 'map',
+  'icon-pitch-alignment': 'viewport',
+  'icon-allow-overlap': true,
+  'icon-ignore-placement': false,
+};
 
 /** How wide planned track is, by zoom: built track's, or wider drawn bold, for what its gaps take away. */
 const PLANNED_WIDTHS = { usual: [2.2, 5.5], bold: [3.4, 8] } as const;
 
 /**
  * The network already on the map: every open line, with a soft glow beneath, track gone for good thin
- * and grey under them all, its stations grey dots, track closed for a spell faded in its place, with its pause badges (‖) along it,
+ * and grey under them all, its stations grey dots, track closed for a spell faded in its place, with its pause badges (‖) along it and beside a station
+ * where only the rest of its lines call,
  * planned track dashed in its line's colour, and transfers between
  * stations as links drawn like an interchange's ring.
  */
@@ -73,6 +92,7 @@ export class NetworkLayer extends MapLayer {
     this.addSource(SOURCES.goneStations);
     this.addSource(SOURCES.paused);
     this.addSource(SOURCES.pauses);
+    this.addSource(SOURCES.interchangePauses);
     this.addSource(SOURCES.lines);
     this.addSource(SOURCES.planned);
     this.addSource(SOURCES.transfers);
@@ -150,6 +170,20 @@ export class NetworkLayer extends MapLayer {
       source: SOURCES.pauses,
       filter: along,
       layout: { ...PAUSE_BADGE_LAYOUT, 'icon-image': PAUSE_IMAGES.bars },
+      paint: { 'icon-color': ['get', 'ink'] },
+    });
+    this.map.addLayer({
+      id: LAYERS.interchangePauseBadges,
+      type: 'symbol',
+      source: SOURCES.interchangePauses,
+      layout: { ...INTERCHANGE_PAUSE_LAYOUT, 'icon-image': PAUSE_IMAGES.badge },
+      paint: { 'icon-color': ['get', 'color'] },
+    });
+    this.map.addLayer({
+      id: LAYERS.interchangePauseBars,
+      type: 'symbol',
+      source: SOURCES.interchangePauses,
+      layout: { ...INTERCHANGE_PAUSE_LAYOUT, 'icon-image': PAUSE_IMAGES.bars },
       paint: { 'icon-color': ['get', 'ink'] },
     });
   }
@@ -236,6 +270,7 @@ export class NetworkLayer extends MapLayer {
     this.setData(SOURCES.goneStations, snapshot.goneStations);
     this.setData(SOURCES.paused, snapshot.paused);
     this.setData(SOURCES.pauses, snapshot.pauses);
+    this.setData(SOURCES.interchangePauses, snapshot.interchangePauses);
     this.setData(SOURCES.planned, snapshot.planned);
     this.setData(SOURCES.transfers, snapshot.transfers);
   }
