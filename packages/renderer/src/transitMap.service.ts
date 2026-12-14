@@ -74,6 +74,9 @@ export class TransitMap {
     this.map = createMap({
       container: options.container,
       style: DEFAULT_BASEMAP,
+      // Every frame places its labels anew, so what it shows is that frame's alone: a name that changes,
+      // or moves from a step's label to its own, shows in the frame it does, however the camera moves.
+      fadeDuration: 0,
       ...openingOf(options.view, bounds, props.padding, props.cover),
       attributionControl: options.attributionControl === false ? false : { compact: true, customAttribution: network.meta.attribution },
     });

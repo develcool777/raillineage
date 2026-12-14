@@ -108,7 +108,10 @@ colours and stretches round the text (`cardImage`, an SDF). A stretch's stations
 change their line's, which its caption tells: while it plays they are named at any zoom, one closing
 named while its dot fades and a ring closes in on it, in the look every label has (`rt-new-labels`), so
 when the step ends, close in, the name stays as the label it becomes; farther out, where no label
-shows, it fades with the step (`markOpacity`).
+shows, it fades with the step (`markOpacity`). Every frame places its labels anew (MapLibre's
+`fadeDuration` 0): a label new to MapLibre, a name changed or moved from a step's label to the
+station's own, shows in the frame it changes in. Left to fade, MapLibre places labels only so often
+while the camera moves, and such a name would be missing until then, as a video's drift has it.
 
 What a step does to the network under it is the step's to say, by phase (`StepAnimation.baseAt`, a `BaseNetwork`):
 what the network leaves out, what makes room, and how far lines have blended. The snapshot is built by that answer
