@@ -37,7 +37,11 @@
             @click="emit('show', [entry.id], !entry.shown)" />
           <ListRow v-if="entry.shown" class="min-w-0 flex-1" :class="{ 'pl-0': group.toggleable.length > 0 }" @click="emit('open', entry.id)">
             <span class="h-1.5 w-5.5 flex-none rounded-full" :style="{ background: lineColor(entry.color) }" />
-            <NameLabel :names="entry" class="text-highlighted flex-1 py-1 text-sm leading-5 font-medium" />
+            <span class="flex min-w-0 flex-1 flex-col py-1">
+              <NameLabel :names="entry" class="text-highlighted text-sm leading-5 font-medium" />
+              <!-- What of it is closed for works at the moment shown, and until when. -->
+              <span v-for="note in notes.get(entry.id)" :key="note" class="text-muted mt-1 text-xs leading-4">{{ note }}</span>
+            </span>
             <span class="text-muted flex-none text-xs tabular-nums">{{ entry.shown.opened === null ? 'Planned' : yearOf(entry.shown.opened) }}</span>
             <UIcon name="i-lucide-chevron-right" class="text-dimmed size-4 flex-none" />
           </ListRow>
@@ -52,12 +56,13 @@
 </template>
 
 <script setup lang="ts">
+  import { pushTo } from '@raillineage/core/collection.utils';
   import { yearOf } from '@raillineage/core/date.utils';
-  import type { LineInfo, NetworkChoice } from '@raillineage/network/facts.types';
+  import type { ClosureInfo, LineInfo, NetworkChoice } from '@raillineage/network/facts.types';
   import type { LineId } from '@raillineage/schema/network.types';
   import { computed, ref } from 'vue';
   import type { LineGroup } from '~/features/explorer/lines/line.types';
-  import { lineGroups } from '~/features/explorer/lines/line.utils';
+  import { closureNote, lineGroups } from '~/features/explorer/lines/line.utils';
   import { lineColor } from '~/utils/format.utils';
 
   const props = defineProps<{
@@ -67,12 +72,21 @@
     choices: NetworkChoice[];
     /** The lines opened by the moment shown; `null` with no network open. */
     opened: ReadonlySet<LineId> | null;
+    /** What is closed for works at the moment shown. */
+    closures: ClosureInfo[];
   }>();
   const emit = defineEmits<{ show: [lines: LineId[], shown: boolean]; open: [line: LineId] }>();
 
   const query = ref('');
 
   const groups = computed(() => lineGroups(props.lines, props.choices, query.value));
+
+  /** Each line's closures for works at the moment shown, in words. */
+  const notes = computed(() => {
+    const byLine = new Map<LineId, string[]>();
+    for (const closure of props.closures) pushTo(byLine, closure.line.id, closureNote(closure));
+    return byLine;
+  });
 
   /**
    * Whether a line had opened by the date shown.

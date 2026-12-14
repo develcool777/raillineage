@@ -19,6 +19,7 @@
     "./engine.service": "./src/engine/engine.service.ts",
     "./engine.types": "./src/engine/engine.types.ts",
     "./engine.utils": "./src/engine/engine.utils.ts",
+    "./engine.spells": "./src/engine/spells.utils.ts",
     "./trains.service": "./src/trains/trains.service.ts",
     "./trains.types": "./src/trains/trains.types.ts",
     "./testing/tinyNetwork": "./test/support/factories/tinyNetwork.utils.ts",

@@ -7,8 +7,10 @@ import { namesOf } from '../engine/names.utils.ts';
 import type { Timeline } from '../engine/timeline.service';
 import type { RouteFinder } from '../route/finder.service';
 import type { TrainService } from '../trains/trains.service';
+import { closuresAt } from './closures.utils.ts';
 import { REACH_BANDS } from './facts.constants.ts';
 import type {
+  ClosureInfo,
   LineDetails,
   LineDirection,
   LineInfo,
@@ -253,6 +255,16 @@ export class FactsAt {
   public linesOpened(): Set<LineId> {
     const inPlan = this.playheads.inPlan(this.moment);
     return new Set(this.index.lineIds.filter(line => inPlan || this.index.lineOpens(line) <= this.moment.time));
+  }
+
+  /**
+   * What is closed for works at the moment, to come back (`closuresAt`): stretches of track, as far as
+   * they return on one day, and stations a line runs through without calling.
+   *
+   * @returns Them in the lines' order, the soonest back first.
+   */
+  public closures(): ClosureInfo[] {
+    return closuresAt(this.index, this.timeline, this.moment);
   }
 
   /**

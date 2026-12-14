@@ -3,6 +3,7 @@ import {
   counted,
   decadeHeading,
   formatDay,
+  formatDays,
   formatNumber,
   formatPlanFacts,
   formatShare,
@@ -68,6 +69,13 @@ describe('FormatUtils', () => {
     test('writes a day as people write it, in UTC', () => {
       expect(formatDay(Date.UTC(1968, 11, 1))).toBe('1 December 1968');
       expect(formatDay(Date.UTC(1960, 10, 6, 23, 59))).toBe('6 November 1960');
+    });
+  });
+
+  describe('formatDays', () => {
+    test('writes a span of days, the year once where they share it', () => {
+      expect(formatDays(Date.UTC(2006, 5, 12), Date.UTC(2006, 7, 20))).toBe('12 June – 20 August 2006');
+      expect(formatDays(Date.UTC(2020, 10, 7), Date.UTC(2022, 4, 14))).toBe('7 November 2020 – 14 May 2022');
     });
   });
 

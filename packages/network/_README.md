@@ -30,6 +30,7 @@ then.reach(from);
 then.records(5);
 then.stats(); // how many stations, km and lines: a change partway counted as far as it is drawn
 then.linesOpened(); // the lines opened as themselves by then
+then.closures(); // what is closed for works then, to come back: each stretch as far as it returns on one day, each station passed without a call
 then.trains(); // the trains it runs then
 facts.coverage(boundary).info(cursor, 800); // how much of the city is within 800 m of a station (400, 800, 1200, 1600 or 2000)
 facts.coverage(boundary).cells(cursor, 800); // the same, cell by cell in its bands, for a picture
@@ -70,6 +71,7 @@ src/
 ├── facts/                     the front door
 │   ├── facts.service.ts       NetworkFacts: the whole network's answers; facts.types.ts, the answers' types, which import nothing of the engine
 │   ├── moment.service.ts      FactsAt: every question at a moment, as the map draws it then
+│   ├── closures.utils.ts      what is closed for works at a moment: stretches cut where their return differs, ends in the line's order
 │   ├── facts.utils.ts         what a plan adds, a sketch, a reach's bands and track, the records; facts.constants.ts, the reach's bands
 │   ├── networks.utils.ts      a network with lines hidden (`withLinesHidden`), the lines to show or hide, a network never built
 │   └── aliases.utils.ts       the years a line was drawn as a line hidden: its gaps, and what they cut
@@ -83,6 +85,7 @@ src/
 │   ├── days.utils.ts          every change in the network gathered by its date, before the timeline cuts it into steps
 │   ├── playheads.service.ts   Playheads: where in its history the map can be, and the rules of it
 │   ├── stops.service.ts       StationStops: when each line calls at each station, through its spells closed
+│   ├── spells.utils.ts        a line away from a segment for a spell at a cursor, or back: the one rule, for the map and the facts (`engine.spells`)
 │   ├── gaps.utils.ts          a run cut at the years its line is left out
 │   ├── caption.utils.ts       a change in words: what, where, when, in its line's colour; and what it does to each station it is about (`stationChangesOf`), for the map's cards
 │   ├── orientation.utils.ts   a consistent direction of travel per segment
