@@ -26,8 +26,10 @@ import { chaseStartOf, driftOf, followOf } from './camera.utils';
 /**
  * Everything the main map's camera does: where it opens, the room panels take over the map's edges,
  * one-off moves, and playback. `follow` goes to every change, one after another, and frames just
- * the change, as close as it fits, down to street level (`CLOSE_UP_ZOOM`): a station, a day's renames,
- * a stretch closed for a spell; `overview` frames the change with the network already on the map;
+ * the change, as close as it fits, down to street level (`CLOSE_UP_ZOOM`): a station, a renamed one,
+ * a stretch closed for a spell; one already in view but framed elsewhere still has the camera go to it,
+ * so a wide frame or a drift plays as the explorer does; `overview` frames the change with the network
+ * already on the map, staying while it is in view;
  * `free` leaves the camera to the user. Seen in 3D, `follow` flies down to where a stretch ridden as a
  * train runs starts and then moves with it as it is drawn, frame by frame, as a drone following a new
  * line; any other change it frames as on the flat map, the view still tilted.
@@ -167,7 +169,7 @@ export class CameraDirector {
     if (!bounds) return 0;
     if (this.ridesAlong(animation)) return this.flyToStart(animation, bounds, Math.max(MIN_MOVE_MS, durationMs));
     const maxZoom = this.closestZoom;
-    if (this.frames(points, bounds, maxZoom, animation.cameraRoom)) return 0;
+    if (this.settled(points, bounds, maxZoom, animation.cameraRoom)) return 0;
     const moveMs = Math.max(MIN_MOVE_MS, durationMs);
     this.fit(bounds, maxZoom, moveMs, animation.cameraRoom);
     return moveMs;
@@ -279,6 +281,39 @@ export class CameraDirector {
     const duration = Math.max(durationMs, flightMs / this.settings().speed);
     this.map.flyTo({ center: this.chase.center, zoom: CLOSE_UP_ZOOM, minZoom: CHASE_FLIGHT_PEAK_ZOOM, pitch: VIEW_3D_PITCH, duration });
     return duration;
+  }
+
+  /**
+   * Whether the camera already shows a change as its mode frames it, so it stays. Following, it is on the
+   * change: at the very view it would frame it at, whatever else is in view, so it goes to every change
+   * however wide the frame and wherever a drift has left it. In overview, the change in view, at about
+   * the zoom it would be framed at, is enough: the network round it, framed with it, seldom moves.
+   *
+   * @param points - What the change touches, and in overview the stations on the map.
+   * @param bounds - Their bounding box.
+   * @param maxZoom - The closest a framing may go.
+   * @param room - Room kept beside them, pixels.
+   * @returns Whether to leave the camera be.
+   */
+  private settled(points: LngLat[], bounds: Bounds, maxZoom: number, room: Partial<Padding>): boolean {
+    return this.mode === 'follow' ? this.framesAt(bounds, maxZoom, room) : this.frames(points, bounds, maxZoom, room);
+  }
+
+  /**
+   * Whether the camera is where it would frame a box: its centre within a rounding of the framing's, at
+   * about its zoom.
+   *
+   * @param bounds - The box.
+   * @param maxZoom - The closest a framing may go.
+   * @param room - Room kept beside it, pixels.
+   * @returns Whether a fit would leave the camera where it is.
+   */
+  private framesAt(bounds: Bounds, maxZoom: number, room: Partial<Padding>): boolean {
+    const framing = this.map.cameraForBounds(bounds, { padding: this.paddingWith(room), maxZoom });
+    if (framing?.center === undefined || framing.zoom === undefined) return false;
+    const there = this.map.project(framing.center);
+    const here = this.map.project(this.view.center);
+    return Math.hypot(there.x - here.x, there.y - here.y) <= EDGE_SLACK_PX && Math.abs(this.map.getZoom() - framing.zoom) < ZOOM_SLACK;
   }
 
   /**
