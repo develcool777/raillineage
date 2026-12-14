@@ -6,11 +6,9 @@ import {
   CHASE_FLIGHT_MAX_MS,
   CHASE_FLIGHT_MS_PER_KM,
   CHASE_FLIGHT_PEAK_ZOOM,
-  CHASE_ZOOM,
-  FOLLOW_MAX_ZOOM,
+  CLOSE_UP_ZOOM,
   MIN_MOVE_MS,
   OVERVIEW_MAX_ZOOM,
-  STATION_MIN_ZOOM,
   VIEW_3D_BEARING,
   VIEW_3D_ENTRY_ZOOM,
   VIEW_3D_PITCH,
@@ -39,7 +37,7 @@ const stepAfter = (date: string) => {
   const fake = fakeMap();
   const coordOf = (station: string) => playback.index.coordOf(stationId(station));
   // The props the camera reads: changed here as the app would change them.
-  const settings: CameraSettings = { padding: PADDING, camera: 'follow', streetLevel: 'every', drift: false, viewMode: '2d', speed: 1 };
+  const settings: CameraSettings = { padding: PADDING, camera: 'follow', drift: false, viewMode: '2d', speed: 1 };
   const camera = new CameraDirector(fake.map, () => settings);
   const view = (mode: ViewMode) => {
     settings.viewMode = mode;
@@ -83,7 +81,7 @@ describe('CameraDirector', () => {
     view('3d');
     expect(camera.focusStep(animation, new Set(), coordOf, 200)).toBe(MIN_MOVE_MS);
     const start = animation.startPoint()!;
-    expect(fake.moves[1]).toMatchObject({ kind: 'fly', target: start, options: { pitch: VIEW_3D_PITCH, zoom: CHASE_ZOOM, duration: MIN_MOVE_MS } });
+    expect(fake.moves[1]).toMatchObject({ kind: 'fly', target: start, options: { pitch: VIEW_3D_PITCH, zoom: CLOSE_UP_ZOOM, duration: MIN_MOVE_MS } });
     // While it flies there, the line is left to it.
     fake.view.moving = true;
     camera.follow(targetAt(coordOf('c')), 0.1, true);
@@ -105,7 +103,7 @@ describe('CameraDirector', () => {
     expect(fake.moves.at(-1)).toMatchObject({
       kind: 'ease',
       target: coordOf('c'),
-      options: { pitch: VIEW_3D_PITCH, zoom: CHASE_ZOOM, duration: VIEW_TILT_MS },
+      options: { pitch: VIEW_3D_PITCH, zoom: CLOSE_UP_ZOOM, duration: VIEW_TILT_MS },
     });
     camera.follow({ ...growing, center: coordOf('d') }, 0.1, true);
     expect(fake.moves.at(-1)).toMatchObject({ kind: 'jump', target: coordOf('d') });
@@ -126,7 +124,7 @@ describe('CameraDirector', () => {
     fake.view.center = [start[0] + 10 * 0.0144, start[1]];
     const flightMs = camera.focusStep(animation, new Set(), coordOf, 200);
     expect(flightMs).toBeCloseTo(10 * CHASE_FLIGHT_MS_PER_KM, -2);
-    expect(fake.moves[1]).toMatchObject({ kind: 'fly', target: start, options: { pitch: VIEW_3D_PITCH, zoom: CHASE_ZOOM, duration: flightMs } });
+    expect(fake.moves[1]).toMatchObject({ kind: 'fly', target: start, options: { pitch: VIEW_3D_PITCH, zoom: CLOSE_UP_ZOOM, duration: flightMs } });
     fake.view.center = [start[0] + 100 * 0.0144, start[1]];
     expect(camera.focusStep(animation, new Set(), coordOf, 200)).toBe(CHASE_FLIGHT_MAX_MS);
     expect(fake.moves.map(move => move.kind)).not.toContain('jump');
@@ -148,29 +146,19 @@ describe('CameraDirector', () => {
     expect(Math.abs(fake.view.bearing - facing)).toBeGreaterThan(Math.abs(turned - facing));
   });
 
-  test('in 3D, comes down to street level only for a stretch when told so, framing any other change from above, still tilted', () => {
-    const lone = stepAfter('1915-01-01');
-    lone.view('3d');
-    lone.settings.streetLevel = 'stretches';
-    lone.camera.focusStep(lone.animation, new Set(), lone.coordOf, 1000);
-    // From the whole city, in as close as a lone station is framed on the flat map, no closer.
-    expect(lone.fake.moves.at(-1)).toMatchObject({ kind: 'fit', options: { pitch: VIEW_3D_PITCH, maxZoom: STATION_MIN_ZOOM } });
-    // Every change, as by default: down to it.
-    lone.settings.streetLevel = 'every';
-    lone.camera.focusStep(lone.animation, new Set(), lone.coordOf, 1000);
-    expect(lone.fake.moves.at(-1)).toMatchObject({ kind: 'fly', options: { zoom: CHASE_ZOOM } });
-    // A stretch is ridden along either way.
+  test('in 3D, rides along a stretch opening, and frames any other change still tilted, down to street level', () => {
+    // A stretch is ridden along.
     const stretch = stepAfter('1905-01-01');
     stretch.view('3d');
-    stretch.settings.streetLevel = 'stretches';
     stretch.camera.focusStep(stretch.animation, new Set(), stretch.coordOf, 1000);
-    expect(stretch.fake.moves.at(-1)).toMatchObject({ kind: 'fly', options: { zoom: CHASE_ZOOM } });
-    // A stretch suspended for a spell is swept at once, never ridden: framed from above, still tilted.
-    const suspended = stepAfter('1939-01-01');
-    suspended.view('3d');
-    suspended.settings.streetLevel = 'stretches';
-    suspended.camera.focusStep(suspended.animation, new Set(), suspended.coordOf, 1000);
-    expect(suspended.fake.moves.at(-1)).toMatchObject({ kind: 'fit', options: { pitch: VIEW_3D_PITCH } });
+    expect(stretch.fake.moves.at(-1)).toMatchObject({ kind: 'fly', options: { zoom: CLOSE_UP_ZOOM } });
+    // A lone station, and a stretch suspended for a spell, swept at once, never ridden: framed, still tilted, as close as a street.
+    for (const date of ['1915-01-01', '1939-01-01']) {
+      const framed = stepAfter(date);
+      framed.view('3d');
+      framed.camera.focusStep(framed.animation, new Set(), framed.coordOf, 1000);
+      expect(framed.fake.moves.at(-1)).toMatchObject({ kind: 'fit', options: { pitch: VIEW_3D_PITCH, maxZoom: CLOSE_UP_ZOOM } });
+    }
   });
 
   test('in 3D, flies across the city the quicker the faster playback goes, never quicker than a calm move', () => {
@@ -237,7 +225,7 @@ describe('CameraDirector', () => {
   test('closes in on a stretch, at least as slowly as a calm move, and stays once it frames it', () => {
     const { fake, camera, animation, coordOf } = stepAfter('1905-01-01');
     expect(camera.focusStep(animation, new Set(), coordOf, 200)).toBe(MIN_MOVE_MS);
-    expect(fake.moves[0]).toMatchObject({ kind: 'fit', options: { padding: PADDING, maxZoom: FOLLOW_MAX_ZOOM, duration: MIN_MOVE_MS } });
+    expect(fake.moves[0]).toMatchObject({ kind: 'fit', options: { padding: PADDING, maxZoom: CLOSE_UP_ZOOM, duration: MIN_MOVE_MS } });
     expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(0);
     expect(fake.moves).toHaveLength(1);
   });
@@ -254,20 +242,24 @@ describe('CameraDirector', () => {
     });
     // Close and in view, but too near the right edge for its card: a pan. About 260 pixels right of the
     // middle, in a 1000-pixel view, it would do but for its card.
-    fake.view.zoom = 13;
+    fake.view.zoom = CLOSE_UP_ZOOM;
     fake.view.center = coordOf('d');
     expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(0);
-    fake.view.center = [coordOf('d')[0] - 0.0225, coordOf('d')[1]];
+    fake.view.center = [coordOf('d')[0] - 260 / ((512 / 360) * 2 ** CLOSE_UP_ZOOM), coordOf('d')[1]];
     expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(1000);
   });
 
-  test('pans to a lone station without diving in, and leaves the camera be where it is already in view', () => {
+  test('comes down to a lone station, as close as a street, and leaves the camera be where it already frames it', () => {
     const { fake, camera, animation, coordOf } = stepAfter('1915-01-01');
-    // From the whole city: in close enough to see it, no closer.
+    // From the whole city: down to street level.
     expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(1000);
-    expect(fake.moves[0]?.options.maxZoom).toBe(STATION_MIN_ZOOM);
-    // Already close and in view: nothing to do.
+    expect(fake.moves[0]?.options.maxZoom).toBe(CLOSE_UP_ZOOM);
+    // Seen from the city, in view, it is still too far: down to it.
     fake.view.zoom = 13;
+    fake.view.center = coordOf('c');
+    expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(1000);
+    // Already close and in view: nothing to do.
+    fake.view.zoom = CLOSE_UP_ZOOM;
     expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(0);
     // Close, but under a panel over the map's left: a pan.
     fake.view.cover.left = 600;
@@ -275,10 +267,10 @@ describe('CameraDirector', () => {
     fake.view.cover.left = 0;
     fake.view.center = coordOf('c');
     expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(0);
-    // Close but looking elsewhere: a pan, at the same zoom.
+    // Close but looking elsewhere: there, as close.
     fake.view.center = [1, 51.5];
     expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(1000);
-    expect(fake.moves[2]?.options.maxZoom).toBe(13);
+    expect(fake.moves.at(-1)?.options.maxZoom).toBe(CLOSE_UP_ZOOM);
   });
 
   test('frames a step with the network around it in overview, and leaves the camera to the user when free', () => {
@@ -364,9 +356,9 @@ describe('CameraDirector', () => {
   test("moves for a lone station inside the app's padding, and its card's room, on any side, though no panel covers it", () => {
     const { fake, camera, animation, coordOf } = stepAfter('1915-01-01');
     expect(animation.cameraRoom).toBe(STATION_CARD_ROOM);
-    fake.view.zoom = 13;
+    fake.view.zoom = CLOSE_UP_ZOOM;
     const [longitude, latitude] = coordOf('c');
-    const scale = (512 / 360) * 2 ** 13;
+    const scale = (512 / 360) * 2 ** CLOSE_UP_ZOOM;
     // The view's centre that draws C at a pixel: the stand-in's projection, 1.6× taller in latitude.
     const centreFor = (x: number, y: number): [number, number] => [longitude - (x - 500) / scale, latitude + (y - 300) / (scale * 1.6)];
     // The edges the station keeps inside, in the 1000 × 600 view: the padding, and its card's room to its right, above and below.

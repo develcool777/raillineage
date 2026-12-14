@@ -10,18 +10,16 @@ import { easeInOut } from '../support/drawing.utils';
 import type { Padding } from '../transitMap.types';
 import {
   BRIEF_SPELL_HOLD_SECONDS,
-  CLOSE_HOLD_SECONDS,
+  CHANGE_PLAYS,
   GROWTH_PACE,
   MIN_DRAW_SECONDS,
-  OPEN_HOLD_SECONDS,
   PAUSE_MARKS_FADE,
   STATION_CARD_ROOM,
   RENAMED_STATION_SECONDS,
-  STEP_TIMES,
   UNTOUCHED_BASE,
 } from './animation.constants';
 import type { BaseNetwork, Phase, StepContext, StepDrawing, StepFrame, Stretch } from './animation.types';
-import { arrivalSeconds, chaseAlong, chaseKmAt, frontKmAt, growthSeconds, isRidden, stretchOf } from './animation.utils';
+import { arrivalSeconds, chaseAlong, chaseKmAt, frontKmAt, growthSeconds, stretchOf } from './animation.utils';
 
 /**
  * The growth a stretch's step draws along: an opening's or a return's, as it grows; a closure's or a
@@ -58,8 +56,8 @@ const stretchGrowthOf = (step: Step, context: StepContext): { growth: Growth; li
  * as a train runs, linking its interchanges as it gets there; a stretch closing retracts the same way,
  * back to the network that stays; a stretch suspended for a spell drains to its faded colour in one
  * sweep, its marks showing as it holds, and lights up along it again as it comes back; a station appears, fades, or pulses under a new name;
- * lines blend into their own colours. Each kind's times are `STEP_TIMES`'s, a stretch opening or
- * closing for good its length's and stations'.
+ * lines blend into their own colours. How each kind plays is `CHANGE_PLAYS`'s, a stretch opening or
+ * closing for good taking its length's and stations' time.
  */
 export class StepAnimation {
   /** The step being played. */
@@ -70,7 +68,7 @@ export class StepAnimation {
   public readonly holdSeconds: number;
   /** The stretch an opening grows or a closure retracts, for good or for a spell: `null` for any other kind. */
   public readonly stretch: Stretch | null;
-  /** Whether it runs as a train does, so a camera can ride along it (`isRidden`). */
+  /** Whether it runs as a train does, so a camera can ride along it (`CHANGE_PLAYS`). */
   public readonly ridden: boolean;
   /** What it does to each station it is about (`stationChangesOf`): each written on a card at its station. */
   public readonly changes: readonly StationChange[];
@@ -87,21 +85,18 @@ export class StepAnimation {
     const drawn = stretchGrowthOf(step, context);
     this.stretch = drawn && stretchOf(drawn.growth, drawn.lineSegments, drawn.retracts);
     this.track = new Set(drawn?.lineSegments);
-    this.ridden = isRidden(step.kind);
+    const play = CHANGE_PLAYS[step.kind];
+    this.ridden = play.ridden;
     this.changes = stationChangesOf(step);
     this.cameraRoom = this.changes.length > 0 ? STATION_CARD_ROOM : {};
-    if (step.kind === 'open' || step.kind === 'close') {
-      const stops = this.stretch?.stops ?? [];
-      this.drawSeconds = Math.max(MIN_DRAW_SECONDS, growthSeconds(stops, drawn?.growth.totalKm ?? 0, GROWTH_PACE[context.view]));
-      this.holdSeconds = step.kind === 'open' ? OPEN_HOLD_SECONDS : CLOSE_HOLD_SECONDS;
-    } else {
-      // A day's renames are read one name after another.
-      const more = step.kind === 'rename' ? (step.renames.length - 1) * RENAMED_STATION_SECONDS : 0;
-      this.drawSeconds = STEP_TIMES[step.kind].drawSeconds;
-      // A spell whose return comes next is held only for its caption to be read: the return follows.
-      const brief = (step.kind === 'suspend' || step.kind === 'stationSuspend') && step.brief;
-      this.holdSeconds = brief ? BRIEF_SPELL_HOLD_SECONDS : STEP_TIMES[step.kind].holdSeconds + more;
-    }
+    // A day's renames are read one name after another.
+    const more = step.kind === 'rename' ? (step.renames.length - 1) * RENAMED_STATION_SECONDS : 0;
+    // A spell whose return comes next is held only for its caption to be read: the return follows.
+    const brief = (step.kind === 'suspend' || step.kind === 'stationSuspend') && step.brief;
+    this.holdSeconds = brief ? BRIEF_SPELL_HOLD_SECONDS : play.holdSeconds + more;
+    this.drawSeconds = play.ridden
+      ? Math.max(MIN_DRAW_SECONDS, growthSeconds(this.stretch?.stops ?? [], drawn?.growth.totalKm ?? 0, GROWTH_PACE[context.view]))
+      : play.drawSeconds;
   }
 
   /**
@@ -145,10 +140,10 @@ export class StepAnimation {
   }
 
   /**
-   * The points the camera should frame: the new or closing track, the station, every station renamed
-   * that day, or every segment of the lines changing colour that is on the map. A spell's stretch is
-   * framed with its line, so it is seen as a part of it closing and coming back: its whole track then,
-   * either way, so the camera stays put from a spell to its return.
+   * The points the camera should frame: the track opening, closing or away for a spell, the same
+   * stretch as it goes and as it comes back, so the camera stays put from a spell to its return; the
+   * station; every station renamed that day; or every segment of the lines changing colour that is on
+   * the map.
    *
    * @returns Points around the change.
    */
@@ -159,17 +154,10 @@ export class StepAnimation {
       case 'open': {
         return step.segments.flatMap(segment => segment.coordinates);
       }
-      case 'close': {
-        return step.lineSegments.flatMap(lineSegment => lineSegment.segment.coordinates);
-      }
+      case 'close':
       case 'suspend':
       case 'resume': {
-        const { timeline } = this.context;
-        const drawn = timeline.drawnAs(step.line, step.index);
-        return [
-          ...this.openTrackOf(line => timeline.drawnAs(line, step.index) === drawn),
-          ...step.lineSegments.flatMap(lineSegment => lineSegment.segment.coordinates),
-        ];
+        return step.lineSegments.flatMap(lineSegment => lineSegment.segment.coordinates);
       }
       case 'identity': {
         // What changes colour is what is on the map: not track the line has yet to open, or has left.

@@ -1,6 +1,6 @@
-import type { Step } from '@raillineage/network/engine.types';
+import type { StepKind } from '@raillineage/network/facts.types';
 import type { Padding, ViewMode } from '../transitMap.types';
-import type { BaseNetwork, GrowthPace, StepTimes } from './animation.types';
+import type { BaseNetwork, ChangePlay, GrowthPace } from './animation.types';
 
 /**
  * How fast a stretch grows, or a closed one retracts, by how the map is seen: the same for every
@@ -15,39 +15,38 @@ export const GROWTH_PACE: Record<ViewMode, GrowthPace> = {
 /** The network with no step asking anything of it, between changes or from a change that leaves it be. */
 export const UNTOUCHED_BASE: BaseNetwork = { leavesOut: new Set(), makesRoom: new Set(), pausing: new Set(), blend: null };
 
-/** Time a stretch's new stations stay highlighted once it has grown, seconds at 1×. */
-export const OPEN_HOLD_SECONDS = 1.2;
-
-/** Time a closed stretch is held once it has retracted, its stations' names still up, seconds at 1×. */
-export const CLOSE_HOLD_SECONDS = 1.4;
-
 /** The shortest any change takes to draw, seconds at 1×: only for one with nothing to draw. */
 export const MIN_DRAW_SECONDS = 0.2;
 
 /**
- * How long each kind of change but a stretch opening or closing for good takes, seconds at 1×: to draw,
- * then held. That stretch's time is its length and stations' (`GROWTH_PACE`), as a train runs it; a
- * spell's, suspended or back, is swept along at once, however long, and never ridden.
+ * How each kind of change plays, seconds at 1×: the one place it is said, for every map that plays one.
+ * A stretch opening or closing for good is ridden as a train runs, its time its length's and stations'
+ * (`GROWTH_PACE`); a spell's stretch, suspended or back, is swept along at once, however long; any
+ * other change is in place.
  */
-export const STEP_TIMES: Record<Exclude<Step['kind'], 'open' | 'close'>, StepTimes> = {
+export const CHANGE_PLAYS = {
+  // A stretch grows as a train runs, then held, its new stations highlighted.
+  open: { ridden: true, holdSeconds: 1.2 },
+  // A stretch retracts as a train runs, then held, its stations' names still up.
+  close: { ridden: true, holdSeconds: 1.4 },
   // A stretch back after a spell: its faded track lights up along it in one sweep, its marks going, then held, its stations marked as an opening's.
-  resume: { drawSeconds: 1.2, holdSeconds: 1.2 },
+  resume: { ridden: false, drawSeconds: 1.2, holdSeconds: 1.2 },
   // A stretch suspended for a spell: its colour drains along it to its faded own, which stays until it is back, its marks showing as it holds.
-  suspend: { drawSeconds: 1, holdSeconds: 1.4 },
+  suspend: { ridden: false, drawSeconds: 1, holdSeconds: 1.4 },
   // A station appears on a line already running through it, its card saying it opens.
-  infill: { drawSeconds: 0.8, holdSeconds: 1.2 },
+  infill: { ridden: false, drawSeconds: 0.8, holdSeconds: 1.2 },
   // A station appears again after a spell, its card saying how long it was closed.
-  stationResume: { drawSeconds: 0.8, holdSeconds: 1.2 },
+  stationResume: { ridden: false, drawSeconds: 0.8, holdSeconds: 1.2 },
   // A station fades as its lines stop calling; then held, its card saying it closes.
-  stationClose: { drawSeconds: 1, holdSeconds: 1.6 },
+  stationClose: { ridden: false, drawSeconds: 1, holdSeconds: 1.6 },
   // A station fades for a spell; then held, its card saying until when.
-  stationSuspend: { drawSeconds: 1, holdSeconds: 1.6 },
+  stationSuspend: { ridden: false, drawSeconds: 1, holdSeconds: 1.6 },
   // A beat before the station pulses; then held, its new name over its old, so both can be read: for one
   // station, and longer for each more renamed that day (`RENAMED_STATION_SECONDS`).
-  rename: { drawSeconds: 0.5, holdSeconds: 2.4 },
+  rename: { ridden: false, drawSeconds: 0.5, holdSeconds: 2.4 },
   // Lines' colours blend into their own.
-  identity: { drawSeconds: 2.2, holdSeconds: 0.6 },
-};
+  identity: { ridden: false, drawSeconds: 2.2, holdSeconds: 0.6 },
+} as const satisfies Record<StepKind, ChangePlay>;
 
 /**
  * Time a spell is held once it has started when its return is the very next change, seconds at 1×: its

@@ -33,13 +33,13 @@ export type StepContext = {
   view: ViewMode;
 };
 
-/** How long a kind of change takes, seconds at 1×. */
-export type StepTimes = {
-  /** To animate. */
-  drawSeconds: number;
-  /** Held afterwards, what changed still marked. */
-  holdSeconds: number;
-};
+/**
+ * How a kind of change plays, on every map that plays it, the explorer's and a video's alike: ridden as
+ * a train runs, its time its length's and stations' (`GROWTH_PACE`), or drawn in a fixed time; then
+ * held, what changed still marked. Whatever it is, the camera goes to it and frames it as close as it
+ * fits, down to street level; one ridden, in 3D, it rides along.
+ */
+export type ChangePlay = { ridden: true; holdSeconds: number } | { ridden: false; drawSeconds: number; holdSeconds: number };
 
 /**
  * A stretch an opening grows or a closure retracts: how its front runs, where it stops, the way a

@@ -10,10 +10,9 @@ filling the frame (`opening`); then the
 history plays from its first change, and the plan after it, seen as asked, the plan faster
 (`VIDEO_PLAN_PACE`). After the end card it ends on its outro, ten seconds of the whole network alone,
 flat and dimmed (`OUTRO_DIM`), drifting, nothing over it: where YouTube lays its end screen, which
-shows over a video's last 5 to 20 seconds. In 3D the camera comes down to street level only to ride along a line opening
-or closing; a station, a rename or lines' colours it shows from above, still tilted (the map's
-`streetLevel`); and it never stands still, drifting round what it looks at while nothing else moves
-it (`drift`); the far city fades into a haze at the top of the frame. Planned track is bold
+shows over a video's last 5 to 20 seconds. The camera goes to every change as the explorer's does,
+each played as the renderer's `CHANGE_PLAYS` says; and it never stands still, drifting round what it
+looks at while nothing else moves it (`drift`); the far city fades into a haze at the top of the frame. Planned track is bold
 wherever the video shows it.
 
 A tall frame is a Short (`videoCutOf`), recorded at a Shorts size (`--size 1080x1920`): it opens as the
@@ -27,7 +26,7 @@ change sounds as it starts to draw, not as the camera sets off for it, by its ki
 line opening, a closure for good or a softer one for a spell, a return in two notes rising, a day's
 renames in two, the old name and the new; each station appearing on a line plays the melody's next
 note on its line's instrument, each line its own (`LINE_INSTRUMENTS`), so a network grows to a tune
-(`MELODY`); under a line growing, or retracting, as a train runs (`isRidden`) a low hum, a leg of it from station to
+(`MELODY`); under a line growing, or retracting, as a train runs (`CHANGE_PLAYS`) a low hum, a leg of it from station to
 station, so it dips at each; a year going by ticks, softly, a few a second at most; the panels pop in;
 the end card rings out. What it has played is its score (`VideoScore`), changed only by
 `sound.utils.ts` (`heardIn`, `rideStarted`, `rideAtStation`, `rideEnded`), the store passing on what

@@ -276,10 +276,9 @@ export class TransitMap {
       boundary: () => this.playback.drawOverlay(),
       // The player reads it each time its clock moves.
       speed: () => {},
-      // The camera reads them each time it frames; a change waits as long as the camera's move to it
+      // The camera reads it each time it frames; a change waits as long as the camera's move to it
       // takes, a free camera's none (`Playback.focusActive`).
       camera: () => {},
-      streetLevel: () => {},
       // The camera reads it each frame.
       drift: () => {},
       padding: () => {},

@@ -129,8 +129,7 @@ network's `NetworkFacts`. A feature picks its channel by what it is.
 
 `facts`, `arrival` (where the map stands on a network as it is given it), `padding`, `cover`, `theme`,
 `viewMode`, `stationLabels`, `streetLabels`, `boldPlans`, `trains`, `focusedLines`, `speed`, `camera`,
-`streetLevel` (in 3D, the changes the camera comes down to street level for), `drift` (in 3D, the
-camera turning slowly while nothing else moves it), `boundary`,
+`drift` (in 3D, the camera turning slowly while nothing else moves it), `boundary`,
 `selectedStation`, `overlay` (a route, a reach, coverage).
 
 - **The app owns them; the map never changes one.** It acts on them and reports facts as events;
@@ -241,7 +240,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   group is tested on the stand-in map (`test/support/factories/fakeMap.utils.ts`), which refuses what
   MapLibre would: a layer the style spec does not allow, data that is not GeoJSON features, and a
   layer reading (`['get', name]`) a property no feature of its source has.
-- **A new kind of step** is its times in `STEP_TIMES` and a case in `StepAnimation`'s `cameraPoints`,
+- **A new kind of step** is its row in `CHANGE_PLAYS` (ridden or not, its times) and a case in `StepAnimation`'s `cameraPoints`,
   `baseAt` and `draw` (`steps/animation.service.ts`): one class for every kind, its pure parts in
   `animation.utils.ts`.
 - **A new group of map layers** is a `MapLayer` subclass installed by `MapLayers` (`layers/stack.service.ts`).
@@ -330,5 +329,5 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 | A setting the user sees on the map          | a field in `MapProps`, its effect in `TransitMap`, a test; in the explorer store's `mapPropsOf`                                                                                                | a `setX` method; a watcher in the app             |
 | A new way to move through time              | a `Player` command, then a `TransitMap` command over it, a store action                                                                                                                        | the app driving the clock                         |
 | Something drawn over the network            | a kind of `OverlayRequest`/`OverlayResult`, in `OverlayController`                                                                                                                             | a layer the app shows and hides by hand           |
-| A new kind of change in the history         | `network`: its step in the timeline and its caption; `renderer`: its times in `STEP_TIMES` and a case in `StepAnimation` (what it frames, what it asks of the network under it, what it draws) | a branch in the player, the frame or the snapshot |
+| A new kind of change in the history         | `network`: its step in the timeline and its caption; `renderer`: its row in `CHANGE_PLAYS` and a case in `StepAnimation` (what it frames, what it asks of the network under it, what it draws) | a branch in the player, the frame or the snapshot |
 | Something a button opens or sets            | state and an action in the store; the button calls the action                                                                                                                                  | a ref in a component that another part reads      |

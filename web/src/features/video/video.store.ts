@@ -1,7 +1,7 @@
 import { yearOf } from '@raillineage/core/date.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { StepInfo } from '@raillineage/network/facts.types';
-import { isRidden } from '@raillineage/renderer/animation.utils';
+import { CHANGE_PLAYS } from '@raillineage/renderer/animation.constants';
 import type { TransitMap } from '@raillineage/renderer/transitMap.service';
 import type { Credit, TimeState, ViewMode } from '@raillineage/renderer/transitMap.types';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
@@ -295,7 +295,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   };
   /**
    * The history moved on: a year gone by as it plays ticks, and a change sounds as it starts to draw
-   * (`stepSoundsOf`), not as the camera sets off for it; one ridden as a train runs (`isRidden`) hums
+   * (`stepSoundsOf`), not as the camera sets off for it; one ridden as a train runs (`CHANGE_PLAYS`) hums
    * as it draws, stopping once it is drawn.
    *
    * @param state - Where it is.
@@ -310,7 +310,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     const change = caption.value;
     if (!drawing || !change) return;
     for (const { sound, afterMs } of stepSoundsOf(change.kind)) hear(sound, afterMs, change.line);
-    if (isRidden(change.kind)) play(rideStarted);
+    if (CHANGE_PLAYS[change.kind].ridden) play(rideStarted);
   };
   /**
    * A change starts, captioned, none of its stations shown yet; or its caption should go.
