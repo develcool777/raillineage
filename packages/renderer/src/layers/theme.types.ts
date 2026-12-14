@@ -28,6 +28,8 @@ export type Palette = {
   changes: Record<StationChange['kind'], string>;
   /** Opacity of the blurred glow under every line. */
   glowOpacity: number;
+  /** Track and stations gone for good: grey, the one colour no line wears, so a line's own means trains run. */
+  gone: string;
   /** Interchange dot outline. */
   interchangeRing: string;
   /** Minimap viewport box. */

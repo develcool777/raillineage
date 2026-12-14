@@ -5,8 +5,8 @@ import type { NetworkIndex } from './index.service';
 import type { Timeline } from './timeline.service';
 import { connectedStretches } from './timeline.utils.ts';
 
-// A line's spell on a segment at a cursor (`suspended` in the schema): the one place it is worked out,
-// for the map to draw it and the facts at a moment to list it.
+// How a line leaves a segment, at a cursor: for a spell (`suspended` in the schema), to come back, or
+// for good. The one place it is worked out, for the map to draw it and the facts at a moment to list it.
 
 /**
  * Whether a line's period on a segment ends in a spell, its trains to come back: a period follows it.
@@ -37,6 +37,29 @@ export const hasReturned = (timeline: Timeline, lineSegment: LineSegment, cursor
  */
 export const inLineSpell = (timeline: Timeline, lineSegment: LineSegment, cursor: number): boolean =>
   closesForSpell(lineSegment) && timeline.hasClosed(lineSegment, cursor) && !hasReturned(timeline, lineSegment, cursor);
+
+/**
+ * Whether a line leaves a segment for good as its period there ends: not for a spell, nor going out in
+ * a gap (`LineGap`), drawn as a line hidden, its trains running on.
+ *
+ * @param index - The network, indexed.
+ * @param lineSegment - The line's track on a segment.
+ * @returns Whether it closes for good.
+ */
+export const closesForGood = (index: NetworkIndex, lineSegment: LineSegment): boolean =>
+  lineSegment.closes !== null && !closesForSpell(lineSegment) && !index.goesOutAt(lineSegment.line, lineSegment.closes);
+
+/**
+ * Whether a line has left a segment for good at a cursor: its period there closed for good, and over.
+ *
+ * @param index - The network, indexed.
+ * @param timeline - Its history.
+ * @param lineSegment - The line's track on a segment.
+ * @param cursor - The cursor.
+ * @returns Whether it is gone.
+ */
+export const closedForGood = (index: NetworkIndex, timeline: Timeline, lineSegment: LineSegment, cursor: number): boolean =>
+  closesForGood(index, lineSegment) && timeline.hasClosed(lineSegment, cursor);
 
 /**
  * The day a line's trains are back on a segment after a spell.

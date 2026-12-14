@@ -241,11 +241,9 @@ describe('FrameRenderer', () => {
     frames.draw(16, null);
     expect(player.phase).toBe('pre');
     expect(trackIn(SOURCES.lines)).toEqual(expect.arrayContaining(track));
-    expect(trackIn(SOURCES.ghosts)).not.toEqual(expect.arrayContaining(track));
     for (let tick = 0; tick < 200 && player.phase === 'pre'; tick++) player.tick(1 / 60);
     frames.draw(32, null);
     expect(player.phase).toBe('draw');
-    expect(trackIn(SOURCES.ghosts)).toEqual(expect.arrayContaining(track));
     expect(trackIn(SOURCES.lines)).not.toEqual(expect.arrayContaining(track));
   });
 

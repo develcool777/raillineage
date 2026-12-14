@@ -85,7 +85,7 @@ src/
 │   ├── days.utils.ts          every change in the network gathered by its date, before the timeline cuts it into steps
 │   ├── playheads.service.ts   Playheads: where in its history the map can be, and the rules of it
 │   ├── stops.service.ts       StationStops: when each line calls at each station, through its spells closed
-│   ├── spells.utils.ts        a line away from a segment for a spell at a cursor, or back, and its track away in stretches back on one day: the one rule, for the map and the facts (`engine.spells`)
+│   ├── spells.utils.ts        a line away from a segment for a spell at a cursor, or back, or gone for good, and its track away in stretches back on one day: the one rule, for the map and the facts (`engine.spells`)
 │   ├── gaps.utils.ts          a run cut at the years its line is left out
 │   ├── caption.utils.ts       a change in words: what, where, when, in its line's colour; and what it does to each station it is about (`stationChangesOf`), for the map's cards
 │   ├── orientation.utils.ts   a consistent direction of travel per segment
@@ -126,7 +126,7 @@ animates `steps[k]`. On one date the order is:
    closures: a station closes on its line while the line runs there.
 5. **close**: one step per line and per connected stretch, as openings. Its track retracts as one
    front, the stretch's growth (`retreatOf`) played backwards, from its far end to the stations that
-   stay on the map. Track closed for good leaves no ghost. A line `suspended` on a segment is a
+   stay on the map; gone for good (`closedForGood`), it stays on the map in grey. A line `suspended` on a segment is a
    **suspend** there, after the day's closures, knowing `until` when it is all back ("closes until
    2019"; "closes until August 2006" within two years), and a resume once it is: each period is its own `LineSegment` (`previous`, `next`), and its
    track stays on the map, faded, until the line is back, in stretches back on one day (`spellStretches`), each saying when (`backSaid`: "until August 2006").

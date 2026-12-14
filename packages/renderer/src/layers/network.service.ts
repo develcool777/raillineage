@@ -4,6 +4,7 @@ import type { StepDrawing } from '../steps/animation.types';
 import { toHundredth } from '../support/drawing.utils';
 import {
   BOLD_PLANNED_DASHES,
+  GONE_OPACITY,
   GROWING_SOURCE_MAX_ZOOM,
   LAYERS,
   LINE_LAYOUT,
@@ -21,7 +22,7 @@ import type { Palette } from './theme.types';
 
 /** How opaque each of the layer's line layers is with every line in focus; the glow's is the theme's. */
 const FULL_OPACITY = {
-  [LAYERS.ghosts]: 0.6,
+  [LAYERS.gone]: GONE_OPACITY,
   [LAYERS.paused]: PAUSED_OPACITY,
   [LAYERS.lines]: 1,
   [LAYERS.planned]: 0.85,
@@ -47,8 +48,8 @@ const PAUSE_BADGE_LAYOUT = {
 const PLANNED_WIDTHS = { usual: [2.2, 5.5], bold: [3.4, 8] } as const;
 
 /**
- * The network already on the map: every open line, with a soft glow beneath, track closing for good as
- * dashed ghosts, track closed for a spell faded in its place, with its pause badges (‖) along it,
+ * The network already on the map: every open line, with a soft glow beneath, track gone for good thin
+ * and grey under them all, its stations grey dots, track closed for a spell faded in its place, with its pause badges (‖) along it,
  * planned track dashed in its line's colour, and transfers between
  * stations as links drawn like an interchange's ring.
  */
@@ -66,21 +67,18 @@ export class NetworkLayer extends MapLayer {
     super(map);
   }
 
-  /** Adds the ghost, paused, glow, line, planned and transfer layers, and a spell's badges. */
+  /** Adds the gone, paused, glow, line, planned and transfer layers, and a spell's badges. */
   public install(): void {
-    this.addSource(SOURCES.ghosts);
+    this.addSource(SOURCES.gone);
+    this.addSource(SOURCES.goneStations);
     this.addSource(SOURCES.paused);
     this.addSource(SOURCES.pauses);
     this.addSource(SOURCES.lines);
     this.addSource(SOURCES.planned);
     this.addSource(SOURCES.transfers);
-    this.map.addLayer({
-      id: LAYERS.ghosts,
-      type: 'line',
-      source: SOURCES.ghosts,
-      layout: LINE_LAYOUT,
-      paint: { 'line-color': ['get', 'color'], 'line-width': byZoom(1.6, 4), 'line-opacity': FULL_OPACITY[LAYERS.ghosts], 'line-dasharray': [2, 1.5] },
-    });
+    // Gone for good: no line's colour, thinner, its stations shrunk to dots.
+    this.map.addLayer({ id: LAYERS.gone, type: 'line', source: SOURCES.gone, layout: LINE_LAYOUT, paint: { 'line-width': byZoom(1.2, 2.4) } });
+    this.map.addLayer({ id: LAYERS.goneStations, type: 'circle', source: SOURCES.goneStations, paint: { 'circle-radius': byZoom(2.2, 5) } });
     // Away for a spell: its line's colour, faded, in its place.
     this.map.addLayer({
       id: LAYERS.paused,
@@ -163,6 +161,8 @@ export class NetworkLayer extends MapLayer {
    */
   public applyPalette(palette: Palette): void {
     this.glowOpacity = palette.glowOpacity;
+    this.map.setPaintProperty(LAYERS.gone, 'line-color', palette.gone);
+    this.map.setPaintProperty(LAYERS.goneStations, 'circle-color', palette.gone);
     this.map.setPaintProperty(LAYERS.transferCasing, 'line-color', palette.interchangeRing);
     this.applyFocus();
   }
@@ -211,7 +211,7 @@ export class NetworkLayer extends MapLayer {
   /** Sets each line layer's opacity, and the badges': full for the lines in focus, faded for the rest. */
   private applyFocus(): void {
     const opacities = [
-      [LAYERS.ghosts, FULL_OPACITY[LAYERS.ghosts]],
+      [LAYERS.gone, FULL_OPACITY[LAYERS.gone]],
       [LAYERS.paused, FULL_OPACITY[LAYERS.paused]],
       [LAYERS.glow, this.glowOpacity],
       [LAYERS.lines, FULL_OPACITY[LAYERS.lines]],
@@ -221,6 +221,7 @@ export class NetworkLayer extends MapLayer {
       [LAYERS.transferCore, FULL_OPACITY[LAYERS.transferCore]],
     ] as const;
     for (const [layer, full] of opacities) this.map.setPaintProperty(layer, 'line-opacity', focusedOpacity(this.focused, full));
+    this.map.setPaintProperty(LAYERS.goneStations, 'circle-opacity', focusedOpacity(this.focused, GONE_OPACITY));
     this.applyMarks();
   }
 
@@ -231,7 +232,8 @@ export class NetworkLayer extends MapLayer {
    */
   public update(snapshot: NetworkSnapshot): void {
     this.setData(SOURCES.lines, snapshot.lines);
-    this.setData(SOURCES.ghosts, snapshot.ghosts);
+    this.setData(SOURCES.gone, snapshot.gone);
+    this.setData(SOURCES.goneStations, snapshot.goneStations);
     this.setData(SOURCES.paused, snapshot.paused);
     this.setData(SOURCES.pauses, snapshot.pauses);
     this.setData(SOURCES.planned, snapshot.planned);

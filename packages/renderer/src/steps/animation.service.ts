@@ -379,7 +379,7 @@ export class StepAnimation {
 
   /**
    * A stretch closing, or suspended: one front retracting from its far end back to the network that
-   * stays, over the dashed ghost of what closes for good, or the faded track of what closes for a spell. Ridden, at an opening's pace, a station left with no
+   * stays, over the grey of track gone for good, or the faded track of what closes for a spell. Ridden, at an opening's pace, a station left with no
    * line fading while the front stops at it, and a camera following it as an opening's does; any other
    * station, and every one of a sweep, fades as the step plays. A suspension's stations stay, going
    * out of service as it plays.

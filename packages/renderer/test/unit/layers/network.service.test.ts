@@ -2,7 +2,7 @@ import { toTimestamp } from '@raillineage/core/date.utils';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import { lineId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { BOLD_PLANNED_DASHES, LAYERS, PAUSED_OPACITY, PLANNED_DASHES, SOURCES, UNFOCUSED_OPACITY } from '../../../src/layers/ids.constants';
+import { BOLD_PLANNED_DASHES, GONE_OPACITY, LAYERS, PAUSED_OPACITY, PLANNED_DASHES, SOURCES, UNFOCUSED_OPACITY } from '../../../src/layers/ids.constants';
 import { ActiveStepLayer, NetworkLayer } from '../../../src/layers/network.service';
 import { buildNetworkSnapshot, lineFeature } from '../../../src/layers/snapshot.utils';
 import { byZoom, highlightedOpacity, highlightedWidth, marksOpacity } from '../../../src/layers/style.utils';
@@ -15,7 +15,7 @@ import { playbackOf, renderStateOf } from '../../support/playback.utils';
 const PAUSE_BADGE_LAYERS = [LAYERS.pauseBadges, LAYERS.pauseBars];
 
 describe('NetworkLayer', () => {
-  test("draws a snapshot's lines, ghosts, plans and transfers", () => {
+  test("draws a snapshot's lines, track gone and its stations, plans and transfers", () => {
     const fake = fakeMap();
     const layer = new NetworkLayer(fake.map);
     layer.install();
@@ -24,7 +24,8 @@ describe('NetworkLayer', () => {
     const snapshot = buildNetworkSnapshot(renderStateOf(playback));
     layer.update(snapshot);
     expect(fake.data.get(SOURCES.lines)).toBe(snapshot.lines);
-    expect(fake.data.get(SOURCES.ghosts)).toBe(snapshot.ghosts);
+    expect(fake.data.get(SOURCES.gone)).toBe(snapshot.gone);
+    expect(fake.data.get(SOURCES.goneStations)).toBe(snapshot.goneStations);
     expect(fake.data.get(SOURCES.paused)).toBe(snapshot.paused);
     expect(fake.data.get(SOURCES.pauses)).toBe(snapshot.pauses);
     expect(fake.data.get(SOURCES.planned)).toBe(snapshot.planned);
@@ -57,6 +58,23 @@ describe('NetworkLayer', () => {
     ]);
     layer.focus(null);
     expect(fake.layers.get(LAYERS.lines)?.paint['line-opacity']).toBe(1);
+  });
+
+  test("draws track gone for good and its stations in the theme's grey, faded out of focus as the lines are", () => {
+    const fake = fakeMap();
+    const layer = new NetworkLayer(fake.map);
+    layer.install();
+    layer.applyPalette(PALETTES.light);
+    const gone = () => [LAYERS.gone, LAYERS.goneStations].map(id => fake.layers.get(id)?.paint);
+    expect(gone()).toEqual([
+      expect.objectContaining({ 'line-color': PALETTES.light.gone, 'line-opacity': GONE_OPACITY }),
+      expect.objectContaining({ 'circle-color': PALETTES.light.gone, 'circle-opacity': GONE_OPACITY }),
+    ]);
+    layer.focus([lineId('red')]);
+    const faded = ['case', ['in', ['get', 'line'], ['literal', ['red']]], GONE_OPACITY, GONE_OPACITY * UNFOCUSED_OPACITY];
+    expect(gone()).toEqual([expect.objectContaining({ 'line-opacity': faded }), expect.objectContaining({ 'circle-opacity': faded })]);
+    layer.applyPalette(PALETTES.dark);
+    expect(gone().map(paint => paint?.['line-color'] ?? paint?.['circle-color'])).toEqual([PALETTES.dark.gone, PALETTES.dark.gone]);
   });
 
   test("draws a spell's track faded, its badges as the step playing shows its own, and as the lines in focus are", () => {
