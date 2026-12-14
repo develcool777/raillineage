@@ -60,10 +60,19 @@ gets there, ringed as an interchange from then. A closed stretch plays the same 
 over the dashed ghost of what closes (one closed for good goes), the stretch standing whole until the front starts on it, the 3D camera following it facing the way it runs, and each
 station it takes off the map fading while the front stops there. A spell's stretch, suspended or back
 after it (`suspend`, `resume`), is never ridden: its front sweeps it end to end in one fixed time
-(`STEP_TIMES`), easing in and out, however long it is, its colour draining into its dashed ghost, which
-stays through whatever plays until the line is back, and lighting up along it again as it returns. Its
+(`STEP_TIMES`), easing in and out, however long it is, its colour draining to its own faded
+(`PAUSED_OPACITY`), in its place, its line keeping its side on shared track, which stays through whatever
+plays until the line is back, and lighting up along it again as it returns. While it is away, its marks
+say so: pause badges (‖) along it, a disc in its line's colour with bars in ink that reads on it
+(`inkOn`, by the colour's luminance, never by the line), and a pill saying when it is back, to the
+month (`backSaid`: `until August 2006`), between two stations at its middle, over the stations, so their
+names make room for it (`PillLayer`), one for each stretch back on one day (`spellStretches`, the
+stretches `then.closures()` lists). They come as the suspension holds, once the colour has drained, and
+go as the return starts lighting up (`StepDrawing.marks`, a paint value each frame for the step's own
+track, `BaseNetwork.pausing`), never by MapLibre's transitions, which run on
+the browser's clock, not the player's. Its
 stations, and a station its lines skip for a spell, are out of service, not gone: they empty to a ring
-in their line's colour as a planned one is (`HOLLOW_FILL`), their names up but dimmed
+in their line's colour as a planned one is (`HOLLOW_FILL`), its pause (‖) in the ring, their names up but dimmed
 (`OUT_OF_SERVICE_NAME_DIM`), until a line calls again (`NetworkSnapshot.outOfService`,
 `StepDrawing.outOfService`). A spell whose return is the very next change is held only for its caption
 to be read (`BRIEF_SPELL_HOLD_SECONDS`): the return follows, as one event. A plan's stretch grows dashed, as
@@ -156,8 +165,9 @@ src/
 │                              asks of the network under it, what it draws; how a stretch grows and the camera's path
 │                              along it (`animation.utils.ts`)
 ├── layers/                    MapLayers (`stack.service.ts`): the groups in their order, installed and themed together;
-│                              MapLayer; the network's layers and the active step, the stations, the buildings;
-│                              FrameRenderer, the snapshot, the line styles, the basemap
+│                              MapLayer; the network's layers and the active step, the stations, a spell's pills, the buildings;
+│                              FrameRenderer, the snapshot, the line styles, the basemap; a spell's marks and the
+│                              images MapLibre colours (`pauses.utils.ts`, `sdf.utils.ts`, `card.utils.ts`)
 ├── motion/                    MotionLayer: what moves every frame, drawn in the map's own WebGL (StrokePainter, its shaders
 │                              in `motion.constants.ts`); the strokes, their order and their vertices (`motion.utils.ts`)
 ├── overlay/                   OverlayController, and what it draws over the network: RouteLayer, ReachLayer,

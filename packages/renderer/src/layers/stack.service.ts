@@ -9,6 +9,7 @@ import { basemapFont, recolorBasemap, showBasemapLabels } from './basemap.utils'
 import { BuildingsLayer } from './buildings.service';
 import type { MapLayer } from './layer.service';
 import { ActiveStepLayer, NetworkLayer } from './network.service';
+import { PillLayer } from './pills.service';
 import type { MoverKind } from './stack.types';
 import { StationLayer } from './stations.service';
 import type { Palette } from './theme.types';
@@ -28,6 +29,8 @@ export class MapLayers {
   public readonly motion: MotionLayer<MoverKind>;
   /** Stations, labels, pulses and the selection ring. */
   public readonly stations: StationLayer;
+  /** When each stretch closed for a spell is back, written over the stations. */
+  public readonly pills: PillLayer;
   /** A route over the network. */
   public readonly route: RouteLayer;
   /** How far one gets from a station. */
@@ -43,6 +46,7 @@ export class MapLayers {
     this.map = map;
     this.network = new NetworkLayer(map);
     this.activeStep = new ActiveStepLayer(map);
+    this.pills = new PillLayer(map);
     this.motion = new MotionLayer(map, { trains: TRAIN_STYLE });
     this.route = new RouteLayer(map);
     this.reach = new ReachLayer(map);
@@ -101,12 +105,13 @@ export class MapLayers {
    */
   public applyBackdrop(backdrop: boolean, focusedLines: LineId[] | null): void {
     this.network.focus(backdrop ? [] : focusedLines);
+    this.pills.focus(backdrop ? [] : focusedLines);
     this.motion.focus(backdrop ? [] : focusedLines);
     this.stations.fade(backdrop);
   }
 
   /** The groups, bottom to top. */
   private get stack(): MapLayer[] {
-    return [this.coverage, this.buildings, this.network, this.activeStep, this.motion, this.stations, this.route, this.reach];
+    return [this.coverage, this.buildings, this.network, this.activeStep, this.motion, this.stations, this.pills, this.route, this.reach];
   }
 }

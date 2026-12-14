@@ -19,6 +19,8 @@ export type BaseNetwork = {
   leavesOut: ReadonlySet<LineSegment>;
   /** Track the step brings: what is on the map makes room beside it before it draws in. */
   makesRoom: ReadonlySet<LineSegment>;
+  /** Track whose spell the step starts or ends: its marks, the pause badges and the day it is back, show as the step says (`StepDrawing.marks`). */
+  pausing: ReadonlySet<LineSegment>;
   /** How far lines have blended from what they were drawn as into their own colours, 0 to 1; `null` with none blending. */
   blend: number | null;
 };
@@ -94,6 +96,8 @@ export type StepDrawing = {
   growing: FeatureCollection<LineFeature>;
   /** How wide new track still stands out, 0..1, fading as the step holds: the same for all of it, so a paint value, never data. */
   highlight: number;
+  /** How strongly the marks of the spell the step starts or ends show, 0..1, on its track (`BaseNetwork.pausing`): a paint value, as `highlight`. */
+  marks: number;
   heads: FeatureCollection<PointFeature<HeadProperties>>;
   /** Stations the step has reached so far, with the lines it adds to them. */
   reached: Map<StationId, StationLines>;

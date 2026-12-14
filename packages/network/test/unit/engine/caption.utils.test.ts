@@ -2,7 +2,7 @@ import { DAY_MS, toTimestamp } from '@raillineage/core/date.utils';
 import type { Network } from '@raillineage/schema/network.types';
 import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { captionOf, spellLength, stationChangesOf } from '../../../src/engine/caption.utils';
+import { backSaid, captionOf, spellLength, stationChangesOf } from '../../../src/engine/caption.utils';
 import { engineOf } from '../../../src/engine/engine.utils';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 import { factsOf } from '../../support/facts.utils';
@@ -40,6 +40,16 @@ describe('CaptionUtils', () => {
         '1 month',
         '17 months',
         '4 years',
+      ]);
+    });
+  });
+
+  describe('backSaid', () => {
+    test('says when track closed for a spell is back by its month, however far off', () => {
+      expect([backSaid(toTimestamp('2006-08-20')), backSaid(toTimestamp('2023-01-23')), backSaid(toTimestamp('2023-03-20'))]).toEqual([
+        'until August 2006',
+        'until January 2023',
+        'until March 2023',
       ]);
     });
   });

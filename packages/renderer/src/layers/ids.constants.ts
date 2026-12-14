@@ -7,6 +7,9 @@ export const SOURCES = {
   coverageOutline: 'rt-coverage-outline',
   lines: 'rt-lines',
   ghosts: 'rt-ghosts',
+  paused: 'rt-paused',
+  pauses: 'rt-pauses',
+  pills: 'rt-pills',
   planned: 'rt-planned',
   transfers: 'rt-transfers',
   active: 'rt-active',
@@ -27,11 +30,14 @@ export const LAYERS = {
   coverageOutline: 'rt-coverage-outline',
   buildings: 'rt-buildings',
   ghosts: 'rt-ghosts',
+  paused: 'rt-paused',
   glow: 'rt-glow',
   lines: 'rt-lines',
   planned: 'rt-planned',
   transferCasing: 'rt-transfer-casing',
   transferCore: 'rt-transfer-core',
+  pauseBadges: 'rt-pause-badges',
+  pauseBars: 'rt-pause-bars',
   activeGlow: 'rt-active-glow',
   activeLines: 'rt-active-lines',
   activePlanned: 'rt-active-planned',
@@ -46,9 +52,11 @@ export const LAYERS = {
   pulses: 'rt-pulses',
   selection: 'rt-selection',
   stations: 'rt-stations',
+  stationPauses: 'rt-station-pauses',
   labels: 'rt-labels',
   newLabels: 'rt-new-labels',
   stationCards: 'rt-station-cards',
+  pills: 'rt-pills',
   routeCasing: 'rt-route-casing',
   routeLine: 'rt-route-line',
   routeWalk: 'rt-route-walk',
@@ -72,6 +80,19 @@ export const HOLLOW_FILL = 0.2;
 
 /** How much of an out-of-service station's names goes: they stay to read, but quieter than those in service. */
 export const OUT_OF_SERVICE_NAME_DIM = 0.45;
+
+/** How strongly track closed for a spell shows: its line's colour, faded, where it stands, until its trains are back. */
+export const PAUSED_OPACITY = 0.35;
+
+/**
+ * The marks of a spell, as MapLibre takes them (`pauseImages`): a badge along its track, a disc in its
+ * line's colour; the two bars (‖) on it, and on each of its stations out of service; their side and
+ * pixels to a screen pixel. Drawn at 1 (`icon-size`), the badge is 16 pixels across, its bars 7 high.
+ */
+export const PAUSE_IMAGES = { badge: 'rt-pause-badge', bars: 'rt-pause-bars', size: 48, pixelRatio: 2 } as const;
+
+/** How far apart a spell's badges are along its track, pixels. */
+export const PAUSE_BADGE_SPACING = 160;
 
 /** Round ends and joins, so segments meet without seams. */
 export const LINE_LAYOUT = { 'line-cap': 'round', 'line-join': 'round' } as const;

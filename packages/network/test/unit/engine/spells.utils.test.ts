@@ -2,7 +2,7 @@ import { toTimestamp } from '@raillineage/core/date.utils';
 import { required } from '@raillineage/core/required.utils';
 import { describe, expect, test } from 'vitest';
 import { NetworkIndex } from '../../../src/engine/index.service';
-import { hasReturned, inLineSpell } from '../../../src/engine/spells.utils';
+import { closesForSpell, hasReturned, inLineSpell, spellStretches } from '../../../src/engine/spells.utils';
 import { Timeline } from '../../../src/engine/timeline.service';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 
@@ -16,6 +16,7 @@ const spellOnBlue = () => {
   const timeline = new Timeline(index);
   const onBC = index.lineSegments.filter(lineSegment => lineSegment.segment.stationA === 'b' && lineSegment.segment.stationB === 'c');
   return {
+    index,
     timeline,
     cursorIn: (year: number) => timeline.cursorAt(toTimestamp(`${year}-06-01`)),
     blue: required(
@@ -45,5 +46,19 @@ describe('spells.utils', () => {
     expect([1935, 1942, 1955].flatMap(year => [inLineSpell(timeline, red, cursorIn(year)), hasReturned(timeline, red, cursorIn(year))])).toEqual(
       Array.from({ length: 6 }, () => false),
     );
+  });
+
+  test('a period ends in a spell when the line comes back after it', () => {
+    const { blue, red } = spellOnBlue();
+    expect([closesForSpell(blue), closesForSpell(red)]).toEqual([true, false]);
+  });
+
+  test('track away for a spell is one stretch for its line and the day it is back, from the first day without its trains', () => {
+    const { index, timeline, cursorIn, blue } = spellOnBlue();
+    const cursor = cursorIn(1942);
+    const away = index.lineSegments.filter(lineSegment => inLineSpell(timeline, lineSegment, cursor));
+    expect(spellStretches(index, timeline, away, cursor)).toEqual([
+      { line: 'blue', lineSegments: [blue], since: toTimestamp('1940-01-01'), until: toTimestamp('1945-01-01') },
+    ]);
   });
 });

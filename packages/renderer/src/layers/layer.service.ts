@@ -1,6 +1,7 @@
 import { required } from '@raillineage/core/required.utils';
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import { OVERLAY_SOURCE_MAX_ZOOM } from './ids.constants';
+import type { MapImage } from './image.types';
 import { emptyCollection } from './snapshot.utils';
 import type { Palette } from './theme.types';
 
@@ -42,6 +43,18 @@ export abstract class MapLayer {
    */
   protected addSource(id: string, options: { promoteId?: string; maxzoom?: number } = {}): void {
     this.map.addSource(id, { type: 'geojson', data: emptyCollection(), maxzoom: OVERLAY_SOURCE_MAX_ZOOM, ...options });
+  }
+
+  /**
+   * Adds an image the group's layers draw, unless another group has added it.
+   *
+   * @param id - The image's id.
+   * @param make - The image, made only when it is added.
+   */
+  protected addImage(id: string, make: () => MapImage): void {
+    if (this.map.hasImage(id)) return;
+    const { image, options } = make();
+    this.map.addImage(id, image, options);
   }
 
   /**

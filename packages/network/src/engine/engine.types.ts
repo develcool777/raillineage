@@ -153,3 +153,17 @@ export type Growth = {
  * runs are cut there, each side a run of its own, never one suspended and back.
  */
 export type LineGap = { from: number; until: number };
+
+/**
+ * A stretch of a line's track its trains are away from for a spell, together: connected, and back on
+ * one day. A line drawn as another is that line.
+ */
+export type SpellStretch = {
+  /** The line, as drawn when asked. */
+  line: LineId;
+  lineSegments: LineSegment[];
+  /** The first day without its trains, the soonest of its track's. */
+  since: number;
+  /** The day they are back. */
+  until: number;
+};

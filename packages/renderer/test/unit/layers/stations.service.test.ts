@@ -218,6 +218,19 @@ describe('StationLayer', () => {
     expect(fillOf(false, { opacity: 1, out: 1 })).toBeCloseTo(HOLLOW_FILL);
     // A planned station is hollow as it is; one in service, or with no look yet, is filled.
     expect([fillOf(true, { opacity: 1, out: 0 }), fillOf(false, { opacity: 1, out: 0 }), fillOf(false, {})]).toEqual([HOLLOW_FILL, 1, 1]);
+    // Its line's pause (‖) stands in the ring in its colour, as far as it is out of service; in service, or with no look yet, none.
+    const bars = expression.createPropertyExpression(
+      fake.layers.get(LAYERS.stationPauses)?.paint['icon-opacity'],
+      'icon-opacity',
+      latest.paint_symbol['icon-opacity'] as never,
+    );
+    if (bars.result !== 'success') throw new Error('the bars are not an expression MapLibre reads');
+    const barsOf = (look: Partial<StationLook>) => bars.value.evaluate({ zoom: 12 }, { type: 1, properties: {} } as never, look) as number;
+    expect([barsOf({ opacity: 1, out: 1 }), barsOf({ opacity: 1, out: 0.5 }), barsOf({ opacity: 1, out: 0 }), barsOf({})]).toEqual([1, 0.5, 0, 0]);
+    expect([fake.layers.get(LAYERS.stationPauses)?.paint['icon-color'], fake.layers.get(LAYERS.stationPauses)?.minzoom]).toEqual([
+      ['get', 'color'],
+      LABEL_MIN_ZOOM,
+    ]);
   });
 
   test("cards a station changing of its own with what it does, and labels a line's closing station closed, its name up while its dot goes and a ring closing in", () => {

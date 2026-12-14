@@ -2,6 +2,7 @@ import type { TrackSegment } from '@raillineage/network/engine.types';
 import type { LineId } from '@raillineage/schema/network.types';
 import type { ExpressionSpecification } from 'maplibre-gl';
 import { channelsOf } from '../support/drawing.utils';
+import { UNFOCUSED_OPACITY } from './ids.constants';
 import { CITY_ZOOM, CLOSE_GROWTH, CLOSE_ZOOM, SIDE_BY_SIDE_PX, STREET_ZOOM } from './style.constants';
 import type { RenderState, ResolvedLine, SideBySide } from './style.types';
 
@@ -137,3 +138,30 @@ export const offsetFor = (sideBySide: SideBySide, segment: TrackSegment, lineId:
   const lines = sideBySide.get(segment.index);
   return lines ? (lines.indexOf(lineId) - (lines.length - 1) / 2) * segment.travel : 0;
 };
+
+/**
+ * How opaque what belongs to a line shows, given how opaque it is in focus: as it is with every line
+ * in focus; else, by each feature's line, faded for those out of it.
+ *
+ * @param focused - The lines in focus; `null` for every line.
+ * @param full - Its opacity in focus.
+ * @returns A constant, or an expression on each feature's `line`.
+ */
+export const focusedOpacity = (focused: readonly LineId[] | null, full: number): number | ExpressionSpecification => {
+  if (focused === null) return full;
+  return ['case', ['in', ['get', 'line'], ['literal', focused]], full, full * UNFOCUSED_OPACITY];
+};
+
+/**
+ * How opaque a spell's marks show: as their line is in focus, and those of the spell the step playing
+ * starts or ends (`stepping`) as strongly as it says.
+ *
+ * @param focused - The lines in focus; `null` for every line.
+ * @param shown - How strongly the step's own show, 0..1.
+ * @returns An expression on each feature's `line` and `stepping`.
+ */
+export const marksOpacity = (focused: readonly LineId[] | null, shown: number): ExpressionSpecification => [
+  '*',
+  focusedOpacity(focused, 1),
+  ['case', ['get', 'stepping'], shown, 1],
+];
