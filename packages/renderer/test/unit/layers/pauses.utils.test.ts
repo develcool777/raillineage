@@ -1,11 +1,11 @@
 import { toTimestamp } from '@raillineage/core/date.utils';
 import type { LineSegment } from '@raillineage/network/engine.types';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import { lineId } from '@raillineage/schema/testing/ids';
+import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { PAUSE_IMAGES } from '../../../src/layers/ids.constants';
+import { INTERCHANGE_PAUSE_OFFSET, PAUSE_IMAGES } from '../../../src/layers/ids.constants';
 import type { MapImage } from '../../../src/layers/image.types';
-import { pauseBadgeImage, pauseBarsImage, pauseFeatures } from '../../../src/layers/pauses.utils';
+import { interchangePauseFeatures, pauseBadgeImage, pauseBarsImage, pauseFeatures } from '../../../src/layers/pauses.utils';
 import { playbackOf } from '../../support/playback.utils';
 
 /** About 1 km of longitude on the tiny network's line. */
@@ -70,6 +70,38 @@ describe('PausesUtils', () => {
         [2, 3],
       ]);
       expect([pills.length, pills[0]!.properties.stepping]).toEqual([1, true]);
+    });
+  });
+
+  describe('interchangePauseFeatures', () => {
+    const red = { id: lineId('red'), color: '#e2231a' };
+    const awayAtB = new Map([[stationId('b'), [{ line: lineId('red'), until: toTimestamp('1945-03-01') }]]]);
+    const besideB = (track: Map<number, LineSegment>, paused: Set<LineSegment>, pausing: Set<LineSegment>, away = awayAtB) =>
+      interchangePauseFeatures(
+        away,
+        station => [...track.values()].filter(({ segment }) => segment.stationA === station || segment.stationB === station),
+        new Map([[lineId('red'), red]]),
+        paused,
+        pausing,
+      );
+
+    test("sets a line's badge beside the station, towards its paused track, whichever end of it the station is", () => {
+      const track = redTrack();
+      const east = besideB(track, new Set([track.get(1)!]), new Set());
+      expect(east.map(({ geometry, properties }) => [geometry.coordinates[0] / ONE_KM, properties])).toEqual([
+        [
+          expect.closeTo(1),
+          { color: '#e2231a', ink: '#ffffff', line: 'red', stepping: false, offset: [expect.closeTo(INTERCHANGE_PAUSE_OFFSET), expect.closeTo(0)] },
+        ],
+      ]);
+      const west = besideB(track, new Set([track.get(0)!]), new Set());
+      expect(west[0]!.properties.offset).toEqual([expect.closeTo(-INTERCHANGE_PAUSE_OFFSET), expect.closeTo(0)]);
+    });
+
+    test("is the step's when it starts or ends its line's spell there, and none for a line with no track at the station", () => {
+      const track = redTrack();
+      expect(besideB(track, new Set([track.get(1)!]), new Set([track.get(1)!])).map(({ properties }) => properties.stepping)).toEqual([true]);
+      expect(besideB(track, new Set(), new Set(), new Map([[stationId('b'), [{ line: lineId('blue'), until: toTimestamp('1945-03-01') }]]]))).toEqual([]);
     });
   });
 

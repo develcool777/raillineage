@@ -1,16 +1,19 @@
 import { pushTo } from '@raillineage/core/collection.utils';
 import type { LngLat } from '@raillineage/core/geometry.types';
-import { sliceAlong } from '@raillineage/core/geometry.utils';
+import { offsetKm, sliceAlong } from '@raillineage/core/geometry.utils';
 import { required } from '@raillineage/core/required.utils';
 import { backSaid } from '@raillineage/network/caption.utils';
-import type { LineSegment, SpellStretch, TrackSegment } from '@raillineage/network/engine.types';
+import type { AwayLine, LineSegment, SpellStretch, TrackSegment } from '@raillineage/network/engine.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import { inkOn } from '../support/drawing.utils';
-import { PAUSE_IMAGES } from './ids.constants';
+import { INTERCHANGE_PAUSE_OFFSET, PAUSE_IMAGES } from './ids.constants';
 import type { MapImage } from './image.types';
 import { outsideBox, SDF_RADIUS, sdfImage } from './sdf.utils';
-import type { PauseFeature, PauseProperties, PointFeature } from './snapshot.types';
+import type { InterchangePauseProperties, PauseFeature, PauseProperties, PointFeature } from './snapshot.types';
 import type { ResolvedLine } from './style.types';
+
+/** How far along a line's track from a station the way it leaves is taken, km: past a kink at the platform. */
+const LEAVING_KM = 0.15;
 
 /** Half a bar of the pause mark (‖), and how far each stands from its middle, in the image's pixels. */
 const BAR = { halfWidth: 2.5, halfHeight: 7, radius: 1, apart: 4.5 } as const;
@@ -149,4 +152,67 @@ export const pauseFeatures = (
     pills.push({ type: 'Feature', properties, geometry: { type: 'Point', coordinates: middle.point } });
   }
   return { badges, pills };
+};
+
+/**
+ * Where a segment leaves a station, and which way on screen, a unit: east, and down for south.
+ *
+ * @param segment - The segment, at the station.
+ * @param station - The station, at one of its ends.
+ * @returns The station's point on it, and the way, `[x, y]`.
+ */
+const leavingWay = (segment: TrackSegment, station: StationId): { from: LngLat; way: [number, number] } => {
+  const forwards = segment.stationA === station;
+  const ahead = sliceAlong(
+    forwards ? segment.coordinates : segment.reversedCoordinates,
+    forwards ? segment.distances : segment.reversedDistances,
+    Math.min(LEAVING_KM, segment.lengthKm / 2),
+  );
+  const from = required(ahead[0], 'the station');
+  const [east, north] = offsetKm(from, required(ahead.at(-1), 'a point along'));
+  const length = Math.hypot(east, north);
+  return { from, way: length > 0 ? [east / length, -north / length] : [0, -1] };
+};
+
+/**
+ * The pause badges (‖) of the lines away from stations the rest of whose lines call: one a line, beside
+ * the station's ring on the side its track leaves it, its paused track first, so the badge says which.
+ *
+ * @param partly - Each such station, and its lines away, as drawn, with the day each calls again.
+ * @param lineSegmentsAt - The lines' track at a station.
+ * @param resolved - Each line as drawn.
+ * @param paused - Track drawn paused.
+ * @param pausing - Track whose spell the step playing starts or ends.
+ * @returns The badges.
+ */
+export const interchangePauseFeatures = (
+  partly: ReadonlyMap<StationId, readonly AwayLine[]>,
+  lineSegmentsAt: (station: StationId) => readonly LineSegment[],
+  resolved: ReadonlyMap<LineId, ResolvedLine>,
+  paused: ReadonlySet<LineSegment>,
+  pausing: ReadonlySet<LineSegment>,
+): PointFeature<InterchangePauseProperties>[] => {
+  const badges: PointFeature<InterchangePauseProperties>[] = [];
+  for (const [station, away] of partly)
+    for (const { line } of away) {
+      const track = lineSegmentsAt(station)
+        .filter(lineSegment => resolved.get(lineSegment.line)?.id === line)
+        .toSorted((first, second) => Number(paused.has(second)) - Number(paused.has(first)));
+      const leaving = track[0];
+      if (!leaving) continue;
+      const { color } = required(resolved.get(leaving.line), 'a line as drawn');
+      const { from, way } = leavingWay(leaving.segment, station);
+      badges.push({
+        type: 'Feature',
+        properties: {
+          color,
+          ink: inkOn(color),
+          line,
+          stepping: track.some(lineSegment => pausing.has(lineSegment)),
+          offset: [way[0] * INTERCHANGE_PAUSE_OFFSET, way[1] * INTERCHANGE_PAUSE_OFFSET],
+        },
+        geometry: { type: 'Point', coordinates: from },
+      });
+    }
+  return badges;
 };

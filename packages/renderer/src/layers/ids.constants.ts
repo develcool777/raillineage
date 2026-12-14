@@ -10,6 +10,7 @@ export const SOURCES = {
   goneStations: 'rt-gone-stations',
   paused: 'rt-paused',
   pauses: 'rt-pauses',
+  interchangePauses: 'rt-interchange-pauses',
   pills: 'rt-pills',
   planned: 'rt-planned',
   transfers: 'rt-transfers',
@@ -41,6 +42,8 @@ export const LAYERS = {
   transferCore: 'rt-transfer-core',
   pauseBadges: 'rt-pause-badges',
   pauseBars: 'rt-pause-bars',
+  interchangePauseBadges: 'rt-interchange-pause-badges',
+  interchangePauseBars: 'rt-interchange-pause-bars',
   activeGlow: 'rt-active-glow',
   activeLines: 'rt-active-lines',
   activePlanned: 'rt-active-planned',
@@ -97,6 +100,12 @@ export const PAUSED_OPACITY = 0.35;
  * pixels to a screen pixel. Drawn at 1 (`icon-size`), the badge is 16 pixels across, its bars 7 high.
  */
 export const PAUSE_IMAGES = { badge: 'rt-pause-badge', bars: 'rt-pause-bars', size: 48, pixelRatio: 2 } as const;
+
+/**
+ * How far a line's pause badge beside a station stands from its middle, in the badge's own size
+ * (`icon-offset`, which grows with it as the map zooms): clear of an interchange's ring.
+ */
+export const INTERCHANGE_PAUSE_OFFSET = 26;
 
 /** How far apart a spell's badges are along its track, pixels. */
 export const PAUSE_BADGE_SPACING = 160;

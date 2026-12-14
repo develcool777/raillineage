@@ -129,6 +129,7 @@ export class FrameRenderer {
         now,
         stations,
         linked: drawing.linked.size > 0 ? new Set([...snapshot.linked, ...drawing.linked]) : snapshot.linked,
+        partlyServed: snapshot.partlyServed,
         planned: snapshot.plannedStations,
         highlighted: drawing.highlighted,
         fading: drawing.fading,

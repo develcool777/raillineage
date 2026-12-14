@@ -3,9 +3,9 @@ import { required } from '@raillineage/core/required.utils';
 import { stationStatusSaid } from '@raillineage/network/caption.utils';
 import { closedForGood, closesForGood, closesForSpell, inLineSpell, spellStretches } from '@raillineage/network/engine.spells';
 import { stationStatusAt } from '@raillineage/network/engine.stations';
-import type { LineSegment } from '@raillineage/network/engine.types';
+import type { AwayLine, LineSegment, StationStatus } from '@raillineage/network/engine.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
-import { pauseFeatures } from './pauses.utils';
+import { interchangePauseFeatures, pauseFeatures } from './pauses.utils';
 import type { FeatureCollection, GoneStationProperties, LineFeature, NetworkSnapshot, PointFeature, StationLines, StationsFound } from './snapshot.types';
 import type { RenderState, ResolvedLine, SideBySide } from './style.types';
 import { offsetFor, resolveLine } from './style.utils';
@@ -109,19 +109,33 @@ const goneFeatures = (
 };
 
 /**
- * What each station named on the map is, where it is not simply served, as written under its name.
+ * What each station named on the map is, where it is not simply served: as the step playing leaves
+ * the network once it takes track from it, as the track is drawn.
  *
  * @param state - The frame's render state.
  * @param stations - The stations: on the map, out of service, and gone.
- * @returns Each one's status, said; those simply served left out.
+ * @returns Each one's status; those simply served left out.
  */
-const statusesOf = (state: RenderState, stations: Iterable<StationId>): Map<StationId, string> => {
-  const statuses = new Map<StationId, string>();
+const statusesOf = (state: RenderState, stations: Iterable<StationId>): Map<StationId, StationStatus> => {
+  const statuses = new Map<StationId, StationStatus>();
+  const cursor = state.base.leavesOut.size > 0 ? state.cursor + 1 : state.cursor;
   for (const station of stations) {
-    const status = stationStatusAt(state.index, state.timeline, station, state.cursor);
-    if (status) statuses.set(station, stationStatusSaid(state.index, status));
+    const status = stationStatusAt(state.index, state.timeline, station, cursor);
+    if (status) statuses.set(station, status);
   }
   return statuses;
+};
+
+/**
+ * The stations some of whose lines are away for a spell while the rest call, and those lines.
+ *
+ * @param statuses - What each station is, where it is not simply served.
+ * @returns Each such station's lines away.
+ */
+const partlyAway = (statuses: ReadonlyMap<StationId, StationStatus>): Map<StationId, readonly AwayLine[]> => {
+  const partly = new Map<StationId, readonly AwayLine[]>();
+  for (const [station, status] of statuses) if (status.kind === 'partly') partly.set(station, status.away);
+  return partly;
 };
 
 /**
@@ -192,7 +206,8 @@ const addServedStations = (state: RenderState, lineSegment: LineSegment, line: R
 
 /**
  * Everything already on the map at the cursor, as the step playing has it: lines, planned track, track
- * gone for good and its stations, track closed for a spell with its marks, stations and their lines.
+ * gone for good and its stations, track closed for a spell with its marks, stations and their lines,
+ * and a pause badge beside each station some of whose lines are away while the rest call.
  *
  * @param state - The frame's render state.
  * @returns The snapshot.
@@ -232,6 +247,9 @@ export const buildNetworkSnapshot = (state: RenderState): NetworkSnapshot => {
   const { transfers, linked } = linkTransfers(state, stations);
   const gone = goneFeatures(state, resolved, segment => drawn.has(segment) || drawnPaused.has(segment), found);
   const marks = pauseFeatures(spellStretches(index, timeline, away, cursor), resolved, base.pausing);
+  const statuses = statusesOf(state, new Set([...stations.keys(), ...found.resting.keys(), ...gone.stations.map(feature => feature.properties.id)]));
+  const partly = partlyAway(statuses);
+  const interchangePauses = interchangePauseFeatures(partly, station => index.lineSegmentsAt(station), resolved, new Set(away), base.pausing);
 
   return {
     sideBySide,
@@ -239,12 +257,14 @@ export const buildNetworkSnapshot = (state: RenderState): NetworkSnapshot => {
     planned: { type: 'FeatureCollection', features: planned },
     gone: { type: 'FeatureCollection', features: gone.track },
     goneStations: { type: 'FeatureCollection', features: gone.stations },
-    statuses: statusesOf(state, new Set([...stations.keys(), ...found.resting.keys(), ...gone.stations.map(feature => feature.properties.id)])),
+    statuses: new Map([...statuses].map(([station, status]) => [station, stationStatusSaid(index, status)])),
     paused: { type: 'FeatureCollection', features: paused },
     pauses: { type: 'FeatureCollection', features: marks.badges },
+    interchangePauses: { type: 'FeatureCollection', features: interchangePauses },
     pills: { type: 'FeatureCollection', features: marks.pills },
     transfers: { type: 'FeatureCollection', features: transfers },
     linked,
+    partlyServed: new Set(partly.keys()),
     stations,
     plannedStations: new Set([...stations.keys()].filter(station => !found.built.has(station))),
     closingOnly: new Set([...stations.keys()].filter(station => !found.staying.has(station))),
