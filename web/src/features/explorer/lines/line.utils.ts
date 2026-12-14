@@ -1,8 +1,6 @@
-import { toTimestamp } from '@raillineage/core/date.utils';
-import type { ClosureInfo, LineInfo, Names, NetworkChoice } from '@raillineage/network/facts.types';
+import type { LineInfo, Names, NetworkChoice } from '@raillineage/network/facts.types';
 import type { LineGroup } from '~/features/explorer/lines/line.types';
 import { foldName } from '~/features/explorer/stations/station.utils';
-import { formatDays } from '~/utils/format.utils';
 
 /**
  * The Lines panel's groups: each network's lines in the network's order, a line hidden in its place,
@@ -32,17 +30,4 @@ export const lineGroups = (lines: LineInfo[], choices: NetworkChoice[], query: s
     .map(line => ({ id: line.id, name: line.name, otherNames: line.otherNames, color: line.color, shown: line }));
   const plannedGroup: LineGroup = { network: 'planned', name: 'Planned', entries: planned, toggleable: [] };
   return [...networks, plannedGroup].filter(group => group.entries.length > 0);
-};
-
-/**
- * What a closure for works says under its line in the Lines panel: what is closed, and from when to when.
- *
- * @param closure - The closure, at the moment shown.
- * @returns "Déli Railway Station – Astoria closed for works · 12 June – 20 August 2006".
- */
-export const closureNote = (closure: ClosureInfo): string => {
-  const days = formatDays(toTimestamp(closure.since), toTimestamp(closure.until));
-  if (closure.kind === 'station') return `${closure.ends[0]?.name ?? ''}: trains pass without stopping · ${days}`;
-  if (closure.wholeLine) return `Closed for works along the whole line · ${days}`;
-  return `${closure.ends.map(end => end.name).join(' – ')} closed for works · ${days}`;
 };

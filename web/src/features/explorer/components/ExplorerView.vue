@@ -69,7 +69,6 @@
               :lines
               :choices="networkChoices"
               :opened="linesOpened"
-              :closures
               @show="store.SHOW_LINES"
               @open="store.PUSH_LINE" />
             <ChangesSection
@@ -293,7 +292,6 @@
     interchanges,
     stationDirections,
     linesOpened,
-    closures,
     routeStops,
     reachStop,
     currentChange,
