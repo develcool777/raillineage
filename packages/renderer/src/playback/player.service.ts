@@ -21,11 +21,6 @@ export class Player {
   private time: number;
   /** Steps that have happened. */
   private stepsDone: number;
-  /** Where the map is, as its stations are named: the steps done and the one playing, marked on the map from its start, and the clock. */
-  public get shownAt(): ShownAt {
-    return { cursor: this.current ? this.stepsDone + 1 : this.stepsDone, time: this.time };
-  }
-
   /** Whether the clock and steps advance on `tick`. */
   private running = false;
   /** The step playing now, if any. */
@@ -84,6 +79,16 @@ export class Player {
   /** Where it is: the changes done, the clock, and how far the next change has been drawn. */
   public get playhead(): Playhead {
     return { cursor: this.stepsDone, time: this.time, progress: this.progress };
+  }
+
+  /** Whether the step playing is on the map: once the camera has got there, it draws, then holds. */
+  public get drawing(): boolean {
+    return this.current !== null && this.phase !== 'pre';
+  }
+
+  /** Where the map is, as its stations are named: the steps done, and the one playing once it is on the map (`drawing`), and the clock. */
+  public get shownAt(): ShownAt {
+    return { cursor: this.drawing ? this.stepsDone + 1 : this.stepsDone, time: this.time };
   }
 
   /**

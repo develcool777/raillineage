@@ -212,7 +212,7 @@ export class FrameRenderer {
   private drawActive(state: RenderState, snapshot: NetworkSnapshot): StepDrawing {
     const { player } = this.parts;
     const drawing = emptyDrawing();
-    if (player.active && player.phase !== 'pre')
+    if (player.active && player.drawing)
       player.active.animation.draw({ state, snapshot, progress: player.progress, holdProgress: player.holdProgress }, drawing);
     return drawing;
   }

@@ -101,7 +101,7 @@ it does over its name, in the network's words, as its caption says it (`StationC
 while its rename plays (`stationLabel`): its new name in the basemap's bold, the one it had struck
 through under it in the colour of a rename (`struckThrough`), then its name alone; a day's renames play
 one by one, each its own step. A station is named as the map shows the changes (`Player.shownAt`): those
-done and the one playing, from its start, so one renamed later the same day keeps its old name until its turn
+done and the one playing once it is on the map, past the camera's lead-in (`Player.drawing`), so one renamed later the same day keeps its old name until its turn
 (`timeline.names`). The camera keeps room to the right of a change's cards and of a renamed
 station's label (`StepAnimation.cameraRoom`, `STATION_CARD_ROOM`); the box is one image MapLibre
 colours and stretches round the text (`cardImage`, an SDF). A stretch's stations have no card, their
