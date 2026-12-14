@@ -85,7 +85,10 @@ dates each city's test lists, and its outline. Read it before editing anything i
 
 Before adding a city, auditing one, adding a plan, or acting on a report that a city's history is missing or wrong,
 invoke the `city-research` skill ([.claude/skills/city-research/](.claude/skills/city-research/SKILL.md)) and follow it:
-every kind of fact the format holds is researched, each with its source, before the first edit.
+every kind of fact the format holds is researched, each with its source, before the first edit. Before drawing or
+reworking a concept plan (a city's network in 2070), invoke the `network-concept` skill
+([.claude/skills/network-concept/](.claude/skills/network-concept/SKILL.md)) too: each line with its reason, its
+physical checks (rivers, depth, gradient, depots) and the city's pace of building.
 
 ## Traps
 
