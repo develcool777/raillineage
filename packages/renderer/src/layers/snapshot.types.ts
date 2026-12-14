@@ -16,7 +16,12 @@ export type NetworkSnapshot = {
    */
   gone: FeatureCollection<LineFeature>;
   /** The stations on that track no line calls at any more, or that the step playing takes off the map: grey dots. */
-  goneStations: FeatureCollection<PointFeature<{ line: LineId }>>;
+  goneStations: FeatureCollection<PointFeature<GoneStationProperties>>;
+  /**
+   * What the stations on the map, those out of service and those gone are, where they are not simply
+   * served, as written under their names (`stationStatusSaid`): "closed until August 2006", "closed 1973".
+   */
+  statuses: Map<StationId, string>;
   /** Track closed for a spell, or closing for one as the step playing takes it: its line's colour, faded, where it stands. */
   paused: FeatureCollection<LineFeature>;
   /** Each stretch closed for a spell, as lines along it for its pause badges. */
@@ -73,6 +78,13 @@ type LineProperties = {
 
 /** A drawn line. */
 export type LineFeature = Feature<{ type: 'LineString'; coordinates: LngLat[] }, LineProperties>;
+
+/** Properties of a station gone for good, its dot grey. */
+export type GoneStationProperties = {
+  id: StationId;
+  /** One of the lines it was on, as drawn, so some lines can be brought forward (`focusedLines`). */
+  line: LineId;
+};
 
 /** Properties of a spell's stretch, as its marks show it. */
 export type PauseProperties = {
@@ -141,7 +153,12 @@ export type StationProperties = {
   closing: boolean;
   /** Only planned track reaches it: drawn hollow. */
   planned: boolean;
+  /** What it is, where it is not simply served, written under its names: "closed until August 2006"; `''` for nothing. */
+  status: string;
 };
+
+/** Properties of a station gone for good's label: grey, under its dot. */
+export type GoneLabelProperties = Pick<StationProperties, 'id' | 'name' | 'local' | 'status'>;
 
 /** How a station dot looks this frame: its feature state, changed with no data sent. */
 export type StationLook = {

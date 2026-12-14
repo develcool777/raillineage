@@ -20,6 +20,10 @@ export type StationFrame = {
   outOfService: Map<StationId, number>;
   /** Stations the step playing puts out of service: ringed and named as closing ones, but staying. */
   suspending: Set<StationId>;
+  /** Station → what it is, where not simply served, written under its names (`NetworkSnapshot.statuses`). */
+  statuses: ReadonlyMap<StationId, string>;
+  /** Stations gone for good, their dots grey: named in grey, under the rest. */
+  gone: readonly StationId[];
   /** Station → what it does of its own in the playing step: written on its card. */
   changed: Map<StationId, StationChange>;
   /** Opacity of new stations' labels: fades out at the end of their step. */

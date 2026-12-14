@@ -1,5 +1,5 @@
-import { entriesOf, firstDifference } from '@raillineage/core/collection.utils';
-import { DAY_MS, toIsoDate, toTimestamp } from '@raillineage/core/date.utils';
+import { entriesOf, firstDifference, keysOf } from '@raillineage/core/collection.utils';
+import { DAY_MS, toIsoDate } from '@raillineage/core/date.utils';
 import { required } from '@raillineage/core/required.utils';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { LineSegment } from '../engine/engine.types';
@@ -68,16 +68,16 @@ export const closuresAt = (index: NetworkIndex, timeline: Timeline, moment: Play
   // Lines drawn as one, closed at a station together, are one closure there.
   const stations = new Map<string, ClosureInfo>();
   for (const [station, info] of entriesOf(index.network.stations))
-    for (const [line, spells] of entriesOf(info.suspended ?? {})) {
-      if (!timeline.inStationSpell(station, line, cursor)) continue;
-      const spell = required(spells.findLast(each => toTimestamp(each.from) <= time) ?? spells[0], 'a spell closed');
+    for (const line of keysOf(info.suspended ?? {})) {
+      const spell = timeline.stationSpellAt(station, line, cursor);
+      if (!spell) continue;
       const drawn = timeline.drawnAs(line, cursor);
-      stations.set(`${drawn} ${station} ${spell.from} ${spell.until}`, {
+      stations.set(`${drawn} ${station} ${spell.since} ${spell.until}`, {
         kind: 'station',
         line: index.namedLine(drawn),
         ends: [index.stop(station, time)],
-        since: spell.from,
-        until: spell.until,
+        since: toIsoDate(spell.since),
+        until: toIsoDate(spell.until),
         wholeLine: false,
       });
     }

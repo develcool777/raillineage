@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { localNames, namedLabel } from '../../../src/layers/label.utils';
+import { localNames, namedLabel, stationLabel } from '../../../src/layers/label.utils';
 import { PALETTES } from '../../../src/layers/theme.constants';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { labelSections, mapColor, sectionLooks } from '../../support/label.utils';
@@ -22,6 +22,25 @@ describe('LabelUtils', () => {
         ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.light.localLabel)],
       ]);
       expect(sectionLooks(labelSections(label, { name: 'A', local: '' }))).toEqual([['A', '', 1, '']]);
+    });
+  });
+
+  describe('stationLabel', () => {
+    const fake = fakeMap([{ id: 'water-name', type: 'symbol', source: 'tiles', layout: { 'text-font': ['Basemap Italic'] } }]);
+
+    test('writes what a station is under its names, smaller, in the colour of a closure for a spell; one gone for good all grey', () => {
+      const station = { name: 'A', local: 'Á', status: 'closed until August 2006' };
+      expect(sectionLooks(labelSections(stationLabel(fake.map, PALETTES.light, false), station))).toEqual([
+        ['A', '', 1, ''],
+        ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.light.localLabel)],
+        ['\nclosed until August 2006', '', 0.8, mapColor(PALETTES.light.changes.stationSuspend)],
+      ]);
+      expect(sectionLooks(labelSections(stationLabel(fake.map, PALETTES.dark, true), { ...station, status: 'closed 1973' }))).toEqual([
+        ['A', '', 1, ''],
+        ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.dark.gone)],
+        ['\nclosed 1973', '', 0.8, mapColor(PALETTES.dark.gone)],
+      ]);
+      expect(sectionLooks(labelSections(stationLabel(fake.map, PALETTES.light, false), { ...station, local: '', status: '' }))).toEqual([['A', '', 1, '']]);
     });
   });
 });

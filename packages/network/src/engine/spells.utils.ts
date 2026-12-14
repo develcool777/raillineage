@@ -67,7 +67,7 @@ export const closedForGood = (index: NetworkIndex, timeline: Timeline, lineSegme
  * @param lineSegment - The line's period there that closes for the spell.
  * @returns The day its next period opens.
  */
-const returnOf = (lineSegment: LineSegment): number => required(lineSegment.next?.opens, 'the day its trains return');
+export const returnOf = (lineSegment: LineSegment): number => required(lineSegment.next?.opens, 'the day its trains return');
 
 /**
  * Track closing, or closed, for spells, in stretches: each line's (as drawn) connected track whose

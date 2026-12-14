@@ -1,10 +1,12 @@
 import type { LngLat } from '@raillineage/core/geometry.types';
 import { required } from '@raillineage/core/required.utils';
+import { stationStatusSaid } from '@raillineage/network/caption.utils';
 import { closedForGood, closesForGood, closesForSpell, inLineSpell, spellStretches } from '@raillineage/network/engine.spells';
+import { stationStatusAt } from '@raillineage/network/engine.stations';
 import type { LineSegment } from '@raillineage/network/engine.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import { pauseFeatures } from './pauses.utils';
-import type { FeatureCollection, LineFeature, NetworkSnapshot, PointFeature, StationLines, StationsFound } from './snapshot.types';
+import type { FeatureCollection, GoneStationProperties, LineFeature, NetworkSnapshot, PointFeature, StationLines, StationsFound } from './snapshot.types';
 import type { RenderState, ResolvedLine, SideBySide } from './style.types';
 import { offsetFor, resolveLine } from './style.utils';
 
@@ -88,10 +90,10 @@ const goneFeatures = (
   resolved: Map<LineId, ResolvedLine>,
   drawn: (segment: number) => boolean,
   found: StationsFound,
-): { track: LineFeature[]; stations: PointFeature<{ line: LineId }>[] } => {
+): { track: LineFeature[]; stations: PointFeature<GoneStationProperties>[] } => {
   const track: LineFeature[] = [];
   const done = new Set<number>();
-  const stations = new Map<StationId, PointFeature<{ line: LineId }>>();
+  const stations = new Map<StationId, PointFeature<GoneStationProperties>>();
   for (const lineSegment of state.index.lineSegments) {
     const { segment } = lineSegment;
     if (done.has(segment.index) || drawn(segment.index) || !isGone(state, lineSegment, state.base.leavesOut.has(lineSegment))) continue;
@@ -100,10 +102,26 @@ const goneFeatures = (
     track.push(lineFeature(segment.coordinates, '', 0, 0, line));
     for (const station of [segment.stationA, segment.stationB]) {
       const left = state.timeline.everServes(station, lineSegment.line) && !found.staying.has(station) && !found.resting.has(station);
-      if (left && !stations.has(station)) stations.set(station, pointFeature(state.index.coordOf(station), { line }));
+      if (left && !stations.has(station)) stations.set(station, pointFeature(state.index.coordOf(station), { id: station, line }));
     }
   }
   return { track, stations: [...stations.values()] };
+};
+
+/**
+ * What each station named on the map is, where it is not simply served, as written under its name.
+ *
+ * @param state - The frame's render state.
+ * @param stations - The stations: on the map, out of service, and gone.
+ * @returns Each one's status, said; those simply served left out.
+ */
+const statusesOf = (state: RenderState, stations: Iterable<StationId>): Map<StationId, string> => {
+  const statuses = new Map<StationId, string>();
+  for (const station of stations) {
+    const status = stationStatusAt(state.index, state.timeline, station, state.cursor);
+    if (status) statuses.set(station, stationStatusSaid(state.index, status));
+  }
+  return statuses;
 };
 
 /**
@@ -161,7 +179,7 @@ const addServedStations = (state: RenderState, lineSegment: LineSegment, line: R
   for (const station of [segment.stationA, segment.stationB]) {
     if (!state.timeline.servesStation(station, lineSegment.line, state.cursor)) {
       // Skipped for a spell, the line running on through: back once it is over.
-      if (state.timeline.inStationSpell(station, lineSegment.line, state.cursor)) addResting(found.resting, station, line);
+      if (state.timeline.stationSpellAt(station, lineSegment.line, state.cursor)) addResting(found.resting, station, line);
       continue;
     }
     const served = found.stations.get(station) ?? new Map<LineId, string>();
@@ -221,6 +239,7 @@ export const buildNetworkSnapshot = (state: RenderState): NetworkSnapshot => {
     planned: { type: 'FeatureCollection', features: planned },
     gone: { type: 'FeatureCollection', features: gone.track },
     goneStations: { type: 'FeatureCollection', features: gone.stations },
+    statuses: statusesOf(state, new Set([...stations.keys(), ...found.resting.keys(), ...gone.stations.map(feature => feature.properties.id)])),
     paused: { type: 'FeatureCollection', features: paused },
     pauses: { type: 'FeatureCollection', features: marks.badges },
     pills: { type: 'FeatureCollection', features: marks.pills },

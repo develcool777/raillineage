@@ -21,6 +21,7 @@ export const SOURCES = {
   reachTrack: 'rt-reach-track',
   reachStops: 'rt-reach-stops',
   stations: 'rt-stations',
+  goneLabels: 'rt-gone-labels',
   pulses: 'rt-pulses',
   selection: 'rt-selection',
 } as const;
@@ -55,6 +56,7 @@ export const LAYERS = {
   selection: 'rt-selection',
   stations: 'rt-stations',
   stationPauses: 'rt-station-pauses',
+  goneLabels: 'rt-gone-labels',
   labels: 'rt-labels',
   newLabels: 'rt-new-labels',
   stationCards: 'rt-station-cards',

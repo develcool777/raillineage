@@ -144,34 +144,6 @@ export const recordsOf = (source: RecordsSource, count: number, moment: Playhead
 };
 
 /**
- * When each line calling at a station opened its track there, and closed it: the first opening, the
- * last closing, and whether every one of its segments there has closed.
- *
- * @param index - The network, indexed.
- * @param timeline - Its history.
- * @param station - The station.
- * @returns Each line's dates there, as timestamps: `Infinity` opened for a plan's undated line.
- */
-export const trackDatesAt = (
-  index: NetworkIndex,
-  timeline: Timeline,
-  station: StationId,
-): Map<LineId, { opened: number; lastClosed: number; allClosed: boolean }> => {
-  const byLine = new Map<LineId, { opened: number; lastClosed: number; allClosed: boolean }>();
-  for (const lineSegment of index.lineSegmentsAt(station)) {
-    if (!timeline.everServes(station, lineSegment.line)) continue;
-    // Timestamps before 1970 are negative: the latest close starts below any of them.
-    const dates = byLine.get(lineSegment.line) ?? { opened: Infinity, lastClosed: -Infinity, allClosed: true };
-    dates.opened = Math.min(dates.opened, lineSegment.opens);
-    dates.lastClosed = Math.max(dates.lastClosed, lineSegment.closes ?? -Infinity);
-    // A line has closed at a station only when every one of its segments there has.
-    dates.allClosed &&= lineSegment.closes !== null;
-    byLine.set(lineSegment.line, dates);
-  }
-  return byLine;
-};
-
-/**
  * A station's lines as the map draws them at a moment: lines drawn as one are one, opening with the
  * first of them, and closed once all of them are, with the last.
  *

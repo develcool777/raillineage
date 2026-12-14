@@ -1,3 +1,4 @@
+import { fromEntriesOf } from '@raillineage/core/collection.utils';
 import { toTimestamp } from '@raillineage/core/date.utils';
 import { byCodeUnits } from '@raillineage/core/text.utils';
 import type { LineSegment } from '@raillineage/network/engine.types';
@@ -139,6 +140,17 @@ describe('NetworkSnapshotUtils', () => {
       const closed = taking(red, new Set());
       // Blue runs on over B – C: nothing grey under it.
       expect([closed.paused.features.length, closed.gone.features.length]).toEqual([0, 0]);
+    });
+
+    test('says what each station it names is, where it is not simply served: partly closed, or gone', () => {
+      const playback = playbackOf(withGreenBranch({ close: '1980-01-01' }));
+      const statusesOn = (date: string) => {
+        playback.player.seek(playback.facts.playheads.on(toTimestamp(date)));
+        return fromEntriesOf(buildNetworkSnapshot(renderStateOf(playback)).statuses);
+      };
+      expect(statusesOn('1942-01-01')).toEqual({ b: 'Blue closed until January 1945' });
+      expect(statusesOn('1935-01-01')).toEqual({});
+      expect(statusesOn('1985-01-01')).toEqual({ e: 'closed 1980' });
     });
 
     test('draws track gone for good grey as its closure takes it and after, with the stations its line called at and none does now', () => {

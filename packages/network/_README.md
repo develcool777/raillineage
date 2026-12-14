@@ -86,6 +86,7 @@ src/
 │   ├── playheads.service.ts   Playheads: where in its history the map can be, and the rules of it
 │   ├── stops.service.ts       StationStops: when each line calls at each station, through its spells closed
 │   ├── spells.utils.ts        a line away from a segment for a spell at a cursor, or back, or gone for good, and its track away in stretches back on one day: the one rule, for the map and the facts (`engine.spells`)
+│   ├── stationStatus.utils.ts what a station is at a cursor, where not simply served: closed or passed for a spell until when, some of its lines away, or gone since; and each line's dates there (`engine.stations`)
 │   ├── gaps.utils.ts          a run cut at the years its line is left out
 │   ├── caption.utils.ts       a change in words: what, where, when, in its line's colour; and what it does to each station it is about (`stationChangesOf`), for the map's cards
 │   ├── orientation.utils.ts   a consistent direction of travel per segment
@@ -129,7 +130,10 @@ animates `steps[k]`. On one date the order is:
    stay on the map; gone for good (`closedForGood`), it stays on the map in grey. A line `suspended` on a segment is a
    **suspend** there, after the day's closures, knowing `until` when it is all back ("closes until
    2019"; "closes until August 2006" within two years), and a resume once it is: each period is its own `LineSegment` (`previous`, `next`), and its
-   track stays on the map, faded, until the line is back, in stretches back on one day (`spellStretches`), each saying when (`backSaid`: "until August 2006").
+   track stays on the map, faded, until the line is back, in stretches back on one day (`spellStretches`), each saying when (`backSaid`: "until August 2006"). A station says what it is under its name
+   (`stationStatusAt`, worded by `stationStatusSaid`): "closed until August 2006" while no line calls
+   there for a spell, "trains pass until May 2022" while they run through without calling, "Red closed
+   until August 2006" while only some of its lines are away, or "closed 1973" once every line has left it for good.
 6. **rename**: the stations that take a new name that day (`formerNames`), together: one step, each
    with the name it had (`renames`), as a step has one date. Labels and captions always use the name a station had on the date shown.
 

@@ -1,6 +1,10 @@
+import type { LngLat } from '@raillineage/core/geometry.types';
 import type { Names } from '@raillineage/network/facts.types';
+import type { StationId } from '@raillineage/schema/network.types';
 import type { ExpressionSpecification, Map as MapLibreMap, SymbolLayerSpecification } from 'maplibre-gl';
 import { basemapItalicFont } from './basemap.utils';
+import type { GoneLabelProperties, PointFeature } from './snapshot.types';
+import { pointFeature } from './snapshot.utils';
 import type { Palette } from './theme.types';
 
 /** A label's text, as MapLibre formats it. */
@@ -15,6 +19,26 @@ type LabelText = NonNullable<NonNullable<SymbolLayerSpecification['layout']>['te
 export const localNames = (names: Names): string => names.otherNames.join('\n');
 
 /**
+ * The labels of the stations gone for good, by their grey dots: each named, and when it closed.
+ *
+ * @param gone - The stations.
+ * @param statuses - What each is, said: "closed 1973".
+ * @param namesOf - A station's names.
+ * @param coordOf - Where a station is.
+ * @returns Their features.
+ */
+export const goneLabelFeatures = (
+  gone: readonly StationId[],
+  statuses: ReadonlyMap<StationId, string>,
+  namesOf: (station: StationId) => Names,
+  coordOf: (station: StationId) => LngLat,
+): PointFeature<GoneLabelProperties>[] =>
+  gone.map(station => {
+    const names = namesOf(station);
+    return pointFeature(coordOf(station), { id: station, name: names.name, local: localNames(names), status: statuses.get(station) ?? '' });
+  });
+
+/**
  * A line of a label under the one before, or nothing where it has no text.
  *
  * @param text - The line's text.
@@ -23,20 +47,51 @@ export const localNames = (names: Names): string => names.otherNames.join('\n');
 const below = (text: ExpressionSpecification): ExpressionSpecification => ['case', ['==', text, ''], '', ['concat', '\n', text]];
 
 /**
+ * A name, and under it its names in other languages (the feature's `local`), smaller, in the basemap's
+ * italic and their own colour, so they read as the same name in another language rather than more of it.
+ *
+ * @param map - The map, with its style loaded: its italic.
+ * @param name - The first line.
+ * @param localColor - The other names' colour.
+ * @returns The label's lines and their looks, as `format` takes them.
+ */
+const nameLines = (map: MapLibreMap, name: ExpressionSpecification, localColor: string): (ExpressionSpecification | Record<string, unknown>)[] => [
+  name,
+  {},
+  below(['get', 'local']),
+  { 'font-scale': 0.85, 'text-font': ['literal', basemapItalicFont(map)], 'text-color': localColor },
+];
+
+/**
  * A label naming something, as every label on the map names it: its name; under it, its names in
- * other languages (the feature's `local`), smaller, in the basemap's italic and a shade softer, so they
- * read as the same name in another language rather than more of it. It names it, no more: what
- * a change does to it is its caption's, or its card's (`stationCardLabel`).
+ * other languages, a shade softer than it. It names it, no more: what a change does to it is its
+ * caption's, or its card's (`stationCardLabel`).
  *
  * @param map - The map, with its style loaded: its italic.
  * @param palette - The theme's colours.
  * @param name - The first line: the feature's name, or more.
  * @returns The label's text.
  */
-export const namedLabel = (map: MapLibreMap, palette: Palette, name: ExpressionSpecification): LabelText => {
-  const italic: ExpressionSpecification = ['literal', basemapItalicFont(map)];
-  return ['format', name, {}, below(['get', 'local']), { 'font-scale': 0.85, 'text-font': italic, 'text-color': palette.localLabel }] as LabelText;
-};
+export const namedLabel = (map: MapLibreMap, palette: Palette, name: ExpressionSpecification): LabelText =>
+  ['format', ...nameLines(map, name, palette.localLabel)] as LabelText;
+
+/**
+ * A station's label: named as every label is (`namedLabel`), and under that, smaller, what it is where
+ * it is not simply served (the feature's `status`: "closed until August 2006"), in the colour of a
+ * closure for a spell. A station gone for good is all grey, its name too.
+ *
+ * @param map - The map, with its style loaded: its italic.
+ * @param palette - The theme's colours.
+ * @param gone - It is gone for good.
+ * @returns The label's text.
+ */
+export const stationLabel = (map: MapLibreMap, palette: Palette, gone: boolean): LabelText =>
+  [
+    'format',
+    ...nameLines(map, ['get', 'name'], gone ? palette.gone : palette.localLabel),
+    below(['get', 'status']),
+    { 'font-scale': 0.8, 'text-color': gone ? palette.gone : palette.changes.stationSuspend },
+  ] as LabelText;
 
 /**
  * A station's card, as it changes of its own: over its name, small, in the colour of the kind of change,
