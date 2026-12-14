@@ -13,7 +13,7 @@ describe('Prague', () => {
     expect(played.cursor).toBe(played.steps);
   });
 
-  test.each(['line-d', 'line-d-extensions', 'line-a-airport', 'line-a-hostivar', 'line-c-cakovice', 'line-b-west', 'line-o-2022', 'study-1987'])(
+  test.each(['line-d', 'line-d-extensions', 'line-a-airport', 'line-a-hostivar', 'line-c-cakovice', 'line-b-west', 'line-o-2022', 'line-e', 'line-c-uhrineves', 'study-1987'])(
     'plays on through its %s plan, section by section',
     plan => {
       const played = playPlan(cityNetwork('prague'), planId(plan));

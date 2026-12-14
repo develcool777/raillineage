@@ -156,7 +156,7 @@
       "name": "Line D extensions",
       "names": {"cs":"Prodloužení linky D"},
       "status": "planned",
-      "description": "Further reaches of line D in the city's plans: on from Náměstí Míru to Hlavní nádraží and Náměstí Republiky and a branch from Nové Dvory to Modřany, both in the 2026 Metropolitan Plan, and the 2018 idea of going on from Náměstí Republiky across Žižkov to Chmelnice and Vysočany. None is being prepared.",
+      "description": "Further reaches of line D. On from Náměstí Míru under Hlavní nádraží to Náměstí Republiky: a corridor in the 2026 Metropolitan Plan, its feasibility study ordered from DPP by the city council in August 2025, construction expected in 2037–2044. A branch from Nové Dvory to Modřany: a reserve in the same plan. And the 2018 idea, when the council asked for D to go on across Žižkov towards Vysočany: the 2026 plan reserves only Náměstí Republiky to the old Žižkov freight station.",
       "lines": {
         "d": {"name":"D","names":{"cs":"Linka D"},"network":"metro","mode":"metro","color":"#0098D8"}
       },
@@ -190,8 +190,8 @@
     "line-a-airport": {
       "name": "Line A to the airport",
       "names": {"cs":"Prodloužení linky A na letiště"},
-      "status": "proposed",
-      "description": "The 2005 decision to take line A past Motol through Bílá Hora, Dědina and Dlouhá Míle to Ruzyně airport, with a branch from Bílá Hora to Řepy and Zličín; only Dejvická–Nemocnice Motol was built (2015). A 2018 study costed the airport leg at 26.8 bn CZK, but the city chose the Kladno railway for the airport instead.",
+      "status": "abandoned",
+      "description": "The 2005 decision to take line A past Motol through Bílá Hora, Dědina and Dlouhá Míle to Ruzyně airport, with a branch from Bílá Hora to Řepy and Zličín; only Dejvická–Nemocnice Motol was built (2015). A 2018 study costed the airport leg at 26.8 bn CZK, but the city chose the Kladno railway for the airport instead, and the 2026 Metropolitan Plan holds neither leg: it reserves a different way to Zličín, from Motol through the Fialka and Řepy estates.",
       "stations": {
         "bila-hora": {"name":"Bílá Hora","coordinate":[14.32335,50.07571]},
         "dedina": {"name":"Dědina","coordinate":[14.30134,50.08987]},
@@ -215,7 +215,7 @@
         "na-grosi": {"name":"Na Groši","coordinate":[14.524,50.05293]},
         "nadrazi-hostivar": {"name":"Hostivař Station","names":{"cs":"Nádraží Hostivař"},"coordinate":[14.53667,50.05329]},
         "nadrazi-strasnice": {"name":"Strašnice Station","names":{"cs":"Nádraží Strašnice"},"coordinate":[14.49085,50.06757]},
-        "zahradni-mesto": {"name":"Garden City","names":{"cs":"Zahradní Město"},"coordinate":[14.50357,50.06216]}
+        "zahradni-mesto": {"name":"Zahradní Město","coordinate":[14.50357,50.06216]}
       },
       "sections": [
         {"line":"a","stations":["strasnicka","nadrazi-strasnice","zahradni-mesto","na-grosi","nadrazi-hostivar"]}
@@ -225,7 +225,7 @@
       "name": "Line C to Čakovice (2018)",
       "names": {"cs":"Prodloužení linky C do Čakovic (2018)"},
       "status": "proposed",
-      "description": "A 2018 city proposal to extend line C 3.5 km from Letňany to Čakovice with three new stations, for about 16 bn CZK. The 2026 Metropolitan Plan does not include it.",
+      "description": "A 2018 Metroprojekt study for DPP and the city, asked for by the Čakovice town hall: line C 3.5 km on from Letňany to Čakovice with three new stations, for about 16 bn CZK. The 2026 Metropolitan Plan does not include it; it reserves only Letňany to the planned Terminál Sever.",
       "stations": {
         "cakovice": {"name":"Čakovice","coordinate":[14.52058,50.15236]},
         "nove-letnany": {"name":"Nové Letňany","coordinate":[14.52086,50.14092]},
@@ -239,10 +239,10 @@
       "name": "Line B: Depo Zličín and Západní Město",
       "names": {"cs":"Linka B: Depo Zličín a Západní Město"},
       "status": "proposed",
-      "description": "Two small western additions to line B: a station at the Zličín depot, studied in 2020 and kept in the 2026 Metropolitan Plan, and a 2 km branch from Stodůlky to the planned Západní Město district, in the 2009 draft plan but left out of the final 2026 one.",
+      "description": "Two small western additions to line B: a station at the Zličín depot, studied in 2020, stopped by the city in 2024 and its design taken up again in 2025, a corridor in the 2026 Metropolitan Plan, and a 2 km branch from Stodůlky to the planned Západní Město district, in the 2009 draft plan but left out of the final 2026 one.",
       "stations": {
         "depo-zlicin": {"name":"Zličín Depot","names":{"cs":"Depo Zličín"},"coordinate":[14.27774,50.05329]},
-        "zapadni-mesto": {"name":"Western City","names":{"cs":"Západní Město"},"coordinate":[14.2875,50.0425]}
+        "zapadni-mesto": {"name":"Západní Město","coordinate":[14.2875,50.0425]}
       },
       "sections": [
         {"line":"b","stations":["zlicin","depo-zlicin"]},
@@ -252,8 +252,8 @@
     "line-o-2022": {
       "name": "Circle line O (2022)",
       "names": {"cs":"Okružní linka O (2022)"},
-      "status": "proposed",
-      "description": "A 36 km, 23-station circle line put forward in the city council in February 2022 from Nádraží Podbaba through Strahov, Smíchov, Pankrác, Eden, Žižkov, Libeň and Prosek to Čakovice and the planned high-speed rail Terminál Sever; the city set up a working group and a feasibility study brief. Its northern arc beyond Čakovice was unnamed and is left out.",
+      "status": "abandoned",
+      "description": "A 36 km, 23-station circle line shown to the press in February 2022 by Praha Sobě, then in the city's coalition: from Nádraží Podbaba through Strahov, Smíchov, Pankrác, Eden, Žižkov, Libeň and Prosek to Čakovice and the planned high-speed rail Terminál Sever. The council set up a working group in April 2022 and approved a study brief that September, but the study was never let; the city's line is now the shorter E, with no reserve through Prague 6. Its northern arc beyond Terminál Sever was unnamed and is left out.",
       "lines": {
         "o": {"name":"O","names":{"cs":"Linka O"},"network":"metro","mode":"metro","color":"#F18A00"}
       },
@@ -271,6 +271,7 @@
         "nove-cakovice": {"name":"Nové Čakovice","coordinate":[14.516,50.143]},
         "rysanka": {"name":"Ryšánka","coordinate":[14.4385,50.04194]},
         "strahov": {"name":"Strahov","coordinate":[14.38895,50.07845]},
+        "terminal-sever": {"name":"Terminál Sever","coordinate":[14.5165,50.1335]},
         "tupolevova": {"name":"Tupolevova","coordinate":[14.50593,50.1345]},
         "vozovna-stresovice": {"name":"Střešovice Depot","names":{"cs":"Vozovna Střešovice"},"coordinate":[14.38916,50.09381]}
       },
@@ -280,7 +281,43 @@
         {"line":"o","stations":["andel","strahov","malovanka","vozovna-stresovice","dejvicka"]},
         {"line":"o","stations":["dejvicka","nadrazi-podbaba"]},
         {"line":"o","stations":["zelivskeho","nakladove-nadrazi-zizkov","chmelnice","nadrazi-liben","vysocanska"]},
-        {"line":"o","stations":["vysocanska","prosek","tupolevova","nove-cakovice","nadrazi-cakovice"]}
+        {"line":"o","stations":["vysocanska","prosek","tupolevova","nove-cakovice","nadrazi-cakovice","terminal-sever"]}
+      ]
+    },
+    "line-e": {
+      "name": "Line E",
+      "names": {"cs":"Linka E"},
+      "status": "proposed",
+      "description": "A fifth line, a 22 km half ring joining the others outside the centre: from Anděl and Smíchov under the Vltava to Kavčí hory, through Pankrác, Bohdalec, Eden and Želivského to the old Žižkov freight station, Libeň, Vysočany and Prosek, to the planned high-speed rail Terminál Sever in Letňany. A reserve in the 2026 Metropolitan Plan; on 7 September 2026 the city council ordered its feasibility study, which IPR Praha leads, due in about 18 months, to place its stations and choose between metro, rapid tram and rubber-tyred metro. Costed at about 220 bn CZK in full tunnel. It follows on from 2022's line O, but drops its Prague 6 arc. The stations are the places the city names, not yet stations.",
+      "lines": {
+        "e": {"name":"E","names":{"cs":"Linka E"},"network":"metro","mode":"metro","color":"#8E44AD"}
+      },
+      "stations": {
+        "bohdalec": {"name":"Bohdalec","coordinate":[14.4655,50.059]},
+        "brumlovka": {"name":"Brumlovka","coordinate":[14.45488,50.04801]},
+        "eden": {"name":"Eden","coordinate":[14.47264,50.06554]},
+        "kavci-hory": {"name":"Kavčí hory","coordinate":[14.42936,50.04926]},
+        "nadrazi-liben": {"name":"Libeň Station","names":{"cs":"Nádraží Libeň"},"coordinate":[14.50267,50.10193]},
+        "nakladove-nadrazi-zizkov": {"name":"Žižkov Freight Station","names":{"cs":"Nákladové nádraží Žižkov"},"coordinate":[14.4705,50.08485]},
+        "rysanka": {"name":"Ryšánka","coordinate":[14.4385,50.04194]},
+        "terminal-sever": {"name":"Terminál Sever","coordinate":[14.5165,50.1335]}
+      },
+      "sections": [
+        {"line":"e","stations":["andel","smichovske-nadrazi","kavci-hory","rysanka","brumlovka","bohdalec","eden","zelivskeho"]},
+        {"line":"e","stations":["zelivskeho","nakladove-nadrazi-zizkov","nadrazi-liben","vysocanska","prosek","terminal-sever"]}
+      ]
+    },
+    "line-c-uhrineves": {
+      "name": "Line C to Uhříněves",
+      "names": {"cs":"Prodloužení linky C do Uhříněvsi"},
+      "status": "proposed",
+      "description": "Line C on from Háje along the south of the Petrovice estate to Uhříněves station, put forward in June 2023 by the deputy mayor for transport, Zdeněk Hřib, and a reserve in the 2026 Metropolitan Plan, which carries it on beside the railway towards Benešov. No study has been ordered; the station names are those its proposers gave.",
+      "stations": {
+        "nadrazi-uhrineves": {"name":"Uhříněves Station","names":{"cs":"Nádraží Uhříněves"},"coordinate":[14.6043,50.0306]},
+        "petrovice": {"name":"Petrovice","coordinate":[14.5545,50.0335]}
+      },
+      "sections": [
+        {"line":"c","stations":["haje","petrovice","nadrazi-uhrineves"]}
       ]
     },
     "study-1987": {
@@ -294,7 +331,7 @@
       },
       "stations": {
         "chmelnice": {"name":"Chmelnice","coordinate":[14.4864,50.09252]},
-        "delnicka": {"name":"Workers","names":{"cs":"Dělnická"},"coordinate":[14.44996,50.10315]},
+        "delnicka": {"name":"Dělnická","coordinate":[14.44996,50.10315]},
         "harfa": {"name":"Harfa","coordinate":[14.50478,50.10166]},
         "havlickovo-namesti": {"name":"Havlíček Square","names":{"cs":"Havlíčkovo náměstí"},"coordinate":[14.4543,50.08512]},
         "kavci-hory": {"name":"Kavčí hory","coordinate":[14.42936,50.04926]},
