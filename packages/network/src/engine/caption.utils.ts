@@ -1,3 +1,4 @@
+import { pushTo } from '@raillineage/core/collection.utils';
 import { DAY_MS, monthYearOf, YEAR_MS, yearOf } from '@raillineage/core/date.utils';
 import { required } from '@raillineage/core/required.utils';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
@@ -13,10 +14,12 @@ import type {
   StationCloseStep,
   StationChange,
   StationResumeStep,
+  StationStatus,
   StationSuspendStep,
   Step,
   SuspendStep,
 } from './engine.types';
+import type { NetworkIndex } from './index.service';
 
 /** A station's change, as a caption says it: opening or closing, for good or for a spell. */
 type StationStep = InfillStep | StationResumeStep | StationCloseStep | StationSuspendStep;
@@ -117,6 +120,47 @@ export const spellLength = (length: number): string => {
  * @returns "until August 2006".
  */
 export const backSaid = (until: number): string => `until ${monthYearOf(until)}`;
+
+/**
+ * Something closed until a day, as the map says it: the day's month, as `backSaid` writes it; with
+ * none, while only a plan dates it, as closed alone.
+ *
+ * @param what - What it is: "closed", "trains pass".
+ * @param until - The day it is back.
+ * @returns "closed until August 2006", or "closed".
+ */
+const closedUntil = (what: string, until: number): string => (Number.isFinite(until) ? `${what} ${backSaid(until)}` : what);
+
+/**
+ * What a station is at a moment, as the map writes it under its name (`stationStatusAt`): closed for a
+ * spell, until when; its trains passing, until when; which of its lines are away, by their short names,
+ * those back on one day together; or the year it closed for good.
+ *
+ * @param index - The network, indexed: its lines' names.
+ * @param status - The station's status.
+ * @returns "closed until August 2006", "trains pass until May 2022", "Red closed until August 2006", "closed 1973".
+ */
+export const stationStatusSaid = (index: NetworkIndex, status: StationStatus): string => {
+  switch (status.kind) {
+    case 'closed': {
+      return closedUntil('closed', status.until);
+    }
+    case 'passing': {
+      return closedUntil('trains pass', status.until);
+    }
+    case 'partly': {
+      const byDay = new Map<number, LineId[]>();
+      for (const { line, until } of status.away) pushTo(byDay, until, line);
+      return [...byDay]
+        .toSorted(([first], [second]) => first - second)
+        .map(([until, lines]) => closedUntil(`${lines.map(line => index.lineOf(line).name).join(', ')} closed`, until))
+        .join(' · ');
+    }
+    case 'gone': {
+      return `closed ${yearOf(status.since)}`;
+    }
+  }
+};
 
 /**
  * Something closing for a spell, as a caption says it. Brief, its return the very next change, for how

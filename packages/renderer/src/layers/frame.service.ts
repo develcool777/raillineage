@@ -134,6 +134,8 @@ export class FrameRenderer {
         fading: drawing.fading,
         outOfService,
         suspending: new Set(drawing.outOfService.keys()),
+        statuses: snapshot.statuses,
+        gone: snapshot.goneStations.features.map(feature => feature.properties.id),
         changed: drawing.changed,
         newLabelOpacity: clamp((1 - player.holdProgress) / NEW_LABEL_FADE_FRACTION, 0, 1),
         instant: this.instant,

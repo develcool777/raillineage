@@ -4,6 +4,7 @@ import { statsDrawn } from '../engine/history.utils.ts';
 import type { NetworkIndex } from '../engine/index.service';
 import { directionsAt, lineLengthKm, lineRuns, stepChangesLine } from '../engine/lineDetails.utils.ts';
 import { namesOf } from '../engine/names.utils.ts';
+import { callDatesAt } from '../engine/stationStatus.utils.ts';
 import type { Timeline } from '../engine/timeline.service';
 import type { RouteFinder } from '../route/finder.service';
 import type { TrainService } from '../trains/trains.service';
@@ -26,7 +27,7 @@ import type {
   Stop,
   TransferInfo,
 } from './facts.types';
-import { bandOf, byOpening, lineInfoOf, linesAsDrawn, reachedSegments, recordsOf, trackDatesAt } from './facts.utils.ts';
+import { bandOf, byOpening, lineInfoOf, linesAsDrawn, reachedSegments, recordsOf } from './facts.utils.ts';
 import type { MomentSource } from './moment.types';
 
 /**
@@ -121,12 +122,12 @@ export class FactsAt {
     const { cursor, time } = this.moment;
     const info = this.index.stationOf(id);
     const calling = new Set(this.timeline.linesCallingAt(id, cursor));
-    const dated = [...trackDatesAt(this.index, this.timeline, id)].map(([line, dates]) => ({
+    const dated = [...callDatesAt(this.index, this.timeline, id)].map(([line, dates]) => ({
       drawn: this.timeline.drawnAs(line, cursor),
       // A plan's line has no date: Infinity, from its undated line segments.
       opened: info.infill?.[line] ?? (dates.opened === Infinity ? null : toIsoDate(dates.opened)),
       // The line stopped calling here, or its track here closed.
-      closed: info.closed?.[line] ?? (dates.allClosed ? toIsoDate(dates.lastClosed) : undefined),
+      closed: dates.closed === null ? undefined : toIsoDate(dates.closed),
     }));
     const lines = linesAsDrawn(dated).map(({ drawn, opened, closed }) => ({
       ...this.index.namedLine(drawn),

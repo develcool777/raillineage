@@ -75,7 +75,10 @@ the browser's clock, not the player's. Its
 stations, and a station its lines skip for a spell, are out of service, not gone: they empty to a ring
 in their line's colour as a planned one is (`HOLLOW_FILL`), its pause (‖) in the ring, their names up but dimmed
 (`OUT_OF_SERVICE_NAME_DIM`), until a line calls again (`NetworkSnapshot.outOfService`,
-`StepDrawing.outOfService`). A spell whose return is the very next change is held only for its caption
+`StepDrawing.outOfService`). Under its names a station says what it is, where it is not simply served,
+as the network words it (`NetworkSnapshot.statuses`, `stationStatusSaid`): smaller, in the colour of a
+closure for a spell ("closed until August 2006", "Red closed until August 2006"); one gone for good is
+named by its grey dot all in grey, "closed 1973" under it, smaller, and placed after every other name, so it gives way (`stationLabel`). A spell whose return is the very next change is held only for its caption
 to be read (`BRIEF_SPELL_HOLD_SECONDS`): the return follows, as one event. A plan's stretch grows dashed, as
 the map draws a plan (`planned` on its features). The player's `progress` is linear: each kind of step moves through its time its own way. Every label naming a station, a route's stop or a reach's, is written one way (`namedLabel`,
 `layers/label.utils.ts`): its name, under it its names in other languages (the feature's `local`),

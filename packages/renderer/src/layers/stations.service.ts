@@ -19,7 +19,7 @@ import {
   SOURCES,
   CARD_IMAGE,
 } from './ids.constants';
-import { localNames, namedLabel, stationCardLabel } from './label.utils';
+import { goneLabelFeatures, localNames, stationCardLabel, stationLabel } from './label.utils';
 import { MapLayer } from './layer.service';
 import { pauseBarsImage } from './pauses.utils';
 import type { PointFeature, PulseLook, PulseProperties, StationLines, StationLook, StationProperties } from './snapshot.types';
@@ -58,7 +58,7 @@ const CARDED: ExpressionSpecification = ['!=', ['get', 'change'], ''];
 const MARKED: ExpressionSpecification = ['all', ['any', ['get', 'highlighted'], ['get', 'closing']], ['!', CARDED]];
 
 /** The layers naming stations: their labels, those the step playing marks, and the cards of those changing of their own. */
-const NAMING_LAYERS = [LAYERS.labels, LAYERS.newLabels, LAYERS.stationCards] as const;
+const NAMING_LAYERS = [LAYERS.goneLabels, LAYERS.labels, LAYERS.newLabels, LAYERS.stationCards] as const;
 
 /**
  * Station dots, their labels, the pulse ring around new stations, the card a station changing of its
@@ -85,7 +85,7 @@ export class StationLayer extends MapLayer {
    * MapLibre no data, which would have it cut their tiles and place every label again; one that only
    * moves their look (a pop-in, a fade, a ring growing) sets their feature state.
    */
-  private sent = { stations: '', pulses: '', looks: new Map<string, string>() };
+  private sent = { stations: '', pulses: '', gone: '', looks: new Map<string, string>() };
 
   public constructor(
     map: MapLibreMap,
@@ -108,6 +108,7 @@ export class StationLayer extends MapLayer {
     this.addSource(SOURCES.pulses, { promoteId: 'id' });
     this.addSource(SOURCES.selection);
     this.addSource(SOURCES.stations, { promoteId: 'id' });
+    this.addSource(SOURCES.goneLabels);
     this.map.addLayer({
       id: LAYERS.pulses,
       type: 'circle',
@@ -165,6 +166,15 @@ export class StationLayer extends MapLayer {
       'text-variable-anchor': NAME_SIDES,
       'text-radial-offset': 0.9,
     };
+    // Gone for good: named in grey, smaller, by its grey dot; placed after every other name, so it gives way.
+    this.map.addLayer({
+      id: LAYERS.goneLabels,
+      type: 'symbol',
+      source: SOURCES.goneLabels,
+      minzoom: LABEL_MIN_ZOOM,
+      layout: { ...label, 'text-size': byZoom(10, 12), 'text-radial-offset': 0.6 },
+      paint: { 'text-halo-width': 1.5 },
+    });
     this.map.addLayer({
       id: LAYERS.labels,
       type: 'symbol',
@@ -221,6 +231,7 @@ export class StationLayer extends MapLayer {
     this.map.setPaintProperty(LAYERS.stations, 'circle-stroke-opacity', ['*', dots, lookOf('opacity')]);
     this.map.setPaintProperty(LAYERS.stationPauses, 'icon-opacity', ['*', dots, lookOf('opacity'), lookOf('out', 0)]);
     const names = faded ? 0 : 1;
+    this.map.setPaintProperty(LAYERS.goneLabels, 'text-opacity', names);
     this.map.setPaintProperty(LAYERS.labels, 'text-opacity', ['*', names, lookOf('labelOpacity')]);
     // A name the step shows stays, close in, as the label it becomes when the step ends; farther out,
     // where no label shows, it goes with the step.
@@ -260,10 +271,11 @@ export class StationLayer extends MapLayer {
       ['get', 'color'],
     ]);
     this.map.setPaintProperty(LAYERS.selection, 'circle-stroke-color', palette.label);
-    for (const layer of [LAYERS.labels, LAYERS.newLabels]) {
-      this.map.setPaintProperty(layer, 'text-color', palette.label);
+    for (const layer of [LAYERS.labels, LAYERS.newLabels, LAYERS.goneLabels]) {
+      const gone = layer === LAYERS.goneLabels;
+      this.map.setPaintProperty(layer, 'text-color', gone ? palette.gone : palette.label);
       this.map.setPaintProperty(layer, 'text-halo-color', palette.labelHalo);
-      this.map.setLayoutProperty(layer, 'text-field', namedLabel(this.map, palette, ['get', 'name']));
+      this.map.setLayoutProperty(layer, 'text-field', stationLabel(this.map, palette, gone));
     }
     // The card stands on a box in the labels' halo colour, its text in theirs.
     this.map.setPaintProperty(LAYERS.stationCards, 'text-color', palette.label);
@@ -290,11 +302,14 @@ export class StationLayer extends MapLayer {
     const stations = this.stationFeatures(frame);
     const pulses = this.pulseFeatures(frame);
     this.moving = pulses.length > 0 || stations.some(({ look }) => look.scale !== 1 || look.opacity < 1);
+    const gone = goneLabelFeatures(frame.gone, frame.statuses, this.namesOf, this.coordOf);
     const sent = {
       stations: stations.map(({ feature }) => keyOf(feature.properties)).join('\n'),
       pulses: pulses.map(({ feature }) => keyOf(feature.properties)).join('\n'),
+      gone: gone.map(feature => keyOf(feature.properties)).join('\n'),
       looks: new Map<string, string>(),
     };
+    if (sent.gone !== this.sent.gone) this.setData(SOURCES.goneLabels, { type: 'FeatureCollection', features: gone });
     if (sent.stations !== this.sent.stations) this.setData(SOURCES.stations, { type: 'FeatureCollection', features: stations.map(({ feature }) => feature) });
     if (sent.pulses !== this.sent.pulses) this.setData(SOURCES.pulses, { type: 'FeatureCollection', features: pulses.map(({ feature }) => feature) });
     for (const [source, drawn] of [
@@ -374,6 +389,7 @@ export class StationLayer extends MapLayer {
           formerName: change?.formerName ?? '',
           closing: closing || suspending,
           planned: frame.planned.has(station),
+          status: frame.statuses.get(station) ?? '',
         }),
         look: {
           scale: age >= 1 ? 1 : Math.max(0, easeOutBack(clamp(age, 0, 1))),

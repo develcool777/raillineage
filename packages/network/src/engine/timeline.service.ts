@@ -133,15 +133,16 @@ export class Timeline {
   }
 
   /**
-   * Whether a line skips a station for a spell closed (`suspended`), to call again: till its reopening plays.
+   * The spell a line skips a station for at a cursor (`suspended`): from once its closing has played till its reopening plays.
    *
    * @param station - The station id.
    * @param line - The line id.
    * @param cursor - The cursor.
-   * @returns True while the spell lasts.
+   * @returns Its first day without calls, and the day they are back (`Infinity` while unknown); `null` outside one.
    */
-  public inStationSpell(station: StationId, line: LineId, cursor: number): boolean {
-    return this.stops.inSpell(station, line, cursor);
+  public stationSpellAt(station: StationId, line: LineId, cursor: number): { since: number; until: number } | null {
+    const spell = this.stops.spellAt(station, line, cursor);
+    return spell ? { since: required(this.steps[spell.closes], 'the step a spell closes at').time, until: this.steps[spell.reopens]?.time ?? Infinity } : null;
   }
 
   /**

@@ -12,7 +12,7 @@ import {
   PULSE_MS,
   SOURCES,
 } from '../../../src/layers/ids.constants';
-import type { PointFeature, PulseLook, PulseProperties, StationLook, StationProperties } from '../../../src/layers/snapshot.types';
+import type { GoneLabelProperties, PointFeature, PulseLook, PulseProperties, StationLook, StationProperties } from '../../../src/layers/snapshot.types';
 import { StationLayer } from '../../../src/layers/stations.service';
 import type { StationFrame } from '../../../src/layers/stations.types';
 import { PALETTES } from '../../../src/layers/theme.constants';
@@ -45,6 +45,8 @@ const frameOf = (overrides: Partial<StationFrame>): StationFrame => ({
   fading: new Map(),
   outOfService: new Map(),
   suspending: new Set(),
+  statuses: new Map(),
+  gone: [],
   changed: new Map(),
   newLabelOpacity: 1,
   instant: false,
@@ -104,6 +106,7 @@ const labelIn = (fake: ReturnType<typeof fakeMap>, properties: Partial<StationPr
     closing: false,
     highlighted: false,
     planned: false,
+    status: '',
     ...properties,
   });
 
@@ -434,5 +437,24 @@ describe('StationLayer', () => {
     expect(layer.stationAt([0, 0])).toBeNull();
     layer.update(frameOf({ stations: new Map([[stationId('a'), new Map([[lineId('red'), '#f00']])]]), instant: true }));
     expect(layer.stationAt([0, 0])).toBe('a');
+  });
+
+  test('writes what a station is under its name, and names those gone for good in grey, under every other name', () => {
+    const { fake, layer } = installed();
+    const stations = new Map([[stationId('a'), new Map([[lineId('red'), '#f00']])]]);
+    const statuses = new Map([
+      [stationId('a'), 'closed until August 2006'],
+      [stationId('bb'), 'closed 1973'],
+    ]);
+    layer.update(frameOf({ stations, statuses, gone: [stationId('bb')], instant: true }));
+    expect(dots(fake).map(dot => dot.properties.status)).toEqual(['closed until August 2006']);
+    expect(fake.featuresIn<PointFeature<GoneLabelProperties>>(SOURCES.goneLabels).map(feature => feature.properties)).toEqual([
+      { id: 'bb', name: 'BB', local: 'Бб\nBé', status: 'closed 1973' },
+    ]);
+    const order = [...fake.layers.keys()];
+    expect(order.indexOf(LAYERS.goneLabels)).toBeLessThan(order.indexOf(LAYERS.labels));
+    expect(fake.layers.get(LAYERS.goneLabels)).toMatchObject({ minzoom: LABEL_MIN_ZOOM, paint: { 'text-color': PALETTES.light.gone } });
+    layer.fade(true);
+    expect(fake.layers.get(LAYERS.goneLabels)?.paint['text-opacity']).toBe(0);
   });
 });

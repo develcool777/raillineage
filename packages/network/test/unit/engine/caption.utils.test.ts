@@ -2,8 +2,10 @@ import { DAY_MS, toTimestamp } from '@raillineage/core/date.utils';
 import type { Network } from '@raillineage/schema/network.types';
 import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { backSaid, captionOf, spellLength, stationChangesOf } from '../../../src/engine/caption.utils';
+import { backSaid, captionOf, spellLength, stationChangesOf, stationStatusSaid } from '../../../src/engine/caption.utils';
+import type { StationStatus } from '../../../src/engine/engine.types';
 import { engineOf } from '../../../src/engine/engine.utils';
+import { NetworkIndex } from '../../../src/engine/index.service';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 import { factsOf } from '../../support/facts.utils';
 
@@ -50,6 +52,37 @@ describe('CaptionUtils', () => {
         'until August 2006',
         'until January 2023',
         'until March 2023',
+      ]);
+    });
+  });
+
+  describe('stationStatusSaid', () => {
+    test('says what a station is under its name: closed or passed until when, which lines are away, those back on one day together, or the year it closed', () => {
+      const index = new NetworkIndex(tinyNetwork());
+      const august = toTimestamp('2006-08-20');
+      const may = toTimestamp('2022-05-01');
+      const statuses: StationStatus[] = [
+        { kind: 'closed', until: august },
+        { kind: 'closed', until: Infinity },
+        { kind: 'passing', until: may },
+        { kind: 'partly', away: [{ line: lineId('red'), until: august }] },
+        {
+          kind: 'partly',
+          away: [
+            { line: lineId('blue'), until: may },
+            { line: lineId('red'), until: august },
+            { line: lineId('green'), until: may },
+          ],
+        },
+        { kind: 'gone', since: toTimestamp('1973-12-30') },
+      ];
+      expect(statuses.map(status => stationStatusSaid(index, status))).toEqual([
+        'closed until August 2006',
+        'closed',
+        'trains pass until May 2022',
+        'Red closed until August 2006',
+        'Red closed until August 2006 · Blue, Green closed until May 2022',
+        'closed 1973',
       ]);
     });
   });

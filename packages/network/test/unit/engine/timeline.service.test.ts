@@ -104,9 +104,10 @@ describe('Timeline', () => {
       [closing.index, closing.index + 1, reopening.index, reopening.index + 1].map(cursor => timeline.servesStation(stationId('b'), lineId('red'), cursor)),
     ).toEqual([true, false, false, true]);
     // Skipped for the spell, to be called at again: not a station closed for good.
+    const spell = { since: toTimestamp('1915-03-15'), until: toTimestamp('1926-07-19') };
     expect(
-      [closing.index, closing.index + 1, reopening.index, reopening.index + 1].map(cursor => timeline.inStationSpell(stationId('b'), lineId('red'), cursor)),
-    ).toEqual([false, true, true, false]);
+      [closing.index, closing.index + 1, reopening.index, reopening.index + 1].map(cursor => timeline.stationSpellAt(stationId('b'), lineId('red'), cursor)),
+    ).toEqual([null, spell, spell, null]);
     expect(timeline.everServes(stationId('b'), lineId('red'))).toBe(true);
   });
 

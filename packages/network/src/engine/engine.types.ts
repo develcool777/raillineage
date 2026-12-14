@@ -167,3 +167,13 @@ export type SpellStretch = {
   /** The day they are back. */
   until: number;
 };
+
+/** A line away from a station for a spell, as drawn at the moment, and the day it calls there again. */
+export type AwayLine = { line: LineId; until: number };
+
+/**
+ * What a station on the map is at a moment, where it is not simply served: closed for a spell, its
+ * lines' trains away from its track or running through without calling (`passing`); some of its lines
+ * away while the rest call (`partly`); or every line gone from it for good, since a day.
+ */
+export type StationStatus = { kind: 'closed' | 'passing'; until: number } | { kind: 'partly'; away: AwayLine[] } | { kind: 'gone'; since: number };
