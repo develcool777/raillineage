@@ -1,10 +1,10 @@
 /** Closest zoom when framing the network around a change. */
 export const OVERVIEW_MAX_ZOOM = 12.5;
 
-/** The camera stays where it is when what a change touches is in view and its zoom is within this of the framing's. */
+/** The camera stays where it is when it frames a change (`follow`), or has what it touches in view (`overview`), and its zoom is within this of the framing's. */
 export const ZOOM_SLACK = 1;
 
-/** A point this far past an edge of the view still counts as in it, pixels: a fit lays what it frames on the edges, give or take a rounding. */
+/** A point this far past an edge of the view still counts as in it, and a centre this far from a framing's as at it, pixels: a fit lands give or take a rounding. */
 export const EDGE_SLACK_PX = 1;
 
 /** Shortest a camera move takes, ms, whatever the speed: quicker is a jolt. */

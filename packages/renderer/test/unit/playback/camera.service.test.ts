@@ -240,33 +240,32 @@ describe('CameraDirector', () => {
       bottom: PADDING.bottom + STATION_CARD_ROOM.bottom!,
       left: PADDING.left,
     });
-    // Close and in view, but too near the right edge for its label: a pan. About 260 pixels right of the
-    // middle, in a 1000-pixel view, it would do but for its label.
-    fake.view.zoom = CLOSE_UP_ZOOM;
-    fake.view.center = coordOf('d');
+    // Framed so, it stays; centred on it, its label short of room, it pans to make it.
     expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(0);
-    fake.view.center = [coordOf('d')[0] - 260 / ((512 / 360) * 2 ** CLOSE_UP_ZOOM), coordOf('d')[1]];
+    fake.view.center = coordOf('d');
     expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(1000);
   });
 
-  test('comes down to a lone station, as close as a street, and leaves the camera be where it already frames it', () => {
+  test('comes down to a lone station, as close as a street, and goes to it wherever else it is in view: it stays only where it frames it', () => {
     const { fake, camera, animation, coordOf } = stepAfter('1915-01-01');
     // From the whole city: down to street level.
     expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(1000);
     expect(fake.moves[0]?.options.maxZoom).toBe(CLOSE_UP_ZOOM);
-    // Seen from the city, in view, it is still too far: down to it.
+    // Framed: nothing to do.
+    expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(0);
+    const framed = fake.view.center;
+    const scale = (512 / 360) * 2 ** CLOSE_UP_ZOOM;
+    // In view, a hundred pixels off, as a wide frame or a drift leaves it: to it, so every change has the camera on it.
+    fake.view.center = [framed[0] + 100 / scale, framed[1]];
+    expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(1000);
+    // Seen from the city, centred, it is still too far: down to it.
     fake.view.zoom = 13;
     fake.view.center = coordOf('c');
     expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(1000);
-    // Already close and in view: nothing to do.
-    fake.view.zoom = CLOSE_UP_ZOOM;
+    // Framed, then a panel over the map's left: a pan, to frame it in the rest.
     expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(0);
-    // Close, but under a panel over the map's left: a pan.
     fake.view.cover.left = 600;
     expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(1000);
-    fake.view.cover.left = 0;
-    fake.view.center = coordOf('c');
-    expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(0);
     // Close but looking elsewhere: there, as close.
     fake.view.center = [1, 51.5];
     expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(1000);
@@ -353,12 +352,13 @@ describe('CameraDirector', () => {
     expect(fake.moves).toEqual([]);
   });
 
-  test("moves for a lone station inside the app's padding, and its card's room, on any side, though no panel covers it", () => {
-    const { fake, camera, animation, coordOf } = stepAfter('1915-01-01');
+  test("in overview, leaves the camera be while a lone station is in view, and moves for one inside the app's padding, and its card's room, on any side", () => {
+    const { fake, camera, settings, animation, coordOf } = stepAfter('1915-01-01');
     expect(animation.cameraRoom).toBe(STATION_CARD_ROOM);
-    fake.view.zoom = CLOSE_UP_ZOOM;
+    settings.camera = 'overview';
+    fake.view.zoom = OVERVIEW_MAX_ZOOM;
     const [longitude, latitude] = coordOf('c');
-    const scale = (512 / 360) * 2 ** CLOSE_UP_ZOOM;
+    const scale = (512 / 360) * 2 ** OVERVIEW_MAX_ZOOM;
     // The view's centre that draws C at a pixel: the stand-in's projection, 1.6× taller in latitude.
     const centreFor = (x: number, y: number): [number, number] => [longitude - (x - 500) / scale, latitude + (y - 300) / (scale * 1.6)];
     // The edges the station keeps inside, in the 1000 × 600 view: the padding, and its card's room to its right, above and below.

@@ -27,7 +27,7 @@ map.destroy();
 
 ## A step, frame by frame
 
-`Player` gives each step three phases, in seconds at 1×: **pre** (the camera moves, up to 1 s, in 3D up to 3 s as it flies across the city, and never quicker than 0.7 s of real time; a beat where what the change touches is already in view, so the camera stays), **draw**
+`Player` gives each step three phases, in seconds at 1×: **pre** (the camera moves, up to 1 s, in 3D up to 3 s as it flies across the city, and never quicker than 0.7 s of real time; a beat where the camera already frames the change, following, or has it in view, in overview, so it stays), **draw**
 (the change animates) and **hold** (what changed stays marked). The clock stops on the step's date
 for all three. Between dates it runs at 4 years/s through quiet periods and slows steadily to 1.2
 years/s over the last years before the next change.
