@@ -76,6 +76,7 @@ describe('Prague', () => {
     'line-o-2022',
     'line-e',
     'line-c-uhrineves',
+    'prague-2070',
     'study-1987',
   ])('plays on through its %s plan, section by section', plan => {
     const played = playPlan(cityNetwork('prague'), planId(plan));
