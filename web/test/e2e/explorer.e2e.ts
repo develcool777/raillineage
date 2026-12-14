@@ -4,6 +4,9 @@ import { expect, test } from '../support/browser.utils';
 /** A city whose page every test opens: one network, a few lines, a long history. */
 const CITY = '/kyiv/';
 
+/** Its lines, as people say them, each named in words, never a code: a pattern. */
+const LINES = '(Sviatoshynsko-Brovarska|Obolonsko-Teremkivska|Syretsko-Pecherska) line';
+
 /**
  * Where the address says the map is in time.
  *
@@ -57,6 +60,23 @@ test.describe('Explorer', () => {
     await page.getByRole('button', { name: 'Play', exact: true }).click();
 
     await expect.poll(() => linkedMoment(page)).not.toBe(moment);
+  });
+
+  test.describe("a playing change's line", () => {
+    test('shows a line whose name is a code in a badge beside the caption', async ({ page }) => {
+      await page.goto('/budapest/?at=1896-01-01');
+      await page.getByRole('button', { name: 'Play', exact: true }).click();
+
+      await expect(page.getByRole('img', { name: 'M1 line', exact: true })).toHaveText('M1');
+    });
+
+    test("names a line whose name is a word in the caption's words, with no badge", async ({ page }) => {
+      await page.goto(`${CITY}?at=1959-12-31`);
+      await page.getByRole('button', { name: 'Play', exact: true }).click();
+
+      await expect(page.getByRole('paragraph').filter({ hasText: new RegExp(`^${LINES} · `) })).toBeVisible();
+      await expect(page.getByRole('img', { name: new RegExp(`^${LINES}$`) })).toHaveCount(0);
+    });
   });
 
   test('keeps the section and the station open in the address, across a reload', async ({ page }) => {

@@ -1,10 +1,14 @@
 <template>
-  <!-- A change as the site's time card and the video say it: its line's badge; the status sample and
+  <!-- A change as the site's time card and the video say it: its line's badge, where its name is a code; the status sample and
        what happened; what it happened to; when, and for how long. Sized by the surface, in its design
        pixels (`CAPTION_PX`). -->
   <div class="flex min-w-0 items-start gap-[calc(var(--caption-px)*12)]" :style="{ '--caption-px': CAPTION_PX[size] }">
-    <!-- Filled in the line's colour, its code in the ink that reads on it; outlined for a plan's; a chip where its name is a word. -->
+    <!-- The line's code, filled in its colour in the ink that reads on it; outlined for a plan's. A line whose
+         name is a word has none: the kicker names it, beside its glyph in its colour. -->
     <span
+      v-if="step.badge !== null"
+      role="img"
+      :aria-label="step.lineName"
       class="mt-[calc(var(--caption-px)*2)] flex size-[calc(var(--caption-px)*36)] flex-none items-center justify-center rounded-[calc(var(--caption-px)*8)] border-[calc(var(--caption-px)*2)] text-[calc(var(--caption-px)*15)] leading-none font-bold"
       :style="badgeStyle">
       {{ step.badge }}
