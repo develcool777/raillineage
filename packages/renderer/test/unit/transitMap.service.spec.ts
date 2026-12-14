@@ -29,7 +29,7 @@ import { fakeMap } from '../support/factories/fakeMap.utils';
  * @param setup.style - The basemap's layers.
  * @param setup.minimapContainer - Where to draw a minimap, on a stand-in of its own.
  * @param setup.options - Its other options: where it opens, its credits.
- * @returns The map, the stand-ins, a frame stepper, the events delivered, in order, its network, and where its playheads are.
+ * @returns The map, the stand-ins, what each was made with, a frame stepper, the events delivered, in order, its network, and where its playheads are.
  */
 const mapOf = ({
   props = {},
@@ -46,6 +46,7 @@ const mapOf = ({
 } = {}) => {
   const fake = fakeMap(style);
   const mini = fakeMap();
+  const made: Parameters<NonNullable<TransitMapOptions['createMap']>>[0][] = [];
   const pending: ((now: number) => void)[] = [];
   const events: { name: string; payload: unknown }[] = [];
   const recordAll = Object.fromEntries(
@@ -64,7 +65,10 @@ const mapOf = ({
     on: recordAll,
     ...options,
     ...(minimapContainer && { minimapContainer }),
-    createMap: mapOptions => (minimapContainer && mapOptions.container === minimapContainer ? mini.map : fake.map),
+    createMap: mapOptions => {
+      made.push(mapOptions);
+      return minimapContainer && mapOptions.container === minimapContainer ? mini.map : fake.map;
+    },
     scheduler: {
       // The frame's id: where it waits.
       request: frame => {
@@ -84,7 +88,7 @@ const mapOf = ({
     frame();
   };
   const named = (name: string) => events.filter(event => event.name === name).map(event => event.payload);
-  return { map, fake, mini, frame, ready, events, named, pending, facts, playheads: facts.playheads };
+  return { map, fake, mini, made, frame, ready, events, named, pending, facts, playheads: facts.playheads };
 };
 
 describe('TransitMap', () => {
@@ -161,6 +165,11 @@ describe('TransitMap', () => {
   test("credits on the map its tiles and OpenStreetMap, as their licences ask, not the network's other sources", () => {
     const { map } = mapOf();
     expect(map.credits).toEqual([...DEFAULT_BASEMAP_CREDITS, OPENSTREETMAP_CREDIT]);
+  });
+
+  test("places a frame's labels as it is drawn: a name changed, or moved from a step's label to its own, shows in that frame, never at MapLibre's next placement", () => {
+    const { made } = mapOf();
+    expect(made[0]?.fadeDuration).toBe(0);
   });
 
   test('keeps props given before it is ready, and draws them all once its style loads', () => {
