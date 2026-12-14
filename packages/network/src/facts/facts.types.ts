@@ -87,6 +87,25 @@ export type NamedLine = Names & { id: LineId; color: LineColor };
 /** A station to change to, and the lines it has on the date shown. */
 export type TransferInfo = Stop & { lines: NamedLine[] };
 
+/**
+ * Something closed for works at a moment, to come back (`suspended` in the schema): a stretch of a
+ * line's track its trains are away from, as far as they all return on one day, or a station a line
+ * runs through without calling.
+ */
+export type ClosureInfo = {
+  kind: 'track' | 'station';
+  /** The line, as drawn at the moment. */
+  line: NamedLine;
+  /** The stations where the stretch's track ends, in its order; the station itself, for a station. */
+  ends: Stop[];
+  /** The first day without its trains. */
+  since: IsoDate;
+  /** The day they return. */
+  until: IsoDate;
+  /** None of the line's track is open: it runs nowhere until something comes back. */
+  wholeLine: boolean;
+};
+
 /** A line, for a legend or toggles. */
 export type LineInfo = Names & {
   id: LineId;

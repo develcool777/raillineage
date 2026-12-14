@@ -1,5 +1,6 @@
 import type { LngLat } from '@raillineage/core/geometry.types';
 import { required } from '@raillineage/core/required.utils';
+import { hasReturned, inLineSpell } from '@raillineage/network/engine.spells';
 import type { LineSegment } from '@raillineage/network/engine.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { FeatureCollection, LineFeature, NetworkSnapshot, PointFeature, StationLines, StationsFound } from './snapshot.types';
@@ -47,26 +48,6 @@ const linkTransfers = (state: RenderState, stations: Map<StationId, StationLines
 };
 
 /**
- * Whether a line is back on a segment it was suspended from: its period after this one open, or over too.
- *
- * @param state - The frame's render state.
- * @param lineSegment - The line's track on a segment.
- * @returns Whether it has returned.
- */
-const hasReturned = ({ timeline, cursor }: RenderState, lineSegment: LineSegment): boolean =>
-  lineSegment.next !== null && (timeline.isOpen(lineSegment.next, cursor) || timeline.hasClosed(lineSegment.next, cursor));
-
-/**
- * Whether a line is suspended from a segment for a spell now: this period over, the next not yet open.
- *
- * @param state - The frame's render state.
- * @param lineSegment - The line's track on a segment.
- * @returns Whether its spell lasts.
- */
-const inLineSpell = (state: RenderState, lineSegment: LineSegment): boolean =>
-  lineSegment.next !== null && state.timeline.hasClosed(lineSegment, state.cursor) && !hasReturned(state, lineSegment);
-
-/**
  * Whether a line's track shows as a ghost: track a line is leaving is one as it goes; suspended, until
  * its line returns there. Closed for good, it is gone.
  *
@@ -76,7 +57,7 @@ const inLineSpell = (state: RenderState, lineSegment: LineSegment): boolean =>
  * @returns Whether it is drawn as a ghost.
  */
 const leavesGhost = (state: RenderState, lineSegment: LineSegment, leaving: boolean): boolean =>
-  (leaving && !hasReturned(state, lineSegment)) || inLineSpell(state, lineSegment);
+  (leaving && !hasReturned(state.timeline, lineSegment, state.cursor)) || inLineSpell(state.timeline, lineSegment, state.cursor);
 
 /**
  * Adds the stations of a line's track suspended for a spell that it will call at again when back.
@@ -87,7 +68,7 @@ const leavesGhost = (state: RenderState, lineSegment: LineSegment, leaving: bool
  * @param resting - The stations so far.
  */
 const addSpellStations = (state: RenderState, lineSegment: LineSegment, line: ResolvedLine, resting: Map<StationId, StationLines>): void => {
-  if (!inLineSpell(state, lineSegment)) return;
+  if (!inLineSpell(state.timeline, lineSegment, state.cursor)) return;
   const { segment } = lineSegment;
   for (const station of [segment.stationA, segment.stationB])
     if (state.timeline.servesStation(station, lineSegment.line, state.cursor)) addResting(resting, station, line);

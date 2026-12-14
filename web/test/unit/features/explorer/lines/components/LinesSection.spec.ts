@@ -18,14 +18,24 @@ import { usePanelStore } from '~/features/explorer/panel/panel.store';
 const renderLines = async () => {
   openExplorer({}, hiddenNetwork());
   const { lines, networkChoices } = useNetworkStore();
-  const { linesOpened } = usePanelStore();
+  const { linesOpened, closures } = usePanelStore();
   const onShow = vi.fn();
   const onOpen = vi.fn();
-  await renderInApp(LinesSection, { lines, choices: networkChoices, opened: linesOpened, onShow, onOpen });
+  await renderInApp(LinesSection, { lines, choices: networkChoices, opened: linesOpened, closures, onShow, onOpen });
   return { user: userEvent.setup(), onShow, onOpen };
 };
 
 describe('LinesSection', () => {
+  test('says under a line what of it is closed for works at the moment shown, and until when', async () => {
+    // The tiny network's blue runs B – C alone, and is away from it 1940–1945.
+    openExplorer({ at: '1942-06-01' });
+    const { lines, networkChoices } = useNetworkStore();
+    const { linesOpened, closures } = usePanelStore();
+    await renderInApp(LinesSection, { lines, choices: networkChoices, opened: linesOpened, closures });
+
+    expect(screen.getByText('Closed for works along the whole line · 1 January 1940 – 1 January 1945')).toBeTruthy();
+  });
+
   test("lists each network's lines, a hidden one named only, to show again", async () => {
     await renderLines();
 

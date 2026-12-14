@@ -50,6 +50,8 @@ export const usePanelStore = defineStore(STORE_IDS.EXPLORER_PANEL, () => {
   );
   /** The lines opened by the moment shown; `null` with no network open. */
   const linesOpened = computed(() => now.value?.linesOpened() ?? null);
+  /** What is closed for works at the moment shown, asked again at a change. */
+  const closures = computed(() => settled.value?.closures() ?? []);
   /** The stations on the map at the moment shown, for the sections and the search, playing too. */
   const stations = computed(() => settled.value?.stations() ?? []);
   /** The lines to be had at each station on the map, there or a transfer away, to mark a line's interchanges. */
@@ -122,6 +124,7 @@ export const usePanelStore = defineStore(STORE_IDS.EXPLORER_PANEL, () => {
     station,
     stationDirections,
     linesOpened,
+    closures,
     stations,
     interchanges,
     routeStops,

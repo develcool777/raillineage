@@ -79,6 +79,18 @@ export const formatPlanFacts = (stations: number, km: number): string => {
 export const formatDay = (time: number): string => `${new Date(time).getUTCDate()} ${monthYearOf(time)}`;
 
 /**
+ * Two days as people write a span between them: the year once where they share it.
+ *
+ * @param from - The first day, a timestamp.
+ * @param until - The last, a timestamp.
+ * @returns "12 June – 20 August 2006", or "7 November 2020 – 14 May 2022".
+ */
+export const formatDays = (from: number, until: number): string => {
+  const first = formatDay(from);
+  return yearOf(from) === yearOf(until) ? `${first.slice(0, first.lastIndexOf(' '))} – ${formatDay(until)}` : `${first} – ${formatDay(until)}`;
+};
+
+/**
  * What is on the map, in a line.
  *
  * @param stats - Its stations, track and lines.

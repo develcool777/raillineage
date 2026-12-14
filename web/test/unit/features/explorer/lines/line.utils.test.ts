@@ -1,7 +1,7 @@
-import type { LineInfo, NetworkChoice } from '@raillineage/network/facts.types';
-import { lineId, networkId } from '@raillineage/schema/testing/ids';
+import type { ClosureInfo, LineInfo, NetworkChoice } from '@raillineage/network/facts.types';
+import { lineId, networkId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { lineGroups, titleInLine } from '~/features/explorer/lines/line.utils';
+import { closureNote, lineGroups, titleInLine } from '~/features/explorer/lines/line.utils';
 
 const RED = { light: '#ff0000', dark: '#ff0000' };
 
@@ -109,6 +109,31 @@ describe('LineUtils', () => {
       const choices = [choiceOf('metro', [['red', true]]), choiceOf('rail', [['grey', false]])];
       expect(lineGroups([lineOf('red', 'metro')], choices, 'gre').map(group => group.network)).toEqual(['rail']);
       expect(lineGroups([lineOf('red', 'metro')], choices, 'red').map(group => group.network)).toEqual(['metro']);
+    });
+  });
+
+  describe('closureNote', () => {
+    /**
+     * A closure on red, from 12 June to 20 August 2006.
+     *
+     * @param kind - Track or a station.
+     * @param ends - Its ends' names.
+     * @param wholeLine - None of red runs.
+     * @returns The closure.
+     */
+    const closure = (kind: ClosureInfo['kind'], ends: string[], wholeLine = false): ClosureInfo => ({
+      kind,
+      line: { id: lineId('red'), name: 'Red', otherNames: [], color: RED },
+      ends: ends.map(name => ({ id: stationId(name.toLowerCase()), name, otherNames: [] })),
+      since: '2006-06-12',
+      until: '2006-08-20',
+      wholeLine,
+    });
+
+    test('says what is closed and from when to when: a stretch by its ends, the whole line, or a station passed', () => {
+      expect(closureNote(closure('track', ['West', 'East']))).toBe('West – East closed for works · 12 June – 20 August 2006');
+      expect(closureNote(closure('track', ['West', 'East'], true))).toBe('Closed for works along the whole line · 12 June – 20 August 2006');
+      expect(closureNote(closure('station', ['Middle']))).toBe('Middle: trains pass without stopping · 12 June – 20 August 2006');
     });
   });
 });
