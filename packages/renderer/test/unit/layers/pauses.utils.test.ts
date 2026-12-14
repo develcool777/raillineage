@@ -5,7 +5,7 @@ import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { INTERCHANGE_PAUSE_OFFSET, PAUSE_IMAGES } from '../../../src/layers/ids.constants';
 import type { MapImage } from '../../../src/layers/image.types';
-import { interchangePauseFeatures, pauseBadgeImage, pauseBarsImage, pauseFeatures } from '../../../src/layers/pauses.utils';
+import { interchangePauseFeatures, pauseBadgeImage, pauseBarsImage, pillFeatures } from '../../../src/layers/pauses.utils';
 import { playbackOf } from '../../support/playback.utils';
 
 /** About 1 km of longitude on the tiny network's line. */
@@ -33,7 +33,7 @@ const redTrack = (): Map<number, LineSegment> => {
 const alphaAt = ({ image }: MapImage, column: number, row: number): number => (image.data[(row * image.width + column) * 4 + 3] ?? 0) / 255;
 
 describe('PausesUtils', () => {
-  describe('pauseFeatures', () => {
+  describe('pillFeatures', () => {
     const red = { id: lineId('red'), color: '#e2231a' };
     const stretchOf = (lineSegments: LineSegment[]) => ({
       line: lineId('red'),
@@ -41,35 +41,28 @@ describe('PausesUtils', () => {
       since: toTimestamp('1940-01-01'),
       until: toTimestamp('1945-03-01'),
     });
-    const kmOf = (points: number[][]) => points.map(([longitude]) => Math.round(longitude! / ONE_KM));
+    const pillsOf = (lineSegments: LineSegment[], pausing = new Set<LineSegment>()) =>
+      pillFeatures([stretchOf(lineSegments)], new Map([[lineId('red'), red]]), pausing);
 
-    test("marks a stretch along its track from an end, however its segments are listed, and says when it is back, in its line's colour with ink that reads on it", () => {
+    test("says once for a stretch that it is closed, and until when, in its line's colour with ink that reads on it", () => {
       const track = redTrack();
-      const { badges, pills } = pauseFeatures([stretchOf([track.get(2)!, track.get(0)!, track.get(1)!])], new Map([[lineId('red'), red]]), new Set());
-      expect(badges.map(({ geometry }) => kmOf(geometry.coordinates))).toSatisfy(
-        (lines: number[][]) => lines.length === 1 && [[0, 1, 2, 3].join(','), [3, 2, 1, 0].join(',')].includes(lines[0]!.join(',')),
-      );
-      expect([...badges, ...pills].map(feature => feature.properties)).toEqual(
-        [0, 1].map(() => ({ color: '#e2231a', ink: '#ffffff', label: 'until March 1945', line: 'red', stepping: false })),
-      );
+      expect(pillsOf([track.get(2)!, track.get(0)!, track.get(1)!]).map(feature => feature.properties)).toEqual([
+        { color: '#e2231a', ink: '#ffffff', label: 'closed until March 1945', line: 'red', stepping: false },
+      ]);
     });
 
     test('writes its pill between two stations at its middle, so it covers none: on the segment its middle falls on', () => {
       const track = redTrack();
-      const pillAt = (lineSegments: LineSegment[]) =>
-        pauseFeatures([stretchOf(lineSegments)], new Map([[lineId('red'), red]]), new Set()).pills[0]!.geometry.coordinates[0] / ONE_KM;
+      const pillAt = (lineSegments: LineSegment[]) => pillsOf(lineSegments)[0]!.geometry.coordinates[0] / ONE_KM;
       expect(pillAt([track.get(0)!, track.get(1)!, track.get(2)!])).toBeCloseTo(1.5);
       expect([0.5, 1.5]).toContainEqual(expect.closeTo(pillAt([track.get(0)!, track.get(1)!]), 5));
     });
 
-    test("marks each part of a stretch that is not one line, its pill on the longest, and its marks the step's when it starts or ends their spell", () => {
+    test("writes one pill for a stretch in parts, on one of them, the step's when the step starts or ends its spell", () => {
       const track = redTrack();
-      const { badges, pills } = pauseFeatures([stretchOf([track.get(0)!, track.get(2)!])], new Map([[lineId('red'), red]]), new Set([track.get(0)!]));
-      expect(badges.map(({ geometry }) => kmOf(geometry.coordinates).toSorted((first, second) => first - second))).toEqual([
-        [0, 1],
-        [2, 3],
-      ]);
-      expect([pills.length, pills[0]!.properties.stepping]).toEqual([1, true]);
+      const pills = pillsOf([track.get(0)!, track.get(2)!], new Set([track.get(0)!]));
+      expect(pills.map(({ properties }) => properties.stepping)).toEqual([true]);
+      expect([0.5, 2.5]).toContainEqual(expect.closeTo(pills[0]!.geometry.coordinates[0] / ONE_KM, 5));
     });
   });
 

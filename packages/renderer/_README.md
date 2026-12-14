@@ -64,11 +64,9 @@ station it takes off the map fading while the front stops there. A spell's stret
 after it (`suspend`, `resume`), is never ridden: its front sweeps it end to end in one fixed time
 (`CHANGE_PLAYS`), easing in and out, however long it is, its colour draining to its own faded
 (`PAUSED_OPACITY`), in its place, its line keeping its side on shared track, which stays through whatever
-plays until the line is back, and lighting up along it again as it returns. While it is away, its marks
-say so: pause badges (‖) along it, a disc in its line's colour with bars in ink that reads on it
-(`inkOn`, by the colour's luminance, never by the line), each giving way where a name, a pill or a
-badge beside a station is placed over it, and a pill saying when it is back, to the
-month (`backSaid`: `until August 2006`), between two stations at its middle, over the stations, so their
+plays until the line is back, and lighting up along it again as it returns. While it is away, it says
+so once: a pill saying it is closed and when it is back, to the month (`closedSaid`: `closed until
+August 2006`), between two stations at its middle, over the stations, so their
 names make room for it (`PillLayer`), one for each stretch back on one day (`spellStretches`, the
 stretches `then.closures()` lists). They come as the suspension holds, once the colour has drained, and
 go as the return starts lighting up (`StepDrawing.marks`, a paint value each frame for the step's own
@@ -81,10 +79,12 @@ in their line's colour as a planned one is (`HOLLOW_FILL`), its pause (‖) in t
 interchange, ringed as one, and each line away has a smaller badge beside it, set off towards that
 line's track, its paused track first, so the badge says which (`NetworkSnapshot.interchangePauses`,
 `INTERCHANGE_PAUSE_OFFSET`); the badge turns with the map, so it keeps to that side as the camera turns,
-and comes and goes with the spell's other marks. Under its names a station says what it is, where it is not simply served,
+a disc in its line's colour with bars in ink that reads on it (`inkOn`, by the colour's luminance,
+never by the line), and comes and goes with the spell's pill. Under its names a station says what it is, where it is not simply served,
 as the network words it (`NetworkSnapshot.statuses`, `stationStatusSaid`), and as the step playing leaves
 the network once it takes track, as that track is drawn: smaller, in the colour of a
-closure for a spell ("closed until August 2006", "Red closed until August 2006"); one gone for good is
+closure for a spell ("trains pass until May 2022", "Red closed until August 2006"); one closed with its
+stretch says nothing more, its stretch's pill saying it once; one gone for good is
 named by its grey dot all in grey, "closed 1973" under it, smaller, and placed after every other name, so it gives way (`stationLabel`). A spell whose return is the very next change is held only for its caption
 to be read (`BRIEF_SPELL_HOLD_SECONDS`): the return follows, as one event. A plan's stretch grows dashed, as
 the map draws a plan (`planned` on its features). The player's `progress` is linear: each kind of step moves through its time its own way. Every label naming a station, a route's stop or a reach's, is written one way (`namedLabel`,

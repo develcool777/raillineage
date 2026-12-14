@@ -19,16 +19,15 @@ export type NetworkSnapshot = {
   goneStations: FeatureCollection<PointFeature<GoneStationProperties>>;
   /**
    * What the stations on the map, those out of service and those gone are, where they are not simply
-   * served, as written under their names (`stationStatusSaid`): "closed until August 2006", "closed 1973".
+   * served, as written under their names (`stationStatusSaid`): "trains pass until May 2022", "Red closed
+   * until August 2006", "closed 1973". One closed with its stretch has none: the stretch's pill says it.
    */
   statuses: Map<StationId, string>;
   /** Track closed for a spell, or closing for one as the step playing takes it: its line's colour, faded, where it stands. */
   paused: FeatureCollection<LineFeature>;
-  /** Each stretch closed for a spell, as lines along it for its pause badges. */
-  pauses: FeatureCollection<PauseFeature>;
   /** Each line away for a spell from a station the rest of whose lines call: a pause badge beside it, on its track's side. */
   interchangePauses: FeatureCollection<PointFeature<InterchangePauseProperties>>;
-  /** Where each stretch closed for a spell says when it is back: between two stations at its middle. */
+  /** Where each stretch closed for a spell says it is, and until when: between two stations at its middle. */
   pills: FeatureCollection<PointFeature<PauseProperties>>;
   /** Stations on the map and the lines serving them. */
   stations: Map<StationId, StationLines>;
@@ -92,11 +91,11 @@ export type GoneStationProperties = {
 
 /** Properties of a spell's stretch, as its marks show it. */
 export type PauseProperties = {
-  /** Its line's colour, the badges'. */
+  /** Its line's colour, its pill's edge. */
   color: string;
   /** The bars' colour on its line's (`inkOn`). */
   ink: string;
-  /** When it is back, on its pill: "until August 2006". */
+  /** What its pill says: "closed until August 2006". */
   label: string;
   /** The line as drawn, so some lines can be brought forward (`focusedLines`). */
   line: LineId;
@@ -109,9 +108,6 @@ export type InterchangePauseProperties = Omit<PauseProperties, 'label'> & {
   /** Where it stands from the station's middle, in its own size (`icon-offset`): towards its line's track. */
   offset: [number, number];
 };
-
-/** A spell's stretch, as a line along it for its badges. */
-export type PauseFeature = Feature<{ type: 'LineString'; coordinates: LngLat[] }, PauseProperties>;
 
 /** A stretch of a route: ridden on a line, in its colour, or walked between two stations. */
 export type RouteFeature = Feature<{ type: 'LineString'; coordinates: LngLat[] }, { color: string; walk: boolean }>;

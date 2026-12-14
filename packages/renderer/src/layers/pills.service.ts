@@ -39,6 +39,8 @@ export class PillLayer extends MapLayer {
         'text-field': ['get', 'label'],
         'text-font': font,
         'text-size': byZoom(10, 12),
+        // On one line, in ems wide enough for the longest it says ("closed until September 2006").
+        'text-max-width': 40,
         'text-allow-overlap': true,
         'icon-image': CARD_IMAGE.id,
         'icon-text-fit': 'both',

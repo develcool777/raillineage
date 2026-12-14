@@ -5,7 +5,7 @@ import { closedForGood, closesForGood, closesForSpell, inLineSpell, spellStretch
 import { stationStatusAt } from '@raillineage/network/engine.stations';
 import type { AwayLine, LineSegment, StationStatus } from '@raillineage/network/engine.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
-import { interchangePauseFeatures, pauseFeatures } from './pauses.utils';
+import { interchangePauseFeatures, pillFeatures } from './pauses.utils';
 import type { FeatureCollection, GoneStationProperties, LineFeature, NetworkSnapshot, PointFeature, StationLines, StationsFound } from './snapshot.types';
 import type { RenderState, ResolvedLine, SideBySide } from './style.types';
 import { offsetFor, resolveLine } from './style.utils';
@@ -246,7 +246,6 @@ export const buildNetworkSnapshot = (state: RenderState): NetworkSnapshot => {
 
   const { transfers, linked } = linkTransfers(state, stations);
   const gone = goneFeatures(state, resolved, segment => drawn.has(segment) || drawnPaused.has(segment), found);
-  const marks = pauseFeatures(spellStretches(index, timeline, away, cursor), resolved, base.pausing);
   const statuses = statusesOf(state, new Set([...stations.keys(), ...found.resting.keys(), ...gone.stations.map(feature => feature.properties.id)]));
   const partly = partlyAway(statuses);
   const interchangePauses = interchangePauseFeatures(partly, station => index.lineSegmentsAt(station), resolved, new Set(away), base.pausing);
@@ -257,11 +256,11 @@ export const buildNetworkSnapshot = (state: RenderState): NetworkSnapshot => {
     planned: { type: 'FeatureCollection', features: planned },
     gone: { type: 'FeatureCollection', features: gone.track },
     goneStations: { type: 'FeatureCollection', features: gone.stations },
-    statuses: new Map([...statuses].map(([station, status]) => [station, stationStatusSaid(index, status)])),
+    // A station closed with its stretch says nothing of it: the stretch's pill says it, once.
+    statuses: new Map([...statuses].filter(([, status]) => status.kind !== 'closed').map(([station, status]) => [station, stationStatusSaid(index, status)])),
     paused: { type: 'FeatureCollection', features: paused },
-    pauses: { type: 'FeatureCollection', features: marks.badges },
     interchangePauses: { type: 'FeatureCollection', features: interchangePauses },
-    pills: { type: 'FeatureCollection', features: marks.pills },
+    pills: { type: 'FeatureCollection', features: pillFeatures(spellStretches(index, timeline, away, cursor), resolved, base.pausing) },
     transfers: { type: 'FeatureCollection', features: transfers },
     linked,
     partlyServed: new Set(partly.keys()),

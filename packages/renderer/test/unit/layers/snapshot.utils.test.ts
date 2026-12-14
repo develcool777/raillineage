@@ -107,11 +107,7 @@ describe('NetworkSnapshotUtils', () => {
         return {
           paused: snapshot.paused.features.map(feature => feature.properties.line),
           gone: snapshot.gone.features.length,
-          badges: [...snapshot.pauses.features, ...snapshot.interchangePauses.features].map(({ geometry, properties }) => [
-            geometry.type,
-            properties.line,
-            properties.stepping,
-          ]),
+          badges: snapshot.interchangePauses.features.map(({ properties }) => [properties.line, properties.stepping]),
           pills: snapshot.pills.features.map(({ properties }) => properties.label),
           sides: snapshot.sideBySide.get(blueTrack.index),
         };
@@ -119,12 +115,9 @@ describe('NetworkSnapshotUtils', () => {
       expect(drawnOn('1942-01-01')).toEqual({
         paused: ['blue'],
         gone: 0,
-        // Along its track, and beside B, where red still calls.
-        badges: [
-          ['LineString', 'blue', false],
-          ['Point', 'blue', false],
-        ],
-        pills: ['until January 1945'],
+        // Beside B, where red still calls; and its pill, saying it once.
+        badges: [['blue', false]],
+        pills: ['closed until January 1945'],
         sides: ['red', 'blue'],
       });
       expect(drawnOn('1947-01-01')).toMatchObject({ paused: [], gone: 0, badges: [], pills: [] });
@@ -155,7 +148,7 @@ describe('NetworkSnapshotUtils', () => {
       expect([
         suspended.paused.features.length,
         suspended.gone.features.length,
-        suspended.pauses.features.every(feature => feature.properties.stepping),
+        suspended.pills.features.every(feature => feature.properties.stepping),
       ]).toEqual([1, 0, true]);
       // B says it, and has its badge, the step's, as the track is drawn paused: red still calls there.
       expect([suspended.statuses.get(stationId('b')), suspended.interchangePauses.features.map(feature => feature.properties.stepping)]).toEqual([
@@ -177,6 +170,15 @@ describe('NetworkSnapshotUtils', () => {
       expect(statusesOn('1942-01-01')).toEqual({ b: 'Blue closed until January 1945' });
       expect(statusesOn('1935-01-01')).toEqual({});
       expect(statusesOn('1985-01-01')).toEqual({ e: 'closed 1980' });
+    });
+
+    test("says nothing under a station closed with its stretch: the stretch's pill says it, once", () => {
+      const playback = playbackOf(withGreenBranch({ suspended: [{ from: '1975-01-01', until: '1978-01-01' }] }));
+      playback.player.seek(playback.facts.playheads.on(toTimestamp('1976-01-01')));
+      const snapshot = buildNetworkSnapshot(renderStateOf(playback));
+      // E, green's alone, is closed with it.
+      expect(fromEntriesOf(snapshot.statuses)).toEqual({});
+      expect(snapshot.pills.features.map(feature => feature.properties.label)).toEqual(['closed until January 1978']);
     });
 
     test('draws track gone for good grey as its closure takes it and after, with the stations its line called at and none does now', () => {
