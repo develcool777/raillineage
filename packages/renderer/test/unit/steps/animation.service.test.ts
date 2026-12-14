@@ -6,14 +6,7 @@ import type { Network } from '@raillineage/schema/network.types';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { buildNetworkSnapshot } from '../../../src/layers/snapshot.utils';
-import {
-  BRIEF_SPELL_HOLD_SECONDS,
-  CHANGE_PLAYS,
-  GROWTH_PACE,
-  RENAMED_STATION_SECONDS,
-  STATION_CARD_ROOM,
-  UNTOUCHED_BASE,
-} from '../../../src/steps/animation.constants';
+import { BRIEF_SPELL_HOLD_SECONDS, CHANGE_PLAYS, GROWTH_PACE, STATION_CARD_ROOM, UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
 import { StepAnimation } from '../../../src/steps/animation.service';
 import { emptyDrawing, frontKmAt, growthSeconds, sameBase } from '../../../src/steps/animation.utils';
 import { playbackOf, renderStateOf } from '../../support/playback.utils';
@@ -429,7 +422,7 @@ describe('StepAnimation, the network under it', () => {
 });
 
 describe('StepAnimation, a station renamed', () => {
-  test('highlights the station renamed, its card saying the name it had, and frames it', () => {
+  test('highlights the station renamed, its label saying the name it had, and frames it', () => {
     const { animation, draw, playback } = stepAfter(tinyNetwork(), '1924-01-01');
     expect(animation.step.kind).toBe('rename');
     expect([...draw(0.5).highlighted]).toEqual(['d']);
@@ -438,18 +431,15 @@ describe('StepAnimation, a station renamed', () => {
     expect(animation.holdSeconds).toBe(CHANGE_PLAYS.rename.holdSeconds);
   });
 
-  test("cards a day's renames together, framed together, held a while longer for each name more to read", () => {
+  test("plays a day's renames one by one: the first alone, framed alone, held as long as any", () => {
     const network = tinyNetwork();
     network.stations[stationId('b')]!.formerNames = [{ name: 'Old B', until: '1925-01-01' }];
     const { animation, draw, playback } = stepAfter(network, '1924-01-01');
     expect(animation.step.kind).toBe('rename');
-    expect(new Set(draw(0.5).highlighted)).toEqual(new Set(['b', 'd']));
-    expect([...draw(0.5).changed].map(([station, change]) => [station, change.formerName])).toEqual([
-      ['b', 'Old B'],
-      ['d', 'Old D'],
-    ]);
-    expect(new Set(animation.cameraPoints())).toEqual(new Set([playback.index.coordOf(stationId('b')), playback.index.coordOf(stationId('d'))]));
-    expect(animation.holdSeconds).toBe(CHANGE_PLAYS.rename.holdSeconds + RENAMED_STATION_SECONDS);
+    expect([...draw(0.5).highlighted]).toEqual(['b']);
+    expect([...draw(0.5).changed].map(([station, change]) => [station, change.formerName])).toEqual([['b', 'Old B']]);
+    expect(animation.cameraPoints()).toEqual([playback.index.coordOf(stationId('b'))]);
+    expect(animation.holdSeconds).toBe(CHANGE_PLAYS.rename.holdSeconds);
   });
 });
 

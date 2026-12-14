@@ -230,7 +230,7 @@ describe('CameraDirector', () => {
     expect(fake.moves).toHaveLength(1);
   });
 
-  test('keeps room beside renamed stations for their cards, written to their right, and pans to make it where it is short', () => {
+  test('keeps room beside a renamed station for its label, written to its right, and pans to make it where it is short', () => {
     const { fake, camera, animation, coordOf } = stepAfter('1924-01-01');
     expect(animation.step.kind).toBe('rename');
     camera.focusStep(animation, new Set(), coordOf, 1000);
@@ -240,8 +240,8 @@ describe('CameraDirector', () => {
       bottom: PADDING.bottom + STATION_CARD_ROOM.bottom!,
       left: PADDING.left,
     });
-    // Close and in view, but too near the right edge for its card: a pan. About 260 pixels right of the
-    // middle, in a 1000-pixel view, it would do but for its card.
+    // Close and in view, but too near the right edge for its label: a pan. About 260 pixels right of the
+    // middle, in a 1000-pixel view, it would do but for its label.
     fake.view.zoom = CLOSE_UP_ZOOM;
     fake.view.center = coordOf('d');
     expect(camera.focusStep(animation, new Set(), coordOf, 1000)).toBe(0);

@@ -15,7 +15,6 @@ import {
   MIN_DRAW_SECONDS,
   PAUSE_MARKS_FADE,
   STATION_CARD_ROOM,
-  RENAMED_STATION_SECONDS,
   UNTOUCHED_BASE,
 } from './animation.constants';
 import type { BaseNetwork, Phase, StepContext, StepDrawing, StepFrame, Stretch } from './animation.types';
@@ -90,10 +89,9 @@ export class StepAnimation {
     this.changes = stationChangesOf(step);
     this.cameraRoom = this.changes.length > 0 ? STATION_CARD_ROOM : {};
     // A day's renames are read one name after another.
-    const more = step.kind === 'rename' ? (step.renames.length - 1) * RENAMED_STATION_SECONDS : 0;
     // A spell whose return comes next is held only for its caption to be read: the return follows.
     const brief = (step.kind === 'suspend' || step.kind === 'stationSuspend') && step.brief;
-    this.holdSeconds = brief ? BRIEF_SPELL_HOLD_SECONDS : play.holdSeconds + more;
+    this.holdSeconds = brief ? BRIEF_SPELL_HOLD_SECONDS : play.holdSeconds;
     this.drawSeconds = play.ridden
       ? Math.max(MIN_DRAW_SECONDS, growthSeconds(this.stretch?.stops ?? [], drawn?.growth.totalKm ?? 0, GROWTH_PACE[context.view]))
       : play.drawSeconds;
@@ -166,11 +164,9 @@ export class StepAnimation {
       case 'infill':
       case 'stationResume':
       case 'stationClose':
-      case 'stationSuspend': {
-        return [index.coordOf(step.station)];
-      }
+      case 'stationSuspend':
       case 'rename': {
-        return step.renames.map(({ station }) => index.coordOf(station));
+        return [index.coordOf(step.station)];
       }
     }
   }
@@ -263,8 +259,8 @@ export class StepAnimation {
         return;
       }
       case 'rename': {
-        // Each pulses as it takes its name on the step's date; its card says the one it had.
-        for (const { station } of step.renames) if (frame.snapshot.stations.has(station)) drawing.highlighted.add(station);
+        // It pulses as it takes its name on the step's date; its label says the one it had, struck through.
+        if (frame.snapshot.stations.has(step.station)) drawing.highlighted.add(step.station);
         return;
       }
       case 'identity': {

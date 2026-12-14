@@ -12,6 +12,7 @@ import {
   PULSE_MS,
   SOURCES,
 } from '../../../src/layers/ids.constants';
+import { struckThrough } from '../../../src/layers/label.utils';
 import type { GoneLabelProperties, PointFeature, PulseLook, PulseProperties, StationLook, StationProperties } from '../../../src/layers/snapshot.types';
 import { StationLayer } from '../../../src/layers/stations.service';
 import type { StationFrame } from '../../../src/layers/stations.types';
@@ -264,7 +265,13 @@ describe('StationLayer', () => {
     layer.update(frameOf({ ...step, now: 0 }));
     layer.update(frameOf({ ...step, now: PULSE_MS / 4 }));
     const [renamed, closing, closingHere] = dots(fake);
-    expect(renamed?.properties).toMatchObject({ change: 'renamed', changeKind: 'rename', formerName: 'Old A', closing: false, highlighted: true });
+    expect(renamed?.properties).toMatchObject({
+      change: 'renamed',
+      changeKind: 'rename',
+      formerName: struckThrough('Old A'),
+      closing: false,
+      highlighted: true,
+    });
     expect(closing?.properties).toMatchObject({ change: '', changeKind: '', formerName: '', closing: true, opacity: 0, labelOpacity: 0.5, markOpacity: 0.5 });
     // Its card fades as the step ends, as a new station's label does.
     expect(closingHere?.properties).toMatchObject({
@@ -280,14 +287,15 @@ describe('StationLayer', () => {
     const radii = pulses(fake).map(pulse => pulse.properties.radius);
     expect(radii).toHaveLength(2);
     expect(radii[0]).toBeLessThan(radii[1]!);
-    // Named at any zoom, the rest only when close: those changing of their own by their cards, the closing one by its label.
-    const carded = ['!=', ['get', 'change'], ''];
+    // Named at any zoom, the rest only when close: those opening or closing of their own by their cards; the
+    // closing one, and the renamed one, by their labels.
+    const carded = ['all', ['!=', ['get', 'change'], ''], ['!', ['!=', ['get', 'formerName'], '']]];
     expect(fake.layers.get(LAYERS.stationCards)?.filter).toEqual(carded);
     expect(fake.layers.get(LAYERS.newLabels)?.filter).toEqual(['all', ['any', ['get', 'highlighted'], ['get', 'closing']], ['!', carded]]);
     expect(fake.layers.get(LAYERS.labels)?.filter).toEqual(['!', ['any', ['get', 'highlighted'], ['get', 'closing'], carded]]);
   });
 
-  test("writes a station's card: what it does, in its kind's colour; renamed, its old name dimmed; its name large, and its own language's under it", () => {
+  test("writes a station's card: what it does, in its kind's colour; its name large, and its own language's under it", () => {
     const fake = fakeMap([{ id: 'water-name', type: 'symbol', source: 'tiles', layout: { 'text-font': ['Basemap Italic'] } }]);
     const layer = new StationLayer(
       fake.map,
@@ -297,11 +305,8 @@ describe('StationLayer', () => {
     );
     layer.install(['Font']);
     layer.applyPalette(PALETTES.light);
-    expect(
-      sectionLooks(labelIn(fake, { highlighted: true, change: 'renamed', changeKind: 'rename', formerName: 'Old A', local: 'Á' }, LAYERS.stationCards)),
-    ).toEqual([
-      ['RENAMED', '', 0.55, mapColor(PALETTES.light.changes.rename)],
-      ['\nOld A', '', 0.8, mapColor(PALETTES.light.basemapText)],
+    expect(sectionLooks(labelIn(fake, { change: 'closes', changeKind: 'stationClose', local: 'Á' }, LAYERS.stationCards))).toEqual([
+      ['CLOSES', '', 0.55, mapColor(PALETTES.light.changes.stationClose)],
       ['\nA', '', 1.15, ''],
       ['\nÁ', 'Basemap Italic', 0.75, mapColor(PALETTES.light.localLabel)],
     ]);
@@ -368,8 +373,43 @@ describe('StationLayer', () => {
     layer.install(['Font']);
     layer.applyPalette(PALETTES.light);
     expect(sectionLooks(labelIn(fake, { local: 'Á', highlighted: true }))).toEqual([
-      ['A', '', 1, ''],
+      ['A', 'Font', 1, ''],
       ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.light.localLabel)],
+    ]);
+  });
+
+  test('changes a renamed station in its own label, no card: its new name bold, the one it had struck through under it in the colour of a rename', () => {
+    const fake = fakeMap([
+      { id: 'place-name', type: 'symbol', source: 'tiles', layout: { 'text-font': ['Basemap Regular'] } },
+      { id: 'road-name', type: 'symbol', source: 'tiles', layout: { 'text-font': ['Basemap Bold'] } },
+      { id: 'water-name', type: 'symbol', source: 'tiles', layout: { 'text-font': ['Basemap Italic'] } },
+    ]);
+    const layer = new StationLayer(
+      fake.map,
+      () => [0, 0],
+      station => ({ name: station, otherNames: [] }),
+      compareLines,
+    );
+    layer.install(['Basemap Regular']);
+    layer.applyPalette(PALETTES.light);
+    const renamed = {
+      highlighted: true,
+      change: 'renamed',
+      changeKind: 'rename',
+      formerName: struckThrough('Old A'),
+      local: 'Á',
+      status: 'closed until 1926',
+    } as const;
+    expect(sectionLooks(labelIn(fake, renamed))).toEqual([
+      ['A', 'Basemap Bold', 1, ''],
+      ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.light.localLabel)],
+      ['\nO\u{336}l\u{336}d\u{336} \u{336}A\u{336}', '', 0.8, mapColor(PALETTES.light.changes.rename)],
+    ]);
+    // Once the step ends, the station's name alone, as any label: what it is where it is not simply served under it.
+    expect(sectionLooks(labelIn(fake, { ...renamed, highlighted: false, change: '', changeKind: '', formerName: '' }))).toEqual([
+      ['A', 'Basemap Regular', 1, ''],
+      ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.light.localLabel)],
+      ['\nclosed until 1926', '', 0.8, mapColor(PALETTES.light.changes.stationSuspend)],
     ]);
   });
 

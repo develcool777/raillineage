@@ -50,7 +50,7 @@ the explorer's and a video's alike (`CHANGE_PLAYS`): whether it is ridden, and i
 the camera goes to every change, one after another, and frames the change itself as close as it fits,
 down to street level (`CLOSE_UP_ZOOM`), on the flat map and in 3D: in 3D it rides along a stretch
 opening or closing for good (`StepAnimation.ridden`), and frames any other, a spell's stretch, a
-station, a day's renames, lines' colours, as the flat map does, still tilted. A spell's stretch is the
+station, a station renamed, lines' colours, as the flat map does, still tilted. A spell's stretch is the
 same both ways, so from a spell to its return the camera stays put. Told to drift
 (`drift`), it turns slowly round what it looks at whenever playback plays and the line stands still
 (held once grown, or none growing), easing in from still (`driftOf`), so the picture never freezes;
@@ -93,13 +93,15 @@ smaller, in the basemap's italic and a shade softer (`localLabel`), so they read
 language. A name sits right of its dot; one the map may leave out for want of room (a station's label, a
 reach's, a route's passed stop) tries the other sides when that is taken (`NAME_SIDES`), so a crowded name
 moves rather than goes. A label names, no more: what a change does is its caption's to say. A station changing of its own, opening or closing on lines running
-through it, for good or for a spell, or renamed, has a card instead while its change plays
+through it, for good or for a spell, has a card instead while its change plays
 (`stationCardLabel`, the `rt-station-cards` layer): its text on a box in the labels' halo colour, what
 it does over its name, in the network's words, as its caption says it (`StationChange`, from
-`stationChangesOf`: `CLOSES UNTIL 1926`, `REOPENS AFTER 11 YEARS`, `RENAMED`), in a colour for each kind
-(`Palette.changes`); renamed, its old name dimmed; its name large. A day's renames are carded at once
-and held a while longer for each (`RENAMED_STATION_SECONDS`); the camera keeps room to the right of
-any change's cards (`StepAnimation.cameraRoom`, `STATION_CARD_ROOM`); the box is one image MapLibre
+`stationChangesOf`: `CLOSES UNTIL 1926`, `REOPENS AFTER 11 YEARS`), in a colour for each kind
+(`Palette.changes`); its name large. A station renamed keeps its own label, which changes in place
+while its rename plays (`stationLabel`): its new name in the basemap's bold, the one it had struck
+through under it in the colour of a rename (`struckThrough`), then its name alone; a day's renames play
+one by one, each its own step. The camera keeps room to the right of a change's cards and of a renamed
+station's label (`StepAnimation.cameraRoom`, `STATION_CARD_ROOM`); the box is one image MapLibre
 colours and stretches round the text (`cardImage`, an SDF). A stretch's stations have no card, their
 change their line's, which its caption tells: while it plays they are named at any zoom, one closing
 named while its dot fades and a ring closes in on it, in the look every label has (`rt-new-labels`), so

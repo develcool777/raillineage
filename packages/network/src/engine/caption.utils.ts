@@ -349,34 +349,16 @@ const stationCaption = (step: StationStep, context: CaptionContext): Caption => 
 };
 
 /**
- * Names in a sentence: "A", "A and B", "A, B and C".
- *
- * @param names - The names.
- * @returns Them said.
- */
-const listed = (names: string[]): string => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
-
-/**
- * Stations renamed on a day: one by its name the day before, and now; several by how many, and what
- * each is called now. On the first one's first line.
+ * A station renamed: by its name the day before, and now. On its first line.
  *
  * @param step - The step.
  * @param context - The network.
  * @returns Its caption.
  */
 const renameCaption = (step: RenameStep, context: CaptionContext): Caption => {
-  const first = required(step.renames[0], 'a station renamed');
-  const { line } = required(context.index.lineSegmentsAt(first.station)[0], 'a line at a station renamed');
-  const now = step.renames.map(({ station }) => nameOn(context, station, step.time));
-  const one = step.renames.length === 1;
-  return {
-    kicker: 'Renamed',
-    title: one ? `${nameOn(context, first.station, step.time - DAY_MS)} → ${now.join('')}` : `${step.renames.length} stations`,
-    detail: one ? null : `now ${listed(now)}`,
-    until: null,
-    line,
-    stations: now,
-  };
+  const { line } = required(context.index.lineSegmentsAt(step.station)[0], 'a line at a station renamed');
+  const now = nameOn(context, step.station, step.time);
+  return { kicker: 'Renamed', title: `${nameOn(context, step.station, step.time - DAY_MS)} → ${now}`, detail: null, until: null, line, stations: [now] };
 };
 
 /**
@@ -460,7 +442,7 @@ export const captionOf = (step: Step, context: CaptionContext): StepInfo => {
 
 /**
  * What a change does to each station it is about, in words, as its caption says it: a station opening
- * or closing on lines running through it, for good or for a spell; each station renamed on the day,
+ * or closing on lines running through it, for good or for a spell; a station renamed,
  * with the name it had. A change to a stretch, or to lines' colours, is about its line: none.
  *
  * @param step - The change.
@@ -475,7 +457,7 @@ export const stationChangesOf = (step: Step): StationChange[] => {
       return [{ station: step.station, kind: step.kind, said: stationVerb(step), formerName: null }];
     }
     case 'rename': {
-      return step.renames.map(({ station, from }) => ({ station, kind: step.kind, said: RENAMED, formerName: from }));
+      return [{ station: step.station, kind: step.kind, said: RENAMED, formerName: step.from }];
     }
     case 'open':
     case 'resume':

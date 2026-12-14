@@ -41,8 +41,7 @@ export const CHANGE_PLAYS = {
   stationClose: { ridden: false, drawSeconds: 1, holdSeconds: 1.6 },
   // A station fades for a spell; then held, its card saying until when.
   stationSuspend: { ridden: false, drawSeconds: 1, holdSeconds: 1.6 },
-  // A beat before the station pulses; then held, its new name over its old, so both can be read: for one
-  // station, and longer for each more renamed that day (`RENAMED_STATION_SECONDS`).
+  // A beat before the station pulses; then held, its new name over its old, struck through, so both can be read.
   rename: { ridden: false, drawSeconds: 0.5, holdSeconds: 2.4 },
   // Lines' colours blend into their own.
   identity: { ridden: false, drawSeconds: 2.2, holdSeconds: 0.6 },
@@ -54,12 +53,9 @@ export const CHANGE_PLAYS = {
  */
 export const BRIEF_SPELL_HOLD_SECONDS = 0.6;
 
-/** How much longer a day's renames are held for each station renamed after the first, seconds at 1×: time to read its name. */
-export const RENAMED_STATION_SECONDS = 0.8;
-
 /**
- * Room the camera keeps beside the stations a change is about, pixels: each one's card is written to
- * its right, centred on it, as wide as a long name and as tall as its four lines.
+ * Room the camera keeps beside the stations a change is about, pixels: each one's card, or a renamed
+ * one's label, is written to its right, centred on it, as wide as a long name and as tall as its lines.
  */
 export const STATION_CARD_ROOM: Partial<Padding> = { right: 280, top: 60, bottom: 60 };
 

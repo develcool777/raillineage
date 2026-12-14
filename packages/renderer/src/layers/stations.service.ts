@@ -19,7 +19,7 @@ import {
   SOURCES,
   CARD_IMAGE,
 } from './ids.constants';
-import { goneLabelFeatures, localNames, stationCardLabel, stationLabel } from './label.utils';
+import { goneLabel, goneLabelFeatures, localNames, RENAMED, stationCardLabel, stationLabel, struckThrough } from './label.utils';
 import { MapLayer } from './layer.service';
 import { pauseBarsImage } from './pauses.utils';
 import type { PointFeature, PulseLook, PulseProperties, StationLines, StationLook, StationProperties } from './snapshot.types';
@@ -51,10 +51,10 @@ const keyOf = (values: object): string =>
  */
 const lookOf = (name: string, unset = 1): ExpressionSpecification => ['coalesce', ['feature-state', name], unset];
 
-/** A station changing of its own in the step playing: its card says what it does, in place of its label. */
-const CARDED: ExpressionSpecification = ['!=', ['get', 'change'], ''];
+/** A station opening or closing of its own in the step playing: its card says what it does, in place of its label; one renamed keeps its label, which changes (`stationLabel`). */
+const CARDED: ExpressionSpecification = ['all', ['!=', ['get', 'change'], ''], ['!', RENAMED]];
 
-/** Labels the step playing marks, new or closing with their line, at any zoom; those changing of their own have cards. */
+/** Labels the step playing marks, new, renamed or closing with their line, at any zoom; those opening or closing of their own have cards. */
 const MARKED: ExpressionSpecification = ['all', ['any', ['get', 'highlighted'], ['get', 'closing']], ['!', CARDED]];
 
 /** The layers naming stations: their labels, those the step playing marks, and the cards of those changing of their own. */
@@ -275,7 +275,7 @@ export class StationLayer extends MapLayer {
       const gone = layer === LAYERS.goneLabels;
       this.map.setPaintProperty(layer, 'text-color', gone ? palette.gone : palette.label);
       this.map.setPaintProperty(layer, 'text-halo-color', palette.labelHalo);
-      this.map.setLayoutProperty(layer, 'text-field', stationLabel(this.map, palette, gone));
+      this.map.setLayoutProperty(layer, 'text-field', gone ? goneLabel(this.map, palette) : stationLabel(this.map, palette));
     }
     // The card stands on a box in the labels' halo colour, its text in theirs.
     this.map.setPaintProperty(LAYERS.stationCards, 'text-color', palette.label);
@@ -386,7 +386,7 @@ export class StationLayer extends MapLayer {
           highlighted,
           change: change?.said ?? '',
           changeKind: change?.kind ?? '',
-          formerName: change?.formerName ?? '',
+          formerName: change?.formerName ? struckThrough(change.formerName) : '',
           closing: closing || suspending,
           planned: frame.planned.has(station),
           status: frame.statuses.get(station) ?? '',

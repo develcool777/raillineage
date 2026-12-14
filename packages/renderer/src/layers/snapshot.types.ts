@@ -157,7 +157,7 @@ export type StationProperties = {
   change: string;
   /** Which kind of change that is, its card's colour; `''` for none. */
   changeKind: StationChange['kind'] | '';
-  /** The name it had, renamed in the step playing: on its card over the new; `''` for none. */
+  /** The name it had, renamed in the step playing, struck through: in its label under the new; `''` for none. */
   formerName: string;
   /** Closing in the step playing, or going out of service: labelled at any zoom as its dot fades or empties. */
   closing: boolean;
