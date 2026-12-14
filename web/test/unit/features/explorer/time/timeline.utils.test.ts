@@ -1,6 +1,6 @@
 import type { ChangeInfo } from '@raillineage/network/facts.types';
-import { lineId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
+import { changeAt } from '@test/support/factories/change.utils';
 import type { TimelineScale } from '~/features/explorer/time/timeline.types';
 import { positionOf, targetAt, thumbPosition, timelineLabels, timelineTicks } from '~/features/explorer/time/timeline.utils';
 
@@ -10,15 +10,8 @@ const END = Date.UTC(2000, 0, 1);
 const PLANNED: TimelineScale = { start: START, end: END, datedCount: 3, plannedCount: 4 };
 const DATED: TimelineScale = { ...PLANNED, plannedCount: 0 };
 
-const change = (index: number, time: number | null, kind: ChangeInfo['kind'] = 'open'): ChangeInfo => ({
-  index,
-  time,
-  kind,
-  title: `Change ${index}`,
-  color: { light: '#ff0000', dark: '#ff0000' },
-  line: lineId('red'),
-  stations: [],
-});
+const change = (index: number, time: number | null, kind: ChangeInfo['kind'] = 'open'): ChangeInfo =>
+  changeAt(index, null, { time, kind, color: { light: '#ff0000', dark: '#ff0000' } });
 
 describe('TimelineUtils', () => {
   describe('positionOf', () => {
@@ -49,8 +42,8 @@ describe('TimelineUtils', () => {
       expect(ticks.map(tick => tick.index)).toEqual([0, 1, 2, 3]);
       expect(ticks.map(tick => tick.level)).toEqual([0, 1, 0, 0]);
       expect(ticks.map(tick => tick.mark)).toEqual(['opening', 'closure', 'rename', 'opening']);
-      expect(ticks[1]).toMatchObject({ label: '1950 · Change 1' });
-      expect(ticks[3]).toMatchObject({ left: expect.closeTo(0.88), label: 'Plan · Change 3' });
+      expect(ticks[1]).toMatchObject({ label: '1950 · Red line · Opens: Change 1' });
+      expect(ticks[3]).toMatchObject({ left: expect.closeTo(0.88), label: 'Plan · Red line · Opens: Change 3' });
     });
   });
 

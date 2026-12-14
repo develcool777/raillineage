@@ -4,9 +4,10 @@ import type { TimeState } from '@raillineage/renderer/transitMap.types';
 import type { ChangeRow, ChangeState } from '~/features/explorer/changes/changes.types';
 import { foldName } from '~/features/explorer/stations/station.utils';
 import type { ChangeGroup } from '~/utils/changes.types';
+import { changeHeadingOf, changeSubjectOf } from '~/utils/changes.utils';
 
 /**
- * The changes a search finds: each word typed in its title, what it names or its year ("victoria 1968").
+ * The changes a search finds: each word typed in what it says, its line, what it happened to, or its year ("victoria 1968").
  *
  * @param changes - The changes, in order.
  * @param query - What was typed.
@@ -16,7 +17,7 @@ export const findChanges = (changes: ChangeInfo[], query: string): ChangeInfo[] 
   const words = foldName(query).split(/\s+/).filter(Boolean);
   if (words.length === 0) return changes;
   return changes.filter(change => {
-    const text = foldName([change.title, change.subtitle ?? '', change.time === null ? 'plan' : String(yearOf(change.time))].join(' '));
+    const text = foldName([changeHeadingOf(change), changeSubjectOf(change), change.time === null ? 'plan' : String(yearOf(change.time))].join(' '));
     return words.every(word => text.includes(word));
   });
 };

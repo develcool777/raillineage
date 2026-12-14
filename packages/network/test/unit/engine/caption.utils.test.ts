@@ -1,8 +1,8 @@
-import { DAY_MS, toTimestamp } from '@raillineage/core/date.utils';
+import { toTimestamp } from '@raillineage/core/date.utils';
 import type { Network } from '@raillineage/schema/network.types';
 import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { backSaid, captionOf, spellLength, stationChangesOf, stationStatusSaid } from '../../../src/engine/caption.utils';
+import { backSaid, captionOf, durationSaid, stationChangesOf, stationStatusSaid } from '../../../src/engine/caption.utils';
 import type { StationStatus } from '../../../src/engine/engine.types';
 import { engineOf } from '../../../src/engine/engine.utils';
 import { NetworkIndex } from '../../../src/engine/index.service';
@@ -34,15 +34,36 @@ const captionAfter = (network: Network, date: string) => {
 };
 
 describe('CaptionUtils', () => {
-  describe('spellLength', () => {
-    test('says a spell in weeks under a month, in months under two years, else in years', () => {
-      expect([3 * DAY_MS, 20 * DAY_MS, 31 * DAY_MS, 512 * DAY_MS, 1461 * DAY_MS].map(spellLength)).toEqual([
-        '1 week',
-        '3 weeks',
-        '1 month',
-        '17 months',
-        '4 years',
+  describe('durationSaid', () => {
+    test('says how long from the exact days: in days under two weeks, weeks under 13, months under two years, then years to the half', () => {
+      const spans: [string, string][] = [
+        ['2006-06-12', '2006-06-12'],
+        ['2006-06-12', '2006-06-21'],
+        ['2006-06-12', '2006-06-26'],
+        ['2006-06-12', '2006-08-20'],
+        ['1995-03-01', '1995-09-01'],
+        ['2004-01-01', '2005-12-31'],
+        ['2004-01-01', '2006-01-01'],
+        ['2020-11-07', '2023-05-14'],
+      ];
+      expect(spans.map(([from, until]) => durationSaid(toTimestamp(from), toTimestamp(until)))).toEqual([
+        '1 day',
+        '9 days',
+        '2 weeks',
+        '9 weeks',
+        '6 months',
+        '23 months',
+        '2 years',
+        '2½ years',
       ]);
+    });
+
+    test('never rounds up into the next unit: 13 weeks from the first of a month are its whole months, a month short of a year more is still the half', () => {
+      expect([durationSaid(toTimestamp('2006-06-01'), toTimestamp('2006-08-31')), durationSaid(toTimestamp('2006-06-01'), toTimestamp('2006-08-30'))]).toEqual([
+        '2 months',
+        '12 weeks',
+      ]);
+      expect(durationSaid(toTimestamp('2000-01-15'), toTimestamp('2002-07-14'))).toBe('2 years');
     });
   });
 
@@ -88,12 +109,19 @@ describe('CaptionUtils', () => {
   });
 
   describe('captionOf', () => {
-    test('says a line opens, extended from the station it grows from to the last, naming the stations it opens as they were called then', () => {
+    test('says a line extended, from the station it grows from to the last, naming the stations it opens as they were called then', () => {
       // D opened in 1910 under its name then, Old D; red runs through C, but calls there only from 1920.
-      expect(captionAfter(tinyNetwork(), '1905-01-01')).toMatchObject({
+      expect(captionAfter(tinyNetwork(), '1905-01-01')).toEqual({
         kind: 'open',
-        title: 'Red line extended',
-        subtitle: 'B – Old D',
+        time: toTimestamp('1910-01-01'),
+        kicker: 'Extended',
+        title: 'B – Old D',
+        detail: null,
+        until: null,
+        color: { light: '#ff0000', dark: '#ff0000' },
+        line: lineId('red'),
+        lineName: 'Red line',
+        badge: null,
         stations: ['Old D'],
       });
     });
@@ -108,7 +136,7 @@ describe('CaptionUtils', () => {
         lines: { [lineId('blue')]: { open: '1935-01-01' } },
         coordinates: [network.stations[stationId('c')]!.coordinate, network.stations[stationId('e')]!.coordinate],
       });
-      expect(captionAfter(network, '1934-01-01')).toMatchObject({ title: 'Blue line extended', subtitle: 'B – E' });
+      expect(captionAfter(network, '1934-01-01')).toMatchObject({ kicker: 'Extended', title: 'B – E' });
     });
 
     test('names an extension ending where its line does not call yet by its last stop', () => {
@@ -130,79 +158,114 @@ describe('CaptionUtils', () => {
           coordinates: [network.stations[stationId('e')]!.coordinate, network.stations[stationId('f')]!.coordinate],
         },
       );
-      expect(captionAfter(network, '1934-01-01')).toMatchObject({ title: 'Blue line extended', subtitle: 'B – E' });
+      expect(captionAfter(network, '1934-01-01')).toMatchObject({ kicker: 'Extended', title: 'B – E' });
     });
 
-    test('says a line opens though another already runs there, and one back on track it left reopens after how long', () => {
+    test('says a line opens though another already runs there, and one back on track it left is back in service after how long', () => {
       // B and C are both on the map: the stretch grows one way, from C, nearer the centre.
-      expect(captionAfter(tinyNetwork(), '1929-01-01')).toMatchObject({ title: 'Blue line opens', subtitle: 'C – B' });
-      expect(captionAfter(tinyNetwork(), '1944-01-01')).toMatchObject({ kind: 'resume', title: 'Blue line reopens after 5 years', subtitle: 'C – B' });
+      expect(captionAfter(tinyNetwork(), '1929-01-01')).toMatchObject({ kicker: 'Opens', title: 'C – B', detail: null, lineName: 'Blue line' });
+      expect(captionAfter(tinyNetwork(), '1944-01-01')).toMatchObject({
+        kind: 'resume',
+        kicker: 'Back in service',
+        title: 'C – B',
+        detail: 'after 5 years',
+        until: null,
+      });
     });
 
-    test('says for how long a section closes when its return is the next change, and closes when it will not return', () => {
+    test('says a closure for works by how long it lasts and the day it ends, the whole line where it leaves none open; and a closure for good', () => {
       expect(captionAfter(tinyNetwork(), '1939-01-01')).toEqual({
         kind: 'suspend',
         time: toTimestamp('1940-01-01'),
-        title: 'Blue line: section closes for 5 years',
-        subtitle: 'C – B',
+        kicker: 'Closed for works · whole line',
+        title: 'C – B',
+        detail: '5 years',
+        until: toTimestamp('1945-01-01'),
         color: { light: '#0000ff', dark: '#0000ff' },
         line: lineId('blue'),
+        lineName: 'Blue line',
+        badge: null,
         stations: [],
       });
-      expect(captionAfter(tinyNetwork(), '1949-01-01')).toMatchObject({ kind: 'close', title: 'Blue line: section closes', subtitle: 'C – B' });
+      expect(captionAfter(tinyNetwork(), '1949-01-01')).toMatchObject({ kind: 'close', kicker: 'Closed for good', title: 'C – B', detail: null, until: null });
     });
 
-    test('says until when a section closes when more plays before it returns: its month within two years, else its year', () => {
+    test('says a closure for works on part of a line without the whole line, whatever plays before its return', () => {
       const network = tinyNetwork();
-      network.stations[stationId('b')]!.formerNames = [{ name: 'Old B', until: '1940-06-01' }];
-      expect(captionAfter(network, '1939-01-01')).toMatchObject({ kind: 'suspend', title: 'Blue line: section closes until 1945' });
-      network.segments[1]!.lines[lineId('blue')]!.suspended = [{ from: '1940-01-01', until: '1941-03-01' }];
-      expect(captionAfter(network, '1939-01-01')).toMatchObject({ kind: 'suspend', title: 'Blue line: section closes until March 1941' });
+      network.segments[2]!.lines[lineId('red')]!.suspended = [{ from: '1931-01-01', until: '1931-03-01' }];
+      expect(captionAfter(network, '1930-12-01')).toMatchObject({
+        kind: 'suspend',
+        kicker: 'Closed for works',
+        detail: '8 weeks',
+        until: toTimestamp('1931-03-01'),
+      });
     });
 
-    test('says a station opens on its line, and on every line it opens on', () => {
+    test('says a station opens on its line, naming the others it opens on', () => {
       expect(captionAfter(tinyNetwork(), '1915-01-01')).toEqual({
         kind: 'infill',
         time: toTimestamp('1920-06-01'),
-        title: 'C opens',
-        subtitle: 'on the Red line',
+        kicker: 'New station',
+        title: 'C',
+        detail: null,
+        until: null,
         color: { light: '#ff0000', dark: '#ff0000' },
         line: lineId('red'),
+        lineName: 'Red line',
+        badge: null,
         stations: ['C'],
       });
       const network = tinyNetwork();
       network.stations[stationId('c')]!.infill = { [lineId('red')]: '1935-01-01', [lineId('blue')]: '1935-01-01' };
-      expect(captionAfter(network, '1934-01-01')).toMatchObject({ subtitle: 'on the Red line and Blue line' });
+      expect(captionAfter(network, '1934-01-01')).toMatchObject({ detail: 'on the Red line and Blue line' });
     });
 
-    test('says a station closes on the line that stops calling there', () => {
+    test('says a station closes for good on the line that stops calling there', () => {
       expect(captionAfter(tinyNetwork(), '1959-01-01')).toMatchObject({
         kind: 'stationClose',
         time: toTimestamp('1960-01-01'),
-        title: 'D closes',
-        subtitle: 'on the Red line',
+        kicker: 'Closed for good',
+        title: 'D',
+        detail: null,
         stations: [],
       });
     });
 
-    test('says a station closes until its spell ends, and reopens after it', () => {
+    test('says a station closed for works for how long, until when, and back in service after it', () => {
       const network = tinyNetwork();
       network.stations[stationId('b')] = {
         ...network.stations[stationId('b')]!,
         suspended: { [lineId('red')]: [{ from: '1915-03-15', until: '1926-07-19' }] },
       };
-      expect(captionAfter(network, '1915-01-01')).toMatchObject({ kind: 'stationSuspend', title: 'B closes until 1926', stations: [] });
-      expect(captionAfter(network, '1926-01-01')).toMatchObject({ kind: 'stationResume', title: 'B reopens after 11 years', stations: ['B'] });
+      expect(captionAfter(network, '1915-01-01')).toMatchObject({
+        kind: 'stationSuspend',
+        kicker: 'Closed for works',
+        title: 'B',
+        detail: '11 years',
+        until: toTimestamp('1926-07-19'),
+        stations: [],
+      });
+      expect(captionAfter(network, '1926-01-01')).toMatchObject({
+        kind: 'stationResume',
+        kicker: 'Back in service',
+        title: 'B',
+        detail: 'after 11 years',
+        stations: ['B'],
+      });
     });
 
     test('says what a station was called and is now', () => {
       expect(captionAfter(tinyNetwork(), '1924-01-01')).toEqual({
         kind: 'rename',
         time: toTimestamp('1925-01-01'),
-        title: 'Old D renamed',
-        subtitle: 'now D',
+        kicker: 'Renamed',
+        title: 'Old D → D',
+        detail: null,
+        until: null,
         color: { light: '#ff0000', dark: '#ff0000' },
         line: lineId('red'),
+        lineName: 'Red line',
+        badge: null,
         stations: ['D'],
       });
     });
@@ -213,21 +276,31 @@ describe('CaptionUtils', () => {
       network.stations[stationId('c')]!.formerNames = [{ name: 'Old C', until: '1925-01-01' }];
       expect(captionAfter(network, '1924-01-01')).toMatchObject({
         kind: 'rename',
-        title: '3 stations renamed',
-        subtitle: 'now B, C and D',
+        title: '3 stations',
+        detail: 'now B, C and D',
         stations: ['B', 'C', 'D'],
       });
     });
 
     test("says a line takes its own identity in the data's words", () => {
-      expect(captionAfter(tinyNetwork(), '1989-01-01')).toEqual({
+      expect(captionAfter(tinyNetwork(), '1989-01-01')).toMatchObject({
         kind: 'identity',
         time: toTimestamp('1990-01-01'),
+        kicker: 'Lines redrawn',
         title: 'Pink becomes its own line',
-        color: { light: '#ff88cc', dark: '#ff88cc' },
+        detail: null,
         line: lineId('pink'),
         stations: [],
       });
+    });
+
+    test("writes a line's name in its badge where it is a code, never where it is a word", () => {
+      const network = tinyNetwork();
+      network.lines[lineId('red')]!.name = 'R2';
+      expect([captionAfter(network, '1905-01-01'), captionAfter(network, '1929-01-01')].map(({ lineName, badge }) => [lineName, badge])).toEqual([
+        ['R2 line', 'R2'],
+        ['Blue line', null],
+      ]);
     });
   });
 

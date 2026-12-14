@@ -1,3 +1,4 @@
+import { inkOn } from '@raillineage/core/color.utils';
 import { decadeOf, monthYearOf, yearOf } from '@raillineage/core/date.utils';
 import type { LineColor, NetworkStats } from '@raillineage/network/facts.types';
 import { shareNumberOf } from '~/utils/count.utils';
@@ -36,6 +37,15 @@ export const counted = (count: number, noun: string): string => `${formatNumber(
  * @returns A `light-dark()` colour.
  */
 export const lineColor = (color: LineColor): string => `light-dark(${color.light}, ${color.dark})`;
+
+/**
+ * The ink that reads on a line's colour, as a mark written on it is, in whichever theme the page is in:
+ * dark on a light colour, white on a dark one (`inkOn`).
+ *
+ * @param color - The line's colour in each theme.
+ * @returns A `light-dark()` colour.
+ */
+export const lineInk = (color: LineColor): string => lineColor({ light: inkOn(color.light), dark: inkOn(color.dark) });
 
 /**
  * A share as a whole percentage, or with one decimal while it is under 10.

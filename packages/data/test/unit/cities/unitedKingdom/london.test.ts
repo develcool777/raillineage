@@ -129,7 +129,7 @@ describe('London', () => {
     const extended = stepsOn('1920-08-03').find(step => step.kind === 'open' && step.line === 'central');
     if (extended?.kind !== 'open') throw new Error('the Central line reaches Ealing Broadway on 3 August 1920');
     expect(timeline.growths.growthOf(extended).reach[0]?.station).toBe('white-city');
-    expect(facts.change(extended.index).subtitle).toBe('Wood Lane – Ealing Broadway');
+    expect(facts.change(extended.index).title).toBe('Wood Lane – Ealing Broadway');
   });
 
   test('closes City Road in 1922 on its running line, then suspends the City & South London under it', () => {

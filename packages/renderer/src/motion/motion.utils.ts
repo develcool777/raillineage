@@ -1,9 +1,9 @@
+import { channelsOf } from '@raillineage/core/color.utils';
 import type { LngLat } from '@raillineage/core/geometry.types';
 import { mercatorY } from '@raillineage/core/geometry.utils';
 import { required } from '@raillineage/core/required.utils';
 import { atZoom } from '../layers/style.utils';
 import type { Palette } from '../layers/theme.types';
-import { channelsOf } from '../support/drawing.utils';
 import { MAP_TILE_PX, MAX_SIDE_STEPS, SEGMENT_CORNERS, SIDE_OVERLAP, STROKE_VERTEX_FLOATS } from './motion.constants';
 import type { MotionView, Mover, MoverStyle, Rgb, StrokePass, StrokeVertices, VertexRun } from './motion.types';
 

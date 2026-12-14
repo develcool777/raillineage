@@ -14,8 +14,8 @@
       <div data-slot="wrapper" :class="classes.wrapper()">
         <ListRow class="-mt-1 mb-2 flex-col items-start gap-0 px-2 py-1" @click="emit('pick')">
           <span class="text-dimmed text-xs/5 tabular-nums">{{ change.time === null ? 'Plan' : yearOf(change.time) }}</span>
-          <span class="text-highlighted text-sm leading-5 font-medium">{{ title ?? change.title }}</span>
-          <span v-if="change.subtitle" class="text-muted text-sm leading-5">{{ change.subtitle }}</span>
+          <span class="text-highlighted text-sm leading-5 font-medium">{{ heading ?? changeHeadingOf(change) }}</span>
+          <span class="text-muted text-sm leading-5">{{ changeSubjectOf(change) }}</span>
         </ListRow>
       </div>
     </div>
@@ -31,18 +31,18 @@
   import { useAppConfig } from '#imports';
   import { TIMELINE_GAP, TIMELINE_SIZE } from '~/features/explorer/changes/changes.constants';
   import type { ChangeState } from '~/features/explorer/changes/changes.types';
-  import { changeMarkOf } from '~/utils/changes.utils';
+  import { changeHeadingOf, changeMarkOf, changeSubjectOf } from '~/utils/changes.utils';
   import { lineColor } from '~/utils/format.utils';
 
   defineProps<{
-    /** The change: its date, title and lines. */
+    /** The change: its date, what happened, to what, and its line. */
     change: ChangeInfo;
     /** Done, the current change, or still ahead (none). */
     state: ChangeState;
     /** The last of its run: no line on to the next. */
     last: boolean;
-    /** A shorter title, where the context says the rest (a line's own view). */
-    title?: string;
+    /** A shorter heading, where the context says the rest (a line's own view). */
+    heading?: string;
   }>();
   const emit = defineEmits<{ pick: [] }>();
 
@@ -57,7 +57,7 @@
    * @returns The dot's colours.
    */
   const dotStyleOf = (change: ChangeInfo) => {
-    if (changeMarkOf(change.kind) === 'closure') return { borderColor: 'var(--ui-text-dimmed)' };
+    if (changeMarkOf(change) === 'closure') return { borderColor: 'var(--ui-text-dimmed)' };
     const color = lineColor(change.color);
     if (change.time === null) return { borderColor: color };
     return { borderColor: color, background: color };

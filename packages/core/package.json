@@ -12,6 +12,7 @@
   "exports": {
     "./brand.types": "./src/brand.types.ts",
     "./collection.utils": "./src/collection.utils.ts",
+    "./color.utils": "./src/color.utils.ts",
     "./date.types": "./src/date.types.ts",
     "./date.utils": "./src/date.utils.ts",
     "./geometry.constants": "./src/geometry.constants.ts",

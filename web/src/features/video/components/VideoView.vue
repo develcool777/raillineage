@@ -22,7 +22,12 @@
       <VideoYear v-if="store.time" :time="store.time" :plan="store.plan" :shown="store.layers.year" :totals="store.layers.totals" class="mr-[2.5vmin]" />
       <VideoTodayPanels v-if="store.insights" :insights="store.insights" :motion="store.insightsMotion" class="min-h-0 flex-1" />
     </div>
-    <VideoCaption v-if="store.caption" :step="store.caption" :shown="store.layers.caption" />
+    <VideoCaption
+      v-if="store.caption"
+      :step="store.caption"
+      :shown="store.layers.caption"
+      :planName="store.plan?.name ?? 'Plan'"
+      :size="store.cut === 'short' ? 'short' : 'video'" />
     <VideoHistoryPanels v-if="store.insights" :insights="store.insights" :motion="store.insightsMotion" />
     <VideoPlanEnd
       v-if="store.plan && store.planGain"

@@ -6,7 +6,7 @@
         :change
         :state="changeState(change.index, current ?? null)"
         :last="position === changes.length - 1"
-        :title="titleOf?.(change)"
+        :heading="headingOf?.(change)"
         @pick="emit('pick', change.index)" />
     </li>
   </ul>
@@ -21,8 +21,8 @@
     changes: ChangeInfo[];
     /** The change the map is at, by its position in the whole timeline; none before the first. */
     current?: number | null;
-    /** A shorter title for each, where the context says the rest (a line's own view). */
-    titleOf?: (change: ChangeInfo) => string;
+    /** A shorter heading for each, where the context says the rest (a line's own view). */
+    headingOf?: (change: ChangeInfo) => string;
   }>();
   const emit = defineEmits<{ pick: [index: number] }>();
 </script>

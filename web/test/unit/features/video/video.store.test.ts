@@ -1,12 +1,12 @@
 import { keysOf } from '@raillineage/core/collection.utils';
 import { required } from '@raillineage/core/required.utils';
-import type { StepInfo } from '@raillineage/network/facts.types';
 import { AROUND_TINY } from '@raillineage/network/testing/boundaries';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import type { Network } from '@raillineage/schema/network.types';
 import { lineId } from '@raillineage/schema/testing/ids';
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, test } from 'vitest';
+import { changeAt } from '@test/support/factories/change.utils';
 import { timeAt } from '@test/support/factories/timeState.utils';
 import { mapOnStandIn, standInMap } from '@test/support/factories/transitMap.utils';
 import { SOUND_VOICES } from '~/features/video/sound/sound.constants';
@@ -107,7 +107,7 @@ describe('VideoStore', () => {
 
   test("asks for its sounds once started, timed from then: a swell as its title rises, a tick as a year goes by, a change as it starts to draw, each station as it appears on its line's instrument, a hum under a line growing", async () => {
     const { store } = await readyVideo();
-    const opening = { kind: 'open', time: null, title: 'A line', line: lineId('red'), stations: [] } as unknown as StepInfo;
+    const opening = changeAt(0, null);
     store.SET_STEP(opening);
     store.SET_STATIONS_SHOWN(1);
     expect(store.score.cues).toEqual([]);
