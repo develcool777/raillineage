@@ -83,6 +83,10 @@ test.
 regenerated), what the schema holds its track, stations and plans to, hidden lines and networks, the
 dates each city's test lists, and its outline. Read it before editing anything in `packages/data/cities/`.
 
+Before adding a city, auditing one, adding a plan, or acting on a report that a city's history is missing or wrong,
+invoke the `city-research` skill ([.claude/skills/city-research/](.claude/skills/city-research/SKILL.md)) and follow it:
+every kind of fact the format holds is researched, each with its source, before the first edit.
+
 ## Traps
 
 - `typescript` resolves to 6 through the override in `pnpm-workspace.yaml`: vue-tsc and `nuxt typecheck`
