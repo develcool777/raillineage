@@ -8,7 +8,6 @@ import {
   GROWING_SOURCE_MAX_ZOOM,
   LAYERS,
   LINE_LAYOUT,
-  PAUSE_BADGE_SPACING,
   PAUSE_IMAGES,
   PAUSED_OPACITY,
   PLANNED_DASHES,
@@ -30,28 +29,13 @@ const FULL_OPACITY = {
   [LAYERS.transferCore]: 1,
 } as const;
 
-/** A spell's badges along its track and beside stations, and their bars. */
-const PAUSE_BADGE_LAYERS = [LAYERS.pauseBadges, LAYERS.pauseBars, LAYERS.interchangePauseBadges, LAYERS.interchangePauseBars] as const;
+/** A line's pause badges beside stations, and their bars. */
+const PAUSE_BADGE_LAYERS = [LAYERS.interchangePauseBadges, LAYERS.interchangePauseBars] as const;
 
 /**
- * A spell's badges stand upright, whichever way its track runs, and take no room from the labels; one
- * falling where something over it is placed gives way: a station's name, a pill, a line's badge beside
- * a station. Its disc and its bars are images of one size, so they give way together.
- */
-const PAUSE_BADGE_LAYOUT = {
-  'symbol-placement': 'line',
-  'symbol-spacing': PAUSE_BADGE_SPACING,
-  'icon-size': byZoom(0.6, 1),
-  'icon-rotation-alignment': 'viewport',
-  'icon-pitch-alignment': 'viewport',
-  'icon-allow-overlap': false,
-  'icon-ignore-placement': true,
-} as const;
-
-/**
- * A line's badge beside a station, smaller, set off towards its track: turned with the map, bars and
- * all, so it stays on that side as the camera turns; standing up as the map tilts. Always drawn, it
- * takes its room from the badges along the track, placed after it.
+ * A line's badge beside a station, set off towards its track: turned with the map, bars and all, so it
+ * stays on that side as the camera turns; standing up as the map tilts. Always drawn, it takes its room
+ * from what is placed after it.
  */
 const INTERCHANGE_PAUSE_LAYOUT: SymbolLayerSpecification['layout'] = {
   'icon-size': byZoom(0.5, 0.85),
@@ -67,7 +51,7 @@ const PLANNED_WIDTHS = { usual: [2.2, 5.5], bold: [3.4, 8] } as const;
 
 /**
  * The network already on the map: every open line, with a soft glow beneath, track gone for good thin
- * and grey under them all, its stations grey dots, track closed for a spell faded in its place, with its pause badges (‖) along it and beside a station
+ * and grey under them all, its stations grey dots, track closed for a spell faded in its place, with a pause badge (‖) beside a station
  * where only the rest of its lines call,
  * planned track dashed in its line's colour, and transfers between
  * stations as links drawn like an interchange's ring.
@@ -91,7 +75,6 @@ export class NetworkLayer extends MapLayer {
     this.addSource(SOURCES.gone);
     this.addSource(SOURCES.goneStations);
     this.addSource(SOURCES.paused);
-    this.addSource(SOURCES.pauses);
     this.addSource(SOURCES.interchangePauses);
     this.addSource(SOURCES.lines);
     this.addSource(SOURCES.planned);
@@ -148,30 +131,13 @@ export class NetworkLayer extends MapLayer {
   }
 
   /**
-   * Adds a spell's badges along its track: a disc in its line's colour with bars (‖) on it in ink that
-   * reads there. Its pill is the `PillLayer`'s, over the stations.
+   * Adds a line's pause badges beside stations the rest of whose lines call: a disc in its line's colour
+   * with bars (‖) on it in ink that reads there. A stretch's pill is the `PillLayer`'s, over the stations.
    *
    */
   private installPauseBadges(): void {
     this.addImage(PAUSE_IMAGES.badge, pauseBadgeImage);
     this.addImage(PAUSE_IMAGES.bars, pauseBarsImage);
-    const along: FilterSpecification = ['==', ['geometry-type'], 'LineString'];
-    this.map.addLayer({
-      id: LAYERS.pauseBadges,
-      type: 'symbol',
-      source: SOURCES.pauses,
-      filter: along,
-      layout: { ...PAUSE_BADGE_LAYOUT, 'icon-image': PAUSE_IMAGES.badge },
-      paint: { 'icon-color': ['get', 'color'] },
-    });
-    this.map.addLayer({
-      id: LAYERS.pauseBars,
-      type: 'symbol',
-      source: SOURCES.pauses,
-      filter: along,
-      layout: { ...PAUSE_BADGE_LAYOUT, 'icon-image': PAUSE_IMAGES.bars },
-      paint: { 'icon-color': ['get', 'ink'] },
-    });
     this.map.addLayer({
       id: LAYERS.interchangePauseBadges,
       type: 'symbol',
@@ -237,7 +203,7 @@ export class NetworkLayer extends MapLayer {
     this.applyMarks();
   }
 
-  /** Sets a spell's badges' opacity: by the lines in focus, and as the step playing shows its own. */
+  /** Sets the pause badges' opacity: by the lines in focus, and as the step playing shows its own. */
   private applyMarks(): void {
     for (const layer of PAUSE_BADGE_LAYERS) this.map.setPaintProperty(layer, 'icon-opacity', marksOpacity(this.focused, this.marksShown));
   }
@@ -269,7 +235,6 @@ export class NetworkLayer extends MapLayer {
     this.setData(SOURCES.gone, snapshot.gone);
     this.setData(SOURCES.goneStations, snapshot.goneStations);
     this.setData(SOURCES.paused, snapshot.paused);
-    this.setData(SOURCES.pauses, snapshot.pauses);
     this.setData(SOURCES.interchangePauses, snapshot.interchangePauses);
     this.setData(SOURCES.planned, snapshot.planned);
     this.setData(SOURCES.transfers, snapshot.transfers);

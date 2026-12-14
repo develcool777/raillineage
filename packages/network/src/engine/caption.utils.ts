@@ -147,6 +147,14 @@ export const backSaid = (until: number): string => `until ${monthYearOf(until)}`
 const closedUntil = (what: string, until: number): string => (Number.isFinite(until) ? `${what} ${backSaid(until)}` : what);
 
 /**
+ * Track or a station closed for a spell, as the map says it: on a stretch's pill, under a station's name.
+ *
+ * @param until - The day it is back.
+ * @returns "closed until August 2006", or "closed".
+ */
+export const closedSaid = (until: number): string => closedUntil('closed', until);
+
+/**
  * What a station is at a moment, as the map writes it under its name (`stationStatusAt`): closed for a
  * spell, until when; its trains passing, until when; which of its lines are away, by their short names,
  * those back on one day together; or the year it closed for good.
@@ -158,7 +166,7 @@ const closedUntil = (what: string, until: number): string => (Number.isFinite(un
 export const stationStatusSaid = (index: NetworkIndex, status: StationStatus): string => {
   switch (status.kind) {
     case 'closed': {
-      return closedUntil('closed', status.until);
+      return closedSaid(status.until);
     }
     case 'passing': {
       return closedUntil('trains pass', status.until);

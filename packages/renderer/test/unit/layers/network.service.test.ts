@@ -11,8 +11,8 @@ import { emptyDrawing } from '../../../src/steps/animation.utils';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { playbackOf, renderStateOf } from '../../support/playback.utils';
 
-/** A spell's badges' layers: its discs, and their bars. */
-const PAUSE_BADGE_LAYERS = [LAYERS.pauseBadges, LAYERS.pauseBars];
+/** The pause badges' layers beside stations: their discs, and their bars. */
+const PAUSE_BADGE_LAYERS = [LAYERS.interchangePauseBadges, LAYERS.interchangePauseBars];
 
 describe('NetworkLayer', () => {
   test("draws a snapshot's lines, track gone and its stations, plans and transfers", () => {
@@ -27,7 +27,7 @@ describe('NetworkLayer', () => {
     expect(fake.data.get(SOURCES.gone)).toBe(snapshot.gone);
     expect(fake.data.get(SOURCES.goneStations)).toBe(snapshot.goneStations);
     expect(fake.data.get(SOURCES.paused)).toBe(snapshot.paused);
-    expect(fake.data.get(SOURCES.pauses)).toBe(snapshot.pauses);
+    expect(fake.data.get(SOURCES.interchangePauses)).toBe(snapshot.interchangePauses);
     expect(fake.data.get(SOURCES.planned)).toBe(snapshot.planned);
     expect(fake.data.get(SOURCES.transfers)).toBe(snapshot.transfers);
   });
@@ -85,7 +85,7 @@ describe('NetworkLayer', () => {
     const badgesOpacity = () => PAUSE_BADGE_LAYERS.map(id => fake.layers.get(id)?.paint['icon-opacity']);
     expect(fake.layers.get(LAYERS.paused)?.paint['line-opacity']).toBe(PAUSED_OPACITY);
     expect(badgesOpacity()).toEqual(PAUSE_BADGE_LAYERS.map(() => marksOpacity(null, 1)));
-    expect([fake.layers.get(LAYERS.pauseBadges)?.paint['icon-color'], fake.layers.get(LAYERS.pauseBars)?.paint['icon-color']]).toEqual([
+    expect(PAUSE_BADGE_LAYERS.map(id => fake.layers.get(id)?.paint['icon-color'])).toEqual([
       ['get', 'color'],
       ['get', 'ink'],
     ]);

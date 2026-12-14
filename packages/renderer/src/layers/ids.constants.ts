@@ -9,7 +9,6 @@ export const SOURCES = {
   gone: 'rt-gone',
   goneStations: 'rt-gone-stations',
   paused: 'rt-paused',
-  pauses: 'rt-pauses',
   interchangePauses: 'rt-interchange-pauses',
   pills: 'rt-pills',
   planned: 'rt-planned',
@@ -40,8 +39,6 @@ export const LAYERS = {
   planned: 'rt-planned',
   transferCasing: 'rt-transfer-casing',
   transferCore: 'rt-transfer-core',
-  pauseBadges: 'rt-pause-badges',
-  pauseBars: 'rt-pause-bars',
   interchangePauseBadges: 'rt-interchange-pause-badges',
   interchangePauseBars: 'rt-interchange-pause-bars',
   activeGlow: 'rt-active-glow',
@@ -95,9 +92,9 @@ export const OUT_OF_SERVICE_NAME_DIM = 0.45;
 export const PAUSED_OPACITY = 0.35;
 
 /**
- * The marks of a spell, as MapLibre takes them (`pauseImages`): a badge along its track, a disc in its
- * line's colour; the two bars (‖) on it, and on each of its stations out of service; their side and
- * pixels to a screen pixel. Drawn at 1 (`icon-size`), the badge is 16 pixels across, its bars 7 high.
+ * The marks of a spell, as MapLibre takes them (`pauseImages`): a line's badge beside a station, a disc
+ * in its line's colour; the two bars (‖) on it, and on each of its stations out of service; their side
+ * and pixels to a screen pixel. Drawn at 1 (`icon-size`), the badge is 16 pixels across, its bars 7 high.
  */
 export const PAUSE_IMAGES = { badge: 'rt-pause-badge', bars: 'rt-pause-bars', size: 48, pixelRatio: 2 } as const;
 
@@ -106,9 +103,6 @@ export const PAUSE_IMAGES = { badge: 'rt-pause-badge', bars: 'rt-pause-bars', si
  * (`icon-offset`, which grows with it as the map zooms): clear of an interchange's ring.
  */
 export const INTERCHANGE_PAUSE_OFFSET = 26;
-
-/** How far apart a spell's badges are along its track, pixels. */
-export const PAUSE_BADGE_SPACING = 160;
 
 /** Round ends and joins, so segments meet without seams. */
 export const LINE_LAYOUT = { 'line-cap': 'round', 'line-join': 'round' } as const;

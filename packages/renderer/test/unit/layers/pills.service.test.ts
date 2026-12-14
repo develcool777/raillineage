@@ -38,6 +38,8 @@ describe('PillLayer', () => {
       'both',
       true,
     ]);
+    // On one line: a character is under an em wide.
+    expect(pills?.layout['text-max-width']).toBeGreaterThanOrEqual('closed until September 2006'.length);
     expect([pills?.paint['text-color'], pills?.paint['icon-color'], pills?.paint['icon-halo-color']]).toEqual([
       PALETTES.dark.label,
       PALETTES.dark.labelHalo,

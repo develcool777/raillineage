@@ -8,7 +8,7 @@ import { FrameRenderer } from '../../../src/layers/frame.service';
 import { LAYERS, SOURCES } from '../../../src/layers/ids.constants';
 import { ActiveStepLayer, NetworkLayer } from '../../../src/layers/network.service';
 import { PillLayer } from '../../../src/layers/pills.service';
-import type { FeatureCollection, LineFeature, NetworkSnapshot, PauseFeature, PauseProperties, PointFeature } from '../../../src/layers/snapshot.types';
+import type { FeatureCollection, LineFeature, NetworkSnapshot, PauseProperties, PointFeature } from '../../../src/layers/snapshot.types';
 import { StationLayer } from '../../../src/layers/stations.service';
 import { PALETTES } from '../../../src/layers/theme.constants';
 import { TRAIN_STYLE } from '../../../src/layers/trains.constants';
@@ -251,7 +251,7 @@ describe('FrameRenderer', () => {
     const { frames, fake, playback } = framesOn('1935-01-01');
     const { player } = playback;
     const suspension = playback.timeline.steps.find(step => step.kind === 'suspend')!;
-    const shown = () => fake.layers.get(LAYERS.pauseBadges)?.paint['icon-opacity'];
+    const shown = () => fake.layers.get(LAYERS.pills)?.paint['text-opacity'];
     player.seek(playback.facts.playheads.before(suspension.index));
     frames.draw(0, null);
     player.play();
@@ -260,17 +260,18 @@ describe('FrameRenderer', () => {
     for (let tick = 0; tick < 400 && (player.phase === 'pre' || player.progress < 0.5); tick++) player.tick(1 / 60);
     frames.draw(16, null);
     expect(player.phase).toBe('draw');
-    // Its badges along its track, and beside B, where red still calls.
+    // Its pill, and its badge beside B, where red still calls.
     expect(
-      [SOURCES.pauses, SOURCES.interchangePauses].flatMap(source => fake.featuresIn<PauseFeature>(source).map(feature => feature.properties.stepping)),
+      [SOURCES.pills, SOURCES.interchangePauses].flatMap(source =>
+        fake.featuresIn<PointFeature<Pick<PauseProperties, 'stepping'>>>(source).map(feature => feature.properties.stepping),
+      ),
     ).toEqual([true, true]);
     expect(shown()).toEqual(['*', 1, ['case', ['get', 'stepping'], expect.closeTo(0), 1]]);
     expect(fake.layers.get(LAYERS.interchangePauseBadges)?.paint['icon-opacity']).toEqual(shown());
-    expect(fake.layers.get(LAYERS.pills)?.paint['text-opacity']).toEqual(shown());
     for (let tick = 0; tick < 400 && (player.phase !== 'hold' || player.holdProgress < PAUSE_MARKS_FADE); tick++) player.tick(1 / 60);
     frames.draw(32, null);
     expect(shown()).toEqual(['*', 1, ['case', ['get', 'stepping'], 1, 1]]);
-    expect(fake.featuresIn<PointFeature<PauseProperties>>(SOURCES.pills).map(feature => feature.properties.label)).toEqual(['until January 1945']);
+    expect(fake.featuresIn<PointFeature<PauseProperties>>(SOURCES.pills).map(feature => feature.properties.label)).toEqual(['closed until January 1945']);
   });
 
   test('builds the map again only as a step asks something new of it: a rename, a station, asks nothing', () => {
