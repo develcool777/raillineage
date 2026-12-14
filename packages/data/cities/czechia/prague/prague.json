@@ -325,7 +325,7 @@
     "prague-2070": {
       "name": "Prague 2070",
       "status": "concept",
-      "description": "A concept for Prague's metro in 2070, not a city plan: what the city has planned and more, 65 km in the 44 years to 2070, as much as Prague built in its first 41 (1974–2015), with each line within the city's limits. Line D runs as it is being built from Depo Písnice to Náměstí Míru, on under Hlavní nádraží to Náměstí Republiky as the city plans, and then north under the Vltava to Letná and across again to Troja, Bohnice and Čimice, the estates of the north-west that no metro reaches. Line E is the city's half ring from Smíchovské nádraží under the river to Podolí, Pankrác, Bohdalec, Eden, Želivského, the Žižkov freight station, Libeň and Vysočany to Letňany and Terminál Sever; it stops at Podolí rather than Kavčí hory, and climbs to Letňany rather than Prosek, where its stations would have to be deeper than any in Prague. Line A goes on from Motol to Bílá Hora and Řepy, line C from Háje to Petrovice and Uhříněves station, and line B to a station at its Zličín depot in the west and on from Černý Most to Horní Počernice station in the east, as Horní Počernice and its neighbours asked in 2026. A new line F runs across the south-east on its plateau, never down to the river: from Modřany through Lhotka and Kamýk to line D at Nové Dvory, Kunratice, line C at Chodov, Záběhlice and Hostivař to line A and its depot at Depo Hostivař, and on north through Malešice to line B at Hloubětín. Barrandov keeps its tram: 110 m above the Vltava, a line from it could not get under the river.",
+      "description": "A concept for Prague's metro in 2070, not a city plan: what the city has planned and more, 66 km in the 44 years to 2070, about the 65 km Prague built in its first 41 (1974–2015), with each line within the city's limits. Line D runs as it is being built from Depo Písnice to Náměstí Míru, on under Hlavní nádraží to Náměstí Republiky as the city plans, and then north under the Vltava to Letná and across again to Troja, Bohnice and Čimice, the estates of the north-west that no metro reaches. Line E is the city's half ring from Smíchovské nádraží under the river to Podolí, Pankrác, Bohdalec, Eden, Želivského, the Žižkov freight station, Libeň and Vysočany to Letňany and Terminál Sever; it stops at Podolí rather than Kavčí hory, and climbs to Letňany rather than Prosek, where its stations would have to be deeper than any in Prague. Line A goes on from Motol to Bílá Hora and Řepy, line C from Háje to Petrovice and Uhříněves station, and line B to a station at its Zličín depot in the west and on from Černý Most along Náchodská through Horní Počernice to Ve Žlíbku in the east, as Horní Počernice and its neighbours asked in 2026. A new line F runs across the south-east on its plateau, never down to the river: from Modřany through Lhotka and Kamýk to line D at Nové Dvory, Kunratice, line C at Chodov, Záběhlice and Hostivař to line A and its depot at Depo Hostivař, and on north through Malešice to line B at Hloubětín. Barrandov keeps its tram: 110 m above the Vltava, a line from it could not get under the river.",
       "lines": {
         "d": {"name":"D","names":{"cs":"Linka D"},"network":"metro","mode":"metro","color":"#0098D8"},
         "e": {"name":"E","names":{"cs":"Linka E"},"network":"metro","mode":"metro","color":"#8E44AD"},
@@ -335,6 +335,7 @@
         "bila-hora": {"name":"Bílá Hora","coordinate":[14.32335,50.07571]},
         "bohdalec": {"name":"Bohdalec","coordinate":[14.4655,50.059]},
         "bohnice": {"name":"Bohnice","coordinate":[14.4185,50.133]},
+        "bozanovska": {"name":"Božanovská","coordinate":[14.59762,50.11272]},
         "brumlovka": {"name":"Brumlovka","coordinate":[14.45488,50.04801]},
         "chmelnice": {"name":"Chmelnice","coordinate":[14.4864,50.09252]},
         "cimice": {"name":"Čimice","coordinate":[14.43,50.1395]},
@@ -350,7 +351,6 @@
         "libus": {"name":"Libuš","coordinate":[14.45584,50.00998]},
         "malesice": {"name":"Malešice","coordinate":[14.508,50.0835]},
         "modrany": {"name":"Modřany","coordinate":[14.41772,50.00578]},
-        "nadrazi-horni-pocernice": {"name":"Horní Počernice Station","names":{"cs":"Nádraží Horní Počernice"},"coordinate":[14.6111,50.1122]},
         "nadrazi-krc": {"name":"Krč Station","names":{"cs":"Nádraží Krč"},"coordinate":[14.4454,50.03517]},
         "nadrazi-liben": {"name":"Libeň Station","names":{"cs":"Nádraží Libeň"},"coordinate":[14.50267,50.10193]},
         "nadrazi-uhrineves": {"name":"Uhříněves Station","names":{"cs":"Nádraží Uhříněves"},"coordinate":[14.6043,50.0306]},
@@ -365,6 +365,7 @@
         "sidliste-repy": {"name":"Řepy Housing Estate","names":{"cs":"Sídliště Řepy"},"coordinate":[14.29894,50.06522]},
         "terminal-sever": {"name":"Terminál Sever","coordinate":[14.5165,50.1335]},
         "troja": {"name":"Troja","coordinate":[14.43,50.117]},
+        "ve-zlibku": {"name":"Ve Žlíbku","coordinate":[14.62559,50.11751]},
         "zabehlice": {"name":"Záběhlice","coordinate":[14.497,50.051]}
       },
       "sections": [
@@ -375,7 +376,7 @@
         {"line":"d","stations":["namesti-miru","hlavni-nadrazi","namesti-republiky"]},
         {"line":"d","stations":["namesti-republiky","letenske-namesti","troja","bohnice","cimice"]},
         {"line":"b","stations":["zlicin","depo-zlicin"]},
-        {"line":"b","stations":["cerny-most","nadrazi-horni-pocernice"]},
+        {"line":"b","stations":["cerny-most","bozanovska","ve-zlibku"]},
         {"line":"e","stations":["smichovske-nadrazi","podoli","pankrac","brumlovka","bohdalec","eden","zelivskeho"]},
         {"line":"e","stations":["zelivskeho","nakladove-nadrazi-zizkov","chmelnice","nadrazi-liben","vysocanska","letnany","terminal-sever"]},
         {"line":"a","stations":["nemocnice-motol","bila-hora","sidliste-repy"]},
