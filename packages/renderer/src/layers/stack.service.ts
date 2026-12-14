@@ -5,6 +5,7 @@ import { MotionLayer } from '../motion/motion.service';
 import { CoverageLayer } from '../overlay/coverage.service';
 import { ReachLayer } from '../overlay/reach.service';
 import { RouteLayer } from '../overlay/route.service';
+import type { ShownAt } from '../playback/player.types';
 import { basemapFont, recolorBasemap, showBasemapLabels } from './basemap.utils';
 import { BuildingsLayer } from './buildings.service';
 import type { MapLayer } from './layer.service';
@@ -42,7 +43,7 @@ export class MapLayers {
   /** The map they are drawn on. */
   private readonly map: MapLibreMap;
 
-  public constructor(map: MapLibreMap, engine: () => NetworkEngine, clock: () => number) {
+  public constructor(map: MapLibreMap, engine: () => NetworkEngine, shown: () => ShownAt) {
     this.map = map;
     this.network = new NetworkLayer(map);
     this.activeStep = new ActiveStepLayer(map);
@@ -56,7 +57,10 @@ export class MapLayers {
     this.stations = new StationLayer(
       map,
       station => engine().index.coordOf(station),
-      station => engine().index.stationNames(station, clock()),
+      station => {
+        const { cursor, time } = shown();
+        return engine().timeline.names.stop(station, cursor, time);
+      },
       (first, second) => engine().index.compareLines(first, second),
     );
   }

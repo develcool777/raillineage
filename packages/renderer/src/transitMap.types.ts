@@ -5,15 +5,8 @@ import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
 
-/** `follow` frames each change, `overview` the change plus the network so far, `free` leaves the camera alone. */
+/** `follow` goes to each change and frames it, as close as it fits; `overview` the change plus the network so far; `free` leaves the camera alone. */
 export type CameraMode = 'follow' | 'overview' | 'free';
-
-/**
- * In 3D, the changes a camera following playback comes down to street level for: every one, or only a
- * stretch opening or closing for good, which it rides along; any other, a spell's stretch too, it frames
- * from above, still tilted, the streets round it in view, and moves on.
- */
-export type StreetLevel = 'every' | 'stretches';
 
 /** How the map is seen: flat from above, or tilted in 3D, the city's buildings standing as the camera comes down. */
 export type ViewMode = '2d' | '3d';
@@ -63,8 +56,6 @@ export type MapProps = {
   speed: number;
   /** How the camera follows playback. */
   camera: CameraMode;
-  /** In 3D, following playback, the changes the camera comes down to street level for. */
-  streetLevel: StreetLevel;
   /**
    * In 3D, following playback, whether the camera turns slowly round what it looks at while playback
    * plays and nothing else moves it (a change held, or none playing), so the picture never stands still.

@@ -1,14 +1,11 @@
-/** Closest zoom when following one change. */
-export const FOLLOW_MAX_ZOOM = 13.5;
-
 /** Closest zoom when framing the network around a change. */
 export const OVERVIEW_MAX_ZOOM = 12.5;
 
 /** The camera stays where it is when what a change touches is in view and its zoom is within this of the framing's. */
 export const ZOOM_SLACK = 1;
 
-/** Following a lone station, the camera keeps its zoom between this and `FOLLOW_MAX_ZOOM`: it pans, not dives. */
-export const STATION_MIN_ZOOM = 12;
+/** A point this far past an edge of the view still counts as in it, pixels: a fit lays what it frames on the edges, give or take a rounding. */
+export const EDGE_SLACK_PX = 1;
 
 /** Shortest a camera move takes, ms, whatever the speed: quicker is a jolt. */
 export const MIN_MOVE_MS = 700;
@@ -26,11 +23,12 @@ export const VIEW_3D_ENTRY_ZOOM = 15;
 export const VIEW_TILT_MS = 1200;
 
 /**
- * Following a line in 3D, how close the camera is: one zoom for every stretch, long or short, so the
- * streets pass at the line's pace alike; street level, where the buildings stand. A station's close-up
+ * Street level, where the buildings stand: the closest the camera comes to a change it follows, on the
+ * flat map and in 3D, framing it as close as it fits; in 3D, how close it rides along a line, one zoom
+ * for every stretch, long or short, so the streets pass at the line's pace alike. A station's close-up
  * (`closeUp`) comes down to it too.
  */
-export const CHASE_ZOOM = 15.5;
+export const CLOSE_UP_ZOOM = 15.5;
 
 /**
  * In 3D, how long the camera's flight to where a change starts takes for each km it crosses, ms at 1×:

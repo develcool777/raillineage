@@ -36,7 +36,7 @@ A new stretch grows as a train runs (`steps/animation.utils.ts`): it speeds up o
 one pace (`GROWTH_PACE`: 2.5 km/s from above, 0.8 km/s in 3D), brakes into the next new station and
 waits there a beat (0.3 s, 0.6 s in 3D). Its time is its length and its stations, never squeezed or
 stretched, and every stretch, 500 m or 5 km, moves alike. A station the track only passes, opening
-later, is no stop. In 3D the camera follows the front at one zoom (`CHASE_ZOOM`), so the streets pass
+later, is no stop. In 3D the camera follows the front at one zoom (`CLOSE_UP_ZOOM`), so the streets pass
 at the line's pace on every stretch: it keeps the front's pace on the whole, over a moment either side
 (`chaseKmAt`), so it glides past each station the front stops at, never stopping and starting with it;
 it sits on the line's middle over a short stretch round where it is, so a sharp bend is rounded, and
@@ -45,12 +45,13 @@ faces from a little behind to a little ahead, so it turns before a bend, smoothl
 city lies below as its streets' pattern (`CHASE_FLIGHT_PEAK_ZOOM`), and down there, the farther the
 longer (`CHASE_FLIGHT_MS_PER_KM`), never cutting; it faces as it did all the way, and turns to face
 the change as it grows, as a turn on top of the flight swings the whole city round at once, which a
-video's 1080p copy smears. Told to keep street level for stretches (`streetLevel:
-'stretches'`), it rides along only a stretch opening or closing for good (`StepAnimation.ridden`), and
-frames any other change, a spell's stretch, a station, a rename, lines' colours, from above as the flat
-map does, still tilted. A spell's stretch is framed with the rest of its line, as the map stands when
-it is suspended or back, so it reads as a part of that line: the same whole line both ways, so from a
-spell to its return the camera stays put. Told to drift
+video's 1080p copy smears. How each kind of change plays is said once, for every map that plays it,
+the explorer's and a video's alike (`CHANGE_PLAYS`): whether it is ridden, and its times. Following,
+the camera goes to every change, one after another, and frames the change itself as close as it fits,
+down to street level (`CLOSE_UP_ZOOM`), on the flat map and in 3D: in 3D it rides along a stretch
+opening or closing for good (`StepAnimation.ridden`), and frames any other, a spell's stretch, a
+station, a station renamed, lines' colours, as the flat map does, still tilted. A spell's stretch is the
+same both ways, so from a spell to its return the camera stays put. Told to drift
 (`drift`), it turns slowly round what it looks at whenever playback plays and the line stands still
 (held once grown, or none growing), easing in from still (`driftOf`), so the picture never freezes;
 paused, it keeps still. The minimap, a second map, takes the line
@@ -61,7 +62,7 @@ over what it leaves: track gone for good thin and grey under every line, in no l
 (`Palette.gone`), where no line runs on, its stations shrunk to grey dots as theirs fade, there for good after (`closedForGood`). The stretch stands whole until the front starts on it, the 3D camera following it facing the way it runs, and each
 station it takes off the map fading while the front stops there. A spell's stretch, suspended or back
 after it (`suspend`, `resume`), is never ridden: its front sweeps it end to end in one fixed time
-(`STEP_TIMES`), easing in and out, however long it is, its colour draining to its own faded
+(`CHANGE_PLAYS`), easing in and out, however long it is, its colour draining to its own faded
 (`PAUSED_OPACITY`), in its place, its line keeping its side on shared track, which stays through whatever
 plays until the line is back, and lighting up along it again as it returns. While it is away, its marks
 say so: pause badges (‖) along it, a disc in its line's colour with bars in ink that reads on it
@@ -92,13 +93,17 @@ smaller, in the basemap's italic and a shade softer (`localLabel`), so they read
 language. A name sits right of its dot; one the map may leave out for want of room (a station's label, a
 reach's, a route's passed stop) tries the other sides when that is taken (`NAME_SIDES`), so a crowded name
 moves rather than goes. A label names, no more: what a change does is its caption's to say. A station changing of its own, opening or closing on lines running
-through it, for good or for a spell, or renamed, has a card instead while its change plays
+through it, for good or for a spell, has a card instead while its change plays
 (`stationCardLabel`, the `rt-station-cards` layer): its text on a box in the labels' halo colour, what
 it does over its name, in the network's words, as its caption says it (`StationChange`, from
-`stationChangesOf`: `CLOSES UNTIL 1926`, `REOPENS AFTER 11 YEARS`, `RENAMED`), in a colour for each kind
-(`Palette.changes`); renamed, its old name dimmed; its name large. A day's renames are carded at once
-and held a while longer for each (`RENAMED_STATION_SECONDS`); the camera keeps room to the right of
-any change's cards (`StepAnimation.cameraRoom`, `STATION_CARD_ROOM`); the box is one image MapLibre
+`stationChangesOf`: `CLOSES UNTIL 1926`, `REOPENS AFTER 11 YEARS`), in a colour for each kind
+(`Palette.changes`); its name large. A station renamed keeps its own label, which changes in place
+while its rename plays (`stationLabel`): its new name in the basemap's bold, the one it had struck
+through under it in the colour of a rename (`struckThrough`), then its name alone; a day's renames play
+one by one, each its own step. A station is named as the map shows the changes (`Player.shownAt`): those
+done and the one playing once it is on the map, past the camera's lead-in (`Player.drawing`), so one renamed later the same day keeps its old name until its turn
+(`timeline.names`). The camera keeps room to the right of a change's cards and of a renamed
+station's label (`StepAnimation.cameraRoom`, `STATION_CARD_ROOM`); the box is one image MapLibre
 colours and stretches round the text (`cardImage`, an SDF). A stretch's stations have no card, their
 change their line's, which its caption tells: while it plays they are named at any zoom, one closing
 named while its dot fades and a ring closes in on it, in the look every label has (`rt-new-labels`), so
@@ -187,7 +192,7 @@ src/
 ```
 
 The player and the map only ever talk to `StepAnimation`, one class for every kind of step: each kind's
-times are a row of `STEP_TIMES` (an opening's or a closure's for good, its stretch's), and `cameraPoints`, `baseAt` and `draw` a case each.
+play is a row of `CHANGE_PLAYS` (ridden or not, its times: one ridden takes its stretch's), and `cameraPoints`, `baseAt` and `draw` a case each.
 
 ## Limits
 

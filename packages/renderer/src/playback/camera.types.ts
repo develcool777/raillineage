@@ -17,5 +17,5 @@ export type Drift = {
   speed: number;
 };
 
-/** What the camera reads from the map's props: the room to keep clear, how it follows playback, how close and whether it drifts in 3D, the view, and the playback's speed. */
-export type CameraSettings = Pick<MapProps, 'padding' | 'camera' | 'streetLevel' | 'drift' | 'viewMode' | 'speed'>;
+/** What the camera reads from the map's props: the room to keep clear, how it follows playback, whether it drifts in 3D, the view, and the playback's speed. */
+export type CameraSettings = Pick<MapProps, 'padding' | 'camera' | 'drift' | 'viewMode' | 'speed'>;

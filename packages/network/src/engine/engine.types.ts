@@ -98,8 +98,8 @@ export type StationSuspendStep = StepBase & SpellBase & { kind: 'stationSuspend'
 /** A station takes a new name: what it was called the day before, and what it is called from the day. */
 export type StationRename = { station: StationId; from: string; to: string };
 
-/** Stations take new names: every one renamed on the day, together, so a city renaming many at once is one change. */
-export type RenameStep = StepBase & { kind: 'rename'; renames: StationRename[] };
+/** A station takes a new name: each one renamed is a change of its own, so a city renaming many on one day has as many. */
+export type RenameStep = StepBase & StationRename & { kind: 'rename' };
 
 /**
  * A change a station has of its own, in words, as the map's card at the station says it: it opens or

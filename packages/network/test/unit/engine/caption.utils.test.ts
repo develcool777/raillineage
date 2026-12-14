@@ -270,16 +270,11 @@ describe('CaptionUtils', () => {
       });
     });
 
-    test('says how many stations a day renames, and what each is called now', () => {
+    test('says one station of the several a day renames: each has its own change', () => {
       const network = tinyNetwork();
       network.stations[stationId('b')]!.formerNames = [{ name: 'Old B', until: '1925-01-01' }];
       network.stations[stationId('c')]!.formerNames = [{ name: 'Old C', until: '1925-01-01' }];
-      expect(captionAfter(network, '1924-01-01')).toMatchObject({
-        kind: 'rename',
-        title: '3 stations',
-        detail: 'now B, C and D',
-        stations: ['B', 'C', 'D'],
-      });
+      expect(captionAfter(network, '1924-01-01')).toMatchObject({ kind: 'rename', title: 'Old B → B', detail: null, stations: ['B'] });
     });
 
     test("says a line takes its own identity in the data's words", () => {
@@ -328,11 +323,8 @@ describe('CaptionUtils', () => {
       ]);
     });
 
-    test('says each station a day renames, with the name it had', () => {
-      const network = tinyNetwork();
-      network.stations[stationId('b')]!.formerNames = [{ name: 'Old B', until: '1925-01-01' }];
-      expect(stationChangesOf(stepAfter(network, '1924-01-01').step)).toEqual([
-        { station: stationId('b'), kind: 'rename', said: 'renamed', formerName: 'Old B' },
+    test('says the station renamed, with the name it had', () => {
+      expect(stationChangesOf(stepAfter(tinyNetwork(), '1924-01-01').step)).toEqual([
         { station: stationId('d'), kind: 'rename', said: 'renamed', formerName: 'Old D' },
       ]);
     });

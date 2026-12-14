@@ -376,9 +376,8 @@ export const videoSetupAddressOf = (city: string, asked: VideoAsked): string => 
  * What the map shows in a video: the network, dark, at the beat's pace, without the basemap's street
  * names, a plan's track bold wherever one is built, framing clear of what lies over it; seen as asked
  * close in at its heart and while it plays, otherwise flat, and with the panels round it the city's coverage
- * drawn within its outline. In 3D the camera comes down to street level only to ride along a line
- * opening or closing; a station, a rename, lines' colours it shows from above, still tilted, and
- * moves on; and it never stands still, drifting round what it looks at while nothing else moves it.
+ * drawn within its outline. The camera goes to every change as the explorer's does (`CHANGE_PLAYS`),
+ * and it never stands still, drifting round what it looks at while nothing else moves it.
  * In a Short's tall frame the camera is free: it holds the whole network as it plays.
  *
  * @param input - The network shown, the frame's size, how it was asked to be seen, the beat's framing, the outline.
@@ -392,7 +391,6 @@ export const videoMapPropsOf = (input: VideoMapInput): Pick<MapProps, 'facts'> &
   boundary: input.boundary,
   speed: input.speed,
   camera: input.framing === 'timelapse' ? 'free' : 'follow',
-  streetLevel: 'stretches',
   drift: true,
   streetLabels: false,
   boldPlans: true,

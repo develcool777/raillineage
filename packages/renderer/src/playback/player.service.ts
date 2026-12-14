@@ -7,7 +7,7 @@ import type { Playhead } from '@raillineage/network/facts.types';
 import { UNTOUCHED_BASE } from '../steps/animation.constants';
 import type { BaseNetwork, Phase } from '../steps/animation.types';
 import { CAMERA_PRE_SECONDS, FAST_YEARS_PER_SECOND, SLOW_YEARS_PER_SECOND } from './player.constants';
-import type { ActivePlayback, AnimationFactory, PlayerEvent, PlayerSettings } from './player.types';
+import type { ActivePlayback, AnimationFactory, PlayerEvent, PlayerSettings, ShownAt } from './player.types';
 
 /**
  * Plays the timeline: the clock runs between dates, stops on a date, and plays that date's steps one
@@ -79,6 +79,16 @@ export class Player {
   /** Where it is: the changes done, the clock, and how far the next change has been drawn. */
   public get playhead(): Playhead {
     return { cursor: this.stepsDone, time: this.time, progress: this.progress };
+  }
+
+  /** Whether the step playing is on the map: once the camera has got there, it draws, then holds. */
+  public get drawing(): boolean {
+    return this.current !== null && this.phase !== 'pre';
+  }
+
+  /** Where the map is, as its stations are named: the steps done, and the one playing once it is on the map (`drawing`), and the clock. */
+  public get shownAt(): ShownAt {
+    return { cursor: this.drawing ? this.stepsDone + 1 : this.stepsDone, time: this.time };
   }
 
   /**

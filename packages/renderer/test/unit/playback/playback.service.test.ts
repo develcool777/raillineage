@@ -34,7 +34,7 @@ const playbackOn = () => {
   const layers = new MapLayers(
     fake.map,
     () => engineOf(props.facts),
-    () => 0,
+    () => ({ cursor: 0, time: 0 }),
   );
   layers.install();
   const told: string[] = [];

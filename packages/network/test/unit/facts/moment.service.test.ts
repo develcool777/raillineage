@@ -309,6 +309,18 @@ describe('FactsAt', () => {
     expect(renamed.queries.station(stationId('d')).formerNames.map(former => former.name)).toEqual(['Old D']);
   });
 
+  test("names a station by the renames played, as the map does: one later in the day's keeps its old name until its step", () => {
+    const network = tinyNetwork();
+    network.stations[stationId('b')]!.formerNames = [{ name: 'Old B', until: '1925-01-01' }];
+    const facts = plainFactsOf(network);
+    const [first, second] = engineOf(facts).timeline.steps.filter(step => step.kind === 'rename');
+    const between = facts.asOf({ cursor: second!.index, time: first!.time, progress: 0 });
+    expect(between.station(stationId('d'))).toMatchObject({ name: 'Old D', formerNames: [] });
+    expect(between.stations().map(station => station.name)).toContain('Old D');
+    const after = facts.asOf({ cursor: second!.index + 1, time: first!.time, progress: 0 });
+    expect(after.station(stationId('d')).formerNames.map(former => former.name)).toEqual(['Old D']);
+  });
+
   test("keeps a line's changes to its own", () => {
     const { queries, facts } = queriesOn('1935-01-01');
     const blueOpens = engineOf(facts).timeline.steps.find(step => step.kind === 'open' && step.line === 'blue')!.index;

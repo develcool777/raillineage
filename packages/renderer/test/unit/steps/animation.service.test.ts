@@ -6,16 +6,7 @@ import type { Network } from '@raillineage/schema/network.types';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { buildNetworkSnapshot } from '../../../src/layers/snapshot.utils';
-import {
-  BRIEF_SPELL_HOLD_SECONDS,
-  CLOSE_HOLD_SECONDS,
-  GROWTH_PACE,
-  OPEN_HOLD_SECONDS,
-  RENAMED_STATION_SECONDS,
-  STATION_CARD_ROOM,
-  STEP_TIMES,
-  UNTOUCHED_BASE,
-} from '../../../src/steps/animation.constants';
+import { BRIEF_SPELL_HOLD_SECONDS, CHANGE_PLAYS, GROWTH_PACE, STATION_CARD_ROOM, UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
 import { StepAnimation } from '../../../src/steps/animation.service';
 import { emptyDrawing, frontKmAt, growthSeconds, sameBase } from '../../../src/steps/animation.utils';
 import { playbackOf, renderStateOf } from '../../support/playback.utils';
@@ -134,7 +125,7 @@ describe('StepAnimation, opening a stretch', () => {
     const animation = extension().animation;
     // The one stop is D, at its end: C opens later.
     expect(animation.drawSeconds).toBe(growthSeconds([animation.stretch!.growth.totalKm], animation.stretch!.growth.totalKm, GROWTH_PACE['2d']));
-    expect(animation.holdSeconds).toBe(OPEN_HOLD_SECONDS);
+    expect(animation.holdSeconds).toBe(CHANGE_PLAYS.open.holdSeconds);
   });
 
   test('grows out of the network along its track, a head at the front, and frames all of it', () => {
@@ -202,15 +193,15 @@ describe('StepAnimation, closing track', () => {
     expect([suspended.step.kind, suspended.ridden, suspended.drawSeconds, suspended.holdSeconds]).toEqual([
       'suspend',
       false,
-      STEP_TIMES.suspend.drawSeconds,
+      CHANGE_PLAYS.suspend.drawSeconds,
       BRIEF_SPELL_HOLD_SECONDS,
     ]);
     const back = stepAfter(tinyNetwork(), '1944-01-01').animation;
     expect([back.step.kind, back.ridden, back.drawSeconds, back.holdSeconds]).toEqual([
       'resume',
       false,
-      STEP_TIMES.resume.drawSeconds,
-      STEP_TIMES.resume.holdSeconds,
+      CHANGE_PLAYS.resume.drawSeconds,
+      CHANGE_PLAYS.resume.holdSeconds,
     ]);
   });
 
@@ -235,7 +226,7 @@ describe('StepAnimation, closing track', () => {
     expect(drawnKm('1939-01-01', 1)).toBe(0);
   });
 
-  test('keeps the stations a spell leaves with no line out of service, and frames the stretch with its line, the same as it closes and comes back', () => {
+  test('keeps the stations a spell leaves with no line out of service, and frames the stretch itself, the same as it closes and comes back', () => {
     // Green runs C – D from 1970, and on to E of its own, suspended there 1980 – 1985: E is left with no line.
     const network = tinyNetwork();
     network.stations[stationId('e')] = { name: 'E', coordinate: [4 * ONE_KM, 51.5] };
@@ -259,8 +250,8 @@ describe('StepAnimation, closing track', () => {
     expect(back.animation.step.kind).toBe('resume');
     expect([0, 0.2, 0.5, 1].map(progress => back.draw(progress).marks)).toEqual([1, expect.closeTo(0.65, 2), 0, 0]);
     const framed = (animation: StepAnimation) => new Set(animation.cameraPoints().map(point => point.join(',')));
-    // Green's whole track, C – E, either way.
-    expect(framed(suspended.animation)).toEqual(new Set([2, 3, 4].map(km => `${km * ONE_KM},51.5`)));
+    // D – E, not green's whole track from C: the stretch away, either way.
+    expect(framed(suspended.animation)).toEqual(new Set([3, 4].map(km => `${km * ONE_KM},51.5`)));
     expect(framed(back.animation)).toEqual(framed(suspended.animation));
   });
 
@@ -272,7 +263,7 @@ describe('StepAnimation, closing track', () => {
     const pace = GROWTH_PACE['2d'];
     // A stop at E as it fades, then 1 km back to D.
     expect(animation.drawSeconds).toBeCloseTo(growthSeconds([0], 1, pace));
-    expect(animation.holdSeconds).toBe(CLOSE_HOLD_SECONDS);
+    expect(animation.holdSeconds).toBe(CHANGE_PLAYS.close.holdSeconds);
     expect(animation.startPoint()).toEqual(playback.index.coordOf(stationId('e')));
     const after = (seconds: number) => draw(seconds / animation.drawSeconds);
     // Waiting at E: the track still whole, E half faded.
@@ -351,7 +342,7 @@ describe('StepAnimation, a station closed for a spell', () => {
     expect([[...closing.draw(0.5).outOfService.keys()], closing.draw(0.5).fading.size]).toEqual([['b'], 0]);
     expect(closing.draw(0.5).outOfService.get(stationId('b'))).toBeCloseTo(0.5);
     // Other changes come before it is back: held as long as any station's change.
-    expect(closing.animation.holdSeconds).toBe(STEP_TIMES.stationSuspend.holdSeconds);
+    expect(closing.animation.holdSeconds).toBe(CHANGE_PLAYS.stationSuspend.holdSeconds);
     expect(closing.draw(0.5).changed).toEqual(new Map([['b', { station: 'b', kind: 'stationSuspend', said: 'closes until 1926', formerName: null }]]));
     expect(closing.animation.cameraRoom).toBe(STATION_CARD_ROOM);
     const reopening = stepAfter(network, '1926-01-01');
@@ -431,27 +422,24 @@ describe('StepAnimation, the network under it', () => {
 });
 
 describe('StepAnimation, a station renamed', () => {
-  test('highlights the station renamed, its card saying the name it had, and frames it', () => {
+  test('highlights the station renamed, its label saying the name it had, and frames it', () => {
     const { animation, draw, playback } = stepAfter(tinyNetwork(), '1924-01-01');
     expect(animation.step.kind).toBe('rename');
     expect([...draw(0.5).highlighted]).toEqual(['d']);
     expect(draw(0.5).changed).toEqual(new Map([['d', { station: 'd', kind: 'rename', said: 'renamed', formerName: 'Old D' }]]));
     expect(animation.cameraPoints()).toEqual([playback.index.coordOf(stationId('d'))]);
-    expect(animation.holdSeconds).toBe(STEP_TIMES.rename.holdSeconds);
+    expect(animation.holdSeconds).toBe(CHANGE_PLAYS.rename.holdSeconds);
   });
 
-  test("cards a day's renames together, framed together, held a while longer for each name more to read", () => {
+  test("plays a day's renames one by one: the first alone, framed alone, held as long as any", () => {
     const network = tinyNetwork();
     network.stations[stationId('b')]!.formerNames = [{ name: 'Old B', until: '1925-01-01' }];
     const { animation, draw, playback } = stepAfter(network, '1924-01-01');
     expect(animation.step.kind).toBe('rename');
-    expect(new Set(draw(0.5).highlighted)).toEqual(new Set(['b', 'd']));
-    expect([...draw(0.5).changed].map(([station, change]) => [station, change.formerName])).toEqual([
-      ['b', 'Old B'],
-      ['d', 'Old D'],
-    ]);
-    expect(new Set(animation.cameraPoints())).toEqual(new Set([playback.index.coordOf(stationId('b')), playback.index.coordOf(stationId('d'))]));
-    expect(animation.holdSeconds).toBe(STEP_TIMES.rename.holdSeconds + RENAMED_STATION_SECONDS);
+    expect([...draw(0.5).highlighted]).toEqual(['b']);
+    expect([...draw(0.5).changed].map(([station, change]) => [station, change.formerName])).toEqual([['b', 'Old B']]);
+    expect(animation.cameraPoints()).toEqual([playback.index.coordOf(stationId('b'))]);
+    expect(animation.holdSeconds).toBe(CHANGE_PLAYS.rename.holdSeconds);
   });
 });
 

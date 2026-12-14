@@ -81,6 +81,8 @@ src/
 │   ├── index.service.ts       NetworkIndex: segments prepared, a LineSegment per (segment, line, period)
 │   ├── timeline.service.ts    Timeline: the history as ordered steps; the state at any cursor; what a line is drawn as, and where it calls
 │   ├── growth.service.ts      Growths: how each opening grows and each closure retracts, worked out once
+│   ├── stationSteps.utils.ts  a day's stations opening and closing on existing track, a step each, for `Timeline` to number
+│   ├── stationNames.service.ts StationNames: what each station is called at a cursor on a date, a rename shown once its own step has played (`timeline.names`)
 │   ├── timeline.utils.ts      a day's openings cut into stretches, and how a stretch grows (`Growths.growthOf`)
 │   ├── days.utils.ts          every change in the network gathered by its date, before the timeline cuts it into steps
 │   ├── playheads.service.ts   Playheads: where in its history the map can be, and the rules of it
@@ -88,7 +90,7 @@ src/
 │   ├── spells.utils.ts        a line away from a segment for a spell at a cursor, or back, or gone for good, and its track away in stretches back on one day: the one rule, for the map and the facts (`engine.spells`)
 │   ├── stationStatus.utils.ts what a station is at a cursor, where not simply served: closed or passed for a spell until when, some of its lines away, or gone since; and each line's dates there (`engine.stations`)
 │   ├── gaps.utils.ts          a run cut at the years its line is left out
-│   ├── caption.utils.ts       a change in words: what happened (its kicker), to what (its title), how long (`durationSaid`, from the exact days), its line by name, by its code for a badge, and in its colour; and what it does to each station it is about (`stationChangesOf`), for the map's cards
+│   ├── caption.utils.ts       a change in words: what happened (its kicker), to what (its title), how long (`durationSaid`, from the exact days), its line by name, by its code for a badge, and in its colour; and what it does to each station it is about (`stationChangesOf`), for the map to say at it
 │   ├── orientation.utils.ts   a consistent direction of travel per segment
 │   ├── history.utils.ts       the network year by year, openings by decade, its size at a cursor
 │   ├── lineColor.utils.ts     a line's colour in both themes
@@ -134,12 +136,12 @@ animates `steps[k]`. On one date the order is:
    (`stationStatusAt`, worded by `stationStatusSaid`): "closed until August 2006" while no line calls
    there for a spell, "trains pass until May 2022" while they run through without calling, "Red closed
    until August 2006" while only some of its lines are away, or "closed 1973" once every line has left it for good.
-6. **rename**: the stations that take a new name that day (`formerNames`), together: one step, each
-   with the name it had (`renames`), as a step has one date. Labels and captions always use the name a station had on the date shown.
+6. **rename**: a station taking a new name that day (`formerNames`), with the name it had (`from`): a
+   step each, so a day renaming many has as many, one after another in the network's order. Labels, captions and the facts name a station at a cursor (`timeline.names`): by the date shown, but a rename of that date waits for its own step, so one later in the day's keeps its old name until it plays.
 
 A station's own change, opening or closing on lines running through it or renamed, is said of the
-station too (`stationChangesOf`, a `StationChange` each), in its caption's words, for a card at it on
-the map; a stretch's stations have none, their change their line's.
+station too (`stationChangesOf`, a `StationChange` each), in its caption's words, for the map to say
+at it; a stretch's stations have none, their change their line's.
 
 A spell is two steps, its suspension and its return, each played where its date falls, whatever
 plays between them: neither is moved or merged, so the network between them is as it was, closed.

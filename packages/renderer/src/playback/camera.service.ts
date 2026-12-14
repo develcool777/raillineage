@@ -1,6 +1,5 @@
 import type { Bounds, LngLat } from '@raillineage/core/geometry.types';
 import { boundsOf, distanceKm } from '@raillineage/core/geometry.utils';
-import { clamp } from '@raillineage/core/number.utils';
 import type { StationId } from '@raillineage/schema/network.types';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import type { StepAnimation } from '../steps/animation.service';
@@ -11,11 +10,10 @@ import {
   CHASE_FLIGHT_MAX_MS,
   CHASE_FLIGHT_MS_PER_KM,
   CHASE_FLIGHT_PEAK_ZOOM,
-  CHASE_ZOOM,
-  FOLLOW_MAX_ZOOM,
+  CLOSE_UP_ZOOM,
+  EDGE_SLACK_PX,
   MIN_MOVE_MS,
   OVERVIEW_MAX_ZOOM,
-  STATION_MIN_ZOOM,
   VIEW_3D_BEARING,
   VIEW_3D_ENTRY_ZOOM,
   VIEW_3D_PITCH,
@@ -27,11 +25,12 @@ import { chaseStartOf, driftOf, followOf } from './camera.utils';
 
 /**
  * Everything the main map's camera does: where it opens, the room panels take over the map's edges,
- * one-off moves, and playback. `follow` frames just the change, so a single new station gets a
- * close-up; `overview` frames the change with the network already on the map; `free` leaves the
- * camera to the user. Seen in 3D, `follow` flies down to where a change starts and then moves with it
- * as it is drawn, frame by frame, as a drone following a new line; a change that grows no stretch,
- * when the settings keep street level for stretches (`streetLevel`), it frames from above, still tilted.
+ * one-off moves, and playback. `follow` goes to every change, one after another, and frames just
+ * the change, as close as it fits, down to street level (`CLOSE_UP_ZOOM`): a station, a day's renames,
+ * a stretch closed for a spell; `overview` frames the change with the network already on the map;
+ * `free` leaves the camera to the user. Seen in 3D, `follow` flies down to where a stretch ridden as a
+ * train runs starts and then moves with it as it is drawn, frame by frame, as a drone following a new
+ * line; any other change it frames as on the flat map, the view still tilted.
  */
 export class CameraDirector {
   /** The map whose camera this moves. */
@@ -135,7 +134,7 @@ export class CameraDirector {
     this.chase = view === '3d' && this.mode === 'follow' && growing ? chaseStartOf(growing.center, growing.ahead, this.map.getBearing()) : null;
     if (view === '2d') this.map.easeTo({ pitch: 0, bearing: 0, duration: VIEW_TILT_MS });
     else if (this.chase)
-      this.map.easeTo({ center: this.chase.center, bearing: this.chase.bearing, pitch: VIEW_3D_PITCH, zoom: CHASE_ZOOM, duration: VIEW_TILT_MS });
+      this.map.easeTo({ center: this.chase.center, bearing: this.chase.bearing, pitch: VIEW_3D_PITCH, zoom: CLOSE_UP_ZOOM, duration: VIEW_TILT_MS });
     else this.map.easeTo({ pitch: VIEW_3D_PITCH, bearing: VIEW_3D_BEARING, zoom: Math.max(this.map.getZoom(), VIEW_3D_ENTRY_ZOOM), duration: VIEW_TILT_MS });
   }
 
@@ -152,8 +151,7 @@ export class CameraDirector {
 
   /**
    * Frames a step as it starts, if it needs framing: what it touches already in view, at about the
-   * zoom it would be framed at, leaves the camera where it is. A lone station is panned to, keeping
-   * the zoom, rather than dived into.
+   * zoom it would be framed at, leaves the camera where it is.
    *
    * @param animation - The step's animation.
    * @param stationsOnMap - Stations already on the map, for `overview`.
@@ -168,7 +166,7 @@ export class CameraDirector {
     const bounds = boundsOf(points);
     if (!bounds) return 0;
     if (this.ridesAlong(animation)) return this.flyToStart(animation, bounds, Math.max(MIN_MOVE_MS, durationMs));
-    const maxZoom = this.closestZoom(points.length);
+    const maxZoom = this.closestZoom;
     if (this.frames(points, bounds, maxZoom, animation.cameraRoom)) return 0;
     const moveMs = Math.max(MIN_MOVE_MS, durationMs);
     this.fit(bounds, maxZoom, moveMs, animation.cameraRoom);
@@ -251,15 +249,14 @@ export class CameraDirector {
 
   /**
    * Whether the camera comes down to street level for a change, to ride along it as it is drawn: in 3D,
-   * following, for every change or only for a stretch ridden as a train runs (`StepAnimation.ridden`),
-   * as the settings say. Any other is framed as on the flat map, the view still tilted.
+   * following, a stretch ridden as a train runs (`StepAnimation.ridden`). Any other is framed as on the
+   * flat map, the view still tilted.
    *
    * @param animation - The change's animation.
    * @returns Whether it flies down to where the change starts.
    */
   private ridesAlong(animation: StepAnimation): boolean {
-    if (this.viewMode !== '3d' || this.mode !== 'follow') return false;
-    return this.settings().streetLevel === 'every' || animation.ridden;
+    return this.viewMode === '3d' && this.mode === 'follow' && animation.ridden;
   }
 
   /**
@@ -280,7 +277,7 @@ export class CameraDirector {
     const here = this.map.getCenter();
     const flightMs = Math.min(CHASE_FLIGHT_MAX_MS, distanceKm([here.lng, here.lat], this.chase.center) * CHASE_FLIGHT_MS_PER_KM);
     const duration = Math.max(durationMs, flightMs / this.settings().speed);
-    this.map.flyTo({ center: this.chase.center, zoom: CHASE_ZOOM, minZoom: CHASE_FLIGHT_PEAK_ZOOM, pitch: VIEW_3D_PITCH, duration });
+    this.map.flyTo({ center: this.chase.center, zoom: CLOSE_UP_ZOOM, minZoom: CHASE_FLIGHT_PEAK_ZOOM, pitch: VIEW_3D_PITCH, duration });
     return duration;
   }
 
@@ -302,21 +299,14 @@ export class CameraDirector {
     const [left, right, top, bottom] = [cover.left + padding.left, cover.right + padding.right, cover.top + padding.top, cover.bottom + padding.bottom];
     const inView = points.every(point => {
       const { x, y } = this.map.project(point);
-      return x >= left && x <= clientWidth - right && y >= top && y <= clientHeight - bottom;
+      return x >= left - EDGE_SLACK_PX && x <= clientWidth - right + EDGE_SLACK_PX && y >= top - EDGE_SLACK_PX && y <= clientHeight - bottom + EDGE_SLACK_PX;
     });
     const framing = this.map.cameraForBounds(bounds, { padding, maxZoom });
     return inView && framing?.zoom !== undefined && Math.abs(this.map.getZoom() - framing.zoom) < ZOOM_SLACK;
   }
 
-  /**
-   * The closest the camera may go to frame a change.
-   *
-   * @param count - How many points it touches.
-   * @returns A zoom.
-   */
-  private closestZoom(count: number): number {
-    if (this.mode === 'overview') return OVERVIEW_MAX_ZOOM;
-    // A lone station keeps the zoom, within reason.
-    return count === 1 ? clamp(this.map.getZoom(), STATION_MIN_ZOOM, FOLLOW_MAX_ZOOM) : FOLLOW_MAX_ZOOM;
+  /** The closest the camera may go to frame a change: street level following it, farther with the network round it. */
+  private get closestZoom(): number {
+    return this.mode === 'overview' ? OVERVIEW_MAX_ZOOM : CLOSE_UP_ZOOM;
   }
 }

@@ -7,7 +7,7 @@ import { FrameRenderer } from '../layers/frame.service';
 import { OverlayController } from '../overlay/controller.service';
 import { SELECTED_STATION_ZOOM, SELECT_FLY_MS } from '../transitMap.constants';
 import { arrivalPlayhead } from '../transitMap.utils';
-import { CHASE_ZOOM } from './camera.constants';
+import { CLOSE_UP_ZOOM } from './camera.constants';
 import { END_OVERVIEW_MS, MAX_TILE_WAIT_SECONDS } from './playback.constants';
 import type { NetworkParts, PlaybackOptions } from './playback.types';
 import type { Player } from './player.service';
@@ -136,7 +136,7 @@ export class Playback {
    * @param durationMs - How long the move takes.
    */
   public closeUp(station: StationId, durationMs: number): void {
-    this.options.camera.flyTo(engineOf(this.partsNow().facts).index.coordOf(station), CHASE_ZOOM, durationMs);
+    this.options.camera.flyTo(engineOf(this.partsNow().facts).index.coordOf(station), CLOSE_UP_ZOOM, durationMs);
   }
 
   /** The `facts` prop changed: draws the network it gives on the same map, where `arrival` says, the camera where it is, its overlay worked out on it. */

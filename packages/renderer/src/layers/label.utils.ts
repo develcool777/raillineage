@@ -2,7 +2,7 @@ import type { LngLat } from '@raillineage/core/geometry.types';
 import type { Names } from '@raillineage/network/facts.types';
 import type { StationId } from '@raillineage/schema/network.types';
 import type { ExpressionSpecification, Map as MapLibreMap, SymbolLayerSpecification } from 'maplibre-gl';
-import { basemapItalicFont } from './basemap.utils';
+import { basemapBoldFont, basemapFont, basemapItalicFont } from './basemap.utils';
 import type { GoneLabelProperties, PointFeature } from './snapshot.types';
 import { pointFeature } from './snapshot.utils';
 import type { Palette } from './theme.types';
@@ -75,29 +75,60 @@ const nameLines = (map: MapLibreMap, name: ExpressionSpecification, localColor: 
 export const namedLabel = (map: MapLibreMap, palette: Palette, name: ExpressionSpecification): LabelText =>
   ['format', ...nameLines(map, name, palette.localLabel)] as LabelText;
 
+/** A station renamed in the step playing: the feature carries the name it had. */
+export const RENAMED: ExpressionSpecification = ['!=', ['get', 'formerName'], ''];
+
+/** A name's letters as a reader sees them: a letter with its accents one, however many code points it takes. */
+const LETTERS = new Intl.Segmenter('en', { granularity: 'grapheme' });
+
 /**
- * A station's label: named as every label is (`namedLabel`), and under that, smaller, what it is where
- * it is not simply served (the feature's `status`: "closed until August 2006"), in the colour of a
- * closure for a spell. A station gone for good is all grey, its name too.
+ * A name struck through, as a label writes it: each letter with a long stroke laid over it.
+ *
+ * @param name - The name.
+ * @returns It, struck through.
+ */
+export const struckThrough = (name: string): string => Array.from(LETTERS.segment(name), ({ segment }) => `${segment}\u{336}`).join('');
+
+/**
+ * A station's label on the map: named as every label is (`namedLabel`), and under that, smaller, what it
+ * is where it is not simply served (the feature's `status`: "closed until August 2006"), in the colour
+ * of a closure for a spell. Renamed in the step playing, it changes in place: its new name bold, the one
+ * it had struck through under it in the colour of a rename, until the step ends and it is the station's
+ * name alone.
+ *
+ * @param map - The map, with its style loaded: its fonts.
+ * @param palette - The theme's colours.
+ * @returns The label's text.
+ */
+export const stationLabel = (map: MapLibreMap, palette: Palette): LabelText => {
+  const [name, , ...local] = nameLines(map, ['get', 'name'], palette.localLabel);
+  const font: ExpressionSpecification = ['case', RENAMED, ['literal', basemapBoldFont(map)], ['literal', basemapFont(map)]];
+  return [
+    'format',
+    name,
+    { 'text-font': font },
+    ...local,
+    below(['case', RENAMED, ['get', 'formerName'], ['get', 'status']]),
+    { 'font-scale': 0.8, 'text-color': ['case', RENAMED, palette.changes.rename, palette.changes.stationSuspend] },
+  ] as LabelText;
+};
+
+/**
+ * A station gone for good's label: named as every label is (`namedLabel`), and under that, smaller, when
+ * it closed (the feature's `status`: "closed 1973"), all in grey.
  *
  * @param map - The map, with its style loaded: its italic.
  * @param palette - The theme's colours.
- * @param gone - It is gone for good.
  * @returns The label's text.
  */
-export const stationLabel = (map: MapLibreMap, palette: Palette, gone: boolean): LabelText =>
-  [
-    'format',
-    ...nameLines(map, ['get', 'name'], gone ? palette.gone : palette.localLabel),
-    below(['get', 'status']),
-    { 'font-scale': 0.8, 'text-color': gone ? palette.gone : palette.changes.stationSuspend },
-  ] as LabelText;
+export const goneLabel = (map: MapLibreMap, palette: Palette): LabelText =>
+  ['format', ...nameLines(map, ['get', 'name'], palette.gone), below(['get', 'status']), { 'font-scale': 0.8, 'text-color': palette.gone }] as LabelText;
 
 /**
- * A station's card, as it changes of its own: over its name, small, in the colour of the kind of change,
- * what it does (`StationChange`'s words: "closes until 1926", "renamed"); renamed, the name it had,
- * quieter, as the basemap's own labels; then its name, larger than any label on the map; under that,
- * its names in other languages, as `namedLabel` writes them.
+ * A station's card, as it opens or closes on lines running through it: over its name, small, in the
+ * colour of the kind of change, what it does (`StationChange`'s words: "closes until 1926"); then its
+ * name, larger than any label on the map; under that, its names in other languages, as `namedLabel`
+ * writes them. A station renamed has none: its own label changes (`stationLabel`).
  *
  * @param map - The map, with its style loaded: its italic.
  * @param palette - The theme's colours.
@@ -105,7 +136,7 @@ export const stationLabel = (map: MapLibreMap, palette: Palette, gone: boolean):
  */
 export const stationCardLabel = (map: MapLibreMap, palette: Palette): LabelText => {
   const italic: ExpressionSpecification = ['literal', basemapItalicFont(map)];
-  const { infill, stationResume, stationClose, stationSuspend, rename } = palette.changes;
+  const { infill, stationResume, stationClose, stationSuspend } = palette.changes;
   const changeColor: ExpressionSpecification = [
     'match',
     ['get', 'changeKind'],
@@ -115,16 +146,12 @@ export const stationCardLabel = (map: MapLibreMap, palette: Palette): LabelText 
     stationResume,
     'stationClose',
     stationClose,
-    'stationSuspend',
     stationSuspend,
-    rename,
   ];
   return [
     'format',
     ['upcase', ['get', 'change']],
     { 'font-scale': 0.55, 'text-color': changeColor },
-    below(['get', 'formerName']),
-    { 'font-scale': 0.8, 'text-color': palette.basemapText },
     below(['get', 'name']),
     { 'font-scale': 1.15 },
     below(['get', 'local']),
