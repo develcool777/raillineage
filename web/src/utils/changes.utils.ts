@@ -20,7 +20,7 @@ export const changesByDecade = (changes: ChangeInfo[]): ChangeGroup[] => {
 };
 
 /**
- * A change's status sample, by what it does: opens, back in service, closed for works or for good, a
+ * A change's status sample, by what it does: opens, back in service, closed for a while or for good, a
  * name changed; a plan's opening drawn as plans are.
  *
  * @param change - The change.
@@ -72,12 +72,12 @@ export const changeSubjectOf = (change: StepInfo): string => (change.detail === 
  * name is a word, too long for one.
  *
  * @param change - The change.
- * @returns "Closed for works", or "Red line · Closed for works".
+ * @returns "Temporarily closed", or "Red line · Temporarily closed".
  */
 export const captionKickerOf = (change: StepInfo): string => (change.badge === null ? changeHeadingOf(change) : change.kicker);
 
 /**
- * When a change was, and how long it lasted: its day, or the span of a closure for works whose return
+ * When a change was, and how long it lasted: its day, or the span of a temporary closure whose return
  * is dated; a plan's by the plan's name.
  *
  * @param change - The change.

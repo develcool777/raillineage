@@ -75,7 +75,7 @@ describe('ChangesUtils', () => {
   });
 
   describe('captionMetaOf', () => {
-    test("says a change's day, a closure for works' span with how long it lasts, and a plan's by its name", () => {
+    test("says a change's day, a temporary closure's span with how long it lasts, and a plan's by its name", () => {
       const closure = changeAt(0, null, { kind: 'suspend', time: Date.UTC(2006, 5, 12), until: Date.UTC(2006, 7, 20), detail: '9 weeks' });
       const back = changeAt(1, null, { kind: 'resume', time: Date.UTC(2006, 7, 20), detail: 'after 9 weeks' });
       expect([captionMetaOf(closure, 'Plan'), captionMetaOf(back, 'Plan'), captionMetaOf(changeAt(2, null), 'Extension')]).toEqual([

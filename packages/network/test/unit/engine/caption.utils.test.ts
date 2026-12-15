@@ -173,11 +173,11 @@ describe('CaptionUtils', () => {
       });
     });
 
-    test('says a closure for works by how long it lasts and the day it ends, the whole line where it leaves none open; and a closure for good', () => {
+    test('says a temporary closure by how long it lasts and the day it ends, the whole line where it leaves none open; and a closure for good', () => {
       expect(captionAfter(tinyNetwork(), '1939-01-01')).toEqual({
         kind: 'suspend',
         time: toTimestamp('1940-01-01'),
-        kicker: 'Closed for works · whole line',
+        kicker: 'Temporarily closed · whole line',
         title: 'C – B',
         detail: '5 years',
         until: toTimestamp('1945-01-01'),
@@ -190,12 +190,12 @@ describe('CaptionUtils', () => {
       expect(captionAfter(tinyNetwork(), '1949-01-01')).toMatchObject({ kind: 'close', kicker: 'Closed for good', title: 'C – B', detail: null, until: null });
     });
 
-    test('says a closure for works on part of a line without the whole line, whatever plays before its return', () => {
+    test('says a temporary closure on part of a line without the whole line, whatever plays before its return', () => {
       const network = tinyNetwork();
       network.segments[2]!.lines[lineId('red')]!.suspended = [{ from: '1931-01-01', until: '1931-03-01' }];
       expect(captionAfter(network, '1930-12-01')).toMatchObject({
         kind: 'suspend',
-        kicker: 'Closed for works',
+        kicker: 'Temporarily closed',
         detail: '8 weeks',
         until: toTimestamp('1931-03-01'),
       });
@@ -231,7 +231,7 @@ describe('CaptionUtils', () => {
       });
     });
 
-    test('says a station closed for works for how long, until when, and back in service after it', () => {
+    test('says for how long a station is closed, until when, and that it is back in service after it', () => {
       const network = tinyNetwork();
       network.stations[stationId('b')] = {
         ...network.stations[stationId('b')]!,
@@ -239,7 +239,7 @@ describe('CaptionUtils', () => {
       };
       expect(captionAfter(network, '1915-01-01')).toMatchObject({
         kind: 'stationSuspend',
-        kicker: 'Closed for works',
+        kicker: 'Temporarily closed',
         title: 'B',
         detail: '11 years',
         until: toTimestamp('1926-07-19'),

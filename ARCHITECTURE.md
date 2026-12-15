@@ -77,7 +77,7 @@ then.stats(); // how many stations, km and lines: a change partway counted as fa
 then.routes(from, to);
 then.reach(from);
 then.linesOpened(); // the lines opened as themselves by then; in a plan, every line
-then.closures(); // what is closed for works then, to come back: stretches as far as each returns on one day, stations passed without a call
+then.closures(); // what is closed for a while then, to come back: stretches as far as each returns on one day, stations passed without a call
 then.trains(); // the trains it runs then: a TrainService
 facts.coverage(boundary).info(cursor, metres);
 facts.coverage(boundary).history(metres);

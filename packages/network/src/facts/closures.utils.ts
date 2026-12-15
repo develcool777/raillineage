@@ -42,7 +42,7 @@ const inLineOrder = (index: NetworkIndex, timeline: Timeline, lines: readonly Li
 };
 
 /**
- * What is closed for works at a moment, to come back: each stretch of a line's track its trains are away
+ * What is closed for a while at a moment, to come back: each stretch of a line's track its trains are away
  * from, cut where the day they return differs, and each station a line runs through without calling. A
  * line drawn as another is that line.
  *
