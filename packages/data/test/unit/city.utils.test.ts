@@ -6,7 +6,8 @@ import type { TrainRun } from '@raillineage/network/trains.types';
 import { playbackOf } from '@raillineage/renderer/testing/playback';
 import type { CityIndex } from '@raillineage/schema/cityIndex.types';
 import type { PlanId, StationId } from '@raillineage/schema/network.types';
-import { globSync, readFileSync } from 'node:fs';
+import { parseStory } from '@raillineage/schema/story.schema';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { cities, citiesNamed, SUMMARIES_PATH } from '../../src/city.utils.ts';
@@ -81,6 +82,15 @@ describe('CityUtils', () => {
         expect(service.placesAt(600).length).toBeGreaterThan(0);
       },
     );
+  });
+
+  describe('every story', () => {
+    const TOLD = cities().filter(({ storyPath }) => existsSync(storyPath));
+
+    test.each(TOLD.map(({ id, storyPath }) => ({ id, storyPath })))('$id tells its story as the schema has it', ({ storyPath }) => {
+      const kept: unknown = JSON.parse(readFileSync(storyPath, 'utf8'));
+      expect(parseStory(kept)).toEqual(kept);
+    });
   });
 
   describe('every city, summed up', () => {

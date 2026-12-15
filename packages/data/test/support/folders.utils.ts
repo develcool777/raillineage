@@ -19,7 +19,7 @@ export const folderApart = (): string => {
 };
 
 /**
- * A city moved into a folder of the test's own: its network copied there, its outline (none yet) and
+ * A city moved into a folder of the test's own: its network copied there, its outline and its story (none yet) and
  * every picture written beside it there.
  *
  * @param id - The city's id.
@@ -30,5 +30,5 @@ export const cityApart = (id: string): City => {
   const folder = folderApart();
   const networkPath = join(folder, `${id}.json`);
   copyFileSync(city.networkPath, networkPath);
-  return { ...city, networkPath, boundaryPath: join(folder, `${id}.boundary.json`) };
+  return { ...city, networkPath, boundaryPath: join(folder, `${id}.boundary.json`), storyPath: join(folder, `${id}.story.json`) };
 };

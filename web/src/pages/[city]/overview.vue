@@ -43,6 +43,10 @@
                 </ULink>
               </nav>
 
+              <OverviewSection v-for="{ chapter, section } in chapters" :key="section.id" :section>
+                <OverviewChapter :chapter />
+              </OverviewSection>
+
               <OverviewSection v-if="sections.lines" key="lines" :section="sections.lines">
                 <OverviewLines :city :lines="overview.lines" :interchanges="overview.interchanges" />
               </OverviewSection>
@@ -61,6 +65,19 @@
               <OverviewSection v-if="sections.plans" key="plans" :section="sections.plans">
                 <OverviewPlans :city :plans="overview.plans" />
               </OverviewSection>
+
+              <OverviewSection v-if="sections.questions && overview.story" key="questions" :section="sections.questions">
+                <OverviewQuestions :questions="overview.story.questions" />
+              </OverviewSection>
+
+              <!-- Where the story's facts come from, for a reader to check. -->
+              <p v-if="overview.story" class="text-muted mt-14 text-sm">
+                Sources:
+                <template v-for="(source, place) in overview.story.sources" :key="source.url">
+                  <template v-if="place > 0">; </template>
+                  <ULink :to="source.url" target="_blank" class="text-default hover:text-primary underline">{{ source.title }}</ULink> </template
+                >.
+              </p>
 
               <!-- Where a reader goes next, as an article ends: the map, to watch it themselves. -->
               <aside class="border-default mt-14 flex flex-col items-start gap-3 rounded-xl border p-6">
@@ -85,12 +102,13 @@
 </template>
 
 <script setup lang="ts">
+  import { required } from '@raillineage/core/required.utils';
   import { PREVIEW_SIZE } from '@raillineage/data/preview.constants';
   import { ref } from 'vue';
   import { createError, definePageMeta, navigateTo, useRoute, useRuntimeConfig } from '#imports';
   import { useCityOverview, useSectionRead } from '~/features/overview/overview.composable';
   import { OVERVIEW_SECTIONS } from '~/features/overview/overview.constants';
-  import { mapLinkOf, overviewContentsOf, overviewHeadingOf, overviewIntroOf, yearLinkOf } from '~/features/overview/overview.utils';
+  import { mapLinkOf, overviewContentsOf, overviewHeadingOf, overviewIntroOf, storyAnchorOf, yearLinkOf } from '~/features/overview/overview.utils';
   import { usePageSeo } from '~/features/seo/pageSeo.composable';
   import { cityOverviewSeo } from '~/features/seo/seo.utils';
   import { cityNameOf, citySummaryOf, isCity, previewUrlOf } from '~/utils/city.utils';
@@ -114,6 +132,11 @@
   const contents = overviewContentsOf(overview, entry);
   /** Each section by its anchor: what the page has a section for is what its contents name. */
   const sections = Object.fromEntries(contents.map(section => [section.id, section]));
+  /** The story's chapters, each under its section's heading. */
+  const chapters = (overview.story?.sections ?? []).map(chapter => {
+    const id = storyAnchorOf(chapter.id);
+    return { chapter, section: required(sections[id], `section ${id}`) };
+  });
   /** The section being read, marked in the contents; none above the first. */
   const read = ref<string | null>(null);
   useSectionRead(

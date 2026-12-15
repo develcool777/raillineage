@@ -52,6 +52,15 @@ export const networkFileOf = (city: string): string => {
 };
 
 /**
+ * Where a city's story is kept, among the cities' files: beside its dataset, if it has one.
+ *
+ * @param city - A city id.
+ * @returns Its path there: `<country>/<city>/<city>.story.json`.
+ * @throws {Error} For a city not in the catalogue.
+ */
+export const storyFileOf = (city: string): string => networkFileOf(city).replace(/\.json$/, '.story.json');
+
+/**
  * Where a city's dataset is served, under the site's base URL: the cities' files are served under `data/`.
  *
  * @param city - A city id.

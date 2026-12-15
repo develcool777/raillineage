@@ -1,0 +1,137 @@
+{
+  "sections": [
+    {
+      "id": "trams",
+      "label": "Origins",
+      "title": "It was meant to be a tram",
+      "paragraphs": [
+        "Prague talked about an underground railway for a lifetime before it dug one. The businessman Ladislav Rott proposed it in 1898. Work began only on 7 January 1966, in Opletalova street by the main railway station, and what the city was building then was not a metro. It was a tunnel for trams.",
+        "The plan did not survive the next year. A study by Soviet experts criticised it, and other critics argued that nobody could guarantee a tram in a tunnel would never run into the one ahead. On 9 August 1967 the government dropped the trams and chose a full metro. Building had already started, so Main Station (Hlavní nádraží) kept its tram layout: to this day its platforms are on the outside of the tracks.",
+        "The first nine stations, from today's Florenc to Kačerov, opened on 9 May 1974. The trains were Soviet. Two Czech prototypes had been built, but the government ordered from Mytishchi, near Moscow, instead."
+      ]
+    },
+    {
+      "id": "ground",
+      "label": "River and hills",
+      "title": "A bridge, a trench and a deep tunnel",
+      "paragraphs": [
+        "Prague is a hard city to cross underground: a river winds through the middle, with a steep valley to the south and hills on both sides. Each line found its own answer.",
+        "Line C crosses the Nusle valley inside a bridge. Trains run in a tube under the road deck, 42.5 metres above the valley floor. The bridge had been designed for trams, so its tube needed more than 800 tonnes of extra steel to carry the heavier metro trains. Farther north, line C passes under the Vltava in tunnels that were cast on the bank and pulled into a trench in the riverbed. Each weighed about 6,700 tonnes.",
+        "Line A took the first metro tunnel under the river, which opened in 1978. It runs deep in the rock, and so do its stations: Peace Square (Náměstí Míru), 53 metres down, is the deepest in Prague."
+      ]
+    },
+    {
+      "id": "names",
+      "label": "Names",
+      "title": "The names that changed overnight",
+      "paragraphs": [
+        "On 22 February 1990, three months after the Velvet Revolution, thirteen stations got new names. Leninova became Dejvická. Moskevská became Anděl. Kosmonautů, \"Cosmonauts\", became Háje. The old names are still on this site's map: move the timeline back before 1990 to see them."
+      ]
+    },
+    {
+      "id": "flood",
+      "label": "The 2002 flood",
+      "title": "The flood of 2002",
+      "paragraphs": [
+        "In August 2002 the Vltava rose higher than the metro's defences were built for: a flood expected once in a hundred years. Water filled 18 of the 51 stations and almost 20 kilometres of tunnel. The damage came to about 7 billion crowns.",
+        "The network came back piece by piece. Line C ran its full length again in November and line A in December. Line B followed in February 2003, and the last two stations, Křižíkova and Invalidovna, opened on 22 March, more than seven months after the water came. When the river flooded again in June 2013, the central stretches closed for days rather than months."
+      ]
+    },
+    {
+      "id": "people",
+      "label": "Who it serves",
+      "title": "Who lives near a station",
+      "paragraphs": [
+        "About 43% of Prague's people, some 560,000, live within 800 metres of a metro station, roughly a ten-minute walk. Those 800-metre circles cover only 17% of the city's land, so the lines do run where people are.",
+        "The gaps are just as clear. Vršovice, Řepy and Bohnice each have more than 20,000 people living over a kilometre from the nearest station. Trams and buses serve them, but the metro does not."
+      ],
+      "note": "Counted from the 2021 census, in a straight line from each station. Where people live within each neighbourhood is estimated from the number of flats in each building."
+    },
+    {
+      "id": "next",
+      "label": "What comes next",
+      "title": "What comes next",
+      "paragraphs": [
+        "Line D is being built. It will be Prague's first driverless line and its first new one since 1985. It runs from Peace Square south through Pankrác and Krč to Písnice. Digging began in April 2022 between Pankrác and Ryšánka, and the first trains are expected in 2032. The whole line is planned for 2036.",
+        "Line E is an idea with a place reserved for it: a half ring that would join the other lines outside the centre. The city ordered a study of it in September 2026.",
+        "The airport will not get a metro soon. Line A was once meant to reach it, but the extension that opened in 2015 stopped at Motol Hospital, and the city chose a railway for the airport instead."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "How many metro stations does Prague have?",
+      "answer": "58, or 61 if you count Florenc, Můstek and Museum (Muzeum) once for each of their two lines. The three lines are 65 km long."
+    },
+    {
+      "question": "When did the Prague metro open?",
+      "answer": "On 9 May 1974, with nine stations on line C."
+    },
+    {
+      "question": "Which station is the deepest?",
+      "answer": "Peace Square (Náměstí Míru) on line A, 53 metres below the street."
+    },
+    {
+      "question": "When will line D open?",
+      "answer": "Its first section is expected in 2032 and the whole line in 2036."
+    },
+    {
+      "question": "Does the metro go to Prague airport?",
+      "answer": "No. No metro line to the airport is planned now; a railway is."
+    },
+    {
+      "question": "How many people use it?",
+      "answer": "About 370 million journeys were made on it in 2025."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Czech Television: fifty years of the metro",
+      "url": "https://ct24.ceskatelevize.cz/clanek/regiony/metro-jezdi-pod-prahou-padesat-let-ulevilo-pretizenym-ulicim-na-velkou-vodu-nestacilo-346824"
+    },
+    {
+      "title": "Seznam Zprávy: the underground trams that became a metro",
+      "url": "https://www.seznamzpravy.cz/clanek/magazin-historie-pod-prahou-mely-puvodne-jezdit-podzemni-tramvaje-metro-ale-zvitezilo-295527"
+    },
+    {
+      "title": "E15: why Main Station has its platforms outside",
+      "url": "https://www.e15.cz/domaci/pred-padesati-lety-se-zacala-stavet-stanice-hlavni-nadrazi-proc-se-na-ni-vystupuje-vpravo-1329864"
+    },
+    {
+      "title": "Radio Prague: the Nusle Bridge",
+      "url": "https://english.radio.cz/node/8563373"
+    },
+    {
+      "title": "Metrostav: line C under the Vltava",
+      "url": "https://metrostav.cz/en/segments/urban-metro/references/93-extension-of-metro-line-c-holesovice-ladvi"
+    },
+    {
+      "title": "TN.cz: the metro's depths",
+      "url": "https://tn.nova.cz/zpravodajstvi/clanek/215208-svet-pod-prahou-zahadny-temny-a-hluboky"
+    },
+    {
+      "title": "City of Prague: the inquiry into the 2002 flood",
+      "url": "https://eba.praha.eu/documents/d/praha/l_zprava_komise_povodne_doc_447144"
+    },
+    {
+      "title": "Ekonomický deník: journeys in 2025",
+      "url": "https://ekonomickydenik.cz/miliarda-cestujicich-praha-mhd/"
+    },
+    {
+      "title": "Czech Statistical Office: 2021 census, CC BY 4.0",
+      "url": "https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data"
+    },
+    {
+      "title": "ČÚZK, RÚIAN: flats in each building, CC BY 4.0",
+      "url": "https://www.cuzk.gov.cz/Uvod/Produkty-a-sluzby/Otevrena-data/Otevrena-data-zakladni-informace.aspx"
+    },
+    {
+      "title": "Wikipedia (in Czech): line D",
+      "url": "https://cs.wikipedia.org/wiki/Linka_D_(metro_v_Praze)"
+    },
+    {
+      "title": "Wikipedia: Prague Metro",
+      "url": "https://en.wikipedia.org/wiki/Prague_Metro"
+    }
+  ]
+}

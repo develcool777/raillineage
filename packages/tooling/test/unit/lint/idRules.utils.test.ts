@@ -49,6 +49,7 @@ const withBrands = (code: string): string => `${BRANDS}\n${code}`;
 const FILES = `
 type Network = { stations: Record<string, number> };
 type CityBoundary = { name: string };
+type CityStory = { title: string };
 type Summary = { name: string };
 declare const json: unknown;
 declare const useFetch: <Data>(url: string) => Data;
@@ -116,6 +117,7 @@ describe('IdRules', () => {
       invalid: [
         { name: 'a network asserted', code: `${FILES}\nconst network = json as Network;`, errors: [{ messageId: 'asserted' }] },
         { name: 'an outline asserted', code: `${FILES}\nconst outline = <CityBoundary>json;`, errors: [{ messageId: 'asserted' }] },
+        { name: 'a story asserted', code: `${FILES}\nconst story = json as CityStory;`, errors: [{ messageId: 'asserted' }] },
         { name: 'one or nothing, asserted', code: `${FILES}\nconst outline = json as CityBoundary | null;`, errors: [{ messageId: 'asserted' }] },
         { name: 'a fetch told a network', code: `${FILES}\nconst network = useFetch<Network>('/network');`, errors: [{ messageId: 'asserted' }] },
       ],

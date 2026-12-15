@@ -1,5 +1,6 @@
 import type { ChangeInfo, LineColor, Names, NetworkGrowth, NetworkStats, PlanInfo, Stop } from '@raillineage/network/facts.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
+import type { CityStory } from '@raillineage/schema/story.types';
 import type { ChangeGroup } from '~/utils/changes.types';
 
 /** One line on a city's overview, as it runs on the network described. */
@@ -40,6 +41,8 @@ export type CityOverview = {
   history: ChangeGroup[];
   /** Every plan the city has, with what each would add. */
   plans: PlanInfo[];
+  /** Why it is as it is, written by hand; `null` for a city with no story yet. */
+  story: CityStory | null;
 };
 
 /** Where a link into the explorer goes, as `NuxtLink` takes it. */

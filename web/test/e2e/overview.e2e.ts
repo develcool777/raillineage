@@ -18,6 +18,17 @@ test.describe('Overview', () => {
     });
   });
 
+  test("tells a city's story, each chapter a jump away, with its questions and its sources", async ({ page }) => {
+    await page.goto('/prague/overview/');
+
+    await page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'The 2002 flood' }).click();
+    await expect(page).toHaveURL(/#story-flood$/);
+    await expect(page.getByRole('heading', { name: 'The flood of 2002' })).toBeInViewport();
+    await expect(page.getByRole('heading', { name: 'Common questions' })).toBeVisible();
+    await expect(page.getByText('When will line D open?')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Wikipedia: Prague Metro' })).toHaveAttribute('href', 'https://en.wikipedia.org/wiki/Prague_Metro');
+  });
+
   test('opens a station on the map, from its line', async ({ page }) => {
     await page.goto('/kyiv/overview/');
 

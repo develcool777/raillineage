@@ -104,8 +104,16 @@ export const mapLinkOf = (city: string, opened: Pick<ExplorerUrlState, 'at' | 'l
 export const yearLinkOf = (city: string, year: number): MapLink => mapLinkOf(city, { at: { day: Date.UTC(year, 11, 31) } });
 
 /**
- * An overview's sections, as its contents list them and as each heads itself: its opening, then each
- * section it has, with how much it holds, so a long one is reached without scrolling through the rest.
+ * A chapter's anchor on the page: marked as the story's, so none is ever another section's.
+ *
+ * @param id - The chapter's id in the story.
+ * @returns "story-flood".
+ */
+export const storyAnchorOf = (id: string): string => `story-${id}`;
+
+/**
+ * An overview's sections, as its contents list them and as each heads itself: its opening, its
+ * story's chapters, then each section it has, with how much it holds, so a long one is reached without scrolling through the rest.
  * The one list of them: what the page has a section for is what its contents name.
  *
  * @param overview - The overview.
@@ -113,7 +121,7 @@ export const yearLinkOf = (city: string, year: number): MapLink => mapLinkOf(cit
  * @returns Its sections, in the page's order.
  */
 export const overviewContentsOf = (overview: CityOverview, entry: CityIndexEntry): OverviewContentsEntry[] => {
-  const { lines, growth, plans } = overview;
+  const { lines, growth, plans, story } = overview;
   let changes = 0;
   for (const group of overview.history) changes += group.changes.length;
   const linesOf: OverviewContentsEntry = entry.planOnly
@@ -133,6 +141,7 @@ export const overviewContentsOf = (overview: CityOverview, entry: CityIndexEntry
       };
   return [
     { id: OVERVIEW_SECTIONS.overview, label: 'Overview', title: 'Overview' },
+    ...(story?.sections ?? []).map(({ id, label, title }) => ({ id: storyAnchorOf(id), label, title })),
     ...(lines.length > 0 ? [linesOf] : []),
     ...(growth
       ? [
@@ -166,6 +175,7 @@ export const overviewContentsOf = (overview: CityOverview, entry: CityIndexEntry
           },
         ]
       : []),
+    ...(story && story.questions.length > 0 ? [{ id: OVERVIEW_SECTIONS.questions, label: 'Questions', title: 'Common questions' }] : []),
   ];
 };
 

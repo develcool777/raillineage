@@ -11,4 +11,6 @@ export type City = {
   networkPath: string;
   /** `<city>.boundary.json`: its outline, which the Coverage section measures within. */
   boundaryPath: string;
+  /** `<city>.story.json`: its story, for its overview; not every city has one. */
+  storyPath: string;
 };

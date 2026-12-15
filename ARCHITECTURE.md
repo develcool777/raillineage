@@ -90,8 +90,8 @@ becomes one only where it is checked: `parseNetwork` reading a city's file, `fin
 and `planToOpen` taking an address's (`isStationIn`, `isLineIn`, `isPlanIn` beneath them). Every answer
 gives ids already typed, and every question takes them; a test names its own (`stationId('a')`,
 `@raillineage/schema/testing/ids`). A city's file is checked where it is kept: `data`'s tests read every
-one through `parseNetwork` and `parseBoundary`, so CI refuses what the schema does. The browser takes
-what we serve at one named door, `servedNetwork` and `servedBoundary` (`@raillineage/schema/served.utils`),
+one through `parseNetwork`, `parseBoundary` and `parseStory`, so CI refuses what the schema does. The browser takes
+what we serve at one named door, `servedNetwork`, `servedBoundary` and `servedStory` (`@raillineage/schema/served.utils`),
 validated in CI, trusted here, as parsing the largest city again would take a visitor 110 to 160 ms and
 Zod's 97 KB (gzipped).
 
@@ -277,7 +277,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 
 - **The site is static files**: every page is prerendered (`nuxt generate`), and Cloudflare serves
   nothing but files. A page that is read rather than used, a city's overview, is there whole before any
-  script runs: its facts are asked as the site is built, of the build's own server
+  script runs: its facts, and the city's story where it has one, are asked as the site is built, of the build's own server
   (`web/server/api/overviews/`, the cities' files its server assets), and written into the page with it,
   so a visitor's browser never loads the network to read it. That server is the build's alone: nothing
   it answers is published but in the pages. What it asks is in `cityOverview.utils.ts`, apart from the

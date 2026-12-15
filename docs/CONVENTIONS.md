@@ -69,8 +69,8 @@ nameCompare)` (`@raillineage/core/collection.utils`), not `a - b || nameCompare`
   says which (`Map<StationId, number>`). A string becomes an id only where it is checked: `parseNetwork`
   for a city's file, `isStationIn`/`isLineIn`/`isPlanIn` (`facts.findStation`, `findLine`, `planToOpen`)
   for an address; never by `as` elsewhere, a template's expressions included (`house/checked-ids`). A
-  city's file becomes a `Network` or a `CityBoundary` at a door: `parseNetwork`/`parseBoundary`, which
-  check it, or in the browser `servedNetwork`/`servedBoundary` (`@raillineage/schema/served.utils`), which
+  city's file becomes a `Network`, a `CityBoundary` or a `CityStory` at a door: `parseNetwork`/`parseBoundary`/`parseStory`, which
+  check it, or where it is served `servedNetwork`/`servedBoundary`/`servedStory` (`@raillineage/schema/served.utils`), which
   trust what CI checked; never by `as` or a fetch's type argument elsewhere (`house/served-files`). A record keyed by ids is walked with
   `keysOf`/`entriesOf` and made with `fromEntriesOf` (`@raillineage/core/collection.utils`), which keep the
   key's kind, where `Object.keys` makes it `string` (`house/branded-record-keys`). An id key beside a
@@ -152,7 +152,7 @@ nameCompare)` (`@raillineage/core/collection.utils`), not `a - b || nameCompare`
                           or what a plan adds is written, the changes by decade, a measure's growth
   features/<name>/        one product surface each: explorer (a city's map), landing (the city list),
                           overview (a city's network on one page to read, set as a long read, `/<city>/overview/`: its
-                          lines, every change and its plans, worked out as the site is built by the
+                          story where one is written, its lines, every change and its plans, worked out as the site is built by the
                           build's own server, `web/server/api/overviews/`, which nothing serves once
                           published), seo, video (a city's history as a video, to record, a script of beats worked
                           out up front, `videoScriptOf`: its title, the history to today, the whole

@@ -21,7 +21,7 @@ export const cities = (): City[] =>
     .filter(([, id, file]) => file === `${id}.json`)
     .map(([country = '', id = '']) => {
       const base = `${CITIES_FOLDER}${country}/${id}/${id}`;
-      return { country, id, networkPath: `${base}.json`, boundaryPath: `${base}.boundary.json` };
+      return { country, id, networkPath: `${base}.json`, boundaryPath: `${base}.boundary.json`, storyPath: `${base}.story.json` };
     })
     .toSorted((first, second) => first.networkPath.localeCompare(second.networkPath));
 
