@@ -20,6 +20,10 @@ export default defineAppConfig({
     radioGroup: {
       variants: { variant: { card: { item: 'cursor-pointer' } } },
     },
+    // A row that folds: what it says keeps to the row's width, so a name too long for it is cut short, never the page widened.
+    accordion: {
+      slots: { label: 'min-w-0' },
+    },
     // A status beside a title (a plan's, a city's): small and quiet.
     badge: {
       defaultVariants: { variant: 'subtle', size: 'sm' },
