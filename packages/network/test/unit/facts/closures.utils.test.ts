@@ -8,7 +8,7 @@ import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 import { factsOf, questionsOn } from '../../support/facts.utils';
 
 /**
- * What is closed for works on a date: each closure's line, ends, dates and whether it is the whole line.
+ * What is closed for a while on a date: each closure's line, ends, dates and whether it is the whole line.
  *
  * @param network - The network.
  * @param date - The date shown.
@@ -33,7 +33,7 @@ const redInStages = (): Network => {
 };
 
 describe('closures.utils', () => {
-  test('lists a stretch closed for works with its dates while it lasts, and nothing before or after', () => {
+  test('lists a stretch closed for a while with its dates while it lasts, and nothing before or after', () => {
     // Blue runs B – C alone: away from it 1940–1945, the line runs nowhere.
     const blue = { kind: 'track', line: 'blue', ends: ['B', 'C'], since: '1940-01-01', until: '1945-01-01', wholeLine: true };
     expect(['1939-12-31', '1940-01-01', '1944-12-31', '1945-01-01'].map(date => closedOn(tinyNetwork(), date))).toEqual([[], [blue], [blue], []]);

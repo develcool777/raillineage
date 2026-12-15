@@ -57,8 +57,8 @@ network's name and own-language name; an older hidden network's own `start`.
 
 - Each opening, by day: the first section and every extension, stretch by stretch.
 - Each closure for good (`close`).
-- **Each closure for works (`suspended`):** any spell of whole days without trains on part of a line, or all of it,
-  that ended with trains back: renovations, summer closures, multi-year reconstructions, floods, fires, war damage,
+- **Each temporary closure (`suspended`):** any spell of whole days without trains on part of a line, or all of it,
+  that ended with trains back: renovations, summer closures, multi-year reconstructions, floods, fires, epidemics, war damage,
   accidents. Works only in evenings, nights or at weekends, with trains every day, are not closures.
 - Lines sharing a stretch on tracks of their own (`tracks`); a fast line running through another's stations
   (`passes` on the stations).
@@ -80,7 +80,7 @@ body, an unofficial concept, abandoned), who drew it up and when, its source; it
 
 ## 4. The sweep for what is easy to miss
 
-Openings are easy to find; closures for works, renames and the years between are not. For each line:
+Openings are easy to find; temporary closures, renames and the years between are not. For each line:
 
 1. Read its whole history, in the city's language: its Wikipedia article's history section and the operator's history
    page. List every event in the ledger.
@@ -125,7 +125,7 @@ why). The data itself holds no links.
 A report of one missing fact is a report of a search that did not ask a question.
 
 1. Confirm it from sources, into the ledger.
-2. Sweep the same kind of fact (closures for works, renames, infill) across every line of that city (section 4).
+2. Sweep the same kind of fact (temporary closures, renames, infill) across every line of that city (section 4).
 3. Then across every city: `grep` how many cities' files hold that field at all. A field that came to the format late
-   (closures for works came with #228) is likely missing from every city curated before it. Tell the user which
+   (temporary closures came with #228) is likely missing from every city curated before it. Tell the user which
    cities hold none, and research them one city to a pull request.

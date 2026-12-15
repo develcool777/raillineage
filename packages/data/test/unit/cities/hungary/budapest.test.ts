@@ -26,7 +26,7 @@ describe('Budapest', () => {
         'm3 Deák Ferenc Square – Lehel Square 2020-11-07 → 2023-03-20',
       ],
     ],
-  ])('says what is closed for works on %s, to the day it comes back', (date, closed) => {
+  ])('says what is closed for a while on %s, to the day it comes back', (date, closed) => {
     const facts = NetworkFacts.create(cityNetwork('budapest'), {});
     const closures = facts.asOf(facts.playheads.on(toTimestamp(date))).closures();
     expect(

@@ -208,7 +208,7 @@ const spellSaid = (step: StationSuspendStep): string => {
 type Caption = Pick<StepInfo, 'kicker' | 'title' | 'detail' | 'until' | 'line' | 'stations'>;
 
 /** What a closure for a spell is called. */
-const CLOSED_FOR_WORKS = 'Closed for works';
+const TEMPORARILY_CLOSED = 'Temporarily closed';
 
 /** What a closure for a spell adds when it leaves its line nothing open. */
 const WHOLE_LINE = 'whole line';
@@ -234,7 +234,7 @@ const CLOSED_FOR_GOOD = 'Closed for good';
  */
 const spellParts = (step: SuspendStep | StationSuspendStep, wholeLine: boolean): Pick<Caption, 'kicker' | 'detail' | 'until'> => {
   const dated = Number.isFinite(step.until);
-  const kicker = [CLOSED_FOR_WORKS, ...(wholeLine ? [WHOLE_LINE] : []), ...(dated ? [] : [NO_RETURN_DATE])].join(' · ');
+  const kicker = [TEMPORARILY_CLOSED, ...(wholeLine ? [WHOLE_LINE] : []), ...(dated ? [] : [NO_RETURN_DATE])].join(' · ');
   return { kicker, detail: dated ? durationSaid(step.time, step.until) : RETURN_NOT_ANNOUNCED, until: dated ? step.until : null };
 };
 

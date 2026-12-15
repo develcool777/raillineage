@@ -260,7 +260,7 @@ export class FactsAt {
   }
 
   /**
-   * What is closed for works at the moment, to come back (`closuresAt`): stretches of track, as far as
+   * What is closed for a while at the moment, to come back (`closuresAt`): stretches of track, as far as
    * they return on one day, and stations a line runs through without calling.
    *
    * @returns Them in the lines' order, the soonest back first.

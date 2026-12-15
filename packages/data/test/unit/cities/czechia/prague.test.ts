@@ -49,7 +49,7 @@ describe('Prague', () => {
         'c Main Station – Kobylisy 2013-06-03 → 2013-06-07',
       ],
     ],
-  ])('says what is closed for works on %s, to the day it comes back', (date, closed) => {
+  ])('says what is closed for a while on %s, to the day it comes back', (date, closed) => {
     const facts = NetworkFacts.create(cityNetwork('prague'), {});
     const closures = facts.asOf(facts.playheads.on(toTimestamp(date))).closures();
     expect(

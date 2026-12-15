@@ -37,7 +37,7 @@ export type StepInfo = {
   kind: StepKind;
   /** Its date; `null` for a planned step, which has none. */
   time: number | null;
-  /** What happened, in a word or two: "Opens", "Extended", "Closed for works · whole line", "Back in service", "Renamed". */
+  /** What happened, in a word or two: "Opens", "Extended", "Temporarily closed · whole line", "Back in service", "Renamed". */
   kicker: string;
   /** What it happened to: a stretch, "<station> – <station>"; a station; "<old name> → <new name>"; a line's new identity in the data's words. */
   title: string;
@@ -101,7 +101,7 @@ export type NamedLine = Names & { id: LineId; color: LineColor };
 export type TransferInfo = Stop & { lines: NamedLine[] };
 
 /**
- * Something closed for works at a moment, to come back (`suspended` in the schema): a stretch of a
+ * Something closed for a while at a moment, to come back (`suspended` in the schema): a stretch of a
  * line's track its trains are away from, as far as they all return on one day, or a station a line
  * runs through without calling.
  */
