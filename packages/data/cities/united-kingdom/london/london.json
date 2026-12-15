@@ -1546,7 +1546,7 @@
     "dlr-thamesmead": {
       "name": "DLR to Thamesmead",
       "status": "proposed",
-      "description": "TfL's branch of the DLR from Gallions Reach to Beckton Riverside and under the Thames to Thamesmead, consulted in 2024 and 2025 and backed by borrowing approved in 2025; construction could start in 2029 for an opening in the early 2030s.",
+      "description": "TfL's branch of the DLR from Gallions Reach to Beckton Riverside and under the Thames to Thamesmead, backed by borrowing approved in 2025. After three rounds of consultation, TfL's board agreed in December 2026 to apply for permission in spring 2027; a decision is expected in summer 2028, construction could start in 2028–29, and the line could open in the early 2030s.",
       "stations": {
         "beckton-riverside": {"name":"Beckton Riverside","coordinate":[0.07905,51.51473]},
         "thamesmead": {"name":"Thamesmead","coordinate":[0.10385,51.50572]}

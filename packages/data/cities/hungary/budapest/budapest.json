@@ -289,7 +289,7 @@
       "name": "M5 first phase: southern HÉVs to Kálvin tér",
       "names": {"hu":"Az M5 első szakasza: a déli HÉV-ek a Kálvin térig"},
       "status": "planned",
-      "description": "The first stage of the north–south regional rail line, in the 2018 government decision: the Ráckeve (H6) and Csepel (H7) HÉVs joined at Közvágóhíd and taken underground via Boráros tér to Kálvin tér. Test boreholes were drilled in 2021; not started.",
+      "description": "The first stage of the north–south regional rail line, in the 2018 government decision: the Ráckeve (H6) and Csepel (H7) HÉVs joined at Közvágóhíd and taken underground via Boráros tér to Kálvin tér. Test boreholes were drilled in 2021, then the work was halted. In November 2026 the transport minister announced that the existing H6 line would be renewed first, and the tunnel to Kálvin tér left to a later stage.",
       "lines": {
         "m5": {"name":"M5","names":{"hu":"M5-ös metróvonal"},"network":"metro","mode":"metro","color":"#9C2A8B"}
       },
