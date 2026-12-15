@@ -1,4 +1,6 @@
+import { toTimestamp } from '@raillineage/core/date.utils';
 import { byCodeUnits } from '@raillineage/core/text.utils';
+import { NetworkFacts } from '@raillineage/network/facts.service';
 import { playbackOf } from '@raillineage/renderer/testing/playback';
 import { lineId, planId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
@@ -6,16 +8,32 @@ import { cityNetwork, lineSplits, playPlan, playWholeHistory } from '../../../su
 
 describe('Kyiv', () => {
   test('keeps each line in one piece, but where its history parts it', () => {
-    expect(lineSplits(cityNetwork('kyiv'))).toEqual([]);
+    expect(lineSplits(cityNetwork('kyiv'))).toEqual([
+      // Its first line parted through the centre for half a year, while Teatralna was joined to it.
+      'm1 1987-03-31: 2 pieces',
+      // Its second line's south ran on its own from Demiivska, while the tunnel to Lybidska was rebuilt.
+      'm2 2023-12-13: 2 pieces',
+    ]);
+  });
+
+  test.each([
+    ['1987-06-01', ['m1 Khreshchatyk – Universytet 1987-03-31 → 1987-10-01']],
+    // Water in the tunnel beyond Lybidska: the whole south shut, then a shuttle over all but the broken stretch.
+    ['2023-12-10', ['m2 Demiivska – Teremky 2023-12-09 → 2023-12-13', 'm2 Lybidska – Demiivska 2023-12-09 → 2024-09-12']],
+    ['2024-01-01', ['m2 Lybidska – Demiivska 2023-12-09 → 2024-09-12']],
+  ])('says what is closed for works on %s, to the day it comes back', (date, closed) => {
+    const facts = NetworkFacts.create(cityNetwork('kyiv'), {});
+    const closures = facts.asOf(facts.playheads.on(toTimestamp(date))).closures();
+    expect(closures.map(({ line, ends, since, until }) => `${line.id} ${ends.map(end => end.name).join(' – ')} ${since} → ${until}`)).toEqual(closed);
   });
 
   test('plays its whole history, every step, drawing frames without errors', () => {
     const played = playWholeHistory(cityNetwork('kyiv'));
     expect(played.started).toBe(played.steps);
     expect(played.cursor).toBe(played.steps);
-    // The first line's five stations of 1960: the eight renamed on 2 February 1993 are each a change of
-    // their own, one at a time.
-    expect(played.mostHighlighted).toBe(5);
+    // The second line's six southern stations, back together in December 2023: the eight renamed on
+    // 2 February 1993 are each a change of their own, one at a time.
+    expect(played.mostHighlighted).toBe(6);
   });
 
   test("runs its trains at about the metro's published average speed, 36.11 km/h", () => {
