@@ -113,4 +113,15 @@ test.describe('Overview', () => {
     await expect(page.getByText('Lviv has never built a metro.')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Every change, year by year' })).toHaveCount(0);
   });
+
+  test.describe('on a phone', () => {
+    test.use({ viewport: { width: 390, height: 844 } });
+
+    test('never scrolls sideways, a line of two long names cut short', async ({ page }) => {
+      await page.goto('/kyiv/overview/');
+
+      await expect(page.getByRole('button', { name: /^Sviatoshynsko-Brovarska/ })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
+    });
+  });
 });
