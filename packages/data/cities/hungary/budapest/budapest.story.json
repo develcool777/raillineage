@@ -1,0 +1,177 @@
+{
+  "sections": [
+    {
+      "id": "millennium",
+      "label": "Origins",
+      "title": "An underground for the millennium",
+      "paragraphs": [
+        "In 1896 Hungary celebrated its thousandth birthday with a great exhibition in City Park. Visitors had to get there somehow, but the city would not allow a tramway on Andrássy Avenue, its grandest street. Mór Balázs, who ran one of the tram companies, had seen London's underground and proposed the same for Budapest: put the railway under the road.",
+        "It had to be ready for the exhibition, which left about 20 months. Between one and two thousand people built it, and it opened on 2 May 1896. Apart from Istanbul's short funicular, it was the first underground railway in mainland Europe. London's first line had used steam, but Budapest's was electric from the start. In its first month it carried almost 470,000 people.",
+        "It still runs today as the M1. Since 2002 it has been a World Heritage Site, together with the avenue above it."
+      ]
+    },
+    {
+      "id": "small",
+      "label": "The little M1",
+      "title": "Small trains, just under the street",
+      "paragraphs": [
+        "The M1 is so shallow because of a sewer. The main sewer under the Grand Boulevard limited how deep the tunnel could go, so inside it is only 2.65 metres high. The trains had to be small to fit, and they still are.",
+        "The line once came up into the open air in City Park and ended beside the Széchenyi Baths. In 1973 that stretch was replaced by a tunnel and the line was extended to Mexikói Road. On the same occasion its trains changed sides: they had always kept to the left, as Hungary's traffic once did, and now they keep to the right."
+      ]
+    },
+    {
+      "id": "stopped",
+      "label": "The stopped metro",
+      "title": "The metro that stopped for years",
+      "paragraphs": [
+        "The next line took much longer. In September 1950 the government ordered a deep metro from east to west, with help from Soviet experts. Around five thousand people worked on it, and its first part was to open in 1954. But the country could not afford it. In February 1954 work was stopped, with little more than a third built.",
+        "The tunnels were meant for war as well as for trains, and could have served as a huge shelter. Near Parliament, below the line, a bunker was built for the country's leaders, and it grew until it could hold 2,500 people. Budapest calls it the Rákosi bunker, after the Stalinist leader of the time. It is still there, rusting and unused.",
+        "While the work stood still, rumours spread: that the tunnels were flooded, that the trains would not fit, that it had never been a metro at all. Filling them in was seriously considered, though a few builders quietly kept working. The government decided to finish the line only in November 1963. The first part of the M2 opened on 2 April 1970, and the trains crossed under the Danube to Buda from December 1972."
+      ]
+    },
+    {
+      "id": "names",
+      "label": "Names",
+      "title": "Names that changed with the times",
+      "paragraphs": [
+        "Budapest's station names have followed its politics. Under communism you could travel to Marx Square, Liberation Square, Shock Workers' Square and 7 November Square, named after the Russian Revolution. In 1990 they became Nyugati Railway Station, Franciscans' Square (Ferenciek tere), Lehel Square and Oktogon. Moscow Square kept its name until 2011, when it became Széll Kálmán Square. Move this site's timeline back to see the old names."
+      ]
+    },
+    {
+      "id": "renewal",
+      "label": "Rebuilding the M3",
+      "title": "Rebuilding the busiest line",
+      "paragraphs": [
+        "The M3 is the longest line and carries the most people, about 400,000 on a working day. It opened in stages between 1976 and 1990. By 2017 its track and tunnels were so worn that trains had to slow down, and breakdowns kept stopping the service.",
+        "The repairs took five and a half years, from November 2017 to May 2023. They were done a section at a time, with buses in place of the trains. All 20 stations can now be reached without stairs. Some of the deep ones have lifts that climb at a slant, which are rare anywhere in the world."
+      ]
+    },
+    {
+      "id": "m4",
+      "label": "Line M4",
+      "title": "Line M4: forty years and a scandal",
+      "paragraphs": [
+        "The idea of the M4 goes back to 1972. It opened on 28 March 2014, with ten stations between Kelenföld and Keleti, and its trains drive themselves. It cost about 450 billion forints, or 1.7 billion euros.",
+        "It also became a scandal. The European Union's anti-fraud office investigated the project for four years and reported \"fraud and possible corruption\" in its financing. It found irregularities in 57 contracts and recommended that more than 280 million euros be paid back."
+      ]
+    },
+    {
+      "id": "next",
+      "label": "What comes next",
+      "title": "What comes next",
+      "paragraphs": [
+        "The M3 should be the next line to grow. In July 2026 the government announced an extension from Újpest-központ to the railway station at Rákospalota-Újpest, about 1.9 kilometres with two new stations, due in 2030. The old goal, the housing estates of Káposztásmegyer, has to wait, because going that far would need new trains.",
+        "The M5 would join the suburban railways of the south and the north through the centre. For now only the existing line to Ráckeve is to be renewed. The tunnel to Kálvin Square has been left for later.",
+        "The M4 was planned to go farther at both ends, and the M1 too, but neither extension has the money."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "How many metro stations does Budapest have?",
+      "answer": "48, or 52 if you count Deák Ferenc Square, Keleti and Kálvin Square once for each of their lines. There are four lines."
+    },
+    {
+      "question": "When did the Budapest metro open?",
+      "answer": "On 2 May 1896. The second line followed in 1970."
+    },
+    {
+      "question": "Is it the oldest metro in Europe?",
+      "answer": "No, London's is older: it opened in 1863. Budapest's is the oldest on the mainland, apart from Istanbul's short funicular."
+    },
+    {
+      "question": "Which station is the deepest?",
+      "answer": "Széll Kálmán Square on the M2, about 38 metres below the street. It also has the longest escalators."
+    },
+    {
+      "question": "Where do the lines meet?",
+      "answer": "The M1, M2 and M3 meet at Deák Ferenc Square. The M4 meets the M3 at Kálvin Square and the M2 at Keleti."
+    },
+    {
+      "question": "Does the metro go to the airport?",
+      "answer": "No. Its nearest station is Kőbánya-Kispest, the southern end of the M3."
+    },
+    {
+      "question": "How many people use it?",
+      "answer": "About 247 million journeys were made on it in 2025."
+    }
+  ],
+  "sources": [
+    {
+      "title": "HVG: the Millennium Underground at 120",
+      "url": "https://hvg.hu/cegauto/20160502_milleniumi_foldalatti_vasut_budapest"
+    },
+    {
+      "title": "HVG: the metro of the 1950s",
+      "url": "https://hvg.hu/itthon/20070513_metro_budapest_nyiri_nepstadion_m2"
+    },
+    {
+      "title": "Index: fifty years of line M2",
+      "url": "https://index.hu/belfold/2020/04/05/50_eves_a_2-es_metro/"
+    },
+    {
+      "title": "444: inside the Rákosi bunker",
+      "url": "https://444.hu/2025/06/14/bejartuk-a-metro-elzart-tereit-kozben-pedig-a-rakosi-bunkerbe-is-beneztunk"
+    },
+    {
+      "title": "BKK: the renewal of line M3",
+      "url": "https://bkk.hu/hirek/2025/05/szuletesnap-a-fold-alatt-ket-eve-fejezodott-be-az-m3-as-metro-felujitasa.14360/"
+    },
+    {
+      "title": "BKK: passengers on each line",
+      "url": "https://bkk.hu/magunkrol/rolunk/a-bkk-szamokban"
+    },
+    {
+      "title": "BKK: extending line M3",
+      "url": "https://bkk.hu/fejlesztesek/kiemelt-fejlesztesek/az-m3-as-metro-meghosszabbitasa-rakospalota-ujpest-vasutallomasig/"
+    },
+    {
+      "title": "HVG: why line M3 stops short of Káposztásmegyer",
+      "url": "https://hvg.hu/gazdasag/20260814_vitezy-david-kozlekedesi-es-beruhazasi-miniszterium-3as-metro-ujpest-kaposztasmegyer-meghosszabbitas"
+    },
+    {
+      "title": "Újpesti Hírmondó: the plan for line M3",
+      "url": "https://ujpestihirmondo.hu/ujpest/m3-as-metro-versenyfutas-kezdodik-az-idovel/"
+    },
+    {
+      "title": "Portfolio: what the anti-fraud office recommended",
+      "url": "https://www.portfolio.hu/en/economy/20161222/hungary-found-to-have-misused-eur-283-mln-in-eu-metro-funding-382271"
+    },
+    {
+      "title": "Portfolio: the report on line M4",
+      "url": "https://www.portfolio.hu/en/economy/20170205/hungary-discloses-olaf-report-on-metro-4-fraud-382466"
+    },
+    {
+      "title": "Világgazdaság: the suburban railway to Ráckeve",
+      "url": "https://www.vg.hu/vilaggazdasag-magyar-gazdasag/2026/11/hev-vonal-palyafelujitas-jarmucsere-vitezi-projekt"
+    },
+    {
+      "title": "Hungarian Central Statistical Office: passengers in 2025",
+      "url": "https://www.ksh.hu/stadat_files/sza/hu/sza0021.html"
+    },
+    {
+      "title": "Wikipedia: Budapest Metro",
+      "url": "https://en.wikipedia.org/wiki/Budapest_Metro"
+    },
+    {
+      "title": "Wikipedia (in Hungarian): line M1",
+      "url": "https://hu.wikipedia.org/wiki/M1-es_metróvonal_(Budapest)"
+    },
+    {
+      "title": "Wikipedia (in Hungarian): line M2",
+      "url": "https://hu.wikipedia.org/wiki/M2-es_metróvonal_(Budapest)"
+    },
+    {
+      "title": "Wikipedia (in Hungarian): line M3",
+      "url": "https://hu.wikipedia.org/wiki/M3-as_metróvonal_(Budapest)"
+    },
+    {
+      "title": "Wikipedia (in Hungarian): line M4",
+      "url": "https://hu.wikipedia.org/wiki/M4-es_metróvonal_(Budapest)"
+    },
+    {
+      "title": "Wikipedia (in Hungarian): Széll Kálmán Square station",
+      "url": "https://hu.wikipedia.org/wiki/Széll_Kálmán_tér_metróállomás"
+    }
+  ]
+}
