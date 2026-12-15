@@ -2,6 +2,7 @@ import { fromEntriesOf } from '@raillineage/core/collection.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { FactsAt } from '@raillineage/network/moment.service';
 import type { LineId, Network, StationId } from '@raillineage/schema/network.types';
+import type { CityStory } from '@raillineage/schema/story.types';
 import type { CityOverview, OverviewLine } from '~/features/overview/overview.types';
 import { changesByDecade } from '~/utils/changes.utils';
 
@@ -38,9 +39,10 @@ const interchangesOf = (described: FactsAt): Partial<Record<StationId, LineId[]>
  *
  * @param city - The city's id.
  * @param network - Its network, as stored.
+ * @param story - Its story, or `null` where it has none.
  * @returns The overview.
  */
-export const cityOverviewOf = (city: string, network: Network): CityOverview => {
+export const cityOverviewOf = (city: string, network: Network, story: CityStory | null): CityOverview => {
   const plan = NetworkFacts.planToOpen(network, undefined);
   const facts = NetworkFacts.create(network, { ...(plan && { plan }) });
   const described = facts.built();
@@ -57,5 +59,6 @@ export const cityOverviewOf = (city: string, network: Network): CityOverview => 
     growth: facts.hasHistory() ? facts.growth() : null,
     history: changesByDecade(changes.filter(change => change.time !== null)),
     plans: facts.plans(),
+    story,
   };
 };

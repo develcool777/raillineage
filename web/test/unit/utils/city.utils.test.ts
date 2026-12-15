@@ -16,6 +16,7 @@ import {
   overviewPathOf,
   previewUrlOf,
   socialUrlOf,
+  storyFileOf,
 } from '~/utils/city.utils';
 
 /** What the site serves at `/data/`. */
@@ -47,6 +48,12 @@ describe('CityUtils', () => {
     test("finds every city's dataset in its country's folder", () => {
       expect(networkFileOf('tyne-and-wear')).toBe('united-kingdom/tyne-and-wear/tyne-and-wear.json');
       for (const city of CITIES) expect(existsSync(`${SERVED}${networkFileOf(city.value)}`), city.value).toBe(true);
+    });
+  });
+
+  describe('storyFileOf', () => {
+    test("is beside the city's dataset", () => {
+      expect(storyFileOf('kyiv')).toBe('ukraine/kyiv/kyiv.story.json');
     });
   });
 

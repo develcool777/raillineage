@@ -48,7 +48,7 @@ const line = (id: string, networkName: string): OverviewLine => ({
 describe('OverviewUtils', () => {
   describe('overviewIntroOf', () => {
     test('opens with when the first line opened and with what, and what the network has now; then its busiest decade and its plans', () => {
-      const [story, growing, ...rest] = overviewIntroOf('Test', BUILT, cityOverviewOf('test', tinyNetwork()));
+      const [story, growing, ...rest] = overviewIntroOf('Test', BUILT, cityOverviewOf('test', tinyNetwork(), null));
       // Its stations named in the order the opening gives them.
       expect(story).toMatch(
         /^Test's first line opened on 1 January 1900 with 2 stations, from B to A\. Today the network has 3 lines, \d+ stations and \d+ km of track\.$/,
@@ -58,7 +58,7 @@ describe('OverviewUtils', () => {
     });
 
     test('says a network never built never was, what its first plan would give it, and how many it has had', () => {
-      expect(overviewIntroOf('Test', NEVER_BUILT, cityOverviewOf('test', planOnlyNetwork()))).toEqual([
+      expect(overviewIntroOf('Test', NEVER_BUILT, cityOverviewOf('test', planOnlyNetwork(), null))).toEqual([
         'Test has never built a metro. The first of its plans, First (planned), would give it 1 line, 3 stations and 2 km of track. It has had 2 plans in all.',
       ]);
     });
@@ -108,7 +108,7 @@ describe('OverviewUtils', () => {
 
   describe('overviewContentsOf', () => {
     test('lists the opening, then each section a network has, with how much it holds, and heads each with what it holds', () => {
-      const overview = cityOverviewOf('test', tinyNetwork());
+      const overview = cityOverviewOf('test', tinyNetwork(), null);
       const changes = overview.history.flatMap(group => group.changes).length;
       const contents = overviewContentsOf(overview, BUILT);
       expect(contents.map(({ id, label, count }) => ({ id, label, count }))).toEqual([
@@ -125,12 +125,29 @@ describe('OverviewUtils', () => {
     });
 
     test("leaves out what a network never built has none of, its growth and its changes, and heads its lines as its first plan's", () => {
-      const contents = overviewContentsOf(cityOverviewOf('test', planOnlyNetwork()), NEVER_BUILT);
+      const contents = overviewContentsOf(cityOverviewOf('test', planOnlyNetwork(), null), NEVER_BUILT);
       expect(contents.map(section => section.id)).toEqual(['overview', 'lines', 'plans']);
       expect(contents[1]).toMatchObject({
         title: 'Its lines, as first planned',
         description: '1 line its first plan would build, each with its stations in the order it runs.',
       });
+    });
+  });
+
+  describe("overviewContentsOf, with the city's story", () => {
+    const chapter = { id: 'lines', label: 'The ground', title: 'Over and under', paragraphs: ['Deep.'] };
+    const story = { sections: [chapter], questions: [{ question: 'When?', answer: 'Then.' }], sources: [{ title: 'A paper', url: 'https://example.org' }] };
+
+    test('puts its chapters after the opening, each by an anchor no other section has, and its questions last', () => {
+      const contents = overviewContentsOf(cityOverviewOf('test', tinyNetwork(), story), BUILT);
+      expect(contents.map(section => section.id)).toEqual(['overview', 'story-lines', 'lines', 'growth', 'changes', 'plans', 'questions']);
+      expect(contents[1]).toEqual({ id: 'story-lines', label: 'The ground', title: 'Over and under' });
+      expect(contents.at(-1)?.title).toBe('Common questions');
+    });
+
+    test('lists no questions where it answers none', () => {
+      const contents = overviewContentsOf(cityOverviewOf('test', tinyNetwork(), { ...story, questions: [] }), BUILT);
+      expect(contents.at(-1)?.id).toBe('plans');
     });
   });
 

@@ -19,6 +19,8 @@
     "./plan.types": "./src/plan/build.types.ts",
     "./plan.utils": "./src/plan/build.utils.ts",
     "./served.utils": "./src/validation/served.utils.ts",
+    "./story.schema": "./src/validation/story.schema.ts",
+    "./story.types": "./src/format/story.types.ts",
     "./track.utils": "./src/plan/track.utils.ts",
     "./testing/ids": "./test/support/ids.utils.ts"
   },

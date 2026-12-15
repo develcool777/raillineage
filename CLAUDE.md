@@ -13,7 +13,7 @@ types, `validation/` the Zod shape and the checks between parts, `plan/` buildin
 `packages/network` (the facts: `NetworkFacts` for everyone, every answer about the network, its history
 and its plans; `NetworkEngine`, `engineOf(facts)`, the raw network the renderer plays and draws),
 `packages/renderer` (drawing: the MapLibre engine, `TransitMap`), `packages/data` (storage: every
-city's files in `cities/<country>/<city>/`, its network `<city>.json`, outline and pictures; the index
+city's files in `cities/<country>/<city>/`, its network `<city>.json`, outline, story and pictures; the index
 of them, `cities/cities.json`; and the commands that keep them, a folder each in `src/`: `summary/`,
 `boundary/`, `preview/`), `packages/tooling` (the repo's own tools: `pnpm test-mutation`, and the house's typed lint rules),
 `packages/video` (videos of the app: `pnpm video:record <city>` records its video page frame by frame,

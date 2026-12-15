@@ -67,6 +67,13 @@ relation given, for a new city; it writes nothing the schema refuses or that hol
 stations or fewer (its plans' where nothing is built). A test checks every city has one, in its
 layout, holding more than half its stations.
 
+A city may have its story, `<city>.story.json` (`CityStory`): why its network is as it is, in chapters, then
+questions people ask, read on its overview. It is written by hand from the city's research, every fact from a
+source it lists, never from a template or to fill a page; a city with none shows its lists alone. It names
+stations as its network does, with their own name after where theirs is better known, and says what a figure was
+counted from (`note`). A figure the network can give (its stations, its track) or a date still to come goes stale
+when the network changes: read the story again with every change to the city's lines or plans.
+
 There is no importer: London was imported from OpenStreetMap once and is curated from here. Its
 dates are checked against Wikipedia's line, station and railway-company articles; a correction
 goes in the network with that source in mind.

@@ -13,7 +13,7 @@ const OBJECT_KEYS = new Map([
 ]);
 
 /** The types of a city's files, by name. */
-const FILE_TYPES = new Set(['Network', 'CityBoundary']);
+const FILE_TYPES = new Set(['Network', 'CityBoundary', 'CityStory']);
 
 /** What fetches a file and is told its type. */
 const FETCHES = new Set(['useFetch', '$fetch']);
@@ -147,7 +147,7 @@ export const brandedRecordKeys = createRule({
 
 /**
  * A city's files become their types at two doors only: `parseNetwork` and `parseBoundary`, which check
- * them, and `servedNetwork` and `servedBoundary`, which trust what CI checked. No assertion anywhere
+ * them, and `servedNetwork`, `servedBoundary` and `servedStory`, which trust what CI checked. No assertion anywhere
  * else says a value is one, nor a fetch's type argument, which is an assertion by another name.
  */
 export const servedFiles = createRule({
@@ -158,7 +158,7 @@ export const servedFiles = createRule({
     schema: [],
     messages: {
       asserted:
-        "A city's file is typed at its door: `parseNetwork`/`parseBoundary` (`@raillineage/schema/*.schema`) where it is read to be checked, `servedNetwork`/`servedBoundary` (`@raillineage/schema/served.utils`) where the browser reads what CI checked; in a test, `asNetwork` (`@raillineage/schema/testing/ids`).",
+        "A city's file is typed at its door: `parseNetwork`/`parseBoundary`/`parseStory` (`@raillineage/schema/*.schema`) where it is read to be checked, `servedNetwork`/`servedBoundary`/`servedStory` (`@raillineage/schema/served.utils`) where the browser reads what CI checked; in a test, `asNetwork` (`@raillineage/schema/testing/ids`).",
     },
     defaultOptions: [],
   },

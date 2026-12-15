@@ -7,7 +7,8 @@ a network (`plan/`). Pure: no map, no city named (`../../docs/CONVENTIONS.md`).
 ```text
 src/
   format/       the types: network.types.ts (Network, its stations, lines, segments and plans, the ids'
-                brands), boundary.types.ts (CityBoundary), cities.types.ts (CityIndex: cities.json)
+                brands), boundary.types.ts (CityBoundary), cities.types.ts (CityIndex: cities.json),
+                story.types.ts (CityStory)
   validation/   the Zod shape (shape.schema.ts) and the checks between its parts, each a problem in words
                 (checks.utils.ts: track ends on its stations, no turn sharper than its trains can;
                 plans.utils.ts: a plan's sections in order, its track unbroken); the doors below
@@ -22,7 +23,8 @@ A file becomes a typed value in one place, never by `as` elsewhere (`house/serve
 ```ts
 import { parseNetwork } from '@raillineage/schema/network.schema';
 import { parseBoundary } from '@raillineage/schema/boundary.schema';
-import { servedNetwork, servedBoundary } from '@raillineage/schema/served.utils';
+import { parseStory } from '@raillineage/schema/story.schema';
+import { servedNetwork, servedBoundary, servedStory } from '@raillineage/schema/served.utils';
 import { isStationIn, isLineIn, isPlanIn } from '@raillineage/schema/ids.utils';
 
 parseNetwork(json); // checked whole: throws Zod's error with every problem listed (tests, commands)
