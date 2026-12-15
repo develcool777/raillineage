@@ -1,0 +1,184 @@
+{
+  "sections": [
+    {
+      "id": "steam",
+      "label": "Origins",
+      "title": "Steam trains under the street",
+      "paragraphs": [
+        "The world's first underground railway opened to passengers on Saturday 10 January 1863. The Metropolitan Railway ran for about six kilometres between Paddington and Farringdon Street, and more than 30,000 people rode it that day.",
+        "The trains were pulled by steam engines. The engines were built to trap most of their own steam in the tunnels, and the line had been given little ventilation in the belief that smokeless engines would run it. Smokeless engines never came. The smoke stayed a problem until electric trains took over, from 1905. Out in the suburbs, the last steam-hauled passenger train on the Underground ran in 1961."
+      ]
+    },
+    {
+      "id": "tube",
+      "label": "The first tube",
+      "title": "The first electric tube",
+      "paragraphs": [
+        "The early lines were dug as trenches along the streets and roofed over. The next idea was to bore deep through the clay instead. The City & South London Railway did it first, opening to the public on 18 December 1890 from Stockwell, under the Thames, to King William Street in the City. It was meant to be pulled by cable, but the cable contractor went bankrupt during construction, so the company took a chance on electricity. It became the world's first electric tube railway.",
+        "Its carriages had only tiny windows, because there was nothing to look at, and seats padded almost to the roof. Passengers called them \"padded cells\". Most of that first route is now part of the Northern line."
+      ]
+    },
+    {
+      "id": "rivals",
+      "label": "Rivals and ghosts",
+      "title": "Rivals, and the stations they left behind",
+      "paragraphs": [
+        "The lines were built by competing companies. An American financier, Charles Yerkes, raised the money for three of them: today's Bakerloo and Piccadilly lines, and part of the Northern. All three opened in 1906 and 1907. Yerkes died in December 1905 and saw none of them run. In 1908 the company behind them only just avoided bankruptcy.",
+        "They left some stations very close together. Leicester Square and Covent Garden are just 260 metres apart, the shortest gap on the Underground. Other stations did not last. British Museum closed in 1933, when the Central line got platforms at Holborn, a short walk away. Down Street, in Mayfair, closed in 1932 for lack of passengers, and Churchill sheltered there during the war.",
+        "Names moved around too. Embankment was called Charing Cross until 1974. Today's Charing Cross joins two older stations, Trafalgar Square and Strand. Move this site's timeline back to see the closed stations and the old names."
+      ]
+    },
+    {
+      "id": "south",
+      "label": "South of the river",
+      "title": "Why south London has so few stations",
+      "paragraphs": [
+        "Of the Underground's 272 stations, only 31 are south of the Thames. A popular story blames plague pits. A curator at the London Transport Museum says that is not true: most of the mass graves are north of the river, and the tubes run far beneath them.",
+        "The main reason is competition. South London already had a dense network of suburban railways, so the Underground companies built north, into open country with fewer rivals and more tickets to sell. The ground played a part as well. Much of north London stands on clay, which is good for tunnelling, while much of the south stands on looser sands that were harder to dig through."
+      ]
+    },
+    {
+      "id": "war",
+      "label": "The war",
+      "title": "Sheltering from the bombs",
+      "paragraphs": [
+        "Before the Second World War, the government discouraged using the Tube as a shelter. It feared disease, and it wanted the trains kept clear for commuters and troops. When the bombing began in 1940, station entrances were at first closed during raids, but the authorities soon gave way. People slept on the platforms, on the escalators and, once the power was off, between the rails.",
+        "The stations were not always safe. On 14 October 1940 a bomb broke through at Balham and more than 60 people died. The worst disaster came without a bomb. On 3 March 1943, 173 people, 62 of them children, were crushed on the stairs at Bethnal Green, a station that had not yet opened to trains."
+      ]
+    },
+    {
+      "id": "next",
+      "label": "What comes next",
+      "title": "What comes next",
+      "paragraphs": [
+        "The newest line is already one of Britain's busiest railways. The Elizabeth line's central tunnels opened on 24 May 2022, more than three years late, and the cost had grown from £14.8 billion to £18.9 billion. In the year to March 2026, about one in seven of Great Britain's rail journeys, not counting the Underground, was made on it.",
+        "The DLR may be next to grow. In December 2026 Transport for London's board agreed to apply for permission to extend it under the Thames to Thamesmead. A decision is expected in 2028, and trains could run in the early 2030s.",
+        "The Bakerloo line extension to Lewisham would bring the Tube to the Old Kent Road. Its route is protected, but the money has not been found. Transport for London's estimate for opening is 2040. Crossrail 2, a second railway tunnel across London, has been on hold since 2020."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "How many stations does the London Underground have?",
+      "answer": "272, on 11 lines. With the Overground, the Elizabeth line, the DLR, the trams and the cable car, the network on this site has 462."
+    },
+    {
+      "question": "When did the London Underground open?",
+      "answer": "On 10 January 1863, between Paddington and Farringdon Street."
+    },
+    {
+      "question": "Which station is the deepest?",
+      "answer": "Hampstead, on the Northern line, 58.5 metres below the street. It is under a hill."
+    },
+    {
+      "question": "Which two stations are closest together?",
+      "answer": "Leicester Square and Covent Garden, 260 metres apart on the Piccadilly line."
+    },
+    {
+      "question": "Is the Elizabeth line part of the Underground?",
+      "answer": "No. Transport for London runs it as a service of its own."
+    },
+    {
+      "question": "How many people use the Underground?",
+      "answer": "About 1.2 billion journeys were made on it in the year to March 2026."
+    }
+  ],
+  "sources": [
+    {
+      "title": "TfL Corporate Archives: the Metropolitan line",
+      "url": "https://artsandculture.google.com/story/tAVBB6sGrfHTIg"
+    },
+    {
+      "title": "TfL Corporate Archives: the Northern line",
+      "url": "https://artsandculture.google.com/story/lQXRR3THCfSXRQ"
+    },
+    {
+      "title": "TfL Corporate Archives: sheltering in the Tube",
+      "url": "https://artsandculture.google.com/story/2AVhSixP3wekxg"
+    },
+    {
+      "title": "National Archives: the Bethnal Green disaster",
+      "url": "https://www.nationalarchives.gov.uk/explore-the-collection/stories/the-bethnal-green-tube-shelter-disaster/"
+    },
+    {
+      "title": "Time Out: why south London has so few Tube stations",
+      "url": "https://www.timeout.com/london/news/most-googled-why-are-there-no-tubes-in-south-london-022420"
+    },
+    {
+      "title": "City Monitor: why south London has so few Tube lines",
+      "url": "https://www.citymonitor.ai/analysis/why-are-there-so-few-tube-lines-south-london-2929/"
+    },
+    {
+      "title": "ORR: rail journeys in 2025-26",
+      "url": "https://www.orr.gov.uk/search-news/orr-says-more-journeys-great-britains-rail-network-ever"
+    },
+    {
+      "title": "TfL: performance report 2025/26",
+      "url": "https://tfl.gov.uk/cdn/static/cms/documents/quarterly-performance-report-q4-2025-26.pdf"
+    },
+    {
+      "title": "Rail Business UK: the DLR to Thamesmead",
+      "url": "https://www.railbusinessuk.com/docklands-light-railway/2026/12/08/funding-principles-agreed-for-docklands-light-railway-extension/"
+    },
+    {
+      "title": "London Now: the Bakerloo line extension",
+      "url": "https://www.london-now.co.uk/news/26723167.bakerloo-line-extension-lewisham-delayed-tfl/"
+    },
+    {
+      "title": "Wikipedia: Metropolitan Railway",
+      "url": "https://en.wikipedia.org/wiki/Metropolitan_Railway"
+    },
+    {
+      "title": "Wikipedia: City and South London Railway",
+      "url": "https://en.wikipedia.org/wiki/City_and_South_London_Railway"
+    },
+    {
+      "title": "Wikipedia: Underground Electric Railways Company of London",
+      "url": "https://en.wikipedia.org/wiki/Underground_Electric_Railways_Company_of_London"
+    },
+    {
+      "title": "Wikipedia: Covent Garden station",
+      "url": "https://en.wikipedia.org/wiki/Covent_Garden_tube_station"
+    },
+    {
+      "title": "Wikipedia: British Museum station",
+      "url": "https://en.wikipedia.org/wiki/British_Museum_tube_station"
+    },
+    {
+      "title": "Wikipedia: Down Street station",
+      "url": "https://en.wikipedia.org/wiki/Down_Street_tube_station"
+    },
+    {
+      "title": "Wikipedia: Charing Cross station",
+      "url": "https://en.wikipedia.org/wiki/Charing_Cross_tube_station"
+    },
+    {
+      "title": "Wikipedia: Embankment station",
+      "url": "https://en.wikipedia.org/wiki/Embankment_tube_station"
+    },
+    {
+      "title": "Wikipedia: Hampstead station",
+      "url": "https://en.wikipedia.org/wiki/Hampstead_tube_station"
+    },
+    {
+      "title": "Wikipedia: Balham station",
+      "url": "https://en.wikipedia.org/wiki/Balham_station"
+    },
+    {
+      "title": "Wikipedia: London Underground",
+      "url": "https://en.wikipedia.org/wiki/London_Underground"
+    },
+    {
+      "title": "Wikipedia: Crossrail",
+      "url": "https://en.wikipedia.org/wiki/Crossrail"
+    },
+    {
+      "title": "Wikipedia: Elizabeth line",
+      "url": "https://en.wikipedia.org/wiki/Elizabeth_line"
+    },
+    {
+      "title": "Wikipedia: Crossrail 2",
+      "url": "https://en.wikipedia.org/wiki/Crossrail_2"
+    }
+  ]
+}
