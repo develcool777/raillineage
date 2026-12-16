@@ -1,4 +1,5 @@
-import { toIsoDate } from '@raillineage/core/date.utils';
+import { toIsoDate, toTimestamp } from '@raillineage/core/date.utils';
+import { NetworkFacts } from '@raillineage/network/facts.service';
 import { drawnStep, playbackOf } from '@raillineage/renderer/testing/playback';
 import type { Network, PlanId } from '@raillineage/schema/network.types';
 import { globSync, readFileSync } from 'node:fs';
@@ -136,4 +137,21 @@ export const lineSplits = (network: Network, hidden?: readonly string[]): string
     }
   }
   return splits;
+};
+
+/**
+ * What is closed for a while on a day, each stretch by its line, its ends and its dates.
+ *
+ * @param network - The network.
+ * @param date - The day, as `2020-04-01`.
+ * @returns `<line> <end> – <end> <first day closed> → <day back>`, and `, whole line` where all of it is.
+ */
+export const closuresOn = (network: Network, date: string): string[] => {
+  const facts = NetworkFacts.create(network, {});
+  return facts
+    .asOf(facts.playheads.on(toTimestamp(date)))
+    .closures()
+    .map(
+      ({ line, ends, since, until, wholeLine }) => `${line.id} ${ends.map(end => end.name).join(' – ')} ${since} → ${until}${wholeLine ? ', whole line' : ''}`,
+    );
 };
