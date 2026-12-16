@@ -1,0 +1,163 @@
+{
+  "sections": [
+    {
+      "id": "origins",
+      "label": "Origins",
+      "title": "Queues at three in the morning",
+      "paragraphs": [
+        "A military engineer, Henrique de Lima e Cunha, drew the first plan for trains under Lisbon in 1888. Two more plans followed in the 1920s, and both were turned down. A company to study a metro was set up only in January 1948, and digging began in August 1955.",
+        "The metro was inaugurated on 29 December 1959, and the public was let in the next day. By three in the morning there were long queues outside the stations. So many people came that some stations had to stop selling tickets for a while, to keep the platforms safe. The escalators at Parque (Park) were an attraction of their own. A short film had been made for the cinemas to teach people how to use the new trains."
+      ]
+    },
+    {
+      "id": "art",
+      "label": "The art",
+      "title": "Tiles, because they were cheap",
+      "paragraphs": [
+        "The architect of the first stations, Francisco Keil do Amaral, came home worried: there was no money left to finish them. His wife, the artist Maria Keil, suggested tiles, \"a cheap art, but a showy one\". She designed them for free, for every one of the first 11 stations except Avenida, where the artist was Rogério Ribeiro. She said the dictator, Salazar, had ordered that the tiles must not show figures, so she made patterns instead.",
+        "Art has been part of the metro ever since. At Cais do Sodré, giant white rabbits from \"Alice in Wonderland\" hurry along the walls, a work by António Dacosta. Picoas has a real Paris metro entrance, a gift from Paris in 1995. Olaias, a hall full of colour, was named one of Europe's ten most beautiful metro stations by CNN in 2012."
+      ]
+    },
+    {
+      "id": "first-line",
+      "label": "The first line",
+      "title": "One line shaped like a Y",
+      "paragraphs": [
+        "For 35 years Lisbon had one line with two arms. They met at Rotunda, now Marquês de Pombal, and the trains from both shared the track into the centre.",
+        "On 15 July 1995 the arms were parted, and the Blue and Yellow lines were born. In March 1998 the Blue line was cut in two as well, between Restauradores and Rossio, and its eastern half became the Green line. The old tunnel between those two stations is no longer used."
+      ]
+    },
+    {
+      "id": "alameda-fire",
+      "label": "1997",
+      "title": "The fire at Alameda",
+      "paragraphs": [
+        "On 19 October 1997 a fire broke out at Alameda station, where builders were getting ready for the Red line. Two workers died. An inquiry later found that station staff had not been told what to do in an emergency.",
+        "There were no trains between Areeiro and Socorro, now Martim Moniz, until March 1998. When they came back, they ran on the new Green line. Move this site's timeline to the end of 1997 to see the gap."
+      ]
+    },
+    {
+      "id": "expo-98",
+      "label": "Expo '98",
+      "title": "A new line for a world's fair",
+      "paragraphs": [
+        "Lisbon held a world's fair in 1998, on old industrial land by the river. The Red line was built to reach it. It opened on 19 May 1998, three days before the fair, from Alameda to Oriente. Two of its stations, Cabo Ruivo and Olivais, were not ready and opened later that year.",
+        "It was the biggest year in the metro's history. Trains also reached the river at Cais do Sodré, and Baixa-Chiado opened, 45 metres down, designed by the architect Álvaro Siza Vieira. The Red line reached the airport in July 2012."
+      ]
+    },
+    {
+      "id": "terreiro-do-paco",
+      "label": "Terreiro do Paço",
+      "title": "Water under the square",
+      "paragraphs": [
+        "The Blue line's way to the river took much longer. On 9 June 2000, water and mud broke into the tunnel being built under Terreiro do Paço, Lisbon's great riverside square, and the ground above sank a little. The tunnel was flooded on purpose to hold it up. It was pumped dry only in January 2003, and it was made safe by building a second tunnel inside the first.",
+        "Trains reached Terreiro do Paço and Santa Apolónia on 19 December 2007, more than seven years after the accident."
+      ]
+    },
+    {
+      "id": "next",
+      "label": "What comes next",
+      "title": "A circle, and a longer Red line",
+      "paragraphs": [
+        "A new tunnel from Rato to Cais do Sodré, with stations at Estrela and Santos, will turn the Green line into a circle. The government expects it to open in the first quarter of 2027, more than three years late. Estrela will be the deepest station in the metro, 54 metres down. The Yellow line will then end at Telheiras, so people from Odivelas will have to change trains to reach the centre.",
+        "The Red line is to go west to Alcântara, with four new stations. The contract was signed in 2023, but at the end of 2026 work had still not begun. A light railway, the Violet line, is planned from Loures to Odivelas, with 17 stops. The aim is to open it in 2029."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "When did the Lisbon metro open?",
+      "answer": "It was inaugurated on 29 December 1959, with 11 stations, and opened to the public the next day."
+    },
+    {
+      "question": "How many lines and stations does the Lisbon metro have?",
+      "answer": "Four lines and 50 stations. The metro itself says 56, because it counts the six where lines meet twice."
+    },
+    {
+      "question": "Why does the Lisbon metro have so many tiles?",
+      "answer": "They were a cheap way to finish the first stations. Maria Keil designed them for free, and later stations kept up the idea."
+    },
+    {
+      "question": "Does the Lisbon metro go to the airport?",
+      "answer": "Yes, on the Red line, since 17 July 2012."
+    },
+    {
+      "question": "When will the circular line open?",
+      "answer": "The government expects it in the first quarter of 2027."
+    },
+    {
+      "question": "Why was Arroios station closed for so long?",
+      "answer": "Its platforms were too short for six-car trains. It closed on 19 July 2017 to be rebuilt, was meant to reopen in 2019, and opened again on 14 September 2021."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Metropolitano de Lisboa: the history of the metro",
+      "url": "https://www.metrolisboa.pt/institucional/conhecer/historia-do-metro/"
+    },
+    {
+      "title": "Metropolitano de Lisboa: the metro in 1959",
+      "url": "https://www.metrolisboa.pt/institucional/1959/02/21/1959/"
+    },
+    {
+      "title": "Metropolitano de Lisboa: the metro in 1995",
+      "url": "https://www.metrolisboa.pt/institucional/1995/02/21/1995/"
+    },
+    {
+      "title": "Wikipedia (in Portuguese): Lisbon Metro",
+      "url": "https://pt.wikipedia.org/wiki/Metropolitano_de_Lisboa"
+    },
+    {
+      "title": "e-cultura: Maria Keil and the tiles of the metro",
+      "url": "https://www.e-cultura.pt/artigo/13179"
+    },
+    {
+      "title": "Metropolitano de Lisboa: Lisbon by metro from the airport",
+      "url": "https://www.metrolisboa.pt/en/lisboa-by-metro-from-airport/"
+    },
+    {
+      "title": "Wikipedia (in Portuguese): Olaias station",
+      "url": "https://pt.wikipedia.org/wiki/Estação_Olaias"
+    },
+    {
+      "title": "Metro Lisboa: a chronology (PDF)",
+      "url": "https://fcmaf.es/Publicaciones/Metro_Lisboa.pdf"
+    },
+    {
+      "title": "Luso Pages: the Lisbon Metro (archived)",
+      "url": "https://web.archive.org/web/20251206184213/http://www.lusoweb.co.uk/metro.htm"
+    },
+    {
+      "title": "Público: safety in the metro after the fire at Alameda",
+      "url": "https://www.publico.pt/1999/04/19/jornal/seguranca-deficiente-no-metro-132418"
+    },
+    {
+      "title": "Wikipedia (in Portuguese): Baixa-Chiado station",
+      "url": "https://pt.wikipedia.org/wiki/Estação_Baixa-Chiado"
+    },
+    {
+      "title": "ADFERSIT: an engineer's account of Terreiro do Paço",
+      "url": "https://adfersit.pt/noticia/709/a-estacao-do-sul-e-sueste-e-o-metro-de-lisboa"
+    },
+    {
+      "title": "Jornal de Notícias: the tunnel at Terreiro do Paço",
+      "url": "https://www.jn.pt/arquivo/artigo/tunel-do-metro-do-terreiro-do-paco-esteve-fechado-de-manha/949759"
+    },
+    {
+      "title": "Observador: Estrela station",
+      "url": "https://observador.pt/2026/12/10/estacao-de-metro-da-estrela-vai-ter-ligacao-pedonal-ao-jardim-da-estrela/"
+    },
+    {
+      "title": "Lisboa Para Pessoas: Estrela, Santos and Cais do Sodré in pictures",
+      "url": "https://lisboaparapessoas.pt/2026/06/01/metro-lisboa-imagens-estacoes-estrela-santos-cais-do-sodre/"
+    },
+    {
+      "title": "Observador: work on the Red line can go ahead",
+      "url": "https://observador.pt/2026/11/02/governo-diz-que-obras-da-expansao-da-linha-vermelha-ja-podem-avancar-apos-novo-ajuste-no-calendario/"
+    },
+    {
+      "title": "Wikipedia (in Portuguese): the Violet line",
+      "url": "https://pt.wikipedia.org/wiki/Linha_Violeta_do_Metropolitano_de_Lisboa"
+    }
+  ]
+}
