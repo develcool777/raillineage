@@ -1,10 +1,8 @@
-import { toTimestamp } from '@raillineage/core/date.utils';
 import { byCodeUnits } from '@raillineage/core/text.utils';
-import { NetworkFacts } from '@raillineage/network/facts.service';
 import { playbackOf } from '@raillineage/renderer/testing/playback';
 import { lineId, planId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { cityNetwork, lineSplits, playPlan, playWholeHistory } from '../../../support/history.utils';
+import { cityNetwork, closuresOn, lineSplits, playPlan, playWholeHistory } from '../../../support/history.utils';
 
 describe('Kyiv', () => {
   test('keeps each line in one piece, but where its history parts it', () => {
@@ -18,22 +16,40 @@ describe('Kyiv', () => {
 
   test.each([
     ['1987-06-01', ['m1 Khreshchatyk – Universytet 1987-03-31 → 1987-10-01']],
+    // The city stopped the whole metro on the Maidan's last days, for one whole day.
+    [
+      '2014-02-19',
+      [
+        'm1 Akademmistechko – Lisova 2014-02-19 → 2014-02-20, whole line',
+        'm2 Heroiv Dnipra – Teremky 2014-02-19 → 2014-02-20, whole line',
+        'm3 Chervonyi Khutir – Syrets 2014-02-19 → 2014-02-20, whole line',
+      ],
+    ],
+    // The pandemic: every metro in the country shut.
+    [
+      '2020-04-01',
+      [
+        'm1 Akademmistechko – Lisova 2020-03-18 → 2020-05-25, whole line',
+        'm2 Heroiv Dnipra – Teremky 2020-03-18 → 2020-05-25, whole line',
+        'm3 Chervonyi Khutir – Syrets 2020-03-18 → 2020-05-25, whole line',
+      ],
+    ],
     // Water in the tunnel beyond Lybidska: the whole south shut, then a shuttle over all but the broken stretch.
     ['2023-12-10', ['m2 Demiivska – Teremky 2023-12-09 → 2023-12-13', 'm2 Lybidska – Demiivska 2023-12-09 → 2024-09-12']],
     ['2024-01-01', ['m2 Lybidska – Demiivska 2023-12-09 → 2024-09-12']],
-  ])('says what is closed for works on %s, to the day it comes back', (date, closed) => {
-    const facts = NetworkFacts.create(cityNetwork('kyiv'), {});
-    const closures = facts.asOf(facts.playheads.on(toTimestamp(date))).closures();
-    expect(closures.map(({ line, ends, since, until }) => `${line.id} ${ends.map(end => end.name).join(' – ')} ${since} → ${until}`)).toEqual(closed);
+    // Beams of the road bridge over Darnytsia taken down above the track, done a day early.
+    ['2025-04-05', ['m1 Arsenalna – Lisova 2025-04-05 → 2025-04-06']],
+  ])('says what is closed for a while on %s, to the day it comes back', (date, closed) => {
+    expect(closuresOn(cityNetwork('kyiv'), date)).toEqual(closed);
   });
 
   test('plays its whole history, every step, drawing frames without errors', () => {
     const played = playWholeHistory(cityNetwork('kyiv'));
     expect(played.started).toBe(played.steps);
     expect(played.cursor).toBe(played.steps);
-    // The second line's six southern stations, back together in December 2023: the eight renamed on
-    // 2 February 1993 are each a change of their own, one at a time.
-    expect(played.mostHighlighted).toBe(6);
+    // The second line's eighteen stations, back together in February 2014 and in May 2020: the eight renamed
+    // on 2 February 1993 are each a change of their own, one at a time.
+    expect(played.mostHighlighted).toBe(18);
   });
 
   test("runs its trains at about the metro's published average speed, 36.11 km/h", () => {

@@ -1,8 +1,6 @@
-import { toTimestamp } from '@raillineage/core/date.utils';
-import { NetworkFacts } from '@raillineage/network/facts.service';
 import { planId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { cityNetwork, lineSplits, playPlan, playWholeHistory } from '../../../support/history.utils';
+import { cityNetwork, closuresOn, lineSplits, playPlan, playWholeHistory } from '../../../support/history.utils';
 
 describe('Prague', () => {
   test('keeps each line in one piece, but where its history parts it', () => {
@@ -50,14 +48,7 @@ describe('Prague', () => {
       ],
     ],
   ])('says what is closed for a while on %s, to the day it comes back', (date, closed) => {
-    const facts = NetworkFacts.create(cityNetwork('prague'), {});
-    const closures = facts.asOf(facts.playheads.on(toTimestamp(date))).closures();
-    expect(
-      closures.map(
-        ({ line, ends, since, until, wholeLine }) =>
-          `${line.id} ${ends.map(end => end.name).join(' – ')} ${since} → ${until}${wholeLine ? ', whole line' : ''}`,
-      ),
-    ).toEqual(closed);
+    expect(closuresOn(cityNetwork('prague'), date)).toEqual(closed);
   });
 
   test('plays its whole history, every step, drawing frames without errors', () => {

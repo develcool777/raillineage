@@ -1,10 +1,17 @@
 import { planId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { cityNetwork, lineSplits, playPlan, playWholeHistory } from '../../../support/history.utils';
+import { cityNetwork, closuresOn, lineSplits, playPlan, playWholeHistory } from '../../../support/history.utils';
 
 describe('Kryvyi Rih', () => {
   test('keeps each line in one piece, but where its history parts it', () => {
     expect(lineSplits(cityNetwork('kryvyi-rih'))).toEqual([]);
+  });
+
+  test("closes both routes for two days of the pandemic's first week", () => {
+    expect(closuresOn(cityNetwork('kryvyi-rih'), '2020-03-19')).toEqual([
+      '1m Maidan Pratsi – Kiltseva 2020-03-18 → 2020-03-20, whole line',
+      '2m Zarichna – Kiltseva 2020-03-18 → 2020-03-20, whole line',
+    ]);
   });
 
   test('plays its whole history, every step, drawing frames without errors', () => {

@@ -1,10 +1,14 @@
 import { planId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { cityNetwork, lineSplits, playPlan, playWholeHistory } from '../../../support/history.utils';
+import { cityNetwork, closuresOn, lineSplits, playPlan, playWholeHistory } from '../../../support/history.utils';
 
 describe('Dnipro', () => {
   test('keeps each line in one piece, but where its history parts it', () => {
     expect(lineSplits(cityNetwork('dnipro'))).toEqual([]);
+  });
+
+  test("closes its line through the pandemic's first wave", () => {
+    expect(closuresOn(cityNetwork('dnipro'), '2020-04-01')).toEqual(['tsentralno-zavodska Vokzalna – Pokrovska 2020-03-18 → 2020-05-25, whole line']);
   });
 
   test('plays its whole history, every step, drawing frames without errors', () => {
