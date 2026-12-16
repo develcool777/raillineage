@@ -4,7 +4,7 @@ import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { NetworkIndex } from '../../../src/engine/index.service';
 import { stretchEnds } from '../../../src/facts/closures.utils';
-import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
+import { awayWithNoReturn, tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 import { factsOf, questionsOn } from '../../support/facts.utils';
 
 /**
@@ -47,6 +47,17 @@ describe('closures.utils', () => {
     ]);
     expect(closedOn(redInStages(), '1914-09-01')).toEqual([
       { kind: 'track', line: 'red', ends: ['C', 'Old D'], since: '1914-01-01', until: '1915-01-01', wholeLine: false },
+    ]);
+  });
+
+  test('lists what is closed with no return dated, after what is dated', () => {
+    const network = awayWithNoReturn();
+    network.segments[2]!.lines[lineId('red')]!.suspended = [{ from: '2021-01-01', until: '2030-01-01' }];
+    network.stations[stationId('a')] = { ...network.stations[stationId('a')]!, suspended: { [lineId('red')]: [{ from: '2019-01-01' }] } };
+    expect(closedOn(network, '2025-01-01')).toEqual([
+      { kind: 'track', line: 'red', ends: ['C', 'D'], since: '2021-01-01', until: '2030-01-01', wholeLine: false },
+      { kind: 'station', line: 'red', ends: ['A'], since: '2019-01-01', until: null, wholeLine: false },
+      { kind: 'track', line: 'red', ends: ['B', 'C'], since: '2020-01-01', until: null, wholeLine: false },
     ]);
   });
 

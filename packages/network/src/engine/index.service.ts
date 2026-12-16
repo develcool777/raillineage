@@ -11,6 +11,7 @@ import { outsideGaps } from './gaps.utils.ts';
 import { lineColorOf } from './lineColor.utils.ts';
 import { namesOf } from './names.utils.ts';
 import { orientSegments } from './orientation.utils.ts';
+import { returnDated } from './spells.utils.ts';
 
 /**
  * The network, indexed for drawing: segments with their distances and direction of travel
@@ -277,14 +278,13 @@ export class NetworkIndex {
    * @param dates - Its dates on the segment, as the network has them.
    */
   private indexLineOnSegment(trackSegment: TrackSegment, line: LineId, dates: SegmentLine): void {
-    // Each spell without trains ends one period and starts the next.
-    const starts = [dates.open, ...(dates.suspended ?? []).map(spell => spell.until)];
+    // Each spell without trains ends one period and starts the next: on no day, while nobody has said when they are back.
+    const starts = [toTimestamp(dates.open), ...(dates.suspended ?? []).map(returnDated)];
     const ends = [...(dates.suspended ?? []).map(spell => spell.from), dates.close];
     // The period before, while it ran up to the spell: one a gap cut short leaves the next apart.
     let previous: LineSegment | null = null;
-    for (const [period, start] of starts.entries()) {
+    for (const [period, opens] of starts.entries()) {
       const end = ends[period];
-      const opens = toTimestamp(start);
       const closes = end ? toTimestamp(end) : null;
       const pieces = outsideGaps(opens, closes, this.gaps.get(line) ?? []).map((piece): LineSegment => ({
         segment: trackSegment,

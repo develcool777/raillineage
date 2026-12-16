@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest';
 import { NetworkIndex } from '../../../src/engine/index.service';
 import { closedForGood, closesForGood, closesForSpell, hasReturned, inLineSpell, spellStretches } from '../../../src/engine/spells.utils';
 import { Timeline } from '../../../src/engine/timeline.service';
-import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
+import { awayWithNoReturn, tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 
 /**
  * The tiny network's history, and blue's first period on B – C, before its spell away (1940–1945), and red's there, which has none.
@@ -86,5 +86,17 @@ describe('spells.utils', () => {
     expect(spellStretches(index, timeline, away, cursor)).toEqual([
       { line: 'blue', lineSegments: [blue], since: toTimestamp('1940-01-01'), until: toTimestamp('1945-01-01') },
     ]);
+  });
+
+  test('track away with no return dated is away for a spell, not for good, its return never dated', () => {
+    const index = new NetworkIndex(awayWithNoReturn());
+    const timeline = new Timeline(index);
+    const cursor = timeline.cursorAt(toTimestamp('2025-01-01'));
+    const away = index.lineSegments.filter(lineSegment => inLineSpell(timeline, lineSegment, cursor));
+    expect(away.map(lineSegment => [lineSegment.line, closesForGood(index, lineSegment)])).toEqual([
+      ['red', false],
+      ['red', false],
+    ]);
+    expect(spellStretches(index, timeline, away, cursor)).toEqual([{ line: 'red', lineSegments: away, since: toTimestamp('2020-01-01'), until: Infinity }]);
   });
 });

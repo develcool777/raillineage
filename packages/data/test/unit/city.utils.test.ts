@@ -1,5 +1,6 @@
 import { keysOf } from '@raillineage/core/collection.utils';
 import { toTimestamp } from '@raillineage/core/date.utils';
+import { required } from '@raillineage/core/required.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import { tightestHeadway } from '@raillineage/network/testing/trains';
 import type { TrainRun } from '@raillineage/network/trains.types';
@@ -109,7 +110,12 @@ describe('CityUtils', () => {
       ({ id, plan }) => {
         const today = NetworkFacts.create(cityNetwork(id), { today: TODAY });
         const built = NetworkFacts.create(cityNetwork(id), { today: TODAY, plan });
-        const added = built.asOf(built.playheads.end()).stats().stations - today.today().stats().stations;
+        // From its own first change: before it, a plan brings back what is closed with no return dated.
+        const first = required(
+          built.changes().find(change => change.time === null && (change.kind === 'open' || change.kind === 'infill')),
+          "the plan's first change",
+        );
+        const added = built.asOf(built.playheads.end()).stats().stations - built.asOf(built.playheads.before(first.index)).stats().stations;
         expect(today.plans().find(each => each.id === plan)?.facts.stations).toBe(added);
       },
     );

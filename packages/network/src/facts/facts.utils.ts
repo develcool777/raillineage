@@ -19,13 +19,13 @@ import type { DatedLine, RecordsSource } from './moment.types';
  *
  * @param plan - The plan.
  * @param built - The plan built on the network: its track, and its lines.
- * @param onMap - The stations on the map today, each with the lines calling there.
- * @returns The stations its sections reach that no line calls at today, the track it lays, and the lines it builds on.
+ * @param has - Whether the network has a station today: a line calls there, or will again after a spell closed.
+ * @returns The stations its sections reach that it does not have, the track it lays, and the lines it builds on.
  */
-export const planFacts = (plan: Plan, built: BuiltPlan, onMap: ReadonlyMap<StationId, unknown>): PlanFacts => {
+export const planFacts = (plan: Plan, built: BuiltPlan, has: (station: StationId) => boolean): PlanFacts => {
   const reached = new Set(plan.sections.flatMap(section => section.stations));
   return {
-    stations: [...reached].filter(station => !onMap.has(station)).length,
+    stations: [...reached].filter(station => !has(station)).length,
     km: built.laidKm,
     lines: [...new Set(built.sections.map(section => section.line))].map(id => {
       const line = required(built.network.lines[id], `line ${id}`);

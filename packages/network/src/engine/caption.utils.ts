@@ -141,7 +141,7 @@ export const backSaid = (until: number): string => `until ${monthYearOf(until)}`
 
 /**
  * Something closed until a day, as the map says it: the day's month, as `backSaid` writes it; with
- * none, while only a plan dates it, as closed alone.
+ * none, nobody having said when, as closed alone.
  *
  * @param what - What it is: "closed", "trains pass".
  * @param until - The day it is back.
@@ -191,8 +191,8 @@ export const stationStatusSaid = (index: NetworkIndex, status: StationStatus): s
 /**
  * A station closing for a spell, as its changes say it. Brief, its return the very next change, for how
  * long, as that is all there is to say; else until when, as more plays before it is back: its month
- * under two years, as `durationSaid` counts months, else its year. The verb alone for a return only a
- * plan dates.
+ * under two years, as `durationSaid` counts months, else its year. The verb alone for a return nobody
+ * has dated.
  *
  * @param step - The spell's start.
  * @returns "closes for 2 months", "closes until August 2006", "closes until 1956", or "closes".
@@ -239,6 +239,14 @@ const spellParts = (step: SuspendStep | StationSuspendStep, wholeLine: boolean):
 };
 
 /**
+ * How long what is back was closed, as its return says it.
+ *
+ * @param step - The return.
+ * @returns "after 17 months"; `null` for one nobody has dated, which a plan plays.
+ */
+const closedFor = ({ since, time }: ResumeStep | StationResumeStep): string | null => (Number.isFinite(time) ? `after ${durationSaid(since, time)}` : null);
+
+/**
  * Whether a line, as drawn, runs on any track at a cursor.
  *
  * @param context - The network.
@@ -264,7 +272,7 @@ const openCaption = (step: OpenStep | ResumeStep, context: CaptionContext): Capt
     kicker: step.kind === 'resume' ? BACK_IN_SERVICE : opening,
     // Where it starts, on the line before it; where it ends, on the line it makes.
     title: `${name(stopNear(context, required(reach[0], 'first station reached').station, step.line, step.index))} – ${name(stopNear(context, required(reach.at(-1), 'last station reached').station, step.line, step.index + 1))}`,
-    detail: step.kind === 'resume' ? `after ${durationSaid(step.since, step.time)}` : null,
+    detail: step.kind === 'resume' ? closedFor(step) : null,
     until: null,
     line: step.line,
     stations: reach.filter(reached => reached.isNew).map(reached => name(reached.station)),
@@ -303,7 +311,7 @@ const stationVerb = (step: StationStep): string => {
       return 'opens';
     }
     case 'stationResume': {
-      return `reopens after ${durationSaid(step.since, step.time)}`;
+      return ['reopens', closedFor(step)].filter(said => said !== null).join(' ');
     }
     case 'stationClose': {
       return CLOSES;
@@ -326,7 +334,7 @@ const stationParts = (step: StationStep): Pick<Caption, 'kicker' | 'detail' | 'u
       return { kicker: 'New station', detail: null, until: null };
     }
     case 'stationResume': {
-      return { kicker: BACK_IN_SERVICE, detail: `after ${durationSaid(step.since, step.time)}`, until: null };
+      return { kicker: BACK_IN_SERVICE, detail: closedFor(step), until: null };
     }
     case 'stationClose': {
       return { kicker: CLOSED_FOR_GOOD, detail: null, until: null };

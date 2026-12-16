@@ -144,7 +144,7 @@ export const lineSplits = (network: Network, hidden?: readonly string[]): string
  *
  * @param network - The network.
  * @param date - The day, as `2020-04-01`.
- * @returns `<line> <end> – <end> <first day closed> → <day back>`, and `, whole line` where all of it is.
+ * @returns `<line> <end> – <end> <first day closed> → <day back>`, `no date` for one nobody has dated, and `, whole line` where all of it is.
  */
 export const closuresOn = (network: Network, date: string): string[] => {
   const facts = NetworkFacts.create(network, {});
@@ -152,6 +152,7 @@ export const closuresOn = (network: Network, date: string): string[] => {
     .asOf(facts.playheads.on(toTimestamp(date)))
     .closures()
     .map(
-      ({ line, ends, since, until, wholeLine }) => `${line.id} ${ends.map(end => end.name).join(' – ')} ${since} → ${until}${wholeLine ? ', whole line' : ''}`,
+      ({ line, ends, since, until, wholeLine }) =>
+        `${line.id} ${ends.map(end => end.name).join(' – ')} ${since} → ${until ?? 'no date'}${wholeLine ? ', whole line' : ''}`,
     );
 };

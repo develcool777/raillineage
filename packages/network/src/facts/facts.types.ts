@@ -113,8 +113,8 @@ export type ClosureInfo = {
   ends: Stop[];
   /** The first day without its trains. */
   since: IsoDate;
-  /** The day they return. */
-  until: IsoDate;
+  /** The day they return; `null` while nobody has said. */
+  until: IsoDate | null;
   /** None of the line's track is open: it runs nowhere until something comes back. */
   wholeLine: boolean;
 };

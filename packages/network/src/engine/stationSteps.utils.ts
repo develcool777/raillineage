@@ -31,7 +31,7 @@ export const addInfillSteps = (add: AddStep, stops: StationStops, time: number, 
  * @param time - The date.
  * @param resumes - That day's station reopenings.
  */
-const addStationResumeSteps = (add: AddStep, stops: StationStops, time: number, resumes: DayChanges['stationResumes']): void => {
+export const addStationResumeSteps = (add: AddStep, stops: StationStops, time: number, resumes: DayChanges['stationResumes']): void => {
   for (const [station, changes] of byStation(resumes)) {
     const lines = changes.map(change => change.line);
     const since = Math.min(...changes.map(change => change.since));

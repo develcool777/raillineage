@@ -77,6 +77,8 @@ export class StepAnimation {
   private readonly context: StepContext;
   /** The track a stretch opens or closes: one set for the whole step, so a frame sees the same answer. */
   private readonly track: ReadonlySet<LineSegment>;
+  /** Whether that track is a plan's, drawn dashed: not where a plan only brings back track built before. */
+  private readonly tracksPlan: boolean;
 
   public constructor(step: Step, context: StepContext) {
     this.step = step;
@@ -84,6 +86,7 @@ export class StepAnimation {
     const drawn = stretchGrowthOf(step, context);
     this.stretch = drawn && stretchOf(drawn.growth, drawn.lineSegments, drawn.retracts);
     this.track = new Set(drawn?.lineSegments);
+    this.tracksPlan = [...this.track].some(lineSegment => lineSegment.section !== null);
     const play = CHANGE_PLAYS[step.kind];
     this.ridden = play.ridden;
     this.changes = stationChangesOf(step);
@@ -333,7 +336,7 @@ export class StepAnimation {
     if (!this.stretch?.retracts) drawing.highlight = 1 - frame.holdProgress;
     const into = drawnKm < segment.lengthKm ? drawing.growing : drawing.lines;
     for (const [lineId, color] of resolved)
-      into.features.push(lineFeature(coordinates, color, offsetFor(frame.snapshot.sideBySide, segment, lineId) * direction, 1, '', this.step.planned));
+      into.features.push(lineFeature(coordinates, color, offsetFor(frame.snapshot.sideBySide, segment, lineId) * direction, 1, '', this.tracksPlan));
     const tip = coordinates.at(-1);
     const tipColor = [...resolved.values()][0];
     if (drawnKm < segment.lengthKm && tip && tipColor) drawing.heads.features.push(pointFeature(tip, { color: tipColor }));

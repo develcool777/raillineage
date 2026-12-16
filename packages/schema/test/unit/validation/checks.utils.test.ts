@@ -144,6 +144,18 @@ describe('ChecksUtils', () => {
     ]);
   });
 
+  test('accepts a station closed with no return dated, and refuses a spell or a closing after it', () => {
+    const network = plannedNetwork();
+    network.stations.c = { ...network.stations.c!, suspended: { red: [{ from: '1915-03-15', until: '1926-07-19' }, { from: '1930-01-01' }] } };
+    expect(problemsOf(network)).toEqual([]);
+    network.stations.c.closed = { red: '1950-01-01' };
+    network.stations.c.suspended = { red: [{ from: '1930-01-01' }, { from: '1935-01-01', until: '1936-01-01' }] };
+    expect(problemsOf(network)).toEqual([
+      'station c: closed for a while on red, 1930-01-01 with no return dated, outside when the station is open on it',
+      'station c: closed for a while on red, 1935-01-01 – 1936-01-01, before the spell ahead of it ends',
+    ]);
+  });
+
   test("refuses a station closing on a line that isn't, or before it opened there, and former names out of order", () => {
     const network = plannedNetwork();
     network.stations.a = {
@@ -265,5 +277,17 @@ describe('ChecksUtils', () => {
       'segment c – e: red suspended out of order',
       'segment c – e: blue suspended out of order',
     ]);
+  });
+
+  test('accepts a line suspended from a segment with no return dated, and refuses a spell or a close after it', () => {
+    const network = plannedNetwork();
+    const run = network.segments[0]!.lines.red!;
+    run.suspended = [{ from: '1950-01-01', until: '1951-01-01' }, { from: '1960-01-01' }];
+    expect(problemsOf(network)).toEqual([]);
+    run.suspended = [{ from: '1960-01-01' }, { from: '1970-01-01', until: '1971-01-01' }];
+    expect(problemsOf(network)).toEqual(['segment a – c: red suspended out of order']);
+    run.suspended = [{ from: '1960-01-01' }];
+    run.close = '1980-01-01';
+    expect(problemsOf(network)).toContain('segment a – c: red suspended out of order');
   });
 });

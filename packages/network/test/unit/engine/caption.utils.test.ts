@@ -1,12 +1,12 @@
 import { toTimestamp } from '@raillineage/core/date.utils';
 import type { Network } from '@raillineage/schema/network.types';
-import { lineId, stationId } from '@raillineage/schema/testing/ids';
+import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { backSaid, captionOf, durationSaid, stationChangesOf, stationStatusSaid } from '../../../src/engine/caption.utils';
 import type { StationStatus } from '../../../src/engine/engine.types';
 import { engineOf } from '../../../src/engine/engine.utils';
 import { NetworkIndex } from '../../../src/engine/index.service';
-import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
+import { awayWithNoReturn, tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 import { factsOf } from '../../support/facts.utils';
 
 /**
@@ -199,6 +199,27 @@ describe('CaptionUtils', () => {
         detail: '8 weeks',
         until: toTimestamp('1931-03-01'),
       });
+    });
+
+    test('says a temporary closure with no return dated has none announced, of track and of a station', () => {
+      const said = { kicker: 'Temporarily closed · no return date', detail: 'return not announced', until: null };
+      expect(captionAfter(awayWithNoReturn(), '2019-01-01')).toMatchObject({ kind: 'suspend', ...said });
+      const network = tinyNetwork();
+      network.stations[stationId('b')] = { ...network.stations[stationId('b')]!, suspended: { [lineId('red')]: [{ from: '2020-01-01' }] } };
+      expect(captionAfter(network, '2019-01-01')).toMatchObject({ kind: 'stationSuspend', title: 'B', ...said });
+    });
+
+    test('says nothing of how long what a plan brings back was closed, its return not dated', () => {
+      const network = awayWithNoReturn();
+      network.stations[stationId('b')] = { ...network.stations[stationId('b')]!, suspended: { [lineId('pink')]: [{ from: '2021-01-01' }] } };
+      const facts = factsOf(network, planId('extension'));
+      const back = facts.changes().filter(change => change.time === null && change.kicker === 'Back in service');
+      expect(back.map(({ kind, detail }) => [kind, detail])).toEqual([
+        ['resume', null],
+        ['stationResume', null],
+      ]);
+      const reopening = engineOf(facts).timeline.steps.filter(step => step.kind === 'stationResume');
+      expect(reopening.flatMap(stationChangesOf).map(({ said }) => said)).toEqual(['reopens']);
     });
 
     test('says a station opens on its line, naming the others it opens on', () => {

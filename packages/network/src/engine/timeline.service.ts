@@ -7,7 +7,7 @@ import type { LineSegment, Step } from './engine.types';
 import { Growths } from './growth.service.ts';
 import type { NetworkIndex } from './index.service';
 import { StationNames } from './stationNames.service.ts';
-import { addInfillSteps, addStationSteps } from './stationSteps.utils.ts';
+import { addInfillSteps, addStationResumeSteps, addStationSteps } from './stationSteps.utils.ts';
 import { StationStops } from './stops.service.ts';
 import type { AliasEnd, DayChanges, LineIdentity, StepDraft } from './timeline.types';
 import { connectedStretches, forkedParts, markBriefSpells, suspendedSince, suspendedUntil } from './timeline.utils.ts';
@@ -54,6 +54,8 @@ export class Timeline {
     this.index = index;
     const days = collectDays(index, this.stops);
     const add = (draft: StepDraft) => this.addStep(draft);
+    const undated = days.get(Infinity);
+    days.delete(Infinity);
     for (const [time, day] of [...days].toSorted(([first], [second]) => first - second)) {
       this.addIdentitySteps(time, day.identities);
       this.addOpenSteps(time, day.opens);
@@ -63,7 +65,7 @@ export class Timeline {
     }
     this.datedCount = this.steps.length;
     markBriefSpells(this.steps);
-    this.addPlannedSteps();
+    if (index.sections.length > 0) this.addPlannedSteps(undated);
     this.indexAliasEnds();
     markLinesAfterClosure(index, this.stops);
     this.growths = new Growths(index, this);
@@ -295,10 +297,17 @@ export class Timeline {
   }
 
   /**
-   * Each plan line's steps, in the plan's order, its sections (which come together) as one: its new
-   * track, grown as a day's openings grow; then its stations on existing track.
+   * A plan's steps. First what is closed with no return dated comes back, as a plan is laid on the
+   * network whole. Then each plan line's, in the plan's order, its sections (which come together) as one:
+   * its new track, grown as a day's openings grow; then its stations on existing track.
+   *
+   * @param undated - The returns from spells nobody has dated, if any.
    */
-  private addPlannedSteps(): void {
+  private addPlannedSteps(undated: DayChanges | undefined): void {
+    if (undated) {
+      this.addOpenSteps(Infinity, undated.opens);
+      addStationResumeSteps(draft => this.addStep(draft), this.stops, Infinity, undated.stationResumes);
+    }
     const bySection = new Map<number, LineSegment[]>();
     for (const lineSegment of this.index.lineSegments) if (lineSegment.section !== null) pushTo(bySection, lineSegment.section, lineSegment);
     const lines: { line: LineId; positions: number[] }[] = [];
