@@ -9,6 +9,11 @@ describe('Kyiv', () => {
     expect(lineSplits(cityNetwork('kyiv'))).toEqual([
       // Its first line parted through the centre for half a year, while Teatralna was joined to it.
       'm1 1987-03-31: 2 pieces',
+      // Its third line ran on each side of the river on its own, no trains on the bridge, as the full-scale invasion
+      // began; twice in March a curfew stopped the whole metro for a day, and it came back in two again.
+      'm3 2022-02-28: 2 pieces',
+      'm3 2022-03-17: 2 pieces',
+      'm3 2022-03-23: 2 pieces',
       // Its second line's south ran on its own from Demiivska, while the tunnel to Lybidska was rebuilt.
       'm2 2023-12-13: 2 pieces',
     ]);
@@ -34,9 +39,51 @@ describe('Kyiv', () => {
         'm3 Chervonyi Khutir – Syrets 2020-03-18 → 2020-05-25, whole line',
       ],
     ],
+    // The full-scale invasion: the first line's west stopped first, then all of it, then the whole metro for a curfew.
+    ['2022-02-25', ['m1 Akademmistechko – Shuliavska 2022-02-25 → 2022-04-08']],
+    [
+      '2022-02-27',
+      [
+        'm1 Shuliavska – Universytet 2022-02-26 → 2022-02-28, whole line',
+        'm1 Universytet – Teatralna 2022-02-26 → 2022-04-04, whole line',
+        'm1 Akademmistechko – Shuliavska 2022-02-25 → 2022-04-08, whole line',
+        'm1 Teatralna – Lisova 2022-02-26 → 2022-04-21, whole line',
+        'm2 Heroiv Dnipra – Teremky 2022-02-27 → 2022-02-28, whole line',
+        'm3 Vydubychi – Syrets 2022-02-27 → 2022-02-28, whole line',
+        'm3 Chervonyi Khutir – Slavutych 2022-02-27 → 2022-02-28, whole line',
+        'm3 Slavutych – Vydubychi 2022-02-27 → 2022-04-04, whole line',
+      ],
+    ],
+    // Trains again, in pieces, running through the stations in the centre.
+    [
+      '2022-03-01',
+      [
+        'm1 Universytet – Teatralna 2022-02-26 → 2022-04-04',
+        'm1 Akademmistechko – Shuliavska 2022-02-25 → 2022-04-08',
+        'm1 Teatralna – Lisova 2022-02-26 → 2022-04-21',
+        'm2 Ploshcha Lva Tolstoho 2022-02-28 → 2022-04-05',
+        'm2 Maidan Nezalezhnosti 2022-02-28 → 2022-12-20',
+        'm3 Slavutych – Vydubychi 2022-02-27 → 2022-04-04',
+        'm3 Zoloti Vorota 2022-02-28 → 2022-04-04',
+        'm3 Palats Sportu 2022-02-28 → 2022-04-05',
+        'm3 Klovska 2022-02-28 → 2022-05-16',
+      ],
+    ],
+    // Every line whole again, trains running through the stations still shut.
+    [
+      '2022-04-21',
+      [
+        'm1 Khreshchatyk 2022-04-21 → 2022-12-20',
+        'm1 Hidropark 2022-04-21 → 2023-04-01',
+        'm1 Dnipro 2022-04-21 → 2024-03-08',
+        'm2 Maidan Nezalezhnosti 2022-02-28 → 2022-12-20',
+        'm3 Klovska 2022-02-28 → 2022-05-16',
+      ],
+    ],
     // Water in the tunnel beyond Lybidska: the whole south shut, then a shuttle over all but the broken stretch.
-    ['2023-12-10', ['m2 Demiivska – Teremky 2023-12-09 → 2023-12-13', 'm2 Lybidska – Demiivska 2023-12-09 → 2024-09-12']],
-    ['2024-01-01', ['m2 Lybidska – Demiivska 2023-12-09 → 2024-09-12']],
+    ['2023-12-10', ['m1 Dnipro 2022-04-21 → 2024-03-08', 'm2 Demiivska – Teremky 2023-12-09 → 2023-12-13', 'm2 Lybidska – Demiivska 2023-12-09 → 2024-09-12']],
+    ['2024-01-01', ['m1 Dnipro 2022-04-21 → 2024-03-08', 'm2 Lybidska – Demiivska 2023-12-09 → 2024-09-12']],
+    ['2024-03-08', ['m2 Lybidska – Demiivska 2023-12-09 → 2024-09-12']],
   ])('says what is closed for a while on %s, to the day it comes back', (date, closed) => {
     expect(closuresOn(cityNetwork('kyiv'), date)).toEqual(closed);
   });
