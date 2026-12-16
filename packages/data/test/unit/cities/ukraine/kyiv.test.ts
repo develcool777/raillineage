@@ -16,6 +16,10 @@ describe('Kyiv', () => {
       'm3 2022-03-23: 2 pieces',
       // Its second line's south ran on its own from Demiivska, while the tunnel to Lybidska was rebuilt.
       'm2 2023-12-13: 2 pieces',
+      // Its third line parted at the South Bridge each time an attack damaged it; since 27 October no train has crossed.
+      'm3 2026-10-02: 2 pieces',
+      'm3 2026-10-22: 2 pieces',
+      'm3 2026-10-27: 2 pieces',
     ]);
   });
 
@@ -84,6 +88,17 @@ describe('Kyiv', () => {
     ['2023-12-10', ['m1 Dnipro 2022-04-21 → 2024-03-08', 'm2 Demiivska – Teremky 2023-12-09 → 2023-12-13', 'm2 Lybidska – Demiivska 2023-12-09 → 2024-09-12']],
     ['2024-01-01', ['m1 Dnipro 2022-04-21 → 2024-03-08', 'm2 Lybidska – Demiivska 2023-12-09 → 2024-09-12']],
     ['2024-03-08', ['m2 Lybidska – Demiivska 2023-12-09 → 2024-09-12']],
+    // Attacks on the bridges' approaches: the first line's east for a day, then its station alone, trains running through.
+    ['2026-10-19', ['m1 Darnytsia – Lisova 2026-10-19 → 2026-10-20']],
+    ['2026-10-21', ['m1 Chernihivska 2026-10-20 → 2026-10-22']],
+    // The South Bridge, and the stretch either side trains could not turn back on: shut twice for two days, then with
+    // no day given for its return, Slavutych served from the left bank for ten days in December.
+    ['2026-10-03', ['m3 Osokorky – Vydubychi 2026-10-02 → 2026-10-04']],
+    ['2026-10-23', ['m3 Osokorky – Vydubychi 2026-10-22 → 2026-10-24']],
+    ['2026-10-25', []],
+    ['2026-11-15', ['m3 Osokorky – Slavutych 2026-10-27 → 2026-12-01', 'm3 Slavutych – Vydubychi 2026-10-27 → no date']],
+    ['2026-12-05', ['m3 Slavutych – Vydubychi 2026-10-27 → no date']],
+    ['2026-12-16', ['m3 Osokorky – Vydubychi 2026-10-27 → no date']],
   ])('says what is closed for a while on %s, to the day it comes back', (date, closed) => {
     expect(closuresOn(cityNetwork('kyiv'), date)).toEqual(closed);
   });
