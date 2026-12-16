@@ -70,6 +70,13 @@ describe('AliasesUtils', () => {
       expect(stationOutside(station, new Map([[lineId('blue'), MIDDLE]]))).toBe(station);
     });
 
+    test('cuts a spell with no return dated at each gap, its last piece with none either', () => {
+      const station: Station = { name: 'C', coordinate: [0, 0], suspended: { [lineId('green')]: [{ from: '1945-01-01' }] } };
+      expect(stationOutside(station, new Map([[lineId('green'), MIDDLE]])).suspended).toEqual({
+        green: [{ from: '1945-01-01', until: '1950-01-01' }, { from: '1970-01-01' }],
+      });
+    });
+
     test('has a line gone from the start, closing there in its gap, pass it by', () => {
       const station: Station = { name: 'C', coordinate: [0, 0], closed: { [lineId('green')]: '1940-01-01' } };
       expect(stationOutside(station, new Map([[lineId('green'), [{ from: -Infinity, until: toTimestamp('1950-01-01') }]]]))).toEqual({

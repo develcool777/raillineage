@@ -20,6 +20,14 @@ describe('DaysUtils', () => {
       expect(days.get(toTimestamp('1915-03-15'))?.stationCloses).toEqual([]);
     });
 
+    test('gathers a return nobody has dated with no day', () => {
+      const network = tinyNetwork();
+      network.stations[stationId('b')] = { ...network.stations[stationId('b')]!, suspended: { [lineId('red')]: [{ from: '2020-01-01' }] } };
+      const days = collectDays(new NetworkIndex(network), new StationStops());
+      expect(days.get(toTimestamp('2020-01-01'))?.stationSuspends).toEqual([{ station: 'b', line: 'red', until: Infinity }]);
+      expect(days.get(Infinity)?.stationResumes).toEqual([{ station: 'b', line: 'red', since: toTimestamp('2020-01-01') }]);
+    });
+
     test('gathers a closing for good, an opening on a line already there, and a rename on their days', () => {
       const days = collectDays(new NetworkIndex(tinyNetwork()), new StationStops());
       expect(days.get(toTimestamp('1960-01-01'))?.stationCloses).toEqual([{ station: 'd', line: 'red' }]);

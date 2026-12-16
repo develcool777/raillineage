@@ -13,6 +13,7 @@ import type { NetworkHistory } from '../engine/history.types';
 import { busiestDecade, networkAt, networkHistory, openingsByDecade } from '../engine/history.utils.ts';
 import type { NetworkIndex } from '../engine/index.service';
 import { namesOf } from '../engine/names.utils.ts';
+import { stationStatusAt } from '../engine/stationStatus.utils.ts';
 import type { Timeline } from '../engine/timeline.service';
 import { RouteFinder } from '../route/finder.service.ts';
 import type {
@@ -168,13 +169,19 @@ export class NetworkFacts {
    */
   public plans(): PlanInfo[] {
     const { network } = this.shown;
-    const { stations } = networkAt(this.index, this.timeline, this.playheads.today().cursor);
+    const { cursor } = this.playheads.today();
+    const { stations } = networkAt(this.index, this.timeline, cursor);
+    const has = (station: StationId): boolean => {
+      if (stations.has(station)) return true;
+      const status = isStationIn(this.index.network, station) ? stationStatusAt(this.index, this.timeline, station, cursor) : null;
+      return status?.kind === 'closed' || status?.kind === 'passing';
+    };
     return entriesOf(network.plans ?? {}).map(([id, plan]) => ({
       id,
       ...namesOf(plan),
       status: plan.status,
       ...(plan.description && { description: plan.description }),
-      facts: planFacts(plan, buildPlan(network, id), stations),
+      facts: planFacts(plan, buildPlan(network, id), has),
     }));
   }
 

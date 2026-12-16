@@ -6,7 +6,7 @@ import { engineOf } from '../../../src/engine/engine.utils';
 import { NetworkIndex } from '../../../src/engine/index.service';
 import { Timeline } from '../../../src/engine/timeline.service';
 import { planOnlyNetwork } from '../../support/factories/planOnlyNetwork.utils';
-import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
+import { awayWithNoReturn, tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 import { factsOf } from '../../support/facts.utils';
 
 const timelineOf = (network = tinyNetwork()) => {
@@ -172,6 +172,22 @@ describe('Timeline', () => {
     ]);
     expect(timeline.steps.slice(0, timeline.datedCount).every(step => !step.planned)).toBe(true);
     expect(timeline.cursorAt(toTimestamp('2999-01-01'))).toBe(timeline.datedCount);
+  });
+
+  test("brings back what has no return dated first in a plan, its track and its stations, then plays the plan's own", () => {
+    const network = awayWithNoReturn();
+    network.stations[stationId('b')] = { ...network.stations[stationId('b')]!, suspended: { [lineId('pink')]: [{ from: '2021-01-01' }] } };
+    const { timeline } = engineOf(factsOf(network, planId('extension')));
+    const { steps, datedCount } = timeline;
+    expect(steps.slice(datedCount).map(step => [step.kind, step.planned])).toEqual([
+      ['resume', true],
+      ['stationResume', true],
+      ['open', true],
+      ['infill', true],
+    ]);
+    const red = timeline.linesCallingAt(stationId('c'), steps.length);
+    expect([timeline.linesCallingAt(stationId('c'), datedCount).includes(lineId('red')), red.includes(lineId('red'))]).toEqual([false, true]);
+    expect(timeline.linesCallingAt(stationId('b'), steps.length)).toContain('pink');
   });
 
   test("grows a plan's line from an end, though its sections both leave its middle", () => {
@@ -402,5 +418,11 @@ describe('Timeline, what the map draws', () => {
     expect(timeline.linesCallingAt(stationId('b'), on(1935))).toEqual(['red', 'blue']);
     expect(timeline.linesCallingAt(stationId('a'), on(1995))).toEqual(['red', 'pink']);
     expect(timeline.linesCallingAt(stationId('c'), on(1915))).toEqual([]);
+  });
+
+  test('gives a spell with no return dated its suspension alone: no step brings it back, and none is planned', () => {
+    const { steps, datedCount } = new Timeline(new NetworkIndex(awayWithNoReturn()));
+    expect(steps.at(-1)).toMatchObject({ kind: 'suspend', line: 'red', until: Infinity, brief: false, planned: false });
+    expect(datedCount).toBe(steps.length);
   });
 });

@@ -38,8 +38,8 @@ const lineSchema = z.object({
   way: z.enum(['clockwise', 'anticlockwise']).exactOptional(),
 });
 
-/** A spell a station or a stretch of track was closed, reopened after. */
-const suspension = z.object({ from: isoDate, until: isoDate });
+/** A spell a station or a stretch of track is closed for, to reopen after: on a day, or on none yet dated. */
+const suspension = z.object({ from: isoDate, until: isoDate.exactOptional() });
 
 /** A station: its names, where it stands, and how each line's calls there changed. */
 const stationSchema = z.object({

@@ -1,4 +1,5 @@
 import { entriesOf, firstDifference, keysOf } from '@raillineage/core/collection.utils';
+import type { IsoDate } from '@raillineage/core/date.types';
 import { DAY_MS, toIsoDate } from '@raillineage/core/date.utils';
 import { required } from '@raillineage/core/required.utils';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
@@ -42,6 +43,26 @@ const inLineOrder = (index: NetworkIndex, timeline: Timeline, lines: readonly Li
 };
 
 /**
+ * The day something closed for a while is back, as the facts say it.
+ *
+ * @param until - The timestamp; `Infinity` while nobody has said.
+ * @returns The date, or `null`.
+ */
+const returnDay = (until: number): IsoDate | null => (Number.isFinite(until) ? toIsoDate(until) : null);
+
+/**
+ * Which of two closures comes back first: one with no return dated after any with one.
+ *
+ * @param first - One.
+ * @param second - The other.
+ * @returns Below zero for the first, above for the second, zero for both together.
+ */
+const soonestBack = ({ until: first }: ClosureInfo, { until: second }: ClosureInfo): number => {
+  if (first === null || second === null) return Number(first === null) - Number(second === null);
+  return first.localeCompare(second);
+};
+
+/**
  * What is closed for a while at a moment, to come back: each stretch of a line's track its trains are away
  * from, cut where the day they return differs, and each station a line runs through without calling. A
  * line drawn as another is that line.
@@ -49,7 +70,7 @@ const inLineOrder = (index: NetworkIndex, timeline: Timeline, lines: readonly Li
  * @param index - The network, indexed.
  * @param timeline - Its history.
  * @param moment - The moment.
- * @returns Them in the lines' order, the soonest back first.
+ * @returns Them in the lines' order, the soonest back first, those with no return dated last.
  */
 export const closuresAt = (index: NetworkIndex, timeline: Timeline, moment: Playhead): ClosureInfo[] => {
   const { cursor, time } = moment;
@@ -64,7 +85,7 @@ export const closuresAt = (index: NetworkIndex, timeline: Timeline, moment: Play
       timeline.names.stop(station, cursor, time),
     ),
     since: toIsoDate(since),
-    until: toIsoDate(until),
+    until: returnDay(until),
     wholeLine: !running.has(line),
   }));
   // Lines drawn as one, closed at a station together, are one closure there.
@@ -79,12 +100,12 @@ export const closuresAt = (index: NetworkIndex, timeline: Timeline, moment: Play
         line: index.namedLine(drawn),
         ends: [timeline.names.stop(station, cursor, time)],
         since: toIsoDate(spell.since),
-        until: toIsoDate(spell.until),
+        until: returnDay(spell.until),
         wholeLine: false,
       });
     }
   const lineOf = (closure: ClosureInfo): LineId => closure.line.id;
   return [...track, ...stations.values()].toSorted((first, second) =>
-    firstDifference(index.compareLines(lineOf(first), lineOf(second)), first.until.localeCompare(second.until), first.since.localeCompare(second.since)),
+    firstDifference(index.compareLines(lineOf(first), lineOf(second)), soonestBack(first, second), first.since.localeCompare(second.since)),
   );
 };

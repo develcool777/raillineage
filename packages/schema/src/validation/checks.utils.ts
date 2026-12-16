@@ -84,7 +84,8 @@ const infillProblem = (periods: SegmentLine[], date: string): string | null => {
 
 /**
  * What is wrong with a line's spells of not calling at a station: each while the line runs there and
- * calls, after the station opened on it and before it closed, ending after it starts, in order.
+ * calls, after the station opened on it and before it closed, ending after it starts, in order; one with
+ * no return dated, the last.
  *
  * @param network - The network.
  * @param stationId - The station id.
@@ -100,13 +101,13 @@ const suspensionProblems = (network: Network, stationId: StationId, station: Sta
   const closed = station.closed?.[lineId];
   return spells.flatMap(({ from, until }, position) => {
     const ahead = spells[position - 1];
-    const spell = `${from} – ${until}`;
-    const running = periods.some(dates => dates.open < from && !(dates.close && dates.close < until));
+    const spell = until ? `${from} – ${until}` : `${from} with no return dated`;
+    const running = periods.some(dates => dates.open < from && !(dates.close && (!until || dates.close < until)));
     return [
-      ...(until <= from ? [`${spell}, ending before it starts`] : []),
-      ...(ahead && from <= ahead.until ? [`${spell}, before the spell ahead of it ends`] : []),
+      ...(until && until <= from ? [`${spell}, ending before it starts`] : []),
+      ...(ahead && (!ahead.until || from <= ahead.until) ? [`${spell}, before the spell ahead of it ends`] : []),
       ...(running ? [] : [`${spell}, when it doesn't run there`]),
-      ...((opened && from <= opened) || (closed && until >= closed) ? [`${spell}, outside when the station is open on it`] : []),
+      ...((opened && from <= opened) || (closed && (!until || until >= closed)) ? [`${spell}, outside when the station is open on it`] : []),
     ];
   });
 };
@@ -277,7 +278,7 @@ const checkSegmentEnds = (network: Network, segment: Segment, name: string, prob
 
 /**
  * Checks a line's dates on a segment: a known line, opening once its timeline starts, closing after
- * it opens, its spells in order between.
+ * it opens, its spells in order between, nothing after one with no return dated.
  *
  * @param network - The network, its shape already valid.
  * @param name - The segment, as problems name it.
@@ -292,8 +293,10 @@ const checkSegmentLine = (network: Network, name: string, lineId: LineId, dates:
   if (dates.open < start) problem(`${name}: ${lineId} opens before its timeline starts, ${start}`);
   if (dates.close && dates.close <= dates.open) problem(`${name}: ${lineId} closes before it opens`);
   // Open, then each spell's start and end, then close: each after the one before.
-  const changes = [dates.open, ...(dates.suspended ?? []).flatMap(spell => [spell.from, spell.until]), ...(dates.close ? [dates.close] : [])];
-  if (outOfOrder(changes)) problem(`${name}: ${lineId} suspended out of order`);
+  const spells = dates.suspended ?? [];
+  const changes = [dates.open, ...spells.flatMap(spell => [spell.from, ...(spell.until ? [spell.until] : [])]), ...(dates.close ? [dates.close] : [])];
+  const afterNoReturn = spells.some((spell, position) => !spell.until && (position < spells.length - 1 || dates.close !== undefined));
+  if (outOfOrder(changes) || afterNoReturn) problem(`${name}: ${lineId} suspended out of order`);
 };
 
 /**

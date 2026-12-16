@@ -32,14 +32,14 @@ export type TrackSegment = {
 export type LineSegment = {
   segment: TrackSegment;
   line: LineId;
-  /** When it opens; `Infinity` for a plan's, which has no date. */
+  /** When it opens; `Infinity` with no date: a plan's, or the period after a spell whose return nobody has dated. */
   opens: number;
   closes: number | null;
   /** The plan section that opens it, or `null` for a dated one. */
   section: number | null;
   /** The line's period here before this one, when it was suspended in between. */
   previous: LineSegment | null;
-  /** The line's period here after this one, when it returned. */
+  /** The line's period here after this one, once it returns. */
   next: LineSegment | null;
 };
 
@@ -49,7 +49,7 @@ type StepBase = {
   index: number;
   /** The step's date, as a UTC midnight timestamp; `Infinity` for a planned step, which has none. */
   time: number;
-  /** It builds a plan's section: after every dated step, in the plan's order. */
+  /** It is a plan's: a section built, in the plan's order, or before them the return of what is closed with no return dated. After every dated step. */
   planned: boolean;
 };
 
@@ -76,7 +76,7 @@ export type CloseStep = StepBase & { kind: 'close'; line: LineId; lineSegments: 
 
 /**
  * One line's sections suspended for a spell: each to come back (`next`), the whole of them back by
- * `until`, the latest of those returns.
+ * `until`, the latest of those returns (`Infinity` while one is not dated).
  */
 export type SuspendStep = StepBase & SpellBase & { kind: 'suspend'; line: LineId; lineSegments: LineSegment[]; until: number };
 
@@ -92,7 +92,7 @@ export type StationResumeStep = StepBase & SpellBase & { kind: 'stationResume'; 
 /** Lines stop calling at a station for good while still running through it. */
 export type StationCloseStep = StepBase & { kind: 'stationClose'; station: StationId; lines: LineId[] };
 
-/** Lines stop calling at a station for a spell while still running through it: back on every one of them by `until`. */
+/** Lines stop calling at a station for a spell while still running through it: back on every one of them by `until` (`Infinity` while one is not dated). */
 export type StationSuspendStep = StepBase & SpellBase & { kind: 'stationSuspend'; station: StationId; lines: LineId[]; until: number };
 
 /** A station takes a new name: what it was called the day before, and what it is called from the day. */
@@ -164,11 +164,11 @@ export type SpellStretch = {
   lineSegments: LineSegment[];
   /** The first day without its trains, the soonest of its track's. */
   since: number;
-  /** The day they are back. */
+  /** The day they are back; `Infinity` while nobody has said. */
   until: number;
 };
 
-/** A line away from a station for a spell, as drawn at the moment, and the day it calls there again. */
+/** A line away from a station for a spell, as drawn at the moment, and the day it calls there again (`Infinity` while nobody has said). */
 export type AwayLine = { line: LineId; until: number };
 
 /**

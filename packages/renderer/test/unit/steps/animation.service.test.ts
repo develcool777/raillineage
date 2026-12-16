@@ -1,7 +1,7 @@
 import { toTimestamp } from '@raillineage/core/date.utils';
 import { byCodeUnits } from '@raillineage/core/text.utils';
 import type { Step } from '@raillineage/network/engine.types';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { awayWithNoReturn, tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import type { Network } from '@raillineage/schema/network.types';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
@@ -74,8 +74,8 @@ describe('StepAnimation', () => {
       expect(kinds).toEqual(new Set(['open', 'resume', 'close', 'suspend', 'infill', 'stationResume', 'stationClose', 'stationSuspend', 'rename', 'identity']));
     });
 
-    test("draws a plan's stretch as the map draws a plan, dashed, while it grows and once it has", () => {
-      const playback = playbackOf(tinyNetwork(), { plan: planId('extension') });
+    test("draws a plan's stretch as the map draws a plan, dashed, while it grows and once it has; built track it brings back, solid", () => {
+      const playback = playbackOf(awayWithNoReturn(), { plan: planId('extension') });
       const { index, timeline } = playback;
       const state = renderStateOf(playback);
       const plannedOf = (step: (typeof timeline.steps)[number]) => {
@@ -91,6 +91,8 @@ describe('StepAnimation', () => {
       expect(openings.filter(step => step.planned).flatMap(plannedOf)).toContain(true);
       expect(openings.filter(step => step.planned).flatMap(plannedOf)).not.toContain(false);
       expect(openings.filter(step => !step.planned).flatMap(plannedOf)).not.toContain(true);
+      const back = timeline.steps.filter(step => step.kind === 'resume' && step.planned).flatMap(plannedOf);
+      expect(new Set(back)).toEqual(new Set([false]));
     });
   });
 });

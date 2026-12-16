@@ -35,7 +35,10 @@ sections laying it, never between (the schema refuses either).
 A station's `infill` on a line is dated once the line runs there (dated after the line has left, it
 says the line never called there); its `closed` while the line runs there; its `suspended`, spells it
 closed for a while and reopened, each while the line runs there and calls, in order. The schema refuses
-any other. A line's fast track beside another's stopping one runs on the same segments, drawn side
+any other. A spell, a station's or a line's on a segment, is closed still while nobody has said when it
+is back: its `until` is left out, never guessed, and only the last may be; the map says it is closed,
+its caption that no return is announced. Dated once it is back. A plan plays its return first, as a
+plan is laid on the network whole. A line's fast track beside another's stopping one runs on the same segments, drawn side
 by side, and each station it runs through without calling says so (`passes`): never a segment of
 its own laid over theirs, which draws one line on top of the other. A segment's lines share one track, their trains
 timed round one another's, unless it says which run on tracks of their own beside each other (`tracks`, each of its

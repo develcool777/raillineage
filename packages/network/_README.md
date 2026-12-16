@@ -131,7 +131,7 @@ animates `steps[k]`. On one date the order is:
    front, the stretch's growth (`retreatOf`) played backwards, from its far end to the stations that
    stay on the map; gone for good (`closedForGood`), it stays on the map in grey. A line `suspended` on a segment is a
    **suspend** there, after the day's closures, knowing `until` when it is all back ("closes until
-   2019"; "closes until August 2006" within two years), and a resume once it is: each period is its own `LineSegment` (`previous`, `next`), and its
+   2019"; "closes until August 2006" within two years; with no date while nobody has said, and then only a plan brings it back, before its sections), and a resume once it is: each period is its own `LineSegment` (`previous`, `next`), and its
    track stays on the map, faded, until the line is back, in stretches back on one day (`spellStretches`), each saying it is closed and until when (`closedSaid`: "closed until August 2006"). A station says what it is under its name
    (`stationStatusAt`, worded by `stationStatusSaid`): "closed until August 2006" while no line calls
    there for a spell, "trains pass until May 2022" while they run through without calling, "Red closed

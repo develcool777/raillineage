@@ -23,7 +23,7 @@ export type DayChanges = {
   stationResumes: (StationLine & { since: number })[];
   /** Stations closing on a line for good. */
   stationCloses: StationLine[];
-  /** Stations closing on a line for a spell, until its end. */
+  /** Stations closing on a line for a spell, until its end (`Infinity` while nobody has said). */
   stationSuspends: (StationLine & { until: number })[];
   renames: StationRename[];
   identities: { line: LineId; text: string }[];

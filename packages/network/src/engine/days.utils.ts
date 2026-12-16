@@ -2,6 +2,7 @@ import { entriesOf } from '@raillineage/core/collection.utils';
 import { toTimestamp } from '@raillineage/core/date.utils';
 import type { Station, StationId } from '@raillineage/schema/network.types';
 import type { NetworkIndex } from './index.service';
+import { returnDated } from './spells.utils.ts';
 import type { StationStops } from './stops.service';
 import type { DayChanges } from './timeline.types';
 
@@ -26,7 +27,7 @@ const collectStationDays = (index: NetworkIndex, stops: StationStops, station: S
   for (const [line, date] of entriesOf(info.closed ?? {})) day(toTimestamp(date)).stationCloses.push({ station, line });
   for (const [line, spells] of entriesOf(info.suspended ?? {}))
     for (const spell of spells) {
-      const [from, until] = [toTimestamp(spell.from), toTimestamp(spell.until)];
+      const [from, until] = [toTimestamp(spell.from), returnDated(spell)];
       day(from).stationSuspends.push({ station, line, until });
       day(until).stationResumes.push({ station, line, since: from });
     }
@@ -41,7 +42,8 @@ const collectStationDays = (index: NetworkIndex, stops: StationStops, station: S
 };
 
 /**
- * Gathers every change in the network by its date.
+ * Gathers every change in the network by its date; the returns from spells nobody has dated together, at
+ * `Infinity`.
  *
  * @param index - The network, indexed.
  * @param stops - Its stations' stops, where a line that never calls at one is marked.

@@ -63,6 +63,13 @@ describe('stationStatus.utils', () => {
     expect(statusIn(network)('b', '1920-01-01')).toEqual({ kind: 'passing', until: toTimestamp('1926-07-19') });
   });
 
+  test('a station its line is away from with no return dated is closed, not gone, and never said to have lost it', () => {
+    const network = withGreenBranch({ suspended: [{ from: '2020-01-01' }] });
+    expect(statusIn(network)('e', '2025-01-01')).toEqual({ kind: 'closed', until: Infinity });
+    const index = new NetworkIndex(network);
+    expect(callDatesAt(index, new Timeline(index), stationId('e')).get(lineId('green'))?.closed).toBeNull();
+  });
+
   test('a station every line has left for good is gone since the last left: its track closed, or the station on its line', () => {
     const status = statusIn(withGreenBranch({ close: '1980-01-01' }));
     expect(status('e', '1975-01-01')).toBeNull();

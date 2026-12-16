@@ -102,12 +102,12 @@ export type Station = {
   formerNames?: FormerName[];
 };
 
-/** A spell without trains a line later returned from: over a segment, or calling at a station. */
+/** A spell without trains, for a line to return from: over a segment, or calling at a station. */
 export type Suspension = {
   /** The first day without them. */
   from: IsoDate;
-  /** The day they returned. */
-  until: IsoDate;
+  /** The day they returned; left out while nobody has said when they will, which only the last spell may be. */
+  until?: IsoDate;
 };
 
 /** When a line opened, and if it did, closed, on a segment. */

@@ -1,6 +1,6 @@
 import type { LngLat } from '@raillineage/core/geometry.types';
 import type { Network } from '@raillineage/schema/network.types';
-import { asNetwork } from '@raillineage/schema/testing/ids';
+import { asNetwork, lineId } from '@raillineage/schema/testing/ids';
 import type { WrittenSegment, WrittenStation } from '@raillineage/schema/testing/ids';
 
 /** About 1 km of longitude at 51.5° north, the test line's latitude. */
@@ -101,3 +101,14 @@ export const tinyNetwork = (): Network =>
       },
     },
   });
+
+/**
+ * The tiny network with red away from B – C and C – D since 2020, nobody having said when it returns.
+ *
+ * @returns The network.
+ */
+export const awayWithNoReturn = (): Network => {
+  const network = tinyNetwork();
+  for (const segment of network.segments.slice(1)) segment.lines[lineId('red')]!.suspended = [{ from: '2020-01-01' }];
+  return network;
+};

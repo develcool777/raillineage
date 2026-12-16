@@ -1,5 +1,7 @@
 import { pushTo } from '@raillineage/core/collection.utils';
+import { toTimestamp } from '@raillineage/core/date.utils';
 import { required } from '@raillineage/core/required.utils';
+import type { Suspension } from '@raillineage/schema/network.types';
 import type { LineSegment, SpellStretch } from './engine.types';
 import type { NetworkIndex } from './index.service';
 import type { Timeline } from './timeline.service';
@@ -7,6 +9,14 @@ import { connectedStretches } from './timeline.utils.ts';
 
 // How a line leaves a segment, at a cursor: for a spell (`suspended` in the schema), to come back, or
 // for good. The one place it is worked out, for the map to draw it and the facts at a moment to list it.
+
+/**
+ * The day trains are back after a spell, as the network has it.
+ *
+ * @param spell - The spell.
+ * @returns The timestamp; `Infinity` while nobody has said.
+ */
+export const returnDated = (spell: Suspension): number => (spell.until ? toTimestamp(spell.until) : Infinity);
 
 /**
  * Whether a line's period on a segment ends in a spell, its trains to come back: a period follows it.
@@ -65,7 +75,7 @@ export const closedForGood = (index: NetworkIndex, timeline: Timeline, lineSegme
  * The day a line's trains are back on a segment after a spell.
  *
  * @param lineSegment - The line's period there that closes for the spell.
- * @returns The day its next period opens.
+ * @returns The day its next period opens; `Infinity` while nobody has said.
  */
 export const returnOf = (lineSegment: LineSegment): number => required(lineSegment.next?.opens, 'the day its trains return');
 

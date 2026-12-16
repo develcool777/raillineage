@@ -52,7 +52,7 @@ export const runsOutside = (run: SegmentLine, gaps: readonly LineGap[]): boolean
   outsideGaps(toTimestamp(run.open), run.close ? toTimestamp(run.close) : null, gaps).length > 0;
 
 /**
- * Spells closed for a while outside a line's gaps: cut at each.
+ * Spells closed for a while outside a line's gaps: cut at each, one with no return dated left with none.
  *
  * @param spells - The spells.
  * @param gaps - The line's gaps.
@@ -60,10 +60,10 @@ export const runsOutside = (run: SegmentLine, gaps: readonly LineGap[]): boolean
  */
 const spellsOutside = (spells: Suspension[], gaps: readonly LineGap[]): Suspension[] =>
   spells.flatMap(spell =>
-    outsideGaps(toTimestamp(spell.from), toTimestamp(spell.until), gaps).map(piece => ({
-      from: toIsoDate(piece.opens),
-      // A piece of a spell ends where a gap does, or where the spell does.
-      until: toIsoDate(piece.closes ?? toTimestamp(spell.until)),
+    // A piece of a spell ends where a gap does, or where the spell does.
+    outsideGaps(toTimestamp(spell.from), spell.until ? toTimestamp(spell.until) : null, gaps).map(({ opens, closes }) => ({
+      from: toIsoDate(opens),
+      ...(closes !== null && { until: toIsoDate(closes) }),
     })),
   );
 

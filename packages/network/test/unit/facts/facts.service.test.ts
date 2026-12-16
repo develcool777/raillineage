@@ -143,6 +143,15 @@ describe('NetworkFacts', () => {
     expect(red?.paths).toHaveLength(2);
   });
 
+  test('counts no station closed for a while today among those a plan adds', () => {
+    const network = tinyNetwork();
+    const added = () => NetworkFacts.create(network, { today: TODAY }).plans()[0]?.facts.stations;
+    const before = added();
+    // C, which the plan runs through, left with no line calling.
+    for (const segment of network.segments.slice(1)) segment.lines = { [lineId('red')]: { open: '1910-01-01', suspended: [{ from: '2020-01-01' }] } };
+    expect(added()).toBe(before);
+  });
+
   test('answers for the moment it is asked about, and for no other', () => {
     const facts = factsOf();
     const early = facts.asOf(facts.playheads.on(toTimestamp('1905-01-01')));
