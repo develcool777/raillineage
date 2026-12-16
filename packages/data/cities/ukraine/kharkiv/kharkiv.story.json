@@ -1,0 +1,159 @@
+{
+  "sections": [
+    {
+      "id": "origins",
+      "label": "Origins",
+      "title": "A fast tram, or a metro?",
+      "paragraphs": [
+        "By the end of 1962 more than a million people lived in Kharkiv, and its trams and buses were packed. The city wanted a metro, but Moscow had to agree, and at that time metros were mostly for the capitals of the Soviet republics. In 1963 three ideas were on the table: a monorail, a fast tram and a metro. To many people's surprise, Moscow chose the fast tram.",
+        "Kharkiv's engineers thought this was absurd, but they could not say so. Instead they kept writing careful reports on why a tram would not be enough. In December 1965 they got permission to plan a metro, and digging began in July 1968."
+      ]
+    },
+    {
+      "id": "river",
+      "label": "Building it",
+      "title": "They let the water out of the river",
+      "paragraphs": [
+        "Three quarters of the first line ran through weak, wet ground. In February 1971 the builders began to dig under the Kharkiv River. While they worked, the water was let out of the river above them.",
+        "The hardest place was the main railway station. About 230 cubic metres of water an hour came into the tunnels there, so the builders froze the ground before they dug out the metro station, now Vokzalna. Engineers were also afraid that the ground would not bear an end station there. That is why the line goes one stop further, to Kholodna Hora."
+      ]
+    },
+    {
+      "id": "columns",
+      "label": "Tsentralnyi Rynok",
+      "title": "The station that got its columns late",
+      "paragraphs": [
+        "The metro opened on 23 August 1975, 32 years to the day after the city was freed from the Nazis. On that first day 413,000 people rode it. Three of its eight stations had a new design from Kharkiv: one wide arch of concrete, with no columns. Tsentralnyi Rynok was one of them. The top of its arch is only half a metre below the ground.",
+        "Twenty years later the water came back. In June 1995 it rose under the station, bent the platform and cracked the marble. The station was closed from 28 June to 10 July 1996, and trains ran through without stopping. When it opened again, the hall with no columns had a row of twelve."
+      ]
+    },
+    {
+      "id": "names",
+      "label": "The names",
+      "title": "Sixteen stations with new names",
+      "paragraphs": [
+        "Kharkiv's metro has 30 stations, and 16 of them once had another name. Most of the old names were Soviet. They went in waves: after independence in 1991, in 2015 and 2016, and in 2024.",
+        "One change can confuse you. Today's Industrialna is not the first station of that name. Until 2004 the name belonged to a station two stops away, now Imeni O. S. Maselskoho. Today's Industrialna was called Proletarska then."
+      ]
+    },
+    {
+      "id": "peremoha",
+      "label": "Peremoha",
+      "title": "Twenty-four years for one station",
+      "paragraphs": [
+        "Work on the third line began in 1984, and its first trains ran in 1995. Then the money ran out. In 1997 the metro's builders went on strike: they had not been paid for 11 months.",
+        "Peremoha, the line's last station, took 24 years to build. The president opened it on 19 August 2016, but the papers were not ready, and the doors were shut again after the ceremony. The first passengers came six days later. No new station has opened since."
+      ]
+    },
+    {
+      "id": "shelter",
+      "label": "2022",
+      "title": "Three months without trains",
+      "paragraphs": [
+        "On 24 February 2022 Russia began its full-scale invasion, and Kharkiv, close to the border, was attacked on the first day. That afternoon the metro stopped carrying passengers and became a shelter. Empty trains were left at the platforms, so that people had more room to sleep. By one estimate, more than 160,000 people lived there at some time in those three months. Volunteers brought food and put on plays and puppet shows for the children.",
+        "Trains ran again from 24 May 2022. The last three stations of the Saltivska line, in the part of the city that was shelled most, were closed to passengers for much of that summer. The whole line was running again on 29 September. Rides have been free since that May."
+      ]
+    },
+    {
+      "id": "next",
+      "label": "What comes next",
+      "title": "Lessons under the ground",
+      "paragraphs": [
+        "On 4 September 2023 schoolchildren began to have lessons in classrooms built inside five metro stations. By September 2026 there were seven such schools, and an eighth was planned at Arkhitektora Beketova. The city has also built separate schools under the ground.",
+        "The metro still plans to grow. The third line is to go south from Metrobudivnykiv to two new stations, Derzhavinska and Odeska. European banks have set aside 320 million euros in loans. A depot comes first, and because of the attacks it will be built underground. There is no opening date yet."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "When did the Kharkiv metro open?",
+      "answer": "On 23 August 1975, with eight stations. It was the second metro in Ukraine, after Kyiv's."
+    },
+    {
+      "question": "How many lines and stations does the Kharkiv metro have?",
+      "answer": "Three lines and 30 stations."
+    },
+    {
+      "question": "Is the Kharkiv metro running now?",
+      "answer": "Yes, in December 2026 it runs every day. It can stop for some hours after an attack or a power cut, and its stations are shelters too."
+    },
+    {
+      "question": "How much does the Kharkiv metro cost?",
+      "answer": "Nothing. Rides have been free since May 2022, and they still were in December 2026."
+    },
+    {
+      "question": "Are there really schools in the Kharkiv metro?",
+      "answer": "Yes. The first opened in September 2023, and by September 2026 there were seven."
+    },
+    {
+      "question": "What is the newest station?",
+      "answer": "Peremoha, which opened to passengers on 25 August 2016."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia (in Ukrainian): Kharkiv Metro",
+      "url": "https://uk.wikipedia.org/wiki/Харківський_метрополітен"
+    },
+    {
+      "title": "Babel (in Russian): how Kharkiv's metro was built, in archive photos",
+      "url": "https://babel.ua/ru/texts/68565-46-let-nazad-v-harkove-zapustili-metro-ego-dolgo-otkladyvali-potom-udarno-stroili-i-narochito-ploho-oformlyali-kak-eto-bylo-v-arhivnyh-foto"
+    },
+    {
+      "title": "Kharkiv Transport (in Russian): a chronicle of the metro",
+      "url": "https://gortransport.kharkov.ua/subway/chronicle/"
+    },
+    {
+      "title": "Mir Metro (in Russian): the first line of the Kharkiv metro",
+      "url": "https://mirmetro.net/kharkiv/history/02_first_phase"
+    },
+    {
+      "title": "Wikipedia (in Ukrainian): Tsentralnyi Rynok station",
+      "url": "https://uk.wikipedia.org/wiki/Центральний_ринок_(станція_метро)"
+    },
+    {
+      "title": "Wikipedia (in Ukrainian): Kholodnohirsko-Zavodska line",
+      "url": "https://uk.wikipedia.org/wiki/Холодногірсько-Заводська_лінія"
+    },
+    {
+      "title": "Radio Svoboda (in Ukrainian): the president opens Peremoha, not yet for passengers",
+      "url": "https://www.radiosvoboda.org/a/27934478.html"
+    },
+    {
+      "title": "France 24: families living in Kharkiv's metro",
+      "url": "https://www.france24.com/en/live-news/20220424-in-kharkiv-s-metro-families-carve-out-a-life-away-from-the-bombs"
+    },
+    {
+      "title": "Telegraf (in Ukrainian): how the Kharkiv metro has changed since 2022",
+      "url": "https://telegraf.ua/ukr/trips/2026-02-24/5933982-teper-tse-tsile-pidzemne-misto-ne-skhozhe-ni-na-shcho-v-sviti-yak-zminilosya-metro-kharkova-z-2022-roku"
+    },
+    {
+      "title": "Finn Church Aid: pupils in Kharkiv study underground",
+      "url": "https://www.kirkonulkomaanapu.fi/en/latest-news/articles/pupils-in-kharkiv-are-now-studying-underground/"
+    },
+    {
+      "title": "Slovo i Dilo (in Ukrainian): the metro runs again after three months",
+      "url": "https://www.slovoidilo.ua/2022/05/24/novyna/suspilstvo/xarkovi-cherez-3-misyaczi-znovu-zapracyuvalo-metro-yaki-stancziyi-poky-zakryti"
+    },
+    {
+      "title": "Nakypilo (in Ukrainian): the whole Saltivska line runs again",
+      "url": "https://nakypilo.ua/novyny/vid-istorychnoho-muzeiu-do-heroiv-pratsi-saltivska-liniia-metro-u-kharkovi-vidnovliuie-robotu-2/"
+    },
+    {
+      "title": "Khmarochos (in Ukrainian): classrooms at Arkhitektora Beketova",
+      "url": "https://hmarochos.kiev.ua/2026/09/27/u-harkovi/"
+    },
+    {
+      "title": "Kharkiv Metro guide (in Ukrainian): fares",
+      "url": "https://kharkivmetro.org/oplata-proizdu/"
+    },
+    {
+      "title": "Dumka (in Ukrainian): when Kharkiv will get two new stations",
+      "url": "https://dumka.media/ukr/ekonomika/1780658592-terehov-rozpoviv-koli-harkiv-otrimae-dvi-novi-stantsiyi-metro"
+    },
+    {
+      "title": "Novyny.LIVE (in Ukrainian): building the metro in Kharkiv in 2026",
+      "url": "https://novyny.live/ekonomi/proizd/budivnitstvo-metro-u-kharkovi-chi-vidkriiut-novi-stantsiyi-tsogo-roku-339570.html"
+    }
+  ]
+}
