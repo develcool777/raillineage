@@ -15,6 +15,10 @@ describe('Kharkiv', () => {
     ]);
   });
 
+  test('closes Tsentralnyi Rynok for its new columns, trains passing', () => {
+    expect(closuresOn(cityNetwork('kharkiv'), '1996-07-01')).toEqual(['kholodnohirsko-zavodska Tsentralnyi Rynok 1996-06-28 → 1996-07-10']);
+  });
+
   test('plays its whole history, every step, drawing frames without errors', () => {
     const played = playWholeHistory(cityNetwork('kharkiv'));
     expect(played.started).toBe(played.steps);
