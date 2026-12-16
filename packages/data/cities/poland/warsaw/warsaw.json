@@ -91,7 +91,7 @@
       "name": "M2 western extension (under construction)",
       "names": {"pl":"Rozbudowa M2 na zachód (w budowie)"},
       "status": "under-construction",
-      "description": "Three more stations west of Bemowo, Lazurowa, Chrzanów and Karolin, with the line's second depot at Karolin; under construction since 2021, due to open in 2026–2027.",
+      "description": "Three more stations west of Bemowo, Lazurowa, Chrzanów and Karolin, with the line's second depot at Karolin; building began in 2021 and finished in November 2026, due to open early in 2027.",
       "stations": {
         "chrzanow": {"name":"Chrzanów","coordinate":[20.88968,52.22799]},
         "karolin": {"name":"Karolin","coordinate":[20.88622,52.21704]},
