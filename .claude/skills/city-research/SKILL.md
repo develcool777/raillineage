@@ -59,7 +59,8 @@ network's name and own-language name; an older hidden network's own `start`.
 - Each closure for good (`close`).
 - **Each temporary closure (`suspended`):** any spell of whole days without trains on part of a line, or all of it,
   that ended with trains back: renovations, summer closures, multi-year reconstructions, floods, fires, epidemics, war damage,
-  accidents. Works only in evenings, nights or at weekends, with trains every day, are not closures.
+  accidents. One planned for works counts from five days: a weekend's, or a long weekend's, goes in "not added", as
+  do works in evenings and nights. One nobody planned (a flood, a fire, an order to stop) counts from its first whole day.
 - Lines sharing a stretch on tracks of their own (`tracks`); a fast line running through another's stations
   (`passes` on the stations).
 

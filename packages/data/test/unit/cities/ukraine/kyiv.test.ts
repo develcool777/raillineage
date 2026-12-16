@@ -37,8 +37,6 @@ describe('Kyiv', () => {
     // Water in the tunnel beyond Lybidska: the whole south shut, then a shuttle over all but the broken stretch.
     ['2023-12-10', ['m2 Demiivska – Teremky 2023-12-09 → 2023-12-13', 'm2 Lybidska – Demiivska 2023-12-09 → 2024-09-12']],
     ['2024-01-01', ['m2 Lybidska – Demiivska 2023-12-09 → 2024-09-12']],
-    // Beams of the road bridge over Darnytsia taken down above the track, done a day early.
-    ['2025-04-05', ['m1 Arsenalna – Lisova 2025-04-05 → 2025-04-06']],
   ])('says what is closed for a while on %s, to the day it comes back', (date, closed) => {
     expect(closuresOn(cityNetwork('kyiv'), date)).toEqual(closed);
   });
