@@ -1,0 +1,159 @@
+{
+  "sections": [
+    {
+      "id": "origins",
+      "label": "Origins",
+      "title": "The river broke in ten times",
+      "paragraphs": [
+        "Digging began under St Enoch Square in March 1891. The hardest part was the River Clyde. The builders pumped air into the tunnel to hold the water back, but there was little ground above them. At Custom House Quay they had gone only 24 metres under the river when its bed had already blown out ten times. The worst burst left a hole seven metres wide and five metres deep.",
+        "Nobody died in those bursts, but the builder asked to be let off the job. The next one, George Talbot, changed the air pressure with the tides and finished both tunnels."
+      ]
+    },
+    {
+      "id": "opening-day",
+      "label": "1896",
+      "title": "Open for one day",
+      "paragraphs": [
+        "The Subway opened on 14 December 1896. A ride cost a penny, however far you went, so many people stayed on all day. When they got bored of one circle, they crossed the platform and went round the other way.",
+        "It did not go smoothly. At about three in the afternoon a train lost its grip on the cable that pulled it, and its passengers walked out through the dark tunnel. Late that evening one car ran into another under the Clyde, and four people were hurt. The Subway shut that night and stayed shut for five weeks. It came back on 21 January 1897 with new fares, to stop people riding all day."
+      ]
+    },
+    {
+      "id": "cable",
+      "label": "The cable",
+      "title": "Pulled by a cable",
+      "paragraphs": [
+        "The first trains had no engines. A steel cable ran round each tunnel without stopping, pulled by steam engines in Scotland Street. To start, the driver gripped the cable; to stop, the driver let it go. The tracks had no points, so a crane at Govan lifted the cars in and out of the tunnels.",
+        "In 1922 the company ran out of money, and the Subway closed on 26 March. It opened again on 3 July, after the city agreed to buy it. The city made it electric in 1935, one circle at a time. From March to December that year, trains ran on electricity one way round and on the cable the other way."
+      ]
+    },
+    {
+      "id": "bomb",
+      "label": "1940",
+      "title": "A bomb on the bowling green",
+      "paragraphs": [
+        "On 18 September 1940 a German bomb fell on a bowling green near Merkland Street station. It was probably meant for the shipyards. No one was hurt, but the bomb broke the tunnels below, and the Subway reopened only on 27 January 1941. Part of the tunnel there is brick now, where the rest is iron.",
+        "After the war the Subway was busier than ever. It carried 37 million people in the year to 1949, almost three times as many as today."
+      ]
+    },
+    {
+      "id": "farewell",
+      "label": "1977",
+      "title": "The farewell that never happened",
+      "paragraphs": [
+        "By the 1970s some of the cars were 80 years old, and the whole Subway was to close and be rebuilt. The last day was set for 28 May 1977, with a special train and souvenir tickets to follow. But cracks had already appeared in the roof of Govan Cross, now Govan. More were found on 21 May, and the trains stopped at ten to one that afternoon, a week early. There was no farewell.",
+        "The rebuilding took almost three years. The old station building in St Enoch Square was held up on a concrete platform while a new station was dug under it. It is a cafe today. Merkland Street never reopened: Partick, a few steps away, took its place. Trains still pass through the old station."
+      ]
+    },
+    {
+      "id": "clockwork-orange",
+      "label": "The nickname",
+      "title": "An orange train and a smell",
+      "paragraphs": [
+        "The Subway opened again on 16 April 1980, with bright orange trains. It was soon nicknamed the \"Clockwork Orange\", after the novel and the film. Most people in Glasgow just call it the Subway.",
+        "They also remember how it smelled. In 2026 a historian, Will Tullett, published a study of that smell from 1896 to today. It found that the smell had been tarry, earthy and electric in turn, and called it a part of the city's heritage."
+      ]
+    },
+    {
+      "id": "next",
+      "label": "What comes next",
+      "title": "Still one circle",
+      "paragraphs": [
+        "The Subway has never been made longer. Plans to extend it have come and gone since 1937, and you can play five of them on this site's map. A study for a new network, Clyde Metro, is due by early 2027. The Subway would be one part of it.",
+        "The trains have changed, though. The last of the orange fleet ran on 28 June 2024, and about half of its cars were saved. One is now at a children's nursery. The new trains are built to run without a driver, and the operator plans to start that in 2027. Doors along the platform edge come first: Govan, Partick and Ibrox had them by September 2026, and every station will get them."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "When did the Glasgow Subway open?",
+      "answer": "On 14 December 1896. It closed that night after an accident and opened again on 21 January 1897."
+    },
+    {
+      "question": "Is the Glasgow Subway the third oldest in the world?",
+      "answer": "Yes, as it is usually counted, after London (1863) and Budapest (1896)."
+    },
+    {
+      "question": "How many stations does the Glasgow Subway have?",
+      "answer": "It has 15 stations, on one circle of about 10.5 kilometres. A full ride round takes about 24 minutes."
+    },
+    {
+      "question": "Why are there two lines on one circle?",
+      "answer": "They are the two directions. The Outer Circle runs clockwise and the Inner Circle anticlockwise, each in its own tunnel."
+    },
+    {
+      "question": "Why is it called the Clockwork Orange?",
+      "answer": "After the orange trains of 1980. Nobody is sure who said it first, and people in Glasgow rarely use it."
+    },
+    {
+      "question": "Are the trains driverless?",
+      "answer": "Not yet. The new trains can run without a driver, and the operator plans to start in 2027."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Strathclyde Partnership for Transport: 130 years of the Subway",
+      "url": "https://www.spt.co.uk/125"
+    },
+    {
+      "title": "Tunnels and Tunnelling: building the Glasgow Subway",
+      "url": "https://www.tunnelsandtunnelling.com/?p=569"
+    },
+    {
+      "title": "Scottish Trains: the Glasgow Subway, 1896 to 1977",
+      "url": "https://scottishtrains.zenfolio.com/the-glasgow-subway"
+    },
+    {
+      "title": "Scottish Trains: the Glasgow Subway since 1978",
+      "url": "https://scottishtrains.zenfolio.com/glasgow-subway-1978-present"
+    },
+    {
+      "title": "Scottish Inventions: the Glasgow Subway",
+      "url": "https://scottishinventions.com/locations/the-glasgow-subway"
+    },
+    {
+      "title": "Summerlee: the Clockwork Orange",
+      "url": "https://www.summerleetg.co.uk/blog/blog9.html"
+    },
+    {
+      "title": "RAILSCOT: Glasgow District Subway",
+      "url": "https://www.railscot.co.uk/companies/G/Glasgow_District_Subway/1.html"
+    },
+    {
+      "title": "Subterranea Britannica: Merkland Street station",
+      "url": "https://www.subbrit.org.uk/sites/merkland-street-station/"
+    },
+    {
+      "title": "Wikipedia: Glasgow Subway",
+      "url": "https://en.wikipedia.org/wiki/Glasgow_Subway"
+    },
+    {
+      "title": "Wikipedia: St Enoch subway station",
+      "url": "https://en.wikipedia.org/wiki/St_Enoch_subway_station"
+    },
+    {
+      "title": "Will Tullett: the smell of the Glasgow Subway, 1896 to present",
+      "url": "https://eprints.whiterose.ac.uk/id/eprint/239489"
+    },
+    {
+      "title": "STV News: half of the old Subway cars saved",
+      "url": "https://news.stv.tv/west-central/half-of-glasgows-iconic-subway-cars-saved-from-scrapheap-thanks-to-charity-campaign"
+    },
+    {
+      "title": "Strathclyde Partnership for Transport: modernising the Subway",
+      "url": "https://www.spt.co.uk/about-us/what-we-are-doing/modernisation/"
+    },
+    {
+      "title": "STV News: the Subway's 130th anniversary",
+      "url": "https://news.stv.tv/west-central/glasgow-subway-offers-free-travel-day-as-it-marks-130th-anniversary"
+    },
+    {
+      "title": "ScottishNews.com: changes on the Subway, September 2026",
+      "url": "https://www.scottishnews.com/articles/major-changes-passengers-will-notice-on-glasgow-subway-from-this-week"
+    },
+    {
+      "title": "Strathclyde Partnership for Transport: Clyde Metro",
+      "url": "https://www.spt.co.uk/about-us/what-we-are-doing/clyde-metro/"
+    }
+  ]
+}
