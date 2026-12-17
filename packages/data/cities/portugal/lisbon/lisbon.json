@@ -150,7 +150,7 @@
       "name": "Violet line (Loures – Odivelas light metro)",
       "names": {"pt":"Linha Violeta (metro ligeiro Loures – Odivelas)"},
       "status": "planned",
-      "description": "An 11.5 km, 17-stop surface light metro agreed in 2021 between the Metro and the Loures and Odivelas councils, running in a C from Hospital Beatriz Ângelo through Ramada to the Yellow line at Odivelas and on through Santo António dos Cavaleiros and Loures to Várzea de Loures. Its first tender (2024) was cancelled; a second (2025) was stalled by an EU inquiry into the rolling-stock supplier, with opening now expected in 2029.",
+      "description": "An 11.5 km, 17-stop light metro, mostly on the surface, agreed in 2021 between the Metro and the Loures and Odivelas councils, running in a C from Hospital Beatriz Ângelo through Ramada to the Yellow line at Odivelas and on through Santo António dos Cavaleiros and Loures to Várzea de Loures. Every bid in its first tender (2024) was over budget. In the second (2025), the lowest bidder dropped its Chinese tram maker after an EU inquiry into subsidies, and in July 2026 the Polish maker that replaced it pulled out too. By December 2026 no contract had been announced; the line is still meant to open in 2029.",
       "lines": {
         "violeta": {"name":"Violet","names":{"pt":"Linha Violeta"},"network":"metro","mode":"metro","color":"#8E5BA6"}
       },

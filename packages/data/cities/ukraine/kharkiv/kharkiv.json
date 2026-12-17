@@ -76,10 +76,10 @@
   ],
   "plans": {
     "under-construction": {
-      "name": "Under construction",
-      "names": {"uk":"Будується"},
-      "status": "under-construction",
-      "description": "The Oleksiivska line's extension from Metrobudivnykiv along Aerokosmichnyi Avenue to Derzhavinska and Odeska (3.47 km), funded by EBRD and EIB loans; site work began in 2021–22, stopped with the full-scale invasion, and the new contractor's tender was set for 2026.",
+      "name": "Oleksiivska line to Odeska",
+      "names": {"uk":"Олексіївська лінія до Одеської"},
+      "status": "planned",
+      "description": "The Oleksiivska line's extension from Metrobudivnykiv along Aerokosmichnyi Avenue to Derzhavinska and Odeska (3.47 km), with €320 million of EBRD and EIB loans set aside. The site was being cleared from 2019 and building was due to start in spring 2022, but the full-scale invasion stopped it. The depot, which comes first, has since been redesigned to go underground. By December 2026 no builder had been announced for the line, and there is no opening date.",
       "stations": {
         "derzhavinska": {"name":"Derzhavinska","names":{"uk":"Державінська"},"coordinate":[36.25889,49.97028]},
         "odeska": {"name":"Odeska","names":{"uk":"Одеська"},"coordinate":[36.26028,49.94639]}
