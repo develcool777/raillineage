@@ -115,6 +115,14 @@ describe('TimelineUtils', () => {
       expect(growth.totalKm).toBe(4);
     });
 
+    test('grows a loop out of its own line, though another line meets it nearer the centre', () => {
+      // O on the loop's own line; P on another, at the centre.
+      const segments = [track(0, stationId('o'), stationId('p'), 1), track(1, stationId('p'), stationId('q'), 2), track(2, stationId('q'), stationId('o'), 2)];
+      const placeOf = (station: string): [number, number] => [{ p: 0, o: 1, q: 2 }[station] ?? 0, 0];
+      const growth = planGrowth(segments, new Set([stationId('o'), stationId('p')]), placeOf, [0, 0], new Set([stationId('o')]));
+      expect(growth.reach.map(reached => reached.station)).toEqual(['o', 'p', 'q']);
+    });
+
     test('grows a loop, which has no end, from its station on the map, each way round by the shorter', () => {
       // O on the map; P 1 km one way, Q 2 km the other, P–Q 2 km.
       const segments = [track(0, stationId('o'), stationId('p'), 1), track(1, stationId('p'), stationId('q'), 2), track(2, stationId('q'), stationId('o'), 2)];
@@ -143,6 +151,18 @@ describe('TimelineUtils', () => {
       ].map(onLine);
       const parts = forkedParts(fork, new Set([stationId('o')]), () => [0, 0], [0, 0]);
       expect(parts).toEqual([[fork[0], fork[2]], [fork[1]]]);
+    });
+
+    test('opens two branches leaving the way at one station apart, each grown from it', () => {
+      // Out of O, on the map, through Hub, 1 km on, to Far, 5 km on; at Hub, 2 km one way to Left, 3 km the other to Right.
+      const cross = [
+        track(0, stationId('o'), stationId('hub'), 1),
+        track(1, stationId('hub'), stationId('far'), 5),
+        track(2, stationId('hub'), stationId('left'), 2),
+        track(3, stationId('hub'), stationId('right'), 3),
+      ].map(onLine);
+      const parts = forkedParts(cross, new Set([stationId('o')]), () => [0, 0], [0, 0]);
+      expect(parts).toEqual([[cross[0], cross[1]], [cross[2]], [cross[3]]]);
     });
 
     test('keeps a stretch with no fork, and a loop, which joins its way twice, in one part', () => {
