@@ -12,9 +12,15 @@ import type { Growth, LineSegment, Step, TrackSegment } from './engine.types';
  * @param lineSegments - The line segments opening or closing.
  * @param coordOf - Where a station is.
  * @param centre - The network's centre.
+ * @param cutAt - Stations that join nothing: track meeting at one is two stretches.
  * @returns The stretches.
  */
-export const connectedStretches = (lineSegments: LineSegment[], coordOf: (station: StationId) => LngLat, centre: LngLat): LineSegment[][] => {
+export const connectedStretches = (
+  lineSegments: LineSegment[],
+  coordOf: (station: StationId) => LngLat,
+  centre: LngLat,
+  cutAt: ReadonlySet<StationId> = new Set(),
+): LineSegment[][] => {
   const bySegment = new Map<TrackSegment, LineSegment[]>();
   for (const lineSegment of lineSegments) pushTo(bySegment, lineSegment.segment, lineSegment);
   const segmentsAt = new Map<StationId, TrackSegment[]>();
@@ -25,7 +31,7 @@ export const connectedStretches = (lineSegments: LineSegment[], coordOf: (statio
   for (const start of bySegment.keys()) {
     if (seen.has(start)) continue;
     seen.add(start);
-    stretches.push(collectStretch(start, bySegment, segmentsAt, seen, station => distanceKm(coordOf(station), centre)));
+    stretches.push(collectStretch(start, bySegment, segmentsAt, seen, cutAt, station => distanceKm(coordOf(station), centre)));
   }
   return stretches.toSorted((first, second) => first.distanceToCentre - second.distanceToCentre).map(stretch => stretch.lineSegments);
 };
@@ -40,6 +46,7 @@ type Stretch = { lineSegments: LineSegment[]; distanceToCentre: number };
  * @param bySegment - The line segments on each segment.
  * @param segmentsAt - Segments by station.
  * @param seen - Segments already in a stretch; extended with every segment collected.
+ * @param cutAt - Stations that join nothing.
  * @param distanceToCentreOf - How far a station is from the network's centre.
  * @returns The stretch's line segments, and its station nearest the centre's distance.
  */
@@ -48,6 +55,7 @@ const collectStretch = (
   bySegment: Map<TrackSegment, LineSegment[]>,
   segmentsAt: Map<StationId, TrackSegment[]>,
   seen: Set<TrackSegment>,
+  cutAt: ReadonlySet<StationId>,
   distanceToCentreOf: (station: StationId) => number,
 ): Stretch => {
   const queue = [start];
@@ -57,6 +65,7 @@ const collectStretch = (
     lineSegments.push(...required(bySegment.get(segment), "a segment's line segments"));
     for (const station of [segment.stationA, segment.stationB]) {
       distanceToCentre = Math.min(distanceToCentre, distanceToCentreOf(station));
+      if (cutAt.has(station)) continue;
       for (const next of required(segmentsAt.get(station), `segments at ${station}`)) {
         if (seen.has(next)) continue;
         seen.add(next);
@@ -170,8 +179,8 @@ const sameMembers = <Item>(first: readonly Item[], second: readonly Item[]): boo
 /**
  * Splits a stretch opening at once where it forks, so each part grows as one front a camera can
  * follow: the longest way from where it starts, then each branch leaving that way at one station,
- * grown from there (split again where it forks). Track joining that way at two stations, a loop,
- * grows with it, side by side.
+ * grown from there (split again where it forks), two leaving at the same station apart. Track joining
+ * that way at two stations, a loop, grows with it, side by side.
  *
  * @param stretch - A connected stretch's line segments.
  * @param stationsOnMap - Stations on the map before it opens.
@@ -207,7 +216,7 @@ export const forkedParts = (
   if (first.length === 0 || rest.length === 0) return [stretch];
   const onWay = new Set([...way].flatMap(segment => [segment.stationA, segment.stationB]));
   const branches: LineSegment[][] = [];
-  for (const part of connectedStretches(rest, coordOf, centre)) {
+  for (const part of connectedStretches(rest, coordOf, centre, onWay)) {
     const forks = new Set(part.flatMap(({ segment }) => [segment.stationA, segment.stationB]).filter(station => onWay.has(station)));
     if (forks.size === 1) branches.push(part);
     else first.push(...part);
@@ -241,8 +250,8 @@ const nearestUnsettled = (distances: Map<StationId, number>, settled: Set<Statio
  * it. It starts at an end of the stretch already on its own line (an extension grows out of the line it
  * extends, though its far end meets another line), else one on the map (it grows out of the network),
  * else at its end nearest the centre (a line between two stations, or crossing the network, grows from
- * one end through them); only a loop, which has no end, starts at a station on the map, else the one
- * nearest the centre. Each segment starts drawing when the front reaches its nearer end, so a stretch
+ * one end through them); only a loop, which has no end, starts at a station on its own line, else one
+ * on the map, else the one nearest the centre. Each segment starts drawing when the front reaches its nearer end, so a stretch
  * that forks grows its branches side by side (a timeline opens them one by one: `forkedParts`) and stations are reached in order of distance.
  *
  * @param segments - The stretch's segments.
@@ -264,9 +273,10 @@ export const planGrowth = (
   const stations = [...segmentsAt.keys()];
   const nearCentre = (first: StationId, second: StationId) => distanceKm(coordOf(first), centre) - distanceKm(coordOf(second), centre);
   const ends = stations.filter(station => segmentsAt.get(station)?.length === 1);
+  const onLine = (candidates: StationId[]) => candidates.filter(station => stationsOnLine.has(station));
   const onMap = (candidates: StationId[]) => candidates.filter(station => stationsOnMap.has(station));
   const [source] =
-    [ends.filter(station => stationsOnLine.has(station)), onMap(ends), ends, onMap(stations), stations]
+    [onLine(ends), onMap(ends), ends, onLine(stations), onMap(stations), stations]
       .map(candidates => candidates.toSorted(nearCentre))
       .find(candidates => candidates.length > 0) ?? [];
   const sources = source === undefined ? [] : [source];
