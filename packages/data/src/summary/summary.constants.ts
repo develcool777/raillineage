@@ -5,4 +5,4 @@ import type { IsoDate } from '@raillineage/core/date.types';
  * its data says and a test of it cannot fail on a day no commit was made, as a future change's date
  * passes. Moved on by hand, with `pnpm data:summaries`, to count what has opened since.
  */
-export const SUMMARY_DAY: IsoDate = '2026-11-01';
+export const SUMMARY_DAY: IsoDate = '2026-12-17';
