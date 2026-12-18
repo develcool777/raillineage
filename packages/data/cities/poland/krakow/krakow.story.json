@@ -1,0 +1,154 @@
+{
+  "sections": [
+    {
+      "id": "tram",
+      "label": "Origins",
+      "title": "Horse trams, then electric",
+      "paragraphs": [
+        "Kraków's public transport began with horse-drawn omnibuses in 1875. The first horse tram followed in 1882: a 2.8 km narrow-gauge line from the railway station to the Podgórze bridge, financed and run by a Belgian company.",
+        "The first electric tram line opened in 1901. In 1952 the trams reached Nowa Huta, the new steelworks town east of the city, and the last narrow-gauge line closed at the end of 1953. The tram has carried Kraków ever since."
+      ]
+    },
+    {
+      "id": "tunnel",
+      "label": "The first tunnel",
+      "title": "A metro station under the railway station",
+      "paragraphs": [
+        "Kraków first talked of a metro in the 1960s, when scientists of the Polish Academy of Sciences raised the idea. By the 1970s the plan was a metro line from the western districts through the centre to Nowa Huta, its tunnel running under the whole of the centre to come out near Karmelicka Street.",
+        "Building began in 1974, as part of turning the main railway station into one hub for trains, buses, trams and the metro, and a station for the metro was built under its platforms. In the mid-1980s the tram line along today's Lubomirskiego Street was closed so that the tunnel could follow it. By 1990 only 180 metres under the platforms were finished, and work stopped."
+      ]
+    },
+    {
+      "id": "fast-tram",
+      "label": "The fast tram",
+      "title": "A metro tunnel for trams",
+      "paragraphs": [
+        "After the fall of communism there was no money to go on. The city's 1994 plan gave up the metro for a fast tram, and turned the tunnel from an east–west line into a north–south one. Between 1995 and 1999 another 605 metres were dug under Lubomirskiego Street.",
+        "The tunnel opened in December 2008, 34 years after work began, and on 12 December the first fast-tram line began running through it. It is 1,768 m long with its ramps and up to 12 m deep, with two underground stops, Dworzec Główny and Politechnika. The city called it a \"small metro\"."
+      ]
+    },
+    {
+      "id": "premetro",
+      "label": "Referendum",
+      "title": "Yes to a metro, then a tram in tunnels",
+      "paragraphs": [
+        "On 25 May 2014 Kraków voted on a metro in a referendum: 55.11% said yes, on a turnout of 35.96%, which made the vote binding. The city set up a task force, won EU money for a feasibility study, and in 2018 hired the engineers ILF to write it.",
+        "The study, presented on 7 June 2021, chose a premetro: trams running in tunnels under the centre and on a viaduct, 21.8 km from Wzgórza Krzesławickie to Bronowice with 32 stops. It would cost about 5.8 billion zł, against nearly 12 billion for a metro, and the city said only the premetro could be paid for and run without outside money. In December 2023, after residents objected to the noise, traffic jams and felled trees its viaduct would bring, its first stage was cut back to the tunnel under the centre."
+      ]
+    },
+    {
+      "id": "metro",
+      "label": "The metro",
+      "title": "Two lines and 29 stations",
+      "paragraphs": [
+        "In 2024 Kraków elected a new mayor, Aleksander Miszalski, whose team wanted a real metro; by June his deputy Stanisław Mazur said the premetro was \"history\". In September 2025 the city chose its routes: two automatic lines, 28.5 km and 29 stations, sharing a tunnel from Nowa Huta through the main station and the Old Town and under the Vistula to Brożka, then splitting for Opatkowice and Kurdwanów.",
+        "Its stations and tunnels were to double as shelters. It would cost 13 to 15 billion zł, the tender was due by 2030 and the first trains about 2035. In February 2026 the city said the premetro's environmental decision, handled by the town of Oświęcim because Kraków could not rule on its own project, could not serve the metro, whose tunnels had to be deeper."
+      ]
+    },
+    {
+      "id": "today",
+      "label": "Today",
+      "title": "Back to the tram",
+      "paragraphs": [
+        "On 24 May 2026 Kraków recalled Miszalski in a referendum: on a turnout of 29.99%, nearly all of those who voted backed his removal. In October Łukasz Gibała, an independent who had said the metro could not be built without government money, was elected. On 17 November his deputy Karol Wałachowski said the city was withdrawing from the metro: \"We won't, like the previous administrations, make any promises regarding the metro.\" The draft budget for 2027 had nothing for it, the city's metro office was closed, and the city turned to seven new tram routes instead.",
+        "Gibała says the metro is paused, not dropped, and will come back if the state pays for it. On 16 December 2026 the city council, against him, put about 4.6 million zł back into the budget to prepare it. For now the closest Kraków has come to a metro is the tram tunnel under its main station, begun for one in 1974."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Does Kraków have a metro?",
+      "answer": "No. Kraków has trams, including a fast tram that runs through a tunnel under the main station with two underground stops. Plans for a metro have been drawn since the 1960s, but none has been built."
+    },
+    {
+      "question": "Why was the Kraków metro never built?",
+      "answer": "Money, each time. The 1970s line stopped at 180 metres of tunnel around 1990; the 2021 study chose a cheaper premetro as the only scheme the city could afford alone; and in 2026 the city put the 2025 metro on hold until the state or the EU pays for it."
+    },
+    {
+      "question": "Did Kraków vote for a metro?",
+      "answer": "Yes. In the referendum of 25 May 2014, 55.11% of voters backed building a metro, on a turnout of 35.96%, enough to make the vote binding."
+    },
+    {
+      "question": "Where would the metro have run?",
+      "answer": "The 2025 study's two lines would share a tunnel from Nowa Huta through the main station, the Old Town and under the Vistula to Brożka, then split: M1 to Opatkowice and M2 to Kurdwanów, 29 stations in all."
+    },
+    {
+      "question": "What was Kraków's premetro?",
+      "answer": "A fast tram running in tunnels where the city is busiest. The 2021 feasibility study chose it: 21.8 km from Wzgórza Krzesławickie to Bronowice, with a tunnel under the centre. The city dropped it in 2024 for a metro."
+    },
+    {
+      "question": "Is a metro planned in Kraków now?",
+      "answer": "It is on hold. In November 2026 the mayor's government left the metro out of the 2027 budget until the state or the EU pays for it; in December the city council put back about 4.6 million zł to prepare it."
+    }
+  ],
+  "sources": [
+    { "title": "MPK Kraków: history", "url": "https://mpk.krakow.pl/en/history" },
+    { "title": "Wikipedia: Trams in Kraków", "url": "https://en.wikipedia.org/wiki/Trams_in_Krak%C3%B3w" },
+    {
+      "title": "ZIKiT Kraków: the history of the Kraków Fast Tram (archived)",
+      "url": "https://web.archive.org/web/20140219201835/http://zikit.krakow.pl/komunikacja-artykuly/1465-z-przodu-szybki-z-tylu-szybki-stad-jest-szybki"
+    },
+    {
+      "title": "krakow.pl: the first tram tunnel in Kraków and in Poland (2010)",
+      "url": "https://krakow.pl/polecamy/1037,artykul,pierwszy-tunel-tramwajowy-w-krakowie-i-w-polsce.html"
+    },
+    {
+      "title": "Nowoczesne Budownictwo Inżynieryjne: Metro w Krakowie (2014)",
+      "url": "https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-7a63bb4b-f302-4fbd-80a7-bd2794180c79/c/Miciak_Metro_w_krakowie_5_2014.pdf"
+    },
+    {
+      "title": "Krakowska Komunikacja Podziemna: timeline (archived)",
+      "url": "https://web.archive.org/web/20140623162633/http://www.metro.krakow.pl/stronysn/strona.php?idwyb=3"
+    },
+    { "title": "Wikipedia (Polish): Krakowski Szybki Tramwaj", "url": "https://pl.wikipedia.org/wiki/Krakowski_Szybki_Tramwaj" },
+    { "title": "Kraków BIP: the 2014 local referendum", "url": "https://www.bip.krakow.pl/?dok_id=60751" },
+    { "title": "Wikipedia: 2014 Kraków referendum", "url": "https://en.wikipedia.org/wiki/2014_Krak%C3%B3w_referendum" },
+    {
+      "title": "krakow.pl: Kraków will have a premetro (2021)",
+      "url": "https://krakow.pl/aktualnosci/250011,1912,komunikat,krakow_bedzie_mial_premetro.html"
+    },
+    { "title": "ZIM Kraków: premetro, what stage? (2023)", "url": "https://zim.krakow.pl/premetro-w-krakowie-jaki-etap-prac/" },
+    { "title": "Wikipedia (Polish): Metro w Krakowie", "url": "https://pl.wikipedia.org/wiki/Metro_w_Krakowie" },
+    { "title": "Wikipedia: Kraków Metro", "url": "https://en.wikipedia.org/wiki/Krak%C3%B3w_Metro" },
+    {
+      "title": "Radio Kraków: Stanisław Mazur, \"premetro is history\" (2024)",
+      "url": "https://www.radiokrakow.pl/audycje/stanislaw-mazur-chcemy-budowac-metro-w-krakowie-premetro-to-juz-historia"
+    },
+    {
+      "title": "krakow.pl: the metro will carry nearly 300,000 passengers a day (2025)",
+      "url": "https://krakow.pl/aktualnosci/299001,2379,komunikat,krakowskie_metro_codziennie_przewiezie_niemal_300_tys__pasazerow_.html"
+    },
+    {
+      "title": "ZIM Kraków: the metro and the premetro's environmental decision (2026)",
+      "url": "https://zim.krakow.pl/metro-w-krakowie-co-dalej-z-decyzja-srodowiskowa-dla-premetra/"
+    },
+    {
+      "title": "TVN24: will the Kraków metro be built? (March 2026)",
+      "url": "https://tvn24.pl/krakow/metro-w-krakowie-czy-powstanie-co-z-decyzja-srodowiskowa-st8942389"
+    },
+    {
+      "title": "TVN24: Kraków referendum, official results (May 2026)",
+      "url": "https://tvn24.pl/krakow/referendum-w-krakowie-podano-oficjalne-wyniki-st9064572"
+    },
+    {
+      "title": "Notes from Poland: mayor of Kraków dismissed in rare recall referendum",
+      "url": "https://notesfrompoland.com/2026/05/25/mayor-of-krakow-dismissed-in-rare-recall-referendum/"
+    },
+    {
+      "title": "Notes from Poland: new Kraków mayor withdraws from metro plans",
+      "url": "https://notesfrompoland.com/2026/11/18/new-krakow-mayor-withdraws-from-metro-plans-and-seeks-to-shrink-clean-transport-zone/"
+    },
+    {
+      "title": "Polsat News: Kraków withdraws from building the metro (November 2026)",
+      "url": "https://www.polsatnews.pl/wiadomosc/2026-11-17/nie-bedzie-metra-w-krakowie-wladze-miasta-oglaszaja/"
+    },
+    {
+      "title": "TVN24: Kraków's budget without the metro (November 2026)",
+      "url": "https://tvn24.pl/krakow/metro-w-krakowie-na-razie-musi-poczekac-miasto-chce-rzadowych-gwarancji-st9358082"
+    },
+    {
+      "title": "Kurier Krakowski: the 2027 budget passed (December 2026)",
+      "url": "https://kk24.info/goraca-sesja-w-krakowie-co-z-podwyzkami-w-sct-biletami-i-budzetem-gibaly/"
+    }
+  ]
+}
