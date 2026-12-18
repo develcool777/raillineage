@@ -10,7 +10,7 @@
   "kharkiv": {"name":"Kharkiv","country":"Ukraine","networks":["Kharkiv Metro"],"openedYear":1975,"planOnly":false,"plans":3,"lines":3,"stations":30},
   "dnipro": {"name":"Dnipro","country":"Ukraine","networks":["Dnipro Metro"],"openedYear":1995,"planOnly":false,"plans":2,"lines":1,"stations":4},
   "kryvyi-rih": {"name":"Kryvyi Rih","country":"Ukraine","networks":["Kryvyi Rih Metrotram"],"openedYear":1986,"planOnly":false,"plans":3,"lines":2,"stations":11},
-  "donetsk": {"name":"Donetsk","country":"Ukraine","networks":["Donetsk Metro"],"openedYear":null,"planOnly":true,"plans":1,"lines":3,"stations":42},
+  "donetsk": {"name":"Donetsk","country":"Ukraine","networks":["Donetsk Metro"],"openedYear":null,"planOnly":true,"plans":2,"lines":3,"stations":42},
   "lviv": {"name":"Lviv","country":"Ukraine","networks":["Lviv Metro"],"openedYear":null,"planOnly":true,"plans":3,"lines":3,"stations":13},
   "odesa": {"name":"Odesa","country":"Ukraine","networks":["Odesa Metro"],"openedYear":null,"planOnly":true,"plans":2,"lines":1,"stations":12},
   "zaporizhzhia": {"name":"Zaporizhzhia","country":"Ukraine","networks":["Zaporizhzhia Metro"],"openedYear":null,"planOnly":true,"plans":1,"lines":1,"stations":14},

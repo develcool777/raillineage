@@ -11,7 +11,7 @@
       "name": "Soviet-era project",
       "names": {"uk":"Радянський проєкт"},
       "status": "abandoned",
-      "description": "The three-line network of the 1980s design (feasibility study 1984, Proletarsko-Kyivska line designed 1988–92): about 70 km and 46 stations. Only the first line's first stage, Proletarska to Politekhnichnyi Instytut, was begun in 1992–93; shafts, station pits and about 2.5 km of tunnel were built before work stopped in 2009–2011.",
+      "description": "The three-line network of the Soviet design: a scheme in 1983 and a feasibility study in 1984 by Lenmetrohiprotrans, the Proletarsko-Kyivska line designed by Kyivmetroproekt in 1988–92. Sources give it 46 to 55 stations and 70 to 87 km; it is drawn as the scheme in Lysikov, Rozenvasser and Shatalov's handbook has it, with Selyshche Shyrokyi from Pakhomov's scheme of 1998. Only the first stage, Proletarska to Politekhnichnyi Instytut, was begun: in 1991, before its project was approved in 1993. Shafts, station pits and stretches of tunnel were built; in 2008 the government approved the first stage on to Bilyi Lebid. The main works stopped on 13 January 2009 for lack of money, leaving only pumping and upkeep; in 2011 the work was suspended indefinitely, and it did not resume after Russia occupied the city in 2014.",
       "lines": {
         "m1": {"name":"Proletarsko-Kyivska","names":{"uk":"Пролетарсько-Київська лінія"},"network":"metro","mode":"metro","color":"#E42B2B"},
         "m2": {"name":"Petrovsko-Chervonohvardiiska","names":{"uk":"Петровсько-Червоногвардійська лінія"},"network":"metro","mode":"metro","color":"#2E9A6B"},
@@ -75,6 +75,35 @@
         {"line":"m3","stations":["bilyi-lebid","akademichna","ploshcha-26-bakinskykh-komisariv","koksokhimzavod","vulytsia-olimpiieva","mariupolska"]},
         {"line":"m3","stations":["mariupolska","zavod-mashynobudivnyk","odeska","pivdenna","selyshche-shyrokyi"]},
         {"line":"m3","stations":["bilyi-lebid","parkova","shvydkisne-shose","shakhtobudivna","prospekt-myru"]}
+      ]
+    },
+    "airport-2011": {
+      "name": "Airport first (2011)",
+      "names": {"uk":"Спершу до аеропорту (2011)"},
+      "status": "abandoned",
+      "description": "The government's concept of 28 December 2011 for a state metro programme to 2020 turned the Proletarsko-Kyivska line's order round: first 13.8 km from Politekhnichnyi Instytut through the centre and the railway station to Donetsk International Airport, with its depot Zhovtneve, by 2020; then 9.2 km from Politekhnichnyi Instytut to Proletarska. The programme itself was never approved, and after Russia occupied the city in 2014 nothing more was done. Only the ends of each stage are published; the stops between are the Soviet design's.",
+      "lines": {
+        "m1": {"name":"Proletarsko-Kyivska","names":{"uk":"Пролетарсько-Київська лінія"},"network":"metro","mode":"metro","color":"#E42B2B"}
+      },
+      "stations": {
+        "politekhnichnyi-instytut": {"name":"Politekhnichnyi Instytut","names":{"uk":"Політехнічний інститут"},"coordinate":[37.8068,47.9925]},
+        "ploshcha-lenina": {"name":"Ploshcha Lenina","names":{"uk":"Площа Леніна"},"coordinate":[37.8044,48.0003]},
+        "bilyi-lebid": {"name":"Bilyi Lebid","names":{"uk":"Білий Лебідь"},"coordinate":[37.803,48.0167]},
+        "donvuhi": {"name":"DonVUHI","names":{"uk":"ДонВУГІ"},"coordinate":[37.7937,48.0274]},
+        "shakhtarska": {"name":"Shakhtarska","names":{"uk":"Шахтарська"},"coordinate":[37.781,48.0365]},
+        "vietkovski-stavky": {"name":"Vietkovski Stavky","names":{"uk":"Вєтковські ставки"},"coordinate":[37.763,48.04]},
+        "vokzalna": {"name":"Vokzalna","names":{"uk":"Вокзальна"},"coordinate":[37.7462,48.0437]},
+        "zhovtneva": {"name":"Zhovtneva","names":{"uk":"Жовтнева"},"coordinate":[37.722,48.051]},
+        "aeroport": {"name":"Aeroport","names":{"uk":"Аеропорт"},"coordinate":[37.7421,48.0686]},
+        "livoberezhna": {"name":"Livoberezhna","names":{"uk":"Лівобережна"},"coordinate":[37.8335,47.981]},
+        "mushketovska": {"name":"Mushketovska","names":{"uk":"Мушкетівська"},"coordinate":[37.8586,47.9806]},
+        "chervone-mistechko": {"name":"Chervone Mistechko","names":{"uk":"Червоне містечко"},"coordinate":[37.8717,47.9817]},
+        "chumakovska": {"name":"Chumakovska","names":{"uk":"Чумаківська"},"coordinate":[37.89,47.9808]},
+        "proletarska": {"name":"Proletarska","names":{"uk":"Пролетарська"},"coordinate":[37.9062,47.9801]}
+      },
+      "sections": [
+        {"line":"m1","stations":["politekhnichnyi-instytut","ploshcha-lenina","bilyi-lebid","donvuhi","shakhtarska","vietkovski-stavky","vokzalna","zhovtneva","aeroport"]},
+        {"line":"m1","stations":["politekhnichnyi-instytut","livoberezhna","mushketovska","chervone-mistechko","chumakovska","proletarska"]}
       ]
     }
   }
