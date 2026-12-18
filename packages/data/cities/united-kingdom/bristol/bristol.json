@@ -10,7 +10,7 @@
     "supertram": {
       "name": "Bristol Supertram",
       "status": "abandoned",
-      "description": "Line One of a light rail scheme backed by the government in 2001: 16 stops over about 17 km from Union Street in the centre via Temple Meads, reopened stations on the Filton Bank line and Bristol Parkway to Aztec West, with an extension proposed to MoD Abbey Wood and UWE. South Gloucestershire withdrew over a Cribbs Causeway extension, and Bristol City Council cancelled the scheme in March 2004.",
+      "description": "Line One of a light rail scheme the government backed in March 2001: 16.7 km with 16 stops, from Union Street in the centre via Temple Meads, the Filton Bank railway with two reopened stations and Bristol Parkway, to a park and ride at Aztec West by the M5, with a later variant via MoD Abbey Wood and UWE. South Gloucestershire pressed for a branch to Cribbs Causeway, which an independent study rejected, and withdrew; Bristol City Council took the tram's money in its budget of March 2004 and dropped the scheme.",
       "lines": {
         "line-one": {"name":"Line One","network":"metro","mode":"light-metro","color":"#0072CE"}
       },
@@ -59,8 +59,8 @@
     },
     "mass-transit": {
       "name": "Bristol underground mass transit",
-      "status": "proposed",
-      "description": "Four radial routes from Temple Meads studied for the West of England Combined Authority and made public in November 2022: south to the airport, north to Aztec West and Almondsbury, north-east to the Science Park and south-east to Keynsham, each with an underground option (about £4.5 billion in all). Shown here as the underground options; the scheme remains at feasibility stage.",
+      "status": "abandoned",
+      "description": "Four radial routes from Temple Meads in a feasibility study by Jacobs and Steer for the West of England Combined Authority, drafted in 2019 and made public in November 2022: south to the airport, north to Aztec West and Almondsbury, north-east to the Science Park and south-east to Keynsham, drawn here as their underground options (about £4.6 billion at 2018 prices). On 6 October 2023 the region's mayor vetoed any more work on a tunnelled underground, and in July 2024 the authority turned to routes without significant tunnelling; its 2026 Transport Vision puts a link from the city centre to the airport first.",
       "lines": {
         "route-1": {"name":"Route 1 (Airport)","network":"metro","mode":"light-metro","color":"#E4312B"},
         "route-2": {"name":"Route 2 (North Fringe)","network":"metro","mode":"light-metro","color":"#0072CE"},
