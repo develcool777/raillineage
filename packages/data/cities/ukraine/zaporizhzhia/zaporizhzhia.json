@@ -7,35 +7,58 @@
   "stations": {},
   "segments": [],
   "plans": {
-    "light-metro-project": {
-      "name": "2000s light-metro project",
-      "names": {"uk":"Проєкт легкого метро 2000-х"},
+    "soviet-project": {
+      "name": "Soviet-era scheme",
+      "names": {"uk":"Радянська схема"},
       "status": "abandoned",
-      "description": "The 16 km, 14-station first line of an automated light metro (the RADAN system) designed in 2007, from the Pivdennyi microdistrict past the Zaporizhzhia-1 station and along Sobornyi Avenue to Zaporizka Square, in shallow tunnels with its depot in Pivdennyi; building was to start about 2015 and open by 2025, and it never left paper.",
+      "description": "The two metro lines the city's plans foresaw around 1980, when it expected 1.3 million people by 2000, as the local historian Lev Adelberg recorded them that year. The first, about 25 km, from the Mykolaivskyi microdistrict (planned where the children's railway runs) and Kosmichnyi, under the old and the new parts of the city, over the Preobrazhensky bridge and Khortytsia island to the right bank, then under Kremlivska (now Serhiia Synenka) Street to the transformer plant. The second, about 20 km, from the titanium-magnesium plant past the Polimer, Zaporizhstal and Dniprospetsstal works, down the Sukha Moskovka valley and over new bridges across the middle of Khortytsia to the Khortytskyi microdistrict. The stations are placed at the places each line was to pass.",
       "lines": {
-        "m1": {"name":"Line 1","names":{"uk":"Перша лінія"},"network":"metro","mode":"metro","color":"#1E5FD8"}
+        "m1": {"name":"Line 1","names":{"uk":"Перша лінія"},"network":"metro","mode":"metro","color":"#D2232A"},
+        "m2": {"name":"Line 2","names":{"uk":"Друга лінія"},"network":"metro","mode":"metro","color":"#1E5AA8"}
       },
       "stations": {
-        "avtovokzal": {"name":"Avtovokzal","names":{"uk":"Автовокзал"},"coordinate":[35.1852,47.8045]},
-        "avtozavodska": {"name":"Avtozavodska","names":{"uk":"Автозаводська"},"coordinate":[35.1879,47.7847]},
-        "bulvar-shevchenka": {"name":"Bulvar Shevchenka","names":{"uk":"Бульвар Шевченка"},"coordinate":[35.1151,47.8507]},
-        "festyvalna-ploshcha": {"name":"Festyvalna Ploshcha","names":{"uk":"Фестивальна площа"},"coordinate":[35.1391,47.8383]},
-        "komunarivska": {"name":"Komunarivska","names":{"uk":"Комунарівська"},"coordinate":[35.1652,47.8256]},
-        "pivdenna": {"name":"Pivdenna","names":{"uk":"Південна"},"coordinate":[35.1917,47.7732]},
-        "ploshcha-svobody": {"name":"Ploshcha Svobody","names":{"uk":"Площа Свободи"},"coordinate":[35.1774,47.8156]},
-        "proletarska": {"name":"Proletarska","names":{"uk":"Пролетарська"},"coordinate":[35.17,47.8215]},
-        "prospekt-maiakovskoho": {"name":"Prospekt Maiakovskoho","names":{"uk":"Проспект Маяковського"},"coordinate":[35.1257,47.8449]},
+        "dniprospetsstal": {"name":"Dniprospetsstal","names":{"uk":"Дніпроспецсталь"},"coordinate":[35.1619,47.8591]},
+        "khortytskyi": {"name":"Khortytskyi","names":{"uk":"Хортицький"},"coordinate":[35.0438,47.8293]},
+        "kosmichnyi": {"name":"Kosmichnyi","names":{"uk":"Космічний"},"coordinate":[35.2223,47.7822]},
+        "mykolaivskyi": {"name":"Mykolaivskyi","names":{"uk":"Миколаївський"},"coordinate":[35.1812,47.7914]},
+        "ostriv-khortytsia": {"name":"Khortytsia","names":{"uk":"Хортиця"},"coordinate":[35.0745,47.861]},
+        "polimer": {"name":"Polimer","names":{"uk":"Полімер"},"coordinate":[35.2012,47.8821]},
+        "sotsmisto": {"name":"Sotsmisto","names":{"uk":"Соцмісто"},"coordinate":[35.1004,47.8604]},
+        "stare-misto": {"name":"Stare Misto","names":{"uk":"Старе Місто"},"coordinate":[35.1795,47.8123]},
+        "transformatornyi-zavod": {"name":"Transformatornyi Zavod","names":{"uk":"Трансформаторний завод"},"coordinate":[35.0419,47.8698]},
+        "tytano-mahniievyi-kombinat": {"name":"Tytano-Mahniievyi Kombinat","names":{"uk":"Титано-магнієвий комбінат"},"coordinate":[35.2084,47.8911]},
+        "zaporizhstal": {"name":"Zaporizhstal","names":{"uk":"Запоріжсталь"},"coordinate":[35.169,47.8618]}
+      },
+      "sections": [
+        {"line":"m1","stations":["kosmichnyi","mykolaivskyi","stare-misto","sotsmisto","ostriv-khortytsia","transformatornyi-zavod"]},
+        {"line":"m2","stations":["tytano-mahniievyi-kombinat","polimer","zaporizhstal","dniprospetsstal","khortytskyi"]}
+      ]
+    },
+    "light-metro-project": {
+      "name": "Radan light metro",
+      "names": {"uk":"Легке метро «Радан»"},
+      "status": "abandoned",
+      "description": "The automated light metro (the Radan system) in the General Plan adopted on 15 September 2004 and running to 2026. Its first line, 16 km with 14 stations, was to run about 15 m under Novokuznetska (now Volodymyra Ukraintsia) Street and Lenin (now Sobornyi) Avenue, from the Pivdennyi microdistrict, where its depot was to be built first, to Lenin (now Zaporizka) Square; of its stations, the press named those at the Zaporizhzhia I station, Anholenka (now Bazarna) Street and Metalurhiv Avenue, and the line is drawn through them. Building was to start about 2015, with the second stage of Pivdennyi, and the line to open by 2025, at a cost put at 215 million hryvnias or more. A second line, after 2025, was to run from the titanium-magnesium plant past the Kremniipolimer, Zaporizhstal and Dniprospetsstal works and over the Preobrazhensky bridges to the Khortytskyi microdistrict. The state's metro programme of 2005 named Zaporizhzhia's need for a metro as acute; its programme of 2011 no longer named the city, and the line was never begun.",
+      "lines": {
+        "m1": {"name":"Line 1","names":{"uk":"Перша лінія"},"network":"metro","mode":"metro","color":"#1E5FD8"},
+        "m2": {"name":"Line 2","names":{"uk":"Друга лінія"},"network":"metro","mode":"metro","color":"#2E9E48"}
+      },
+      "stations": {
+        "dniprospetsstal": {"name":"Dniprospetsstal","names":{"uk":"Дніпроспецсталь"},"coordinate":[35.1619,47.8591]},
+        "khortytskyi": {"name":"Khortytskyi","names":{"uk":"Хортицький"},"coordinate":[35.0438,47.8293]},
+        "kremniipolimer": {"name":"Kremniipolimer","names":{"uk":"Кремнійполімер"},"coordinate":[35.2012,47.8821]},
+        "ostriv-khortytsia": {"name":"Khortytsia","names":{"uk":"Хортиця"},"coordinate":[35.0745,47.861]},
+        "pivdennyi": {"name":"Pivdennyi","names":{"uk":"Південний"},"coordinate":[35.1917,47.7732]},
         "prospekt-metalurhiv": {"name":"Prospekt Metalurhiv","names":{"uk":"Проспект Металургів"},"coordinate":[35.1032,47.8572]},
-        "sobornyi-prospekt": {"name":"Sobornyi Prospekt","names":{"uk":"Соборний проспект"},"coordinate":[35.1478,47.8343]},
-        "ukrainskyi-bulvar": {"name":"Ukrainskyi Bulvar","names":{"uk":"Український бульвар"},"coordinate":[35.1591,47.8302]},
-        "vokzalna": {"name":"Vokzalna","names":{"uk":"Вокзальна"},"coordinate":[35.1877,47.7952]},
+        "tytano-mahniievyi-kombinat": {"name":"Tytano-Mahniievyi Kombinat","names":{"uk":"Титано-магнієвий комбінат"},"coordinate":[35.2084,47.8911]},
+        "vulytsia-bazarna": {"name":"Vulytsia Bazarna","names":{"uk":"Вулиця Базарна"},"coordinate":[35.1843,47.8102]},
+        "zaporizhstal": {"name":"Zaporizhstal","names":{"uk":"Запоріжсталь"},"coordinate":[35.169,47.8618]},
+        "zaporizhzhia-1": {"name":"Zaporizhzhia I","names":{"uk":"Запоріжжя I"},"coordinate":[35.1877,47.7952]},
         "zaporizka-ploshcha": {"name":"Zaporizka Ploshcha","names":{"uk":"Запорізька площа"},"coordinate":[35.093,47.8625]}
       },
       "sections": [
-        {"line":"m1","stations":["pivdenna","avtozavodska","vokzalna","avtovokzal"]},
-        {"line":"m1","stations":["avtovokzal","ploshcha-svobody","proletarska","komunarivska"]},
-        {"line":"m1","stations":["komunarivska","ukrainskyi-bulvar","sobornyi-prospekt","festyvalna-ploshcha"]},
-        {"line":"m1","stations":["festyvalna-ploshcha","prospekt-maiakovskoho","bulvar-shevchenka","prospekt-metalurhiv","zaporizka-ploshcha"]}
+        {"line":"m1","stations":["pivdennyi","zaporizhzhia-1","vulytsia-bazarna","prospekt-metalurhiv","zaporizka-ploshcha"]},
+        {"line":"m2","stations":["tytano-mahniievyi-kombinat","kremniipolimer","zaporizhstal","dniprospetsstal","ostriv-khortytsia","khortytskyi"]}
       ]
     }
   }
