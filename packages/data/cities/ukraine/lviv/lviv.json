@@ -11,7 +11,7 @@
       "name": "1980s underground tram",
       "names": {"uk":"Підземний трамвай 1980-х"},
       "status": "abandoned",
-      "description": "The 1978–79 technical project: metro-sized tunnels under the centre, entered by surface tram lines, in two radii crossing at Vozziednannia (Soborna) Square, then a third radius to the station. Its surface feeder on Sakharova and Kniahyni Olhy streets opened in 1987 and the first shaft was sunk behind the Potocki Palace in 1989, then the work was frozen.",
+      "description": "The 1978–79 technical project by Kharkivmetroproekt: metro-sized tunnels about 30 m under the centre, entered by surface tram lines, in two radii of 5.5 km together crossing under Vozziednannia (now Soborna) Square, then a third radius of 9 km past the railway station. Each radius is drawn from portal to portal: its ends are where the trams were to go underground. The surface line on Sakharova and Kniahyni Olhy streets opened in 1987, and in 1989 the first shaft was sunk behind the Potocki Palace; the palace cracked, money ran out, and the work was frozen.",
       "lines": {
         "m1": {"name":"Radius 1","names":{"uk":"Перший радіус, Північно-Південна лінія"},"network":"metro","mode":"metro","color":"#1E5AA8"},
         "m2": {"name":"Radius 2","names":{"uk":"Другий радіус, Західно-Східна лінія"},"network":"metro","mode":"metro","color":"#D2232A"},
@@ -41,8 +41,8 @@
     "general-plan": {
       "name": "General Plan light metro",
       "names": {"uk":"Легке метро Генплану"},
-      "status": "planned",
-      "description": "The light metro (the Radan system) that Lviv's General Plan 2010–2025 sets aside for after 2025, drawn as three directions without stations: Stryiska–Mykolaichuka under the High Castle, Pivdennyi–Dubliany under Horodotska and Khmelnytskoho, and Riasne–Lysynychi through the station, the Citadel and Lychakiv. Nothing was designed or built.",
+      "status": "proposed",
+      "description": "The light metro (the Radan system) that Lviv's General Plan, adopted in 2010 and running to 2025, proposes only for the more distant future: the plan's own targets have no metro by 2025. Its transport map draws three directions without stations: Stryiska–Mykolaichuka under the High Castle, Pivdennyi–Dubliany under Horodotska and Khmelnytskoho, and Riasne–Lysynychi through the station, the Citadel and Lychakiv; the stations are placed at the places they pass. Nothing was designed or built.",
       "lines": {
         "m1": {"name":"Stryisko-Mykolaichukivska","names":{"uk":"Стрийсько-Миколайчуківська лінія"},"network":"metro","mode":"metro","color":"#D2232A"},
         "m2": {"name":"Pivdenno-Dublianska","names":{"uk":"Південно-Дублянська лінія"},"network":"metro","mode":"metro","color":"#1E5AA8"},
@@ -88,31 +88,31 @@
       "name": "Mid-2000s proposal",
       "names": {"uk":"Пропозиція середини 2000-х"},
       "status": "proposed",
-      "description": "The lines the General Plan's team described in the mid-2000s, before the plan was adopted: Sykhiv to Riasne under Stusa, Vynnychenka and Varshavska streets, and Pivdennyi to Dubliany under Horodotska and Khmelnytskoho; a third line from Levandivka was too vague to draw.",
+      "description": "The light metro that Vitalii Dubyna, head of the team correcting the General Plan, described in 2004: three lines round the old town, which none would cross, changing at the railway station, Stryiskyi Market and Haidamatska Street. Sykhiv to Riasne under Stusa Street, past the regional administration and along Varshavska; from Pivdennyi past the station to Zamarstynivska and Bus Station No. 2; and from Levandivka past the station and the centre to upper Lychakivska Street and Hlynianskyi Trakt. In 2007 he put the start of building at about 2020–2030. The stations are placed at the places he named.",
       "lines": {
-        "m4": {"name":"Sykhivsko-Riasnenska","names":{"uk":"Сихівсько-Рясненська лінія"},"network":"metro","mode":"metro","color":"#D2232A"},
-        "m2": {"name":"Pivdenno-Dublianska","names":{"uk":"Південно-Дублянська лінія"},"network":"metro","mode":"metro","color":"#1E5AA8"}
+        "m1": {"name":"Sykhivsko-Riasnenska","names":{"uk":"Сихівсько-Рясненська лінія"},"network":"metro","mode":"metro","color":"#D2232A"},
+        "m2": {"name":"Pivdenno-Zamarstynivska","names":{"uk":"Південно-Замарстинівська лінія"},"network":"metro","mode":"metro","color":"#1E5AA8"},
+        "m3": {"name":"Levandivsko-Lychakivska","names":{"uk":"Левандівсько-Личаківська лінія"},"network":"metro","mode":"metro","color":"#2E9E48"}
       },
       "stations": {
-        "bohdana-khmelnytskoho": {"name":"Bohdana Khmelnytskoho","names":{"uk":"Богдана Хмельницького"},"coordinate":[24.0276,49.8447]},
-        "dubliany": {"name":"Dubliany","names":{"uk":"Дубляни"},"coordinate":[24.08762,49.90268]},
-        "horodotska": {"name":"Horodotska","names":{"uk":"Городоцька"},"coordinate":[24.015,49.8405]},
+        "avtostantsiia-2": {"name":"Avtostantsiia 2","names":{"uk":"Автостанція № 2"},"coordinate":[24.0517,49.8641]},
+        "haidamatska": {"name":"Haidamatska","names":{"uk":"Гайдамацька"},"coordinate":[24.02823,49.8535]},
+        "hlynianskyi-trakt": {"name":"Hlynianskyi Trakt","names":{"uk":"Глинянський тракт"},"coordinate":[24.07036,49.83614]},
+        "levandivka": {"name":"Levandivka","names":{"uk":"Левандівка"},"coordinate":[23.97891,49.84622]},
+        "lychakivska": {"name":"Lychakivska","names":{"uk":"Личаківська"},"coordinate":[24.0552,49.83848]},
         "pivdennyi": {"name":"Pivdennyi","names":{"uk":"Південний"},"coordinate":[23.9739,49.8117]},
-        "promyslova": {"name":"Promyslova","names":{"uk":"Промислова"},"coordinate":[24.0406,49.8543]},
-        "pryvokzalna": {"name":"Pryvokzalna","names":{"uk":"Привокзальна"},"coordinate":[23.9998,49.8363]},
+        "ploshcha-kropyvnytskoho": {"name":"Ploshcha Kropyvnytskoho","names":{"uk":"Площа Кропивницького"},"coordinate":[24.00418,49.83648]},
         "riasne": {"name":"Riasne","names":{"uk":"Рясне"},"coordinate":[23.94858,49.87448]},
+        "stryiskyi-rynok": {"name":"Stryiskyi Rynok","names":{"uk":"Стрийський ринок"},"coordinate":[24.03252,49.82927]},
         "sykhiv": {"name":"Sykhiv","names":{"uk":"Сихів"},"coordinate":[24.05758,49.79411]},
         "varshavska": {"name":"Varshavska","names":{"uk":"Варшавська"},"coordinate":[24.01643,49.86616]},
         "vulytsia-stusa": {"name":"Vulytsia Stusa","names":{"uk":"Вулиця Стуса"},"coordinate":[24.04284,49.81849]},
-        "vulytsia-vynnychenka": {"name":"Vulytsia Vynnychenka","names":{"uk":"Вулиця Винниченка"},"coordinate":[24.03617,49.84252]},
-        "znesinnia": {"name":"Znesinnia","names":{"uk":"Знесіння"},"coordinate":[24.0569,49.8694]}
+        "vulytsia-vynnychenka": {"name":"Vulytsia Vynnychenka","names":{"uk":"Вулиця Винниченка"},"coordinate":[24.03681,49.84158]}
       },
       "sections": [
-        {"line":"m4","stations":["sykhiv","vulytsia-stusa","vulytsia-vynnychenka"]},
-        {"line":"m4","stations":["vulytsia-vynnychenka","varshavska","riasne"]},
-        {"line":"m2","stations":["pryvokzalna","horodotska","bohdana-khmelnytskoho","promyslova"]},
-        {"line":"m2","stations":["promyslova","znesinnia","dubliany"]},
-        {"line":"m2","stations":["pryvokzalna","pivdennyi"]}
+        {"line":"m1","stations":["sykhiv","vulytsia-stusa","stryiskyi-rynok","vulytsia-vynnychenka","haidamatska","varshavska","riasne"]},
+        {"line":"m2","stations":["pivdennyi","ploshcha-kropyvnytskoho","haidamatska","avtostantsiia-2"]},
+        {"line":"m3","stations":["levandivka","ploshcha-kropyvnytskoho","stryiskyi-rynok","lychakivska","hlynianskyi-trakt"]}
       ]
     }
   }
