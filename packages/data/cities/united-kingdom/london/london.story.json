@@ -47,6 +47,42 @@
       ]
     },
     {
+      "id": "victoria",
+      "label": "New lines",
+      "title": "The Victoria and Jubilee lines",
+      "paragraphs": [
+        "The Victoria line was the first tube line built across central London for decades. Its first trains ran on 1 September 1968, from Walthamstow Central to Highbury & Islington, and the Queen opened it formally on 7 March 1969. It reached Brixton in 1971 and was finished with Pimlico in 1972. Its trains were automatic: once the driver closed the doors and pressed two buttons, the train ran itself to the next station, guided by coded signals in the track. Transport for London's archives call it the first automatic passenger railway in the world.",
+        "The Jubilee line, named for the Queen's Silver Jubilee, opened on 1 May 1979, from Stanmore to Charing Cross. Twenty years later it was taken east, through London Bridge and Canary Wharf, under the Thames to North Greenwich and on to Stratford. The extension opened in stages from May to December 1999 and cost £3.5 billion. Its eleven new stations were the first on the Underground with doors along the platform edge. Charing Cross lost its Jubilee line trains, as the new route left the old one just after Green Park."
+      ]
+    },
+    {
+      "id": "docklands",
+      "label": "Docklands",
+      "title": "Trains with no drivers, trams and a cable car",
+      "paragraphs": [
+        "The Docklands Light Railway was built for the old docks of east London, which were being turned into offices and homes. It used the country's first driverless trains. The Queen opened it on 30 July 1987, but technical problems kept passengers off until 31 August. At first it had 15 small stations, on routes from Tower Gateway and Stratford to Island Gardens, mostly raised above the streets, much of it on old railway viaducts. It has grown ever since, to Bank, Beckton, Lewisham, the City Airport and Woolwich Arsenal.",
+        "Trams came back to London on 10 May 2000, in Croydon, with the line to New Addington; the lines to Beckenham Junction and Wimbledon followed later that month. Part of its track follows the route of the Surrey Iron Railway, opened in 1803. On 28 June 2012 a cable car began carrying passengers over the Thames, from the Greenwich peninsula to the Royal Docks: Britain's first in a city."
+      ]
+    },
+    {
+      "id": "overground",
+      "label": "Overground",
+      "title": "A ring of trains, then six names",
+      "paragraphs": [
+        "On 11 November 2007 Transport for London took over the suburban lines that Silverlink had run across north London, and called them the London Overground. In December 2007 the Underground's East London line closed. It came back in 2010 as part of the Overground, running further north and south. From 9 December 2012 its trains ran on to Clapham Junction, and a ring of trains around central London was complete.",
+        "In November 2024 the Overground's six routes were given names and colours of their own. Each name recalls a piece of the history of the places it serves: the Lioness, Mildmay, Windrush, Weaver, Suffragette and Liberty lines."
+      ]
+    },
+    {
+      "id": "built",
+      "label": "Built, or not",
+      "title": "One extension built, one left in the ground",
+      "paragraphs": [
+        "On 20 September 2021 the Northern line reached Battersea Power Station, with two new stations. It was the first big extension of the Tube since the Jubilee line's in 1999. It cost £1.1 billion, and much of the money came from the developers building around it.",
+        "The Metropolitan line was to be diverted over a disused branch line into the centre of Watford and on to Watford Junction. The scheme was approved in 2013, but its costs kept rising, and in 2016 the work stopped with little more than land cleared and pipes and cables moved. The order that allowed it to be built ran out in 2018. In autumn 2026 Transport for London asked Londoners about its next idea: the West London Orbital, an Overground line from Hendon to Hounslow over tracks now used by freight trains."
+      ]
+    },
+    {
       "id": "next",
       "label": "What comes next",
       "title": "What comes next",
@@ -67,6 +103,10 @@
       "answer": "On 10 January 1863, between Paddington and Farringdon Street."
     },
     {
+      "question": "Which is the newest Tube line?",
+      "answer": "The Jubilee line, opened on 1 May 1979 and extended to Stratford in 1999. The Elizabeth line, opened in 2022, is run by Transport for London but is not part of the Underground."
+    },
+    {
       "question": "Which station is the deepest?",
       "answer": "Hampstead, on the Northern line, 58.5 metres below the street. It is under a hill."
     },
@@ -81,6 +121,10 @@
     {
       "question": "How many people use the Underground?",
       "answer": "About 1.2 billion journeys were made on it in the year to March 2026."
+    },
+    {
+      "question": "What are the Overground's six lines called?",
+      "answer": "The Lioness, Mildmay, Windrush, Weaver, Suffragette and Liberty lines. They were given those names and their own colours in November 2024."
     }
   ],
   "sources": [
@@ -179,6 +223,94 @@
     {
       "title": "Wikipedia: Crossrail 2",
       "url": "https://en.wikipedia.org/wiki/Crossrail_2"
+    },
+    {
+      "title": "Wikipedia: Victoria line",
+      "url": "https://en.wikipedia.org/wiki/Victoria_line"
+    },
+    {
+      "title": "Transport for London: the Victoria line celebrates 50 years",
+      "url": "https://nile.tfl.gov.uk/info-for/media/press-releases/2018/august/victoria-line-celebrates-50-years-of-serving-london"
+    },
+    {
+      "title": "TfL Corporate Archives: the Victoria line, truly underground",
+      "url": "https://artsandculture.google.com/story/sQUha-vW8_k_cQ"
+    },
+    {
+      "title": "Wikipedia: Jubilee line",
+      "url": "https://en.wikipedia.org/wiki/Jubilee_line"
+    },
+    {
+      "title": "Wikipedia: Jubilee line extension",
+      "url": "https://en.wikipedia.org/wiki/Jubilee_line_extension"
+    },
+    {
+      "title": "Transport for London: 25 years of the Jubilee line extension",
+      "url": "https://tfl.gov.uk/info-for/media/press-releases/2024/may/tfl-celebrates-25-years-since-the-jubilee-line-extension-connected-the-west-end-and-london-docklands"
+    },
+    {
+      "title": "Wikipedia: Docklands Light Railway",
+      "url": "https://en.wikipedia.org/wiki/Docklands_Light_Railway"
+    },
+    {
+      "title": "IanVisits: the Docklands Light Railway at 25",
+      "url": "https://www.ianvisits.co.uk/articles/happy-25th-birthday-to-the-docklands-light-railway-7160"
+    },
+    {
+      "title": "Wikipedia: Tramlink",
+      "url": "https://en.wikipedia.org/wiki/Tramlink"
+    },
+    {
+      "title": "UrbanRail.Net: Croydon Tramlink",
+      "url": "https://urbanrail.net/eu/uk/lon/tram/tramlink.htm"
+    },
+    {
+      "title": "Wikipedia: London cable car",
+      "url": "https://en.wikipedia.org/wiki/London_cable_car"
+    },
+    {
+      "title": "The Guardian: London cable car opens",
+      "url": "https://www.theguardian.com/uk/2012/jun/28/london-cable-car-opens-thames"
+    },
+    {
+      "title": "Wikipedia: London Overground",
+      "url": "https://en.wikipedia.org/wiki/London_Overground"
+    },
+    {
+      "title": "Transport for London: the Mayor launches London Overground (2007)",
+      "url": "https://tfl.gov.uk/info-for/media/press-releases/2007/november/silverlink-lines-under-new-management-as-mayor-launches-london-overground"
+    },
+    {
+      "title": "Wikipedia: East London line",
+      "url": "https://en.wikipedia.org/wiki/East_London_line"
+    },
+    {
+      "title": "Transport for London: the new Overground line names and colours (2024)",
+      "url": "https://www.tfl.gov.uk/info-for/media/press-releases/2024/november/mayor-of-london-officially-launches-the-new-london-overground-line-names-and-colours"
+    },
+    {
+      "title": "Wikipedia: Northern line extension to Battersea",
+      "url": "https://en.wikipedia.org/wiki/Northern_line_extension_to_Battersea"
+    },
+    {
+      "title": "Transport for London: new Northern line stations open",
+      "url": "https://tfl.gov.uk/info-for/media/press-releases/2021/september/new-northern-line-stations-open-today-as-tube-extends-to-battersea-power-station"
+    },
+    {
+      "title": "Wikipedia: Croxley Rail Link",
+      "url": "https://en.wikipedia.org/wiki/Croxley_Rail_Link"
+    },
+    {
+      "title": "IanVisits: the Croxley rail link may be revived",
+      "url": "https://www.ianvisits.co.uk/blog/2020/11/10/the-met-lines-croxley-rail-link-may-be-resurected/"
+    },
+    {
+      "title": "Wikipedia: West London Orbital",
+      "url": "https://en.wikipedia.org/wiki/West_London_Orbital"
+    },
+    {
+      "title": "Time Out: the West London Orbital's route and consultation",
+      "url": "https://timeout.com/london/news/west-london-orbital-overground-line-map-consultation-092326"
     }
   ]
 }
