@@ -28,6 +28,16 @@
       ]
     },
     {
+      "id": "lines",
+      "label": "Line 2",
+      "title": "Over the river in a closed bridge",
+      "paragraphs": [
+        "The first line grew only once. On 11 August 1978 five more stations opened to the east, as far as Proletarska, today's Industrialna. It still ends there.",
+        "The second line went north-east to Saltivka, the city's biggest housing estate and a long way from where its people worked. Its first five stations opened on 11 August 1984, and three more followed in 1986. The line drops steeply from the centre on its hill to the low ground by the river, then crosses the Kharkiv River on a covered bridge. The bridge has no windows, to keep the air and the temperature in the tunnels steady. Rows of houses on the riverbank were pulled down to make room for it.",
+        "For a while the line grew mushrooms too. After it was finished, a hundred-metre passage near Pushkinska station, today's Yaroslava Mudroho, was filled with shelves of them, sold at the city's markets and to its restaurants. The farm was given up in the 1990s."
+      ]
+    },
+    {
       "id": "names",
       "label": "The names",
       "title": "Sixteen stations with new names",
@@ -38,10 +48,11 @@
     },
     {
       "id": "peremoha",
-      "label": "Peremoha",
-      "title": "Twenty-four years for one station",
+      "label": "Line 3",
+      "title": "Twenty years for a line, twenty-four for a station",
       "paragraphs": [
-        "Work on the third line began in 1984, and its first trains ran in 1995. Then the money ran out. In 1997 the metro's builders went on strike: they had not been paid for 11 months.",
+        "The third line was meant to run from the Oleksiivka estate in the north to the airport in the south. Work began in 1984. Then, in the early 1990s, the money stopped coming, and a stretch that was almost finished stood waiting. At one point the city even thought of opening just three stations, with two trains going back and forth in their own tunnels.",
+        "Five stations opened at last on 6 May 1995. Botanichnyi Sad and 23 Serpnia followed on 21 August 2004, and Oleksiivska on 21 December 2010. Money was short the whole time: in 1997 the metro's builders went on strike, as they had not been paid for 11 months.",
         "Peremoha, the line's last station, took 24 years to build. The president opened it on 19 August 2016, but the papers were not ready, and the doors were shut again after the ceremony. The first passengers came six days later. No new station has opened since."
       ]
     },
@@ -55,12 +66,22 @@
       ]
     },
     {
+      "id": "plans",
+      "label": "Plans",
+      "title": "Stations that stayed on paper",
+      "paragraphs": [
+        "Each line was meant to go further. In the 1970s and 1980s the first line was to go west to Zaliutyne and Nova Bavariia, where people coming in on suburban trains could change to the metro. In 1994 a district council in the east of the city, with money from its factories, ordered a study of an extension east to the new Rohan estate, and trains were promised by 2005. Neither was built.",
+        "The second line was to go deeper into Saltivka in the north, and south from Istorychnyi Muzei to Novozhanove. In the 1990s the northern stretch was cut to a single planned station, Druzhby Narodiv. The third line's next stations, Derzhavinska and Odeska, waited for decades: a building site on Haharina Avenue never went past test digging and became a car park.",
+        "The money for those two stations came in 2017, when the European Bank for Reconstruction and Development and the European Investment Bank each agreed to lend 160 million euros for them, a depot and new trains. In December 2024 the city council approved a mobility plan looking ahead to 2050. It names the stations the city still wants, among them Odeska, Motel Druzhba and Aeroport on the third line, and Skhidna and Rohanska on the first."
+      ]
+    },
+    {
       "id": "next",
       "label": "What comes next",
       "title": "Lessons under the ground",
       "paragraphs": [
         "On 4 September 2023 schoolchildren began to have lessons in classrooms built inside five metro stations. By September 2026 there were seven such schools, and an eighth was planned at Arkhitektora Beketova. The city has also built separate schools under the ground.",
-        "The metro still plans to grow. The third line is to go south from Metrobudivnykiv to two new stations, Derzhavinska and Odeska. European banks have set aside 320 million euros in loans. A depot comes first, and because of the attacks it will be built underground. There is no opening date yet."
+        "The metro still plans to grow, and the 320 million euros of loans are still set aside for the third line's two stations south of Metrobudivnykiv. A depot comes first, and because of the attacks it will be built underground. There is no opening date yet."
       ]
     }
   ],
@@ -68,6 +89,10 @@
     {
       "question": "When did the Kharkiv metro open?",
       "answer": "On 23 August 1975, with eight stations. It was the second metro in Ukraine, after Kyiv's."
+    },
+    {
+      "question": "When did the three lines open?",
+      "answer": "The Kholodnohirsko-Zavodska line on 23 August 1975, the Saltivska line on 11 August 1984 and the Oleksiivska line on 6 May 1995."
     },
     {
       "question": "How many lines and stations does the Kharkiv metro have?",
@@ -88,6 +113,10 @@
     {
       "question": "What is the newest station?",
       "answer": "Peremoha, which opened to passengers on 25 August 2016."
+    },
+    {
+      "question": "Does the Kharkiv metro go to the airport?",
+      "answer": "Not yet. The Oleksiivska line has been meant to reach the airport for decades, but only its next two stations, Derzhavinska and Odeska, have loans set aside, and they have no opening date."
     }
   ],
   "sources": [
@@ -114,6 +143,46 @@
     {
       "title": "Wikipedia (in Ukrainian): Kholodnohirsko-Zavodska line",
       "url": "https://uk.wikipedia.org/wiki/Холодногірсько-Заводська_лінія"
+    },
+    {
+      "title": "Wikipedia (in Ukrainian): Saltivska line",
+      "url": "https://uk.wikipedia.org/wiki/Салтівська_лінія"
+    },
+    {
+      "title": "Wikipedia (in Ukrainian): Oleksiivska line",
+      "url": "https://uk.wikipedia.org/wiki/Олексіївська_лінія"
+    },
+    {
+      "title": "Wikipedia (in Ukrainian): Kharkiv's metro bridge",
+      "url": "https://uk.wikipedia.org/wiki/Харківський_метроміст"
+    },
+    {
+      "title": "Kharkiv Transport (in Ukrainian): the Kholodnohirsko-Zavodska line and its plans",
+      "url": "https://gortransport.kharkov.ua/subway/lines/1/"
+    },
+    {
+      "title": "Kharkiv Transport (in Ukrainian): the Saltivska line and its plans",
+      "url": "https://gortransport.kharkov.ua/subway/lines/2/"
+    },
+    {
+      "title": "Kharkiv Transport (in Ukrainian): the Oleksiivska line and its plans",
+      "url": "https://gortransport.kharkov.ua/subway/lines/3/"
+    },
+    {
+      "title": "Telegraf (in Ukrainian): the closed metro bridge",
+      "url": "https://news.telegraf.com.ua/ukr/obshhestvo/2025-10-02/5922060-tse-mistse-okhrestili-vosmim-divom-kharkova-ne-kozhen-vidgadae-yogo-po-foto"
+    },
+    {
+      "title": "EBRD: the bank supports the expansion of Kharkiv's metro (2017)",
+      "url": "https://www.ebrd.com/home/news-and-events/news/2017/ebrd-supports-expansion-of-kharkiv-metro.html"
+    },
+    {
+      "title": "Objectiv (in Ukrainian): the city approves Kharkiv's mobility plan",
+      "url": "https://www.objectiv.tv/?p=434600"
+    },
+    {
+      "title": "Objectiv (in Russian): the mobility plan looks to 2050",
+      "url": "https://www.objectiv.tv/?p=434597"
     },
     {
       "title": "Radio Svoboda (in Ukrainian): the president opens Peremoha, not yet for passengers",
