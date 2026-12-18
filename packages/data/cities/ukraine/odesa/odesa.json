@@ -11,7 +11,7 @@
       "name": "1985 project",
       "names": {"uk":"Проєкт 1985 року"},
       "status": "abandoned",
-      "description": "The Malynivsko-Suvorovska line, about 29 km with 19 stations from Kotovskoho village through Luzanivka, Peresyp, the centre and the station to Tairova and Chornomorka, designed from 1985 and put in the 1989 General Plan; Moscow dropped Odesa from the metro list and nothing was built. Only the 8-station launch section is named; the later stations are placed by district.",
+      "description": "The Malynivsko-Suvorovska line, about 29 km with 19 stations, from Kotovskoho village through Luzanivka, Peresyp, the centre and the railway station to Tairova and Chornomorka. Lenmetrohiprotrans designed it from 1985, and the 1989 General Plan took it in, with building to start in 1991; Moscow dropped Odesa from its list of metro cities, and nothing was built. Only the launch section is named: 12.1 km and 8 deep stations under the catacombs, from the Pionerske depot by Odesa-Sortuvalna to the station. The later stations are placed by district.",
       "lines": {
         "m1": {"name":"Malynivsko-Suvorovska","names":{"uk":"Малинівсько-Суворівська лінія"},"network":"metro","mode":"metro","color":"#E4312B"}
       },
@@ -30,17 +30,16 @@
         "vulytsia-suvorova": {"name":"Vulytsia Suvorova","names":{"uk":"Вулиця Суворова"},"coordinate":[30.72074,46.4963]}
       },
       "sections": [
-        {"line":"m1","stations":["peresyp","rairada","vulytsia-suvorova","derybasivska","vulytsia-lenina","vokzalna"]},
-        {"line":"m1","stations":["peresyp","luzanivka","pionerska"]},
+        {"line":"m1","stations":["pionerska","luzanivka","peresyp","rairada","vulytsia-suvorova","derybasivska","vulytsia-lenina","vokzalna"]},
         {"line":"m1","stations":["pionerska","selyshche-kotovskoho"]},
         {"line":"m1","stations":["vokzalna","pivdenno-zakhidnyi-masyv","tairova","chornomorka"]}
       ]
     },
     "general-plan-2007": {
-      "name": "2007 General Plan scheme",
-      "names": {"uk":"Схема Генплану 2007 року"},
-      "status": "abandoned",
-      "description": "Two lines of \"high-speed off-street transport\", about 38 km, laid into the draft General Plan (2007–2010) and restated in the 2012 \"Odesa 2022\" plans: North-South from Kotovskoho village to Akademika Hlushka, and a cross line from Fontan to Tyraspilske shose; the mode (metro or light rail) was never fixed and design stopped in 2017.",
+      "name": "General Plan lines",
+      "names": {"uk":"Лінії Генплану"},
+      "status": "planned",
+      "description": "Two lines of rapid off-street transport, metro or light metro, about 37 km, drawn into the draft General Plan from 2007 and kept in the General Plan the city council adopted on 25 March 2015, which runs to 2031: a 26.2 km North-South line from Kotovskoho village through Peresyp, the centre and the railway station to Akademika Hlushka, and a 10.2 km line from Fontan through the centre to the western industrial district at Tyraspilske shose. For 2031 the plan sets only the first stage, about 18 km from Kotovskoho village to the station. Design work stopped in 2017, and nothing has been built. The stations are those of the scheme drawn for the draft.",
       "lines": {
         "m1": {"name":"North-South","names":{"uk":"Лінія Північ — Південь"},"network":"metro","mode":"metro","color":"#E4312B"},
         "m2": {"name":"Fontan-Tyraspilske Shose","names":{"uk":"Лінія Фонтан — Тираспольське шосе"},"network":"metro","mode":"metro","color":"#7F8FD1"}
@@ -70,11 +69,9 @@
         "zastava": {"name":"Zastava","names":{"uk":"Застава"},"coordinate":[30.6845,46.466]}
       },
       "sections": [
-        {"line":"m1","stations":["yarmarkova-ploshcha","chornomorskoho-kozatstva","vulytsia-suvorova","derybasivska","vokzalna"]},
+        {"line":"m1","stations":["prospekt-dobrovolskoho","imeni-kotovskoho","luzanivka","mykolaivska-doroha","yarmarkova-ploshcha","chornomorskoho-kozatstva","vulytsia-suvorova","derybasivska","vokzalna"]},
         {"line":"m1","stations":["vokzalna","prospekt-haharina","admiralskyi-prospekt","vulytsia-kosmonavta-komarova"]},
         {"line":"m1","stations":["vulytsia-kosmonavta-komarova","vulytsia-akademika-korolova","prospekt-akademika-hlushka"]},
-        {"line":"m1","stations":["yarmarkova-ploshcha","mykolaivska-doroha","luzanivka"]},
-        {"line":"m1","stations":["luzanivka","imeni-kotovskoho","prospekt-dobrovolskoho"]},
         {"line":"m2","stations":["mykhailivska-ploshcha","pryvoz","vokzalna-2","prospekt-shevchenka"]},
         {"line":"m2","stations":["prospekt-shevchenka","dendropark","fontanna"]},
         {"line":"m2","stations":["mykhailivska-ploshcha","zastava","tyraspilske-shose"]}
