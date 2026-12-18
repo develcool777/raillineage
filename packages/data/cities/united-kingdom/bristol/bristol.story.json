@@ -1,0 +1,151 @@
+{
+  "sections": [
+    {
+      "id": "tram",
+      "label": "Origins",
+      "title": "Horse trams to electric",
+      "paragraphs": [
+        "Bristol's first horse trams ran on 9 August 1875, from Perry Road to Redland, with seven tramcars and 70 horses, and almost 1.4 million journeys were made in their first year.",
+        "The first electric trams ran on 14 October 1895, from Old Market to Kingswood, and within four years the whole network had been electrified. At its peak it had 17 routes and 237 tramcars."
+      ]
+    },
+    {
+      "id": "blitz",
+      "label": "The end",
+      "title": "Stopped by a bomb in 1941",
+      "paragraphs": [
+        "After the First World War buses grew more popular. The trams' closure began in 1938, in phases, until the Second World War halted it.",
+        "On Good Friday, 11 April 1941, a German air raid destroyed St Philip's Bridge, next to the tramways' generating station, and cut the power to the whole network. The one tram still out that night, in Kingswood, was pushed by its crew and passers-by and freewheeled into its depot. Buses ran the next morning, and Bristol's trams never ran again."
+      ]
+    },
+    {
+      "id": "avon",
+      "label": "Avon Metro",
+      "title": "Light rail plans of the 1980s and 1990s",
+      "paragraphs": [
+        "In November 1987 a private company, Advanced Transport for Avon, unveiled the Avon Metro: light rail from the centre of Bristol to the surrounding towns, mostly on existing or disused railways, paid for by the private sector. Its first route, from Wapping Wharf to Portishead and Portbury, was given its Act of Parliament in May 1989, but the port objected, the money did not come, and the company collapsed.",
+        "Avon County Council then drew up a light rail scheme of its own, the Westway, from the centre along the railway to Bradley Stoke, with a loop through south Bristol. It ended when Avon itself was abolished in 1996."
+      ]
+    },
+    {
+      "id": "supertram",
+      "label": "Supertram",
+      "title": "A tram to Aztec West, dropped in 2004",
+      "paragraphs": [
+        "Bristol City Council and South Gloucestershire took up the idea as the Bristol Supertram, and in March 2001 the government backed it. Its first line was 16.7 km with 16 stops, from Union Street in the centre via Temple Meads and along the railway past Filton Abbey Wood and Bristol Parkway, to a park and ride at Aztec West by the M5.",
+        "South Gloucestershire wanted it to run to the Cribbs Causeway shopping centre instead. An independent study by WS Atkins rejected that route as £100 million dearer with no benefit, and South Gloucestershire withdrew. In March 2004 Bristol City Council used the money set aside for the tram to hold down its council tax, and the scheme was dropped."
+      ]
+    },
+    {
+      "id": "underground",
+      "label": "Underground",
+      "title": "An underground, vetoed in 2023",
+      "paragraphs": [
+        "After the tram, the region turned to buses, and its MetroBus routes, partly on a guided busway, opened from 29 May 2018. Rail came back as an idea in September 2017, when Bristol's mayor, Marvin Rees, proposed a £2.5 billion mass transit with tunnels, from the airport through Temple Meads to Cribbs Causeway, and in January 2018 the council spoke of three lines for about £4 billion.",
+        "A feasibility study by Jacobs and Steer, drafted in 2019 and made public in November 2022, looked at four routes from Temple Meads: to the airport, Aztec West, the Science Park and Keynsham. Its underground options, about £4.6 billion together at 2018 prices, are the plan drawn on this page. On 6 October 2023 the region's mayor, Dan Norris, used his veto to stop any further consideration of a tunnelled underground."
+      ]
+    },
+    {
+      "id": "today",
+      "label": "Today",
+      "title": "A mass transit to the airport",
+      "paragraphs": [
+        "In July 2024 the West of England Combined Authority's officers proposed developing only routes that need no significant tunnelling.",
+        "In February 2026 its Transport Vision put a link from the city centre to Bristol Airport first, aiming to start building within four to five years. Whether it will be a tram, light rail or another kind of vehicle on its own track is not yet decided."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Did Bristol have trams?",
+      "answer": "Yes, from 9 August 1875, when horse trams first ran from Perry Road to Redland. Electric trams followed from 14 October 1895, and the network ran until 11 April 1941."
+    },
+    {
+      "question": "Why did Bristol's trams stop?",
+      "answer": "On Good Friday, 11 April 1941, a German bomb destroyed St Philip's Bridge, next to the tramways' generating station, and cut the network's power. The trams were already being closed in favour of buses, and they never ran again."
+    },
+    {
+      "question": "What was the Bristol Supertram?",
+      "answer": "A light rail line the government backed in March 2001: 16.7 km with 16 stops, from Union Street in the centre via Temple Meads and Bristol Parkway to a park and ride at Aztec West."
+    },
+    {
+      "question": "Why was the Supertram dropped?",
+      "answer": "South Gloucestershire wanted it to run to Cribbs Causeway, which an independent study rejected, and withdrew. In March 2004 Bristol City Council used the tram's money to hold down its council tax instead."
+    },
+    {
+      "question": "Is Bristol getting an underground?",
+      "answer": "Not at present. A study of 2019 drew four underground routes for about £4.6 billion, but on 6 October 2023 the region's mayor vetoed any further consideration of a tunnelled underground."
+    },
+    {
+      "question": "Is a tram or light rail planned in Bristol now?",
+      "answer": "A mass transit is, but its kind is not yet chosen. In February 2026 the West of England Combined Authority put a mass transit link from the city centre to the airport first, aiming to start building within four to five years. Tram and light rail are both among its options."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Western Power Electricity Historical Society: Bristol Tramways",
+      "url": "https://wpehs.org.uk/bristol-tramways"
+    },
+    {
+      "title": "Bristol Museums: Electric trams",
+      "url": "https://museums.bristol.gov.uk/narratives.php?irn=2983"
+    },
+    {
+      "title": "Tramway Museum: 150th anniversary of Bristol's first horse tramway",
+      "url": "https://tramway.co.uk/tramway-anniversaries/150th-anniversary-of-bristols-first-horse-tramway-operations/"
+    },
+    { "title": "The Bristol Magazine: Anniversary of the silver rails", "url": "https://thebristolmag.co.uk/anniversary-of-the-silver-rails/" },
+    { "title": "en.wikipedia: Bristol Tramways", "url": "https://en.wikipedia.org/wiki/Bristol_Tramways" },
+    {
+      "title": "Bristol Live: Why Bristol doesn't have trams, 4 November 2017",
+      "url": "https://www.bristolpost.co.uk/news/history/why-bristol-doesnt-have-trams-724497"
+    },
+    { "title": "en.wikipedia: Light rail in Bristol", "url": "https://en.wikipedia.org/wiki/Light_rail_in_Bristol" },
+    { "title": "en.wikipedia: Bristol Supertram", "url": "https://en.wikipedia.org/wiki/Bristol_Supertram" },
+    {
+      "title": "Light Rail Transit Association: Bristol (archived)",
+      "url": "https://web.archive.org/web/20190914045319/http://www.lrta.org:80/bristol2.html"
+    },
+    {
+      "title": "Tramdev: Bristol news (archived)",
+      "url": "https://web.archive.org/web/20110723043150/http://www.tramdev.clara.net/news.htm"
+    },
+    {
+      "title": "BBC News: City tram project to be dropped, 30 May 2004",
+      "url": "https://news.bbc.co.uk/2/hi/uk_news/england/bristol/somerset/3760405.stm"
+    },
+    { "title": "en.wikipedia: MetroBus (Bristol)", "url": "https://en.wikipedia.org/wiki/MetroBus_(Bristol)" },
+    {
+      "title": "BBC News: Bristol's beleaguered Metrobus service finally launches, 29 May 2018",
+      "url": "https://www.bbc.co.uk/news/uk-england-bristol-44254821"
+    },
+    {
+      "title": "BBC News: Bristol 'Underground': New transport system proposed for city, 5 September 2017",
+      "url": "https://www.bbc.co.uk/news/uk-england-bristol-41152221"
+    },
+    {
+      "title": "The Guardian: Bristol investigates underground system to ease congestion, 16 January 2018",
+      "url": "https://www.theguardian.com/uk-news/2018/jan/16/bristol-investigates-underground-system-to-ease-congestion"
+    },
+    {
+      "title": "Jacobs and Steer: Mass Transit Feasibility Study, final draft, 5 March 2019 (archived)",
+      "url": "https://web.archive.org/web/20221111174906/https://thebristolmayor.com/wp-content/uploads/2022/11/Final-Draft-Mass-Transit-Feasibility-Study-Report-FINAL-DRAFT-20190305.pdf"
+    },
+    {
+      "title": "The Bristol Cable: Metro Mayor vetoes Bristol Underground plans, 9 October 2023",
+      "url": "https://thebristolcable.org/2023/10/metro-mayor-vetoes-bristol-underground-plans/"
+    },
+    {
+      "title": "Hits Radio: West Country mass transit plans back on track, 19 July 2024",
+      "url": "https://hellorayo.co.uk/hits-radio/bristol/news/west-country-mass-transit-plans-back-on-track"
+    },
+    {
+      "title": "New Civil Engineer: Construction of mass transit system between Bristol and Airport targeted to start within 5 years, 12 February 2026",
+      "url": "https://www.newcivilengineer.com/latest/construction-of-mass-transit-system-between-bristol-and-airport-targeted-to-start-within-5-years-12-02-2026/"
+    },
+    {
+      "title": "Railway News: West of England to develop mass transit rail link to Bristol Airport, 13 February 2026",
+      "url": "https://railway-news.com/west-of-england-to-develop-mass-transit-rail-link-to-bristol-airport/"
+    }
+  ]
+}
