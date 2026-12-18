@@ -1,0 +1,170 @@
+{
+  "sections": [
+    {
+      "id": "tram",
+      "label": "Origins",
+      "title": "Electric trams from 1891",
+      "paragraphs": [
+        "Leeds' first trams were pulled by horses, and later by steam. On 29 October 1891 the city opened an electric tramway, among the first in Britain to take its power from overhead wires, and by 1901 the whole system was electric. From 1911 to 1928 Leeds also ran trolleybuses, buses powered from overhead wires, which motor buses then replaced.",
+        "The trams lasted much longer. Leeds kept buying cars into the 1950s, 90 of them second-hand from London in 1951, but the last tram ran on 7 November 1959. That left Sheffield as the last English city with trams, until 1960."
+      ]
+    },
+    {
+      "id": "supertram",
+      "label": "Supertram",
+      "title": "Three lines from the city centre",
+      "paragraphs": [
+        "Trams came back as a plan. The Leeds Supertram Act 1993 gave powers for a first line from the city centre south to Tingley, with a branch to Stourton. In 2001 two more lines were added and the government agreed to pay 75% of the cost.",
+        "West Yorkshire's transport authority, Metro, and Leeds City Council drew the network as three lines meeting in a loop through the city centre: south to Stourton and Tingley, north-west through the universities and Headingley to Lawnswood and Bodington, and east to Seacroft and Whinmoor. It was 28 km long, with 49 stops."
+      ]
+    },
+    {
+      "id": "refusal",
+      "label": "The refusal",
+      "title": "Cancelled in 2005",
+      "paragraphs": [
+        "The cost rose from the £355 million approved in 2001 to £486 million. In July 2004 the government withdrew its funding, and on 3 November 2005, after a smaller scheme had been put forward, the transport secretary, Alistair Darling, refused it.",
+        "About £40 million had been spent on the Supertram by then. The plan drawn on this page is its network of 2001."
+      ]
+    },
+    {
+      "id": "trolleybus",
+      "label": "The trolleybus",
+      "title": "New Generation Transport",
+      "paragraphs": [
+        "In place of the tram, Metro proposed trolleybuses again. The region's transport board backed the idea in June 2007, and on 5 July 2012 the government approved a £250 million scheme, New Generation Transport, from park and ride sites at Holt Park in the north to Stourton in the south, with £173.5 million from the Department for Transport.",
+        "A public inquiry followed in 2014 and received more than 1,700 letters of objection. On 12 May 2016 the government accepted its inspector's report that the scheme was \"not in the public interest\" and refused it. The government's share was kept for other public transport in Leeds."
+      ]
+    },
+    {
+      "id": "mass-transit",
+      "label": "Mass transit",
+      "title": "A tram for West Yorkshire",
+      "paragraphs": [
+        "In November 2021 the government's Integrated Rail Plan dropped the eastern leg of HS2, the high-speed line to Leeds, and set aside money to start work on a West Yorkshire mass transit system instead.",
+        "On 7 March 2024 the West Yorkshire Combined Authority set out its first two lines: a Leeds Line from St James's Hospital through the city centre to the White Rose shopping centre, and a Bradford Line from Leeds to Bradford. It was the first time a tram had been planned for the whole region, not for Leeds alone, and work could begin in 2028. In December 2025, after a government review, the authority said the trams would now be finished in the late 2030s."
+      ]
+    },
+    {
+      "id": "today",
+      "label": "Today",
+      "title": "A business case for the tram",
+      "paragraphs": [
+        "In December 2026 the combined authority published its business case. It found a tram the option with the greatest benefits, with a first phase linking Leeds and Bradford, alongside South Leeds. The Guardian reported its figures: a tram costing £3.1 billion to £5.1 billion, against £2.5 billion to £4 billion for buses.",
+        "On 10 December 2026 the authority's board voted five to four to send the business case to the government, and the Department for Transport is expected to decide on it in spring 2027. No route or stop has been chosen yet, so the new tram is not drawn on this page."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Does Leeds have a tram or a metro?",
+      "answer": "No. Leeds' trams closed on 7 November 1959, and none of the schemes since has been built. A tram for West Yorkshire, linking Leeds and Bradford, is planned for the late 2030s."
+    },
+    {
+      "question": "Why was Leeds Supertram cancelled?",
+      "answer": "Its cost rose from £355 million in 2001 to £486 million. The government withdrew its funding in July 2004 and refused the scheme on 3 November 2005, after about £40 million had been spent."
+    },
+    {
+      "question": "Where would Leeds Supertram have run?",
+      "answer": "Three lines from a loop in the city centre: south to Stourton and Tingley, north-west through Headingley to Lawnswood and Bodington, and east to Seacroft and Whinmoor, 28 km with 49 stops."
+    },
+    {
+      "question": "What was New Generation Transport?",
+      "answer": "A £250 million trolleybus line from Holt Park to Stourton, planned after the Supertram. The government approved it in July 2012 but refused it on 12 May 2016, after a public inquiry found it was not in the public interest."
+    },
+    {
+      "question": "When will Leeds get trams?",
+      "answer": "The West Yorkshire Combined Authority expects its first lines in the late 2030s. Its board endorsed the business case on 10 December 2026, and the government is expected to decide on it in spring 2027."
+    },
+    {
+      "question": "Where would the new West Yorkshire tram run?",
+      "answer": "The 2024 plan had a Leeds Line from St James's Hospital to the White Rose shopping centre and a Bradford Line from Leeds to Bradford. The 2026 business case puts Leeds and Bradford, alongside South Leeds, in the first phase."
+    }
+  ],
+  "sources": [
+    { "title": "en.wikipedia: Leeds Corporation Tramways", "url": "https://en.wikipedia.org/wiki/Leeds_Corporation_Tramways" },
+    {
+      "title": "LRTA: Electric tramways of Yorkshire (archived)",
+      "url": "https://web.archive.org/web/20080513175122/http://www.lrta.org/hh/hhlist14.html"
+    },
+    {
+      "title": "Crécy Publishing: Early Electric Trams of Britain (archived)",
+      "url": "https://web.archive.org/web/20190329150437/http://www.crecy.co.uk/early-electric-trams-of-britain"
+    },
+    { "title": "en.wikipedia: Trolleybuses in Leeds", "url": "https://en.wikipedia.org/wiki/Trolleybuses_in_Leeds" },
+    { "title": "Leeds Supertram Act 1993", "url": "https://www.legislation.gov.uk/ukla/1993/15/contents/enacted" },
+    {
+      "title": "LRTA: Proposed Leeds Supertram (archived)",
+      "url": "https://web.archive.org/web/2007/http://www.lrta.org/leeds.html"
+    },
+    {
+      "title": "Metro: Leeds Supertram newsletter, March 2001 (archived)",
+      "url": "https://web.archive.org/web/20010502083341/http://www.wymetro.com:80/supertram/news1.htm"
+    },
+    {
+      "title": "Metro: Leeds Supertram, 2001 (archived)",
+      "url": "https://web.archive.org/web/20010428000653/http://www.wymetro.com:80/supertram/"
+    },
+    {
+      "title": "Government News Network: Leeds Supertram, 3 November 2005 (archived)",
+      "url": "https://web.archive.org/web/20051215230641/http://www.gnn.gov.uk/Content/Detail.asp?ReleaseID=176251&NewsAreaID=2"
+    },
+    {
+      "title": "BBC News: Leeds Supertram refused, 3 November 2005",
+      "url": "https://news.bbc.co.uk/2/hi/uk_news/england/west_yorkshire/4403788.stm"
+    },
+    {
+      "title": "Construction Enquirer: Government blocks £250m Leeds trolleybus scheme, 12 May 2016",
+      "url": "https://www.constructionenquirer.com/2016/05/12/government-blocks-250m-leeds-trolleybus-scheme"
+    },
+    {
+      "title": "BBC News: Plan for city trolleybus comeback, 15 June 2007",
+      "url": "https://news.bbc.co.uk/2/hi/uk_news/england/west_yorkshire/6755469.stm"
+    },
+    {
+      "title": "BBC News: Leeds trolleybus comeback scheme approved, 5 July 2012",
+      "url": "https://www.bbc.co.uk/news/uk-england-leeds-18724776"
+    },
+    {
+      "title": "BBC News: Leeds' £250m trolley bus scheme rejected, 12 May 2016",
+      "url": "https://www.bbc.co.uk/news/uk-england-leeds-36275817"
+    },
+    {
+      "title": "Department for Transport: Leeds trolley vehicle system decision, 12 May 2016",
+      "url": "https://www.gov.uk/government/publications/leeds-trolley-vehicle-system-order-decision-letter"
+    },
+    {
+      "title": "Department for Transport: Integrated Rail Plan for the North and Midlands, 18 November 2021",
+      "url": "https://www.gov.uk/government/publications/integrated-rail-plan-for-the-north-and-the-midlands"
+    },
+    {
+      "title": "en.wikipedia: West Yorkshire mass transit system",
+      "url": "https://en.wikipedia.org/wiki/West_Yorkshire_mass_transit_system"
+    },
+    {
+      "title": "BBC News: Plans for £2bn West Yorkshire tram system published, 7 March 2024",
+      "url": "https://www.bbc.co.uk/news/uk-england-leeds-68506970"
+    },
+    {
+      "title": "West Yorkshire Combined Authority: Mayor sets out plan for West Yorkshire tram system, March 2024",
+      "url": "https://www.westyorks-ca.gov.uk/all-news-and-blogs/mayor-sets-out-plan-for-west-yorkshire-tram-system-to-better-connect-region/"
+    },
+    {
+      "title": "The Guardian: Leeds tram scheme delayed to late 2030s, 18 December 2025",
+      "url": "https://www.theguardian.com/uk-news/2025/dec/18/leeds-tram-scheme-pushed-back-late-2030s-government-review"
+    },
+    { "title": "BBC News: West Yorkshire tram delayed, December 2025", "url": "https://www.bbc.com/news/articles/c78vrzpzle2o" },
+    {
+      "title": "The Guardian: Leeds tram could cost up to £5.1bn, 3 December 2026",
+      "url": "https://www.theguardian.com/uk-news/2026/dec/03/leeds-tram-system-could-cost-up-to-51bn-double-previous-estimates-report-finds"
+    },
+    {
+      "title": "West Yorkshire Combined Authority: Strong mass transit case presented, 3 December 2026",
+      "url": "https://www.westyorks-ca.gov.uk/news/strong-mass-transit-case-presented-to-combined-authority/"
+    },
+    {
+      "title": "West Yorkshire Combined Authority: Leaders vote to endorse Mass Transit case, 10 December 2026",
+      "url": "https://www.westyorks-ca.gov.uk/news/combined-authority-leaders-vote-to-endorse-mass-transit-case/"
+    }
+  ]
+}
