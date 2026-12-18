@@ -11,7 +11,7 @@
       "name": "1980s underground tram",
       "names": {"uk":"Підземний трамвай 1980-х"},
       "status": "abandoned",
-      "description": "The 1978–79 technical project by Kharkivmetroproekt: metro-sized tunnels about 30 m under the centre, entered by surface tram lines, in two radii of 5.5 km together crossing under Vozziednannia (now Soborna) Square, then a third radius of 9 km past the railway station. Each radius is drawn from portal to portal: its ends are where the trams were to go underground. The surface line on Sakharova and Kniahyni Olhy streets opened in 1987, and in 1989 the first shaft was sunk behind the Potocki Palace; the palace cracked, money ran out, and the work was frozen.",
+      "description": "The 1978–79 technical project by Kharkivmetroproekt: metro-sized tunnels about 30 m under the centre, entered by surface tram lines, in two radii of 5.5 km together crossing under Vozziednannia (now Soborna) Square, then a third radius of 9 km past the railway station. Each radius is drawn from portal to portal: its ends are where the trams were to go underground. The surface line on Sakharova and Kniahyni Olhy streets opened in 1987, and in 1989 the first shaft was sunk behind the Potocki Palace. The art gallery in the palace blamed the shaft for a crack in its walls, which the head of the works denied; the money ran out, and the work was frozen.",
       "lines": {
         "m1": {"name":"Radius 1","names":{"uk":"Перший радіус, Північно-Південна лінія"},"network":"metro","mode":"metro","color":"#1E5AA8"},
         "m2": {"name":"Radius 2","names":{"uk":"Другий радіус, Західно-Східна лінія"},"network":"metro","mode":"metro","color":"#D2232A"},
