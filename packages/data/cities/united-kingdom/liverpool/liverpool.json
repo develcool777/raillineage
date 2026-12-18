@@ -10,7 +10,7 @@
     "merseytram": {
       "name": "Merseytram",
       "status": "abandoned",
-      "description": "Merseytravel's three-line tram network: Line 1 from the waterfront and city centre to Kirkby, a City Centre Loop by the Pier Head, and Line 2 to Prescot and Whiston Hospital (Line 3 to the airport was never detailed). Line 1 won its Transport and Works Act order in December 2004, but the government withdrew funding in November 2005 and the powers lapsed in 2013; Line 2 got no further than public consultation in 2004.",
+      "description": "Merseytravel's three-line tram network, of which only Line 1 went to a public inquiry: 18.2 km with 30 stops, from King's Waterfront through the city centre, with a loop by Moorfields and the Pier Head, out along West Derby Road to Croxteth and Kirkby. Line 2, east through Old Swan and Page Moss to Prescot and Whiston Hospital, had only an indicative route, and Line 3, to the airport, is not drawn. Line 1's order was made in January 2005, but on 29 November 2005 the government withdrew its £170 million. The powers to take land lapsed in February 2013, and Merseytravel closed the project in October 2013.",
       "lines": {
         "line-1": {"name":"Line 1","network":"metro","mode":"tram","color":"#F28C28"},
         "loop": {"name":"City Centre Loop","network":"metro","mode":"tram","color":"#7A5C99"},
@@ -40,7 +40,7 @@
         "lime-street": {"name":"Lime Street","coordinate":[-2.9776,53.4074]},
         "london-road": {"name":"London Road","coordinate":[-2.9725,53.4095]},
         "longview": {"name":"Longview","coordinate":[-2.8385,53.4235]},
-        "lowerhouse-lane": {"name":"Lowerhouse Lane","coordinate":[-2.91145,53.4483]},
+        "lowerhouse-lane": {"name":"Lower House Lane","coordinate":[-2.91145,53.4483]},
         "lyme-grove": {"name":"Lyme Grove","coordinate":[-2.8345,53.425]},
         "m57-park-and-ride": {"name":"M57 Junction","coordinate":[-2.8259,53.42768]},
         "moorfields": {"name":"Moorfields","coordinate":[-2.9893,53.4086]},
