@@ -1,0 +1,106 @@
+{
+  "sections": [
+    {
+      "id": "tram",
+      "label": "Origins",
+      "title": "An electric tram from the start",
+      "paragraphs": [
+        "Bratislava's first tram line opened on 27 August 1895, and it was electric from the first day: the engineer who asked to build a horse tramway changed his request to an electric one. Its nine cars ran from today's SNP Bridge to the end of Štefánikova Street, and in September 1895 the line reached the main station, a little over 3 km in all.",
+        "Trams have carried the city ever since, on metre-gauge track. A tram once crossed the Old Bridge into Petržalka too, but by the time a new town rose there, its people had only buses to the centre."
+      ]
+    },
+    {
+      "id": "petrzalka",
+      "label": "Petržalka",
+      "title": "A new town across the Danube",
+      "paragraphs": [
+        "Petržalka, a village on the right bank of the Danube, became part of Bratislava in 1946. From 1972 its old houses were cleared, and from 1977 the first blocks of a vast new estate of concrete panel flats were lived in. Today more than 100,000 people live there, the most of any part of the city.",
+        "In 1974 the city approved a plan to carry them on a rapid railway, a rýchlodráha. It was a metro in all but name: under the rules of the time only a city of a million could have a metro, and Prague was the only one in Czechoslovakia."
+      ]
+    },
+    {
+      "id": "temporary",
+      "label": "The temporary line",
+      "title": "A stopgap over the Old Bridge",
+      "paragraphs": [
+        "Petržalka's people needed a way across the Danube sooner than a metro could be dug, so in 1983 the city began a temporary line on the surface: about 2.5 km from Petržalka Centrum over the Old Bridge to Martanovičova and Mlynské Nivy, with a temporary depot there. It was to close once the metro's tunnel under the Danube opened.",
+        "Building it cost too much for a line meant to be torn up, and work stopped in 1985. One piece survived: the viaduct leading up to the Old Bridge, which the tram uses today."
+      ]
+    },
+    {
+      "id": "metro",
+      "label": "The metro",
+      "title": "Line B, begun in 1988",
+      "paragraphs": [
+        "The plan drawn by Metroprojekt Praha had two lines, A and B, 42 km long with 45 stations. In 1988 a foundation stone was laid where the Dunaj station was to stand, by the Old Bridge, and building began on line B's first section: about 9 to 10 km and nine stations, from Lúky Juh in southern Petržalka under the Danube to Prior and the main station. It was to use the same Soviet-built trains as Prague, with the section to Dunaj open by 1997.",
+        "The federal government gave 5 billion Kčs instead of the 7 billion the first section needed, so the line in Petržalka was raised nearer the surface, four of its stations got side platforms, and the two tunnels became one. Engineers tested ways to tunnel under the river by the Old Bridge. Then, in May 1990, after the fall of communism, the city stopped all work. A half-built depot at Janíkov dvor and some excavations are what remain."
+      ]
+    },
+    {
+      "id": "light-metro",
+      "label": "The light metro",
+      "title": "A French metro never signed",
+      "paragraphs": [
+        "The city turned to a light metro instead: VAL, the automatic trains made by the French firm Matra. In June 1992 it signed a framework agreement with Matra and Campenon Bernard, to be paid with a French loan; in October the Slovak government withdrew its guarantee for the loan.",
+        "In 1997 the city founded its own company, Metro a.s., to build it. The plan was 29 km in two lines, starting with line B's 9.5 km backbone: 11 stations from the depot at Janíkov dvor, on a viaduct through Petržalka, under the Danube and the centre to Trnavské mýto. In 1998 the city and the builders, by then a group with Siemens, could not agree on the contract, and it was never signed. A return to a heavy metro paid with Russia's debt to Slovakia was discussed in 2000–2002, but in 2003 the city decided that trams would carry it."
+      ]
+    },
+    {
+      "id": "today",
+      "label": "Today",
+      "title": "The tram that took the metro's route",
+      "paragraphs": [
+        "On 8 July 2016 the first tram carried passengers over the rebuilt Old Bridge to Jungmannova in Petržalka. Work on the rest began in November 2021, and on 27 July 2025 the line reached Južné mesto by Janíkov dvor: another 3.9 km and seven stops, through the green strip down the middle of the estate where the metro was to run.",
+        "A year later the line carried 40,000 passengers a day, making tram line 3 the city's busiest, and a ride of 12 minutes 45 seconds from the end of Petržalka to the centre. Bratislava still has no metro; the closest it has come is a tram on the metro's route, over a viaduct begun for it in the 1980s."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Does Bratislava have a metro?",
+      "answer": "No. Bratislava runs on trams, buses and trolleybuses. Since 2016 a fast tram has crossed the Old Bridge to Petržalka, and since 2025 it has run the length of the estate, on the route the metro was planned to take."
+    },
+    {
+      "question": "Why was the Bratislava metro never built?",
+      "answer": "Money, each time. The 1983 temporary line stopped in 1985 for its cost; line B, begun in 1988, got less than it needed and was stopped in May 1990; the French light metro lost the government's guarantee in 1992 and its contract was never signed in 1998. In 2003 the city chose trams."
+    },
+    {
+      "question": "Was the Bratislava metro ever started?",
+      "answer": "Yes, twice. A temporary surface line over the Old Bridge was begun in 1983 and stopped in 1985, and line B of the metro was begun in 1988, with a foundation stone at its Dunaj station, and stopped in May 1990."
+    },
+    {
+      "question": "Where would the metro have run?",
+      "answer": "Line B was to run from southern Petržalka under the Danube to the centre and the main station, later on to Trnavské mýto and Ružinov. Line A was to cross the city from west to east, from Dúbravka or Devínska Nová Ves through the centre to Rača, meeting line B at Prior."
+    },
+    {
+      "question": "What is left of the Bratislava metro?",
+      "answer": "A half-built depot at Janíkov dvor at the southern end of Petržalka, some excavations, test shafts by the Old Bridge, and the viaduct up to the bridge built for the 1983 temporary line, which the tram uses today."
+    },
+    {
+      "question": "Is a metro planned in Bratislava now?",
+      "answer": "No metro project is under way. Since 2003 the city has made the tram its main system, and its projects are trams, such as the Petržalka line finished in 2025."
+    }
+  ],
+  "sources": [
+    {"title":"sk.wikipedia: Električková doprava v Bratislave","url":"https://sk.wikipedia.org/wiki/Elektri%C4%8Dkov%C3%A1_doprava_v_Bratislave"},
+    {"title":"en.wikipedia: Trams in Bratislava","url":"https://en.wikipedia.org/wiki/Trams_in_Bratislava"},
+    {"title":"sk.wikipedia: Bratislava – mestská časť Petržalka","url":"https://sk.wikipedia.org/wiki/Bratislava_%E2%80%93_mestsk%C3%A1_%C4%8Das%C5%A5_Petr%C5%BEalka"},
+    {"title":"en.wikipedia: Petržalka","url":"https://en.wikipedia.org/wiki/Petr%C5%BEalka"},
+    {"title":"sk.wikipedia: Nosný systém mestskej hromadnej dopravy v Bratislave","url":"https://sk.wikipedia.org/wiki/Nosn%C3%BD_syst%C3%A9m_mestskej_hromadnej_dopravy_v_Bratislave"},
+    {"title":"en.wikipedia: Metro Bratislava","url":"https://en.wikipedia.org/wiki/Metro_Bratislava"},
+    {"title":"Petržalka library: Výstavba rýchlodráhy","url":"https://www.kniznicapetrzalka.sk/wp-content/uploads/2019/12/petrzalka-70x160-rychlodraha-final.pdf"},
+    {"title":"Bratislavské noviny: interview with Peter Martinko","url":"https://www.bratislavskenoviny.sk/rozhovory/70053-rozhovor-peter-martinko"},
+    {"title":"Railtarget: How the Bratislava metro was built","url":"https://www.railtarget.eu/technologies-and-infrastructure/how-the-bratislava-metro-was-built-from-plans-for-a-milliondollar-metropolis-to-abandoned-ruins-8363.html"},
+    {"title":"Bratislavské noviny: Hľadá sa základný kameň bratislavského metra (2017)","url":"https://www.bratislavskenoviny.sk/vystavba/43461-hlada-sa-zakladny-kamen-bratislavskeho-metra.-neviete-nic-o-jeho-osude"},
+    {"title":"veterany.eu: Zaprášené projekty 25: Bratislavské metro (2012)","url":"https://veterany.eu/zaprasene-projekty-25-bratislavske-metro/"},
+    {"title":"Hashtag.sk: Bratislavské metro mohlo byť pýchou mesta","url":"https://hashtag.zoznam.sk/bratislavske-metro-mohlo-byt-pychou-mesta-niektore-stanice-uz-takmer-stali-dnes-sa-hladaju-alternativy/"},
+    {"title":"Aktuality.sk: Pozostatky metra v Bratislave (2017)","url":"https://www.aktuality.sk/clanok/408660/pozostatky-metra-v-bratislave-ako-chceli-pod-dunajom-razit-tunel/"},
+    {"title":"Trend: Na výstavbu ľahkého metra v Bratislave stále chýba stanovisko mesta a záruka vlády (1999)","url":"https://web.archive.org/web/20190718114703/https://www.etrend.sk/trend-archiv/rok-/cislo-J%C3%BAl/na-vystavbu-lahkeho-metra-v-bratislave-stale-chyba-stanovisko-mesta-a-zaruka-vlady.html"},
+    {"title":"rail.sk: Metro v Bratislave (1999)","url":"https://www.rail.sk/arp/slovakia/present/metro1.htm"},
+    {"title":"sk.wikipedia: Električková trať Šafárikovo nám. – Južné mesto","url":"https://sk.wikipedia.org/wiki/Elektri%C4%8Dkov%C3%A1_tra%C5%A5_%C5%A0af%C3%A1rikovo_n%C3%A1m._%E2%80%93_Ju%C5%BEn%C3%A9_mesto"},
+    {"title":"Pravda: Električka odviezla prvých cestujúcich cez Starý most (2016)","url":"https://spravy.pravda.sk/regiony/clanok/398550-prva-elektricka-odviezla-cestujucich-cez-stary-most-v-bratislave/"},
+    {"title":"Bratislava: Mesto spustilo výstavbu predĺženia električkovej trate v Petržalke (2021)","url":"https://bratislava.sk/sk/sprava/mesto-spustilo-vystavbu-predlzenia-elektrickovej-trate-v-petrzalke"},
+    {"title":"Bratislavské noviny: Petržalka privíta električku v nedeľu (2025)","url":"https://www.bratislavskenoviny.sk/aktuality/85296-pridete-petrzalka-privita-elektricku-v-nedelu-aj-koncertom-vstup-je-volny"},
+    {"title":"Bratislava: The Petržalka tram celebrates one year in full operation (2026)","url":"https://bratislava.sk/en/spravy/the-petrzalka-tram-celebrates-one-year-in-full-operation-it-has-changed-petrzalka-with-waiting-times-on-the-same-level-as-a-metro"}
+  ]
+}
