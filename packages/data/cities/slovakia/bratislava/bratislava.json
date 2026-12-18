@@ -11,7 +11,7 @@
       "name": "1983 temporary rapid line",
       "names": {"sk":"Dočasná rýchlodráha (1983)"},
       "status": "abandoned",
-      "description": "A 2.6 km surface stand-in for the metro from Petržalka over the Old Bridge's railway deck to Mlynské Nivy, meant to run from 1986 until the metro was ready; building began in autumn 1983 and stopped about two years later with only a few structures done.",
+      "description": "A surface stand-in for the metro, about 2.5 km from Petržalka over the Old Bridge's railway deck to Mlynské Nivy, with a temporary depot there, to run until the metro's tunnel under the Danube was ready; building began in 1983 and stopped in 1985 for its cost, leaving the viaduct up to the bridge that the tram uses today.",
       "lines": {
         "t": {"name":"Temporary line","names":{"sk":"Dočasná rýchlodráha"},"network":"metro","mode":"metro","color":"#E4312B"}
       },
@@ -28,7 +28,7 @@
       "name": "1988 metro (rýchlodráha) project",
       "names": {"sk":"Projekt metra (rýchlodráhy) z roku 1988"},
       "status": "abandoned",
-      "description": "A Soviet-type metro of two lines, of which line B was started in 1988: about 10 km and 9 stations from Lúky Juh in Petržalka under the Danube to the main station, the section to Dunaj due in 1997; the city stopped all work in May 1990, leaving the Janíkov dvor depot and some excavations. Line A was to cross it at Prior, but its stations were never published.",
+      "description": "A Soviet-type metro of two lines and 42 km, drawn by Metroprojekt Praha, of which line B was started in 1988: 9 to 10 km and 9 stations from Lúky Juh in Petržalka under the Danube to the main station, the section to Dunaj due in 1997; the city stopped all work in May 1990, leaving the Janíkov dvor depot and some excavations. Line A was to cross it at Prior; its stations are not known.",
       "lines": {
         "b": {"name":"B","names":{"sk":"Trasa B"},"network":"metro","mode":"metro","color":"#E4312B"}
       },
@@ -52,12 +52,11 @@
       "name": "1990s light metro plan",
       "names": {"sk":"Ľahké metro (90. roky)"},
       "status": "abandoned",
-      "description": "The light-metro plan of the city's company Metro a.s. (founded 1997), 29 km in two lines: line B's 9.5 km backbone from the Janíkov dvor depot through Petržalka, under the Danube and the centre to Trnavské mýto was to come first, partly on a viaduct in Petržalka; the turnkey contract was never signed (1998) and the city chose a tram in 2003.",
+      "description": "The automatic light metro (VAL, by Matra) the city turned to in 1990; a first agreement of June 1992 lost the government's guarantee that October. The city's company Metro a.s. (founded 1997) planned 29 km in two lines, starting with line B's 9.5 km backbone of 11 stations from the Janíkov dvor depot, on a viaduct through Petržalka, under the Danube and the centre to Trnavské mýto: 6.1 km to Dunaj first, then 3.4 km on. The turnkey contract was never signed (1998), and the city chose a tram in 2003.",
       "lines": {
         "b": {"name":"B","names":{"sk":"Trasa B"},"network":"metro","mode":"metro","color":"#E4312B"}
       },
       "stations": {
-        "drazdiak": {"name":"Draždiak","coordinate":[17.10752,48.10494]},
         "dunaj": {"name":"Danube","names":{"sk":"Dunaj"},"coordinate":[17.117,48.141]},
         "haje-juh": {"name":"Háje South","names":{"sk":"Háje Juh"},"coordinate":[17.10857,48.11718]},
         "haje-sever": {"name":"Háje North","names":{"sk":"Háje Sever"},"coordinate":[17.113,48.1222]},
@@ -71,8 +70,7 @@
         "trnavske-myto": {"name":"Trnavské mýto","coordinate":[17.1275,48.15783]}
       },
       "sections": [
-        {"line":"b","stations":["janikov-dvor","luky-juh","drazdiak","luky-sever"]},
-        {"line":"b","stations":["luky-sever","haje-juh","haje-sever","petrzalka-centrum","dunaj"]},
+        {"line":"b","stations":["janikov-dvor","luky-juh","luky-sever","haje-juh","haje-sever","petrzalka-centrum","dunaj"]},
         {"line":"b","stations":["dunaj","kamenne-namestie","obchodna","hlavna-stanica","trnavske-myto"]}
       ]
     }
