@@ -10,7 +10,7 @@
     "supertram": {
       "name": "Leeds Supertram",
       "status": "abandoned",
-      "description": "A three-line, 28 km light rail network with about 50 stops promoted by West Yorkshire PTE and Leeds City Council: Line 1 south to Stourton and Tingley, Line 2 north to Headingley and Bodington, Line 3 east to Seacroft and Whinmoor, meeting in a city-centre loop. Authorised by the Leeds Supertram Act 1993 and funded in 2001, it was cut back to Line 1 as costs doubled and cancelled by the government in November 2005 after about £40 million had been spent.",
+      "description": "A three-line, 28 km light rail network with 49 stops, promoted by West Yorkshire PTE and Leeds City Council: Line 1 south to Stourton and Tingley, Line 2 north-west through the universities and Headingley to Lawnswood and Bodington, Line 3 east to Seacroft and Whinmoor, meeting in a loop through the city centre. The Leeds Supertram Act 1993 authorised Line 1 and the other two followed in 2001, when the government agreed to pay 75%. As its cost rose from £355 million to £486 million, the government withdrew its funding in July 2004 and, after a smaller scheme was put forward, refused it on 3 November 2005, with about £40 million spent.",
       "lines": {
         "south": {"name":"Line 1 (South)","network":"metro","mode":"tram","color":"#F08A00"},
         "north": {"name":"Line 2 (North)","network":"metro","mode":"tram","color":"#0067B1"},
