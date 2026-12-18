@@ -11,6 +11,15 @@
       ]
     },
     {
+      "id": "lines",
+      "label": "Three lines",
+      "title": "Three lines in eleven years",
+      "paragraphs": [
+        "Line A opened on 12 August 1978, with seven stations from Leninova (today's Dejvická) to Peace Square (Náměstí Míru). It met line C at Museum (Muzeum), the first station where two lines crossed. Line B followed on 2 November 1985, also with seven stations, from Smíchov Station (Smíchovské nádraží) to Sokolovská, today's Florenc.",
+        "Then the lines grew outwards. Line C reached Háje in 1980, line B Nové Butovice in 1988, Zličín in 1994 and Černý Most in 1998, and line A Skalka in 1990 and Hostivař Depot (Depo Hostivař) in 2006. Line C went north to Ládví in 2004 and Letňany in 2008. The last new stations opened on 6 April 2015, when line A went west from Dejvická to Motol Hospital (Nemocnice Motol)."
+      ]
+    },
+    {
       "id": "ground",
       "label": "River and hills",
       "title": "A bridge, a trench and a deep tunnel",
@@ -48,13 +57,24 @@
       "note": "Counted from the 2021 census, in a straight line from each station. Where people live within each neighbourhood is estimated from the number of flats in each building."
     },
     {
+      "id": "plans",
+      "label": "Plans",
+      "title": "The plans that stayed on paper",
+      "paragraphs": [
+        "A study by Metrostav in June 1987 already drew a line D from Libuš through Pankrác, Nusle and Žižkov to Letňany, and a circle line E. Its southern half is the line D being built now.",
+        "In 2005 the city decided to take line A to the airport. Only the first part, to Motol Hospital, was built. A study for the city in February 2018 put the rest at five new stations and 6.86 km, 26.8 billion crowns and 11 years. The city's planners preferred a railway to Kladno that would serve the airport on the way, and the 2026 Metropolitan Plan no longer extends line A there.",
+        "In February 2022 Praha Sobě, then in the city's coalition, proposed a circle line O, about 36 km with 23 stations, and in September 2022 the council planned a tender for its study. In 2023 the councillor and former mayor Zdeněk Hřib asked for a study of line C from Háje on to Uhříněves.",
+        "The city's new Metropolitan Plan, approved on 28 May 2026 and in force from 1 September, keeps space for several of these: line D on to Republic Square (Náměstí Republiky), line C towards Uhříněves, and a half ring, line E. The plans drawn on this page show each one with how far it got."
+      ]
+    },
+    {
       "id": "next",
       "label": "What comes next",
       "title": "What comes next",
       "paragraphs": [
-        "Line D is being built. It will be Prague's first driverless line and its first new one since 1985. It runs from Peace Square south through Pankrác and Krč to Písnice. Digging began in April 2022 between Pankrác and Ryšánka, and the first trains are expected in 2032. The whole line is planned for 2036.",
-        "Line E is an idea with a place reserved for it: a half ring that would join the other lines outside the centre. The city ordered a study of it in September 2026.",
-        "The airport will not get a metro soon. Line A was once meant to reach it, but the extension that opened in 2015 stopped at Motol Hospital, and the city chose a railway for the airport instead."
+        "Line D is being built. It will be Prague's first driverless line and its first new one since 1985. It runs from Peace Square south through Pankrác and Krč to Písnice. Digging began on 21 April 2022 between Pankrác and Ryšánka, and on the next stretch, to Nové Dvory, on 19 June 2026. The first trains are expected in 2032, and the line will reach Peace Square in 2036.",
+        "Line D is meant to go on into the centre, under the main railway station to Republic Square (Náměstí Republiky). The city ordered its feasibility study in August 2025, and building is expected between 2037 and 2044.",
+        "Line E is the next idea: a half ring that would join the other lines outside the centre, from Smíchov to Letňany. On 7 September 2026 the city council ordered its feasibility study."
       ]
     }
   ],
@@ -68,6 +88,10 @@
       "answer": "On 9 May 1974, with nine stations on line C."
     },
     {
+      "question": "When did lines A and B open?",
+      "answer": "Line A on 12 August 1978, from Leninova (today's Dejvická) to Peace Square (Náměstí Míru), and line B on 2 November 1985, from Smíchov Station to Sokolovská (today's Florenc)."
+    },
+    {
       "question": "Which station is the deepest?",
       "answer": "Peace Square (Náměstí Míru) on line A, 53 metres below the street."
     },
@@ -77,7 +101,11 @@
     },
     {
       "question": "Does the metro go to Prague airport?",
-      "answer": "No. No metro line to the airport is planned now; a railway is."
+      "answer": "No. The city decided in 2005 to take line A there, but only the stretch to Motol Hospital was built, in 2015. Its planners preferred a railway to Kladno that would serve the airport, and the 2026 Metropolitan Plan no longer extends line A there."
+    },
+    {
+      "question": "Will Prague get a circle line?",
+      "answer": "Perhaps one day. A circle line was drawn as early as 1987, and in 2022 one was proposed as line O. The city now plans a half ring, line E, from Smíchov to Letňany, and on 7 September 2026 ordered its feasibility study."
     },
     {
       "question": "How many people use it?",
@@ -111,7 +139,7 @@
     },
     {
       "title": "City of Prague: the inquiry into the 2002 flood",
-      "url": "https://eba.praha.eu/documents/d/praha/l_zprava_komise_povodne_doc_447144"
+      "url": "https://praha.eu/documents/d/praha/l_zprava_komise_povodne_doc_447144"
     },
     {
       "title": "Ekonomický deník: journeys in 2025",
@@ -124,6 +152,54 @@
     {
       "title": "ČÚZK, RÚIAN: flats in each building, CC BY 4.0",
       "url": "https://www.cuzk.gov.cz/Uvod/Produkty-a-sluzby/Otevrena-data/Otevrena-data-zakladni-informace.aspx"
+    },
+    {
+      "title": "Archiweb (ČTK): Prague metro in numbers, 2006",
+      "url": "https://www.archiweb.cz/en/n/home/prazske-metro-v-datech"
+    },
+    {
+      "title": "Wikipedia (in Czech): line A",
+      "url": "https://cs.wikipedia.org/wiki/Linka_A_(metro_v_Praze)"
+    },
+    {
+      "title": "Wikipedia (in Czech): line B",
+      "url": "https://cs.wikipedia.org/wiki/Linka_B_(metro_v_Praze)"
+    },
+    {
+      "title": "Wikipedia (in Czech): line C",
+      "url": "https://cs.wikipedia.org/wiki/Linka_C_(metro_v_Praze)"
+    },
+    {
+      "title": "Expats.cz: the history of the Prague metro",
+      "url": "https://www.expats.cz/czech-news/article/prague-metro-history"
+    },
+    {
+      "title": "E15: line A to the airport would take 11 years, February 2018",
+      "url": "https://www.e15.cz/domaci/prodlouzeni-metra-z-motola-na-letiste-by-trvalo-11-let-vyslo-by-na-desitky-miliard-1343391"
+    },
+    {
+      "title": "E15: Prague needs a better link to Kladno, says Kolínská, 2018",
+      "url": "https://www.e15.cz/domaci/metro-na-letiste-praha-spis-potrebuje-lepsi-spojeni-s-kladnem-rika-kolinska-1344997"
+    },
+    {
+      "title": "Novinky: Praha Sobě wants a circle metro line, 10 February 2022",
+      "url": "https://www.novinky.cz/domaci/clanek/praha-sobe-oprasila-komunisticky-napad-chce-okruzni-linku-metra-40386793"
+    },
+    {
+      "title": "Echo24: Hřib proposes line C to Uhříněves, July 2023",
+      "url": "https://www.echo24.cz/a/H2qu6/zpravy-domov-metro-hrib-letnany-pole-expert"
+    },
+    {
+      "title": "IPR Praha: the Metropolitan Plan approved, in force from September, 29 May 2026",
+      "url": "https://iprpraha.cz/page/4509"
+    },
+    {
+      "title": "Ekonomický deník: line D to the centre, August 2025",
+      "url": "https://ekonomickydenik.cz/praha-pokracovani-metra-d-do-centra-a-uprava-projektu-radlicke-radialy/"
+    },
+    {
+      "title": "Seznam Zprávy: Prague plans a circle metro again, 8 September 2026",
+      "url": "https://www.seznamzpravy.cz/clanek/volby-komunalni-praha-chysta-okruzni-metro-neni-vam-to-povedome-314832"
     },
     {
       "title": "Wikipedia (in Czech): line D",
