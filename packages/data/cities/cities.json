@@ -19,7 +19,7 @@
   "budapest": {"name":"Budapest","country":"Hungary","networks":["Budapest Metro"],"openedYear":1896,"planOnly":false,"plans":11,"lines":4,"stations":48},
   "riga": {"name":"Riga","country":"Latvia","networks":["Riga Metro"],"openedYear":null,"planOnly":true,"plans":1,"lines":1,"stations":14},
   "warsaw": {"name":"Warsaw","country":"Poland","networks":["Warsaw Metro"],"openedYear":1995,"planOnly":false,"plans":6,"lines":2,"stations":38},
-  "krakow": {"name":"Kraków","country":"Poland","networks":["Kraków Metro"],"openedYear":null,"planOnly":true,"plans":2,"lines":1,"stations":6},
+  "krakow": {"name":"Kraków","country":"Poland","networks":["Kraków Metro"],"openedYear":null,"planOnly":true,"plans":3,"lines":1,"stations":31},
   "lisbon": {"name":"Lisbon","country":"Portugal","networks":["Lisbon Metro"],"openedYear":1959,"planOnly":false,"plans":7,"lines":4,"stations":50},
   "bratislava": {"name":"Bratislava","country":"Slovakia","networks":["Bratislava Metro"],"openedYear":null,"planOnly":true,"plans":3,"lines":1,"stations":3}
 }

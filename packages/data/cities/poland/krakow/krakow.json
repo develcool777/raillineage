@@ -7,11 +7,58 @@
   "stations": {},
   "segments": [],
   "plans": {
+    "premetro-2021": {
+      "name": "2021 premetro",
+      "names": {"pl":"Premetro (2021)"},
+      "status": "abandoned",
+      "description": "The fast tram in tunnels that the 2021 feasibility study by ILF chose over a metro, as the only scheme the city could pay for and run without outside money: 21.8 km from Wzgórza Krzesławickie through Nowa Huta and under the centre to Jasnogórska in Bronowice, 6.6 km of it in tunnels and 1.4 km on a viaduct, with 32 stops (the 31 named on the study's route map are drawn), for about 5.8 billion zł. Its first stage was to run from DH Wanda under the centre to the City Stadium. The city government elected in 2024 dropped it for a metro.",
+      "lines": {
+        "premetro": {"name":"Premetro","network":"metro","mode":"tram","color":"#8A2BE2"}
+      },
+      "stations": {
+        "agh": {"name":"AGH","coordinate":[19.923,50.0655]},
+        "bronowice": {"name":"Bronowice","coordinate":[19.89232,50.08281]},
+        "bulwarowa": {"name":"Bulwarowa","coordinate":[20.0525,50.07606]},
+        "dh-wanda": {"name":"Wanda Department Store","names":{"pl":"DH Wanda"},"coordinate":[20.0207,50.08445]},
+        "dworzec-glowny": {"name":"Main Station","names":{"pl":"Dworzec Główny"},"coordinate":[19.9454,50.0678]},
+        "elektromontaz": {"name":"Elektromontaż","coordinate":[20.06427,50.0877]},
+        "jarzebiny": {"name":"Jarzębiny","coordinate":[20.0613,50.09211]},
+        "jasnogorska": {"name":"Jasnogórska","coordinate":[19.89072,50.09837]},
+        "kocmyrzowska": {"name":"Kocmyrzowska","coordinate":[20.05975,50.08877]},
+        "kombinat": {"name":"Steelworks","names":{"pl":"Kombinat"},"coordinate":[20.06563,50.07921]},
+        "miasteczko-studenckie": {"name":"Student Village","names":{"pl":"Miasteczko Studenckie"},"coordinate":[19.905,50.0699]},
+        "nowa-huta-depot": {"name":"Nowa Huta","coordinate":[20.06557,50.08354]},
+        "olsza": {"name":"Olsza","coordinate":[19.96823,50.07593]},
+        "os-na-lotnisku": {"name":"Na Lotnisku Estate","names":{"pl":"Osiedle Na Lotnisku"},"coordinate":[20.0139,50.08612]},
+        "os-oswiecenia": {"name":"Oświecenia Estate","names":{"pl":"Osiedle Oświecenia"},"coordinate":[19.9883,50.08919]},
+        "os-zgody": {"name":"Zgody Estate","names":{"pl":"Osiedle Zgody"},"coordinate":[20.03114,50.07672]},
+        "park-wodny": {"name":"Water Park","names":{"pl":"Park Wodny"},"coordinate":[19.98257,50.09001]},
+        "plac-centralny": {"name":"Central Square","names":{"pl":"Plac Centralny"},"coordinate":[20.03726,50.07214]},
+        "przybyszewskiego": {"name":"Przybyszewskiego","coordinate":[19.89838,50.07085]},
+        "rondo-barei": {"name":"Barei Roundabout","names":{"pl":"Rondo Barei"},"coordinate":[19.97615,50.08924]},
+        "rondo-kocmyrzowskie": {"name":"Kocmyrzów Roundabout","names":{"pl":"Rondo Kocmyrzowskie"},"coordinate":[20.0274,50.0796]},
+        "rondo-mlynskie": {"name":"Młyńskie Roundabout","names":{"pl":"Rondo Młyńskie"},"coordinate":[19.9738,50.0806]},
+        "rondo-mogilskie": {"name":"Mogilskie Roundabout","names":{"pl":"Rondo Mogilskie"},"coordinate":[19.9589,50.0653]},
+        "rondo-ofiar-katynia": {"name":"Ofiar Katynia Roundabout","names":{"pl":"Rondo Ofiar Katynia"},"coordinate":[19.89178,50.08745]},
+        "rondo-polsadu": {"name":"Polsadu Roundabout","names":{"pl":"Rondo Polsadu"},"coordinate":[19.97091,50.08469]},
+        "stadion-miejski": {"name":"City Stadium","names":{"pl":"Stadion Miejski"},"coordinate":[19.911,50.0635]},
+        "stare-miasto": {"name":"Old Town","names":{"pl":"Stare Miasto"},"coordinate":[19.93,50.065]},
+        "struga": {"name":"Struga","coordinate":[20.04687,50.07471]},
+        "wislicka": {"name":"Wiślicka","coordinate":[20.00134,50.08773]},
+        "wzgorza-krzeslawickie": {"name":"Wzgórza Krzesławickie","coordinate":[20.06524,50.09462]},
+        "zarzecze": {"name":"Zarzecze","coordinate":[19.88821,50.07662]}
+      },
+      "sections": [
+        {"line":"premetro","stations":["dh-wanda","os-na-lotnisku","wislicka","os-oswiecenia","park-wodny","rondo-barei","rondo-polsadu","rondo-mlynskie","olsza","rondo-mogilskie","dworzec-glowny","stare-miasto","agh","stadion-miejski"]},
+        {"line":"premetro","stations":["dh-wanda","rondo-kocmyrzowskie","os-zgody","plac-centralny","struga","bulwarowa","kombinat","nowa-huta-depot","elektromontaz","kocmyrzowska","jarzebiny","wzgorza-krzeslawickie"]},
+        {"line":"premetro","stations":["stadion-miejski","miasteczko-studenckie","przybyszewskiego","zarzecze","bronowice","rondo-ofiar-katynia","jasnogorska"]}
+      ]
+    },
     "central-section-2025": {
       "name": "2024–2025 central section",
       "names": {"pl":"Odcinek centralny (2024–2025)"},
-      "status": "planned",
-      "description": "The tunnel section of the 2021 premetro scheme under the city centre, from Reymonta to the fast-tram line at Rondo Młyńskie, which the new city government turned into the first metro section in 2024 and put forward for an environmental decision with six stations in January 2025; it was overtaken by the September 2025 study.",
+      "status": "abandoned",
+      "description": "The premetro's first stage as cut back in 2023: 6.1 km from Reymonta to the fast-tram line at Rondo Młyńskie, 5.3 km of it in a tunnel under the centre, with six stops, five underground. The city government elected in 2024 meant to make it the metro's first section and kept its environmental decision going, handled by Oświęcim as Kraków could not rule on its own project; in February 2026 it said the decision could not serve a metro, whose tunnels had to be deeper and fit to shelter people, and turned to the 2025 study's lines.",
       "lines": {
         "m1": {"name":"M1","names":{"pl":"Linia M1"},"network":"metro","mode":"metro","color":"#E4312B"}
       },
@@ -32,7 +79,7 @@
       "name": "2025 metro study",
       "names": {"pl":"Studium kierunków rozwoju metra (2025)"},
       "status": "proposed",
-      "description": "Two automatic metro lines, 28.5 km and 29 stations, chosen by the city in September 2025: M1 from Nowa Huta through the main station and the centre, under the Vistula to Opatkowice, and later M2 branching at Brożka to Kurdwanów, its trains running through to Nowa Huta; the tender is due by 2030 and the opening about 2035.",
+      "description": "Two automatic metro lines, 28.5 km and 29 stations, chosen by the city in September 2025: M1 from Nowa Huta through the main station and the centre, under the Vistula to Opatkowice, and later M2 branching at Brożka to Kurdwanów, its trains running through to Nowa Huta; the tender was due by 2030 and the opening about 2035. In November 2026 the new mayor's government put it on hold until the state or the EU pays for it, leaving it out of the 2027 budget and closing the city's metro office; in December the council put back about 4.6 million zł to prepare it.",
       "lines": {
         "m1": {"name":"M1","names":{"pl":"Linia M1"},"network":"metro","mode":"metro","color":"#E4312B"},
         "m2": {"name":"M2","names":{"pl":"Linia M2"},"network":"metro","mode":"metro","color":"#0072BC"}
