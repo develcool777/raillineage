@@ -1585,7 +1585,7 @@
     "croxley-rail-link": {
       "name": "Croxley Rail Link",
       "status": "abandoned",
-      "description": "The Metropolitan line diverted from Croxley over the disused Croxley Green branch to Watford High Street and Watford Junction, with new stations at Cassiobridge and Watford Vicarage Road; approved in 2013 and begun in 2017, it was halted in 2018 for lack of funding and abandoned.",
+      "description": "The Metropolitan line diverted from Croxley over the disused Croxley Green branch to Watford High Street and Watford Junction, with new stations at Cassiobridge and Watford Vicarage Road; approved in 2013, with works from 2014, it stopped in 2016 when its costs outgrew the funding, and was abandoned when its powers to build it lapsed in August 2018.",
       "stations": {
         "cassiobridge": {"name":"Cassiobridge","coordinate":[-0.42428,51.65099]},
         "watford-vicarage-road": {"name":"Watford Vicarage Road","coordinate":[-0.40928,51.64663]}
