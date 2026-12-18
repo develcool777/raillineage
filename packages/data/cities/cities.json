@@ -13,7 +13,7 @@
   "donetsk": {"name":"Donetsk","country":"Ukraine","networks":["Donetsk Metro"],"openedYear":null,"planOnly":true,"plans":2,"lines":3,"stations":42},
   "lviv": {"name":"Lviv","country":"Ukraine","networks":["Lviv Metro"],"openedYear":null,"planOnly":true,"plans":3,"lines":3,"stations":13},
   "odesa": {"name":"Odesa","country":"Ukraine","networks":["Odesa Metro"],"openedYear":null,"planOnly":true,"plans":2,"lines":1,"stations":12},
-  "zaporizhzhia": {"name":"Zaporizhzhia","country":"Ukraine","networks":["Zaporizhzhia Metro"],"openedYear":null,"planOnly":true,"plans":1,"lines":1,"stations":14},
+  "zaporizhzhia": {"name":"Zaporizhzhia","country":"Ukraine","networks":["Zaporizhzhia Metro"],"openedYear":null,"planOnly":true,"plans":2,"lines":2,"stations":11},
   "chernivtsi": {"name":"Chernivtsi","country":"Ukraine","networks":["Chernivtsi Metro"],"openedYear":null,"planOnly":true,"plans":2,"lines":4,"stations":27},
   "prague": {"name":"Prague","country":"Czechia","networks":["Prague Metro"],"openedYear":1974,"planOnly":false,"plans":11,"lines":3,"stations":58},
   "budapest": {"name":"Budapest","country":"Hungary","networks":["Budapest Metro"],"openedYear":1896,"planOnly":false,"plans":11,"lines":4,"stations":48},
