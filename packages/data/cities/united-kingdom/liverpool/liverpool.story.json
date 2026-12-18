@@ -1,0 +1,151 @@
+{
+  "sections": [
+    {
+      "id": "tram",
+      "label": "Origins",
+      "title": "Horse trams to electric",
+      "paragraphs": [
+        "Liverpool's first horse trams ran on 1 November 1869, on a circle round the city centre and out to Walton and Dingle. By 1875 the company had 2,894 horses and 207 tramcars. The city corporation bought it under an Act of 1897 and electrified the lines from 1898, and by the early 1900s the trams carried more than 100 million passengers a year.",
+        "After the Second World War buses took over, and tram routes began to close in 1947. The last tram ran to Bowring Park on 14 September 1957."
+      ]
+    },
+    {
+      "id": "overhead",
+      "label": "The Overhead Railway",
+      "title": "The Dockers' Umbrella",
+      "paragraphs": [
+        "Liverpool also had a railway in the air. The Liverpool Overhead Railway opened on 6 March 1893, the world's first electric elevated railway, and ran on iron viaducts along the docks from Dingle to Seaforth. People called it the Dockers' Umbrella.",
+        "Its viaducts needed repairs the company could not afford, and the last trains ran on 30 December 1956. It was pulled down soon after. In the 1970s the city's suburban railways were joined in tunnels under the centre, as Merseyrail."
+      ]
+    },
+    {
+      "id": "merseytram",
+      "label": "Merseytram",
+      "title": "Three tram lines from the city centre",
+      "paragraphs": [
+        "Before the tram, Merseytravel, the region's transport authority, tried a guided bus to Page Moss, Mersey Rapid Transit, which was turned down after a public inquiry in 1998. In 2001 it proposed Merseytram instead, and in 2002 the government offered £170 million towards it.",
+        "It was drawn as three lines: Line 1 from the waterfront out along West Derby Road to Croxteth and Kirkby, Line 2 east to Prescot and Whiston Hospital, and Line 3 to the airport. Only Line 1, 18.2 km with 30 stops, went to a public inquiry, in 2004, and its order was made in January 2005. The plan drawn on this page is Line 1 with its loop through the city centre, and Line 2's route as first shown."
+      ]
+    },
+    {
+      "id": "refusal",
+      "label": "The refusal",
+      "title": "Cancelled in 2005",
+      "paragraphs": [
+        "The first trams were meant to run in 2008, when Liverpool was European Capital of Culture. But the costs rose, and the government would add nothing to its £170 million. Liverpool and Knowsley councils offered to cover a £24 million contingency, but not every overrun, and on 29 November 2005 the government withdrew its money.",
+        "Merseytravel had already borrowed £70 million, some of it spent on steel rails, enough for about 9 km of double track. The powers to take land for the line lapsed on 10 February 2013, and in October 2013 Merseytravel formally closed the project."
+      ]
+    },
+    {
+      "id": "since",
+      "label": "Since",
+      "title": "Ideas after the tram",
+      "paragraphs": [
+        "Light rail came back as an idea. In June 2019 the Liverpool Echo reported early plans for a \"Lime Line\", a light rail or trackless link from Lime Street to the universities and Paddington Village.",
+        "In June 2025 the government gave the Liverpool City Region £100 million for three bus rapid transit routes, to the airport, Everton's stadium and Anfield."
+      ]
+    },
+    {
+      "id": "today",
+      "label": "Today",
+      "title": "A rapid transit, bus first",
+      "paragraphs": [
+        "In December 2025 the city region's mayor, Steve Rotheram, set out a £1.6 billion transport programme, with a rapid transit inspired by the Belfast Glider linking the city centre, the airport and North Liverpool. In May 2026 he pledged to have it running before Euro 2028, starting with bus rapid transit.",
+        "None of these plans is for rail, so Merseytram is still the only rail plan on this page."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Does Liverpool have trams?",
+      "answer": "Not since 14 September 1957, when the last tram ran to Bowring Park. Merseytram, a new tram planned in the 2000s, was never built, and the city's rail network is Merseyrail's trains."
+    },
+    {
+      "question": "Why was Merseytram cancelled?",
+      "answer": "Its costs rose and the government would not add to its £170 million. When the councils could not promise to cover every overrun, the government withdrew its money on 29 November 2005."
+    },
+    {
+      "question": "Where would Merseytram have run?",
+      "answer": "Line 1 was to run from the waterfront through the city centre and out along West Derby Road to Croxteth and Kirkby, 18.2 km with 30 stops. Line 2 was to go east to Prescot and Whiston Hospital, and Line 3 to the airport."
+    },
+    {
+      "question": "What was the Liverpool Overhead Railway?",
+      "answer": "An electric railway on viaducts along the docks from Dingle to Seaforth, the world's first electric elevated railway. It opened on 6 March 1893 and closed on 30 December 1956."
+    },
+    {
+      "question": "What happened to Merseytram's rails?",
+      "answer": "Merseytravel had borrowed £70 million and bought steel rails, enough for about 9 km of double track, before the scheme was cancelled. The project was formally closed in October 2013."
+    },
+    {
+      "question": "Is a tram planned in Liverpool now?",
+      "answer": "Not at present. The city region is planning a rapid transit inspired by the Belfast Glider, starting with buses, with £100 million from the government for routes to the airport, Everton's stadium and Anfield."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Museum of Liverpool: A speedy history of transport in Liverpool",
+      "url": "https://images.liverpoolmuseums.org.uk/2020-01/speedy-history-transport-in-liverpool.pdf"
+    },
+    {
+      "title": "National Museums Liverpool: End of the Line, 2017",
+      "url": "https://www.liverpoolmuseums.org.uk/news/press-releases/end-of-line"
+    },
+    { "title": "en.wikipedia: Liverpool Tramways Company", "url": "https://en.wikipedia.org/wiki/Liverpool_Tramways_Company" },
+    {
+      "title": "en.wikipedia: Liverpool Corporation Tramways",
+      "url": "https://en.wikipedia.org/wiki/Liverpool_Corporation_Tramways"
+    },
+    { "title": "en.wikipedia: Liverpool Overhead Railway", "url": "https://en.wikipedia.org/wiki/Liverpool_Overhead_Railway" },
+    {
+      "title": "Subterranea Britannica: Liverpool Overhead Railway",
+      "url": "https://www.subbrit.org.uk/sites/liverpool-overhead-railway/"
+    },
+    { "title": "UrbanRail.Net: Liverpool Overhead Railway", "url": "https://urbanrail.net/eu/uk/liv/liverpool_lor.html" },
+    { "title": "Grace's Guide: Liverpool Overhead Railway", "url": "https://www.gracesguide.co.uk/Liverpool_Overhead_Railway" },
+    { "title": "en.wikipedia: Merseytram", "url": "https://en.wikipedia.org/wiki/Merseytram" },
+    {
+      "title": "Merseytram Inspector's Report, 19 August 2004 (archived)",
+      "url": "https://web.archive.org/web/20110927013844/http://www.merseytravel.gov.uk/articleimages/merseytram%20inspectors%20report.pdf"
+    },
+    {
+      "title": "The Merseytram (Liverpool City Centre to Kirkby) Order 2005",
+      "url": "https://www.legislation.gov.uk/uksi/2005/120/made"
+    },
+    {
+      "title": "BBC News: Merseyside tram system plan axed, 29 November 2005",
+      "url": "https://news.bbc.co.uk/1/hi/england/merseyside/4481146.stm"
+    },
+    {
+      "title": "Liverpool Echo: Merseytram scheme finally reaches end of the line, 1 August 2013",
+      "url": "https://www.liverpoolecho.co.uk/news/liverpool-news/merseytram-scheme-finally-reaches-end-5396061"
+    },
+    {
+      "title": "Merseytravel: Merseytram statement, October 2013 (archived)",
+      "url": "https://web.archive.org/web/2014/http://www.merseytravel.gov.uk/about-us/media-centre/news/Pages/Merseytram-Statement---October-2013.aspx"
+    },
+    {
+      "title": "Liverpool Echo: Liverpool could be getting a new light rail system, 27 June 2019",
+      "url": "https://www.liverpoolecho.co.uk/news/liverpool-news/liverpool-could-getting-new-light-16494279"
+    },
+    {
+      "title": "HM Treasury and Department for Transport: Biggest ever investment in city region local transport, 4 June 2025",
+      "url": "https://www.gov.uk/government/news/biggest-ever-investment-in-city-region-local-transport-as-chancellor-vows-the-renewal-of-britain"
+    },
+    {
+      "title": "Liverpool Express: Liverpool to benefit from city region's transport investment, 5 December 2025",
+      "url": "https://liverpoolexpress.co.uk/liverpool-to-benefit-from-city-regions-transport-investment/"
+    },
+    {
+      "title": "Place North West: Rotheram firms up £1.6bn transport programme",
+      "url": "https://www.placenorthwest.co.uk/rotheram-firms-up-1-6bn-transport-programme-for-liverpool-city-region/"
+    },
+    {
+      "title": "Railway News: Liverpool City Region to invest £1.6 billion in public transport",
+      "url": "https://railway-news.com/liverpool-city-region-to-invest-1-6-billion-in-public-transport-improvements/"
+    },
+    {
+      "title": "Railnews: Trams may be back in favour, as DfT launches taskforce, 22 May 2026",
+      "url": "https://www.railnews.co.uk/news/2026/05/22-trams-may-be-back-in.html"
+    }
+  ]
+}
