@@ -8,10 +8,10 @@
   "segments": [],
   "plans": {
     "soviet-project": {
-      "name": "1980s project, first section",
-      "names": {"lv":"1980. gadu projekts, pirmā kārta"},
+      "name": "1980s project, Line 1",
+      "names": {"lv":"1980. gadu projekts, pirmā līnija"},
       "status": "abandoned",
-      "description": "The first section of Line 1, 8.3 km and 8 stations from Zasulauks under the Daugava and the centre to VEF, its working drawings approved in 1989; public protests from 1988 and the end of the USSR stopped it before building began in 1990.",
+      "description": "Line 1 of the Soviet metro project, from Imanta under the Daugava and the centre to Jugla. Its first section, 8.3 km and 8 stations from Zasulauks to VEF, had its working drawings approved in Moscow by 1989 for building to start in 1990; the next stage took it west to Imanta and east to Jugla. Protests from 1987 and a local commission that found it unjustified stopped it at the end of the 1980s, before building began. The scheme's two other lines, to Sarkandaugava, Ziepniekkalns and Pļavnieki, are not drawn: its sources disagree on their stations.",
       "lines": {
         "m1": {"name":"Line 1","names":{"lv":"Pirmā līnija"},"network":"metro","mode":"metro","color":"#E4312B"}
       },
@@ -19,15 +19,23 @@
         "aurora": {"name":"Aurora","coordinate":[24.07242,56.93596]},
         "centrala": {"name":"Central","names":{"lv":"Centrālā"},"coordinate":[24.1205,56.947]},
         "daugava": {"name":"Daugava","coordinate":[24.096,56.9422]},
+        "imanta": {"name":"Imanta","coordinate":[24.01823,56.96112]},
+        "jugla": {"name":"Jugla","coordinate":[24.24512,56.98941]},
         "kirova": {"name":"Kirova","coordinate":[24.11792,56.95436]},
         "oskalni": {"name":"Oškalni","coordinate":[24.1563,56.9655]},
+        "pleskodale": {"name":"Pleskodāle","coordinate":[24.03119,56.93921]},
         "raina": {"name":"Raiņa","coordinate":[24.13117,56.95931]},
+        "smerlis": {"name":"Šmerlis","coordinate":[24.20838,56.98486]},
+        "teika": {"name":"Teika","coordinate":[24.1875,56.97951]},
         "vef": {"name":"VEF","coordinate":[24.16,56.97118]},
-        "zasulauks": {"name":"Zasulauks","coordinate":[24.05221,56.94096]}
+        "zasulauks": {"name":"Zasulauks","coordinate":[24.05221,56.94096]},
+        "zolitude": {"name":"Zolitūde","coordinate":[24.01189,56.9416]}
       },
       "sections": [
         {"line":"m1","stations":["zasulauks","aurora","daugava","centrala"]},
-        {"line":"m1","stations":["centrala","kirova","raina","oskalni","vef"]}
+        {"line":"m1","stations":["centrala","kirova","raina","oskalni","vef"]},
+        {"line":"m1","stations":["vef","teika","smerlis","jugla"]},
+        {"line":"m1","stations":["zasulauks","pleskodale","zolitude","imanta"]}
       ]
     }
   }
