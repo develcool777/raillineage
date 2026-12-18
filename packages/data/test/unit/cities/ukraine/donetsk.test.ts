@@ -7,7 +7,7 @@ describe('Donetsk', () => {
     expect(lineSplits(cityNetwork('donetsk'))).toEqual([]);
   });
 
-  test.each(['soviet-project'])('plays its %s plan, section by section, drawing frames without errors', plan => {
+  test.each(['soviet-project', 'airport-2011'])('plays its %s plan, section by section, drawing frames without errors', plan => {
     const played = playWholeHistory(cityNetwork('donetsk'), { plan: planId(plan) });
     expect(played.steps).toBeGreaterThan(0);
     expect(played.started).toBe(played.steps);
