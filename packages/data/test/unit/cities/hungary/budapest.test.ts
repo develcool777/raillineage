@@ -35,6 +35,7 @@ describe('Budapest', () => {
   });
 
   test.each([
+    'm1-rakosrendezo',
     'm1-bkk-2014',
     'm2-hev-link',
     'm2-budagyongye',
