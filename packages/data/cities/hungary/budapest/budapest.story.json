@@ -38,6 +38,15 @@
       ]
     },
     {
+      "id": "m3",
+      "label": "Line M3",
+      "title": "Five stages, and an airport it never reached",
+      "paragraphs": [
+        "The M3, the north–south line, was built without a break from 1970 to 1990 and opened in five stages. Its first stretch, from Deák Ferenc Square to Nagyvárad Square, opened on 31 December 1976. It reached Kőbánya-Kispest on 29 March 1980, Lehel Square, then Shock Workers' Square, on 30 December 1981, and Árpád Bridge, today's Göncz Árpád Town Centre, on 5 November 1984. The last stretch, to Újpest Centre (Újpest-központ), opened on 14 December 1990.",
+        "It was meant to go further at both ends. An early plan took it on past Határ Road (Határ út) to Ferihegy airport, and that station was built so that the line could still go on. The idea was dropped, and the line ends beside the railway at Kőbánya-Kispest instead. In the north, the new housing estate at Káposztásmegyer was laid out with room left for the metro. The political and economic changes of the time stopped the line at Újpest Centre. A stretch of surface track built for it has carried tram 14 since 1986."
+      ]
+    },
+    {
       "id": "renewal",
       "label": "Rebuilding the M3",
       "title": "Rebuilding the busiest line",
@@ -56,13 +65,22 @@
       ]
     },
     {
+      "id": "m5",
+      "label": "Line M5",
+      "title": "A fifth line, planned since 2002",
+      "paragraphs": [
+        "The M5 would join the suburban HÉV lines, which stop at the edge of the centre, under the inner city. The mayor, Gábor Demszky, first spoke of it in 2002. In 2005 the city set aside 100 million forints to design it, hoping to start in 2007 with European Union money and open it by 2010. That came to nothing.",
+        "In 2018 the government made its first stage the Ráckeve and Csepel HÉV lines, taken underground from Közvágóhíd to Kálvin Square. On 14 April 2021 test drilling for the tunnel began at Kálvin Square, in front of the National Museum. Then the work halted."
+      ]
+    },
+    {
       "id": "next",
       "label": "What comes next",
       "title": "What comes next",
       "paragraphs": [
         "The M3 should be the next line to grow. In July 2026 the government announced an extension from Újpest-központ to the railway station at Rákospalota-Újpest, about 1.9 kilometres with two new stations, due in 2030. The old goal, the housing estates of Káposztásmegyer, has to wait, because going that far would need new trains.",
-        "The M5 would join the suburban railways of the south and the north through the centre. For now only the existing line to Ráckeve is to be renewed. The tunnel to Kálvin Square has been left for later.",
-        "The M4 was planned to go farther at both ends, and the M1 too, but neither extension has the money."
+        "For the M5, only the existing HÉV line to Ráckeve is to be renewed for now, and the tunnel to Kálvin Square has been left for later.",
+        "The M4 was planned to go farther at both ends, but that has no money. For the M1, the transport authority began looking for designers in November 2026, to renew the line and take it on to Rákosrendező railway station. The plans could be ready by the end of 2029, if the money is found."
       ]
     }
   ],
@@ -89,7 +107,7 @@
     },
     {
       "question": "Does the metro go to the airport?",
-      "answer": "No. Its nearest station is Kőbánya-Kispest, the southern end of the M3."
+      "answer": "No. Its nearest station is Kőbánya-Kispest, the southern end of the M3. A branch of the M3 to the airport was once planned, but it was dropped."
     },
     {
       "question": "How many people use it?",
@@ -172,6 +190,34 @@
     {
       "title": "Wikipedia (in Hungarian): Széll Kálmán Square station",
       "url": "https://hu.wikipedia.org/wiki/Széll_Kálmán_tér_metróállomás"
+    },
+    {
+      "title": "BKV (in Hungarian): 40 years of BKV",
+      "url": "https://www.bkv.hu/hu/content/40_eves_a_bkv_kiadvanyaink"
+    },
+    {
+      "title": "HVG (in Hungarian): 40 years of the M3's first stretch",
+      "url": "https://hvg.hu/gazdasag/20161231_ma_40_eves_a_fovaros_leglepukkantabb_metrovonalanak_elso_szakasza"
+    },
+    {
+      "title": "We Love Budapest (in Hungarian): the M3's past",
+      "url": "https://welovebudapest.com/2017/08/23/atomtamadas-ellen-meg-ved-de-mar-rafer-a-felujitas-mi-az-erdekessegek-a-3-as-metro-multjabol/"
+    },
+    {
+      "title": "Wikipedia (in Hungarian): line M5",
+      "url": "https://hu.wikipedia.org/wiki/M5-ös_metróvonal_(Budapest)"
+    },
+    {
+      "title": "Index (in Hungarian): test drilling for the M5 begins",
+      "url": "https://index.hu/belfold/2021/04/14/m5-metro-probafurasok-kalvin-ter-vitezy-furjes/"
+    },
+    {
+      "title": "BKK (in Hungarian): the M1's renewal and extension come closer",
+      "url": "https://bkk.hu/hirek/2026/11/kozelebb-kerult-az-m1-es-metro-felujitasa-es-meghosszabbitasa.17570/"
+    },
+    {
+      "title": "Infostart (in Hungarian): the M1 to Rákosrendező",
+      "url": "https://infostart.hu/belfold/2026/02/20/vege-lehet-az-eddig-ismert-kisfoldalattinak"
     }
   ]
 }
