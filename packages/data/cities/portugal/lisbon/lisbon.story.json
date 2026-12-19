@@ -19,6 +19,15 @@
       ]
     },
     {
+      "id": "growth",
+      "label": "Growing",
+      "title": "Out from the centre, a few stations at a time",
+      "paragraphs": [
+        "The metro grew slowly. It reached Rossio on 27 January 1963, and on 28 September 1966 three more stations opened, as far as Anjos. On 18 June 1972 five more took it to Alvalade. The metro then had 20 stations and 12 km of line, and for the next 16 years no new station opened.",
+        "In October 1988 trains reached University City (Cidade Universitária) and Military College (Colégio Militar), and on 3 April 1993 Campo Grande. On 27 March 2004 the Yellow line reached Odivelas, and on 15 May the Blue line reached Amadora East (Amadora Este). For the first time the metro had gone beyond the city of Lisbon. The Blue line went one station further, to Reboleira, on 13 April 2016, after almost seven years of building with a long pause in the middle. It is still the newest station: the metro has had 56 stations and 44.2 km of line since then."
+      ]
+    },
+    {
       "id": "first-line",
       "label": "The first line",
       "title": "One line shaped like a Y",
@@ -55,6 +64,15 @@
       ]
     },
     {
+      "id": "plans",
+      "label": "Plans",
+      "title": "Plans that waited, or were dropped",
+      "paragraphs": [
+        "The metro's first plan, in the 1950s, already had a line through the old hill districts. In December 2004 a minister announced it again as the Linha das Colinas, the Hills line: 8.5 km and 16 stations from Campo de Ourique to Santa Apolónia, crossing all four lines, for 350 million euros. By August 2005 the metro's president said it was \"not a priority at the moment\".",
+        "In July 2009, on the eve of a general election, the government showed plans to take the metro out to Loures and Sacavém and further into Amadora, and in September a plan for a 102 km network by 2020, with 33 new stations. Then came the debt crisis. In June 2011 the metro suspended everything beyond the city, to put its money into the line from Rato to Cais do Sodré, the one that will close the circle."
+      ]
+    },
+    {
       "id": "next",
       "label": "What comes next",
       "title": "A circle, and a longer Red line",
@@ -72,6 +90,10 @@
     {
       "question": "How many lines and stations does the Lisbon metro have?",
       "answer": "Four lines and 50 stations. The metro itself says 56, because it counts the six where lines meet twice."
+    },
+    {
+      "question": "When did the metro first go beyond the city of Lisbon?",
+      "answer": "On 27 March 2004, when the Yellow line reached Odivelas. The Blue line reached Amadora on 15 May the same year."
     },
     {
       "question": "Why does the Lisbon metro have so many tiles?",
@@ -158,6 +180,42 @@
     {
       "title": "Wikipedia (in Portuguese): the Violet line",
       "url": "https://pt.wikipedia.org/wiki/Linha_Violeta_do_Metropolitano_de_Lisboa"
+    },
+    {
+      "title": "Metropolitano de Lisboa (in Portuguese): 1963",
+      "url": "https://www.metrolisboa.pt/institucional/1963/02/21/1963/"
+    },
+    {
+      "title": "Metropolitano de Lisboa (in Portuguese): 1966",
+      "url": "https://www.metrolisboa.pt/institucional/1966/02/21/1966/"
+    },
+    {
+      "title": "Metropolitano de Lisboa (in Portuguese): 1972",
+      "url": "https://www.metrolisboa.pt/institucional/1972/02/21/1972/"
+    },
+    {
+      "title": "Metropolitano de Lisboa (in Portuguese): 1988",
+      "url": "https://www.metrolisboa.pt/institucional/1988/02/21/1988/"
+    },
+    {
+      "title": "Metropolitano de Lisboa (in Portuguese): 1993",
+      "url": "https://www.metrolisboa.pt/institucional/1993/02/21/1993/"
+    },
+    {
+      "title": "Metropolitano de Lisboa (in Portuguese): 2004",
+      "url": "https://www.metrolisboa.pt/institucional/2004/02/21/2004/"
+    },
+    {
+      "title": "Metropolitano de Lisboa (in Portuguese): 2016",
+      "url": "https://www.metrolisboa.pt/institucional/2016/02/21/2016/"
+    },
+    {
+      "title": "Público (in Portuguese): the Hills line \"is not a priority\" (2005)",
+      "url": "https://web.archive.org/web/20230812103016/https://www.publico.pt/2005/08/22/local/noticia/metro-para-a-portela-avanca-com-aeroporto-em-fim-de-vida-1231006"
+    },
+    {
+      "title": "Transportes em Revista (in Portuguese): the metro suspends its growth beyond the city (2011)",
+      "url": "https://web.archive.org/web/20191022124428/http://www.transportesemrevista.com/Default.aspx?tabid=210&language=pt-PT&id=3348"
     }
   ]
 }
