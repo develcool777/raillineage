@@ -113,11 +113,55 @@
     {"stationA":"vorosmarty-utca","stationB":"kodaly-korond","lines":{"m1":{"open":"1896-05-02","suspended":[{"from":"1995-03-05","until":"1995-09-18"}]}},"coordinates":[[19.06642,47.50727],[19.06933,47.50929]]}
   ],
   "plans": {
+    "m1-rakosrendezo": {
+      "name": "M1 to Rákosrendező",
+      "names": {
+        "hu": "Az M1 meghosszabbítása Rákosrendezőig"
+      },
+      "status": "proposed",
+      "description": "The renewal and extension BKK put out to tender for design in November 2026: every station step-free, a new stop under Hungária körút for tram 1 (and later the railway), and the line taken on to a surface terminus at Rákosrendező station, where trains can also be stored. A new stop under the M3 motorway's approach road is to take over from the Mexikói út terminus; its site is not yet fixed, so it is not drawn. Under its agreement with the city the state is to pay, but no money had been set aside by December 2026; the designs could be ready by the end of 2029.",
+      "stations": {
+        "hungaria-korut-m1": {
+          "name": "Hungária Boulevard",
+          "names": {
+            "hu": "Hungária körút"
+          },
+          "coordinate": [
+            19.0882,
+            47.51952
+          ]
+        },
+        "rakosrendezo": {
+          "name": "Rákosrendező",
+          "coordinate": [
+            19.09086,
+            47.5269
+          ]
+        }
+      },
+      "sections": [
+        {
+          "line": "m1",
+          "stations": [
+            "szechenyi-furdo",
+            "hungaria-korut-m1",
+            "mexikoi-ut"
+          ]
+        },
+        {
+          "line": "m1",
+          "stations": [
+            "mexikoi-ut",
+            "rakosrendezo"
+          ]
+        }
+      ]
+    },
     "m1-bkk-2014": {
       "name": "M1 renewal and extensions (2014)",
       "names": {"hu":"Az M1 felújítása és meghosszabbításai (2014)"},
-      "status": "proposed",
-      "description": "The 2014 development plan: extend the line from Vörösmarty tér to Vigadó tér and add a stop under Hungária körút, then take it on from Mexikói út to Kassai tér, Csáktornya park and the Marcheggi bridge rail hub. Design was tendered in 2018; the government withdrew the funding in 2023.",
+      "status": "abandoned",
+      "description": "The 2014 development plan, put out to tender for design in April 2018 in three phases: the line renewed and taken from Vörösmarty tér to Vigadó tér, with a new stop under Hungária körút; then from Mexikói út to Kassai tér; then on past Csáktornya park to a new transport hub by the Marcheggi bridge. It was never funded, the design contract that followed could not be carried out, and in 2026 the plan gave way to the extension to Rákosrendező, without Vigadó tér.",
       "stations": {
         "csaktornya-park": {"name":"Csáktornya Park","names":{"hu":"Csáktornya park"},"coordinate":[19.10754,47.53637]},
         "hungaria-korut-m1": {"name":"Hungária Boulevard","names":{"hu":"Hungária körút"},"coordinate":[19.0882,47.51952]},
