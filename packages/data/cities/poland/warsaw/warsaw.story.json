@@ -56,6 +56,24 @@
       ]
     },
     {
+      "id": "growth",
+      "label": "Growing",
+      "title": "A station or two at a time",
+      "paragraphs": [
+        "From Politechnika the first line crept north through the centre, reaching Centrum in 1998 and Świętokrzyska and Ratusz Arsenał on 11 May 2001. Those later stations were built cheaper: only 156 metres long, against about 300 before, with the same platforms. The line reached Dworzec Gdański (Gdańsk Station) in 2003 and Plac Wilsona in 2005. Marymont opened on 29 December 2006, but trains could not turn there, so for a while they shuttled to it on a single track from Plac Wilsona. Słodowiec followed on 23 April 2008, and Młociny that October.",
+        "The second line opened on 8 March 2015 in the centre, with seven stations from Rondo Daszyńskiego (Daszyński Roundabout) under the Vistula to Dworzec Wileński (Wileński Station). Then it grew at both ends: east to Trocka on 15 September 2019, west to Księcia Janusza on 4 April 2020, west again to Bemowo on 30 June 2022, and north-east to Bródno on 28 September 2022."
+      ]
+    },
+    {
+      "id": "m3",
+      "label": "Line M3",
+      "title": "A platform waiting for its line",
+      "paragraphs": [
+        "When the second line was built, Stadion Narodowy (National Stadium) station got an extra platform that no train uses yet. It is for a third line, to Gocław on the east bank. In 2015 the city expected to start building it after 2020. A study of the route was ordered in 2019, the line was officially approved on 15 March 2021, and its design began in March 2024. Building is planned to start in 2028.",
+        "On 13 February 2023 the city showed its plan for the metro to 2050. It takes the third line on from Gocław back under the Vistula, and adds two more lines: the fourth, from north to south, and a fifth from Ursus to Gocławek. The third line has had critics from the start: fewer people are expected to ride it than any other line."
+      ]
+    },
+    {
       "id": "next",
       "label": "What comes next",
       "title": "Three stations ready, and two more lines",
@@ -73,6 +91,10 @@
     {
       "question": "How many lines and stations does the Warsaw metro have?",
       "answer": "Two lines and 38 stations. The lines meet at one of them, Świętokrzyska."
+    },
+    {
+      "question": "When did the second line open?",
+      "answer": "On 8 March 2015, with seven stations in the centre. It has grown at both ends since, most recently to Bemowo and Bródno in 2022."
     },
     {
       "question": "Why did it take so long to build?",
@@ -159,6 +181,10 @@
     {
       "title": "Metro Warszawskie: the fourth line",
       "url": "https://metro.waw.pl/aktualnosci/jaka-linia-metra-m4-najdluzsza-najbardziej-nowoczesna-i-w-pelni-automatyczna/"
+    },
+    {
+      "title": "Wikipedia (in Polish): line M3",
+      "url": "https://pl.wikipedia.org/wiki/Linia_M3_metra_w_Warszawie"
     }
   ]
 }
