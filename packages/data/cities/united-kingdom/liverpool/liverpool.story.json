@@ -10,12 +10,30 @@
       ]
     },
     {
+      "id": "mersey",
+      "label": "Under the river",
+      "title": "Smoke under the Mersey",
+      "paragraphs": [
+        "Some of Liverpool's trains run beneath the river. The Mersey Railway, through the first tunnel under the Mersey, opened between Liverpool and Birkenhead on 1 February 1886. It was the oldest underground railway in the world outside London. But its steam engines filled the tunnel with smoke that the fans could not clear, many passengers went back to the ferries, and by 1900 the company was bankrupt.",
+        "Electricity saved it. The last steam trains ran on 2 May 1903, and electric trains took over: it was the first railway in the world to change completely from steam to electric power. The tunnel still carries Merseyrail's trains between Liverpool and the Wirral."
+      ]
+    },
+    {
       "id": "overhead",
       "label": "The Overhead Railway",
       "title": "The Dockers' Umbrella",
       "paragraphs": [
         "Liverpool also had a railway in the air. The Liverpool Overhead Railway opened on 6 March 1893, the world's first electric elevated railway, and ran on iron viaducts along the docks from Dingle to Seaforth. People called it the Dockers' Umbrella.",
         "Its viaducts needed repairs the company could not afford, and the last trains ran on 30 December 1956. It was pulled down soon after. In the 1970s the city's suburban railways were joined in tunnels under the centre, as Merseyrail."
+      ]
+    },
+    {
+      "id": "overhead-firsts",
+      "label": "1893–1957",
+      "title": "Firsts, a fire and a farewell",
+      "paragraphs": [
+        "The Overhead Railway was new in more ways than one. Besides being the first electric railway in the air, it was the first to be protected by automatic electric signals. Its southern end, Dingle, was its only station under the ground, in a tunnel through the hill, and there, just before Christmas 1901, a motor caught fire on an arriving train. The draught in the tunnel fanned the flames through the station, and six people died.",
+        "In the Second World War the docks were a target, and bombs hit the railway many times, but it was quickly mended to keep the docks working. In 1955 the plates that carried its track were found to need replacing, at a cost of about £2 million, more than the company had. The dismantlers moved in in September 1957. One of its carriages survives, on a rebuilt piece of the viaduct in the Museum of Liverpool, where it was the first object put in place."
       ]
     },
     {
@@ -59,6 +77,10 @@
     {
       "question": "Does Liverpool have trams?",
       "answer": "Not since 14 September 1957, when the last tram ran to Bowring Park. Merseytram, a new tram planned in the 2000s, was never built, and the city's rail network is Merseyrail's trains."
+    },
+    {
+      "question": "Does Liverpool have an underground?",
+      "answer": "Not a metro, but Merseyrail's trains run in tunnels under the city centre and under the river to Birkenhead. The tunnel under the Mersey opened in 1886. This site's map shows only Merseytram, the tram that was planned and never built."
     },
     {
       "question": "Why was Merseytram cancelled?",
@@ -146,6 +168,30 @@
     {
       "title": "Railnews: Trams may be back in favour, as DfT launches taskforce, 22 May 2026",
       "url": "https://www.railnews.co.uk/news/2026/05/22-trams-may-be-back-in.html"
+    },
+    {
+      "title": "en.wikipedia: Mersey Railway",
+      "url": "https://en.wikipedia.org/wiki/Mersey_Railway"
+    },
+    {
+      "title": "Grace's Guide: Mersey Railway",
+      "url": "https://www.gracesguide.co.uk/Mersey_Railway"
+    },
+    {
+      "title": "Science Museum Group: Mersey Railway",
+      "url": "https://collection.sciencemuseum.org.uk/people/ap27616/mersey-railway"
+    },
+    {
+      "title": "The Spectator, 28 December 1901: the fire at Dingle",
+      "url": "https://archive.spectator.co.uk/article/28th-december-1901/3/an-alarming-accident-attended-by-the-loss-of-six-l"
+    },
+    {
+      "title": "en.wikipedia: Dingle railway station",
+      "url": "https://en.wikipedia.org/wiki/Dingle_railway_station"
+    },
+    {
+      "title": "National Museums Liverpool: the first object in the Museum of Liverpool",
+      "url": "https://www.liverpoolmuseums.org.uk/stories/first-object-museum-of-liverpool"
     }
   ]
 }
