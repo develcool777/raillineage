@@ -37,6 +37,15 @@
       ]
     },
     {
+      "id": "trams",
+      "label": "The trams",
+      "title": "A thousand trams, and a farewell in the rain",
+      "paragraphs": [
+        "Above the Subway, Glasgow had trams. Horse trams began on 19 August 1872, run by a company on tracks the town laid. On 1 July 1894 the Corporation took them over and ran them itself. Its first electric route opened in 1898, and by 1902 the whole network was electric. By 1922 it had more than 1,000 trams on more than 100 route miles, most of them built at the Corporation's own works at Coplawhill.",
+        "After the war buses replaced the trams, route by route. The last route, from Auchenshuggle in the east end to Dalmuir, had its last ordinary day on 1 September 1962. The trams got a proper farewell: on 4 September a procession of 20 trams crossed the city in torrential rain, watched by a crowd put at a quarter of a million. Glasgow was the last city in Britain to give up its trams."
+      ]
+    },
+    {
       "id": "farewell",
       "label": "1977",
       "title": "The farewell that never happened",
@@ -86,6 +95,10 @@
       "answer": "After the orange trains of 1980. Nobody is sure who said it first, and people in Glasgow rarely use it."
     },
     {
+      "question": "Did Glasgow have trams?",
+      "answer": "Yes, from 19 August 1872 to 1962. At their peak there were more than 1,000 trams. The last ordinary service ran on 1 September 1962, and on 4 September a procession of 20 trams said goodbye. Glasgow was the last city in Britain to lose its trams."
+    },
+    {
       "question": "Are the trains driverless?",
       "answer": "Not yet. The new trains can run without a driver, and the operator plans to start in 2027."
     }
@@ -130,6 +143,22 @@
     {
       "title": "Wikipedia: St Enoch subway station",
       "url": "https://en.wikipedia.org/wiki/St_Enoch_subway_station"
+    },
+    {
+      "title": "TheGlasgowStory: Tramways, 1830s to 1914",
+      "url": "https://theglasgowstory.com/story/?id=TGSDD10"
+    },
+    {
+      "title": "TheGlasgowStory: Tramways, 1950s to the present day",
+      "url": "https://theglasgowstory.com/story/?id=TGSFD10"
+    },
+    {
+      "title": "Tramway Museum: 60 years since the end of Glasgow's trams, 2 September 2022",
+      "url": "https://www.tramway.co.uk/2022/09/02/60-years-since-the-end-of-glasgows-trams"
+    },
+    {
+      "title": "Wikipedia: Glasgow Corporation Tramways",
+      "url": "https://en.wikipedia.org/wiki/Glasgow_Corporation_Tramways"
     },
     {
       "title": "Will Tullett: the smell of the Glasgow Subway, 1896 to present",
