@@ -235,7 +235,7 @@
       "name": "Warsaw 2070",
       "names": {"pl":"Warszawa 2070"},
       "status": "concept",
-      "description": "A concept for Warsaw's metro in 2070, not a city plan: the city's whole plan of five lines, which its Strategy 2040+ now expects only in part by 2044, and the two additions that reach the most people per kilometre of what it leaves out, all within the city's limits. It adds 85 km in the 44 years to 2070, 1.9 km a year: a little under the pace the city plans to 2044 (M3 to Gocław, the whole of M4 and M2 to Ursus, some 36 km in 18 years), and faster than Warsaw has ever built (40 km in its first 27 years, 1995–2022, 1.5 km a year). M2 runs from Ursus Niedźwiadek to Marymont, under the Vistula from Bródno; M3 from Stadion Narodowy to Gocław and on under the river to Żwirki i Wigury; M5 from Ursus to Gocławek; M1 gains Plac Konstytucji and Muranów; and M4 runs from Wilanów to Myśliborska as designed in 2026, and on in the same direction into western Tarchomin and north through Nowodwory along Światowida and Modlińska, where 45,000 people live more than a kilometre from any station the city plans, from its depot at Polfa. A new line M6 runs north to south across the west, on the flat ground of the Bemowo plateau: from M1 at Młociny through Chomiczówka, Bemowo-Lotnisko and M2 at Bemowo to Jelonki, under the railway at Odolany, and M5 at Aleje Jerozolimskie, linking three lines without the centre and reaching some 87,000 people the city's plans leave more than a kilometre from a station, with a link to M2's depot at Karolin. Together they bring a station within 1 km of about 76% of Warsaw's people, against 40% today and 69% with the city's plans (by the 2021 census on a 100 m grid, as the crow flies).",
+      "description": "A concept for Warsaw's metro in 2070, not a city plan: the city's whole plan of five lines, which its Strategy 2040+ now expects only in part by 2044, the two additions that reach the most people per kilometre of what it leaves out, and a line to the airport, all within the city's limits. It adds 89 km in the 44 years to 2070, 2 km a year: about the pace the city plans to 2044 (M3 to Gocław, the whole of M4 and M2 to Ursus, some 36 km in 18 years), and faster than Warsaw has ever built (40 km in its first 27 years, 1995–2022, 1.5 km a year). M2 runs from Ursus Niedźwiadek to Marymont, under the Vistula from Bródno; M3 from Stadion Narodowy to Gocław and on under the river to Żwirki i Wigury; M5 from Ursus to Gocławek; M1 gains Plac Konstytucji and Muranów; and M4 runs from Wilanów to Myśliborska as designed in 2026, and on in the same direction into western Tarchomin and north through Nowodwory along Światowida and Modlińska, where 45,000 people live more than a kilometre from any station the city plans, from its depot at Polfa. A new line M6 runs north to south across the west, on the flat ground of the Bemowo plateau: from M1 at Młociny through Chomiczówka, Bemowo-Lotnisko and M2 at Bemowo to Jelonki, under the railway at Odolany, and M5 at Aleje Jerozolimskie, linking three lines without the centre and reaching some 87,000 people the city's plans leave more than a kilometre from a station, with a link to M2's depot at Karolin; and on through Raków to Chopin Airport, beside its railway station: few new residents, but an airport that handled 24 million passengers in 2025. Together they bring a station within 1 km of about 77% of Warsaw's people, against 40% today and 69% with the city's plans (by the 2021 census on a 100 m grid, as the crow flies).",
       "lines": {
         "m3": {"name":"M3","names":{"pl":"Linia M3"},"network":"metro","mode":"metro","color":"#00B050"},
         "m4": {"name":"M4","names":{"pl":"Linia M4"},"network":"metro","mode":"metro","color":"#FFC000"},
@@ -260,6 +260,8 @@
         "kanal-goclawski": {"name": "Gocław Canal", "names": {"pl": "Kanał Gocławski"}, "coordinate": [21.0697, 52.2312]},
         "karolin": {"name": "Karolin", "coordinate": [20.88622, 52.21704]},
         "lazurowa": {"name": "Lazurowa", "coordinate": [20.89828, 52.23854]},
+        "lopuszanska": {"name": "Łopuszańska", "coordinate": [20.95331, 52.19115]},
+        "lotnisko-chopina": {"name": "Chopin Airport", "names": {"pl": "Lotnisko Chopina"}, "coordinate": [20.97533, 52.16963]},
         "marsa": {"name": "Marsa", "coordinate": [21.121, 52.2344]},
         "minska": {"name": "Mińska", "coordinate": [21.07417, 52.25106]},
         "muranow": {"name": "Muranów", "coordinate": [20.99857, 52.25065]},
@@ -334,7 +336,8 @@
         {"line":"m5","stations":["dworzec-zachodni","smiglowca","aleje-jerozolimskie","wiktoryn"]},
         {"line":"m5","stations":["wiktoryn","skorosze","plac-tysiaclecia","ursus","szamoty"]},
         {"line":"m6","stations":["mlociny","chomiczowka","wroclawska","bemowo"]},
-        {"line":"m6","stations":["bemowo","jelonki","odolany","aleje-jerozolimskie"]}
+        {"line":"m6","stations":["bemowo","jelonki","odolany","aleje-jerozolimskie"]},
+        {"line":"m6","stations":["aleje-jerozolimskie","lopuszanska","lotnisko-chopina"]}
       ]
     },
     "deep-metro-1950s": {
