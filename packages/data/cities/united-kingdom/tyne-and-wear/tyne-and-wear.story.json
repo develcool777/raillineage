@@ -37,6 +37,15 @@
       ]
     },
     {
+      "id": "growing",
+      "label": "1982–1991",
+      "title": "A glued bridge and a forgotten branch",
+      "paragraphs": [
+        "In November 1982 the loop was complete. Trains from the coast now came into the city over the valley of the Ouseburn, a small river, on a new concrete viaduct 815 metres long that curves like an S. It was built from 1976 to 1979, and it was the first bridge of its kind in Britain to be made of concrete sections glued together with epoxy resin. South Shields followed in March 1984.",
+        "The line to the airport is older than it looks. It follows a branch railway to Ponteland that opened in 1905 and lost its passengers in 1929, after only 24 years, though goods trains used it until 1989. The Metro took over the first part of it as far as Bank Foot in May 1981, and on 17 November 1991 it reached Newcastle Airport."
+      ]
+    },
+    {
       "id": "buses",
       "label": "1986",
       "title": "When the buses stopped waiting for the trains",
@@ -98,6 +107,10 @@
     {
       "question": "Why does the Yellow line stop at Monument twice?",
       "answer": "Because the line crosses itself there. A train from St James stops at Monument, goes all the way round the coast, and comes back to Monument on other platforms before it goes on to South Shields."
+    },
+    {
+      "question": "Does the Metro go to Newcastle Airport?",
+      "answer": "Yes, since 17 November 1991. The Green line runs from the airport through the middle of Newcastle and on to South Hylton in Sunderland."
     },
     {
       "question": "Which station is the busiest?",
@@ -208,6 +221,22 @@
     {
       "title": "Place North East: the route to Washington",
       "url": "https://www.placenortheast.co.uk/route-revealed-for-tyne-and-wear-metros-washington-extension/"
+    },
+    {
+      "title": "Wikipedia: the Byker Viaduct",
+      "url": "https://en.wikipedia.org/wiki/Byker_Viaduct"
+    },
+    {
+      "title": "Structurae: the Byker Viaduct",
+      "url": "https://structurae.net/en/structures/byker-viaduct"
+    },
+    {
+      "title": "Wikipedia: the Ponteland Railway",
+      "url": "https://en.wikipedia.org/wiki/Ponteland_Railway"
+    },
+    {
+      "title": "Register of Closed Railways: Gosforth to Ponteland",
+      "url": "https://registerofclosedrailways.co.uk/line-sections-closed/1929/gosforth-south-jct-ponteland-ponteland-jct-darras-hall"
     }
   ]
 }
