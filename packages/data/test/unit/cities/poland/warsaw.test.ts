@@ -37,7 +37,7 @@ describe('Warsaw', () => {
     expect(played.cursor).toBe(played.steps);
   });
 
-  test.each(['under-construction', 'm1-infill', 'm3-first-stage', 'five-lines-2050', 'deep-metro-1950s', 'metropolitan-1927'])(
+  test.each(['under-construction', 'm1-infill', 'm3-first-stage', 'five-lines-2050', 'warsaw-2070', 'deep-metro-1950s', 'metropolitan-1927'])(
     'plays on through its %s plan, section by section',
     plan => {
       const played = playPlan(cityNetwork('warsaw'), planId(plan));
