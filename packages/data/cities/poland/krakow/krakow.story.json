@@ -28,6 +28,15 @@
       ]
     },
     {
+      "id": "fast-tram-grows",
+      "label": "Over the railway",
+      "title": "The fast tram grows above ground",
+      "paragraphs": [
+        "Outside the tunnel, the line kept growing. On 30 August 2015 the city opened a 2.19 km line in Płaszów, from Lipska Street to Wielicka Street, crossing the railway on a viaduct with stairs and a lift down to the platforms of Kraków Płaszów station. It was the last piece of the first fast-tram line, from Kurdwanów in the south through the tunnel to Krowodrza Górka in the north, and trams began using it the next day.",
+        "On 2 September 2023 the line was taken further north: a new route of about 5.5 km from Krowodrza Górka to Górka Narodowa, in the fast-growing north of the city. Its first passengers rode it on 4 September, the first day of the school year."
+      ]
+    },
+    {
       "id": "premetro",
       "label": "Referendum",
       "title": "Yes to a metro, then a tram in tunnels",
@@ -59,6 +68,10 @@
     {
       "question": "Does Kraków have a metro?",
       "answer": "No. Kraków has trams, including a fast tram that runs through a tunnel under the main station with two underground stops. Plans for a metro have been drawn since the 1960s, but none has been built."
+    },
+    {
+      "question": "What is the Kraków Fast Tram?",
+      "answer": "The tram route through the tunnel under the main station, opened in 2008. Since 2015 it has run from Kurdwanów in the south to Krowodrza Górka in the north, and since September 2023 on to Górka Narodowa."
     },
     {
       "question": "Why was the Kraków metro never built?",
@@ -101,6 +114,34 @@
       "url": "https://web.archive.org/web/20140623162633/http://www.metro.krakow.pl/stronysn/strona.php?idwyb=3"
     },
     { "title": "Wikipedia (Polish): Krakowski Szybki Tramwaj", "url": "https://pl.wikipedia.org/wiki/Krakowski_Szybki_Tramwaj" },
+    {
+      "title": "krakow.pl: the opening of the Lipska–Wielicka tram viaduct, press notice, August 2015",
+      "url": "https://www.krakow.pl/data/newsletterdp/37862.pdf"
+    },
+    {
+      "title": "Radio Kraków: the new viaduct is open, trams have started running, 30 August 2015",
+      "url": "https://www.radiokrakow.pl/aktualnosci/krakow/dzis-otwarcie-nowej-estakady-lipska-wielicka-od-jutra-beda-kursowac-tramwaje/"
+    },
+    {
+      "title": "Radio Kraków: in September trams will run over the Lipska–Wielicka viaduct, 2015",
+      "url": "https://www.radiokrakow.pl/aktualnosci/krakow/we-wrzesniu-tramwaje-pojada-estakada-lipska-wielicka-zdjecia-film/"
+    },
+    {
+      "title": "Inżynier Budownictwa: the Kraków Fast Tram line opened, 9 September 2015",
+      "url": "https://inzynierbudownictwa.pl/otwarcie-linii-krakowskiego-szybkiego-tramwaju/"
+    },
+    {
+      "title": "Radio Kraków: trams will run to Górka Narodowa from 4 September, 4 August 2023",
+      "url": "https://www.radiokrakow.pl/aktualnosci/krakow/od-4-wrzesnia-tramwaje-beda-kursowac-do-gorki-narodowej-w-krakowie"
+    },
+    {
+      "title": "Radio Kraków: the tram route to Górka Narodowa opened, 2 September 2023",
+      "url": "https://www.radiokrakow.pl/aktualnosci/krakow/uroczyscie-uruchomiono-trase-tramwajowa-do-gorki-narodowej-zdjecia"
+    },
+    {
+      "title": "Wikipedia (Polish): Tramwaje w Krakowie",
+      "url": "https://pl.wikipedia.org/wiki/Tramwaje_w_Krakowie"
+    },
     { "title": "Kraków BIP: the 2014 local referendum", "url": "https://www.bip.krakow.pl/?dok_id=60751" },
     { "title": "Wikipedia: 2014 Kraków referendum", "url": "https://en.wikipedia.org/wiki/2014_Krak%C3%B3w_referendum" },
     {
