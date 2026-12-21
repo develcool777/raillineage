@@ -10,12 +10,22 @@
       ]
     },
     {
+      "id": "white",
+      "label": "George White",
+      "title": "From trams to aeroplanes",
+      "paragraphs": [
+        "The man behind Bristol's trams was George White. He started as the tramway company's secretary, became its managing director in 1894 and its chairman in 1900, and stayed until his death in 1916. With the engineer James Clifton Robinson he brought the electric trams of 1895. From the 1890s the trams' main terminus was by St Augustine's Bridge, and the place was known as the Tramways Centre. Bristol still calls it the Centre.",
+        "On 19 February 1910 White started an aircraft company too, the British and Colonial Aeroplane Company, in two of the tram company's sheds at Filton, north of the city. Within months it was building the Boxkite biplane. The company became the Bristol Aeroplane Company, and aircraft work has gone on at Filton ever since."
+      ]
+    },
+    {
       "id": "blitz",
       "label": "The end",
       "title": "Stopped by a bomb in 1941",
       "paragraphs": [
         "After the First World War buses grew more popular. The trams' closure began in 1938, in phases, until the Second World War halted it.",
-        "On Good Friday, 11 April 1941, a German air raid destroyed St Philip's Bridge, next to the tramways' generating station, and cut the power to the whole network. The one tram still out that night, in Kingswood, was pushed by its crew and passers-by and freewheeled into its depot. Buses ran the next morning, and Bristol's trams never ran again."
+        "On Good Friday, 11 April 1941, a German air raid destroyed St Philip's Bridge, next to the tramways' generating station, and cut the power to the whole network. The one tram still out that night, in Kingswood, was pushed by its crew and passers-by and freewheeled into its depot. Buses ran the next morning, and Bristol's trams never ran again.",
+        "The same night, a bomb on Redcliffe Hill threw a length of tram rail over the houses and into the churchyard of St Mary Redcliffe. It is still there, stuck in the ground, with a plaque saying how narrowly the church escaped. One tram body survives too, kept at Aerospace Bristol in Filton."
       ]
     },
     {
@@ -65,6 +75,14 @@
       "answer": "On Good Friday, 11 April 1941, a German bomb destroyed St Philip's Bridge, next to the tramways' generating station, and cut the network's power. The trams were already being closed in favour of buses, and they never ran again."
     },
     {
+      "question": "Why is the middle of Bristol called the Centre?",
+      "answer": "It was the Tramways Centre. From the 1890s the trams' main terminus was there, by St Augustine's Bridge, where passengers changed between routes, and the shortened name stayed after the trams had gone."
+    },
+    {
+      "question": "What do Bristol's trams have to do with aircraft?",
+      "answer": "George White, who ran the tramway company, founded the British and Colonial Aeroplane Company on 19 February 1910, in two of the tram company's sheds at Filton. It became the Bristol Aeroplane Company, and Filton has worked on aircraft ever since."
+    },
+    {
       "question": "What was the Bristol Supertram?",
       "answer": "A light rail line the government backed in March 2001: 16.7 km with 16 stops, from Union Street in the centre via Temple Meads and Bristol Parkway to a park and ride at Aztec West."
     },
@@ -97,11 +115,57 @@
     { "title": "The Bristol Magazine: Anniversary of the silver rails", "url": "https://thebristolmag.co.uk/anniversary-of-the-silver-rails/" },
     { "title": "en.wikipedia: Bristol Tramways", "url": "https://en.wikipedia.org/wiki/Bristol_Tramways" },
     {
+      "title": "en.wikipedia: Sir George White, 1st Baronet",
+      "url": "https://en.wikipedia.org/wiki/Sir_George_White,_1st_Baronet"
+    },
+    {
+      "title": "Bristol Museums: Sir George White",
+      "url": "https://museums.bristol.gov.uk/narratives.php?irn=3054"
+    },
+    {
+      "title": "Bristol Museums: Tramway Centre, 1895 (negative P2510)",
+      "url": "https://museums.bristol.gov.uk/details.php?irn=162307"
+    },
+    {
+      "title": "en.wikipedia: The Centre, Bristol",
+      "url": "https://en.wikipedia.org/wiki/The_Centre,_Bristol"
+    },
+    {
+      "title": "en.wikipedia: Bristol Aeroplane Company",
+      "url": "https://en.wikipedia.org/wiki/Bristol_Aeroplane_Company"
+    },
+    {
+      "title": "Aerospace Bristol: Aviation visionary, Sir George White, remembered 100 years on, 23 November 2016",
+      "url": "https://aerospacebristol.org/news/2016/11/23/aviation-visionary-sir-george-white-remembered-100-years-on"
+    },
+    {
+      "title": "Aerospace Bristol: From tramsheds to aviation giants, 19 February 2025",
+      "url": "https://aerospacebristol.org/news/2025/2/19/from-tramsheds-to-aviation-giants-the-birth-of-british-and-colonial-aeroplane-company-115-years-ago"
+    },
+    {
+      "title": "Map your Bristol: Tram rail embedded in St Mary Redcliffe churchyard",
+      "url": "https://www.mapyourbristol.org.uk/media/tram-rail-embedded-st-mary-redcliffe-churchyard"
+    },
+    {
+      "title": "War Memorials Online: St Mary Redcliffe tram rail",
+      "url": "https://www.warmemorialsonline.org.uk/memorial/119457/"
+    },
+    {
+      "title": "Aerospace Bristol: Conserving the Bristol Tram, 25 February 2019",
+      "url": "https://aerospacebristol.org/news/2019/2/25/conserving-the-bristol-tram"
+    },
+    {
       "title": "Bristol Live: Why Bristol doesn't have trams, 4 November 2017",
       "url": "https://www.bristolpost.co.uk/news/history/why-bristol-doesnt-have-trams-724497"
     },
-    { "title": "en.wikipedia: Light rail in Bristol", "url": "https://en.wikipedia.org/wiki/Light_rail_in_Bristol" },
-    { "title": "en.wikipedia: Bristol Supertram", "url": "https://en.wikipedia.org/wiki/Bristol_Supertram" },
+    {
+      "title": "en.wikipedia: Light rail in Bristol",
+      "url": "https://en.wikipedia.org/wiki/Light_rail_in_Bristol"
+    },
+    {
+      "title": "en.wikipedia: Bristol Supertram",
+      "url": "https://en.wikipedia.org/wiki/Bristol_Supertram"
+    },
     {
       "title": "Light Rail Transit Association: Bristol (archived)",
       "url": "https://web.archive.org/web/20190914045319/http://www.lrta.org:80/bristol2.html"
@@ -114,7 +178,10 @@
       "title": "BBC News: City tram project to be dropped, 30 May 2004",
       "url": "https://news.bbc.co.uk/2/hi/uk_news/england/bristol/somerset/3760405.stm"
     },
-    { "title": "en.wikipedia: MetroBus (Bristol)", "url": "https://en.wikipedia.org/wiki/MetroBus_(Bristol)" },
+    {
+      "title": "en.wikipedia: MetroBus (Bristol)",
+      "url": "https://en.wikipedia.org/wiki/MetroBus_(Bristol)"
+    },
     {
       "title": "BBC News: Bristol's beleaguered Metrobus service finally launches, 29 May 2018",
       "url": "https://www.bbc.co.uk/news/uk-england-bristol-44254821"
