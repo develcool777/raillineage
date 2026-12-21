@@ -79,7 +79,8 @@
       "title": "Three stations ready, and two more lines",
       "paragraphs": [
         "Three new stations in the west, Lazurowa, Chrzanów and Karolin, are built. Their final checks began in November 2026, and the city expects the first passengers early in 2027.",
-        "The second line should grow at both ends after that: west towards Ursus, and from Bródno back under the Vistula to Marymont, on the first line. The third line, to Gocław, is being designed. The fourth would be the longest, with 23 stations over 26 km from Białołęka to Wilanów, and the first in Warsaw without drivers. Its route is still being tested with drills, and building has no start date."
+        "The second line should grow at both ends after that: west to Ursus, and from Bródno back under the Vistula to Marymont, on the first line. The three stations in Ursus are to be Ursus Północny, Posag 7 Panien and Ursus-Niedźwiadek, and their first designs were put out to tender in April 2026. The third line, to Gocław, is being designed. The fourth would be the longest, with 23 stations over 26 km from Białołęka to Wilanów, and the first in Warsaw without drivers. Its route is still being tested with drills, and building has no start date.",
+        "In December 2026 the city's draft strategy to 2040 and beyond said what it means to build by 2044: the two missing stations on the first line, the second line at both ends, the third line to Gocław, and the whole of the fourth. The third line's way on to Mokotów and the fifth line come later, and only if studies show they are worth building."
       ]
     }
   ],
@@ -111,6 +112,10 @@
     {
       "question": "Will Warsaw have a metro without drivers?",
       "answer": "That is the plan for the fourth line. It is still being designed."
+    },
+    {
+      "question": "Which metro lines will Warsaw build by 2044?",
+      "answer": "The city's draft strategy plans the first line's two missing stations, the second line out to Ursus and on to Marymont, the third line to Gocław, and the whole fourth line, from Białołęka to Wilanów. The fifth line comes later."
     }
   ],
   "sources": [
@@ -173,6 +178,14 @@
     {
       "title": "Metro Warszawskie: the line to Karolin is built",
       "url": "https://metro.waw.pl/aktualnosci/budowa-bemowskiego-odcinka-linii-m2-zakonczona-teraz-odbiory-techniczne-nowej-trasy/"
+    },
+    {
+      "title": "TVN24: a tender for the metro to Ursus",
+      "url": "https://tvn24.pl/tvnwarszawa/ursus/warszawa-metro-dojedzie-do-ursusa-miasto-oglosilo-przetarg-st9021377"
+    },
+    {
+      "title": "Architektura-Murator: the metro Warsaw plans by 2044",
+      "url": "https://architektura.muratorplus.pl/prezentacje/infrastruktura/kto-do-2044-r-dostanie-metro-a-kto-jeszcze-sobie-poczeka-nowe-plany-warszawy-aa-cGNE-u4mH-cfaA.html"
     },
     {
       "title": "Metro Warszawskie: the plan from Bródno to Marymont",
