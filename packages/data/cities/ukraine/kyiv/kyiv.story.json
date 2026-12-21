@@ -39,6 +39,15 @@
       ]
     },
     {
+      "id": "bridges",
+      "label": "The river",
+      "title": "Over the Dnipro, twice",
+      "paragraphs": [
+        "In 1965 the first line crossed the Dnipro on the Metro Bridge. It stands where Kyiv's first permanent bridge across the river, a chain bridge of 1853, stood until it was blown up in 1920. Trains run along a raised deck in the middle, with cars on lower decks either side. On the left bank the stations were built on the ground, not under it: Hidropark, on an island in the river, then Livoberezhna and Darnytsia. Chernihivska followed in 1968 and Lisova in 1979. In the west the line reached Sviatoshyn in 1971 and its end, Akademmistechko, in 2003.",
+        "The third line made the second crossing. The South Bridge was opened twice, in two countries: to cars on 25 December 1990, in the Soviet Union, and to the metro on 30 December 1992, in independent Ukraine. Its trains run between the roads, under a cover. The line reached Syrets in the north-west in 2004, and Chervonyi Khutir, among woods beside the line's depot, in 2008. The second line had reached Heroiv Dnipra in the north in 1982, and it reached Teremky in the south in 2013. That was the last new station to open."
+      ]
+    },
+    {
       "id": "names",
       "label": "Names",
       "title": "Stations that changed their names",
@@ -89,6 +98,10 @@
     {
       "question": "When will the metro to Vynohradar open?",
       "answer": "There is no opening date. The city plans to finish the main structures of the first two stations, Mostytska and Varshavska, in 2027."
+    },
+    {
+      "question": "Which Kyiv metro stations are above ground?",
+      "answer": "Six, all on the first line: Dnipro, at the end of the Metro Bridge, and on the left bank Hidropark, Livoberezhna, Darnytsia, Chernihivska and Lisova."
     },
     {
       "question": "Why do trains not stop at Lvivska Brama?",
@@ -175,6 +188,30 @@
     {
       "title": "Wikipedia: Hongyancun station",
       "url": "https://en.wikipedia.org/wiki/Hongyancun_station"
+    },
+    {
+      "title": "Wikipedia (in Ukrainian): the Metro Bridge",
+      "url": "https://uk.wikipedia.org/wiki/Міст_Метро"
+    },
+    {
+      "title": "Wikipedia: the Nicholas Chain Bridge",
+      "url": "https://en.wikipedia.org/wiki/Nicholas_Chain_Bridge"
+    },
+    {
+      "title": "GMK Center: Kyiv's bridges",
+      "url": "https://gmk.center/ua/posts/kiivski-mosti-istoriya-zastigla-v-metali-j-betoni/"
+    },
+    {
+      "title": "Wikipedia (in Ukrainian): the South Bridge",
+      "url": "https://uk.wikipedia.org/wiki/Південний_міст_(Київ)"
+    },
+    {
+      "title": "Wikipedia (in Ukrainian): the Sviatoshynsko-Brovarska line",
+      "url": "https://uk.wikipedia.org/wiki/Святошинсько-Броварська_лінія"
+    },
+    {
+      "title": "Wikipedia: the Obolonsko-Teremkivska line",
+      "url": "https://en.wikipedia.org/wiki/Obolonsko-Teremkivska_line"
     }
   ]
 }
