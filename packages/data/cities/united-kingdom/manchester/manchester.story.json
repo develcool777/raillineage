@@ -46,6 +46,15 @@
       ]
     },
     {
+      "id": "towns",
+      "label": "Out to the towns",
+      "title": "Old railways and new lines",
+      "paragraphs": [
+        "Like the first lines, many of the new ones took over old railways. The railway that ran from Manchester round through Oldham to Rochdale, the Oldham Loop, carried its last trains on 3 October 2009. Trams reached Oldham on 13 June 2012, at first along the old railway on the edge of the town. In January 2014 they left it to run through the streets of Oldham's centre, and two months later they reached the middle of Rochdale.",
+        "Other lines were new. The first, opened in 1999 and 2000, went west through Salford Quays, the city's old docks, to Eccles. The line to Manchester Airport opened on 3 November 2014, more than a year early, with 15 new stops on its way through Wythenshawe. The last of the new lines, to the Trafford Centre, opened seven months early, on Sunday 22 March 2020. The next evening the whole country was told to stay at home."
+      ]
+    },
+    {
       "id": "old-track",
       "label": "Repairs",
       "title": "New trams on very old track",
@@ -93,6 +102,10 @@
     {
       "question": "Does Manchester have an underground?",
       "answer": "No. A tunnel between Piccadilly and Victoria was planned in the 1970s and dropped in 1977. New studies for an underground line were agreed in 2026."
+    },
+    {
+      "question": "When did Metrolink reach Manchester Airport?",
+      "answer": "On 3 November 2014, more than a year earlier than planned. On the way its 15 new stops serve Wythenshawe."
     },
     {
       "question": "Why are Metrolink's platforms so high?",
@@ -171,6 +184,30 @@
     {
       "title": "Place North West: the underground study",
       "url": "https://www.placenorthwest.co.uk/funds-released-for-manchester-underground-transport-study/"
+    },
+    {
+      "title": "Wikipedia: the Oldham Loop line",
+      "url": "https://en.wikipedia.org/wiki/Oldham_Loop_Line"
+    },
+    {
+      "title": "Wikipedia: the Oldham and Rochdale line",
+      "url": "https://en.wikipedia.org/wiki/Oldham_and_Rochdale_Line"
+    },
+    {
+      "title": "Wikipedia: the Eccles line",
+      "url": "https://en.wikipedia.org/wiki/Eccles_Line"
+    },
+    {
+      "title": "Railnews: trams to Manchester Airport more than a year early",
+      "url": "https://www.railnews.co.uk/news/2014/10/14-launch-date-set-for-trams.html"
+    },
+    {
+      "title": "Greater Manchester Combined Authority: the Trafford Park line seven months early",
+      "url": "https://www.greatermanchester-ca.gov.uk/news/trafford-park-line"
+    },
+    {
+      "title": "Wikipedia: the Trafford Park line",
+      "url": "https://en.wikipedia.org/wiki/Trafford_Park_Line"
     }
   ]
 }
