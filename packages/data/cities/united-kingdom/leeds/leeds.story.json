@@ -1,6 +1,15 @@
 {
   "sections": [
     {
+      "id": "middleton",
+      "label": "Middleton Railway",
+      "title": "The first railway Act",
+      "paragraphs": [
+        "Leeds' railways began with coal. In 1758 Charles Brandling, who owned the pits at Middleton, south of the town, secured an Act of Parliament for a waggonway to carry his coal into Leeds: the first Act passed for building a railway. Horses pulled its waggons, and the cheaper coal helped Leeds grow into an industrial city.",
+        "In 1812 it became the first railway to work steam locomotives with commercial success. Its steward, John Blenkinsop, laid a toothed rail along one side of the track, and Matthew Murray built engines whose cog wheel gripped it, the first of them named Salamanca. Four were built for the line, and the last of them worked until 1835. The railway still runs: volunteers took over part of it in June 1960, and they run trains on it from Moor Road in Hunslet to this day."
+      ]
+    },
+    {
       "id": "tram",
       "label": "Origins",
       "title": "Electric trams from 1891",
@@ -61,6 +70,10 @@
       "answer": "No. Leeds' trams closed on 7 November 1959, and none of the schemes since has been built. A tram for West Yorkshire, linking Leeds and Bradford, is planned for the late 2030s."
     },
     {
+      "question": "What is the oldest railway in Leeds?",
+      "answer": "The Middleton Railway, founded in 1758 to carry coal from the pits at Middleton into Leeds: the first railway authorised by an Act of Parliament. In 1812 it was the first to use steam locomotives with commercial success, and it still runs, worked by volunteers since 1960."
+    },
+    {
       "question": "Why was Leeds Supertram cancelled?",
       "answer": "Its cost rose from £355 million in 2001 to £486 million. The government withdrew its funding in July 2004 and refused the scheme on 3 November 2005, after about £40 million had been spent."
     },
@@ -82,6 +95,26 @@
     }
   ],
   "sources": [
+    {
+      "title": "Middleton Railway: Our history",
+      "url": "https://middletonrailway.org.uk/our-history/"
+    },
+    {
+      "title": "en.wikipedia: Middleton Railway",
+      "url": "https://en.wikipedia.org/wiki/Middleton_Railway"
+    },
+    {
+      "title": "en.wikipedia: Salamanca (locomotive)",
+      "url": "https://en.wikipedia.org/wiki/Salamanca_(locomotive)"
+    },
+    {
+      "title": "Visit Leeds: Historic model locomotive donated to Middleton Railway, 27 May 2025",
+      "url": "https://www.visitleeds.co.uk/news/historic-model-locomotive-donated-to-middleton-railway/"
+    },
+    {
+      "title": "Brunel University London: Middleton Colliery Railway, 24 June 2025",
+      "url": "https://www.brunel.ac.uk/life/library/ArchivesAndSpecialCollections/News-and-events/News/Middleton-Colliery-Railway"
+    },
     { "title": "en.wikipedia: Leeds Corporation Tramways", "url": "https://en.wikipedia.org/wiki/Leeds_Corporation_Tramways" },
     {
       "title": "LRTA: Electric tramways of Yorkshire (archived)",
