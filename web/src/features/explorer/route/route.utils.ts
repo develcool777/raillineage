@@ -1,6 +1,7 @@
 import type { RouteInfo, RouteLegInfo, RouteStrength } from '@raillineage/network/facts.types';
 import { ROUTE_STRENGTHS } from '~/features/explorer/route/route.constants';
 import { counted } from '~/utils/format.utils';
+import type { StationNamer } from '~/utils/stationNames.types';
 
 /** A ride, one leg of a route. */
 type Ride = Extract<RouteLegInfo, { kind: 'ride' }>;
@@ -22,11 +23,15 @@ export const routeSummary = (route: RouteInfo): string => {
  * The lines are its bar's colours, and the steps name them.
  *
  * @param route - The way.
+ * @param names - How stations are named.
  * @returns "via Petra Radzinia", "via Lukianivska, Zoloti Vorota", or "Direct".
  */
-export const routeVia = (route: RouteInfo): string => {
-  const boarded = route.legs.filter((leg): leg is Ride => leg.kind === 'ride').slice(1);
-  return boarded.length > 0 ? `via ${boarded.map(ride => ride.stops[0]?.name).join(', ')}` : 'Direct';
+export const routeVia = (route: RouteInfo, names: StationNamer): string => {
+  const boarded = route.legs
+    .filter((leg): leg is Ride => leg.kind === 'ride')
+    .flatMap(ride => ride.stops.slice(0, 1))
+    .slice(1);
+  return boarded.length > 0 ? `via ${boarded.map(station => names(station).name).join(', ')}` : 'Direct';
 };
 
 /**

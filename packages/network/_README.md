@@ -47,9 +47,10 @@ share.
 
 Whatever names a station, a line or a plan does it as `Names`: its English `name`, and its
 `otherNames`, the network's other languages (`names`) by language code, those the same as the English
-left out (`namesOf`, `engine/names.utils.ts`, the one rule; `index.stationNames`, `index.stop` and
-`index.namedLine` give it on a date). Wherever one is named on its own, as a title, in a list or on the
-map, its other names are written with it; a sentence (a caption, "via A, B") names it in English.
+left out (`namesOf`, `engine/names.utils.ts`, the one rule; `index.stationNames` and `index.namedLine`
+give it on a date). An answer about stations gives each by its id, and decides nothing by a name: a
+station's names at a moment are an answer of their own (`FactsAt.names`, `NetworkFacts.namesAt`, both
+`timeline.names.ofStation`), and whoever shows it names it, and orders a list by name.
 
 **Plans.** `NetworkFacts.create(network, { plan })` builds one of the network's `plans` on it
 (`buildPlan` in `@raillineage/schema`). A plan is undated: the timeline puts its sections after every

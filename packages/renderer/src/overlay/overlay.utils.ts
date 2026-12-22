@@ -1,14 +1,14 @@
 import { channelsOf } from '@raillineage/core/color.utils';
 import { required } from '@raillineage/core/required.utils';
 import type { NetworkEngine } from '@raillineage/network/engine.service';
-import type { CoverageCells, ReachInfo, RouteInfo, Stop, Theme } from '@raillineage/network/facts.types';
+import type { CoverageCells, ReachInfo, RouteInfo, Theme } from '@raillineage/network/facts.types';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { StationId } from '@raillineage/schema/network.types';
 import { localNames } from '../layers/label.utils';
 import type { PointFeature, ReachStopProperties, ReachTrackFeature, RouteFeature, RouteStopProperties } from '../layers/snapshot.types';
 import { pointFeature } from '../layers/snapshot.utils';
 import { COVERAGE_ALPHA, UNCOVERED_ALPHA, UNCOVERED_COLOR } from './overlay.constants';
-import type { CoverageDrawing, RouteStopKind, RouteStopMark } from './overlay.types';
+import type { CoverageDrawing, RouteStopKind, RouteStopMark, StationNamer } from './overlay.types';
 
 /**
  * A route's track: each ride along its segments in its line's colour, each walk straight from one
@@ -26,7 +26,7 @@ export const routeTrack = (index: NetworkEngine['index'], route: RouteInfo | nul
         {
           type: 'Feature',
           properties: { color: '', walk: true },
-          geometry: { type: 'LineString', coordinates: [index.coordOf(leg.from.id), index.coordOf(leg.to.id)] },
+          geometry: { type: 'LineString', coordinates: [index.coordOf(leg.from), index.coordOf(leg.to)] },
         },
       ];
     }
@@ -38,18 +38,20 @@ export const routeTrack = (index: NetworkEngine['index'], route: RouteInfo | nul
   });
 
 /**
- * A route's stops, marked where they are.
+ * A route's stops, marked where they are and named.
  *
  * @param index - The network.
+ * @param names - Each station's names at the moment drawn.
  * @param route - The route, or `null`.
  * @param theme - The theme, for its lines' colours.
  * @returns Its stops; none without a route.
  */
-export const routeStops = (index: NetworkEngine['index'], route: RouteInfo | null, theme: Theme): PointFeature<RouteStopProperties>[] =>
+export const routeStops = (index: NetworkEngine['index'], names: StationNamer, route: RouteInfo | null, theme: Theme): PointFeature<RouteStopProperties>[] =>
   route
-    ? routeStopMarks(route, theme).map(mark =>
-        pointFeature(index.coordOf(mark.station), { kind: mark.kind, color: mark.color, name: mark.names.name, local: localNames(mark.names) }),
-      )
+    ? routeStopMarks(route, theme).map(mark => {
+        const named = names(mark.station);
+        return pointFeature(index.coordOf(mark.station), { kind: mark.kind, color: mark.color, name: named.name, local: localNames(named) });
+      })
     : [];
 
 /** Which mark a stop keeps when two legs give it one: a change outranks a stop passed, the end both; of two alike, the later (at a change, the line boarded). */
@@ -65,9 +67,9 @@ const RANK: Record<RouteStopKind, number> = { pass: 0, board: 1, end: 2 };
  */
 export const routeStopMarks = (route: RouteInfo, theme: Theme): RouteStopMark[] => {
   const marks = new Map<StationId, RouteStopMark>();
-  const mark = ({ id, ...names }: Stop, kind: RouteStopKind, color: string) => {
-    const known = marks.get(id);
-    if (!known || RANK[kind] >= RANK[known.kind]) marks.set(id, { station: id, names, kind, color });
+  const mark = (station: StationId, kind: RouteStopKind, color: string) => {
+    const known = marks.get(station);
+    if (!known || RANK[kind] >= RANK[known.kind]) marks.set(station, { station, kind, color });
   };
   for (const leg of route.legs) {
     if (leg.kind !== 'ride') continue;
@@ -108,30 +110,27 @@ export const reachTrack = (index: NetworkEngine['index'], reach: ReachInfo | nul
  * The stations a reach gets to, each in its band's colour and named with its time, the start first.
  *
  * @param index - The network.
+ * @param names - Each station's names at the moment drawn.
  * @param reach - The reach, or `null`.
  * @returns The stations; none without a reach.
  */
-export const reachStops = (index: NetworkEngine['index'], reach: ReachInfo | null): PointFeature<ReachStopProperties>[] =>
-  reach
-    ? [
-        pointFeature(index.coordOf(reach.from.id), {
-          color: bandColor(reach, 0),
-          label: reach.from.name,
-          local: localNames(reach.from),
-          minutes: 0,
-          origin: true,
-        }),
-        ...reach.stations.map(station =>
-          pointFeature(index.coordOf(station.id), {
-            color: bandColor(reach, station.band),
-            label: `${station.name} · ${Math.round(station.minutes)} min`,
-            local: localNames(station),
-            minutes: station.minutes,
-            origin: false,
-          }),
-        ),
-      ]
-    : [];
+export const reachStops = (index: NetworkEngine['index'], names: StationNamer, reach: ReachInfo | null): PointFeature<ReachStopProperties>[] => {
+  if (!reach) return [];
+  const from = names(reach.from);
+  return [
+    pointFeature(index.coordOf(reach.from), { color: bandColor(reach, 0), label: from.name, local: localNames(from), minutes: 0, origin: true }),
+    ...reach.stations.map(station => {
+      const named = names(station.id);
+      return pointFeature(index.coordOf(station.id), {
+        color: bandColor(reach, station.band),
+        label: `${named.name} · ${Math.round(station.minutes)} min`,
+        local: localNames(named),
+        minutes: station.minutes,
+        origin: false,
+      });
+    }),
+  ];
+};
 
 /**
  * The city's coverage as an image, a pixel to a cell: each cell in its band's colour, the rest of the

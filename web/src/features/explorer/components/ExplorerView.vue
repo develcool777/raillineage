@@ -55,10 +55,11 @@
             @back="store.GO_BACK"
             @fold="store.SET_PANEL_OPEN(false)" />
           <div class="min-h-0 flex-1 overflow-y-auto">
-            <StationView v-if="station" :station :directions="stationDirections" @station="store.WALK_TO" @line="store.PUSH_LINE" />
+            <StationView v-if="station" :station :directions="stationDirections" :names @station="store.WALK_TO" @line="store.PUSH_LINE" />
             <LineView
               v-else-if="lineDetails"
               :line="lineDetails"
+              :names
               :changes="lineChanges"
               :interchanges
               @station="store.PICK_STATION"
@@ -83,6 +84,7 @@
               :ends="routeStops"
               :aim="tools.routeAim"
               :found="foundRoutes"
+              :names
               @end="tools.SET_ROUTE_END"
               @aim="tools.AIM_ROUTE"
               @clear="tools.CLEAR_ROUTE"
@@ -94,6 +96,7 @@
               :stations
               :from="reachStop"
               :reach="foundReach"
+              :names
               @from="tools.SET_REACH_FROM"
               @station="store.PICK_STATION" />
             <CoverageSection
@@ -109,6 +112,7 @@
               :growth
               :hasHistory
               :records
+              :names
               :year="shownYear"
               @year="timeStore.SHOW_YEAR"
               @station="store.PICK_STATION"
@@ -285,6 +289,7 @@
   const { foundRoutes, foundReach, coverage, coverageHistory, boundaryState } = storeToRefs(tools);
   const {
     sections,
+    names,
     lineDetails,
     lineChanges,
     station,

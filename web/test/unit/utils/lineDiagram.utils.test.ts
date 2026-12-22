@@ -1,8 +1,8 @@
-import type { Stop } from '@raillineage/network/facts.types';
 import { stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import type { DiagramStop } from '~/utils/lineDiagram.types';
 import { lineDiagramOf } from '~/utils/lineDiagram.utils';
+import type { NamedStation } from '~/utils/stationNames.types';
 
 /**
  * Stops by their names, each its own id.
@@ -10,7 +10,7 @@ import { lineDiagramOf } from '~/utils/lineDiagram.utils';
  * @param names - Their names, in order.
  * @returns The stops.
  */
-const stops = (...names: string[]): Stop[] => names.map(name => ({ id: stationId(name), name, otherNames: [] }));
+const stops = (...names: string[]): NamedStation[] => names.map(name => ({ id: stationId(name), name, otherNames: [] }));
 
 /**
  * A diagram's run written out: each stop's name, its branches' after it in brackets.

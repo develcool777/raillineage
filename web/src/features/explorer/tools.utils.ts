@@ -12,7 +12,7 @@ import type { FoundRoutes, MapOverlay, RouteEnds, StationPick } from '~/features
  * @param id - The station's id, or a string that may be one, if there is either.
  * @returns Its id, or `null`.
  */
-export const stationIn = (facts: NetworkFacts | null, id: string | null | undefined): StationId | null => (id ? (facts?.findStation(id)?.id ?? null) : null);
+export const stationIn = (facts: NetworkFacts | null, id: string | null | undefined): StationId | null => (id ? (facts?.findStation(id) ?? null) : null);
 
 /**
  * A station a link names, kept by its id if the city has it, as the tools keep one through a network

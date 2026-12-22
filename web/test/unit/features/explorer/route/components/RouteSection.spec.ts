@@ -7,10 +7,12 @@ import { describe, expect, test, vi } from 'vitest';
 import { renderInApp } from '@test/support/component.utils';
 import RouteSection from '~/features/explorer/route/components/RouteSection.vue';
 import type { RouteStops } from '~/features/explorer/tools.types';
+import { namedStation, namedSummaries, stationNamerOf } from '~/utils/stationNames.utils';
 
 /** A network with several ways between two stations, today: its stations, and the ways from A to E, as the map finds them. */
 const today = NetworkFacts.create(routeNetwork()).today();
 const routes = today.routes(stationId('a'), stationId('e'));
+const names = stationNamerOf(today);
 
 /**
  * The Route tab, its ends as given, and what the map found between them.
@@ -21,12 +23,12 @@ const routes = today.routes(stationId('a'), stationId('e'));
  */
 const renderRoute = async (ends: RouteStops, found: { routes: typeof routes; shown: number | null } | null) => {
   const handlers = { onEnd: vi.fn(), onAim: vi.fn(), onClear: vi.fn(), onSwap: vi.fn(), onOption: vi.fn(), onStation: vi.fn() };
-  await renderInApp(RouteSection, { stations: today.stations(), ends, aim: 'from', found, ...handlers });
+  await renderInApp(RouteSection, { stations: namedSummaries(names, today.stations()), ends, aim: 'from', found, names, ...handlers });
   return { user: userEvent.setup(), ...handlers };
 };
 
 /** Both ends picked: A to E. */
-const PICKED: RouteStops = { from: routes[0]?.from ?? null, to: routes[0]?.to ?? null };
+const PICKED: RouteStops = { from: namedStation(names, stationId('a')), to: namedStation(names, stationId('e')) };
 
 describe('RouteSection', () => {
   test('asks for two stations until both are picked', async () => {

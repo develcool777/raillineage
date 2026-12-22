@@ -44,7 +44,7 @@
               <ul class="pb-2 pl-7" role="list">
                 <li v-for="station in group.stations" :key="station.id">
                   <ListRow class="h-7" @click="emit('station', station.id)">
-                    <NameLabel :names="station" inline class="text-default flex-1 text-xs" />
+                    <NameLabel :names="names(station.id)" inline class="text-default flex-1 text-xs" />
                     <span class="text-muted flex-none text-xs tabular-nums">{{ formatMinutes(station.minutes) }}</span>
                   </ListRow>
                 </li>
@@ -61,18 +61,21 @@
 </template>
 
 <script setup lang="ts">
-  import type { ReachInfo, Stop, StationSummary } from '@raillineage/network/facts.types';
+  import type { ReachInfo } from '@raillineage/network/facts.types';
   import type { StationId } from '@raillineage/schema/network.types';
   import { computed, ref, watch } from 'vue';
   import { formatMinutes, reachGroups } from '~/features/explorer/reach/reach.utils';
+  import type { NamedStation, NamedSummary, StationNamer } from '~/utils/stationNames.types';
 
   const props = defineProps<{
     /** The stations on the map on the date shown, to pick from. */
-    stations: StationSummary[];
+    stations: NamedSummary[];
     /** The station the reach starts at, once picked. */
-    from: Stop | null;
+    from: NamedStation | null;
     /** Every station reached from it, if any. */
     reach: ReachInfo | null;
+    /** How stations are named. */
+    names: StationNamer;
   }>();
   const emit = defineEmits<{ from: [station: StationId | null]; station: [station: StationId] }>();
 

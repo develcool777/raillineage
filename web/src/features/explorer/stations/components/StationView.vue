@@ -11,7 +11,7 @@
         <!-- A piece of the line, drawn as the line's view draws it: the stop before, this station, the stop after. The line sits over the rows' hover, under the dots. -->
         <ol v-for="(direction, place) in directions.get(line.id) ?? []" :key="place" class="relative mt-0.5 mb-1 ml-7.5" role="list">
           <span class="absolute top-3.5 bottom-3.5 left-2.25 w-1 rounded-full" :style="{ background: lineColor(line.color) }" />
-          <li v-for="row in stripAround(direction, station)" :key="row.id">
+          <li v-for="row in stripAround(direction, station.id, names)" :key="row.id">
             <span v-if="row.here" class="flex h-7 items-center gap-2.5 px-0.5" aria-current="location">
               <span class="flex w-4 flex-none justify-center">
                 <span
@@ -35,7 +35,7 @@
 
     <section v-if="station.transfers.length > 0">
       <h3 class="eyebrow text-muted pb-1">Change for</h3>
-      <StationLinks :stations="station.transfers" @station="emit('station', $event)" />
+      <StationLinks :stations="station.transfers" :names @station="emit('station', $event)" />
     </section>
 
     <section v-if="station.formerNames.length > 0">
@@ -53,10 +53,13 @@
   import type { LineId, StationId } from '@raillineage/schema/network.types';
   import { stripAround } from '~/features/explorer/stations/station.utils';
   import { lineColor } from '~/utils/format.utils';
+  import type { StationNamer } from '~/utils/stationNames.types';
 
   defineProps<{
-    /** The station: its names, lines and transfers. */
+    /** The station: its lines, transfers and former names. */
     station: StationInfo;
+    /** How stations are named. */
+    names: StationNamer;
     /** The stops either side of it on each of its lines, on the date shown, by line. */
     directions: Map<LineId, LineDirection[]>;
   }>();

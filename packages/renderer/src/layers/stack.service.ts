@@ -59,7 +59,7 @@ export class MapLayers {
       station => engine().index.coordOf(station),
       station => {
         const { cursor, time } = shown();
-        return engine().timeline.names.stop(station, cursor, time);
+        return engine().timeline.names.ofStation(station, cursor, time);
       },
       (first, second) => engine().index.compareLines(first, second),
     );

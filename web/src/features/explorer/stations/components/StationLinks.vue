@@ -5,7 +5,7 @@
         <span class="flex flex-none gap-0.5">
           <span v-for="line in station.lines" :key="line.id" class="h-1.5 w-3 rounded-full" :style="{ background: lineColor(line.color) }" :title="line.name" />
         </span>
-        <NameLabel :names="station" inline class="text-highlighted flex-1 text-sm font-medium" />
+        <NameLabel :names="names(station.id)" inline class="text-highlighted flex-1 text-sm font-medium" />
       </ListRow>
     </li>
   </ul>
@@ -15,10 +15,13 @@
   import type { TransferInfo } from '@raillineage/network/facts.types';
   import type { StationId } from '@raillineage/schema/network.types';
   import { lineColor } from '~/utils/format.utils';
+  import type { StationNamer } from '~/utils/stationNames.types';
 
   defineProps<{
     /** Each station with the lines' colours to show beside it. */
     stations: TransferInfo[];
+    /** How stations are named. */
+    names: StationNamer;
   }>();
   const emit = defineEmits<{ station: [station: StationId] }>();
 </script>

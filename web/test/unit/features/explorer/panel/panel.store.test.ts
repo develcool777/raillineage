@@ -19,7 +19,7 @@ describe('PanelStore', () => {
     openExplorer({ line: 'red', station: 'b' });
     useTimeStore().SET_TIME(timeAt({}));
     const panel = usePanelStore();
-    expect(panel.station?.name).toBe('B');
+    expect(panel.station?.id).toBe('b');
     expect(panel.panelTop.title).toEqual({ name: 'B', otherNames: [] });
     expect(panel.panelTop.backLabel).toBe('Red');
   });

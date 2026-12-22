@@ -1,4 +1,5 @@
 import type { RouteInfo, RouteLegInfo } from '@raillineage/network/facts.types';
+import type { StationId } from '@raillineage/schema/network.types';
 import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { ROUTE_STRENGTHS } from '~/features/explorer/route/route.constants';
@@ -14,7 +15,7 @@ import { rideSummary, routeDifference, routeStrengths, routeSummary, routeVia } 
 const ride = (lineName: string, stops: number): Extract<RouteLegInfo, { kind: 'ride' }> => ({
   kind: 'ride',
   line: { id: lineId(lineName.toLowerCase()), name: lineName, otherNames: [], color: { light: '#000000', dark: '#ffffff' } },
-  stops: Array.from({ length: stops + 1 }, (_, position) => ({ id: stationId(`s${position}`), name: `S${position}`, otherNames: [] })),
+  stops: Array.from({ length: stops + 1 }, (_, position) => stationId(`s${position}`)),
   minutes: stops * 2.4,
   km: stops,
 });
@@ -29,8 +30,8 @@ const ride = (lineName: string, stops: number): Extract<RouteLegInfo, { kind: 'r
  * @returns The route.
  */
 const routeOf = (legs: RouteLegInfo[], changes: number, best: RouteInfo['best'] = [], minutes = 20): RouteInfo => ({
-  from: { id: stationId('a'), name: 'A', otherNames: [] },
-  to: { id: stationId('z'), name: 'Z', otherNames: [] },
+  from: stationId('a'),
+  to: stationId('z'),
   legs,
   minutes,
   km: 11.6,
@@ -49,28 +50,12 @@ describe('RouteUtils', () => {
 
   describe('routeVia', () => {
     test('names where each ride after the first is boarded, a walk between them aside; a way with none is direct', () => {
-      const walk: RouteLegInfo = {
-        kind: 'walk',
-        from: { id: stationId('b'), name: 'B', otherNames: [] },
-        to: { id: stationId('g'), name: 'G', otherNames: [] },
-        minutes: 6,
-      };
-      const green = {
-        ...ride('Green line', 1),
-        stops: [
-          { id: stationId('g'), name: 'G', otherNames: [] },
-          { id: stationId('e'), name: 'E', otherNames: [] },
-        ],
-      };
-      const blue = {
-        ...ride('Blue line', 1),
-        stops: [
-          { id: stationId('e'), name: 'E', otherNames: [] },
-          { id: stationId('f'), name: 'F', otherNames: [] },
-        ],
-      };
-      expect(routeVia(routeOf([ride('Red line', 1), walk, green, blue], 2))).toBe('via G, E');
-      expect(routeVia(routeOf([ride('Red line', 3)], 0))).toBe('Direct');
+      const walk: RouteLegInfo = { kind: 'walk', from: stationId('b'), to: stationId('g'), minutes: 6 };
+      const green = { ...ride('Green line', 1), stops: [stationId('g'), stationId('e')] };
+      const blue = { ...ride('Blue line', 1), stops: [stationId('e'), stationId('f')] };
+      const names = (station: StationId) => ({ name: station.toUpperCase(), otherNames: [] });
+      expect(routeVia(routeOf([ride('Red line', 1), walk, green, blue], 2), names)).toBe('via G, E');
+      expect(routeVia(routeOf([ride('Red line', 3)], 0), names)).toBe('Direct');
     });
   });
 

@@ -90,11 +90,11 @@
                 :style="{ flexGrow: leg.minutes, background: leg.kind === 'ride' ? lineColor(leg.line.color) : undefined }" />
             </span>
             <span v-if="position === found.shown" class="text-default truncate text-xs">
-              {{ routeVia(route) }} <span class="text-dimmed tabular-nums">· {{ routeSummary(route) }}</span>
+              {{ routeVia(route, names) }} <span class="text-dimmed tabular-nums">· {{ routeSummary(route) }}</span>
             </span>
           </button>
           <!-- The way drawn opens to its steps, in the same card. -->
-          <RouteSteps v-if="position === found.shown" :route class="border-default border-t p-3" @station="emit('station', $event)" />
+          <RouteSteps v-if="position === found.shown" :route :names class="border-default border-t p-3" @station="emit('station', $event)" />
         </li>
       </ul>
 
@@ -104,23 +104,26 @@
 </template>
 
 <script setup lang="ts">
-  import type { RouteInfo, StationSummary } from '@raillineage/network/facts.types';
+  import type { RouteInfo } from '@raillineage/network/facts.types';
   import type { StationId } from '@raillineage/schema/network.types';
   import { computed } from 'vue';
   import { ROUTE_ENDS } from '~/features/explorer/route/route.constants';
   import { routeDifference, routeStrengths, routeSummary, routeVia } from '~/features/explorer/route/route.utils';
   import type { RouteEnds, RouteStops } from '~/features/explorer/tools.types';
   import { lineColor } from '~/utils/format.utils';
+  import type { NamedSummary, StationNamer } from '~/utils/stationNames.types';
 
   const props = defineProps<{
     /** The stations on the map on the date shown, to pick from. */
-    stations: StationSummary[];
+    stations: NamedSummary[];
     /** Where the route starts and ends, once picked. */
     ends: RouteStops;
     /** The end a station clicked on the map fills. */
     aim: keyof RouteEnds;
     /** The ways between them on the date shown, fastest first, and the one drawn; `null` while none is drawn. */
     found: { routes: RouteInfo[]; shown: number | null } | null;
+    /** How stations are named. */
+    names: StationNamer;
   }>();
   const emit = defineEmits<{
     end: [end: keyof RouteEnds, station: StationId | null];

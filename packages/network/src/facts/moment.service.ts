@@ -16,6 +16,7 @@ import type {
   LineDirection,
   LineInfo,
   NamedLine,
+  Names,
   NetworkRecords,
   NetworkStats,
   Playhead,
@@ -24,7 +25,6 @@ import type {
   RouteStrength,
   StationInfo,
   StationSummary,
-  Stop,
   TransferInfo,
 } from './facts.types';
 import { bandOf, byOpening, lineInfoOf, linesAsDrawn, reachedSegments, recordsOf } from './facts.utils.ts';
@@ -70,27 +70,35 @@ export class FactsAt {
   }
 
   /**
-   * The stations on the map, for a search: each with its names and its lines' colours.
+   * The stations on the map, for a search: each with its lines' colours.
    *
-   * @returns The stations a line calls at, by name.
+   * @returns The stations a line calls at.
    */
   public stations(): StationSummary[] {
-    const { cursor, time } = this.moment;
-    return [...this.timeline.stationsOnMap(cursor)]
-      .flatMap(station => {
-        const lines = this.timeline.linesCallingAt(station, cursor);
-        // A station the track passes but no line calls at is not one to look for.
-        if (lines.length === 0) return [];
-        const colors = lines.map(line => this.index.colorOf(line));
-        return [
-          {
-            ...this.timeline.names.stop(station, cursor, time),
-            // Lines sharing a colour show it once.
-            colors: [...new Map(colors.map(color => [`${color.light} ${color.dark}`, color])).values()],
-          },
-        ];
-      })
-      .toSorted((first, second) => first.name.localeCompare(second.name));
+    const { cursor } = this.moment;
+    return [...this.timeline.stationsOnMap(cursor)].flatMap(station => {
+      const lines = this.timeline.linesCallingAt(station, cursor);
+      // A station the track passes but no line calls at is not one to look for.
+      if (lines.length === 0) return [];
+      const colors = lines.map(line => this.index.colorOf(line));
+      return [
+        {
+          id: station,
+          // Lines sharing a colour show it once.
+          colors: [...new Map(colors.map(color => [`${color.light} ${color.dark}`, color])).values()],
+        },
+      ];
+    });
+  }
+
+  /**
+   * A station's names at the moment: a rename of the moment's day shows once its step has played.
+   *
+   * @param station - The station id.
+   * @returns Its names then.
+   */
+  public names(station: StationId): Names {
+    return this.timeline.names.ofStation(station, this.moment.cursor, this.moment.time);
   }
 
   /**
@@ -137,7 +145,7 @@ export class FactsAt {
     }));
     const named = this.timeline.names.namedOn(id, cursor, time);
     return {
-      ...this.index.stop(id, named),
+      id,
       lines: lines.toSorted(byOpening),
       // Only the names it had dropped by the moment.
       formerNames: (info.formerNames ?? []).filter(former => toTimestamp(former.until) <= named).map(former => ({ ...namesOf(former), until: former.until })),
@@ -155,11 +163,11 @@ export class FactsAt {
     const { cursor } = this.moment;
     const drawn = this.timeline.drawnAs(id, cursor);
     const lines = this.timeline.linesDrawnAs(drawn, cursor);
-    const branches = this.runsOf(lines).map(run => run.stops);
+    const branches = lineRuns(this.index, this.timeline, lines, cursor).map(run => run.stops);
     const info: LineInfo = lineInfoOf(this.index, drawn);
     return {
       ...info,
-      stations: new Set(branches.flatMap((run, position) => (position === 0 ? run : run.slice(1))).map(stop => stop.id)).size,
+      stations: new Set(branches.flatMap((run, position) => (position === 0 ? run : run.slice(1)))).size,
       km: lineLengthKm(this.index, this.timeline, lines, cursor),
       branches,
       changes: this.timeline.steps.filter(step => lines.some(line => stepChangesLine(step, line))).map(step => step.index),
@@ -175,7 +183,9 @@ export class FactsAt {
   public directions(station: StationId): Map<LineId, LineDirection[]> {
     const { cursor } = this.moment;
     return new Map(
-      this.timeline.linesCallingAt(station, cursor).map(line => [line, directionsAt(station, this.runsOf(this.timeline.linesDrawnAs(line, cursor)))] as const),
+      this.timeline
+        .linesCallingAt(station, cursor)
+        .map(line => [line, directionsAt(station, lineRuns(this.index, this.timeline, this.timeline.linesDrawnAs(line, cursor), cursor))] as const),
     );
   }
 
@@ -201,17 +211,16 @@ export class FactsAt {
   public routes(from: StationId, to: StationId): RouteInfo[] {
     const options = this.finder.options(from, to, this.moment.cursor);
     const fewest = Math.min(...options.map(route => route.changes));
-    const stop = (station: StationId) => this.stop(station);
     return options.map((route, position) => ({
-      from: stop(from),
-      to: stop(to),
+      from,
+      to,
       legs: route.legs.map(leg =>
         leg.kind === 'walk'
-          ? { kind: 'walk', from: stop(leg.from), to: stop(leg.to), minutes: leg.minutes }
+          ? { kind: 'walk', from: leg.from, to: leg.to, minutes: leg.minutes }
           : {
               kind: 'ride',
               line: this.index.namedLine(leg.line),
-              stops: leg.stops.map(stop),
+              stops: leg.stops,
               minutes: leg.minutes,
               km: leg.km,
             },
@@ -238,7 +247,7 @@ export class FactsAt {
     const minutes = this.finder.reach(from, cursor);
     if (minutes.size === 0) return null;
     // The search reaches stations soonest first, so they come in that order.
-    const stations = [...minutes].filter(([station]) => station !== from).map(([id, time]) => ({ ...this.stop(id), minutes: time, band: bandOf(time) }));
+    const stations = [...minutes].filter(([station]) => station !== from).map(([id, time]) => ({ id, minutes: time, band: bandOf(time) }));
     // Each open segment once, though several lines run on it.
     const open = new Map(
       this.index.lineSegments
@@ -246,7 +255,7 @@ export class FactsAt {
         .map(lineSegment => [lineSegment.segment.index, lineSegment.segment]),
     );
     const track = reachedSegments(minutes, open.values()).map(reached => ({ segment: reached.segment, band: bandOf(reached.minutes) }));
-    return { from: this.stop(from), stations, bands: REACH_BANDS, track };
+    return { from, stations, bands: REACH_BANDS, track };
   }
 
   /**
@@ -300,27 +309,7 @@ export class FactsAt {
     return this.index.transfersAt(station).flatMap(other => {
       const lines = this.timeline.linesCallingAt(other, this.moment.cursor);
       if (lines.length === 0) return [];
-      return [{ ...this.stop(other), lines: lines.map(line => this.index.namedLine(line)) }];
+      return [{ id: other, lines: lines.map(line => this.index.namedLine(line)) }];
     });
-  }
-
-  /**
-   * Lines' runs of track, their stops named as they were at the moment.
-   *
-   * @param lines - One line, or those drawn as one.
-   * @returns Each run's stops, and whether it runs one way.
-   */
-  private runsOf(lines: LineId[]): { stops: Stop[]; oneWay: boolean }[] {
-    return lineRuns(this.index, this.timeline, lines, this.moment.cursor).map(({ stops, oneWay }) => ({ stops: stops.map(stop => this.stop(stop)), oneWay }));
-  }
-
-  /**
-   * A station by its id and its name at the moment.
-   *
-   * @param station - The station id.
-   * @returns The stop.
-   */
-  private stop(station: StationId): Stop {
-    return this.timeline.names.stop(station, this.moment.cursor, this.moment.time);
   }
 }

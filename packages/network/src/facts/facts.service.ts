@@ -28,7 +28,6 @@ import type {
   NetworkChoice,
   NetworkSummary,
   PlanInfo,
-  Stop,
 } from './facts.types';
 import { lineInfoOf, planFacts, sketchOf } from './facts.utils.ts';
 import { FactsAt } from './moment.service.ts';
@@ -202,10 +201,10 @@ export class NetworkFacts {
    * address's station becomes one.
    *
    * @param id - The string.
-   * @returns The station's id and today's names, or `null`.
+   * @returns The station's id, or `null`.
    */
-  public findStation(id: string): Stop | null {
-    return isStationIn(this.index.network, id) ? this.index.stop(id) : null;
+  public findStation(id: string): StationId | null {
+    return isStationIn(this.index.network, id) ? id : null;
   }
 
   /**
@@ -268,8 +267,7 @@ export class NetworkFacts {
    * @returns Its names then.
    */
   public namesAt(station: StationId, playhead: Playhead): Names {
-    const { name, otherNames } = this.timeline.names.stop(station, playhead.cursor, playhead.time);
-    return { name, otherNames };
+    return this.timeline.names.ofStation(station, playhead.cursor, playhead.time);
   }
 
   /**

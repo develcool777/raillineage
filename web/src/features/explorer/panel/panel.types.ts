@@ -1,8 +1,9 @@
-import type { LineInfo, Names, Stop } from '@raillineage/network/facts.types';
+import type { LineInfo, Names } from '@raillineage/network/facts.types';
 import type { TimeState } from '@raillineage/renderer/transitMap.types';
 import type { Section } from '~/features/explorer/explorer.types';
 import type { RouteStops } from '~/features/explorer/tools.types';
 import type { NamedChange } from '~/utils/changes.types';
+import type { NamedStation } from '~/utils/stationNames.types';
 
 /** What the panel's top says: the view's title, a line of context, and the way back from a pushed view. */
 export type PanelTopContent = {
@@ -44,7 +45,7 @@ export type PlanSummary = { name: string; status: string; facts: string };
 export type PlanLegend = { name: string; color: string };
 
 /** What a section's dot is worked out from: a plan shown, a route's ends, a reach's start. */
-export type MarksInput = { planShown: boolean; routeEnds: RouteStops; reachFrom: Stop | null };
+export type MarksInput = { planShown: boolean; routeEnds: RouteStops; reachFrom: NamedStation | null };
 
 /** What a panel list lets its section do: bring a row into view. */
 export type PanelListHandle = {

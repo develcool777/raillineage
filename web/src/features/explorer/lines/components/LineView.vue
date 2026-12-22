@@ -6,12 +6,7 @@
     <template v-if="shown === 'stops'">
       <UEmpty v-if="line.branches.length === 0" icon="i-lucide-calendar-x" title="Not open yet" description="The line is not open on the date shown." />
       <!-- Its stops as its diagram draws them, each row opening its station. -->
-      <LineDiagram
-        v-else
-        :runs="line.branches"
-        :color="lineColor(line.color)"
-        :isInterchange="station => otherLines(station).length > 0"
-        :label="`${line.name} stops`">
+      <LineDiagram v-else :runs :color="lineColor(line.color)" :isInterchange="station => otherLines(station).length > 0" :label="`${line.name} stops`">
         <template #stop="{ stop, terminus, rejoins }">
           <ListRow class="-ms-2 gap-3" @click="emit('station', stop.id)">
             <NameLabel
@@ -35,13 +30,17 @@
 <script setup lang="ts">
   import type { LineDetails, NamedLine } from '@raillineage/network/facts.types';
   import type { StationId } from '@raillineage/schema/network.types';
-  import { ref } from 'vue';
+  import { computed, ref } from 'vue';
   import type { NamedChange } from '~/utils/changes.types';
   import { lineColor } from '~/utils/format.utils';
+  import type { StationNamer } from '~/utils/stationNames.types';
+  import { namedStation } from '~/utils/stationNames.utils';
 
   const props = defineProps<{
     /** The line: its name, colour and stops. */
     line: LineDetails;
+    /** How stations are named. */
+    names: StationNamer;
     /** The changes that made the line. */
     changes: NamedChange[];
     /** The lines to be had at each station on the map, there or a transfer away, to mark the interchanges. */
@@ -50,6 +49,8 @@
   const emit = defineEmits<{ station: [station: StationId]; pickChange: [index: number] }>();
 
   const shown = ref<'stops' | 'history'>('stops');
+  /** Its runs of stops, named. */
+  const runs = computed(() => props.line.branches.map(run => run.map(station => namedStation(props.names, station))));
   /** The line's two lists. */
   const TABS = [
     { label: 'Stops', value: 'stops' as const },

@@ -148,11 +148,11 @@ export const lineSplits = (network: Network, hidden?: readonly string[]): string
  */
 export const closuresOn = (network: Network, date: string): string[] => {
   const facts = NetworkFacts.create(network, {});
-  return facts
-    .asOf(facts.playheads.on(toTimestamp(date)))
+  const then = facts.asOf(facts.playheads.on(toTimestamp(date)));
+  return then
     .closures()
     .map(
       ({ line, ends, since, until, wholeLine }) =>
-        `${line.id} ${ends.map(end => end.name).join(' – ')} ${since} → ${until ?? 'no date'}${wholeLine ? ', whole line' : ''}`,
+        `${line.id} ${ends.map(end => then.names(end).name).join(' – ')} ${since} → ${until ?? 'no date'}${wholeLine ? ', whole line' : ''}`,
     );
 };

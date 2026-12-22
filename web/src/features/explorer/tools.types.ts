@@ -1,5 +1,6 @@
-import type { RouteInfo, Stop } from '@raillineage/network/facts.types';
+import type { RouteInfo } from '@raillineage/network/facts.types';
 import type { StationId } from '@raillineage/schema/network.types';
+import type { NamedStation } from '~/utils/stationNames.types';
 
 /** What the map draws over the network for the panel's section: a route, a reach, or the city's coverage. */
 export type MapOverlay = 'route' | 'reach' | 'coverage';
@@ -8,7 +9,7 @@ export type MapOverlay = 'route' | 'reach' | 'coverage';
 export type RouteEnds = { from: StationId | null; to: StationId | null };
 
 /** A route's ends as the panel shows them: on the network shown, named on the date shown. */
-export type RouteStops = { from: Stop | null; to: Stop | null };
+export type RouteStops = { from: NamedStation | null; to: NamedStation | null };
 
 /** What a station clicked on the map does: opens, or is picked as a route's ends or a reach's start. */
 export type StationPick = { kind: 'open' } | { kind: 'route'; ends: RouteEnds } | { kind: 'reach'; from: StationId };

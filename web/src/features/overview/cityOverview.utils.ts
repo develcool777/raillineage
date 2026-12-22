@@ -5,6 +5,7 @@ import type { LineId, Network, StationId } from '@raillineage/schema/network.typ
 import type { CityStory } from '@raillineage/schema/story.types';
 import type { CityOverview, OverviewLine } from '~/features/overview/overview.types';
 import { changesByDecade, namedChangeOf } from '~/utils/changes.utils';
+import { namedStation, stationNamerOf } from '~/utils/stationNames.utils';
 
 // What the build's server works out (`server/api/overviews/`), apart from the page's own helpers
 // (`overview.utils.ts`): it asks the network alone, as a server knows no browser.
@@ -14,11 +15,12 @@ import { changesByDecade, namedChangeOf } from '~/utils/changes.utils';
  *
  * @param described - The network at the moment described.
  * @param line - The line.
- * @returns Its stops, track and runs.
+ * @returns Its stops, track and runs, its stops named.
  */
 const overviewLineOf = (described: FactsAt, line: LineId): OverviewLine => {
   const { id, name, otherNames, networkName, color, opened, stations, km, branches } = described.line(line);
-  return { id, name, otherNames, networkName, color, opened, stations, km, runs: branches };
+  const names = stationNamerOf(described);
+  return { id, name, otherNames, networkName, color, opened, stations, km, runs: branches.map(run => run.map(station => namedStation(names, station))) };
 };
 
 /**
