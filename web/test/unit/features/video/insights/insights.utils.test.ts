@@ -18,6 +18,8 @@ describe('InsightsUtils', () => {
       expect(insights.stationYears).toEqual(facts.growth().years.map(({ year, stations }) => ({ year, value: stations })));
       expect(insights.busiest).toEqual(facts.growth().busiest);
       expect(insights.lines.length).toBeGreaterThan(0);
+      // Named in the city's own language first, as the video names everything.
+      expect(insights.lines.find(line => line.id === 'red')).toMatchObject({ name: 'Червона лінія', otherNames: ['Red line'] });
       expect(insights.coverage?.info.name).toBe(AROUND_TINY.name);
       expect(insights.coverage?.years.length).toBeGreaterThan(0);
     });

@@ -59,8 +59,8 @@ export type StepInfo = {
   color: LineColor;
   /** The line it is about, its colour's: a station's first, as drawn then. */
   line: LineId;
-  /** That line's name as people say it: "Red line". */
-  lineName: string;
+  /** That line's names, as people say it ("Red line") and in the network's other languages; which leads is for whoever shows it. */
+  lineNames: Names;
   /** That line's name where it is a code short enough for a badge in its colour (a letter and a number, a letter alone); `null` where it is a word. */
   badge: string | null;
   /** The stations this step opens, in the order they appear. */

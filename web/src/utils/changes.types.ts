@@ -17,10 +17,12 @@ export type ChangeGlyph = 'opens' | 'service' | 'paused' | 'gone' | 'renamed' | 
 export type CaptionSize = 'site' | 'phone' | 'video' | 'short';
 
 /**
- * A change with its stations named, as the app shows it wherever it lists or captions one
- * (`namedChangeOf`): what it happened to, and the stations it opens, each as it was called then.
+ * A change named, as the app shows it wherever it lists or captions one (`namedChangeOf`): its line,
+ * what it happened to, and the stations it opens, each as it was called then, by the name the page leads with.
  */
 export type NamedChange = ChangeInfo & {
+  /** Its line's name: "Red line". */
+  lineName: string;
   /** What it happened to: "<station> – <station>", "<station>", "<old name> → <new name>", or the data's words. */
   title: string;
   /** The stations it opens, named, in the order they appear. */

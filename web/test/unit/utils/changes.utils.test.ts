@@ -96,7 +96,8 @@ describe('ChangesUtils', () => {
     });
 
     test("says each station by the name leading, its own in the city's language where that leads", () => {
-      expect(namedOfD('rename', 'local')).toMatchObject({ title: 'Старий Д → Д', stationNames: ['Д'] });
+      expect(namedOfD('rename', 'local')).toMatchObject({ lineName: 'Червона лінія', title: 'Старий Д → Д', stationNames: ['Д'] });
+      expect(namedOfD('rename')).toMatchObject({ lineName: 'Red line' });
     });
 
     test("says lines redrawn in the data's words", () => {

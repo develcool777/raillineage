@@ -1,10 +1,11 @@
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/network/coverage.constants';
 import type { NetworkFacts } from '@raillineage/network/facts.service';
 import type { CoverageInfo } from '@raillineage/network/facts.types';
+import { namesLed } from '@raillineage/network/names.utils';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import { INSIGHTS_DRAW_MS, INSIGHTS_LINES, INSIGHTS_PLACES, INSIGHTS_STAGGER_MS, INSIGHTS_START_MS } from '~/features/video/insights/insights.constants';
 import type { InsightsPanel, PanelMotion, PlanGain, VideoInsights } from '~/features/video/insights/insights.types';
-import { FADE_MS, SCENE_MS } from '~/features/video/video.constants';
+import { FADE_MS, SCENE_MS, VIDEO_NAME_LEAD } from '~/features/video/video.constants';
 import type { VideoScene } from '~/features/video/video.types';
 import type { Count } from '~/utils/count.types';
 import { countOf, shareNumberOf } from '~/utils/count.utils';
@@ -32,7 +33,7 @@ export const videoInsightsOf = (facts: NetworkFacts, boundary: CityBoundary | nu
     stationYears: built ? growthSeries(years, 'stations') : [],
     decades: built ? decades : [],
     busiest: built ? busiest : null,
-    lines: end.records(INSIGHTS_LINES).longest,
+    lines: end.records(INSIGHTS_LINES).longest.map(line => namesLed(line, VIDEO_NAME_LEAD)),
     coverage: measure && { info: measure.info(rest.cursor, COVERAGE_DEFAULT_METRES), years: built ? measure.history(COVERAGE_DEFAULT_METRES) : [] },
   };
 };
