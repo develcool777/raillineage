@@ -104,5 +104,16 @@ test.describe('Explorer', () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
       await expect(page.getByRole('dialog', { name: 'Panel' })).toBeAttached();
     });
+
+    test("ends an open section's list at the screen's foot, so its last row can be scrolled to", async ({ page }) => {
+      await openCity(page);
+      const sheet = page.getByRole('dialog', { name: 'Panel' });
+      await sheet.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Stations' }).click();
+      const list = sheet.locator('.overflow-y-auto').first();
+      await expect(list).toBeVisible();
+
+      // Polled: the sheet slides up to its snap before it rests there.
+      await expect.poll(() => list.evaluate(element => element.getBoundingClientRect().bottom - window.innerHeight)).toBeLessThanOrEqual(0);
+    });
   });
 });
