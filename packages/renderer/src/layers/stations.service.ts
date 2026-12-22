@@ -20,7 +20,7 @@ import {
   SOURCES,
   CARD_IMAGE,
 } from './ids.constants';
-import { goneLabel, goneLabelFeatures, othersOf, RENAMED, stationCardLabel, stationLabel, struckThrough } from './label.utils';
+import { goneLabel, goneLabelFeatures, othersOf, stationCardLabel, stationLabel } from './label.utils';
 import { MapLayer } from './layer.service';
 import { pauseBarsImage } from './pauses.utils';
 import type { PointFeature, PulseLook, PulseProperties, StationLines, StationLook, StationProperties } from './snapshot.types';
@@ -52,8 +52,8 @@ const keyOf = (values: object): string =>
  */
 const lookOf = (name: string, unset = 1): ExpressionSpecification => ['coalesce', ['feature-state', name], unset];
 
-/** A station opening or closing of its own in the step playing: its card says what it does, in place of its label; one renamed keeps its label, which changes (`stationLabel`). */
-const CARDED: ExpressionSpecification = ['all', ['!=', ['get', 'change'], ''], ['!', RENAMED]];
+/** A station changing of its own in the step playing, closing, back or renamed: its card says what it does, in place of its label. */
+const CARDED: ExpressionSpecification = ['!=', ['get', 'change'], ''];
 
 /** Labels the step playing marks, new, renamed or closing with their line, at any zoom; those opening or closing of their own have cards. */
 const MARKED: ExpressionSpecification = ['all', ['any', ['get', 'highlighted'], ['get', 'closing']], ['!', CARDED]];
@@ -193,7 +193,8 @@ export class StationLayer extends MapLayer {
       layout: { ...label, 'text-allow-overlap': true, 'text-ignore-placement': true },
       paint: { 'text-halo-width': 1.5 },
     });
-    // A station's card: its text on a box that fits it, beside the dot, over every other label.
+    // A station's card: its text on a box that fits it, beside the dot, over every other label; a renamed
+    // station's centred, its arrow between its names.
     this.addImage(CARD_IMAGE.id, cardImage);
     this.map.addLayer({
       id: LAYERS.stationCards,
@@ -204,7 +205,7 @@ export class StationLayer extends MapLayer {
         ...label,
         'text-size': byZoom(15, 19),
         'text-offset': [1.6, 0],
-        'text-justify': 'left',
+        'text-justify': ['case', ['==', ['get', 'changeKind'], 'rename'], 'center', 'left'],
         'text-line-height': 1.3,
         'text-allow-overlap': true,
         'text-ignore-placement': true,
@@ -377,6 +378,7 @@ export class StationLayer extends MapLayer {
       const opacity = clamp(age * 3, 0, 1) * (frame.fading.get(station) ?? 1);
       const out = frame.outOfService.get(station) ?? 0;
       const names = this.namesOf(station);
+      const former = change?.formerAt ? this.namesOf(station, change.formerAt) : null;
       features.push({
         feature: pointFeature(this.coordOf(station), {
           id: station,
@@ -387,7 +389,8 @@ export class StationLayer extends MapLayer {
           highlighted,
           change: change?.said ?? '',
           changeKind: change?.kind ?? '',
-          formerName: change?.formerAt ? struckThrough(this.namesOf(station, change.formerAt).name) : '',
+          formerName: former?.name ?? '',
+          formerOthers: former ? othersOf(former) : '',
           closing: closing || suspending,
           planned: frame.planned.has(station),
           status: frame.statuses.get(station) ?? '',

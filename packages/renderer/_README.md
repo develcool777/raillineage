@@ -90,21 +90,23 @@ to be read (`BRIEF_SPELL_HOLD_SECONDS`): the return follows, as one event. A pla
 the map draws a plan (`planned` on its features). The player's `progress` is linear: each kind of step moves through its time its own way. Every label naming a station, a route's stop or a reach's, is written one way (`namedLabel`,
 `layers/label.utils.ts`): the name leading (`MapProps.nameLead`: English, or the city's own), under it
 its other names (the feature's `others`), smaller, in the basemap's italic and a shade softer
-(`otherNamesLabel`), so they read as the same name in another language. A station renamed shows the
-name it had, struck through, read at its step (`StationChange.formerAt`) and led the same way. A name sits right of its dot; one the map may leave out for want of room (a station's label, a
+(`otherNamesLabel`), so they read as the same name in another language. A name sits right of its dot; one the map may leave out for want of room (a station's label, a
 reach's, a route's passed stop) tries the other sides when that is taken (`NAME_SIDES`), so a crowded name
-moves rather than goes. A label names, no more: what a change does is its caption's to say. A station changing of its own, opening or closing on lines running
-through it, for good or for a spell, has a card instead while its change plays
+moves rather than goes. A label names, no more: what a change does is its caption's to say. A station changing of its own, closing on lines running
+through it, for good or for a spell, coming back, or renamed, has a card instead while its change plays
 (`stationCardLabel`, the `rt-station-cards` layer): its text on a box in the labels' halo colour, what
 it does over its name, in the network's words, as its caption says it (`StationChange`, from
 `stationChangesOf`: `CLOSES UNTIL 1926`, `REOPENS AFTER 11 YEARS`), in a colour for each kind
-(`Palette.changes`); its name large. A station renamed keeps its own label, which changes in place
-while its rename plays (`stationLabel`): its new name in the basemap's bold, the one it had struck
-through under it in the colour of a rename (`struckThrough`), then its name alone; a day's renames play
-one by one, each its own step. A station is named as the map shows the changes (`Player.shownAt`): those
+(`Palette.changes`); its name large. A renamed station's card reads down from what it was to what it
+is: the name it had and its other names, softer, read at its step (`StationChange.formerAt`) and led as
+every name is; a solid arrow (⬇) in the colour of a rename; its new name large, its other names under it;
+all centred, the arrow between the names (`text-justify`), where any other card is flush left.
+Written in the map's own font, no strike-through character, which the font draws lost in a letter's
+own crossbar (н, и). A day's renames play one by one, each its own step. A station opening on lines
+already running has no card: its name is new on the map, in the look every new station's has. A station is named as the map shows the changes (`Player.shownAt`): those
 done and the one playing once it is on the map, past the camera's lead-in (`Player.drawing`), so one renamed later the same day keeps its old name until its turn
-(`timeline.names`). The camera keeps room to the right of a change's cards and of a renamed
-station's label (`StepAnimation.cameraRoom`, `STATION_CARD_ROOM`); the box is one image MapLibre
+(`timeline.names`). The camera keeps room to the right of a change's cards
+(`StepAnimation.cameraRoom`, `STATION_CARD_ROOM`); the box is one image MapLibre
 colours and stretches round the text (`cardImage`, an SDF). A stretch's stations have no card, their
 change their line's, which its caption tells: while it plays they are named at any zoom, one closing
 named while its dot fades and a ring closes in on it, in the look every label has (`rt-new-labels`), so

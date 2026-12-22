@@ -293,16 +293,13 @@ const closeCaption = (step: CloseStep | SuspendStep, context: CaptionContext): C
 };
 
 /**
- * What a station does on its lines, as a caption says it.
+ * What a station does on lines running through it, as its card says it.
  *
- * @param step - A station's opening or closing.
- * @returns "opens", "reopens after 11 years", "closes", "closes until 1926", "closes for 3 weeks".
+ * @param step - A station's closing, or its return.
+ * @returns "reopens after 11 years", "closes", "closes until 1926", "closes for 3 weeks".
  */
-const stationVerb = (step: StationStep): string => {
+const stationVerb = (step: Exclude<StationStep, InfillStep>): string => {
   switch (step.kind) {
-    case 'infill': {
-      return 'opens';
-    }
     case 'stationResume': {
       return ['reopens', closedFor(step)].filter(said => said !== null).join(' ');
     }
@@ -451,16 +448,16 @@ export const captionOf = (step: Step, context: CaptionContext): StepInfo => {
 };
 
 /**
- * What a change does to each station it is about, in words, as its caption says it: a station opening
- * or closing on lines running through it, for good or for a spell; a station renamed,
- * with where the name it had is read. A change to a stretch, or to lines' colours, is about its line: none.
+ * What a change does to each station it is about, in words, as its card on the map says it: a station
+ * closing on lines running through it, for good or for a spell, or back; a station renamed, with where
+ * the name it had is read. A station opening, on a new stretch or on lines already running, has none:
+ * its name is new on the map; nor has a change to a stretch, or to lines' colours, which is its line's.
  *
  * @param step - The change.
  * @returns Its stations' changes, in the order it has them.
  */
 export const stationChangesOf = (step: Step): StationChange[] => {
   switch (step.kind) {
-    case 'infill':
     case 'stationResume':
     case 'stationClose':
     case 'stationSuspend': {
@@ -469,6 +466,7 @@ export const stationChangesOf = (step: Step): StationChange[] => {
     case 'rename': {
       return [{ station: step.station, kind: step.kind, said: RENAMED, formerAt: { cursor: step.index, time: step.time } }];
     }
+    case 'infill':
     case 'open':
     case 'resume':
     case 'close':

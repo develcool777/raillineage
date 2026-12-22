@@ -24,7 +24,7 @@ export type Palette = {
   /** A station's other names, in italic under the one leading: a shade softer than it. */
   otherNamesLabel: string;
   labelHalo: string;
-  /** What a station's card says it does, in a colour for each kind: opening, back, closing, for a spell, renamed. */
+  /** What a station's card says it does, in a colour for each kind: back, closing, for a spell, renamed. */
   changes: Record<StationChange['kind'], string>;
   /** Opacity of the blurred glow under every line. */
   glowOpacity: number;
