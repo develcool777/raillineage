@@ -14,10 +14,12 @@ import { factsOf, questionsOn } from '../../support/facts.utils';
  * @param date - The date shown.
  * @returns The closures, short.
  */
-const closedOn = (network: Network, date: string) =>
-  questionsOn(factsOf(network), toTimestamp(date))
+const closedOn = (network: Network, date: string) => {
+  const queries = questionsOn(factsOf(network), toTimestamp(date));
+  return queries
     .closures()
-    .map(({ kind, line, ends, since, until, wholeLine }) => ({ kind, line: line.id, ends: ends.map(end => end.name), since, until, wholeLine }));
+    .map(({ kind, line, ends, since, until, wholeLine }) => ({ kind, line: line.id, ends: ends.map(end => queries.names(end).name), since, until, wholeLine }));
+};
 
 /**
  * The tiny network with red away from B – C until mid-1914 and from C – D until 1915, both from the start of 1914.

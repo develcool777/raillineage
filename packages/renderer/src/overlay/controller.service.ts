@@ -1,7 +1,8 @@
 import { boundsOf } from '@raillineage/core/geometry.utils';
 import { engineOf } from '@raillineage/network/engine.utils';
-import type { Playhead } from '@raillineage/network/facts.types';
+import type { FactsAt } from '@raillineage/network/moment.service';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
+import type { StationId } from '@raillineage/schema/network.types';
 import type { PointFeature, ReachStopProperties, RouteFeature } from '../layers/snapshot.types';
 import { OPENING_MAX_ZOOM, ROUTE_NAME_ROOM, SELECTED_STATION_ZOOM, SELECT_FLY_MS } from '../transitMap.constants';
 import type { OverlayRequest, OverlayResult } from '../transitMap.types';
@@ -49,14 +50,17 @@ export class OverlayController {
     this.drawnAt = moment.cursor;
     if (boundary !== this.boundary && request?.kind === 'coverage') this.framed = null;
     this.boundary = boundary;
-    const drawing = this.workOut(request, boundary, moment);
+    const facts = this.parts.facts();
+    const then = facts.asOf(moment);
+    const drawing = this.workOut(request, boundary, then);
 
-    const { index } = engineOf(this.parts.facts());
+    const { index } = engineOf(facts);
+    const names = (station: StationId) => then.names(station);
     const { route, reach, coverage } = drawing;
     const routeLine = routeTrack(index, route, theme);
-    const reachStations = reachStops(index, reach);
+    const reachStations = reachStops(index, names, reach);
     this.overNetwork = routeLine.length > 0 || reachStations.length > 0;
-    routeLayer.update(routeLine, routeStops(index, route, theme));
+    routeLayer.update(routeLine, routeStops(index, names, route, theme));
     reachLayer.update(reachTrack(index, reach), reachStations);
     coverageLayer.update(coverage ? coverageDrawing(coverage.measure.cells(moment.cursor, coverage.metres), coverage.measure.boundary) : null);
     this.frame(request, drawing, routeLine, reachStations);
@@ -78,12 +82,11 @@ export class OverlayController {
    *
    * @param request - What the props ask for.
    * @param boundary - The city's outline, for coverage.
-   * @param moment - The moment shown.
+   * @param then - The network at the moment shown.
    * @returns The routes, the one shown, the reach and the coverage.
    */
-  private workOut(request: OverlayRequest | null, boundary: CityBoundary | null, moment: Playhead): OverlayDrawing {
+  private workOut(request: OverlayRequest | null, boundary: CityBoundary | null, then: FactsAt): OverlayDrawing {
     const facts = this.parts.facts();
-    const then = facts.asOf(moment);
     const routes = request?.kind === 'route' ? then.routes(request.from, request.to) : [];
     // The option asked for, or the last there is on this date.
     const shown = request?.kind === 'route' && routes.length > 0 ? Math.min(request.option, routes.length - 1) : null;

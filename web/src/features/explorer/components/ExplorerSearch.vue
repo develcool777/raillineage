@@ -24,15 +24,16 @@
 </template>
 
 <script setup lang="ts">
-  import type { LineInfo, StationSummary } from '@raillineage/network/facts.types';
+  import type { LineInfo } from '@raillineage/network/facts.types';
   import type { LineId, StationId } from '@raillineage/schema/network.types';
   import { computed, ref } from 'vue';
   import { CITIES } from '~/constants/city.constants';
   import { lineColor } from '~/utils/format.utils';
+  import type { NamedSummary } from '~/utils/stationNames.types';
 
   const props = defineProps<{
     /** The stations on the map on the date shown. */
-    stations: StationSummary[];
+    stations: NamedSummary[];
     /** The network's lines. */
     lines: LineInfo[];
     /** The city shown, left out of the cities. */

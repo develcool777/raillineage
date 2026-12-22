@@ -74,9 +74,10 @@ export type ChangeInfo = StepInfo & {
 };
 
 /**
- * A name as the app writes it: in English, then in the network's other languages, by language code,
- * those the same as the English left out. Wherever a station, line or plan is named on its own, as a
- * title, in a list or on the map, its other names are written under or beside it.
+ * Something's names: in English, and in the network's other languages, by language code, those the
+ * same as the English left out. Which leads, and how the others are written beside it, is for whoever
+ * shows them. A station is given by its id in every answer; its names at a moment are one answer of
+ * their own (`FactsAt.names`, `NetworkFacts.namesAt`), as a rename changes them.
  */
 export type Names = {
   name: string;
@@ -94,7 +95,8 @@ export type StationLineInfo = NamedLine & {
 };
 
 /** A station, for a station panel. */
-export type StationInfo = Stop & {
+export type StationInfo = {
+  id: StationId;
   lines: StationLineInfo[];
   /** The names it had before the date shown, oldest first. */
   formerNames: FormerNameInfo[];
@@ -109,7 +111,7 @@ export type FormerNameInfo = Names & { until: IsoDate };
 export type NamedLine = Names & { id: LineId; color: LineColor };
 
 /** A station to change to, and the lines it has on the date shown. */
-export type TransferInfo = Stop & { lines: NamedLine[] };
+export type TransferInfo = { id: StationId; lines: NamedLine[] };
 
 /**
  * Something closed for a while at a moment, to come back (`suspended` in the schema): a stretch of a
@@ -121,7 +123,7 @@ export type ClosureInfo = {
   /** The line, as drawn at the moment. */
   line: NamedLine;
   /** The stations where the stretch's track ends, in its order; the station itself, for a station. */
-  ends: Stop[];
+  ends: StationId[];
   /** The first day without its trains. */
   since: IsoDate;
   /** The day they return; `null` while nobody has said. */
@@ -141,13 +143,11 @@ export type LineInfo = Names & {
 };
 
 /** A station as a search lists it: on the map on the date shown. */
-export type StationSummary = Stop & {
+export type StationSummary = {
+  id: StationId;
   /** The colours of the lines that call there, in line order. */
   colors: LineColor[];
 };
-
-/** A station on a line or a route, by its id and its names on the date shown. */
-export type Stop = Names & { id: StationId };
 
 /** A line on the date shown, for a line's panel. */
 export type LineDetails = LineInfo & {
@@ -159,7 +159,7 @@ export type LineDetails = LineInfo & {
    * Its stops in the order it runs, as runs of track: the longest first, then each branch, whose
    * first stop is the station it leaves from. Empty when it is not open.
    */
-  branches: Stop[][];
+  branches: StationId[][];
   /** The changes that are part of its story, by their position in the timeline (`ChangeInfo.index`). */
   changes: number[];
 };
@@ -174,16 +174,16 @@ export type RouteLegInfo =
       /** The line ridden. */
       line: NamedLine;
       /** Its stops, from the one boarded at to the one left at. */
-      stops: Stop[];
+      stops: StationId[];
       minutes: number;
       km: number;
     }
-  | { kind: 'walk'; from: Stop; to: Stop; minutes: number };
+  | { kind: 'walk'; from: StationId; to: StationId; minutes: number };
 
 /** How to get from one station to another on the date shown. */
 export type RouteInfo = {
-  from: Stop;
-  to: Stop;
+  from: StationId;
+  to: StationId;
   legs: RouteLegInfo[];
   /** About how long it takes, changes and walks included. */
   minutes: number;
@@ -207,11 +207,11 @@ export type ReachBand = {
 };
 
 /** A station a reach gets to. */
-export type ReachStation = Stop & { minutes: number; band: number };
+export type ReachStation = { id: StationId; minutes: number; band: number };
 
 /** How far one can get from a station on the date shown, and how long it takes. */
 export type ReachInfo = {
-  from: Stop;
+  from: StationId;
   /** Every other station reached, soonest first. */
   stations: ReachStation[];
   /** The bands its stations are coloured in, soonest first. */
@@ -293,17 +293,18 @@ export type NetworkGrowth = { years: YearStats[]; decades: DecadeOpenings[]; bus
 /** The network's records on the date shown, each list longest or oldest first. */
 export type NetworkRecords = {
   /** The stations open longest, with the year each first opened. */
-  oldest: (Stop & { year: number })[];
+  oldest: { id: StationId; year: number }[];
   /** The stations most lines call at. */
-  busiest: (Stop & { lines: NamedLine[] })[];
+  busiest: { id: StationId; lines: NamedLine[] }[];
   /** The longest lines. */
   longest: (NamedLine & { km: number })[];
 };
 
 /** A stop one along a line, and the end of the line that way. */
-export type StopToward = Stop & {
+export type StopToward = {
+  id: StationId;
   /** The last stop that way; `null` when it is that stop. */
-  towards: string | null;
+  towards: StationId | null;
 };
 
 /** The stops either side of a station on a run of a line: none past an end. */

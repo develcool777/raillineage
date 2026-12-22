@@ -1,9 +1,9 @@
-import type { Stop } from '@raillineage/network/facts.types';
 import type { StationId } from '@raillineage/schema/network.types';
 import type { DiagramStop } from '~/utils/lineDiagram.types';
+import type { NamedStation } from '~/utils/stationNames.types';
 
 /** A stop as the diagram is put together, before what it is is known. */
-type Placed = { stop: Stop; branches: Placed[][] };
+type Placed = { stop: NamedStation; branches: Placed[][] };
 
 /** A stop placed, with the run it is on. */
 type Place = { run: Placed[]; placed: Placed };
@@ -17,7 +17,7 @@ type Place = { run: Placed[]; placed: Placed };
  * @param runs - The line's runs of track, the longest first, then each branch, whose first stop is the station it leaves from.
  * @returns The runs of their own, and every stop placed, in the order placed.
  */
-const placedOf = (runs: Stop[][]): { roots: Placed[][]; places: Place[] } => {
+const placedOf = (runs: NamedStation[][]): { roots: Placed[][]; places: Place[] } => {
   const roots: Placed[][] = [];
   const places: Place[] = [];
   for (const run of runs) {
@@ -41,7 +41,7 @@ const placedOf = (runs: Stop[][]): { roots: Placed[][]; places: Place[] } => {
  * @param runs - The line's runs of track, the longest first, then each branch, whose first stop is the station it leaves from.
  * @returns Its diagrams: the line's, then any run apart from it.
  */
-export const lineDiagramOf = (runs: Stop[][]): DiagramStop[][] => {
+export const lineDiagramOf = (runs: NamedStation[][]): DiagramStop[][] => {
   const { roots, places } = placedOf(runs);
   /** Each station's first stop placed: a run ending at a station placed before comes back to the line. */
   const first = new Map<StationId, Placed>();

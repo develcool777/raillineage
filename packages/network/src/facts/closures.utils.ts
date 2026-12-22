@@ -73,7 +73,7 @@ const soonestBack = ({ until: first }: ClosureInfo, { until: second }: ClosureIn
  * @returns Them in the lines' order, the soonest back first, those with no return dated last.
  */
 export const closuresAt = (index: NetworkIndex, timeline: Timeline, moment: Playhead): ClosureInfo[] => {
-  const { cursor, time } = moment;
+  const { cursor } = moment;
   const running = new Set(
     index.lineSegments.filter(lineSegment => timeline.isOpen(lineSegment, cursor)).map(lineSegment => timeline.drawnAs(lineSegment.line, cursor)),
   );
@@ -81,9 +81,7 @@ export const closuresAt = (index: NetworkIndex, timeline: Timeline, moment: Play
   const track = spellStretches(index, timeline, away, cursor).map(({ line, lineSegments, since, until }): ClosureInfo => ({
     kind: 'track',
     line: index.namedLine(line),
-    ends: inLineOrder(index, timeline, timeline.linesDrawnAs(line, cursor), since, stretchEnds(lineSegments)).map(station =>
-      timeline.names.stop(station, cursor, time),
-    ),
+    ends: inLineOrder(index, timeline, timeline.linesDrawnAs(line, cursor), since, stretchEnds(lineSegments)),
     since: toIsoDate(since),
     until: returnDay(until),
     wholeLine: !running.has(line),
@@ -98,7 +96,7 @@ export const closuresAt = (index: NetworkIndex, timeline: Timeline, moment: Play
       stations.set(`${drawn} ${station} ${spell.since} ${spell.until}`, {
         kind: 'station',
         line: index.namedLine(drawn),
-        ends: [timeline.names.stop(station, cursor, time)],
+        ends: [station],
         since: toIsoDate(spell.since),
         until: returnDay(spell.until),
         wholeLine: false,

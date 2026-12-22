@@ -8,9 +8,9 @@ import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 describe('NetworkIndex', () => {
   test('names a station by its former name until the day it changed', () => {
     const index = new NetworkIndex(tinyNetwork());
-    expect(index.stop(stationId('d'), toTimestamp('1924-12-31')).name).toBe('Old D');
-    expect(index.stop(stationId('d'), toTimestamp('1925-01-01')).name).toBe('D');
-    expect(index.stop(stationId('d')).name).toBe('D');
+    expect(index.stationNames(stationId('d'), toTimestamp('1924-12-31')).name).toBe('Old D');
+    expect(index.stationNames(stationId('d'), toTimestamp('1925-01-01')).name).toBe('D');
+    expect(index.stationNames(stationId('d')).name).toBe('D');
   });
 
   test('cuts a line out of its gaps, the pieces either side apart, a suspension still linking its periods', () => {
@@ -52,7 +52,7 @@ describe('NetworkIndex', () => {
     const index = new NetworkIndex(tinyNetwork());
     expect(index.stationNames(stationId('d'))).toEqual({ name: 'D', otherNames: ['Д'] });
     expect(index.stationNames(stationId('d'), toTimestamp('1924-12-31'))).toEqual({ name: 'Old D', otherNames: ['Старий Д'] });
-    expect(index.stop(stationId('c'))).toEqual({ id: 'c', name: 'C', otherNames: [] });
+    expect(index.stationNames(stationId('c'))).toEqual({ name: 'C', otherNames: [] });
     expect(index.lineName(lineId('red'))).toBe('Red line');
     expect(index.namedLine(lineId('red'))).toEqual({ id: 'red', name: 'Red line', otherNames: ['Червона лінія'], color: index.colorOf(lineId('red')) });
   });

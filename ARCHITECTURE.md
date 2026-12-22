@@ -56,18 +56,20 @@ facts.planOnly; // never built: only plans
 facts.plans(); // every plan, with what it would add
 facts.summary(); // the city summed up, for a list of cities: what today().stats() counts (a network never built: its first plan whole)
 facts.sketch(); // each line's track open today (a network never built: its first plan's), for a picture
-facts.findStation(id);
+facts.findStation(id); // a string from outside as a station's id, or null
 facts.findLine(id); // a string from outside (an address) as an id: { id, name }, or null
 facts.stationOfCity(id); // the same among what the city has, whatever is hidden now: what a link is kept by
 facts.lines();
 facts.changes();
 facts.change(index);
+facts.namesAt(station, playhead); // a station's names then: what a caption's stations are named by
 facts.growth();
 facts.hasHistory();
 facts.today(); // the questions below, for today
 facts.built(); // the same, for the network as it stands: today, or one never built, its first plan whole
 const then = facts.asOf(time); // a FactsAt; time: a Playhead { cursor, time, progress }, as the map's `time` event gives it
-then.stations();
+then.stations(); // the stations on the map, by id, with their lines' colours
+then.names(station); // a station's names then: every answer gives a station by its id, and this names it
 then.station(id);
 then.interchanges(); // the lines to be had at each station, there or a transfer away
 then.line(id);
@@ -231,7 +233,11 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   renderer's: a city's test reads the raw network only as the renderer's playback hands it over.
   Every answer at a moment says what the map draws then: a line drawn as another (`LineAlias`) is that line, in a
   station, a route (with no change between them), a line and the records (`Timeline.drawnAs`). No
-  answer takes a theme: a line's colour is a `LineColor` in both, and what shows it picks one. `web` keeps presentation: formatting, grouping, the search.
+  answer takes a theme: a line's colour is a `LineColor` in both, and what shows it picks one. No answer
+  names a station either: it gives the station's id, and its names at a moment are an answer of their
+  own (`FactsAt.names`, `NetworkFacts.namesAt`), which `web` names it by in one place (`stationNamerOf`,
+  `utils/stationNames.utils.ts`), so how a name is shown, and the order a list goes in by name, are
+  decided there. `web` keeps presentation: formatting, grouping, the search.
 - **The renderer has no UI and no facts.** Controls, captions and panels are Nuxt UI components in
   `web`; the renderer takes props, commands and listeners (`transitMap.types.ts`, `ARCHITECTURE.md`)
   and never imports Vue. A setting it shows is a prop, never a `setX` method.

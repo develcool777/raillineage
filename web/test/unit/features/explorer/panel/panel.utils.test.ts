@@ -49,8 +49,6 @@ const sectionInput = (overrides: Partial<SectionTopInput>): SectionTopInput => (
 
 const STATION: StationInfo = {
   id: stationId('centre'),
-  name: 'Centre',
-  otherNames: [],
   lines: [
     { id: lineId('blue'), name: 'Blue', otherNames: [], color: { light: '#0000ff', dark: '#0000ff' }, opened: '1950-03-01', calls: true },
     { id: lineId('red'), name: 'Red', otherNames: [], color: { light: '#ff0000', dark: '#ff0000' }, opened: '1900-06-01', calls: true },
@@ -62,7 +60,7 @@ const STATION: StationInfo = {
 describe('PanelUtils', () => {
   describe('stationTop', () => {
     test('says when its first line called there, and its lines’ colours', () => {
-      expect(stationTop(STATION, 'Lines')).toEqual({
+      expect(stationTop(STATION, { name: 'Centre', otherNames: [] }, 'Lines')).toEqual({
         title: { name: 'Centre', otherNames: [] },
         context: 'opened 1900',
         dots: ['light-dark(#0000ff, #0000ff)', 'light-dark(#ff0000, #ff0000)'],
@@ -70,8 +68,8 @@ describe('PanelUtils', () => {
       });
     });
 
-    test('titles it with its names in other languages too, the context its own', () => {
-      const top = stationTop({ ...STATION, otherNames: ['Центр'] }, 'Lines');
+    test('titles it with its names as shown, in other languages too, the context its own', () => {
+      const top = stationTop(STATION, { name: 'Centre', otherNames: ['Центр'] }, 'Lines');
       expect(top.title).toEqual({ name: 'Centre', otherNames: ['Центр'] });
       expect(top.context).toBe('opened 1900');
     });
@@ -81,12 +79,12 @@ describe('PanelUtils', () => {
         ...STATION,
         lines: [{ id: lineId('green'), name: 'Green', otherNames: [], color: { light: '#00ff00', dark: '#00ff00' }, opened: null, calls: false }],
       };
-      expect(stationTop(planned, 'Plans').context).toBe('planned');
+      expect(stationTop(planned, { name: 'Centre', otherNames: [] }, 'Plans').context).toBe('planned');
     });
   });
 
   describe('lineTop', () => {
-    const details: LineDetails = { ...line('red', 1900), stations: 12, km: 9.6, branches: [[{ id: stationId('a'), name: 'A', otherNames: [] }]], changes: [] };
+    const details: LineDetails = { ...line('red', 1900), stations: 12, km: 9.6, branches: [[stationId('a')]], changes: [] };
 
     test('gives its size while it is open', () => {
       expect(lineTop(details, 'Lines')).toEqual({

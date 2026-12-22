@@ -14,7 +14,7 @@ import {
   openLineOf,
   openStationOf,
   railSectionOf,
-  viewIn,
+  isViewIn,
   walkedTo,
   withStation,
   withoutStations,
@@ -171,7 +171,7 @@ export const useExplorerStore = defineStore(STORE_IDS.EXPLORER, () => {
     const line = asked.line === undefined ? null : (facts?.findLine(asked.line) ?? null);
     const station = asked.station === undefined ? null : (facts?.findStation(asked.station) ?? null);
     section.value = asked.section ?? openingSection.value;
-    views.value = [...(line ? [{ kind: 'line' as const, id: line.id }] : []), ...(station ? [{ kind: 'station' as const, id: station.id }] : [])];
+    views.value = [...(line ? [{ kind: 'line' as const, id: line.id }] : []), ...(station ? [{ kind: 'station' as const, id: station }] : [])];
     layout.OPEN();
     mapOnly.value = asked.mapOnly;
     panelOpen.value = asked.panelOpen;
@@ -193,7 +193,7 @@ export const useExplorerStore = defineStore(STORE_IDS.EXPLORER, () => {
   const remade = (moment: Moment | null) => {
     timeStore.ARRIVE(moment);
     const facts = network.facts;
-    views.value = views.value.filter(open => facts && viewIn(facts, open));
+    views.value = views.value.filter(open => facts && isViewIn(facts, open));
   };
   /**
    * Shows another plan, or the network as built, on the same page and map, where it rests: the plan

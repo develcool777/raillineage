@@ -124,16 +124,16 @@ export const recordsOf = (source: RecordsSource, count: number, moment: Playhead
   const oldest = [...stations.keys()]
     .flatMap(station => {
       const year = firstYears.get(station);
-      return year === undefined ? [] : [{ ...timeline.names.stop(station, moment.cursor, moment.time), year }];
+      return year === undefined ? [] : [{ id: station, year }];
     })
-    .toSorted((first, second) => firstDifference(first.year - second.year, first.name.localeCompare(second.name)))
+    .toSorted((first, second) => firstDifference(first.year - second.year, first.id.localeCompare(second.id)))
     .slice(0, count);
   const busiest = [...stations]
     .map(([station, lines]) => ({
-      ...timeline.names.stop(station, moment.cursor, moment.time),
+      id: station,
       lines: [...lines].toSorted(index.compareLines).map(line => index.namedLine(line)),
     }))
-    .toSorted((first, second) => firstDifference(second.lines.length - first.lines.length, first.name.localeCompare(second.name)))
+    .toSorted((first, second) => firstDifference(second.lines.length - first.lines.length, first.id.localeCompare(second.id)))
     .slice(0, count);
   const longest = [...drawn]
     .toSorted(index.compareLines)

@@ -1,5 +1,6 @@
 import { toTimestamp } from '@raillineage/core/date.utils';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import type { StationId } from '@raillineage/schema/network.types';
 import { stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { LAYERS, NAME_SIDES, SOURCES } from '../../../src/layers/ids.constants';
@@ -12,11 +13,12 @@ import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { labelSections, mapColor, sectionLooks } from '../../support/label.utils';
 import { networkNow, playbackOf } from '../../support/playback.utils';
 
-/** How far one gets from A in 1955, when red runs A–B–C–D, and the network it is found on. */
+/** How far one gets from A in 1955, when red runs A–B–C–D, the network it is found on, and its stations' names then. */
 const reachFromA = () => {
   const playback = playbackOf(tinyNetwork());
   playback.player.seek(playback.facts.playheads.on(toTimestamp('1955-01-01')));
-  return { playback, reach: networkNow(playback).reach(stationId('a'))! };
+  const now = networkNow(playback);
+  return { playback, reach: now.reach(stationId('a'))!, names: (station: StationId) => now.names(station) };
 };
 
 describe('ReachLayer', () => {
@@ -54,9 +56,9 @@ describe('ReachLayer', () => {
     const fake = fakeMap();
     const layer = new ReachLayer(fake.map);
     layer.install(['Font']);
-    const { playback, reach } = reachFromA();
+    const { playback, reach, names } = reachFromA();
     const track = reachTrack(playback.index, reach);
-    layer.update(track, reachStops(playback.index, reach));
+    layer.update(track, reachStops(playback.index, names, reach));
     // The stand-in map checked what it was sent.
     expect(fake.sends.get(SOURCES.reachTrack)).toBe(1);
   });

@@ -17,15 +17,15 @@
 </template>
 
 <script setup lang="ts">
-  import type { Stop } from '@raillineage/network/facts.types';
   import type { StationId } from '@raillineage/schema/network.types';
   import { computed } from 'vue';
   import type { DiagramRow } from '~/utils/lineDiagram.types';
   import { lineDiagramOf } from '~/utils/lineDiagram.utils';
+  import type { NamedStation } from '~/utils/stationNames.types';
 
   const props = defineProps<{
     /** The line's runs of track: the longest first, then each branch, whose first stop is the station it leaves from. */
-    runs: Stop[][];
+    runs: NamedStation[][];
     /** Its colour, as CSS. */
     color: string;
     /** Whether another line calls at a station: its dot is drawn as an interchange's. */

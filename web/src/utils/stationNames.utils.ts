@@ -1,0 +1,43 @@
+import type { Names, StationSummary } from '@raillineage/network/facts.types';
+import type { FactsAt } from '@raillineage/network/moment.service';
+import type { StationId } from '@raillineage/schema/network.types';
+import type { NamedStation, NamedSummary, StationNamer } from '~/utils/stationNames.types';
+
+/**
+ * The one way the app names a station: by its names at a moment, as the network answers them.
+ *
+ * @param then - The network at the moment shown.
+ * @returns The namer.
+ */
+export const stationNamerOf =
+  (then: Pick<FactsAt, 'names'>): StationNamer =>
+  station =>
+    then.names(station);
+
+/**
+ * A station with its names as shown.
+ *
+ * @param names - How stations are named.
+ * @param station - The station's id.
+ * @returns It, named.
+ */
+export const namedStation = (names: StationNamer, station: StationId): NamedStation => ({ id: station, ...names(station) });
+
+/**
+ * Two things in the order of the names shown.
+ *
+ * @param first - One.
+ * @param second - The other.
+ * @returns Which comes first.
+ */
+export const byName = (first: Names, second: Names): number => first.name.localeCompare(second.name);
+
+/**
+ * The stations on the map, named, in the order of their names: what a search and the Stations list hold.
+ *
+ * @param names - How stations are named.
+ * @param stations - The stations, as the network gives them.
+ * @returns Them, named and in order.
+ */
+export const namedSummaries = (names: StationNamer, stations: StationSummary[]): NamedSummary[] =>
+  stations.map(station => ({ ...station, ...names(station.id) })).toSorted(byName);

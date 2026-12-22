@@ -1,11 +1,12 @@
-import type { LineColor, StationSummary } from '@raillineage/network/facts.types';
+import type { LineColor } from '@raillineage/network/facts.types';
 import type { StationId } from '@raillineage/schema/network.types';
+import type { NamedSummary } from '~/utils/stationNames.types';
 
 /** The stations whose names begin with one letter. */
-export type StationGroup = { letter: string; stations: StationSummary[] };
+export type StationGroup = { letter: string; stations: NamedSummary[] };
 
 /** One row of the Stations list: a station, its letter's heading over it if it is the letter's first; no letter for what a search found. */
-export type StationRow = { key: string; station: StationSummary; letter: string; heading: boolean };
+export type StationRow = { key: string; station: NamedSummary; letter: string; heading: boolean };
 
 /** A row of the piece of line a station's view draws: the stop before, the station, the stop after. */
 export type StripStop = {

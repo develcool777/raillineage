@@ -56,19 +56,19 @@
 </template>
 
 <script setup lang="ts">
-  import type { Stop, StationSummary } from '@raillineage/network/facts.types';
   import type { StationId } from '@raillineage/schema/network.types';
   import { computed, ref } from 'vue';
   import type { StationChoice } from '~/features/explorer/stations/station.types';
   import { stationChoices } from '~/features/explorer/stations/station.utils';
   import { lineColor } from '~/utils/format.utils';
+  import type { NamedStation, NamedSummary } from '~/utils/stationNames.types';
 
   const props = withDefaults(
     defineProps<{
       /** The stations on the map on the date shown, to pick from. */
-      stations: StationSummary[];
+      stations: NamedSummary[];
       /** The station picked, or `null`. */
-      stop: Stop | null;
+      stop: NamedStation | null;
       /** Where a route starts, a hollow dot; where it ends, a filled one. */
       end: 'from' | 'to';
       /** What the field is for, as its button says it ("where it starts"). */

@@ -12,13 +12,14 @@ import { counted, formatDay, formatPlanFacts, lineColor } from '~/utils/format.u
  * lines' colours.
  *
  * @param station - The station, on the date shown.
+ * @param names - Its names as shown.
  * @param backLabel - What the view was opened over.
  * @returns The panel's top.
  */
-export const stationTop = (station: StationInfo, backLabel: string): PanelTopContent => {
+export const stationTop = (station: StationInfo, names: Names, backLabel: string): PanelTopContent => {
   const opened = station.lines.flatMap(line => (line.opened ? [line.opened] : [])).toSorted(byCodeUnits)[0];
   return {
-    title: { name: station.name, otherNames: station.otherNames },
+    title: names,
     context: opened ? `opened ${yearOf(toTimestamp(opened))}` : 'planned',
     dots: station.lines.map(line => lineColor(line.color)),
     backLabel,

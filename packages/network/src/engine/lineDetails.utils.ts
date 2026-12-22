@@ -1,7 +1,7 @@
 import { pushTo } from '@raillineage/core/collection.utils';
 import { required } from '@raillineage/core/required.utils';
 import type { LineId, LoopWay, StationId } from '@raillineage/schema/network.types';
-import type { LineDirection, Stop, StopToward } from '../facts/facts.types';
+import type { LineDirection, StopToward } from '../facts/facts.types';
 import type { LineSegment, Step } from './engine.types';
 import type { NetworkIndex } from './index.service';
 import type { LineHop, LineRun } from './lineDetails.types';
@@ -280,8 +280,8 @@ export const stepChangesLine = (step: Step, line: LineId): boolean => {
  * @param end - The end of the line that way.
  * @returns The stop toward its end, or `null` for none.
  */
-const toward = (stop: Stop | undefined, end: { name: string } | undefined): StopToward | null =>
-  stop ? { ...stop, towards: end && end.name !== stop.name ? end.name : null } : null;
+const toward = (stop: StationId | undefined, end: StationId | undefined): StopToward | null =>
+  stop ? { id: stop, towards: end === undefined || end === stop ? null : end } : null;
 
 /**
  * The stop one before and one after a station on a line, each with the end of the line that way,
@@ -293,11 +293,11 @@ const toward = (stop: Stop | undefined, end: { name: string } | undefined): Stop
  * @param runs - The line's runs on the date shown: their stops, and whether each runs one way.
  * @returns Each pair, in the line's order; none where the line does not call.
  */
-export const directionsAt = (station: StationId, runs: { stops: Stop[]; oneWay: boolean }[]): LineDirection[] => {
+export const directionsAt = (station: StationId, runs: { stops: StationId[]; oneWay: boolean }[]): LineDirection[] => {
   const found: LineDirection[] = [];
   for (const { stops, oneWay } of runs) {
     for (const [place, stop] of stops.entries()) {
-      if (stop.id !== station) continue;
+      if (stop !== station) continue;
       const direction = { previous: oneWay ? null : toward(stops[place - 1], stops[0]), next: toward(stops[place + 1], stops.at(-1)) };
       const known = found.some(entry => entry.previous?.id === direction.previous?.id && entry.next?.id === direction.next?.id);
       if ((direction.previous || direction.next) && !known) found.push(direction);

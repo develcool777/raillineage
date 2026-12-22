@@ -1,6 +1,9 @@
 import { firstDifference } from '@raillineage/core/collection.utils';
-import type { LineDirection, StationSummary, Stop, StopToward } from '@raillineage/network/facts.types';
+import type { LineDirection, StopToward } from '@raillineage/network/facts.types';
+import type { StationId } from '@raillineage/schema/network.types';
 import type { StationGroup, StationRow, StripStop } from '~/features/explorer/stations/station.types';
+import type { NamedSummary, StationNamer } from '~/utils/stationNames.types';
+import { byName } from '~/utils/stationNames.utils';
 
 /**
  * A name as a search compares it: lower case, accents and apostrophes dropped, so "kings cross"
@@ -26,7 +29,7 @@ export const foldName = (text: string): string =>
  * @param limit - How many to return at most.
  * @returns The matches, best first; none for an empty query.
  */
-export const findStations = (stations: StationSummary[], query: string, limit: number): StationSummary[] => {
+export const findStations = (stations: NamedSummary[], query: string, limit: number): NamedSummary[] => {
   const wanted = foldName(query);
   if (!wanted) return [];
   const ranked = stations
@@ -37,9 +40,9 @@ export const findStations = (stations: StationSummary[], query: string, limit: n
       if (names.some(name => name.includes(` ${wanted}`))) return { station, rank: 1 };
       return { station, rank: names.some(name => name.includes(wanted)) ? 2 : null };
     })
-    .filter((entry): entry is { station: StationSummary; rank: number } => entry.rank !== null);
+    .filter((entry): entry is { station: NamedSummary; rank: number } => entry.rank !== null);
   return ranked
-    .toSorted((first, second) => firstDifference(first.rank - second.rank, first.station.name.localeCompare(second.station.name)))
+    .toSorted((first, second) => firstDifference(first.rank - second.rank, byName(first.station, second.station)))
     .slice(0, limit)
     .map(entry => entry.station);
 };
@@ -52,8 +55,8 @@ export const findStations = (stations: StationSummary[], query: string, limit: n
  * @param query - What was typed.
  * @returns The stations listed.
  */
-export const stationChoices = (stations: StationSummary[], query: string): StationSummary[] =>
-  foldName(query) ? findStations(stations, query, stations.length) : [...stations].toSorted((first, second) => first.name.localeCompare(second.name));
+export const stationChoices = (stations: NamedSummary[], query: string): NamedSummary[] =>
+  foldName(query) ? findStations(stations, query, stations.length) : stations.toSorted(byName);
 
 /**
  * The stations A to Z, under the first letter of their names (accents dropped, so "Náměstí" is
@@ -62,9 +65,9 @@ export const stationChoices = (stations: StationSummary[], query: string): Stati
  * @param stations - The stations on the map.
  * @returns Each letter with its stations, in order.
  */
-export const stationsByLetter = (stations: StationSummary[]): StationGroup[] => {
+export const stationsByLetter = (stations: NamedSummary[]): StationGroup[] => {
   const groups: StationGroup[] = [];
-  const sorted = [...stations].toSorted((first, second) => first.name.localeCompare(second.name));
+  const sorted = stations.toSorted(byName);
   for (const station of sorted) {
     const letter = (foldName(station.name).charAt(0) || '#').toUpperCase();
     const group = groups.at(-1);
@@ -93,19 +96,20 @@ export const stationRows = (groups: StationGroup[]): StationRow[] =>
  *
  * @param direction - The stops either side on one run of the line.
  * @param here - The station.
+ * @param names - How stations are named.
  * @returns The rows, top to bottom.
  */
-export const stripAround = (direction: LineDirection, here: Stop): StripStop[] => {
+export const stripAround = (direction: LineDirection, here: StationId, names: StationNamer): StripStop[] => {
   const beside = (stop: StopToward): StripStop => ({
     id: stop.id,
-    name: stop.name,
+    name: names(stop.id).name,
     here: false,
-    note: stop.towards ? `towards ${stop.towards}` : 'end of the line',
+    note: stop.towards ? `towards ${names(stop.towards).name}` : 'end of the line',
   });
   const atEnd = !direction.previous || !direction.next;
   return [
     ...(direction.previous ? [beside(direction.previous)] : []),
-    { id: here.id, name: here.name, here: true, note: atEnd ? 'end of the line' : '' },
+    { id: here, name: names(here).name, here: true, note: atEnd ? 'end of the line' : '' },
     ...(direction.next ? [beside(direction.next)] : []),
   ];
 };

@@ -1,7 +1,8 @@
-import type { LineColor, Names, NetworkGrowth, NetworkStats, PlanInfo, Stop } from '@raillineage/network/facts.types';
+import type { LineColor, Names, NetworkGrowth, NetworkStats, PlanInfo } from '@raillineage/network/facts.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { CityStory } from '@raillineage/schema/story.types';
 import type { NamedChange, ChangeGroup } from '~/utils/changes.types';
+import type { NamedStation } from '~/utils/stationNames.types';
 
 /** One line on a city's overview, as it runs on the network described. */
 export type OverviewLine = Names & {
@@ -16,7 +17,7 @@ export type OverviewLine = Names & {
   /** Its track, km. */
   km: number;
   /** Its stops in the order it runs, as runs of track: the longest first, then each branch, from the station it leaves. */
-  runs: Stop[][];
+  runs: NamedStation[][];
 };
 
 /**

@@ -1,4 +1,4 @@
-import type { LineDirection, NamedLine, Stop } from '@raillineage/network/facts.types';
+import type { LineDirection, NamedLine } from '@raillineage/network/facts.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import { defineStore } from 'pinia';
 import { computed } from 'vue';
@@ -6,13 +6,15 @@ import { STORE_IDS } from '~/constants/store.constants';
 import { currentChangeIndex } from '~/features/explorer/changes/changes.utils';
 import { useExplorerStore } from '~/features/explorer/explorer.store';
 import type { PanelView } from '~/features/explorer/explorer.types';
-import { viewIn } from '~/features/explorer/explorer.utils';
+import { isViewIn } from '~/features/explorer/explorer.utils';
 import { useNetworkStore } from '~/features/explorer/network.store';
 import { lineTop, marksOf, planLegendOf, planSummaryOf, sectionLabelOf, sectionTop, sectionsOf, stationTop } from '~/features/explorer/panel/panel.utils';
 import { useTimeStore } from '~/features/explorer/time/time.store';
 import { useToolsStore } from '~/features/explorer/tools.store';
 import type { RouteStops } from '~/features/explorer/tools.types';
 import { formatStats } from '~/utils/format.utils';
+import type { NamedStation, StationNamer } from '~/utils/stationNames.types';
+import { namedStation, namedSummaries, stationNamerOf } from '~/utils/stationNames.utils';
 
 /**
  * What the panel and the page around the map show: the sections, the line or station open, the
@@ -35,6 +37,8 @@ export const usePanelStore = defineStore(STORE_IDS.EXPLORER_PANEL, () => {
   const changesDone = computed(() => timeStore.time?.cursor ?? null);
   /** The network as the last change left it, as it stands until the next: asked again at a change, never at every frame of the clock. */
   const settled = computed(() => (network.facts && changesDone.value !== null ? network.facts.asOf(network.facts.playheads.after(changesDone.value)) : null));
+  /** How the panel names a station: as the last change left it, as the stations on the map are; by its id with no network open. */
+  const names = computed((): StationNamer => (settled.value ? stationNamerOf(settled.value) : station => ({ name: station, otherNames: [] })));
   /** The line whose view is open, or under the station's, at the moment shown. */
   const lineDetails = computed(() => (explorer.openLine && now.value ? now.value.line(explorer.openLine) : null));
   /** That line's changes. */
@@ -51,7 +55,7 @@ export const usePanelStore = defineStore(STORE_IDS.EXPLORER_PANEL, () => {
   /** The lines opened by the moment shown; `null` with no network open. */
   const linesOpened = computed(() => now.value?.linesOpened() ?? null);
   /** The stations on the map at the moment shown, for the sections and the search, playing too. */
-  const stations = computed(() => settled.value?.stations() ?? []);
+  const stations = computed(() => namedSummaries(names.value, settled.value?.stations() ?? []));
   /** The lines to be had at each station on the map, there or a transfer away, to mark a line's interchanges. */
   const interchanges = computed(() => settled.value?.interchanges() ?? new Map<StationId, NamedLine[]>());
   /**
@@ -60,11 +64,7 @@ export const usePanelStore = defineStore(STORE_IDS.EXPLORER_PANEL, () => {
    * @param id - The station, on the network shown, if there is one.
    * @returns It and its name then, or `null`.
    */
-  const stopOf = (id: StationId | null): Stop | null => {
-    if (!id || !settled.value) return null;
-    const { name, otherNames } = settled.value.station(id);
-    return { id, name, otherNames };
-  };
+  const stopOf = (id: StationId | null): NamedStation | null => (id && settled.value ? namedStation(names.value, id) : null);
   /** The route's ends on the network shown, named on the date shown. */
   const routeStops = computed((): RouteStops => ({ from: stopOf(tools.routeEndsShown.from), to: stopOf(tools.routeEndsShown.to) }));
   /** The reach's start on the network shown, named on the date shown. */
@@ -75,9 +75,13 @@ export const usePanelStore = defineStore(STORE_IDS.EXPLORER_PANEL, () => {
    * What a pushed view is called, for the back link over it.
    *
    * @param view - The view.
-   * @returns Its line's or station's name.
+   * @returns Its line's or station's name; its id on a network without it.
    */
-  const nameOf = (view: PanelView) => (network.facts && viewIn(network.facts, view)?.name) ?? view.id;
+  const nameOf = (view: PanelView): string => {
+    const facts = network.facts;
+    if (!facts || !isViewIn(facts, view)) return view.id;
+    return view.kind === 'line' ? (facts.findLine(view.id)?.name ?? view.id) : names.value(view.id).name;
+  };
   /** Where the back link over a pushed view returns to: the view under it, else the section. */
   const backLabel = computed(() => {
     const under = explorer.views.at(-2);
@@ -85,7 +89,7 @@ export const usePanelStore = defineStore(STORE_IDS.EXPLORER_PANEL, () => {
   });
   /** What the panel's top says. */
   const panelTop = computed(() => {
-    if (station.value) return stationTop(station.value, backLabel.value);
+    if (station.value) return stationTop(station.value, names.value(station.value.id), backLabel.value);
     if (lineDetails.value) return lineTop(lineDetails.value, backLabel.value);
     return sectionTop({
       section: explorer.section,
@@ -117,6 +121,7 @@ export const usePanelStore = defineStore(STORE_IDS.EXPLORER_PANEL, () => {
   return {
     // Getters
     sections,
+    names,
     lineDetails,
     lineChanges,
     station,

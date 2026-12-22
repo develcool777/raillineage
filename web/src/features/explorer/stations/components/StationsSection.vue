@@ -33,7 +33,6 @@
 </template>
 
 <script setup lang="ts">
-  import type { StationSummary } from '@raillineage/network/facts.types';
   import type { StationId } from '@raillineage/schema/network.types';
   import { computed, ref } from 'vue';
   import { PANEL_SEARCH_HEIGHT } from '~/features/explorer/panel/panel.constants';
@@ -41,10 +40,11 @@
   import type { StationGroup, StationRow } from '~/features/explorer/stations/station.types';
   import { findStations, stationRows, stationsByLetter } from '~/features/explorer/stations/station.utils';
   import { lineColor } from '~/utils/format.utils';
+  import type { NamedSummary } from '~/utils/stationNames.types';
 
   const props = defineProps<{
     /** The stations on the map on the date shown. */
-    stations: StationSummary[];
+    stations: NamedSummary[];
   }>();
   const emit = defineEmits<{ open: [station: StationId] }>();
 

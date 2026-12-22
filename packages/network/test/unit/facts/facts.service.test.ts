@@ -40,7 +40,7 @@ describe('NetworkFacts', () => {
     expect(withRail.hidden).toEqual(['blue']);
     expect(withRail.lines().map(line => line.id)).toEqual(expect.arrayContaining(['grey']));
     expect(withRail.lines().map(line => line.id)).not.toContain('blue');
-    expect(withRail.findStation('x')).toEqual({ id: 'x', name: 'X', otherNames: [] });
+    expect(withRail.findStation('x')).toBe('x');
     // A plan's own station is the city's only while the plan is built.
     expect(plain.stationOfCity('y')).toBeNull();
     expect(NetworkFacts.create(network, { today: TODAY, hidden: [], plan: planId('grey-on') }).stationOfCity('y')).toBe('y');
@@ -175,14 +175,14 @@ describe('NetworkFacts', () => {
 
   test("names a station as it was called at the moment's date", () => {
     const facts = factsOf();
-    expect(facts.asOf(facts.playheads.on(toTimestamp('1915-01-01'))).station(stationId('d')).name).toBe('Old D');
-    expect(facts.asOf(facts.playheads.on(toTimestamp('1935-01-01'))).station(stationId('d')).name).toBe('D');
+    expect(facts.asOf(facts.playheads.on(toTimestamp('1915-01-01'))).names(stationId('d')).name).toBe('Old D');
+    expect(facts.asOf(facts.playheads.on(toTimestamp('1935-01-01'))).names(stationId('d')).name).toBe('D');
   });
 
-  test('finds a line or station by a string that may be its id, with its name; none it does not have', () => {
+  test('finds a line by a string that may be its id, with its name, and a station by its id; none it does not have', () => {
     const facts = factsOf();
     expect(facts.findLine('red')).toEqual({ id: 'red', name: 'Red' });
-    expect(facts.findStation('a')).toEqual({ id: 'a', name: 'A', otherNames: [] });
+    expect(facts.findStation('a')).toBe('a');
     expect(facts.findStation('red')).toBeNull();
     expect(facts.findLine('a')).toBeNull();
     expect(facts.findLine('nowhere')).toBeNull();
@@ -260,7 +260,7 @@ describe('NetworkFacts', () => {
         .asOf(facts.playheads.on(toTimestamp('1935-01-01')))
         .directions(stationId('c'))
         .get(lineId('red')),
-    ).toEqual([{ previous: { id: 'b', name: 'B', otherNames: [], towards: 'A' }, next: { id: 'd', name: 'D', otherNames: ['Д'], towards: null } }]);
+    ).toEqual([{ previous: { id: 'b', towards: 'a' }, next: { id: 'd', towards: null } }]);
   });
 
   test('builds a plan on the network: its changes play last', () => {

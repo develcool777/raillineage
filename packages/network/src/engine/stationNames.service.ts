@@ -1,6 +1,6 @@
 import { pushTo } from '@raillineage/core/collection.utils';
 import type { StationId } from '@raillineage/schema/network.types';
-import type { Stop } from '../facts/facts.types';
+import type { Names } from '../facts/facts.types';
 import type { RenameStep, Step } from './engine.types';
 import type { NetworkIndex } from './index.service';
 
@@ -39,14 +39,14 @@ export class StationNames {
   }
 
   /**
-   * A station by its id and its names at a cursor on a date: a rename shows once its step has played.
+   * A station's names at a cursor on a date: a rename shows once its step has played.
    *
    * @param station - A station id.
    * @param cursor - The cursor.
    * @param time - The date's timestamp.
-   * @returns The stop.
+   * @returns Its names then.
    */
-  public stop(station: StationId, cursor: number, time: number): Stop {
-    return this.index.stop(station, this.namedOn(station, cursor, time));
+  public ofStation(station: StationId, cursor: number, time: number): Names {
+    return this.index.stationNames(station, this.namedOn(station, cursor, time));
   }
 }

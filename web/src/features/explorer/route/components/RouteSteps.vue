@@ -11,14 +11,14 @@
             color="neutral"
             variant="link"
             class="text-highlighted p-0 text-left text-sm leading-5 font-semibold"
-            @click="leg.stops[0] && emit('station', leg.stops[0].id)">
-            <NameLabel :names="leg.stops[0]" />
+            @click="leg.stops[0] && emit('station', leg.stops[0])">
+            <NameLabel :names="names(leg.stops[0])" />
           </UButton>
           <span v-if="position > 0" class="eyebrow text-muted flex-none">Change</span>
         </div>
         <p class="text-default mt-0.5 text-xs">
           <span class="font-semibold">{{ leg.line.name }}</span>
-          <span class="text-muted"> to {{ leg.stops.at(-1)?.name }}</span>
+          <span v-for="last in leg.stops.slice(-1)" :key="last" class="text-muted"> to {{ names(last).name }}</span>
         </p>
         <!-- The stops it passes, on request, each a dot on its line. -->
         <UCollapsible v-if="leg.stops.length > 2" :open="unfolded.has(position)" class="mt-1" @update:open="toggle(position)">
@@ -32,10 +32,10 @@
             :ui="{ leadingIcon: 'size-3.5 transition-transform duration-150 group-data-[state=open]:rotate-90' }" />
           <template #content>
             <ul class="mt-1" role="list">
-              <li v-for="stop in leg.stops.slice(1, -1)" :key="stop.id" class="relative flex h-6 items-center">
+              <li v-for="stop in leg.stops.slice(1, -1)" :key="stop" class="relative flex h-6 items-center">
                 <span class="bg-default absolute -left-6.5 size-2.5 rounded-full border-2" :style="{ borderColor: lineColor(leg.line.color) }" />
-                <UButton color="neutral" variant="link" size="xs" class="text-default min-w-0 p-0" @click="emit('station', stop.id)">
-                  <NameLabel :names="stop" inline />
+                <UButton color="neutral" variant="link" size="xs" class="text-default min-w-0 p-0" @click="emit('station', stop)">
+                  <NameLabel :names="names(stop)" inline />
                 </UButton>
               </li>
             </ul>
@@ -47,15 +47,15 @@
         <span class="border-accented absolute top-5 -bottom-1 left-1.5 border-l-2 border-dotted" />
         <UIcon name="i-lucide-footprints" class="text-muted absolute top-0.5 left-0 size-3.5" />
         <p class="text-default text-xs leading-5">
-          Walk to <span class="font-semibold">{{ leg.to.name }}</span>
+          Walk to <span class="font-semibold">{{ names(leg.to).name }}</span>
           <span class="text-muted tabular-nums"> · {{ Math.round(leg.minutes) }} min</span>
         </p>
       </template>
     </li>
     <li class="relative pl-7">
       <span class="absolute top-0.5 left-0 size-3.5 rounded-full bg-(--ui-text-highlighted)" />
-      <UButton color="neutral" variant="link" class="text-highlighted p-0 text-left text-sm leading-5 font-semibold" @click="emit('station', route.to.id)">
-        <NameLabel :names="route.to" />
+      <UButton color="neutral" variant="link" class="text-highlighted p-0 text-left text-sm leading-5 font-semibold" @click="emit('station', route.to)">
+        <NameLabel :names="names(route.to)" />
       </UButton>
     </li>
   </ol>
@@ -67,10 +67,13 @@
   import { ref, watch } from 'vue';
   import { rideSummary } from '~/features/explorer/route/route.utils';
   import { lineColor } from '~/utils/format.utils';
+  import type { StationNamer } from '~/utils/stationNames.types';
 
   const props = defineProps<{
     /** The way. */
     route: RouteInfo;
+    /** How stations are named. */
+    names: StationNamer;
   }>();
   const emit = defineEmits<{ station: [station: StationId] }>();
 

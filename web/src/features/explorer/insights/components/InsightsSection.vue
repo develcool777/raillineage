@@ -25,7 +25,7 @@
         <section class="flex flex-col gap-1">
           <h3 class="eyebrow text-muted px-2 pb-1">Open longest{{ year === null ? '' : `, in ${year}` }}</h3>
           <ListRow v-for="station in records.oldest" :key="station.id" @click="emit('station', station.id)">
-            <NameLabel :names="station" inline class="text-highlighted flex-1 text-sm" />
+            <NameLabel :names="names(station.id)" inline class="text-highlighted flex-1 text-sm" />
             <span class="text-muted flex-none text-xs tabular-nums">since {{ station.year }}</span>
           </ListRow>
         </section>
@@ -33,7 +33,7 @@
         <section class="flex flex-col gap-1">
           <h3 class="eyebrow text-muted px-2 pb-1">Most lines</h3>
           <ListRow v-for="station in records.busiest" :key="station.id" @click="emit('station', station.id)">
-            <NameLabel :names="station" inline class="text-highlighted flex-1 text-sm" />
+            <NameLabel :names="names(station.id)" inline class="text-highlighted flex-1 text-sm" />
             <span class="flex flex-none items-center gap-0.5">
               <span
                 v-for="line in station.lines"
@@ -66,6 +66,7 @@
   import { lineColor } from '~/utils/format.utils';
   import type { GrowthMetric } from '~/utils/growth.types';
   import { formatMetric, growthSeries } from '~/utils/growth.utils';
+  import type { StationNamer } from '~/utils/stationNames.types';
 
   const props = defineProps<{
     /** The network year by year; `null` until the map is mounted. */
@@ -74,6 +75,8 @@
     hasHistory: boolean;
     /** Its records on the date shown. */
     records: NetworkRecords | null;
+    /** How stations are named. */
+    names: StationNamer;
     /** The year shown on the map; `null` in a plan. */
     year: number | null;
   }>();

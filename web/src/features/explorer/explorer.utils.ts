@@ -53,15 +53,14 @@ export const openStationOf = (views: PanelView[]): StationId | null => views.fla
 export const openLineOf = (views: PanelView[]): LineId | null => views.flatMap(view => (view.kind === 'line' ? [view.id] : [])).at(-1) ?? null;
 
 /**
- * A view's line or station on a network, if it has it: one made again (a plan shown, lines hidden)
- * may not.
+ * Whether a network has a view's line or station: one made again (a plan shown, lines hidden) may not.
  *
  * @param facts - The network.
  * @param view - The view.
- * @returns Its id and name, or `null`.
+ * @returns Whether it has it.
  */
-export const viewIn = (facts: NetworkFacts, view: PanelView): { id: PanelView['id']; name: string } | null =>
-  view.kind === 'line' ? facts.findLine(view.id) : facts.findStation(view.id);
+export const isViewIn = (facts: NetworkFacts, view: PanelView): boolean =>
+  (view.kind === 'line' ? facts.findLine(view.id) : facts.findStation(view.id)) !== null;
 
 /**
  * The section the rail marks: the one a pushed view belongs to (a station's view Stations', a line's

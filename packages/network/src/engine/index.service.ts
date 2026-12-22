@@ -5,7 +5,7 @@ import { boundsOf, cumulativeDistances } from '@raillineage/core/geometry.utils'
 import { required } from '@raillineage/core/required.utils';
 import type { Line, LineId, Network, Segment, SegmentLine, Station, StationId } from '@raillineage/schema/network.types';
 import type { BuiltSection } from '@raillineage/schema/plan.types';
-import type { LineColor, NamedLine, Names, Stop } from '../facts/facts.types';
+import type { LineColor, NamedLine, Names } from '../facts/facts.types';
 import type { LineGap, LineSegment, TrackSegment } from './engine.types';
 import { outsideGaps } from './gaps.utils.ts';
 import { lineColorOf } from './lineColor.utils.ts';
@@ -140,17 +140,6 @@ export class NetworkIndex {
    */
   public stationNames(station: StationId, time = Infinity): Names {
     return namesOf(this.namedAt(station, time));
-  }
-
-  /**
-   * A station on a line or a route: its id and its names on a date.
-   *
-   * @param station - A station id.
-   * @param time - The date's timestamp; today's names without one.
-   * @returns The stop.
-   */
-  public stop(station: StationId, time = Infinity): Stop {
-    return { id: station, ...this.stationNames(station, time) };
   }
 
   /**
