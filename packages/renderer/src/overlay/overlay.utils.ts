@@ -4,7 +4,7 @@ import type { NetworkEngine } from '@raillineage/network/engine.service';
 import type { CoverageCells, ReachInfo, RouteInfo, Theme } from '@raillineage/network/facts.types';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { StationId } from '@raillineage/schema/network.types';
-import { localNames } from '../layers/label.utils';
+import { othersOf } from '../layers/label.utils';
 import type { PointFeature, ReachStopProperties, ReachTrackFeature, RouteFeature, RouteStopProperties } from '../layers/snapshot.types';
 import { pointFeature } from '../layers/snapshot.utils';
 import { COVERAGE_ALPHA, UNCOVERED_ALPHA, UNCOVERED_COLOR } from './overlay.constants';
@@ -50,7 +50,7 @@ export const routeStops = (index: NetworkEngine['index'], names: StationNamer, r
   route
     ? routeStopMarks(route, theme).map(mark => {
         const named = names(mark.station);
-        return pointFeature(index.coordOf(mark.station), { kind: mark.kind, color: mark.color, name: named.name, local: localNames(named) });
+        return pointFeature(index.coordOf(mark.station), { kind: mark.kind, color: mark.color, name: named.name, others: othersOf(named) });
       })
     : [];
 
@@ -118,13 +118,13 @@ export const reachStops = (index: NetworkEngine['index'], names: StationNamer, r
   if (!reach) return [];
   const from = names(reach.from);
   return [
-    pointFeature(index.coordOf(reach.from), { color: bandColor(reach, 0), label: from.name, local: localNames(from), minutes: 0, origin: true }),
+    pointFeature(index.coordOf(reach.from), { color: bandColor(reach, 0), label: from.name, others: othersOf(from), minutes: 0, origin: true }),
     ...reach.stations.map(station => {
       const named = names(station.id);
       return pointFeature(index.coordOf(station.id), {
         color: bandColor(reach, station.band),
         label: `${named.name} · ${Math.round(station.minutes)} min`,
-        local: localNames(named),
+        others: othersOf(named),
         minutes: station.minutes,
         origin: false,
       });

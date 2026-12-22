@@ -2,7 +2,7 @@ import { toTimestamp } from '@raillineage/core/date.utils';
 import { byCodeUnits } from '@raillineage/core/text.utils';
 import type { Step } from '@raillineage/network/engine.types';
 import { awayWithNoReturn, tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import type { Network } from '@raillineage/schema/network.types';
+import type { Network, StationId } from '@raillineage/schema/network.types';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { buildNetworkSnapshot } from '../../../src/layers/snapshot.utils';
@@ -345,12 +345,12 @@ describe('StepAnimation, a station closed for a spell', () => {
     expect(closing.draw(0.5).outOfService.get(stationId('b'))).toBeCloseTo(0.5);
     // Other changes come before it is back: held as long as any station's change.
     expect(closing.animation.holdSeconds).toBe(CHANGE_PLAYS.stationSuspend.holdSeconds);
-    expect(closing.draw(0.5).changed).toEqual(new Map([['b', { station: 'b', kind: 'stationSuspend', said: 'closes until 1926', formerName: null }]]));
+    expect(closing.draw(0.5).changed).toEqual(new Map([['b', { station: 'b', kind: 'stationSuspend', said: 'closes until 1926', formerAt: null }]]));
     expect(closing.animation.cameraRoom).toBe(STATION_CARD_ROOM);
     const reopening = stepAfter(network, '1926-01-01');
     expect(reopening.animation.step).toMatchObject({ kind: 'stationResume', station: 'b', since: toTimestamp('1915-03-15') });
     expect([...reopening.draw(0.5).highlighted]).toEqual(['b']);
-    expect(reopening.draw(0.5).changed).toEqual(new Map([['b', { station: 'b', kind: 'stationResume', said: 'reopens after 11 years', formerName: null }]]));
+    expect(reopening.draw(0.5).changed).toEqual(new Map([['b', { station: 'b', kind: 'stationResume', said: 'reopens after 11 years', formerAt: null }]]));
   });
 
   test("gives a line's stations no card, nor room for one: its caption tells its change", () => {
@@ -428,7 +428,9 @@ describe('StepAnimation, a station renamed', () => {
     const { animation, draw, playback } = stepAfter(tinyNetwork(), '1924-01-01');
     expect(animation.step.kind).toBe('rename');
     expect([...draw(0.5).highlighted]).toEqual(['d']);
-    expect(draw(0.5).changed).toEqual(new Map([['d', { station: 'd', kind: 'rename', said: 'renamed', formerName: 'Old D' }]]));
+    const step = animation.step;
+    expect(draw(0.5).changed).toEqual(new Map([['d', { station: 'd', kind: 'rename', said: 'renamed', formerAt: { cursor: step.index, time: step.time } }]]));
+    expect(playback.timeline.names.ofStation(stationId('d'), step.index, step.time).name).toBe('Old D');
     expect(animation.cameraPoints()).toEqual([playback.index.coordOf(stationId('d'))]);
     expect(animation.holdSeconds).toBe(CHANGE_PLAYS.rename.holdSeconds);
   });
@@ -439,7 +441,9 @@ describe('StepAnimation, a station renamed', () => {
     const { animation, draw, playback } = stepAfter(network, '1924-01-01');
     expect(animation.step.kind).toBe('rename');
     expect([...draw(0.5).highlighted]).toEqual(['b']);
-    expect([...draw(0.5).changed].map(([station, change]) => [station, change.formerName])).toEqual([['b', 'Old B']]);
+    const formerName = (station: StationId, moment: { cursor: number; time: number } | null) =>
+      moment && playback.timeline.names.ofStation(station, moment.cursor, moment.time).name;
+    expect([...draw(0.5).changed].map(([station, change]) => [station, formerName(station, change.formerAt)])).toEqual([['b', 'Old B']]);
     expect(animation.cameraPoints()).toEqual([playback.index.coordOf(stationId('b'))]);
     expect(animation.holdSeconds).toBe(CHANGE_PLAYS.rename.holdSeconds);
   });

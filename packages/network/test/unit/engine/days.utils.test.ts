@@ -32,7 +32,7 @@ describe('DaysUtils', () => {
       const days = collectDays(new NetworkIndex(tinyNetwork()), new StationStops());
       expect(days.get(toTimestamp('1960-01-01'))?.stationCloses).toEqual([{ station: 'd', line: 'red' }]);
       expect(days.get(toTimestamp('1920-06-01'))?.infills).toEqual([{ station: 'c', line: 'red' }]);
-      expect(days.get(toTimestamp('1925-01-01'))?.renames).toEqual([{ station: 'd', from: 'Old D', to: 'D' }]);
+      expect(days.get(toTimestamp('1925-01-01'))?.renames).toEqual([{ station: 'd' }]);
     });
 
     test('gathers a closing on 1 January 1970, whose timestamp is 0, as any other', () => {

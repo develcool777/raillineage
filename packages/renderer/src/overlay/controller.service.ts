@@ -1,6 +1,7 @@
 import { boundsOf } from '@raillineage/core/geometry.utils';
 import { engineOf } from '@raillineage/network/engine.utils';
 import type { FactsAt } from '@raillineage/network/moment.service';
+import { namesLed } from '@raillineage/network/names.utils';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { StationId } from '@raillineage/schema/network.types';
 import type { PointFeature, ReachStopProperties, RouteFeature } from '../layers/snapshot.types';
@@ -55,7 +56,8 @@ export class OverlayController {
     const drawing = this.workOut(request, boundary, then);
 
     const { index } = engineOf(facts);
-    const names = (station: StationId) => then.names(station);
+    const lead = this.parts.nameLead();
+    const names = (station: StationId) => namesLed(then.names(station), lead);
     const { route, reach, coverage } = drawing;
     const routeLine = routeTrack(index, route, theme);
     const reachStations = reachStops(index, names, reach);

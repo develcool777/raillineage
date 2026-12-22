@@ -4,6 +4,7 @@ import { defineStore } from 'pinia';
 import { computed, markRaw, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';
 import { namedChangeOf } from '~/utils/changes.utils';
+import { PAGE_NAME_LEAD } from '~/utils/stationNames.constants';
 
 /**
  * The network the explorer shows: the city's network as stored, the plan picked, and the facts made
@@ -35,7 +36,7 @@ export const useNetworkStore = defineStore(STORE_IDS.EXPLORER_NETWORK, () => {
   /** Every change in the history, planned ones last, its stations named. */
   const changes = computed(() => {
     const shown = facts.value;
-    return shown ? shown.changes().map(change => namedChangeOf(shown, change)) : [];
+    return shown ? shown.changes().map(change => namedChangeOf(shown, change, PAGE_NAME_LEAD)) : [];
   });
   /** The network year by year, and the stations each decade opened. */
   const growth = computed(() => facts.value?.growth() ?? null);

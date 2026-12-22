@@ -12,7 +12,7 @@ import { namedStation, namedSummaries, stationNamerOf } from '~/utils/stationNam
 /** A network with several ways between two stations, today: its stations, and the ways from A to E, as the map finds them. */
 const today = NetworkFacts.create(routeNetwork()).today();
 const routes = today.routes(stationId('a'), stationId('e'));
-const names = stationNamerOf(today);
+const names = stationNamerOf(today, 'english');
 
 /**
  * The Route tab, its ends as given, and what the map found between them.

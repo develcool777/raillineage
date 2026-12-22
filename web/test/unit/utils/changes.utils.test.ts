@@ -1,4 +1,5 @@
 import { NetworkFacts } from '@raillineage/network/facts.service';
+import type { NameLead } from '@raillineage/network/facts.types';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import { stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
@@ -80,9 +81,9 @@ describe('ChangesUtils', () => {
 
   describe('namedChangeOf', () => {
     const facts = NetworkFacts.create(tinyNetwork());
-    const namedOfD = (kind: string) => {
+    const namedOfD = (kind: string, lead: NameLead = 'english') => {
       const playing = facts.changes().find(found => found.kind === kind && found.stations.includes(stationId('d')));
-      return namedChangeOf(facts, playing!);
+      return namedChangeOf(facts, playing!, lead);
     };
 
     test('names a stretch by its ends and the stations it opens, as they were called then', () => {
@@ -94,9 +95,13 @@ describe('ChangesUtils', () => {
       expect(namedOfD('rename')).toMatchObject({ title: 'Old D → D', stationNames: ['D'] });
     });
 
+    test("says each station by the name leading, its own in the city's language where that leads", () => {
+      expect(namedOfD('rename', 'local')).toMatchObject({ title: 'Старий Д → Д', stationNames: ['Д'] });
+    });
+
     test("says lines redrawn in the data's words", () => {
       const redrawn = facts.changes().find(found => found.kind === 'identity')!;
-      expect(namedChangeOf(facts, redrawn).title).toBe('Pink becomes its own line');
+      expect(namedChangeOf(facts, redrawn, 'english').title).toBe('Pink becomes its own line');
     });
   });
 

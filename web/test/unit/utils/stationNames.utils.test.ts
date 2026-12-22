@@ -20,8 +20,12 @@ const factsOn = (date: string, network = tinyNetwork()) => {
 describe('StationNamesUtils', () => {
   describe('stationNamerOf', () => {
     test('names a station as it was called at the moment, in its other languages too', () => {
-      expect(namedStation(stationNamerOf(factsOn('1915-01-01')), stationId('d'))).toEqual({ id: 'd', name: 'Old D', otherNames: ['Старий Д'] });
-      expect(namedStation(stationNamerOf(factsOn('1935-01-01')), stationId('d'))).toEqual({ id: 'd', name: 'D', otherNames: ['Д'] });
+      expect(namedStation(stationNamerOf(factsOn('1915-01-01'), 'english'), stationId('d'))).toEqual({ id: 'd', name: 'Old D', otherNames: ['Старий Д'] });
+      expect(namedStation(stationNamerOf(factsOn('1935-01-01'), 'english'), stationId('d'))).toEqual({ id: 'd', name: 'D', otherNames: ['Д'] });
+    });
+
+    test("leads with the station's own name where asked, English under it", () => {
+      expect(namedStation(stationNamerOf(factsOn('1935-01-01'), 'local'), stationId('d'))).toEqual({ id: 'd', name: 'Д', otherNames: ['D'] });
     });
   });
 
@@ -30,7 +34,7 @@ describe('StationNamesUtils', () => {
       const network = tinyNetwork();
       network.stations[stationId('a')]!.name = 'Zed';
       const then = factsOn('1935-01-01', network);
-      const listed = namedSummaries(stationNamerOf(then), then.stations());
+      const listed = namedSummaries(stationNamerOf(then, 'english'), then.stations());
       expect(listed.map(station => [station.id, station.name])).toEqual([
         ['b', 'B'],
         ['c', 'C'],

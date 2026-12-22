@@ -88,9 +88,10 @@ stretch says nothing more, its stretch's pill saying it once; one gone for good 
 named by its grey dot all in grey, "closed 1973" under it, smaller, and placed after every other name, so it gives way (`stationLabel`). A spell whose return is the very next change is held only for its caption
 to be read (`BRIEF_SPELL_HOLD_SECONDS`): the return follows, as one event. A plan's stretch grows dashed, as
 the map draws a plan (`planned` on its features). The player's `progress` is linear: each kind of step moves through its time its own way. Every label naming a station, a route's stop or a reach's, is written one way (`namedLabel`,
-`layers/label.utils.ts`): its name, under it its names in other languages (the feature's `local`),
-smaller, in the basemap's italic and a shade softer (`localLabel`), so they read as the same name in another
-language. A name sits right of its dot; one the map may leave out for want of room (a station's label, a
+`layers/label.utils.ts`): the name leading (`MapProps.nameLead`: English, or the city's own), under it
+its other names (the feature's `others`), smaller, in the basemap's italic and a shade softer
+(`otherNamesLabel`), so they read as the same name in another language. A station renamed shows the
+name it had, struck through, read at its step (`StationChange.formerAt`) and led the same way. A name sits right of its dot; one the map may leave out for want of room (a station's label, a
 reach's, a route's passed stop) tries the other sides when that is taken (`NAME_SIDES`), so a crowded name
 moves rather than goes. A label names, no more: what a change does is its caption's to say. A station changing of its own, opening or closing on lines running
 through it, for good or for a spell, has a card instead while its change plays

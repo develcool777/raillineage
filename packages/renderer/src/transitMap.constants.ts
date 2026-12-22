@@ -19,6 +19,7 @@ export const DEFAULT_MAP_PROPS: Omit<MapProps, 'facts'> = {
   theme: 'dark',
   viewMode: '2d',
   stationLabels: true,
+  nameLead: 'english',
   streetLabels: true,
   boldPlans: false,
   trains: false,

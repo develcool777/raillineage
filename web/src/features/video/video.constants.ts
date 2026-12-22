@@ -1,5 +1,12 @@
+import type { NameLead } from '@raillineage/network/facts.types';
 import { INSIGHTS_CLEAR_VW } from '~/features/video/insights/insights.constants';
 import type { VideoCut, VideoFraming, VideoPadding, VideoScene } from '~/features/video/video.types';
+
+/**
+ * Which of a station's names leads in a video, on its map and in its captions: the city's own, as its
+ * people say it, English under it.
+ */
+export const VIDEO_NAME_LEAD: NameLead = 'local';
 
 /** How fast the history plays unless its address asks otherwise (`speed`): a little slower than the explorer's does at first, each change given time to be read. */
 export const VIDEO_SPEED = 1.5;

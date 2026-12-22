@@ -344,7 +344,7 @@ describe('CaptionUtils', () => {
         suspended: { [lineId('red')]: [{ from: '1911-03-01', until: '1911-06-01' }] },
       };
       expect(stationChangesOf(stepAfter(network, '1911-01-01').step)).toEqual([
-        { station: stationId('b'), kind: 'stationSuspend', said: 'closes for 3 months', formerName: null },
+        { station: stationId('b'), kind: 'stationSuspend', said: 'closes for 3 months', formerAt: null },
       ]);
     });
 
@@ -355,15 +355,17 @@ describe('CaptionUtils', () => {
         suspended: { [lineId('red')]: [{ from: '1915-03-15', until: '1926-07-19' }] },
       };
       expect([stepAfter(network, '1915-01-01'), stepAfter(network, '1926-01-01')].map(({ step }) => stationChangesOf(step))).toEqual([
-        [{ station: stationId('b'), kind: 'stationSuspend', said: 'closes until 1926', formerName: null }],
-        [{ station: stationId('b'), kind: 'stationResume', said: 'reopens after 11 years', formerName: null }],
+        [{ station: stationId('b'), kind: 'stationSuspend', said: 'closes until 1926', formerAt: null }],
+        [{ station: stationId('b'), kind: 'stationResume', said: 'reopens after 11 years', formerAt: null }],
       ]);
     });
 
-    test('says the station renamed, with the name it had', () => {
-      expect(stationChangesOf(stepAfter(tinyNetwork(), '1924-01-01').step)).toEqual([
-        { station: stationId('d'), kind: 'rename', said: 'renamed', formerName: 'Old D' },
-      ]);
+    test('says the station renamed, with where the name it had is read', () => {
+      const { step, engine } = stepAfter(tinyNetwork(), '1924-01-01');
+      const [renamed] = stationChangesOf(step);
+      expect(renamed).toMatchObject({ station: stationId('d'), kind: 'rename', said: 'renamed' });
+      const { cursor, time } = renamed!.formerAt!;
+      expect(engine.timeline.names.ofStation(stationId('d'), cursor, time).name).toBe('Old D');
     });
 
     test("leaves a line's change to its caption: a stretch's stations have none of their own", () => {

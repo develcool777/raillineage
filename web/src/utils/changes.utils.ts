@@ -1,5 +1,6 @@
 import type { NetworkFacts } from '@raillineage/network/facts.service';
-import type { ChangeInfo, ChangeSubject, StepInfo } from '@raillineage/network/facts.types';
+import type { ChangeInfo, ChangeSubject, NameLead, StepInfo } from '@raillineage/network/facts.types';
+import { namesLed } from '@raillineage/network/names.utils';
 import type { StationId } from '@raillineage/schema/network.types';
 import type { ChangeGlyph, ChangeGroup, ChangeMark, NamedChange } from '~/utils/changes.types';
 import { decadeHeading, formatDay, formatDays } from '~/utils/format.utils';
@@ -32,16 +33,17 @@ const subjectSaid = (subject: ChangeSubject, name: (station: StationId) => strin
 
 /**
  * A change with its stations named, as the app shows it: each by its name as it was called around the
- * change, as the network answers it (`NetworkFacts.namesAt`).
+ * change, as the network answers it (`NetworkFacts.namesAt`), the one the page shows first.
  *
  * @param facts - The network the change is in.
  * @param change - The change.
+ * @param lead - Which of a station's names is said (`PAGE_NAME_LEAD`, `VIDEO_NAME_LEAD`).
  * @returns It, named.
  */
-export const namedChangeOf = (facts: Pick<NetworkFacts, 'namesAt' | 'playheads'>, change: ChangeInfo): NamedChange => {
+export const namedChangeOf = (facts: Pick<NetworkFacts, 'namesAt' | 'playheads'>, change: ChangeInfo, lead: NameLead): NamedChange => {
   const after = facts.playheads.after(change.index + 1);
-  const name = (station: StationId) => facts.namesAt(station, after).name;
-  const formerName = (station: StationId) => facts.namesAt(station, facts.playheads.before(change.index)).name;
+  const name = (station: StationId) => namesLed(facts.namesAt(station, after), lead).name;
+  const formerName = (station: StationId) => namesLed(facts.namesAt(station, facts.playheads.before(change.index)), lead).name;
   return { ...change, title: subjectSaid(change.subject, name, formerName), stationNames: change.stations.map(name) };
 };
 

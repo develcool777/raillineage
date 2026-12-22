@@ -21,8 +21,8 @@ export type Palette = {
   basemapHalo: string;
   /** Station labels. */
   label: string;
-  /** A station's names in other languages, in italic under its name: a shade softer than it. */
-  localLabel: string;
+  /** A station's other names, in italic under the one leading: a shade softer than it. */
+  otherNamesLabel: string;
   labelHalo: string;
   /** What a station's card says it does, in a colour for each kind: opening, back, closing, for a spell, renamed. */
   changes: Record<StationChange['kind'], string>;

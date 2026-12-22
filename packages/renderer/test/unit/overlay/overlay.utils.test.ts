@@ -97,7 +97,7 @@ describe('OverlayUtils', () => {
     test('marks each stop where it is, named as at the moment, and none without a route', () => {
       const { index, route, names } = routeAtoD();
       const stops = routeStops(index, names, route, 'light');
-      expect(stops.map(stop => [stop.properties.name, stop.properties.local, stop.properties.kind])).toEqual([
+      expect(stops.map(stop => [stop.properties.name, stop.properties.others, stop.properties.kind])).toEqual([
         ['A', '', 'board'],
         ['B', '', 'pass'],
         ['C', '', 'pass'],
@@ -151,12 +151,12 @@ describe('OverlayUtils', () => {
     test('names the start apart and every other station with its time, and nothing without a reach', () => {
       const { playback, reach, names } = reachFromA();
       const stops = reachStops(playback.index, names, reach);
-      expect(stops[0]?.properties).toEqual({ color: reach.bands[0]!.color, label: 'A', local: '', minutes: 0, origin: true });
+      expect(stops[0]?.properties).toEqual({ color: reach.bands[0]!.color, label: 'A', others: '', minutes: 0, origin: true });
       expect(stops.slice(1).map(stop => stop.properties.label)).toEqual(
         reach.stations.map(station => `${names(station.id).name} · ${Math.round(station.minutes)} min`),
       );
       // D is named in another language too: under its label.
-      expect(stops.find(stop => stop.properties.label.startsWith('D '))?.properties.local).toBe('Д');
+      expect(stops.find(stop => stop.properties.label.startsWith('D '))?.properties.others).toBe('Д');
       expect(stops.every(stop => !stop.properties.origin || stop === stops[0])).toBe(true);
       expect(reachStops(playback.index, names, null)).toEqual([]);
     });

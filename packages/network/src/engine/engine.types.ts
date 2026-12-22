@@ -96,7 +96,7 @@ export type StationCloseStep = StepBase & { kind: 'stationClose'; station: Stati
 export type StationSuspendStep = StepBase & SpellBase & { kind: 'stationSuspend'; station: StationId; lines: LineId[]; until: number };
 
 /** A station takes a new name: what it was called the day before, and what it is called from the day. */
-export type StationRename = { station: StationId; from: string; to: string };
+export type StationRename = { station: StationId };
 
 /** A station takes a new name: each one renamed is a change of its own, so a city renaming many on one day has as many. */
 export type RenameStep = StepBase & StationRename & { kind: 'rename' };
@@ -111,8 +111,11 @@ export type StationChange = {
   kind: (InfillStep | StationResumeStep | StationCloseStep | StationSuspendStep | RenameStep)['kind'];
   /** What it does, as its caption says it: "opens", "reopens after 11 years", "closes until 1926", "renamed". */
   said: string;
-  /** The name it had, renamed; `null` for any other change. */
-  formerName: string | null;
+  /**
+   * Where the name it had is read, renamed: its step's own cursor and date, before the rename plays
+   * (`StationNames.ofStation`); `null` for any other change.
+   */
+  formerAt: { cursor: number; time: number } | null;
 };
 
 /** Lines stop being drawn as another line (a branch becoming its own line, one line splitting into several). */

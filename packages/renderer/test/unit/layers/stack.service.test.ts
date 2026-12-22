@@ -45,6 +45,7 @@ const installed = () => {
     fake.map,
     () => engineOf(facts),
     () => player.shownAt,
+    () => 'english',
   );
   layers.install();
   return { fake, layers };

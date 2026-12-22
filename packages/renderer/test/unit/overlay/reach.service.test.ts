@@ -44,7 +44,7 @@ describe('ReachLayer', () => {
         ],
       },
     };
-    const start = pointFeature([0, 0], { color: '#0a0', label: 'A', local: '', minutes: 0, origin: true });
+    const start = pointFeature([0, 0], { color: '#0a0', label: 'A', others: '', minutes: 0, origin: true });
     layer.update([track], [start]);
     expect(fake.data.get(SOURCES.reachTrack)).toEqual({ type: 'FeatureCollection', features: [track] });
     expect(fake.data.get(SOURCES.reachStops)).toEqual({ type: 'FeatureCollection', features: [start] });
@@ -69,9 +69,9 @@ describe('ReachLayer', () => {
     layer.install(['Font']);
     layer.applyPalette(PALETTES.dark);
     for (const labels of [LAYERS.reachLabels, LAYERS.reachOriginLabel])
-      expect(sectionLooks(labelSections(fake.layers.get(labels)?.layout['text-field'], { label: 'A · 4 min', local: 'Á' }))).toEqual([
+      expect(sectionLooks(labelSections(fake.layers.get(labels)?.layout['text-field'], { label: 'A · 4 min', others: 'Á' }))).toEqual([
         ['A · 4 min', '', 1, ''],
-        ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.dark.localLabel)],
+        ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.dark.otherNamesLabel)],
       ]);
   });
 });

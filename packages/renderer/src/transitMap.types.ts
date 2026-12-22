@@ -1,6 +1,17 @@
 import type { LngLat } from '@raillineage/core/geometry.types';
 import type { NetworkFacts } from '@raillineage/network/facts.service';
-import type { ChangeInfo, CoverageDistance, CoverageInfo, Moment, NetworkStats, Playhead, ReachInfo, RouteInfo, Theme } from '@raillineage/network/facts.types';
+import type {
+  ChangeInfo,
+  CoverageDistance,
+  CoverageInfo,
+  Moment,
+  NameLead,
+  NetworkStats,
+  Playhead,
+  ReachInfo,
+  RouteInfo,
+  Theme,
+} from '@raillineage/network/facts.types';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
@@ -40,6 +51,8 @@ export type MapProps = {
   viewMode: ViewMode;
   /** Whether the stations are named, or only their dots shown. */
   stationLabels: boolean;
+  /** Which of a station's names leads its label, the others under it: English, or its own in the city's language. */
+  nameLead: NameLead;
   /** Whether the basemap names its streets and places, or shows the city unnamed but for the stations. */
   streetLabels: boolean;
   /** Whether planned track is drawn bold, still broken but wider and stronger: for a map that is about the plan. */

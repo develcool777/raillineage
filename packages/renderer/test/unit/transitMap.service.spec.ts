@@ -192,6 +192,22 @@ describe('TransitMap', () => {
     expect(fake.layers.get(LAYERS.planned)?.paint['line-opacity']).toBeCloseTo(0.85);
   });
 
+  test("names each station by the name its prop says leads, the others under it, a reach's too, as it changes", () => {
+    const { map, fake, frame, ready, playheads } = mapOf({ props: { overlay: { kind: 'reach', from: stationId('d') } } });
+    ready();
+    // D, named in Ukrainian too, open.
+    map.seek(playheads.on(toTimestamp('1930-01-01')));
+    frame();
+    const named = () => [
+      fake.featuresIn(SOURCES.stations).find(station => station.properties.id === 'd')?.properties,
+      fake.featuresIn(SOURCES.reachStops).find(stop => stop.properties.origin === true)?.properties,
+    ];
+    expect(named()).toEqual([expect.objectContaining({ name: 'D', others: 'Д' }), expect.objectContaining({ label: 'D', others: 'Д' })]);
+    map.update({ nameLead: 'local' });
+    frame();
+    expect(named()).toEqual([expect.objectContaining({ name: 'Д', others: 'D' }), expect.objectContaining({ label: 'Д', others: 'D' })]);
+  });
+
   test("leaves the city's streets unnamed from the start, as it is set, and a theme does not name them again", () => {
     const style = [{ id: 'street-names', type: 'symbol', source: 'tiles', 'source-layer': 'transportation_name' }] as LayerSpecification[];
     const { map, fake, ready } = mapOf({ props: { streetLabels: false }, style });
