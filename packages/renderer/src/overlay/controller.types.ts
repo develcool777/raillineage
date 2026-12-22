@@ -1,6 +1,6 @@
 import type { CoverageMeasure } from '@raillineage/network/coverage.service';
 import type { NetworkFacts } from '@raillineage/network/facts.service';
-import type { CoverageDistance, Playhead, ReachInfo, RouteInfo, Theme } from '@raillineage/network/facts.types';
+import type { CoverageDistance, NameLead, Playhead, ReachInfo, RouteInfo, Theme } from '@raillineage/network/facts.types';
 import type { CameraDirector } from '../playback/camera.service';
 import type { OverlayResult } from '../transitMap.types';
 import type { CoverageLayer } from './coverage.service';
@@ -19,6 +19,8 @@ export type OverlayParts = {
   moment: () => Playhead;
   /** The theme it is drawn in. */
   theme: () => Theme;
+  /** Which of a station's names leads its label. */
+  nameLead: () => NameLead;
   /** Says what the overlay came to. */
   report: (result: OverlayResult | null) => void;
 };

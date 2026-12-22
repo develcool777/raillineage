@@ -1,4 +1,6 @@
 import type { NetworkEngine } from '@raillineage/network/engine.service';
+import type { NameLead } from '@raillineage/network/facts.types';
+import { namesLed } from '@raillineage/network/names.utils';
 import type { LineId } from '@raillineage/schema/network.types';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { MotionLayer } from '../motion/motion.service';
@@ -43,7 +45,7 @@ export class MapLayers {
   /** The map they are drawn on. */
   private readonly map: MapLibreMap;
 
-  public constructor(map: MapLibreMap, engine: () => NetworkEngine, shown: () => ShownAt) {
+  public constructor(map: MapLibreMap, engine: () => NetworkEngine, shown: () => ShownAt, lead: () => NameLead) {
     this.map = map;
     this.network = new NetworkLayer(map);
     this.activeStep = new ActiveStepLayer(map);
@@ -57,10 +59,7 @@ export class MapLayers {
     this.stations = new StationLayer(
       map,
       station => engine().index.coordOf(station),
-      station => {
-        const { cursor, time } = shown();
-        return engine().timeline.names.ofStation(station, cursor, time);
-      },
+      (station, moment = shown()) => namesLed(engine().timeline.names.ofStation(station, moment.cursor, moment.time), lead()),
       (first, second) => engine().index.compareLines(first, second),
     );
   }

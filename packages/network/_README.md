@@ -50,7 +50,10 @@ Whatever names a station, a line or a plan does it as `Names`: its English `name
 left out (`namesOf`, `engine/names.utils.ts`, the one rule; `index.stationNames` and `index.namedLine`
 give it on a date). An answer about stations gives each by its id, and decides nothing by a name: a
 station's names at a moment are an answer of their own (`FactsAt.names`, `NetworkFacts.namesAt`, both
-`timeline.names.ofStation`), and whoever shows it names it, and orders a list by name.
+`timeline.names.ofStation`), and whoever shows it names it, and orders a list by name. Which name
+leads is the shower's too: `namesLed` puts English first or the city's own first, English then last.
+A rename step says only its station; the name it had is read at its own cursor and date, before it
+plays (`StationChange.formerAt`).
 
 **Plans.** `NetworkFacts.create(network, { plan })` builds one of the network's `plans` on it
 (`buildPlan` in `@raillineage/schema`). A plan is undated: the timeline puts its sections after every

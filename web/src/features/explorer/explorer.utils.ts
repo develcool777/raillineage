@@ -6,6 +6,7 @@ import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { LineId, PlanId, StationId } from '@raillineage/schema/network.types';
 import type { VideoPageState } from '@raillineage/video/videoPage.types';
 import type { Chrome, PanelView, PlayerSettings, Section, SheetSnap, TimeMode } from '~/features/explorer/explorer.types';
+import { PAGE_NAME_LEAD } from '~/utils/stationNames.constants';
 
 /**
  * Opens a station's view: over a line's view, if one is open, in place of any stations walked before.
@@ -144,6 +145,7 @@ export const mapPropsOf = (input: MapPropsInput): MapProps => ({
   theme: input.theme,
   viewMode: input.viewMode,
   stationLabels: input.stationNames,
+  nameLead: PAGE_NAME_LEAD,
   streetLabels: input.streetNames,
   boldPlans: false,
   trains: input.trains && input.timeMode !== 'playing',

@@ -11,12 +11,13 @@ import type { Palette } from './theme.types';
 type LabelText = NonNullable<NonNullable<SymbolLayerSpecification['layout']>['text-field']>;
 
 /**
- * Something's names in other languages, as a feature carries them for its label: one to a line.
+ * Something's names but the one leading (`MapProps.nameLead`), as a feature carries them for its label
+ * under it: one to a line.
  *
- * @param names - Its names.
+ * @param names - Its names, the one leading as `name`.
  * @returns Its other names; `''` for none.
  */
-export const localNames = (names: Names): string => names.otherNames.join('\n');
+export const othersOf = (names: Names): string => names.otherNames.join('\n');
 
 /**
  * The labels of the stations gone for good, by their grey dots: each named, and when it closed.
@@ -35,7 +36,7 @@ export const goneLabelFeatures = (
 ): PointFeature<GoneLabelProperties>[] =>
   gone.map(station => {
     const names = namesOf(station);
-    return pointFeature(coordOf(station), { id: station, name: names.name, local: localNames(names), status: statuses.get(station) ?? '' });
+    return pointFeature(coordOf(station), { id: station, name: names.name, others: othersOf(names), status: statuses.get(station) ?? '' });
   });
 
 /**
@@ -47,19 +48,20 @@ export const goneLabelFeatures = (
 const below = (text: ExpressionSpecification): ExpressionSpecification => ['case', ['==', text, ''], '', ['concat', '\n', text]];
 
 /**
- * A name, and under it its names in other languages (the feature's `local`), smaller, in the basemap's
- * italic and their own colour, so they read as the same name in another language rather than more of it.
+ * A name, and under it its other names (the feature's `others`): in other languages, or in English
+ * where the city's own leads; smaller, in the basemap's italic and their own colour, so they read as
+ * the same name in another language rather than more of it.
  *
  * @param map - The map, with its style loaded: its italic.
  * @param name - The first line.
- * @param localColor - The other names' colour.
+ * @param othersColor - The other names' colour.
  * @returns The label's lines and their looks, as `format` takes them.
  */
-const nameLines = (map: MapLibreMap, name: ExpressionSpecification, localColor: string): (ExpressionSpecification | Record<string, unknown>)[] => [
+const nameLines = (map: MapLibreMap, name: ExpressionSpecification, othersColor: string): (ExpressionSpecification | Record<string, unknown>)[] => [
   name,
   {},
-  below(['get', 'local']),
-  { 'font-scale': 0.85, 'text-font': ['literal', basemapItalicFont(map)], 'text-color': localColor },
+  below(['get', 'others']),
+  { 'font-scale': 0.85, 'text-font': ['literal', basemapItalicFont(map)], 'text-color': othersColor },
 ];
 
 /**
@@ -73,7 +75,7 @@ const nameLines = (map: MapLibreMap, name: ExpressionSpecification, localColor: 
  * @returns The label's text.
  */
 export const namedLabel = (map: MapLibreMap, palette: Palette, name: ExpressionSpecification): LabelText =>
-  ['format', ...nameLines(map, name, palette.localLabel)] as LabelText;
+  ['format', ...nameLines(map, name, palette.otherNamesLabel)] as LabelText;
 
 /** A station renamed in the step playing: the feature carries the name it had. */
 export const RENAMED: ExpressionSpecification = ['!=', ['get', 'formerName'], ''];
@@ -101,13 +103,13 @@ export const struckThrough = (name: string): string => Array.from(LETTERS.segmen
  * @returns The label's text.
  */
 export const stationLabel = (map: MapLibreMap, palette: Palette): LabelText => {
-  const [name, , ...local] = nameLines(map, ['get', 'name'], palette.localLabel);
+  const [name, , ...others] = nameLines(map, ['get', 'name'], palette.otherNamesLabel);
   const font: ExpressionSpecification = ['case', RENAMED, ['literal', basemapBoldFont(map)], ['literal', basemapFont(map)]];
   return [
     'format',
     name,
     { 'text-font': font },
-    ...local,
+    ...others,
     below(['case', RENAMED, ['get', 'formerName'], ['get', 'status']]),
     { 'font-scale': 0.8, 'text-color': ['case', RENAMED, palette.changes.rename, palette.changes.stationSuspend] },
   ] as LabelText;
@@ -154,7 +156,7 @@ export const stationCardLabel = (map: MapLibreMap, palette: Palette): LabelText 
     { 'font-scale': 0.55, 'text-color': changeColor },
     below(['get', 'name']),
     { 'font-scale': 1.15 },
-    below(['get', 'local']),
-    { 'font-scale': 0.75, 'text-font': italic, 'text-color': palette.localLabel },
+    below(['get', 'others']),
+    { 'font-scale': 0.75, 'text-font': italic, 'text-color': palette.otherNamesLabel },
   ] as LabelText;
 };

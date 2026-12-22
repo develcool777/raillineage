@@ -32,12 +32,12 @@ const collectStationDays = (index: NetworkIndex, stops: StationStops, station: S
       day(until).stationResumes.push({ station, line, since: from });
     }
   for (const line of info.passes ?? []) stops.stopOf(station, line).never = true;
-  for (const [position, former] of (info.formerNames ?? []).entries()) {
+  for (const former of info.formerNames ?? []) {
     const time = toTimestamp(former.until);
     // A name changed while no line runs there is no event: the station opens, or comes back, under the later name.
     const onMap = index.lineSegmentsAt(station).some(lineSegment => lineSegment.opens < time && (lineSegment.closes ?? Infinity) > time);
     if (!onMap) continue;
-    day(time).renames.push({ station, from: former.name, to: info.formerNames?.[position + 1]?.name ?? info.name });
+    day(time).renames.push({ station });
   }
 };
 

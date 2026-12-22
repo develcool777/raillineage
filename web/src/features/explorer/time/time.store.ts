@@ -14,6 +14,7 @@ import { useNetworkStore } from '~/features/explorer/network.store';
 import { DEFAULT_PLAYER } from '~/features/explorer/time/time.constants';
 import type { TimelineTarget } from '~/features/explorer/time/timeline.types';
 import { namedChangeOf } from '~/utils/changes.utils';
+import { PAGE_NAME_LEAD } from '~/utils/stationNames.constants';
 
 /**
  * Time in the explorer: how playback is set, where the history is and the change playing, as the map
@@ -43,7 +44,7 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
   /** The time control shows the player. */
   const playerShown = computed(() => timeMode.value === 'playing');
   /** The change playing, its stations named, as its caption shows it; `null` while none plays. */
-  const caption = computed(() => (step.value && network.facts ? namedChangeOf(network.facts, step.value) : null));
+  const caption = computed(() => (step.value && network.facts ? namedChangeOf(network.facts, step.value, PAGE_NAME_LEAD) : null));
   /** Where the history is, as the address names it. */
   const linkedMoment = computed(() => (time.value && network.facts ? linkedMomentOf(time.value, network.facts.playheads) : null));
   /** The year shown; `null` in a plan, or with no network open. */

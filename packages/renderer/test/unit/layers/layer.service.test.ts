@@ -20,7 +20,7 @@ describe('MapLayer', () => {
     const fake = fakeMap();
     const layer = new RouteLayer(fake.map);
     layer.install(['Font']);
-    const stop = pointFeature([0, 0], { kind: 'board' as const, color: '#ff0000', name: 'A', local: '' });
+    const stop = pointFeature([0, 0], { kind: 'board' as const, color: '#ff0000', name: 'A', others: '' });
     layer.update([], [stop]);
     expect(fake.data.get(SOURCES.routeStops)).toEqual({ ...EMPTY, features: [stop] });
     expect(fake.sends.get(SOURCES.routeStops)).toBe(1);

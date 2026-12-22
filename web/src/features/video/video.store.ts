@@ -12,7 +12,7 @@ import { STORE_IDS } from '~/constants/store.constants';
 import { insightsMotionOf, planGainOf, videoInsightsOf } from '~/features/video/insights/insights.utils';
 import type { VideoScore, VideoSound } from '~/features/video/sound/sound.types';
 import { emptyScore, heardIn, rideAtStation, rideEnded, rideStarted, sceneSoundsOf, stationsSound, stepSoundsOf } from '~/features/video/sound/sound.utils';
-import { OPENING_REVEAL_MS, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
+import { OPENING_REVEAL_MS, VIDEO_NAME_LEAD, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
 import type { VideoBeat, VideoCut, VideoOpening, VideoSize } from '~/features/video/video.types';
 import {
   historySpan,
@@ -324,7 +324,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     const played = shown.value;
     if (step && played) {
       stationsShown.value = 0;
-      caption.value = namedChangeOf(played, step);
+      caption.value = namedChangeOf(played, step, VIDEO_NAME_LEAD);
       captionShownAt.value = now.value;
       captionGoneAt.value = null;
     } else captionGoneAt.value ??= now.value;

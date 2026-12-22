@@ -13,6 +13,7 @@ import { useTimeStore } from '~/features/explorer/time/time.store';
 import { useToolsStore } from '~/features/explorer/tools.store';
 import type { RouteStops } from '~/features/explorer/tools.types';
 import { formatStats } from '~/utils/format.utils';
+import { PAGE_NAME_LEAD } from '~/utils/stationNames.constants';
 import type { NamedStation, StationNamer } from '~/utils/stationNames.types';
 import { namedStation, namedSummaries, stationNamerOf } from '~/utils/stationNames.utils';
 
@@ -38,7 +39,7 @@ export const usePanelStore = defineStore(STORE_IDS.EXPLORER_PANEL, () => {
   /** The network as the last change left it, as it stands until the next: asked again at a change, never at every frame of the clock. */
   const settled = computed(() => (network.facts && changesDone.value !== null ? network.facts.asOf(network.facts.playheads.after(changesDone.value)) : null));
   /** How the panel names a station: as the last change left it, as the stations on the map are; by its id with no network open. */
-  const names = computed((): StationNamer => (settled.value ? stationNamerOf(settled.value) : station => ({ name: station, otherNames: [] })));
+  const names = computed((): StationNamer => (settled.value ? stationNamerOf(settled.value, PAGE_NAME_LEAD) : station => ({ name: station, otherNames: [] })));
   /** The line whose view is open, or under the station's, at the moment shown. */
   const lineDetails = computed(() => (explorer.openLine && now.value ? now.value.line(explorer.openLine) : null));
   /** That line's changes. */

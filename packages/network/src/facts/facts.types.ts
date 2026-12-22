@@ -75,8 +75,8 @@ export type ChangeInfo = StepInfo & {
 
 /**
  * Something's names: in English, and in the network's other languages, by language code, those the
- * same as the English left out. Which leads, and how the others are written beside it, is for whoever
- * shows them. A station is given by its id in every answer; its names at a moment are one answer of
+ * same as the English left out. Which leads (`NameLead`, `namesLed`), and how the others are written
+ * beside it, is for whoever shows them. A station is given by its id in every answer; its names at a moment are one answer of
  * their own (`FactsAt.names`, `NetworkFacts.namesAt`), as a rename changes them.
  */
 export type Names = {
@@ -84,6 +84,9 @@ export type Names = {
   /** That name in the network's other languages. */
   otherNames: string[];
 };
+
+/** Which of a station's names is shown first, the rest under it: its English name, or its own in the city's language. */
+export type NameLead = 'english' | 'local';
 
 /** One line at a station, for a station panel. */
 export type StationLineInfo = NamedLine & {

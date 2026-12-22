@@ -1,18 +1,21 @@
-import type { Names, StationSummary } from '@raillineage/network/facts.types';
+import type { NameLead, Names, StationSummary } from '@raillineage/network/facts.types';
 import type { FactsAt } from '@raillineage/network/moment.service';
+import { namesLed } from '@raillineage/network/names.utils';
 import type { StationId } from '@raillineage/schema/network.types';
 import type { NamedStation, NamedSummary, StationNamer } from '~/utils/stationNames.types';
 
 /**
- * The one way the app names a station: by its names at a moment, as the network answers them.
+ * The one way the app names a station: by its names at a moment, as the network answers them, the
+ * one the page shows first leading (`PAGE_NAME_LEAD`, `VIDEO_NAME_LEAD`).
  *
  * @param then - The network at the moment shown.
+ * @param lead - Which name leads.
  * @returns The namer.
  */
 export const stationNamerOf =
-  (then: Pick<FactsAt, 'names'>): StationNamer =>
+  (then: Pick<FactsAt, 'names'>, lead: NameLead): StationNamer =>
   station =>
-    then.names(station);
+    namesLed(then.names(station), lead);
 
 /**
  * A station with its names as shown.

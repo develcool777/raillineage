@@ -28,8 +28,8 @@ const installed = () => {
   const layer = new StationLayer(
     fake.map,
     station => [station.length, 0],
-    // A station named in another language too: the one whose id is "bb".
-    station => ({ name: station.toUpperCase(), otherNames: station === 'bb' ? ['Бб', 'Bé'] : [] }),
+    // A station named in another language too: the one whose id is "bb"; each called "Old" before a moment asked for.
+    (station, moment) => ({ name: `${moment ? 'Old ' : ''}${station.toUpperCase()}`, otherNames: station === 'bb' ? ['Бб', 'Bé'] : [] }),
     compareLines,
   );
   layer.install(['Font']);
@@ -101,7 +101,7 @@ const nameOpacityIn = (fake: ReturnType<typeof fakeMap>, layer: string, zoom: nu
 const labelIn = (fake: ReturnType<typeof fakeMap>, properties: Partial<StationProperties>, layer: string = LAYERS.newLabels) =>
   labelSections(fake.layers.get(layer)?.layout['text-field'], {
     name: 'A',
-    local: '',
+    others: '',
     change: '',
     changeKind: '',
     formerName: '',
@@ -135,7 +135,7 @@ describe('StationLayer', () => {
       dots(fake).map(dot => [
         dot.properties.id,
         dot.properties.name,
-        dot.properties.local,
+        dot.properties.others,
         dot.properties.color,
         dot.properties.interchange,
         dot.properties.planned,
@@ -254,9 +254,9 @@ describe('StationLayer', () => {
       stations,
       highlighted: new Set([stationId('a')]),
       changed: new Map([
-        [stationId('a'), { station: stationId('a'), kind: 'rename' as const, said: 'renamed', formerName: 'Old A' }],
+        [stationId('a'), { station: stationId('a'), kind: 'rename' as const, said: 'renamed', formerAt: { cursor: 0, time: 0 } }],
         // Closing on one line, another still calling: its dot stays, its card says it closes.
-        [stationId('ccc'), { station: stationId('ccc'), kind: 'stationClose' as const, said: 'closes', formerName: null }],
+        [stationId('ccc'), { station: stationId('ccc'), kind: 'stationClose' as const, said: 'closes', formerAt: null }],
       ]),
       fading: new Map([[stationId('bb'), 0]]),
       stepPlaying: true,
@@ -305,10 +305,10 @@ describe('StationLayer', () => {
     );
     layer.install(['Font']);
     layer.applyPalette(PALETTES.light);
-    expect(sectionLooks(labelIn(fake, { change: 'closes', changeKind: 'stationClose', local: 'Á' }, LAYERS.stationCards))).toEqual([
+    expect(sectionLooks(labelIn(fake, { change: 'closes', changeKind: 'stationClose', others: 'Á' }, LAYERS.stationCards))).toEqual([
       ['CLOSES', '', 0.55, mapColor(PALETTES.light.changes.stationClose)],
       ['\nA', '', 1.15, ''],
-      ['\nÁ', 'Basemap Italic', 0.75, mapColor(PALETTES.light.localLabel)],
+      ['\nÁ', 'Basemap Italic', 0.75, mapColor(PALETTES.light.otherNamesLabel)],
     ]);
     const header = (changeKind: StationProperties['changeKind']) =>
       sectionLooks(labelIn(fake, { change: 'closes until 1926', changeKind }, LAYERS.stationCards))[0];
@@ -372,9 +372,9 @@ describe('StationLayer', () => {
     );
     layer.install(['Font']);
     layer.applyPalette(PALETTES.light);
-    expect(sectionLooks(labelIn(fake, { local: 'Á', highlighted: true }))).toEqual([
+    expect(sectionLooks(labelIn(fake, { others: 'Á', highlighted: true }))).toEqual([
       ['A', 'Font', 1, ''],
-      ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.light.localLabel)],
+      ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.light.otherNamesLabel)],
     ]);
   });
 
@@ -397,18 +397,18 @@ describe('StationLayer', () => {
       change: 'renamed',
       changeKind: 'rename',
       formerName: struckThrough('Old A'),
-      local: 'Á',
+      others: 'Á',
       status: 'closed until 1926',
     } as const;
     expect(sectionLooks(labelIn(fake, renamed))).toEqual([
       ['A', 'Basemap Bold', 1, ''],
-      ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.light.localLabel)],
+      ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.light.otherNamesLabel)],
       ['\nO\u{336}l\u{336}d\u{336} \u{336}A\u{336}', '', 0.8, mapColor(PALETTES.light.changes.rename)],
     ]);
     // Once the step ends, the station's name alone, as any label: what it is where it is not simply served under it.
     expect(sectionLooks(labelIn(fake, { ...renamed, highlighted: false, change: '', changeKind: '', formerName: '' }))).toEqual([
       ['A', 'Basemap Regular', 1, ''],
-      ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.light.localLabel)],
+      ['\nÁ', 'Basemap Italic', 0.85, mapColor(PALETTES.light.otherNamesLabel)],
       ['\nclosed until 1926', '', 0.8, mapColor(PALETTES.light.changes.stationSuspend)],
     ]);
   });
@@ -494,7 +494,7 @@ describe('StationLayer', () => {
     layer.update(frameOf({ stations, statuses, gone: [stationId('bb')], instant: true }));
     expect(dots(fake).map(dot => dot.properties.status)).toEqual(['closed until August 2006']);
     expect(fake.featuresIn<PointFeature<GoneLabelProperties>>(SOURCES.goneLabels).map(feature => feature.properties)).toEqual([
-      { id: 'bb', name: 'BB', local: 'Бб\nBé', status: 'closed 1973' },
+      { id: 'bb', name: 'BB', others: 'Бб\nBé', status: 'closed 1973' },
     ]);
     const order = [...fake.layers.keys()];
     expect(order.indexOf(LAYERS.goneLabels)).toBeLessThan(order.indexOf(LAYERS.labels));

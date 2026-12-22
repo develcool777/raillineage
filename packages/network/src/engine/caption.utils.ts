@@ -453,7 +453,7 @@ export const captionOf = (step: Step, context: CaptionContext): StepInfo => {
 /**
  * What a change does to each station it is about, in words, as its caption says it: a station opening
  * or closing on lines running through it, for good or for a spell; a station renamed,
- * with the name it had. A change to a stretch, or to lines' colours, is about its line: none.
+ * with where the name it had is read. A change to a stretch, or to lines' colours, is about its line: none.
  *
  * @param step - The change.
  * @returns Its stations' changes, in the order it has them.
@@ -464,10 +464,10 @@ export const stationChangesOf = (step: Step): StationChange[] => {
     case 'stationResume':
     case 'stationClose':
     case 'stationSuspend': {
-      return [{ station: step.station, kind: step.kind, said: stationVerb(step), formerName: null }];
+      return [{ station: step.station, kind: step.kind, said: stationVerb(step), formerAt: null }];
     }
     case 'rename': {
-      return [{ station: step.station, kind: step.kind, said: RENAMED, formerName: step.from }];
+      return [{ station: step.station, kind: step.kind, said: RENAMED, formerAt: { cursor: step.index, time: step.time } }];
     }
     case 'open':
     case 'resume':

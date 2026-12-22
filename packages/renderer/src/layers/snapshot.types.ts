@@ -120,8 +120,8 @@ export type ReachStopProperties = {
   color: string;
   /** Its name, and its time but at the start. */
   label: string;
-  /** Its names in other languages, one to a line, under the label; `''` for none. */
-  local: string;
+  /** Its other names, one to a line, under the label; `''` for none. */
+  others: string;
   minutes: number;
   origin: boolean;
 };
@@ -129,8 +129,8 @@ export type ReachStopProperties = {
 /** A ring of a city's outline. */
 export type OutlineFeature = Feature<{ type: 'LineString'; coordinates: LngLat[] }, Record<string, never>>;
 
-/** Properties of a stop on a route: how it is marked, its line's colour, and its names (`local` as `StationProperties` has it). */
-export type RouteStopProperties = { kind: RouteStopKind; color: string; name: string; local: string };
+/** Properties of a stop on a route: how it is marked, its line's colour, and its names (`others` as `StationProperties` has it). */
+export type RouteStopProperties = { kind: RouteStopKind; color: string; name: string; others: string };
 
 /** A drawn point. */
 export type PointFeature<Properties> = Feature<{ type: 'Point'; coordinates: LngLat }, Properties>;
@@ -142,8 +142,8 @@ export type PointFeature<Properties> = Feature<{ type: 'Point'; coordinates: Lng
 export type StationProperties = {
   id: StationId;
   name: string;
-  /** Its names in other languages, one to a line, written under its name; `''` for none. */
-  local: string;
+  /** Its other names, one to a line, written under the one leading; `''` for none. */
+  others: string;
   /** Served by more than one (effective) line, linked to another by a transfer, or some of its lines away for a spell while the rest call. */
   interchange: boolean;
   color: string;
@@ -164,7 +164,7 @@ export type StationProperties = {
 };
 
 /** Properties of a station gone for good's label: grey, under its dot. */
-export type GoneLabelProperties = Pick<StationProperties, 'id' | 'name' | 'local' | 'status'>;
+export type GoneLabelProperties = Pick<StationProperties, 'id' | 'name' | 'others' | 'status'>;
 
 /** How a station dot looks this frame: its feature state, changed with no data sent. */
 export type StationLook = {

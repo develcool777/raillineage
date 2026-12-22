@@ -305,7 +305,7 @@ describe('VideoUtils', () => {
     const size = { width: 1920, height: 1080 };
     const input = { facts, size, viewMode: '3d' as const, speed: VIDEO_SPEED, boundary: AROUND_TINY };
 
-    test("shows the network dark, seen as asked while it plays, following every change, never still, at the beat's pace, without street names, a plan bold, framing clear of what lies over it", () => {
+    test("shows the network dark, seen as asked while it plays, following every change, never still, at the beat's pace, without street names, each station by its own name first, a plan bold, framing clear of what lies over it", () => {
       expect(videoMapPropsOf({ ...input, framing: 'playing' })).toEqual({
         facts,
         theme: 'dark',
@@ -316,6 +316,7 @@ describe('VideoUtils', () => {
         camera: 'follow',
         drift: true,
         streetLabels: false,
+        nameLead: 'local',
         boldPlans: true,
         padding: videoPaddingOf(size, 'playing'),
       });

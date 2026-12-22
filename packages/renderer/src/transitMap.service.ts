@@ -86,6 +86,7 @@ export class TransitMap {
       this.map,
       () => engineOf(this.playback.facts),
       () => this.playback.player.shownAt,
+      () => this.props.current.nameLead,
     );
     const { minimapContainer } = options;
     this.minimap = minimapContainer
@@ -269,6 +270,11 @@ export class TransitMap {
       },
       viewMode: () => this.playback.showView(),
       stationLabels: () => this.layers.stations.showLabels(this.props.current.stationLabels),
+      // Each label is named as it is drawn, a route's and a reach's too.
+      nameLead: () => {
+        this.playback.redraw();
+        this.playback.drawOverlay();
+      },
       streetLabels: () => this.layers.showStreetLabels(this.props.current.streetLabels),
       boldPlans: () => this.layers.network.boldPlans(this.props.current.boldPlans),
       // Each frame reads it: they run on the frames' clock.

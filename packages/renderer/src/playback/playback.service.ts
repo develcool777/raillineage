@@ -45,6 +45,7 @@ export class Playback {
       facts: () => this.parts.facts,
       moment: () => this.parts.player.playhead,
       theme: () => props().theme,
+      nameLead: () => props().nameLead,
       report: result => notify('overlay', result),
     });
     this.jumped();

@@ -237,7 +237,9 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   names a station either: it gives the station's id, and its names at a moment are an answer of their
   own (`FactsAt.names`, `NetworkFacts.namesAt`), which `web` names it by in one place (`stationNamerOf`,
   `utils/stationNames.utils.ts`), so how a name is shown, and the order a list goes in by name, are
-  decided there. `web` keeps presentation: formatting, grouping, the search.
+  decided there. Which name leads (`NameLead`, `namesLed`) is the page's: English on the explorer and
+  the overview (`PAGE_NAME_LEAD`), the city's own in a video (`VIDEO_NAME_LEAD`), its captions, panels
+  and map (`MapProps.nameLead`) alike. `web` keeps presentation: formatting, grouping, the search.
 - **The renderer has no UI and no facts.** Controls, captions and panels are Nuxt UI components in
   `web`; the renderer takes props, commands and listeners (`transitMap.types.ts`, `ARCHITECTURE.md`)
   and never imports Vue. A setting it shows is a prop, never a `setX` method.

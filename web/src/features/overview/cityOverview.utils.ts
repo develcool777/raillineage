@@ -5,6 +5,7 @@ import type { LineId, Network, StationId } from '@raillineage/schema/network.typ
 import type { CityStory } from '@raillineage/schema/story.types';
 import type { CityOverview, OverviewLine } from '~/features/overview/overview.types';
 import { changesByDecade, namedChangeOf } from '~/utils/changes.utils';
+import { PAGE_NAME_LEAD } from '~/utils/stationNames.constants';
 import { namedStation, stationNamerOf } from '~/utils/stationNames.utils';
 
 // What the build's server works out (`server/api/overviews/`), apart from the page's own helpers
@@ -19,7 +20,7 @@ import { namedStation, stationNamerOf } from '~/utils/stationNames.utils';
  */
 const overviewLineOf = (described: FactsAt, line: LineId): OverviewLine => {
   const { id, name, otherNames, networkName, color, opened, stations, km, branches } = described.line(line);
-  const names = stationNamerOf(described);
+  const names = stationNamerOf(described, PAGE_NAME_LEAD);
   return { id, name, otherNames, networkName, color, opened, stations, km, runs: branches.map(run => run.map(station => namedStation(names, station))) };
 };
 
@@ -48,7 +49,7 @@ export const cityOverviewOf = (city: string, network: Network, story: CityStory 
   const plan = NetworkFacts.planToOpen(network, undefined);
   const facts = NetworkFacts.create(network, { ...(plan && { plan }) });
   const described = facts.built();
-  const changes = facts.changes().map(change => namedChangeOf(facts, change));
+  const changes = facts.changes().map(change => namedChangeOf(facts, change, PAGE_NAME_LEAD));
   return {
     city,
     opening: changes.find(change => change.kind === 'open' && change.time !== null) ?? null,

@@ -140,7 +140,7 @@ describe('Timeline', () => {
 
   test('renames a station on the map, but not one renamed before it opened', () => {
     const { timeline } = timelineOf();
-    expect(timeline.steps.filter(step => step.kind === 'rename')).toEqual([expect.objectContaining({ station: 'd', from: 'Old D', to: 'D' })]);
+    expect(timeline.steps.filter(step => step.kind === 'rename')).toEqual([expect.objectContaining({ station: 'd' })]);
   });
 
   test("renames each of a day's stations in a step of its own, one after another, in the network's order", () => {
@@ -301,7 +301,8 @@ describe('Timeline', () => {
       { name: 'Old D', until: '1925-01-01' },
     ];
     const { timeline } = timelineOf(network);
-    expect(timeline.steps.flatMap(step => (step.kind === 'rename' ? [[step.from, step.to]] : []))).toEqual([
+    const named = (cursor: number, time: number) => timeline.names.ofStation(stationId('d'), cursor, time).name;
+    expect(timeline.steps.flatMap(step => (step.kind === 'rename' ? [[named(step.index, step.time), named(step.index + 1, step.time)]] : []))).toEqual([
       ['Older D', 'Old D'],
       ['Old D', 'D'],
     ]);

@@ -3,6 +3,7 @@ import { clamp } from '@raillineage/core/number.utils';
 import type { Names } from '@raillineage/network/facts.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { ExpressionSpecification, Map as MapLibreMap, PointLike, SymbolLayerSpecification } from 'maplibre-gl';
+import type { ShownAt } from '../playback/player.types';
 import { easeOutBack } from '../support/drawing.utils';
 import { cardImage } from './card.utils';
 import {
@@ -19,7 +20,7 @@ import {
   SOURCES,
   CARD_IMAGE,
 } from './ids.constants';
-import { goneLabel, goneLabelFeatures, localNames, RENAMED, stationCardLabel, stationLabel, struckThrough } from './label.utils';
+import { goneLabel, goneLabelFeatures, othersOf, RENAMED, stationCardLabel, stationLabel, struckThrough } from './label.utils';
 import { MapLayer } from './layer.service';
 import { pauseBarsImage } from './pauses.utils';
 import type { PointFeature, PulseLook, PulseProperties, StationLines, StationLook, StationProperties } from './snapshot.types';
@@ -68,8 +69,8 @@ const NAMING_LAYERS = [LAYERS.goneLabels, LAYERS.labels, LAYERS.newLabels, LAYER
 export class StationLayer extends MapLayer {
   /** Where each station is. */
   private readonly coordOf: (station: StationId) => LngLat;
-  /** A station's name, and its names in other languages. */
-  private readonly namesOf: (station: StationId) => Names;
+  /** A station's names as its label shows them, the one leading first: at the moment shown, or at another. */
+  private readonly namesOf: (station: StationId, at?: ShownAt) => Names;
   /** Sorts line ids into side-by-side order: a dot takes its first line's colour. */
   private readonly compareLines: (first: LineId, second: LineId) => number;
   /** When each station on the map appeared, for its pop-in. */
@@ -90,7 +91,7 @@ export class StationLayer extends MapLayer {
   public constructor(
     map: MapLibreMap,
     coordOf: (station: StationId) => LngLat,
-    namesOf: (station: StationId) => Names,
+    namesOf: (station: StationId, at?: ShownAt) => Names,
     compareLines: (first: LineId, second: LineId) => number,
   ) {
     super(map);
@@ -380,13 +381,13 @@ export class StationLayer extends MapLayer {
         feature: pointFeature(this.coordOf(station), {
           id: station,
           name: names.name,
-          local: localNames(names),
+          others: othersOf(names),
           interchange: lines.size > 1 || frame.linked.has(station) || frame.partlyServed.has(station),
           color: this.colorOf(lines),
           highlighted,
           change: change?.said ?? '',
           changeKind: change?.kind ?? '',
-          formerName: change?.formerName ? struckThrough(change.formerName) : '',
+          formerName: change?.formerAt ? struckThrough(this.namesOf(station, change.formerAt).name) : '',
           closing: closing || suspending,
           planned: frame.planned.has(station),
           status: frame.statuses.get(station) ?? '',
