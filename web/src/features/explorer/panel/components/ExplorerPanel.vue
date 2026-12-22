@@ -15,29 +15,32 @@
     :ui="{ content: 'mt-0 h-dvh max-h-none rounded-t-lg shadow-[0_-8px_30px_rgba(0,0,0,0.12)]', handle: 'mt-2' }"
     @update:activeSnapPoint="toSnap">
     <template #content>
-      <nav class="flex flex-none gap-1 px-2 pt-1 pb-2" aria-label="Sections">
-        <UButton
-          v-for="tab in sections"
-          :key="tab.id"
-          color="neutral"
-          variant="ghost"
-          :active="tab.id === shown"
-          activeColor="primary"
-          activeVariant="soft"
-          class="min-w-0 flex-1 flex-col justify-center gap-0.5 px-0"
-          :class="[tabLabels ? 'h-13' : 'h-11', { 'text-muted': tab.id !== shown }]"
-          :aria-label="tabLabels ? undefined : tab.label"
-          :aria-pressed="tab.id === shown"
-          :aria-description="marks[tab.id]"
-          @click="emit('pick', tab.id)">
-          <UChip :show="marks[tab.id] !== undefined" size="md">
-            <UIcon :name="tab.icon" class="size-5" />
-          </UChip>
-          <span v-if="tabLabels" class="text-[11px] leading-4 font-semibold">{{ tab.label }}</span>
-        </UButton>
-      </nav>
-      <div v-show="snap !== 'peek'" class="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <slot />
+      <!-- The sheet is the window's height, let down to its snap: what stands below the screen is left empty, so the open section ends at the screen's foot and its last row scrolls into view. -->
+      <div class="flex min-h-0 flex-1 flex-col" :style="{ paddingBottom: `calc(100dvh - ${snapPoints[snap]})` }">
+        <nav class="flex flex-none gap-1 px-2 pt-1 pb-2" aria-label="Sections">
+          <UButton
+            v-for="tab in sections"
+            :key="tab.id"
+            color="neutral"
+            variant="ghost"
+            :active="tab.id === shown"
+            activeColor="primary"
+            activeVariant="soft"
+            class="min-w-0 flex-1 flex-col justify-center gap-0.5 px-0"
+            :class="[tabLabels ? 'h-13' : 'h-11', { 'text-muted': tab.id !== shown }]"
+            :aria-label="tabLabels ? undefined : tab.label"
+            :aria-pressed="tab.id === shown"
+            :aria-description="marks[tab.id]"
+            @click="emit('pick', tab.id)">
+            <UChip :show="marks[tab.id] !== undefined" size="md">
+              <UIcon :name="tab.icon" class="size-5" />
+            </UChip>
+            <span v-if="tabLabels" class="text-[11px] leading-4 font-semibold">{{ tab.label }}</span>
+          </UButton>
+        </nav>
+        <div v-show="snap !== 'peek'" class="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <slot />
+        </div>
       </div>
     </template>
   </UDrawer>
