@@ -1,6 +1,7 @@
 import { yearOf } from '@raillineage/core/date.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { ChangeInfo } from '@raillineage/network/facts.types';
+import { namesLed } from '@raillineage/network/names.utils';
 import { CHANGE_PLAYS } from '@raillineage/renderer/animation.constants';
 import type { TransitMap } from '@raillineage/renderer/transitMap.service';
 import type { Credit, TimeState, ViewMode } from '@raillineage/renderer/transitMap.types';
@@ -93,10 +94,15 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const playing = computed(() => scene.value === 'history' || scene.value === 'plan');
   /** How the map is seen. */
   const framing = computed(() => beat.value?.framing ?? 'playing');
-  /** The plan laid on the network, for the end card; `null` while none is. */
-  const plan = computed(() => beat.value?.plan ?? null);
+  /** The plan laid on the network, named as the video names it, its own language first; `null` while none is. */
+  const plan = computed(() => {
+    const laid = beat.value?.plan;
+    return laid ? namesLed(laid, VIDEO_NAME_LEAD) : null;
+  });
+  /** That plan's id, which the beats that play it share; `null` while none is laid on. */
+  const planId = computed(() => beat.value?.plan?.id ?? null);
   /** The city's network with that plan laid on it, made once for the beats that share it; `null` while none is. */
-  const planFacts = computed(() => (network.value && plan.value ? markRaw(NetworkFacts.create(network.value, { plan: plan.value.id })) : null));
+  const planFacts = computed(() => (network.value && planId.value ? markRaw(NetworkFacts.create(network.value, { plan: planId.value })) : null));
   /** The network the map shows: with the beat's plan laid on it, or today's. */
   const shown = computed(() => planFacts.value ?? facts.value);
   /** What the map shows, once there is a network. */
@@ -117,7 +123,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     videoLayersOf({
       scene: scene.value,
       cut: cut.value,
-      planned: plan.value !== null,
+      planned: planId.value !== null,
       tilted: viewMode.value === '3d',
       elapsed: now.value - sceneStartedAt.value,
       sinceCaption: now.value - captionShownAt.value,

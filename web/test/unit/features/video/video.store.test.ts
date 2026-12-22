@@ -214,12 +214,17 @@ describe('VideoStore', () => {
   test('goes on past its numbers to the plan its address names, whatever its status, on its own network, and ends on it built', async () => {
     const network = tinyNetwork();
     const named = keysOf(network.plans ?? {})[0] ?? null;
-    for (const plan of Object.values(network.plans ?? {})) plan.status = 'concept';
+    for (const plan of Object.values(network.plans ?? {})) {
+      plan.status = 'concept';
+      plan.names = { uk: 'Продовження' };
+    }
     const { store, commands } = await pastHistory(network, named);
     store.TICK(TITLE_MS + OVERVIEW_MS);
     store.TICK(TITLE_MS + OVERVIEW_MS + INSIGHTS_MS);
     expect(store.scene).toBe('plan');
     expect(store.plan?.id).toBe(named);
+    // Named in the city's own language first, as the video names everything, English under it.
+    expect(store.plan).toMatchObject({ name: 'Продовження', otherNames: ['Extension'] });
     expect(store.mapProps).toMatchObject({ facts: store.planFacts, viewMode: '3d', overlay: null, boldPlans: true });
     const laid = store.planFacts;
     expect(commands.slice(-2)).toEqual([

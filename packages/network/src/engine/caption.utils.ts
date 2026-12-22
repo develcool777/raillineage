@@ -445,7 +445,7 @@ export const captionOf = (step: Step, context: CaptionContext): StepInfo => {
     time: step.planned ? null : step.time,
     ...parts,
     color: context.index.colorOf(parts.line),
-    lineName: context.index.lineName(parts.line),
+    lineNames: context.index.lineNames(parts.line),
     badge: badgeOf(context.index.lineOf(parts.line).name),
   };
 };

@@ -1,9 +1,9 @@
 <template>
-  <!-- The longest lines, each in its own colour: the map's key as well as a chart. To a tenth, so they add up to the panel's total as written. -->
+  <!-- The longest lines, each in its own colour: the map's key as well as a chart, each named as the video names it, its other names under it. To a tenth, so they add up to the panel's total as written. -->
   <ul class="flex flex-col gap-[1.2vmin]">
     <li v-for="(line, place) in lines" :key="line.id">
-      <div class="flex justify-between gap-[1vmin] text-[1.9vmin] leading-tight font-medium">
-        <NameLabel :names="line" inline />
+      <div class="flex items-start justify-between gap-[1vmin] text-[1.9vmin] leading-tight font-medium">
+        <NameLabel :names="line" />
         <span class="flex-none text-white/60"><ReelNumber :count="countUp(line.km * 10, motion)" :decimals="1" /> km</span>
       </div>
       <div class="mt-[0.3vmin] h-[0.7vmin] rounded-full" :style="{ width: `${(shares[place] ?? 0) * 100}%`, background: lineColor(line.color) }" />

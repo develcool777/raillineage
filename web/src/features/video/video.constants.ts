@@ -3,8 +3,8 @@ import { INSIGHTS_CLEAR_VW } from '~/features/video/insights/insights.constants'
 import type { VideoCut, VideoFraming, VideoPadding, VideoScene } from '~/features/video/video.types';
 
 /**
- * Which of a station's names leads in a video, on its map and in its captions: the city's own, as its
- * people say it, English under it.
+ * Which name leads in a video, a station's, a line's or a plan's, on its map, in its captions, its
+ * panels and its plan cards: the city's own, as its people say it, English under it.
  */
 export const VIDEO_NAME_LEAD: NameLead = 'local';
 

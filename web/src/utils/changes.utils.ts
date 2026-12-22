@@ -32,19 +32,24 @@ const subjectSaid = (subject: ChangeSubject, name: (station: StationId) => strin
 };
 
 /**
- * A change with its stations named, as the app shows it: each by its name as it was called around the
- * change, as the network answers it (`NetworkFacts.namesAt`), the one the page shows first.
+ * A change named, as the app shows it: its line, and its stations each by its name as it was called
+ * around the change, as the network answers it (`NetworkFacts.namesAt`), by the name the page shows first.
  *
  * @param facts - The network the change is in.
  * @param change - The change.
- * @param lead - Which of a station's names is said (`PAGE_NAME_LEAD`, `VIDEO_NAME_LEAD`).
+ * @param lead - Which of a line's and a station's names is said (`PAGE_NAME_LEAD`, `VIDEO_NAME_LEAD`).
  * @returns It, named.
  */
 export const namedChangeOf = (facts: Pick<NetworkFacts, 'namesAt' | 'playheads'>, change: ChangeInfo, lead: NameLead): NamedChange => {
   const after = facts.playheads.after(change.index + 1);
   const name = (station: StationId) => namesLed(facts.namesAt(station, after), lead).name;
   const formerName = (station: StationId) => namesLed(facts.namesAt(station, facts.playheads.before(change.index)), lead).name;
-  return { ...change, title: subjectSaid(change.subject, name, formerName), stationNames: change.stations.map(name) };
+  return {
+    ...change,
+    lineName: namesLed(change.lineNames, lead).name,
+    title: subjectSaid(change.subject, name, formerName),
+    stationNames: change.stations.map(name),
+  };
 };
 
 /**
@@ -102,7 +107,7 @@ export const changeGlyphOf = (change: StepInfo): ChangeGlyph => {
  * @param change - The change.
  * @returns Its heading.
  */
-export const changeHeadingOf = (change: StepInfo): string => `${change.lineName} · ${change.kicker}`;
+export const changeHeadingOf = (change: NamedChange): string => `${change.lineName} · ${change.kicker}`;
 
 /**
  * What a change happened to, where it is listed under its heading, with what else it says.
@@ -119,7 +124,7 @@ export const changeSubjectOf = (change: NamedChange): string => (change.detail =
  * @param change - The change.
  * @returns "Temporarily closed", or "Red line · Temporarily closed".
  */
-export const captionKickerOf = (change: StepInfo): string => (change.badge === null ? changeHeadingOf(change) : change.kicker);
+export const captionKickerOf = (change: NamedChange): string => (change.badge === null ? changeHeadingOf(change) : change.kicker);
 
 /**
  * When a change was, and how long it lasted: its day, or the span of a temporary closure whose return

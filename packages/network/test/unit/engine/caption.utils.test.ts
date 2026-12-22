@@ -120,7 +120,7 @@ describe('CaptionUtils', () => {
         until: null,
         color: { light: '#ff0000', dark: '#ff0000' },
         line: lineId('red'),
-        lineName: 'Red line',
+        lineNames: expect.objectContaining({ name: 'Red line' }),
         badge: null,
         stations: [stationId('d')],
       });
@@ -167,7 +167,7 @@ describe('CaptionUtils', () => {
         kicker: 'Opens',
         subject: { kind: 'stretch', from: stationId('c'), to: stationId('b') },
         detail: null,
-        lineName: 'Blue line',
+        lineNames: expect.objectContaining({ name: 'Blue line' }),
       });
       expect(captionAfter(tinyNetwork(), '1944-01-01')).toMatchObject({
         kind: 'resume',
@@ -188,7 +188,7 @@ describe('CaptionUtils', () => {
         until: toTimestamp('1945-01-01'),
         color: { light: '#0000ff', dark: '#0000ff' },
         line: lineId('blue'),
-        lineName: 'Blue line',
+        lineNames: expect.objectContaining({ name: 'Blue line' }),
         badge: null,
         stations: [],
       });
@@ -243,7 +243,7 @@ describe('CaptionUtils', () => {
         until: null,
         color: { light: '#ff0000', dark: '#ff0000' },
         line: lineId('red'),
-        lineName: 'Red line',
+        lineNames: expect.objectContaining({ name: 'Red line' }),
         badge: null,
         stations: [stationId('c')],
       });
@@ -296,7 +296,7 @@ describe('CaptionUtils', () => {
         until: null,
         color: { light: '#ff0000', dark: '#ff0000' },
         line: lineId('red'),
-        lineName: 'Red line',
+        lineNames: expect.objectContaining({ name: 'Red line' }),
         badge: null,
         stations: [stationId('d')],
       });
@@ -329,7 +329,7 @@ describe('CaptionUtils', () => {
     test("writes a line's name in its badge where it is a code, never where it is a word", () => {
       const network = tinyNetwork();
       network.lines[lineId('red')]!.name = 'R2';
-      expect([captionAfter(network, '1905-01-01'), captionAfter(network, '1929-01-01')].map(({ lineName, badge }) => [lineName, badge])).toEqual([
+      expect([captionAfter(network, '1905-01-01'), captionAfter(network, '1929-01-01')].map(({ lineNames, badge }) => [lineNames.name, badge])).toEqual([
         ['R2 line', 'R2'],
         ['Blue line', null],
       ]);

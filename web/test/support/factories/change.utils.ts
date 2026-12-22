@@ -20,6 +20,7 @@ export const changeAt = (index: number, year: number | null, change: Partial<Nam
   until: null,
   color: { light: '#000000', dark: '#000000' },
   line: lineId('red'),
+  lineNames: { name: 'Red line', otherNames: [] },
   lineName: 'Red line',
   badge: null,
   stations: [],
