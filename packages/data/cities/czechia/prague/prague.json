@@ -17,7 +17,7 @@
     "chodov": {"name":"Chodov","coordinate":[14.49161,50.03129],"formerNames":[{"name":"Builders","names":{"cs":"Budovatelů"},"until":"1990-02-22"}]},
     "dejvicka": {"name":"Dejvická","coordinate":[14.39382,50.10044],"formerNames":[{"name":"Leninova","until":"1990-02-22"}]},
     "depo-hostivar": {"name":"Hostivař Depot","names":{"cs":"Depo Hostivař"},"coordinate":[14.51503,50.07462]},
-    "flora": {"name":"Flora","coordinate":[14.4616,50.07816]},
+    "flora": {"name":"Flora","coordinate":[14.4616,50.07816],"suspended":{"a":[{"from":"2026-02-02"}]}},
     "florenc": {"name":"Florenc","coordinate":[14.43828,50.0907],"formerNames":[{"name":"Sokolovská","until":"1990-02-22"}],"suspended":{"b":[{"from":"2013-06-06","until":"2013-06-09"}],"c":[{"from":"2013-06-07","until":"2013-06-09"}]}},
     "haje": {"name":"Háje","coordinate":[14.52797,50.03087],"formerNames":[{"name":"Cosmonauts","names":{"cs":"Kosmonautů"},"until":"1990-02-22"}]},
     "hlavni-nadrazi": {"name":"Main Station","names":{"cs":"Hlavní nádraží"},"coordinate":[14.43386,50.08317]},
