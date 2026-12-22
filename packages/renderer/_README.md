@@ -99,7 +99,8 @@ it does over its name, in the network's words, as its caption says it (`StationC
 `stationChangesOf`: `CLOSES UNTIL 1926`, `REOPENS AFTER 11 YEARS`), in a colour for each kind
 (`Palette.changes`); its name large. A renamed station's card reads down from what it was to what it
 is: the name it had and its other names, softer, read at its step (`StationChange.formerAt`) and led as
-every name is; a solid arrow (⬇) in the colour of a rename; its new name large, its other names under it.
+every name is; a solid arrow (⬇) in the colour of a rename; its new name large, its other names under it;
+all centred, the arrow between the names (`text-justify`), where any other card is flush left.
 Written in the map's own font, no strike-through character, which the font draws lost in a letter's
 own crossbar (н, и). A day's renames play one by one, each its own step. A station opening on lines
 already running has no card: its name is new on the map, in the look every new station's has. A station is named as the map shows the changes (`Player.shownAt`): those

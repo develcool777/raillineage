@@ -337,6 +337,14 @@ describe('StationLayer', () => {
     expect(fake.layers.get(LAYERS.stationCards)?.paint['icon-color']).toBe(PALETTES.dark.labelHalo);
   });
 
+  test('sets a card flush left under what it does, and a renamed one centred, its arrow between the names', () => {
+    const { fake } = installed();
+    const parsed = expression.createExpression(fake.layers.get(LAYERS.stationCards)?.layout['text-justify'], latest.layout_symbol['text-justify'] as never);
+    if (parsed.result !== 'success') throw new Error('the justification is not an expression MapLibre reads');
+    const justified = (changeKind: StationProperties['changeKind']) => parsed.value.evaluate({ zoom: 14 }, { type: 1, properties: { changeKind } } as never);
+    expect((['rename', 'stationClose', 'stationSuspend', 'stationResume'] as const).map(kind => justified(kind))).toEqual(['center', 'left', 'left', 'left']);
+  });
+
   test("names a station, no more, whatever its line's step does to it: that is the caption's to say", () => {
     const { fake } = installed();
     const label = (properties: Partial<StationProperties>) =>
