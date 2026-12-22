@@ -110,7 +110,7 @@ export const goneLabel = (map: MapLibreMap, palette: Palette): LabelText =>
  * it, for good or for a spell, or back: over its name, small, in the colour of the kind of change, what
  * it does (`StationChange`'s words: "closes until 1926"); then its name, larger than any label on the
  * map; under that, its names in other languages, as `namedLabel` writes them. Renamed: the name it had
- * and its other names, softer; an arrow down in the colour of a rename; then its new name and its
+ * and its other names, softer; a solid arrow down in the colour of a rename; then its new name and its
  * other names as any card's, so it reads from what it was to what it is, whatever the letters.
  *
  * @param map - The map, with its style loaded: its italic.
@@ -136,8 +136,8 @@ export const stationCardLabel = (map: MapLibreMap, palette: Palette): LabelText 
       { 'font-scale': 0.9, 'text-color': palette.otherNamesLabel },
       below(['get', 'formerOthers']),
       { 'font-scale': 0.65, 'text-font': italic, 'text-color': palette.otherNamesLabel },
-      '\n\u{2193}',
-      { 'font-scale': 0.9, 'text-color': rename },
+      '\n\u{2B07}',
+      { 'font-scale': 1, 'text-color': rename },
       ...named,
     ],
     ['format', ['upcase', ['get', 'change']], { 'font-scale': 0.55, 'text-color': changeColor }, ...named],

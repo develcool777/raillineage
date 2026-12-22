@@ -316,12 +316,12 @@ describe('StationLayer', () => {
     expect((['stationResume', 'stationClose'] as const).map(kind => header(kind)?.[3])).toEqual(
       [PALETTES.light.changes.stationResume, PALETTES.light.changes.stationClose].map(mapColor),
     );
-    // Renamed: from the name it had, softer, down an arrow in the colour of a rename, to the name it has.
+    // Renamed: from the name it had, softer, down a solid arrow in the colour of a rename, to the name it has.
     const renamed = { change: 'renamed', changeKind: 'rename', formerName: 'Old A', formerOthers: 'Старе А', others: 'А' } as const;
     expect(sectionLooks(labelIn(fake, renamed, LAYERS.stationCards))).toEqual([
       ['Old A', '', 0.9, mapColor(PALETTES.light.otherNamesLabel)],
       ['\nСтаре А', 'Basemap Italic', 0.65, mapColor(PALETTES.light.otherNamesLabel)],
-      ['\n\u{2193}', '', 0.9, mapColor(PALETTES.light.changes.rename)],
+      ['\n\u{2B07}', '', 1, mapColor(PALETTES.light.changes.rename)],
       ['\nA', '', 1.15, ''],
       ['\nА', 'Basemap Italic', 0.75, mapColor(PALETTES.light.otherNamesLabel)],
     ]);
