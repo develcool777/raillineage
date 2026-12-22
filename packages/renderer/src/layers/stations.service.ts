@@ -193,8 +193,10 @@ export class StationLayer extends MapLayer {
       layout: { ...label, 'text-allow-overlap': true, 'text-ignore-placement': true },
       paint: { 'text-halo-width': 1.5 },
     });
-    // A station's card: its text on a box that fits it, beside the dot, over every other label; a renamed
-    // station's centred, its arrow between its names.
+    // A station's card: its text on a box that fits it, over every other label; a renamed station's
+    // centred, its arrow between its names. The box stands clear of the dot and its selection ring (15 px
+    // and its stroke at street zoom, as the text is 19, on one curve), its text 2 ems out; a name of up
+    // to some 30 letters on one line, a longer one wrapped.
     this.addImage(CARD_IMAGE.id, cardImage);
     this.map.addLayer({
       id: LAYERS.stationCards,
@@ -204,7 +206,8 @@ export class StationLayer extends MapLayer {
       layout: {
         ...label,
         'text-size': byZoom(15, 19),
-        'text-offset': [1.6, 0],
+        'text-radial-offset': 2,
+        'text-max-width': 20,
         'text-justify': ['case', ['==', ['get', 'changeKind'], 'rename'], 'center', 'left'],
         'text-line-height': 1.3,
         'text-allow-overlap': true,

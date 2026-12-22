@@ -15,6 +15,7 @@ import {
 import type { GoneLabelProperties, PointFeature, PulseLook, PulseProperties, StationLook, StationProperties } from '../../../src/layers/snapshot.types';
 import { StationLayer } from '../../../src/layers/stations.service';
 import type { StationFrame } from '../../../src/layers/stations.types';
+import { CITY_ZOOM, STREET_ZOOM } from '../../../src/layers/style.constants';
 import { PALETTES } from '../../../src/layers/theme.constants';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { labelSections, mapColor, sectionLooks } from '../../support/label.utils';
@@ -335,6 +336,27 @@ describe('StationLayer', () => {
     expect(fake.icons.get(CARD_IMAGE.id)?.options).toMatchObject({ sdf: true });
     layer.applyPalette(PALETTES.dark);
     expect(fake.layers.get(LAYERS.stationCards)?.paint['icon-color']).toBe(PALETTES.dark.labelHalo);
+  });
+
+  test('stands a card clear of its dot and the ring round it at any zoom, a name of 30 letters on one line', () => {
+    const { fake } = installed();
+    const card = fake.layers.get(LAYERS.stationCards);
+    const ring = fake.layers.get(LAYERS.selection);
+    // Read as MapLibre reads them, at a zoom, by the spec's own entries.
+    const valueAt = (value: unknown, spec: unknown, zoom: number) => {
+      const parsed = expression.createExpression(value, spec as never);
+      if (parsed.result !== 'success') throw new Error('not an expression MapLibre reads');
+      return parsed.value.evaluate({ zoom }, { type: 1, properties: {} } as never) as number;
+    };
+    const padding = (card?.layout['icon-text-fit-padding'] as number[])[3] ?? 0;
+    for (const zoom of [CITY_ZOOM, STREET_ZOOM]) {
+      const size = valueAt(card?.layout['text-size'], latest.layout_symbol['text-size'], zoom);
+      const boxFromDot = Number(card?.layout['text-radial-offset']) * size - padding;
+      const ringOut = valueAt(ring?.paint['circle-radius'], latest.paint_circle['circle-radius'], zoom) + Number(ring?.paint['circle-stroke-width']);
+      expect(boxFromDot).toBeGreaterThan(ringOut);
+    }
+    expect(card?.layout).not.toHaveProperty('text-offset');
+    expect(card?.layout['text-max-width']).toBeGreaterThanOrEqual(20);
   });
 
   test('sets a card flush left under what it does, and a renamed one centred, its arrow between the names', () => {

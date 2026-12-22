@@ -54,10 +54,11 @@ export const CHANGE_PLAYS = {
 export const BRIEF_SPELL_HOLD_SECONDS = 0.6;
 
 /**
- * Room the camera keeps beside the stations a change is about, pixels: each one's card, or a renamed
- * one's label, is written to its right, centred on it, as wide as a long name and as tall as its lines.
+ * Room the camera keeps beside the stations a change is about, pixels: each one's card is written to
+ * its right, centred on it, as wide as a name on one line at its widest (`text-max-width`), and as tall as a renamed station's
+ * card, its old names over its new.
  */
-export const STATION_CARD_ROOM: Partial<Padding> = { right: 280, top: 60, bottom: 60 };
+export const STATION_CARD_ROOM: Partial<Padding> = { right: 440, top: 90, bottom: 90 };
 
 /**
  * Following a growing line, the camera sits on its middle over this far either side of the front,
