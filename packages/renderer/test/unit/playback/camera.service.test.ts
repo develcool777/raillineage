@@ -353,13 +353,14 @@ describe('CameraDirector', () => {
   });
 
   test("in overview, leaves the camera be while a lone station is in view, and moves for one inside the app's padding, and its card's room, on any side", () => {
-    const { fake, camera, settings, animation, coordOf } = stepAfter('1915-01-01');
+    // D renamed: its card stands to its right.
+    const { fake, camera, settings, animation, coordOf } = stepAfter('1924-01-01');
     expect(animation.cameraRoom).toBe(STATION_CARD_ROOM);
     settings.camera = 'overview';
     fake.view.zoom = OVERVIEW_MAX_ZOOM;
-    const [longitude, latitude] = coordOf('c');
+    const [longitude, latitude] = coordOf('d');
     const scale = (512 / 360) * 2 ** OVERVIEW_MAX_ZOOM;
-    // The view's centre that draws C at a pixel: the stand-in's projection, 1.6× taller in latitude.
+    // The view's centre that draws D at a pixel: the stand-in's projection, 1.6× taller in latitude.
     const centreFor = (x: number, y: number): [number, number] => [longitude - (x - 500) / scale, latitude + (y - 300) / (scale * 1.6)];
     // The edges the station keeps inside, in the 1000 × 600 view: the padding, and its card's room to its right, above and below.
     const left = PADDING.left;

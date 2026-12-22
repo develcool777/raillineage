@@ -102,14 +102,14 @@ export type StationRename = { station: StationId };
 export type RenameStep = StepBase & StationRename & { kind: 'rename' };
 
 /**
- * A change a station has of its own, in words, as the map's card at the station says it: it opens or
- * closes on lines running through it, for good or for a spell, or it is renamed. A stretch's stations
- * have none: theirs is a line's change, which its caption tells.
+ * A change a station has of its own, in words, as the map's card at the station says it: it closes on
+ * lines running through it, for good or for a spell, or comes back, or it is renamed. A station opening
+ * has none, its name new on the map; nor have a stretch's stations: theirs is a line's change, which its caption tells.
  */
 export type StationChange = {
   station: StationId;
-  kind: (InfillStep | StationResumeStep | StationCloseStep | StationSuspendStep | RenameStep)['kind'];
-  /** What it does, as its caption says it: "opens", "reopens after 11 years", "closes until 1926", "renamed". */
+  kind: (StationResumeStep | StationCloseStep | StationSuspendStep | RenameStep)['kind'];
+  /** What it does, as its card says it: "reopens after 11 years", "closes until 1926", "renamed". */
   said: string;
   /**
    * Where the name it had is read, renamed: its step's own cursor and date, before the rename plays

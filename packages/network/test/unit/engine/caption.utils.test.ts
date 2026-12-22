@@ -368,6 +368,13 @@ describe('CaptionUtils', () => {
       expect(engine.timeline.names.ofStation(stationId('d'), cursor, time).name).toBe('Old D');
     });
 
+    test('gives a station opening on lines already running no card: its name is new on the map', () => {
+      const { timeline } = engineOf(factsOf(tinyNetwork()));
+      const infill = timeline.steps.find(step => step.kind === 'infill');
+      expect(infill).toBeDefined();
+      expect(stationChangesOf(infill!)).toEqual([]);
+    });
+
     test("leaves a line's change to its caption: a stretch's stations have none of their own", () => {
       expect(stationChangesOf(stepAfter(tinyNetwork(), '1905-01-01').step)).toEqual([]);
     });

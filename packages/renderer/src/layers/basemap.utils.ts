@@ -198,15 +198,6 @@ const isItalic = (font: string[]): boolean => font.some(name => /italic/iu.test(
 export const basemapFont = (map: MapLibreMap): string[] => basemapFonts(map).find(font => !isItalic(font)) ?? FALLBACK_FONT;
 
 /**
- * The basemap's own bold, upright, which its glyph server has. A basemap with none gives its upright font.
- *
- * @param map - The map, with its style loaded.
- * @returns A font stack.
- */
-export const basemapBoldFont = (map: MapLibreMap): string[] =>
-  basemapFonts(map).find(font => !isItalic(font) && font.some(name => /bold/iu.test(name))) ?? basemapFont(map);
-
-/**
  * The basemap's own italic, which it writes water in: its glyph server has it. A basemap with none
  * gives its upright font.
  *
