@@ -1,4 +1,4 @@
-import { TONE_FLOOR } from './recorder.constants.ts';
+import { A_WEIGHTING, TONE_FLOOR } from './recorder.constants.ts';
 import type { SoundCue, Tone } from './videoPage.types.ts';
 
 /**
@@ -54,9 +54,39 @@ const addTone = (into: Float32Array, from: number, tone: Tone, gain: number, sam
 };
 
 /**
- * A page's sounds made into one soundtrack, as long as its video: each cue's tone from its time,
- * moved by an offset (a page's time and its video's differ by the frame the recorder moves its clock
- * before it takes the first), summed, and kept within full scale by a soft limit that leaves quiet
+ * How loud the ear hears a sine at a frequency, as a share of one at 1 kHz at the same level: the
+ * A-weighting (`A_WEIGHTING`), a low note's well under, the ear's most sensitive, around 3 kHz, a
+ * little over.
+ *
+ * @param frequency - The frequency, Hz.
+ * @returns The share: 1 at 1 kHz.
+ */
+export const aWeightOf = (frequency: number): number => {
+  const { lowHz, lowMidHz, highMidHz, highHz, atKilohertz } = A_WEIGHTING;
+  const squared = frequency ** 2;
+  const curve =
+    (highHz ** 2 * squared ** 2) / ((squared + lowHz ** 2) * Math.sqrt((squared + lowMidHz ** 2) * (squared + highMidHz ** 2)) * (squared + highHz ** 2));
+  return curve * atKilohertz;
+};
+
+/**
+ * The gain a tone is heard at as loud as asked, at its loudest: its partials as the ear hears each
+ * (`aWeightOf`, a gliding one at its middle), together as their powers add, the gain that brings that to
+ * the loudness. A tone of no partial is silent.
+ *
+ * @param tone - The tone.
+ * @param loudness - How loud, dB, A-weighted, against a sine at 1 kHz at full scale (`SoundCue.loudness`).
+ * @returns The gain.
+ */
+export const gainOf = (tone: Tone, loudness: number): number => {
+  const heard = Math.hypot(...tone.partials.map(partial => partial.level * aWeightOf((partial.hz + (partial.toHz ?? partial.hz)) / 2)));
+  return heard > 0 ? 10 ** (loudness / 20) / heard : 0;
+};
+
+/**
+ * A page's sounds made into one soundtrack, as long as its video: each cue's tone, as loud as it asks
+ * (`gainOf`), from its time moved by an offset (a page's time and its video's differ by the frame the
+ * recorder moves its clock before it takes the first), summed, and kept within full scale by a soft limit that leaves quiet
  * sound as it is and rounds loud peaks off rather than clipping them.
  *
  * @param cues - The page's sounds.
@@ -70,7 +100,7 @@ export const soundtrackOf = (cues: SoundCue[], { seconds, sampleRate, offsetMs }
   const samples = new Float32Array(Math.round(seconds * sampleRate));
   for (const cue of cues) {
     const from = Math.round(((cue.atMs + offsetMs) / 1000) * sampleRate);
-    if (from < samples.length) addTone(samples, from, cue.tone, cue.gain, sampleRate);
+    if (from < samples.length) addTone(samples, from, cue.tone, gainOf(cue.tone, cue.loudness), sampleRate);
   }
   return samples.map(sample => Math.tanh(sample));
 };

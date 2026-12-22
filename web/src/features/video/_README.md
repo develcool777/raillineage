@@ -31,7 +31,9 @@ station, so it dips at each; a year going by ticks, softly, a few a second at mo
 the end card rings out. What it has played is its score (`VideoScore`), changed only by
 `sound.utils.ts` (`heardIn`, `rideStarted`, `rideAtStation`, `rideEnded`), the store passing on what
 happens: a sound heard again before its gap is let go, so a Short's fast run never roars. What each
-sounds like is a tone said as data (`SOUND_VOICES`); the score keeps every sound asked for, on the
+sounds like is a tone said as data (`SOUND_VOICES`), and how loud it is heard is its role's
+(`SoundRole`, `LOUDNESS`): every change, station and panel alike, whatever its note or its line's
+instrument, a year's tick under them, the chords and the hum their own; the score keeps every sound asked for, on the
 page's clock from its start, and the page's handle gives them to the recorder (`sounds`), which makes
 them into the video's soundtrack and lays any music asked for under them (`pnpm video:record --music`).
 

@@ -65,7 +65,10 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
   to one cancelled or failed.
 - **Its sound, the page's.** Once the take is over the page says every sound it asked for
   (`VideoPageHandle.sounds`): each a tone, its partials and envelope said as data (rising, held if it
-  says for how long, `holdMs`, dying away), at a gain, from a time on its clock. The recorder makes them into one soundtrack (`soundtrack.utils.ts`): each tone
+  says for how long, `holdMs`, dying away), as loud as it is to be heard (`SoundCue.loudness`, dB,
+  A-weighted), from a time on its clock. The recorder plays each at the gain that makes it so, from its
+  partials as the ear hears each (`gainOf`, `aWeightOf`): a low note played louder than a high one asked
+  alike, as the ear hears it quieter. The recorder makes them into one soundtrack (`soundtrack.utils.ts`): each tone
   synthesised, summed and softly limited, the whole a frame earlier than the page's times, as the
   clock moves a frame before the first is taken. ffmpeg then lays it beside the picture, which it copies
   as it is, with music under it if `--music` names a track: looped for as long as the video, quieter

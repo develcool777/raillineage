@@ -45,6 +45,13 @@ export const SAMPLE_RATE = 48_000;
 /** How far a tone has died away when it ends: a thousandth, -60 dB, below hearing under anything else. */
 export const TONE_FLOOR = 0.001;
 
+/**
+ * The A-weighting of IEC 61672, how a sound meter hears as the ear does: its curve's corners, Hz (where
+ * it turns, from low notes quieter, through flat, to the highest quieter again), and how much it lifts a
+ * sine at 1 kHz to hear it at its own level, 2 dB.
+ */
+export const A_WEIGHTING = { lowHz: 20.6, lowMidHz: 107.7, highMidHz: 737.9, highHz: 12_194, atKilohertz: 10 ** (2 / 20) };
+
 /** How loud music given is under the page's sounds: about -9 dB, a bed they stand out of. */
 export const MUSIC_GAIN = 0.35;
 

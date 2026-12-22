@@ -174,7 +174,7 @@ case "$*" in
 esac`;
 
 /** A sound the page asks for: a short tone a second in. */
-const SOUND: SoundCue = { atMs: 1000, tone: { partials: [{ hz: 440, level: 1 }], attackMs: 5, releaseMs: 100 }, gain: 0.5 };
+const SOUND: SoundCue = { atMs: 1000, tone: { partials: [{ hz: 440, level: 1 }], attackMs: 5, releaseMs: 100 }, loudness: -10 };
 
 /**
  * What a recording's status file says now.

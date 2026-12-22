@@ -1,5 +1,5 @@
 import type { TonePartial } from '@raillineage/video/videoPage.types';
-import type { LineInstrument, SoundVoice, VideoSound } from '~/features/video/sound/sound.types';
+import type { LineInstrument, SoundRole, SoundVoice, VideoSound } from '~/features/video/sound/sound.types';
 
 /** The notes the video plays, Hz: C major's, on its pentatonic scale, which no two notes of clash on. */
 const NOTE = {
@@ -105,23 +105,30 @@ export const LINE_INSTRUMENTS: readonly LineInstrument[] = [
   },
 ];
 
-/** How a sound is heard, as most are: its own tone, at its gain, never too soon after itself. */
+/**
+ * How loud each role is heard, dB, A-weighted, against a sine at 1 kHz at full scale
+ * (`SoundCue.loudness`): every change and station alike, a year's tick 9 dB under them, heard but
+ * never over them, the chords a little under, the hum a bed far under.
+ */
+export const LOUDNESS: Record<SoundRole, number> = { event: -13, tick: -22, swell: -18, hum: -34 };
+
+/** How a sound is heard, as most are: its own tone, never too soon after itself. */
 const VOICE = { melodic: false, instrumental: false } as const;
 
 /**
- * How each sound is heard. Each station appearing is a note struck on its line's instrument
+ * How each sound is heard, each as loud as its role (`LOUDNESS`). Each station appearing is a note struck on its line's instrument
  * (`LINE_INSTRUMENTS`), on the melody's next note; a line opening a bass note an octave under, longer,
  * its stations running over it; and under a line growing or retracting as a train runs, a low hum, a leg of it from
  * station to station, so it dips at each (`holdMs` set for each leg). Something closing for good falls
  * a third; for a spell, a soft low thud; back after it, two notes rising. Stations renamed are two
- * glassy notes, the old name and the new; lines' colours changed a tick, as is a year going by, much
- * quieter, and never more than a few a second. The title and a plan rise on a slow chord, major for the
+ * glassy notes, the old name and the new; lines' colours changed a tick, as is a year going by, quieter,
+ * and never more than a few a second. The title and a plan rise on a slow chord, major for the
  * history, minor for what is only planned; a panel pops in; the end card rings out on the chord the
  * history rose on, an octave up.
  */
 export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
-  swell: { ...VOICE, tone: { partials: chordOf([NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4]), attackMs: 2500, releaseMs: 3500 }, gain: 0.5, gapMs: 0 },
-  planSwell: { ...VOICE, tone: { partials: chordOf([NOTE.A2, NOTE.E3, NOTE.A3, NOTE.C4]), attackMs: 1500, releaseMs: 3000 }, gain: 0.5, gapMs: 0 },
+  swell: { ...VOICE, tone: { partials: chordOf([NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4]), attackMs: 2500, releaseMs: 3500 }, role: 'swell', gapMs: 0 },
+  planSwell: { ...VOICE, tone: { partials: chordOf([NOTE.A2, NOTE.E3, NOTE.A3, NOTE.C4]), attackMs: 1500, releaseMs: 3000 }, role: 'swell', gapMs: 0 },
   opens: {
     tone: {
       partials: [
@@ -131,7 +138,7 @@ export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
       attackMs: 4,
       releaseMs: 1400,
     },
-    gain: 0.45,
+    role: 'event',
     gapMs: 110,
     melodic: true,
     instrumental: false,
@@ -139,12 +146,12 @@ export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
   // Struck on its line's instrument, which gives its partials and how long it rings.
   station: {
     tone: { partials: [], attackMs: 4, releaseMs: 0 },
-    gain: 0.27,
+    role: 'event',
     gapMs: 110,
     melodic: true,
     instrumental: true,
   },
-  ride: { ...VOICE, tone: { partials: chordOf([NOTE.C3, NOTE.G3]), attackMs: 140, releaseMs: 260 }, gain: 0.08, gapMs: 0 },
+  ride: { ...VOICE, tone: { partials: chordOf([NOTE.C3, NOTE.G3]), attackMs: 140, releaseMs: 260 }, role: 'hum', gapMs: 0 },
   closes: {
     ...VOICE,
     tone: {
@@ -155,7 +162,7 @@ export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
       attackMs: 10,
       releaseMs: 1000,
     },
-    gain: 0.33,
+    role: 'event',
     gapMs: 150,
   },
   suspends: {
@@ -168,11 +175,11 @@ export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
       attackMs: 6,
       releaseMs: 650,
     },
-    gain: 0.32,
+    role: 'event',
     gapMs: 150,
   },
-  returnFrom: { ...VOICE, tone: { partials: chordOf([NOTE.E5]), attackMs: 4, releaseMs: 500 }, gain: 0.2, gapMs: 150 },
-  returnTo: { ...VOICE, tone: { partials: chordOf([NOTE.A5]), attackMs: 4, releaseMs: 900 }, gain: 0.22, gapMs: 150 },
+  returnFrom: { ...VOICE, tone: { partials: chordOf([NOTE.E5]), attackMs: 4, releaseMs: 500 }, role: 'event', gapMs: 150 },
+  returnTo: { ...VOICE, tone: { partials: chordOf([NOTE.A5]), attackMs: 4, releaseMs: 900 }, role: 'event', gapMs: 150 },
   renameFrom: {
     ...VOICE,
     tone: {
@@ -183,7 +190,7 @@ export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
       attackMs: 3,
       releaseMs: 600,
     },
-    gain: 0.13,
+    role: 'event',
     gapMs: 150,
   },
   renameTo: {
@@ -196,7 +203,7 @@ export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
       attackMs: 3,
       releaseMs: 1000,
     },
-    gain: 0.15,
+    role: 'event',
     gapMs: 150,
   },
   changes: {
@@ -209,7 +216,7 @@ export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
       attackMs: 2,
       releaseMs: 160,
     },
-    gain: 0.12,
+    role: 'event',
     gapMs: 150,
   },
   year: {
@@ -222,7 +229,7 @@ export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
       attackMs: 1,
       releaseMs: 50,
     },
-    gain: 0.035,
+    role: 'tick',
     gapMs: 400,
   },
   panel: {
@@ -235,10 +242,10 @@ export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
       attackMs: 3,
       releaseMs: 300,
     },
-    gain: 0.18,
+    role: 'event',
     gapMs: 0,
   },
-  end: { ...VOICE, tone: { partials: chordOf([NOTE.C4, NOTE.E4, NOTE.G4, NOTE.C5]), attackMs: 40, releaseMs: 4500 }, gain: 0.45, gapMs: 0 },
+  end: { ...VOICE, tone: { partials: chordOf([NOTE.C4, NOTE.E4, NOTE.G4, NOTE.C5]), attackMs: 40, releaseMs: 4500 }, role: 'swell', gapMs: 0 },
 };
 
 /** How long the second of two notes comes after the first, ms: a change coming back, or stations renamed. */

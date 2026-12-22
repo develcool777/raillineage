@@ -1,7 +1,7 @@
 import { lineId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { INSIGHTS_START_MS, INSIGHTS_STAGGER_MS } from '~/features/video/insights/insights.constants';
-import { LINE_INSTRUMENTS, MELODY, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
+import { LINE_INSTRUMENTS, LOUDNESS, MELODY, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import {
   emptyScore,
   heardIn,
@@ -95,13 +95,23 @@ describe('SoundUtils', () => {
   });
 
   describe('heardIn', () => {
-    test('asks for a sound at its gain, from its time, its line playing it, and moves the melody on by a note of it', () => {
+    test('asks for a sound as loud as its role, from its time, its line playing it, and moves the melody on by a note of it', () => {
       const score = heardIn(heardIn(emptyScore(LINES), 'station', 100, lineId('blue')), 'closes', 200, lineId('blue'));
       expect(score.cues).toEqual([
-        { atMs: 100, tone: toneOf('station', 0, LINE_INSTRUMENTS[1]!), gain: SOUND_VOICES.station.gain },
-        { atMs: 200, tone: SOUND_VOICES.closes.tone, gain: SOUND_VOICES.closes.gain },
+        { atMs: 100, tone: toneOf('station', 0, LINE_INSTRUMENTS[1]!), loudness: LOUDNESS[SOUND_VOICES.station.role] },
+        { atMs: 200, tone: SOUND_VOICES.closes.tone, loudness: LOUDNESS[SOUND_VOICES.closes.role] },
       ]);
       expect(score.notesPlayed).toBe(1);
+    });
+
+    test("asks every change, station and panel alike, whatever its kind, note or line, a year's tick under them, heard", () => {
+      const loudnessOf = (sound: Parameters<typeof heardIn>[1], line = lineId('red'), played = 0) =>
+        heardIn({ ...emptyScore(LINES), notesPlayed: played }, sound, 0, line).cues[0]?.loudness;
+      const changes = KINDS.flatMap(kind => stepSoundsOf(kind)).map(({ sound }) => loudnessOf(sound));
+      const stations = LINES.flatMap(line => MELODY.map((_, played) => loudnessOf('station', line, played)));
+      expect(new Set([...changes, ...stations, loudnessOf('panel')])).toEqual(new Set([LOUDNESS.event]));
+      expect(loudnessOf('year')).toBeLessThan(LOUDNESS.event);
+      expect(loudnessOf('year')).toBeGreaterThanOrEqual(LOUDNESS.event - 10);
     });
 
     test('hears a sound again only after its gap, so a fast run of years never blurs into a roar', () => {
@@ -113,21 +123,22 @@ describe('SoundUtils', () => {
   });
 
   describe('rideStarted, rideAtStation and rideEnded', () => {
-    const { tone, gain } = SOUND_VOICES.ride;
+    const { tone } = SOUND_VOICES.ride;
+    const loudness = LOUDNESS.hum;
 
     test('hums under a line growing, a leg from station to station held until the next, so it dips at each', () => {
       const legs = rideEnded(rideAtStation(rideAtStation(rideStarted(emptyScore(LINES), 1000), 1500), 2300), 3000);
       expect(legs.cues).toEqual([
-        { atMs: 1000, tone: { ...tone, holdMs: 500 - tone.attackMs }, gain },
-        { atMs: 1500, tone: { ...tone, holdMs: 800 - tone.attackMs }, gain },
-        { atMs: 2300, tone: { ...tone, holdMs: 700 - tone.attackMs }, gain },
+        { atMs: 1000, tone: { ...tone, holdMs: 500 - tone.attackMs }, loudness },
+        { atMs: 1500, tone: { ...tone, holdMs: 800 - tone.attackMs }, loudness },
+        { atMs: 2300, tone: { ...tone, holdMs: 700 - tone.attackMs }, loudness },
       ]);
       expect(legs.ride).toBeNull();
     });
 
     test('hums nothing where no line grows, and holds a leg shorter than its rise not at all', () => {
       expect(rideEnded(rideAtStation(emptyScore(LINES), 500), 600)).toEqual(emptyScore(LINES));
-      expect(rideEnded(rideStarted(emptyScore(LINES), 500), 510).cues).toEqual([{ atMs: 500, tone: { ...tone, holdMs: 0 }, gain }]);
+      expect(rideEnded(rideStarted(emptyScore(LINES), 500), 510).cues).toEqual([{ atMs: 500, tone: { ...tone, holdMs: 0 }, loudness }]);
     });
 
     test('stops one humming as another starts', () => {
