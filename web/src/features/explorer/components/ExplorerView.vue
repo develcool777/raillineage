@@ -185,7 +185,7 @@
               :time
               :changes
               :range
-              :step
+              :step="caption"
               :settings="player"
               :plan="planSummary"
               :planOnly
@@ -281,7 +281,7 @@
   const { phone, tabLabels, sheet, sheetHeight, panelWidth, resizing } = storeToRefs(layout);
   const { lines, changes, plans, pickedPlan, planOnly, networkChoices, growth, hasHistory, range } = storeToRefs(networkStore);
   const { credits } = storeToRefs(mapStore);
-  const { timeMode, player, time, step, shownYear } = storeToRefs(timeStore);
+  const { timeMode, player, time, caption, shownYear } = storeToRefs(timeStore);
   const { foundRoutes, foundReach, coverage, coverageHistory, boundaryState } = storeToRefs(tools);
   const {
     sections,

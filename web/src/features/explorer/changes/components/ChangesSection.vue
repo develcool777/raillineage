@@ -21,18 +21,18 @@
 </template>
 
 <script setup lang="ts">
-  import type { ChangeInfo } from '@raillineage/network/facts.types';
   import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
   import { CHANGE_ROW_ESTIMATE, DECADE_HEADING_ESTIMATE } from '~/features/explorer/changes/changes.constants';
   import type { ChangeRow } from '~/features/explorer/changes/changes.types';
   import { changeRows, changeState, findChanges } from '~/features/explorer/changes/changes.utils';
   import { PANEL_SEARCH_HEIGHT } from '~/features/explorer/panel/panel.constants';
   import type { PanelListHandle } from '~/features/explorer/panel/panel.types';
+  import type { NamedChange } from '~/utils/changes.types';
   import { changesByDecade } from '~/utils/changes.utils';
 
   const props = defineProps<{
     /** The changes up to the date shown, in order. */
-    changes: ChangeInfo[];
+    changes: NamedChange[];
     /** The change the map is at, by its position; none before the first. */
     current: number | null;
     /** History is playing: the change playing stays in the middle. */

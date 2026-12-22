@@ -1,7 +1,8 @@
-import type { ChangeInfo, LineInfo, Names, Stop } from '@raillineage/network/facts.types';
+import type { LineInfo, Names, Stop } from '@raillineage/network/facts.types';
 import type { TimeState } from '@raillineage/renderer/transitMap.types';
 import type { Section } from '~/features/explorer/explorer.types';
 import type { RouteStops } from '~/features/explorer/tools.types';
+import type { NamedChange } from '~/utils/changes.types';
 
 /** What the panel's top says: the view's title, a line of context, and the way back from a pushed view. */
 export type PanelTopContent = {
@@ -26,7 +27,7 @@ export type SectionTopInput = {
   lines: LineInfo[];
   /** How many lines are hidden. */
   hidden: number;
-  changes: ChangeInfo[];
+  changes: NamedChange[];
   /** The change the map is at, if any. */
   currentChange: number | null;
   time: TimeState | null;

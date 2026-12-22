@@ -1,6 +1,6 @@
 import { endOfYear, yearOf } from '@raillineage/core/date.utils';
 import type { NetworkFacts } from '@raillineage/network/facts.service';
-import type { Moment, Playhead, StepInfo } from '@raillineage/network/facts.types';
+import type { ChangeInfo, Moment, Playhead } from '@raillineage/network/facts.types';
 import type { TimeState } from '@raillineage/renderer/transitMap.types';
 import { arrivalTimeOf } from '@raillineage/renderer/transitMap.utils';
 import { defineStore } from 'pinia';
@@ -13,6 +13,7 @@ import { useMapStore } from '~/features/explorer/map/map.store';
 import { useNetworkStore } from '~/features/explorer/network.store';
 import { DEFAULT_PLAYER } from '~/features/explorer/time/time.constants';
 import type { TimelineTarget } from '~/features/explorer/time/timeline.types';
+import { namedChangeOf } from '~/utils/changes.utils';
 
 /**
  * Time in the explorer: how playback is set, where the history is and the change playing, as the map
@@ -30,7 +31,7 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
   /** Where the history is, as the map will say on arriving and tells it from then on; `null` with no network open. */
   const time = shallowRef<TimeState | null>(null);
   /** The change playing, as the map tells it. */
-  const step = shallowRef<StepInfo | null>(null);
+  const step = shallowRef<ChangeInfo | null>(null);
   /** Where the map stands on the network shown as it is given it: the moment asked for, or `null` where it rests. */
   const arrival = shallowRef<Moment | null>(null);
   /** The map played to its end, and has not played since. */
@@ -41,6 +42,8 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
   const timeMode = computed((): TimeMode => (time.value?.playing ? 'playing' : 'timeline'));
   /** The time control shows the player. */
   const playerShown = computed(() => timeMode.value === 'playing');
+  /** The change playing, its stations named, as its caption shows it; `null` while none plays. */
+  const caption = computed(() => (step.value && network.facts ? namedChangeOf(network.facts, step.value) : null));
   /** Where the history is, as the address names it. */
   const linkedMoment = computed(() => (time.value && network.facts ? linkedMomentOf(time.value, network.facts.playheads) : null));
   /** The year shown; `null` in a plan, or with no network open. */
@@ -91,7 +94,7 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
    *
    * @param next - The change, or `null`.
    */
-  const SET_STEP = (next: StepInfo | null) => {
+  const SET_STEP = (next: ChangeInfo | null) => {
     step.value = next;
   };
   /**
@@ -190,6 +193,7 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
     // Getters
     timeMode,
     playerShown,
+    caption,
     linkedMoment,
     shownYear,
     // Actions

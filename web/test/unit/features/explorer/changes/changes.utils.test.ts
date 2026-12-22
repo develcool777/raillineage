@@ -1,11 +1,11 @@
-import type { ChangeInfo } from '@raillineage/network/facts.types';
 import { describe, expect, test } from 'vitest';
 import { changeAt } from '@test/support/factories/change.utils';
 import { timeAt } from '@test/support/factories/timeState.utils';
 import { changeRows, changeState, currentChangeIndex, findChanges } from '~/features/explorer/changes/changes.utils';
+import type { NamedChange } from '~/utils/changes.types';
 import { changesByDecade } from '~/utils/changes.utils';
 
-const change = (index: number, year: number | null): ChangeInfo => changeAt(index, year);
+const change = (index: number, year: number | null): NamedChange => changeAt(index, year);
 
 const CHANGES = [change(0, 1863), change(1, 1868), change(2, 1933), change(3, 1933), change(4, null)];
 

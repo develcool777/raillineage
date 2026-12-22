@@ -4,7 +4,7 @@ import type { FactsAt } from '@raillineage/network/moment.service';
 import type { LineId, Network, StationId } from '@raillineage/schema/network.types';
 import type { CityStory } from '@raillineage/schema/story.types';
 import type { CityOverview, OverviewLine } from '~/features/overview/overview.types';
-import { changesByDecade } from '~/utils/changes.utils';
+import { changesByDecade, namedChangeOf } from '~/utils/changes.utils';
 
 // What the build's server works out (`server/api/overviews/`), apart from the page's own helpers
 // (`overview.utils.ts`): it asks the network alone, as a server knows no browser.
@@ -46,7 +46,7 @@ export const cityOverviewOf = (city: string, network: Network, story: CityStory 
   const plan = NetworkFacts.planToOpen(network, undefined);
   const facts = NetworkFacts.create(network, { ...(plan && { plan }) });
   const described = facts.built();
-  const changes = facts.changes();
+  const changes = facts.changes().map(change => namedChangeOf(facts, change));
   return {
     city,
     opening: changes.find(change => change.kind === 'open' && change.time !== null) ?? null,

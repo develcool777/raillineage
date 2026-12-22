@@ -27,7 +27,7 @@
           </ULink>
           <span class="text-muted text-sm">{{ changeSubjectOf(change) }}</span>
           <!-- The stations it opened, named where there are more than its two ends. -->
-          <span v-if="change.stations.length > 2" class="text-muted text-sm">Stations: {{ change.stations.join(', ') }}</span>
+          <span v-if="change.stationNames.length > 2" class="text-muted text-sm">Stations: {{ change.stationNames.join(', ') }}</span>
         </li>
       </ol>
     </template>

@@ -25,16 +25,15 @@
 </template>
 
 <script setup lang="ts">
-  import type { StepInfo } from '@raillineage/network/facts.types';
   import { computed } from 'vue';
   import { CAPTION_PX } from '~/constants/caption.constants';
-  import type { CaptionSize } from '~/utils/changes.types';
+  import type { NamedChange, CaptionSize } from '~/utils/changes.types';
   import { captionKickerOf, captionMetaOf, changeGlyphOf } from '~/utils/changes.utils';
   import { lineColor, lineInk } from '~/utils/format.utils';
 
   const props = defineProps<{
     /** The change. */
-    step: StepInfo;
+    step: NamedChange;
     /** The plan's name, said for a change it plans in place of a date. */
     planName: string;
     /** Where it is shown, which sets its size. */

@@ -31,19 +31,6 @@ const RENAMED = 'renamed';
 const CLOSES = 'closes';
 
 /**
- * A station's name as the map has it once a step has played, or, with `before`, as it had it then: a
- * rename of the step's day shows from its own step on, as each comes one at a time.
- *
- * @param context - The network.
- * @param station - The station id.
- * @param step - The step.
- * @param before - Whether as it was before the step played.
- * @returns Its display name then.
- */
-const nameAt = (context: CaptionContext, station: StationId, step: Step, before = false): string =>
-  context.timeline.names.stop(station, before ? step.index : step.index + 1, step.time).name;
-
-/**
  * An end of a stretch as a passenger knew it: the station itself where the line calls there, else the
  * nearest one along the line's track that it calls at (an extension leaving the line at a junction is
  * named from the station before it, one ending at a junction by the station after it); else the
@@ -205,7 +192,7 @@ const spellSaid = (step: StationSuspendStep): string => {
 };
 
 /** A change's caption, but for its date and its line, which `captionOf` adds. */
-type Caption = Pick<StepInfo, 'kicker' | 'title' | 'detail' | 'until' | 'line' | 'stations'>;
+type Caption = Pick<StepInfo, 'kicker' | 'subject' | 'detail' | 'until' | 'line' | 'stations'>;
 
 /** What a closure for a spell is called. */
 const TEMPORARILY_CLOSED = 'Temporarily closed';
@@ -266,16 +253,19 @@ const runsAt = (context: CaptionContext, line: LineId, cursor: number): boolean 
  */
 const openCaption = (step: OpenStep | ResumeStep, context: CaptionContext): Caption => {
   const { reach } = context.timeline.growths.growthOf(step);
-  const name = (station: StationId) => nameAt(context, station, step);
   const opening = runsAt(context, step.line, step.index) ? 'Extended' : 'Opens';
   return {
     kicker: step.kind === 'resume' ? BACK_IN_SERVICE : opening,
     // Where it starts, on the line before it; where it ends, on the line it makes.
-    title: `${name(stopNear(context, required(reach[0], 'first station reached').station, step.line, step.index))} – ${name(stopNear(context, required(reach.at(-1), 'last station reached').station, step.line, step.index + 1))}`,
+    subject: {
+      kind: 'stretch',
+      from: stopNear(context, required(reach[0], 'first station reached').station, step.line, step.index),
+      to: stopNear(context, required(reach.at(-1), 'last station reached').station, step.line, step.index + 1),
+    },
     detail: step.kind === 'resume' ? closedFor(step) : null,
     until: null,
     line: step.line,
-    stations: reach.filter(reached => reached.isNew).map(reached => name(reached.station)),
+    stations: reach.filter(reached => reached.isNew).map(reached => reached.station),
   };
 };
 
@@ -289,11 +279,14 @@ const openCaption = (step: OpenStep | ResumeStep, context: CaptionContext): Capt
  */
 const closeCaption = (step: CloseStep | SuspendStep, context: CaptionContext): Caption => {
   const { reach } = context.timeline.growths.retreatOf(step);
-  const name = (station: StationId) => nameAt(context, station, step);
   return {
     ...(step.kind === 'suspend' ? spellParts(step, !runsAt(context, step.line, step.index + 1)) : { kicker: CLOSED_FOR_GOOD, detail: null, until: null }),
     // Where it starts, on the line that stays; where it ends, on the line before it closes.
-    title: `${name(stopNear(context, required(reach[0], 'first station left').station, step.line, step.index + 1))} – ${name(stopNear(context, required(reach.at(-1), 'last station left').station, step.line, step.index))}`,
+    subject: {
+      kind: 'stretch',
+      from: stopNear(context, required(reach[0], 'first station left').station, step.line, step.index + 1),
+      to: stopNear(context, required(reach.at(-1), 'last station left').station, step.line, step.index),
+    },
     line: step.line,
     stations: [],
   };
@@ -355,20 +348,19 @@ const stationParts = (step: StationStep): Pick<Caption, 'kicker' | 'detail' | 'u
  */
 const stationCaption = (step: StationStep, context: CaptionContext): Caption => {
   const lines = step.lines.map(line => context.timeline.drawnAs(line, step.index));
-  const name = nameAt(context, step.station, step);
   const parts = stationParts(step);
   const others = lines.length > 1 ? `on the ${lines.map(line => context.index.lineName(line)).join(' and ')}` : null;
   return {
     ...parts,
-    title: name,
+    subject: { kind: 'station', station: step.station },
     detail: [parts.detail, others].filter(said => said !== null).join(' · ') || null,
     line: required(lines[0], `line of a ${step.kind} step`),
-    stations: step.kind === 'infill' || step.kind === 'stationResume' ? [name] : [],
+    stations: step.kind === 'infill' || step.kind === 'stationResume' ? [step.station] : [],
   };
 };
 
 /**
- * A station renamed: by its name before its step, and after. On its first line.
+ * A station renamed: named by whoever shows it, as it was called before its step and after. On its first line.
  *
  * @param step - The step.
  * @param context - The network.
@@ -376,8 +368,7 @@ const stationCaption = (step: StationStep, context: CaptionContext): Caption => 
  */
 const renameCaption = (step: RenameStep, context: CaptionContext): Caption => {
   const { line } = required(context.index.lineSegmentsAt(step.station)[0], 'a line at a station renamed');
-  const now = nameAt(context, step.station, step);
-  return { kicker: 'Renamed', title: `${nameAt(context, step.station, step, true)} → ${now}`, detail: null, until: null, line, stations: [now] };
+  return { kicker: 'Renamed', subject: { kind: 'renamed', station: step.station }, detail: null, until: null, line, stations: [step.station] };
 };
 
 /**
@@ -388,7 +379,7 @@ const renameCaption = (step: RenameStep, context: CaptionContext): Caption => {
  */
 const identityCaption = (step: IdentityStep): Caption => ({
   kicker: 'Lines redrawn',
-  title: step.text,
+  subject: { kind: 'words', text: step.text },
   detail: null,
   until: null,
   line: required(step.lines[0], 'line of an identity step'),

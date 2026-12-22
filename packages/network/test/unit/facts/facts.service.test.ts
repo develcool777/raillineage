@@ -273,6 +273,30 @@ describe('NetworkFacts', () => {
     expect(changes[0]).toMatchObject({ kind: 'open', time: toTimestamp('1900-01-01'), kicker: 'Opens', lineName: 'Red line', color: { light: '#ff0000' } });
     expect(changes.slice(-2).map(change => change.time)).toEqual([null, null]);
     // Red runs on from D, where it has stopped calling: the extension is named from C, its last stop.
-    expect(changes.at(-2)).toMatchObject({ kicker: 'Extended', lineName: 'Red line', title: 'C – E' });
+    expect(changes.at(-2)).toMatchObject({ kicker: 'Extended', lineName: 'Red line', subject: { kind: 'stretch', from: stationId('c'), to: stationId('e') } });
+  });
+
+  test('names a station as it was called at a playhead: around a change, as the change leaves it, and as it was before', () => {
+    const facts = factsOf();
+    const names = (change: number, before = false) =>
+      facts.namesAt(stationId('d'), before ? facts.playheads.before(change) : facts.playheads.after(change + 1));
+    const opening = facts.changes().find(change => change.stations.includes(stationId('d')) && change.kind === 'open');
+    const renamed = facts.changes().find(change => change.kind === 'rename' && change.stations.includes(stationId('d')));
+    // D opened in 1910 as Old D, and was renamed D in 1925.
+    expect(names(opening!.index)).toEqual({ name: 'Old D', otherNames: ['Старий Д'] });
+    expect(names(renamed!.index, true)).toEqual({ name: 'Old D', otherNames: ['Старий Д'] });
+    expect(names(renamed!.index)).toEqual({ name: 'D', otherNames: ['Д'] });
+  });
+
+  test('names each station a day renames from its own change on, as each comes one at a time', () => {
+    const network = tinyNetwork();
+    network.stations[stationId('b')]!.formerNames = [{ name: 'Old B', until: '1925-01-01' }];
+    network.stations[stationId('c')]!.formerNames = [{ name: 'Old C', until: '1925-01-01' }];
+    const facts = NetworkFacts.create(network, { today: TODAY });
+    for (const station of [stationId('b'), stationId('c')]) {
+      const renamed = facts.changes().find(change => change.kind === 'rename' && change.stations.includes(station))!;
+      expect(facts.namesAt(station, facts.playheads.before(renamed.index)).name).toMatch(/^Old /);
+      expect(facts.namesAt(station, facts.playheads.after(renamed.index + 1)).name).not.toMatch(/^Old /);
+    }
   });
 });

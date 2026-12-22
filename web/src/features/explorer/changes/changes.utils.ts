@@ -1,9 +1,8 @@
 import { yearOf } from '@raillineage/core/date.utils';
-import type { ChangeInfo } from '@raillineage/network/facts.types';
 import type { TimeState } from '@raillineage/renderer/transitMap.types';
 import type { ChangeRow, ChangeState } from '~/features/explorer/changes/changes.types';
 import { foldName } from '~/features/explorer/stations/station.utils';
-import type { ChangeGroup } from '~/utils/changes.types';
+import type { NamedChange, ChangeGroup } from '~/utils/changes.types';
 import { changeHeadingOf, changeSubjectOf } from '~/utils/changes.utils';
 
 /**
@@ -13,7 +12,7 @@ import { changeHeadingOf, changeSubjectOf } from '~/utils/changes.utils';
  * @param query - What was typed.
  * @returns Those that match, in order; all of them for an empty query.
  */
-export const findChanges = (changes: ChangeInfo[], query: string): ChangeInfo[] => {
+export const findChanges = (changes: NamedChange[], query: string): NamedChange[] => {
   const words = foldName(query).split(/\s+/).filter(Boolean);
   if (words.length === 0) return changes;
   return changes.filter(change => {
@@ -31,7 +30,7 @@ export const findChanges = (changes: ChangeInfo[], query: string): ChangeInfo[] 
  * @param stepPlaying - A change's step is playing now.
  * @returns Its position in the timeline, or `null` for none.
  */
-export const currentChangeIndex = (changes: ChangeInfo[], time: TimeState | null, stepPlaying: boolean): number | null => {
+export const currentChangeIndex = (changes: NamedChange[], time: TimeState | null, stepPlaying: boolean): number | null => {
   if (!time) return null;
   if (time.playing || stepPlaying) {
     const index = stepPlaying ? time.cursor : time.cursor - 1;

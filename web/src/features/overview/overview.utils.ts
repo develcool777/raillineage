@@ -28,10 +28,10 @@ export const overviewIntroOf = (name: string, entry: CityIndexEntry, overview: C
   }
   const story: string[] = [];
   if (opening && opening.time !== null) {
-    const [from] = opening.stations;
-    const to = opening.stations.at(-1);
-    const ends = from && to && opening.stations.length > 1 ? `, from ${from} to ${to}` : '';
-    story.push(`${name}'s first line opened on ${formatDay(opening.time)} with ${counted(opening.stations.length, 'station')}${ends}.`);
+    const [from] = opening.stationNames;
+    const to = opening.stationNames.at(-1);
+    const ends = from && to && opening.stationNames.length > 1 ? `, from ${from} to ${to}` : '';
+    story.push(`${name}'s first line opened on ${formatDay(opening.time)} with ${counted(opening.stationNames.length, 'station')}${ends}.`);
   }
   story.push(`Today the network has ${size}.`);
   const growing: string[] = [];

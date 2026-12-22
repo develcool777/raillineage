@@ -21,6 +21,7 @@ import type {
   LineColor,
   LineInfo,
   LineSketch,
+  Names,
   NetworkFactsOptions,
   NetworkGrowth,
   Playhead,
@@ -255,6 +256,20 @@ export class NetworkFacts {
   public change(index: number): ChangeInfo {
     const step = required(this.timeline.steps[index], `change ${index}`);
     return { index, ...captionOf(step, { index: this.index, timeline: this.timeline }) };
+  }
+
+  /**
+   * A station's names at a playhead: as it was called then, a rename of that day once its own change has
+   * played. Around a change, `playheads.after(index + 1)` names its stations as it leaves them, and
+   * `playheads.before(index)` a station it renames as it was called before.
+   *
+   * @param station - The station id.
+   * @param playhead - When.
+   * @returns Its names then.
+   */
+  public namesAt(station: StationId, playhead: Playhead): Names {
+    const { name, otherNames } = this.timeline.names.stop(station, playhead.cursor, playhead.time);
+    return { name, otherNames };
   }
 
   /**

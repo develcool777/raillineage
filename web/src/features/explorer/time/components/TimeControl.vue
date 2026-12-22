@@ -69,11 +69,11 @@
 
 <script setup lang="ts">
   import { yearOf } from '@raillineage/core/date.utils';
-  import type { ChangeInfo, StepInfo } from '@raillineage/network/facts.types';
   import type { TimeState } from '@raillineage/renderer/transitMap.types';
   import { computed } from 'vue';
   import type { PlayerSettings, TimeMode } from '~/features/explorer/explorer.types';
   import type { TimelineTarget } from '~/features/explorer/time/timeline.types';
+  import type { NamedChange } from '~/utils/changes.types';
   import { pluralOf } from '~/utils/format.utils';
 
   const props = defineProps<{
@@ -84,11 +84,11 @@
     /** Where the map is in its history, as it tells it; `null` until it does. */
     time: TimeState | null;
     /** The network's changes, in order: the steps back and on, and the timeline's marks. */
-    changes: ChangeInfo[];
+    changes: NamedChange[];
     /** The timeline's first date, its end and today, as timestamps. */
     range: { start: number; end: number; today: number };
     /** The change playing now, for the caption. */
-    step: StepInfo | null;
+    step: NamedChange | null;
     /** How playback is set: its speed, camera and minimap. */
     settings: PlayerSettings;
     /** The plan shown, if any: its name, what became of it, and what it adds. */

@@ -1,7 +1,7 @@
-import type { ChangeInfo, LineColor, Names, NetworkGrowth, NetworkStats, PlanInfo, Stop } from '@raillineage/network/facts.types';
+import type { LineColor, Names, NetworkGrowth, NetworkStats, PlanInfo, Stop } from '@raillineage/network/facts.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { CityStory } from '@raillineage/schema/story.types';
-import type { ChangeGroup } from '~/utils/changes.types';
+import type { NamedChange, ChangeGroup } from '~/utils/changes.types';
 
 /** One line on a city's overview, as it runs on the network described. */
 export type OverviewLine = Names & {
@@ -28,7 +28,7 @@ export type CityOverview = {
   /** The city's id. */
   city: string;
   /** Its first opening: the day, and the stations it opened with; `null` for a network never built. */
-  opening: ChangeInfo | null;
+  opening: NamedChange | null;
   /** Its stations, track and lines. */
   stats: NetworkStats;
   /** Its lines, in the network's order: those that run on it. */

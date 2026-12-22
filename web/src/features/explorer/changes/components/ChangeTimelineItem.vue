@@ -25,18 +25,18 @@
 <script setup lang="ts">
   import { tv } from '@nuxt/ui/utils/tv';
   import { yearOf } from '@raillineage/core/date.utils';
-  import type { ChangeInfo } from '@raillineage/network/facts.types';
   import { computed } from 'vue';
   import theme from '#build/ui/timeline';
   import { useAppConfig } from '#imports';
   import { TIMELINE_GAP, TIMELINE_SIZE } from '~/features/explorer/changes/changes.constants';
   import type { ChangeState } from '~/features/explorer/changes/changes.types';
+  import type { NamedChange } from '~/utils/changes.types';
   import { changeHeadingOf, changeMarkOf, changeSubjectOf } from '~/utils/changes.utils';
   import { lineColor } from '~/utils/format.utils';
 
   defineProps<{
     /** The change: its date, what happened, to what, and its line. */
-    change: ChangeInfo;
+    change: NamedChange;
     /** Done, the current change, or still ahead (none). */
     state: ChangeState;
     /** The last of its run: no line on to the next. */
@@ -56,7 +56,7 @@
    * @param change - The change.
    * @returns The dot's colours.
    */
-  const dotStyleOf = (change: ChangeInfo) => {
+  const dotStyleOf = (change: NamedChange) => {
     if (changeMarkOf(change) === 'closure') return { borderColor: 'var(--ui-text-dimmed)' };
     const color = lineColor(change.color);
     if (change.time === null) return { borderColor: color };
