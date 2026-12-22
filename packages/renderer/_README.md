@@ -105,7 +105,8 @@ Written in the map's own font, no strike-through character, which the font draws
 own crossbar (н, и). A day's renames play one by one, each its own step. A station opening on lines
 already running has no card: its name is new on the map, in the look every new station's has. A station is named as the map shows the changes (`Player.shownAt`): those
 done and the one playing once it is on the map, past the camera's lead-in (`Player.drawing`), so one renamed later the same day keeps its old name until its turn
-(`timeline.names`). The camera keeps room to the right of a change's cards
+(`timeline.names`). A card stands clear of its dot and the ring round it (`text-radial-offset`), a name of
+some 30 letters on one line (`text-max-width`). The camera keeps room to the right of a change's cards
 (`StepAnimation.cameraRoom`, `STATION_CARD_ROOM`); the box is one image MapLibre
 colours and stretches round the text (`cardImage`, an SDF). A stretch's stations have no card, their
 change their line's, which its caption tells: while it plays they are named at any zoom, one closing
