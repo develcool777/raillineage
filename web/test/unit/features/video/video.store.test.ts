@@ -9,7 +9,7 @@ import { describe, expect, test } from 'vitest';
 import { changeAt } from '@test/support/factories/change.utils';
 import { timeAt } from '@test/support/factories/timeState.utils';
 import { mapOnStandIn, standInMap } from '@test/support/factories/transitMap.utils';
-import { SOUND_VOICES } from '~/features/video/sound/sound.constants';
+import { LOUDNESS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import { instrumentOf, toneOf } from '~/features/video/sound/sound.utils';
 import { OPENING_REVEAL_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
 import { useVideoStore } from '~/features/video/video.store';
@@ -113,7 +113,7 @@ describe('VideoStore', () => {
     expect(store.score.cues).toEqual([]);
     store.TICK(500);
     store.START();
-    expect(store.score.cues).toEqual([{ atMs: 0, tone: SOUND_VOICES.swell.tone, gain: SOUND_VOICES.swell.gain }]);
+    expect(store.score.cues).toEqual([{ atMs: 0, tone: SOUND_VOICES.swell.tone, loudness: LOUDNESS[SOUND_VOICES.swell.role] }]);
     store.TICK(500 + TITLE_MS);
     expect(store.scene).toBe('history');
     /**
@@ -140,17 +140,17 @@ describe('VideoStore', () => {
     store.SET_TIME(timeAt({ time: Date.UTC(1961, 0, 1), cursor: 0, progress: 1 }));
     // The red line, the city's first, plays the first instrument.
     const red = instrumentOf(lineId('red'), [lineId('red')]);
-    const { tone: ride, gain: rideGain } = SOUND_VOICES.ride;
+    const { tone: ride, role: rideRole } = SOUND_VOICES.ride;
     // A year is heard as it goes by, not as the clock moves within it; the change once, as it starts to
     // draw; a station each time more appear; the hum from the start of the drawing, a leg to each station, until it is drawn.
     expect(store.score.cues.slice(1)).toEqual([
-      { atMs: since(1000), tone: SOUND_VOICES.year.tone, gain: SOUND_VOICES.year.gain },
-      { atMs: since(2000), tone: toneOf('opens', 0, red), gain: SOUND_VOICES.opens.gain },
-      { atMs: since(2000), tone: toneOf('station', 1, red), gain: SOUND_VOICES.station.gain },
-      { atMs: since(2000), tone: { ...ride, holdMs: 0 }, gain: rideGain },
-      { atMs: since(2500), tone: toneOf('station', 2, red), gain: SOUND_VOICES.station.gain },
-      { atMs: since(2000), tone: { ...ride, holdMs: 500 - ride.attackMs }, gain: rideGain },
-      { atMs: since(2500), tone: { ...ride, holdMs: 500 - ride.attackMs }, gain: rideGain },
+      { atMs: since(1000), tone: SOUND_VOICES.year.tone, loudness: LOUDNESS[SOUND_VOICES.year.role] },
+      { atMs: since(2000), tone: toneOf('opens', 0, red), loudness: LOUDNESS[SOUND_VOICES.opens.role] },
+      { atMs: since(2000), tone: toneOf('station', 1, red), loudness: LOUDNESS[SOUND_VOICES.station.role] },
+      { atMs: since(2000), tone: { ...ride, holdMs: 0 }, loudness: LOUDNESS[rideRole] },
+      { atMs: since(2500), tone: toneOf('station', 2, red), loudness: LOUDNESS[SOUND_VOICES.station.role] },
+      { atMs: since(2000), tone: { ...ride, holdMs: 500 - ride.attackMs }, loudness: LOUDNESS[rideRole] },
+      { atMs: since(2500), tone: { ...ride, holdMs: 500 - ride.attackMs }, loudness: LOUDNESS[rideRole] },
     ]);
     store.OPEN({ network: tinyNetwork(), size: { width: 1920, height: 1080 }, viewMode: '3d', speed: 2, outline: OUTLINE, plan: null });
     expect(store.score.cues).toEqual([]);

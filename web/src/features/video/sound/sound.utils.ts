@@ -2,7 +2,7 @@ import type { StepKind } from '@raillineage/network/facts.types';
 import type { LineId } from '@raillineage/schema/network.types';
 import type { Tone } from '@raillineage/video/videoPage.types';
 import { INSIGHTS_PLACES, INSIGHTS_START_MS, INSIGHTS_STAGGER_MS } from '~/features/video/insights/insights.constants';
-import { LINE_INSTRUMENTS, MELODY, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
+import { LINE_INSTRUMENTS, LOUDNESS, MELODY, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import type { LineInstrument, TimedSound, VideoScore, VideoSound } from '~/features/video/sound/sound.types';
 import type { VideoScene } from '~/features/video/video.types';
 
@@ -152,7 +152,7 @@ export const toneOf = (sound: VideoSound, played: number, instrument: LineInstru
 export const emptyScore = (lines: readonly LineId[]): VideoScore => ({ cues: [], heardAt: {}, notesPlayed: 0, lines: [...lines], ride: null });
 
 /**
- * The score with a sound heard at a time: its tone asked of the recorder, at its gain, unless it was
+ * The score with a sound heard at a time: its tone asked of the recorder, as loud as its role, unless it was
  * heard too lately (`SoundVoice.gapMs`), so a fast run of changes or years never blurs into a roar. A
  * note of the melody moves it on; one its line plays is struck on its instrument (`instrumentOf`).
  *
@@ -163,12 +163,12 @@ export const emptyScore = (lines: readonly LineId[]): VideoScore => ({ cues: [],
  * @returns The score after.
  */
 export const heardIn = (score: VideoScore, sound: VideoSound, atMs: number, line: LineId | null): VideoScore => {
-  const { gapMs, gain, melodic } = SOUND_VOICES[sound];
+  const { gapMs, role, melodic } = SOUND_VOICES[sound];
   const lastMs = score.heardAt[sound];
   if (lastMs !== undefined && atMs - lastMs < gapMs) return score;
   return {
     ...score,
-    cues: [...score.cues, { atMs, tone: toneOf(sound, score.notesPlayed, instrumentOf(line, score.lines)), gain }],
+    cues: [...score.cues, { atMs, tone: toneOf(sound, score.notesPlayed, instrumentOf(line, score.lines)), loudness: LOUDNESS[role] }],
     heardAt: { ...score.heardAt, [sound]: atMs },
     notesPlayed: score.notesPlayed + (melodic ? 1 : 0),
   };
@@ -184,9 +184,9 @@ export const heardIn = (score: VideoScore, sound: VideoSound, atMs: number, line
  */
 export const rideEnded = (score: VideoScore, atMs: number): VideoScore => {
   if (!score.ride) return score;
-  const { tone, gain } = SOUND_VOICES.ride;
+  const { tone, role } = SOUND_VOICES.ride;
   const holdMs = Math.max(0, atMs - score.ride.fromMs - tone.attackMs);
-  return { ...score, cues: [...score.cues, { atMs: score.ride.fromMs, tone: { ...tone, holdMs }, gain }], ride: null };
+  return { ...score, cues: [...score.cues, { atMs: score.ride.fromMs, tone: { ...tone, holdMs }, loudness: LOUDNESS[role] }], ride: null };
 };
 
 /**

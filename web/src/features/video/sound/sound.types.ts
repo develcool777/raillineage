@@ -27,12 +27,20 @@ export type VideoSound =
   | 'end';
 
 /**
- * How a sound is heard: its tone, at a gain, 0 to 1, and the least time since it was last heard, ms, so
- * a fast run of them never blurs into a roar. A note of the melody (`melodic`) has its partials as
+ * How a sound stands in the video, which says how loud it is heard (`LOUDNESS`): a change, a station or a
+ * panel, each as loud as the next, whatever its note or its line's instrument (`event`); a year going by,
+ * under them (`tick`); the chords the title, a plan and the end rise or ring on (`swell`); the hum under
+ * a line growing (`hum`).
+ */
+export type SoundRole = 'event' | 'tick' | 'swell' | 'hum';
+
+/**
+ * How a sound is heard: its tone, as loud as its role (`SoundRole`), and the least time since it was
+ * last heard, ms, so a fast run of them never blurs into a roar. A note of the melody (`melodic`) has its partials as
  * multiples of the note it plays, which the melody picks; one its line plays (`instrumental`) is played
  * on that line's instrument instead (`LineInstrument`).
  */
-export type SoundVoice = { tone: Tone; gain: number; gapMs: number; melodic: boolean; instrumental: boolean };
+export type SoundVoice = { tone: Tone; role: SoundRole; gapMs: number; melodic: boolean; instrumental: boolean };
 
 /**
  * How a line's stations sound, each line its own, so a line growing is heard as itself: the partials of
