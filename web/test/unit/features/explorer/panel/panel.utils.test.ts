@@ -1,10 +1,11 @@
-import type { ChangeInfo, LineDetails, LineInfo, PlanInfo, StationInfo } from '@raillineage/network/facts.types';
+import type { LineDetails, LineInfo, PlanInfo, StationInfo } from '@raillineage/network/facts.types';
 import { lineId, networkId, planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { changeAt } from '@test/support/factories/change.utils';
 import { timeAt } from '@test/support/factories/timeState.utils';
 import type { SectionTopInput } from '~/features/explorer/panel/panel.types';
 import { lineTop, marksOf, planLegendOf, planSummaryOf, sectionLabelOf, sectionTop, sectionsOf, stationTop } from '~/features/explorer/panel/panel.utils';
+import type { NamedChange } from '~/utils/changes.types';
 
 /**
  * A line, for the Lines section.
@@ -23,7 +24,7 @@ const line = (id: string, year: number | null): LineInfo => ({
   opened: year === null ? null : Date.UTC(year, 0, 1),
 });
 
-const change = (index: number, year: number | null): ChangeInfo => changeAt(index, year);
+const change = (index: number, year: number | null): NamedChange => changeAt(index, year);
 
 /**
  * A section's top, as the explorer asks for it: Lines, three lines on the map and one hidden, nothing playing.

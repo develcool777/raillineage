@@ -16,9 +16,20 @@ export type ChangeGlyph = 'opens' | 'service' | 'paused' | 'gone' | 'renamed' | 
 /** Where a caption is shown, which sets its size: the site, a phone, the video, its Short. */
 export type CaptionSize = 'site' | 'phone' | 'video' | 'short';
 
+/**
+ * A change with its stations named, as the app shows it wherever it lists or captions one
+ * (`namedChangeOf`): what it happened to, and the stations it opens, each as it was called then.
+ */
+export type NamedChange = ChangeInfo & {
+  /** What it happened to: "<station> – <station>", "<station>", "<old name> → <new name>", or the data's words. */
+  title: string;
+  /** The stations it opens, named, in the order they appear. */
+  stationNames: string[];
+};
+
 /** The changes of one decade, under its heading. */
 export type ChangeGroup = {
   /** "1930s", or "Plan" for a plan's. */
   decade: string;
-  changes: ChangeInfo[];
+  changes: NamedChange[];
 };

@@ -1,8 +1,8 @@
 import { yearOf } from '@raillineage/core/date.utils';
 import { clamp } from '@raillineage/core/number.utils';
-import type { ChangeInfo } from '@raillineage/network/facts.types';
 import { PLAN_SHARE, MAX_TICK_LEVEL, TIMELINE_LABEL_YEARS } from '~/features/explorer/time/time.constants';
 import type { TimelineLabel, TimelineScale, TimelineTarget, TimelineTick } from '~/features/explorer/time/timeline.types';
+import type { NamedChange } from '~/utils/changes.types';
 import { changeHeadingOf, changeMarkOf } from '~/utils/changes.utils';
 import { lineColor } from '~/utils/format.utils';
 
@@ -49,7 +49,7 @@ export const thumbPosition = (scale: TimelineScale, time: number, cursor: number
  * @param changes - Every change, in timeline order.
  * @returns The marks.
  */
-export const timelineTicks = (scale: TimelineScale, changes: ChangeInfo[]): TimelineTick[] => {
+export const timelineTicks = (scale: TimelineScale, changes: NamedChange[]): TimelineTick[] => {
   const perYear = new Map<number, number>();
   return changes.map(change => {
     if (change.time === null) {

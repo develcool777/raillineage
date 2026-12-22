@@ -3,6 +3,7 @@ import type { LineId, Network, PlanId } from '@raillineage/schema/network.types'
 import { defineStore } from 'pinia';
 import { computed, markRaw, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';
+import { namedChangeOf } from '~/utils/changes.utils';
 
 /**
  * The network the explorer shows: the city's network as stored, the plan picked, and the facts made
@@ -31,8 +32,11 @@ export const useNetworkStore = defineStore(STORE_IDS.EXPLORER_NETWORK, () => {
   const hidden = computed(() => facts.value?.hidden ?? []);
   /** Every line. */
   const lines = computed(() => facts.value?.lines() ?? []);
-  /** Every change in the history, planned ones last. */
-  const changes = computed(() => facts.value?.changes() ?? []);
+  /** Every change in the history, planned ones last, its stations named. */
+  const changes = computed(() => {
+    const shown = facts.value;
+    return shown ? shown.changes().map(change => namedChangeOf(shown, change)) : [];
+  });
   /** The network year by year, and the stations each decade opened. */
   const growth = computed(() => facts.value?.growth() ?? null);
   /** Whether some year has a station on the map: one never built has only its plans. */

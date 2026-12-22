@@ -29,9 +29,20 @@ export type NetworkStats = { stations: number; km: number; lines: number };
 export type StepKind = 'open' | 'resume' | 'close' | 'suspend' | 'infill' | 'stationResume' | 'stationClose' | 'stationSuspend' | 'rename' | 'identity';
 
 /**
- * A change in words, as its caption says it: what happened (`kicker`), to what (`title`), and how long
- * it lasted or anything else worth a word (`detail`); its line, by name and in its colour. Its dates
- * are said where it is shown, from `time` and `until`.
+ * What a change happened to, by its stations' ids: a stretch, from the station it starts at to the one
+ * it ends at; a station; a station renamed; or lines redrawn, in the data's own words. Whoever shows it
+ * names each station as they name stations, as it was called around the change (`NetworkFacts.namesAt`).
+ */
+export type ChangeSubject =
+  | { kind: 'stretch'; from: StationId; to: StationId }
+  | { kind: 'station'; station: StationId }
+  | { kind: 'renamed'; station: StationId }
+  | { kind: 'words'; text: string };
+
+/**
+ * A change, as its caption says it: what happened (`kicker`), to what (`subject`), and how long it
+ * lasted or anything else worth a word (`detail`); its line, by name and in its colour. Its dates are
+ * said where it is shown, from `time` and `until`; its stations named there, from their ids.
  */
 export type StepInfo = {
   kind: StepKind;
@@ -39,8 +50,8 @@ export type StepInfo = {
   time: number | null;
   /** What happened, in a word or two: "Opens", "Extended", "Temporarily closed · whole line", "Back in service", "Renamed". */
   kicker: string;
-  /** What it happened to: a stretch, "<station> – <station>"; a station; "<old name> → <new name>"; a line's new identity in the data's words. */
-  title: string;
+  /** What it happened to. */
+  subject: ChangeSubject;
   /** How long, or what else it says: "9 weeks", "after 5 years", "return not announced", "now B, C and D"; `null` for nothing more. */
   detail: string | null;
   /** The day trains return, for a closure for a spell whose return is dated: its dates are a span; else `null`. */
@@ -52,8 +63,8 @@ export type StepInfo = {
   lineName: string;
   /** That line's name where it is a code short enough for a badge in its colour (a letter and a number, a letter alone); `null` where it is a word. */
   badge: string | null;
-  /** The names of the stations this step opens, in the order they appear. */
-  stations: string[];
+  /** The stations this step opens, in the order they appear. */
+  stations: StationId[];
 };
 
 /** One change in the timeline, for a list of changes: its caption and where it plays. */

@@ -1,6 +1,49 @@
-import type { ChangeInfo, StepInfo } from '@raillineage/network/facts.types';
-import type { ChangeGlyph, ChangeGroup, ChangeMark } from '~/utils/changes.types';
+import type { NetworkFacts } from '@raillineage/network/facts.service';
+import type { ChangeInfo, ChangeSubject, StepInfo } from '@raillineage/network/facts.types';
+import type { StationId } from '@raillineage/schema/network.types';
+import type { ChangeGlyph, ChangeGroup, ChangeMark, NamedChange } from '~/utils/changes.types';
 import { decadeHeading, formatDay, formatDays } from '~/utils/format.utils';
+
+/**
+ * What a change happened to, in words: a stretch by its ends, a station, a station renamed from what it
+ * was called to what it is, or lines redrawn in the data's words.
+ *
+ * @param subject - What it happened to, by its stations' ids.
+ * @param name - A station's name as the change leaves it.
+ * @param formerName - A station's name before the change.
+ * @returns "B – Old D", "B", "Old D → D", or the data's words.
+ */
+const subjectSaid = (subject: ChangeSubject, name: (station: StationId) => string, formerName: (station: StationId) => string): string => {
+  switch (subject.kind) {
+    case 'stretch': {
+      return `${name(subject.from)} – ${name(subject.to)}`;
+    }
+    case 'station': {
+      return name(subject.station);
+    }
+    case 'renamed': {
+      return `${formerName(subject.station)} → ${name(subject.station)}`;
+    }
+    case 'words': {
+      return subject.text;
+    }
+  }
+};
+
+/**
+ * A change with its stations named, as the app shows it: each by its name as it was called around the
+ * change, as the network answers it (`NetworkFacts.namesAt`).
+ *
+ * @param facts - The network the change is in.
+ * @param change - The change.
+ * @returns It, named.
+ */
+export const namedChangeOf = (facts: Pick<NetworkFacts, 'namesAt' | 'playheads'>, change: ChangeInfo): NamedChange => {
+  const after = facts.playheads.after(change.index + 1);
+  const name = (station: StationId) => facts.namesAt(station, after).name;
+  const formerName = (station: StationId) => facts.namesAt(station, facts.playheads.before(change.index)).name;
+  return { ...change, title: subjectSaid(change.subject, name, formerName), stationNames: change.stations.map(name) };
+};
 
 /**
  * The changes under a heading for each decade, in order; a plan's last, under "Plan".
@@ -8,7 +51,7 @@ import { decadeHeading, formatDay, formatDays } from '~/utils/format.utils';
  * @param changes - The timeline's changes, in order.
  * @returns Each decade with its changes.
  */
-export const changesByDecade = (changes: ChangeInfo[]): ChangeGroup[] => {
+export const changesByDecade = (changes: NamedChange[]): ChangeGroup[] => {
   const groups: ChangeGroup[] = [];
   for (const change of changes) {
     const decade = decadeHeading(change.time);
@@ -65,7 +108,7 @@ export const changeHeadingOf = (change: StepInfo): string => `${change.lineName}
  * @param change - The change.
  * @returns "C – B · after 5 years", or "B – Old D".
  */
-export const changeSubjectOf = (change: StepInfo): string => (change.detail === null ? change.title : `${change.title} · ${change.detail}`);
+export const changeSubjectOf = (change: NamedChange): string => (change.detail === null ? change.title : `${change.title} · ${change.detail}`);
 
 /**
  * What a caption says happened: the line goes without saying beside its badge, but is named where its

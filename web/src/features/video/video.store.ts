@@ -1,6 +1,6 @@
 import { yearOf } from '@raillineage/core/date.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
-import type { StepInfo } from '@raillineage/network/facts.types';
+import type { ChangeInfo } from '@raillineage/network/facts.types';
 import { CHANGE_PLAYS } from '@raillineage/renderer/animation.constants';
 import type { TransitMap } from '@raillineage/renderer/transitMap.service';
 import type { Credit, TimeState, ViewMode } from '@raillineage/renderer/transitMap.types';
@@ -26,6 +26,8 @@ import {
   videoPlanOf,
   videoScriptOf,
 } from '~/features/video/video.utils';
+import type { NamedChange } from '~/utils/changes.types';
+import { namedChangeOf } from '~/utils/changes.utils';
 import { fetchAskedBoundary } from '~/utils/city.utils';
 
 /**
@@ -66,8 +68,8 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const sceneStartedAt = ref(0);
   /** Where the history is, and the network's size there. */
   const time = shallowRef<TimeState | null>(null);
-  /** The change last captioned, kept while its caption fades out. */
-  const caption = shallowRef<StepInfo | null>(null);
+  /** The change last captioned, its stations named, kept while its caption fades out. */
+  const caption = shallowRef<NamedChange | null>(null);
   const captionShownAt = ref(0);
   /** When its caption went, or `null` while it shows. */
   const captionGoneAt = ref<number | null>(null);
@@ -317,10 +319,12 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
    *
    * @param step - The change, or `null`.
    */
-  const SET_STEP = (step: StepInfo | null) => {
-    if (step) {
+  const SET_STEP = (step: ChangeInfo | null) => {
+    // The change is the network's the map plays, as it tells it.
+    const played = shown.value;
+    if (step && played) {
       stationsShown.value = 0;
-      caption.value = step;
+      caption.value = namedChangeOf(played, step);
       captionShownAt.value = now.value;
       captionGoneAt.value = null;
     } else captionGoneAt.value ??= now.value;

@@ -68,17 +68,17 @@
 <script setup lang="ts">
   import { YEAR_MS, yearOf } from '@raillineage/core/date.utils';
   import { clamp } from '@raillineage/core/number.utils';
-  import type { ChangeInfo } from '@raillineage/network/facts.types';
   import type { TimeState } from '@raillineage/renderer/transitMap.types';
   import { useElementSize } from '@vueuse/core';
   import { computed, ref, useTemplateRef } from 'vue';
   import { TICK_LOOK, TIMELINE_LABEL_GAP_PX } from '~/features/explorer/time/time.constants';
   import type { TimelineScale, TimelineTarget, TimelineTick } from '~/features/explorer/time/timeline.types';
   import { datedShare, targetAt, thumbPosition, timelineLabels, timelineTicks } from '~/features/explorer/time/timeline.utils';
+  import type { NamedChange } from '~/utils/changes.types';
 
   const props = defineProps<{
     /** The network's changes, in order: a mark each. */
-    changes: ChangeInfo[];
+    changes: NamedChange[];
     /** The timeline's first date and its end, as timestamps. */
     range: { start: number; end: number };
     /** Where the map is in its history, as it tells it; `null` until it does. */

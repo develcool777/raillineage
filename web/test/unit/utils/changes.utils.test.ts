@@ -1,9 +1,21 @@
-import type { ChangeInfo } from '@raillineage/network/facts.types';
+import { NetworkFacts } from '@raillineage/network/facts.service';
+import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { changeAt } from '@test/support/factories/change.utils';
-import { captionKickerOf, captionMetaOf, changeGlyphOf, changeHeadingOf, changeMarkOf, changesByDecade, changeSubjectOf } from '~/utils/changes.utils';
+import type { NamedChange } from '~/utils/changes.types';
+import {
+  captionKickerOf,
+  captionMetaOf,
+  changeGlyphOf,
+  changeHeadingOf,
+  changeMarkOf,
+  changesByDecade,
+  changeSubjectOf,
+  namedChangeOf,
+} from '~/utils/changes.utils';
 
-const change = (index: number, year: number | null): ChangeInfo => changeAt(index, year);
+const change = (index: number, year: number | null): NamedChange => changeAt(index, year);
 
 describe('ChangesUtils', () => {
   describe('changeMarkOf', () => {
@@ -63,6 +75,28 @@ describe('ChangesUtils', () => {
   describe('captionKickerOf', () => {
     test('leaves the line to its badge where it has a code, and names it where its name is a word', () => {
       expect([captionKickerOf(changeAt(0, 1900, { badge: 'M2' })), captionKickerOf(changeAt(0, 1900))]).toEqual(['Opens', 'Red line · Opens']);
+    });
+  });
+
+  describe('namedChangeOf', () => {
+    const facts = NetworkFacts.create(tinyNetwork());
+    const namedOfD = (kind: string) => {
+      const playing = facts.changes().find(found => found.kind === kind && found.stations.includes(stationId('d')));
+      return namedChangeOf(facts, playing!);
+    };
+
+    test('names a stretch by its ends and the stations it opens, as they were called then', () => {
+      // D opened in 1910 as Old D.
+      expect(namedOfD('open')).toMatchObject({ title: 'B – Old D', stationNames: ['Old D'] });
+    });
+
+    test('names a station renamed by what it was called and what it is', () => {
+      expect(namedOfD('rename')).toMatchObject({ title: 'Old D → D', stationNames: ['D'] });
+    });
+
+    test("says lines redrawn in the data's words", () => {
+      const redrawn = facts.changes().find(found => found.kind === 'identity')!;
+      expect(namedChangeOf(facts, redrawn).title).toBe('Pink becomes its own line');
     });
   });
 

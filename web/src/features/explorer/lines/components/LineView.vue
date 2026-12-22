@@ -33,16 +33,17 @@
 </template>
 
 <script setup lang="ts">
-  import type { ChangeInfo, LineDetails, NamedLine } from '@raillineage/network/facts.types';
+  import type { LineDetails, NamedLine } from '@raillineage/network/facts.types';
   import type { StationId } from '@raillineage/schema/network.types';
   import { ref } from 'vue';
+  import type { NamedChange } from '~/utils/changes.types';
   import { lineColor } from '~/utils/format.utils';
 
   const props = defineProps<{
     /** The line: its name, colour and stops. */
     line: LineDetails;
     /** The changes that made the line. */
-    changes: ChangeInfo[];
+    changes: NamedChange[];
     /** The lines to be had at each station on the map, there or a transfer away, to mark the interchanges. */
     interchanges: Map<StationId, NamedLine[]>;
   }>();

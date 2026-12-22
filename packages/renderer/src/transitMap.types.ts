@@ -1,6 +1,6 @@
 import type { LngLat } from '@raillineage/core/geometry.types';
 import type { NetworkFacts } from '@raillineage/network/facts.service';
-import type { CoverageDistance, CoverageInfo, Moment, NetworkStats, Playhead, ReachInfo, RouteInfo, StepInfo, Theme } from '@raillineage/network/facts.types';
+import type { ChangeInfo, CoverageDistance, CoverageInfo, Moment, NetworkStats, Playhead, ReachInfo, RouteInfo, Theme } from '@raillineage/network/facts.types';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
@@ -154,8 +154,8 @@ export type TransitMapEvents = {
   status: 'ready';
   /** The playhead, playing state or stats changed. */
   time: TimeState;
-  /** A step started (`StepInfo`), or its caption should go (`null`). */
-  step: StepInfo | null;
+  /** A change started (`ChangeInfo`), or its caption should go (`null`). */
+  step: ChangeInfo | null;
   /** How many of the current step's stations have appeared. */
   stepProgress: number;
   /** A station was clicked (its id), or the map away from any (`null`). */

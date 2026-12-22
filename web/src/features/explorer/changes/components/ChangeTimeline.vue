@@ -13,16 +13,16 @@
 </template>
 
 <script setup lang="ts">
-  import type { ChangeInfo } from '@raillineage/network/facts.types';
   import { changeState } from '~/features/explorer/changes/changes.utils';
+  import type { NamedChange } from '~/utils/changes.types';
 
   defineProps<{
     /** The run of changes, in order. */
-    changes: ChangeInfo[];
+    changes: NamedChange[];
     /** The change the map is at, by its position in the whole timeline; none before the first. */
     current?: number | null;
     /** A shorter heading for each, where the context says the rest (a line's own view). */
-    headingOf?: (change: ChangeInfo) => string;
+    headingOf?: (change: NamedChange) => string;
   }>();
   const emit = defineEmits<{ pick: [index: number] }>();
 </script>

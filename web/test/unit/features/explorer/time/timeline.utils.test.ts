@@ -1,8 +1,8 @@
-import type { ChangeInfo } from '@raillineage/network/facts.types';
 import { describe, expect, test } from 'vitest';
 import { changeAt } from '@test/support/factories/change.utils';
 import type { TimelineScale } from '~/features/explorer/time/timeline.types';
 import { positionOf, targetAt, thumbPosition, timelineLabels, timelineTicks } from '~/features/explorer/time/timeline.utils';
+import type { NamedChange } from '~/utils/changes.types';
 
 const START = Date.UTC(1900, 0, 1);
 const END = Date.UTC(2000, 0, 1);
@@ -10,7 +10,7 @@ const END = Date.UTC(2000, 0, 1);
 const PLANNED: TimelineScale = { start: START, end: END, datedCount: 3, plannedCount: 4 };
 const DATED: TimelineScale = { ...PLANNED, plannedCount: 0 };
 
-const change = (index: number, time: number | null, kind: ChangeInfo['kind'] = 'open'): ChangeInfo =>
+const change = (index: number, time: number | null, kind: NamedChange['kind'] = 'open'): NamedChange =>
   changeAt(index, null, { time, kind, color: { light: '#ff0000', dark: '#ff0000' } });
 
 describe('TimelineUtils', () => {

@@ -9,12 +9,11 @@
 </template>
 
 <script setup lang="ts">
-  import type { StepInfo } from '@raillineage/network/facts.types';
-  import type { CaptionSize } from '~/utils/changes.types';
+  import type { NamedChange, CaptionSize } from '~/utils/changes.types';
 
   defineProps<{
     /** The change. */
-    step: StepInfo;
+    step: NamedChange;
     /** How much of it shows, 0 to 1. */
     shown: number;
     /** The plan's name, said for a change it plans in place of a date. */
