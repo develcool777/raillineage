@@ -41,6 +41,7 @@ export const TOOL_CONFIGS = ['**/*.config.{js,ts,mjs}', '**/nuxt.config.ts', '**
  */
 export const house = {
   rules: {
+    'browser-imports': tseslint.plugin.rules['no-restricted-imports'],
     'pure-utils': tseslint.plugin.rules['no-restricted-imports'],
     'test-helpers': tseslint.plugin.rules['no-restricted-imports'],
     ...ASSERTION_RULES,

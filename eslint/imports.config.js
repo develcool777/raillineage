@@ -46,6 +46,26 @@ const IMPURE = {
   message: 'A utils file is pure: no store, composable, Vue or map. Take what it needs as arguments, or move this into a store or composable.',
 };
 
+/**
+ * The video package's modules the video page runs as well as the recorder: they take nothing of Node's,
+ * which the browser has none of (Vite leaves a stub there that throws the moment the page starts).
+ */
+const PAGE_SHARED = String.raw`(recording|jobs|marks)\.(constants|utils)`;
+
+/** What the app's pages take of the video package at run time: only what it shares with them. Its types are erased, so any. */
+const VIDEO_IN_PAGE = {
+  regex: `^@raillineage/video/(?!${PAGE_SHARED}$)`,
+  allowTypeImports: true,
+  message: "A page runs in the browser: take of @raillineage/video at run time only what takes nothing of Node's (`recording.*`, `jobs.utils`, `marks.utils`).",
+};
+
+/** What the modules shared with the page take at run time: one another only. */
+const SHARED_WITH_PAGE = {
+  regex: String.raw`^(?!\.{1,2}/([a-z]+/)?${PAGE_SHARED}\.ts$)`,
+  allowTypeImports: true,
+  message: "The page runs this module too: at run time it takes only the others shared with it, never Node's or a module that does.",
+};
+
 /** How imports are written, in one sorted block with no circles, and what each package may import. */
 export const importsConfig = [
   {
@@ -125,5 +145,17 @@ export const importsConfig = [
     files: ['packages/*/src/**/*.utils.ts', 'web/src/**/*.utils.ts'],
     plugins: { house },
     rules: { 'house/pure-utils': ['error', { patterns: [IMPURE] }] },
+  },
+  // The pages run in the browser: what they take of the video package at run time, and what that takes,
+  // takes nothing of Node's.
+  {
+    files: ['web/src/**/*.{ts,vue}'],
+    plugins: { house },
+    rules: { 'house/browser-imports': ['error', { patterns: [VIDEO_IN_PAGE] }] },
+  },
+  {
+    files: ['packages/video/src/{recorder,jobs,voice}/{recording,jobs,marks}.{constants,utils}.ts'],
+    plugins: { house },
+    rules: { 'house/browser-imports': ['error', { patterns: [SHARED_WITH_PAGE] }] },
   },
 ];

@@ -96,6 +96,9 @@ nameCompare)` (`@raillineage/core/collection.utils`), not `a - b || nameCompare`
   passes 500 lines, comments counted (`max-lines`; a test may): a subject that big splits by job, never by role.
   A page's script bundled for the browser is a `*.entry.ts` (`preview/page.entry.ts`), typed as any other. A `*.utils.ts` is pure: it takes no store,
   composable, Vue or map at run time (`house/pure-utils`), only their types.
+  A page takes of `@raillineage/video` at run time only the modules it shares with the recorder
+  (`recording.*`, `jobs.utils`, `marks.utils`), which take nothing of Node's, nor any module that does: the
+  browser has none of it (`house/browser-imports`).
 - **Every class member has an access modifier** (`public`, `protected`, `private`), and every class,
   member, function, constant and type at a module's top has a JSDoc comment (`jsdoc/require-jsdoc`).
   A JSDoc mirrors its signature, a component's functions' too: a `@param name - what` for each

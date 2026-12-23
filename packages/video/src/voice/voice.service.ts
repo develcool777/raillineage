@@ -2,9 +2,10 @@ import type { RawAudio } from '@huggingface/transformers';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SAMPLE_RATE } from '../recorder/recorder.constants.ts';
+import { phonemesOf, piecesOf, unknownSoundsOf } from './marks.utils.ts';
 import { CLIPS_FOLDER, MODEL_FOLDER, VOICE } from './voice.constants.ts';
 import type { Speaker } from './voice.types.ts';
-import { clipNameOf, phonemesOf, piecesOf, resampledOf, unknownSoundsOf } from './voice.utils.ts';
+import { clipNameOf, resampledOf } from './voice.utils.ts';
 
 /** The voice's model, loaded: its sounds, how it reads words into them, and how it says them. */
 type Kokoro = { sounds: ReadonlySet<string>; phonemize: (words: string) => Promise<string>; say: (phonemes: string) => Promise<RawAudio> };

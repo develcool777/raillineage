@@ -8,7 +8,7 @@ import type { Credit, TimeState, ViewMode } from '@raillineage/renderer/transitM
 import { freePlaybackSeconds } from '@raillineage/renderer/transitMap.utils';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { LineId, Network } from '@raillineage/schema/network.types';
-import { markedOf } from '@raillineage/video/voice.utils';
+import { markedOf } from '@raillineage/video/marks.utils';
 import { defineStore } from 'pinia';
 import { computed, markRaw, ref, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';
