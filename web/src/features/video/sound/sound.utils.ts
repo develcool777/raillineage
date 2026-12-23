@@ -149,7 +149,7 @@ export const toneOf = (sound: VideoSound, played: number, instrument: LineInstru
  * @param lines - The city's lines, in order: each plays the instrument in its place.
  * @returns The score.
  */
-export const emptyScore = (lines: readonly LineId[]): VideoScore => ({ cues: [], heardAt: {}, notesPlayed: 0, lines: [...lines], ride: null });
+export const emptyScore = (lines: readonly LineId[]): VideoScore => ({ cues: [], heardAt: {}, notesPlayed: 0, lines: [...lines] });
 
 /**
  * The score with a sentence said at a time, in the videos' voice, as loud as a voice is heard
@@ -187,38 +187,3 @@ export const heardIn = (score: VideoScore, sound: VideoSound, atMs: number, line
     notesPlayed: score.notesPlayed + (melodic ? 1 : 0),
   };
 };
-
-/**
- * The score with the hum of a line growing stopped at a time, if it hums: its leg asked of the recorder
- * from where it started, held until now, then dying away.
- *
- * @param score - The score.
- * @param atMs - When, ms since the video started.
- * @returns The score after.
- */
-export const rideEnded = (score: VideoScore, atMs: number): VideoScore => {
-  if (!score.ride) return score;
-  const { tone, role } = SOUND_VOICES.ride;
-  const holdMs = Math.max(0, atMs - score.ride.fromMs - tone.attackMs);
-  return { ...score, cues: [...score.cues, { atMs: score.ride.fromMs, tone: { ...tone, holdMs }, loudness: LOUDNESS[role] }], ride: null };
-};
-
-/**
- * The score with the hum of a line growing as a train runs started at a time: a leg of it, held until
- * the next station or the end (`rideEnded`). One humming already stops there.
- *
- * @param score - The score.
- * @param atMs - When, ms since the video started.
- * @returns The score after.
- */
-export const rideStarted = (score: VideoScore, atMs: number): VideoScore => ({ ...rideEnded(score, atMs), ride: { fromMs: atMs } });
-
-/**
- * The score with a station reached as a line grows: the hum's leg there ends, dying away as the next
- * rises, so the hum dips at each station; nothing if none hums.
- *
- * @param score - The score.
- * @param atMs - When, ms since the video started.
- * @returns The score after.
- */
-export const rideAtStation = (score: VideoScore, atMs: number): VideoScore => (score.ride ? rideStarted(score, atMs) : score);

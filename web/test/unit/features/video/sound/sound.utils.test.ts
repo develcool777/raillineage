@@ -2,19 +2,7 @@ import { lineId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { INSIGHTS_START_MS, INSIGHTS_STAGGER_MS } from '~/features/video/insights/insights.constants';
 import { LINE_INSTRUMENTS, LOUDNESS, MELODY, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
-import {
-  emptyScore,
-  heardIn,
-  instrumentOf,
-  rideAtStation,
-  rideEnded,
-  rideStarted,
-  saidIn,
-  sceneSoundsOf,
-  stationsSound,
-  stepSoundsOf,
-  toneOf,
-} from '~/features/video/sound/sound.utils';
+import { emptyScore, heardIn, instrumentOf, saidIn, sceneSoundsOf, stationsSound, stepSoundsOf, toneOf } from '~/features/video/sound/sound.utils';
 
 /** Every kind of change, in the order the tests list what each sounds. */
 const KINDS = ['open', 'resume', 'infill', 'stationResume', 'close', 'suspend', 'stationClose', 'stationSuspend', 'rename', 'identity'] as const;
@@ -129,31 +117,6 @@ describe('SoundUtils', () => {
       let score = emptyScore(LINES);
       for (const atMs of [500, 500 + gap - 1, 500 + gap]) score = heardIn(score, 'year', atMs, null);
       expect(score.cues.map(cue => cue.atMs)).toEqual([500, 500 + gap]);
-    });
-  });
-
-  describe('rideStarted, rideAtStation and rideEnded', () => {
-    const { tone } = SOUND_VOICES.ride;
-    const loudness = LOUDNESS.hum;
-
-    test('hums under a line growing, a leg from station to station held until the next, so it dips at each', () => {
-      const legs = rideEnded(rideAtStation(rideAtStation(rideStarted(emptyScore(LINES), 1000), 1500), 2300), 3000);
-      expect(legs.cues).toEqual([
-        { atMs: 1000, tone: { ...tone, holdMs: 500 - tone.attackMs }, loudness },
-        { atMs: 1500, tone: { ...tone, holdMs: 800 - tone.attackMs }, loudness },
-        { atMs: 2300, tone: { ...tone, holdMs: 700 - tone.attackMs }, loudness },
-      ]);
-      expect(legs.ride).toBeNull();
-    });
-
-    test('hums nothing where no line grows, and holds a leg shorter than its rise not at all', () => {
-      expect(rideEnded(rideAtStation(emptyScore(LINES), 500), 600)).toEqual(emptyScore(LINES));
-      expect(rideEnded(rideStarted(emptyScore(LINES), 500), 510).cues).toEqual([{ atMs: 500, tone: { ...tone, holdMs: 0 }, loudness }]);
-    });
-
-    test('stops one humming as another starts', () => {
-      const score = rideStarted(rideStarted(emptyScore(LINES), 0), 900);
-      expect([score.cues.length, score.ride]).toEqual([1, { fromMs: 900 }]);
     });
   });
 });
