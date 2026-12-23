@@ -54,9 +54,7 @@ test.describe('Explorer', () => {
   test('shows the day the map is at, its day, month and year, on the card and on the timeline', async ({ page }) => {
     await page.goto(`${CITY}?at=1975-06-15`);
 
-    const card = page.getByRole('paragraph').filter({ hasText: /^15 June/ });
-    await expect(card).toBeVisible();
-    await expect(card.getByRole('img', { name: '1975' })).toBeVisible();
+    await expect(page.getByRole('paragraph').getByRole('img', { name: '15 June 1975' })).toBeVisible();
     await expect(page.getByRole('slider', { name: 'Show the network on a date' })).toHaveAttribute('aria-valuetext', '15 June 1975');
   });
 

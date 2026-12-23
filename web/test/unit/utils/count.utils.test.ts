@@ -1,7 +1,20 @@
+import { DAY_MS, toTimestamp } from '@raillineage/core/date.utils';
 import { describe, expect, test } from 'vitest';
 import { COUNT_MS, LEAST_BLUR, MOST_BLUR, SHUTTER_MS } from '~/constants/count.constants';
 import type { Count, Counting, Reel, ReelMark } from '~/utils/count.types';
-import { countedAt, countedOnTo, countOf, reelsOf, restingOn, shareNumberOf, spokenCount } from '~/utils/count.utils';
+import {
+  countedAt,
+  countedOnTo,
+  countOf,
+  datePartsOf,
+  dayReelOf,
+  monthReelOf,
+  reelsOf,
+  restingOn,
+  shareNumberOf,
+  spokenCount,
+  wordWidthOf,
+} from '~/utils/count.utils';
 import { formatShare } from '~/utils/format.utils';
 
 /** How long a count takes, ms, where it makes no odds. */
@@ -195,6 +208,63 @@ describe('CountUtils', () => {
     test('smears a reel spinning fast no further than the most', () => {
       const [units] = reelsIn(reelsOf({ now: 9, before: 2 })).slice(-1);
       expect(units?.blur).toBe(MOST_BLUR);
+    });
+  });
+
+  describe('datePartsOf', () => {
+    test('counts a day by days, its month by months and its year by years, each a whole number', () => {
+      const day = datePartsOf(toTimestamp('1975-06-15'));
+      const next = datePartsOf(toTimestamp('1975-06-16'));
+      expect(next).toEqual({ day: day.day + 1, month: day.month, year: 1975 });
+      expect(datePartsOf(toTimestamp('1975-07-01')).month).toBe(day.month + 1);
+      expect(datePartsOf(toTimestamp('1976-01-01')).month - day.month).toBe(7);
+    });
+
+    test('stays on the day it has reached until the next midnight', () => {
+      expect(datePartsOf(toTimestamp('1975-06-15') + DAY_MS * 0.9)).toEqual(datePartsOf(toTimestamp('1975-06-15')));
+    });
+  });
+
+  describe('dayReelOf', () => {
+    const day = (date: string) => datePartsOf(toTimestamp(date)).day;
+
+    test('reads as the day of its month at rest, square in its window', () => {
+      expect(dayReelOf(still(day('1975-06-15')))).toEqual({ shown: '15', next: '16', offset: 0, blur: 0 });
+    });
+
+    test("turns from a month's last day to the next month's first", () => {
+      expect(dayReelOf(still(day('1975-05-31') + 0.5))).toMatchObject({ shown: '31', next: '1', offset: 0.5 });
+      expect(dayReelOf(still(day('1976-02-29') + 0.25))).toMatchObject({ shown: '29', next: '1', offset: 0.25 });
+    });
+
+    test('blurs by how far it turned as the shutter was open, no further than the most', () => {
+      const today = day('1975-06-15');
+      expect(dayReelOf({ now: today + 0.5, before: today + 0.4 }).blur).toBeGreaterThan(LEAST_BLUR);
+      expect(dayReelOf({ now: today + 40, before: today }).blur).toBe(MOST_BLUR);
+    });
+  });
+
+  describe('monthReelOf', () => {
+    const month = (date: string) => datePartsOf(toTimestamp(date)).month;
+
+    test("reads as its month's name at rest, and turns to the next one's, December to January", () => {
+      expect(monthReelOf(still(month('1975-06-15')))).toEqual({ shown: 'June', next: 'July', offset: 0, blur: 0 });
+      expect(monthReelOf(still(month('1975-12-01') + 0.5))).toMatchObject({ shown: 'December', next: 'January', offset: 0.5 });
+    });
+  });
+
+  describe('wordWidthOf', () => {
+    test("is its word's own at rest, and between its word's and the next's as it turns", () => {
+      const widths = new Map([
+        ['May', 2],
+        ['June', 2.5],
+      ]);
+      expect(wordWidthOf({ shown: 'May', next: 'June', offset: 0, blur: 0 }, word => widths.get(word))).toBeNull();
+      expect(wordWidthOf({ shown: 'May', next: 'June', offset: 0.5, blur: 0 }, word => widths.get(word))).toBe(2.25);
+    });
+
+    test("is its word's own while a width is not known", () => {
+      expect(wordWidthOf({ shown: 'May', next: 'June', offset: 0.5, blur: 0 }, word => new Map<string, number>().get(word))).toBeNull();
     });
   });
 });

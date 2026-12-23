@@ -1,5 +1,6 @@
+import { DAY_MS, MONTH_NAMES } from '@raillineage/core/date.utils';
 import { BLUR_PER_DIGIT, COUNT_MS, LEAST_BLUR, MOST_BLUR, SHUTTER_MS } from '~/constants/count.constants';
-import type { Count, Counting, Reel, ReelMark, ReelNumber } from '~/utils/count.types';
+import type { Count, Counting, DateParts, Reel, ReelMark, ReelNumber, WordReel } from '~/utils/count.types';
 import { easedOut, fadedIn } from '~/utils/motion.utils';
 
 /**
@@ -82,6 +83,18 @@ export const shareNumberOf = (share: number): ReelNumber => {
 };
 
 /**
+ * How blurred a reel is: by how far it turned as the shutter was open, never past the most, and sharp
+ * under the least worth drawing.
+ *
+ * @param turned - How far it turned, in steps of its strip, either way.
+ * @returns Its blur, as a share of its strip's height.
+ */
+const blurOf = (turned: number): number => {
+  const blur = Math.min(MOST_BLUR, Math.abs(turned) * BLUR_PER_DIGIT);
+  return blur < LEAST_BLUR ? 0 : blur;
+};
+
+/**
  * How far a reel has turned for a number, as an odometer's does: the last digit turns with the number,
  * and each one before it only as the digits after it go from all nines to noughts.
  *
@@ -106,8 +119,7 @@ const turnedAt = (value: number, place: number): number => {
 const reelOf = ({ now, before }: Count, place: number, width: number): Reel => {
   const turned = turnedAt(now, place);
   const digit = Math.floor(turned) % 10;
-  const blur = Math.min(MOST_BLUR, Math.abs(turned - turnedAt(before, place)) * BLUR_PER_DIGIT);
-  return { key: `reel${place}`, mark: null, digit, next: (digit + 1) % 10, offset: turned % 1, width, blur: blur < LEAST_BLUR ? 0 : blur };
+  return { key: `reel${place}`, mark: null, digit, next: (digit + 1) % 10, offset: turned % 1, width, blur: blurOf(turned - turnedAt(before, place)) };
 };
 
 /**
@@ -133,4 +145,62 @@ export const reelsOf = (count: Count, { decimals = 0, grouped = true } = {}): (R
     parts.push(reelOf(count, place, width));
   }
   return parts.toReversed();
+};
+
+/**
+ * What each part of a date counts to: its day, its month and its year, each on its own reels, so each
+ * turns only as it changes, as an odometer's digits do, and all of them together when the date jumps.
+ *
+ * @param timestamp - The date, UTC; between two midnights, the day it has reached.
+ * @returns Its parts, whole numbers.
+ */
+export const datePartsOf = (timestamp: number): DateParts => {
+  const date = new Date(timestamp);
+  const year = date.getUTCFullYear();
+  return { day: Math.floor(timestamp / DAY_MS), month: year * 12 + date.getUTCMonth(), year };
+};
+
+/**
+ * A reel of words, as a count turns it: the word it has reached, the next one on, and how far between.
+ *
+ * @param count - Where it counts, in words.
+ * @param count.now - This frame.
+ * @param count.before - As the shutter opened.
+ * @param wordOf - The word at a whole count.
+ * @returns The reel.
+ */
+const wordReelOf = ({ now, before }: Count, wordOf: (place: number) => string): WordReel => {
+  const place = Math.floor(now);
+  return { shown: wordOf(place), next: wordOf(place + 1), offset: now - place, blur: blurOf(now - before) };
+};
+
+/**
+ * A date's day on its reel, as people write it: 1 to 31, the next day's under it.
+ *
+ * @param count - Its days since the epoch, as they count (`datePartsOf`).
+ * @returns The reel.
+ */
+export const dayReelOf = (count: Count): WordReel => wordReelOf(count, day => String(new Date(day * DAY_MS).getUTCDate()));
+
+/**
+ * A date's month on its reel, by its name, the next month's under it.
+ *
+ * @param count - Its months since the year nought began, as they count (`datePartsOf`).
+ * @returns The reel.
+ */
+export const monthReelOf = (count: Count): WordReel => wordReelOf(count, month => MONTH_NAMES[month % 12] ?? '');
+
+/**
+ * How wide a reel of words is: as wide as its word at rest, and between its word's width and the
+ * next's as it turns, so what follows it moves over smoothly rather than jumping as it lands.
+ *
+ * @param reel - The reel.
+ * @param widthOf - How wide a word is, measured or known.
+ * @returns Its width, in `widthOf`'s units; `null` at rest, where it is its word's own.
+ */
+export const wordWidthOf = ({ shown, next, offset }: WordReel, widthOf: (word: string) => number | undefined): number | null => {
+  const from = widthOf(shown);
+  const to = widthOf(next);
+  if (offset === 0 || from === undefined || to === undefined) return null;
+  return from + (to - from) * offset;
 };

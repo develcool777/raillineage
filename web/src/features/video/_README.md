@@ -51,8 +51,11 @@ change's. If they would outlast the plan at its own pace, the whole plan plays s
 fit (`narratedPaceOf`); no change is held for them.
 
 Numbers roll on the app's reels, and there is one clock: a recorder replaces `performance.now` and
-`requestAnimationFrame`, and the store's frames and `CountingNumber` both read them. So the date card is
-`CountingDate` on where the history is, its year a `CountingNumber`, counting to each value as the explorer's does. What has a
+`requestAnimationFrame`, and the store's frames and `CountingValue` both read them. So the date card is
+`CountingDate` on where the history is, counting as the explorer's does: its day, its month and its year
+each on its own reel, with the same easing, so a day goes by on the day's reel alone, a jump turns all
+three as one movement, and as the history races the day and month spin, blurred, the year rolling as
+each one goes, all landing on the day a change is drawn on. What has a
 fixed start and end, a panel's number or an end card's, is `countOf` on its scene's time, with
 `ReelNumber`. A viewer who asks for less motion gets the date card's numbers straight away; a recording
 still rolls, as Playwright's Chrome reports no preference whatever the machine's is.
