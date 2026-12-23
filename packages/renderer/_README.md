@@ -52,9 +52,8 @@ down to street level (`CLOSE_UP_ZOOM`), on the flat map and in 3D: in 3D it ride
 opening or closing for good (`StepAnimation.ridden`), and frames any other, a spell's stretch, a
 station, a station renamed, lines' colours, as the flat map does, still tilted. A spell's stretch is the
 same both ways, so from a spell to its return the camera stays put. Told to drift
-(`drift`), it turns slowly round what it looks at whenever playback plays and the line stands still
-(held once grown, or none growing), easing in from still (`driftOf`), so the picture never freezes;
-paused, it keeps still. The minimap, a second map, takes the line
+(`drift`), it turns slowly round what it looks at whenever the line stands still
+(held once grown, none growing, or playback over), easing in from still (`driftOf`), so the picture never freezes. The minimap, a second map, takes the line
 growing at most thirty times a second, and outlines the camera's view with an element over it, placed every frame. A station reached is linked to those it changes to as the front
 gets there, ringed as an interchange from then. A closed stretch plays the same way backwards
 (`retreatOf`): one front retracts from its far end to the network that stays, at the same pace,

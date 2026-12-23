@@ -14,7 +14,7 @@ import { STORE_IDS } from '~/constants/store.constants';
 import { insightsMotionOf, planGainOf, videoInsightsOf } from '~/features/video/insights/insights.utils';
 import type { VideoScore, VideoSound } from '~/features/video/sound/sound.types';
 import { emptyScore, heardIn, saidIn, sceneSoundsOf, stationsSound, stepSoundsOf } from '~/features/video/sound/sound.utils';
-import { OPENING_REVEAL_MS, VIDEO_NAME_LEAD, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
+import { OPENING_REVEAL_MS, VIDEO_NAME_LEAD, VIDEO_SPEED } from '~/features/video/video.constants';
 import type { VideoBeat, VideoCut, VideoOpening, VideoSize } from '~/features/video/video.types';
 import {
   historySpan,
@@ -27,6 +27,7 @@ import {
   videoMapPropsOf,
   videoPlanOf,
   videoScriptOf,
+  wholeFitMsOf,
 } from '~/features/video/video.utils';
 import { VOICE_ROUTE } from '~/features/video/voice/voice.constants';
 import { narratedPaceOf, narrationOf } from '~/features/video/voice/voice.utils';
@@ -196,17 +197,25 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     play((played, atMs) => heardIn(played, sound, atMs + afterMs, line));
   };
   /**
-   * Moves the video on to its next beat: the map given what the beat shows, then told what it does with
+   * Gives the map what the beat shows: its props, and the whole network framed as the beat frames it,
+   * unless the beat before framed it so already (`wholeFitMsOf`).
+   */
+  const SHOW_BEAT = () => {
+    if (mapProps.value) map.value?.update(mapProps.value);
+    const fitMs = wholeFitMsOf(script.value, beatIndex.value);
+    if (fitMs !== null) map.value?.fitNetwork(fitMs);
+  };
+  /**
+   * Moves the video on to its next beat: the map given what the beat shows (`SHOW_BEAT`), then told what it does with
    * it, as a command acts on the props the map has: ready, at the network's end, close in at its heart
    * at once; the title, rising from there to the whole network, flat; the history played from its start, the plan from its start on the
-   * plan's network, the whole network framed flat. The effect gives the same props again as Vue
-   * flushes, which does nothing.
+   * plan's network. The effect gives the same props again as Vue flushes, which does nothing.
    */
   const ADVANCE = () => {
     beatIndex.value++;
     sceneStartedAt.value = now.value;
     for (const { sound, afterMs } of sceneSoundsOf(scene.value)) hear(sound, afterMs);
-    if (mapProps.value) map.value?.update(mapProps.value);
+    SHOW_BEAT();
     switch (scene.value) {
       case 'ready': {
         const heart = shown.value && openingStationOf(shown.value);
@@ -231,10 +240,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
       case 'insights':
       case 'overview':
       case 'end':
-      case 'outro': {
-        map.value?.fitNetwork(WHOLE_FIT_MS);
-        return;
-      }
+      case 'outro':
       case 'loading':
       case 'done': {
         return;

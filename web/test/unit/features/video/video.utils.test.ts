@@ -10,6 +10,7 @@ import { describe, expect, test } from 'vitest';
 import { INSIGHTS_COLUMN_VW } from '~/features/video/insights/insights.constants';
 import {
   FADE_MS,
+  FINALE_RISE_MS,
   WHOLE_FIT_MS,
   PLAN_END_VW,
   PLAN_INTRO_MS,
@@ -35,6 +36,7 @@ import {
   videoPlanOf,
   videoQueryOf,
   videoScriptOf,
+  wholeFitMsOf,
   videoSetupAddressOf,
 } from '~/features/video/video.utils';
 
@@ -76,11 +78,22 @@ describe('VideoUtils', () => {
       expect(script.map(beat => beat.plan)).toEqual(script.map(() => null));
     });
 
-    test('goes on past its numbers with a plan, and ends on it built, flat, then the outro; it opens on it built too', () => {
+    test('goes on past its numbers with a plan, and ends on it built, in its finale to the outro; it opens on it built too', () => {
       const script = videoScriptOf(plan, 'full');
       expect(script.slice(4).map(beat => beat.scene)).toEqual(['insights', 'plan', 'overview', 'end', 'outro', 'done']);
       expect(script.map(beat => beat.plan)).toEqual([plan, plan, null, null, null, plan, plan, plan, plan, plan]);
-      expect(script.map(beat => beat.framing)).toEqual(['closeUp', 'opening', 'playing', 'whole', 'insights', 'playing', 'whole', 'ending', 'whole', 'whole']);
+      expect(script.map(beat => beat.framing)).toEqual([
+        'closeUp',
+        'opening',
+        'playing',
+        'whole',
+        'insights',
+        'playing',
+        'finale',
+        'finale',
+        'finale',
+        'finale',
+      ]);
       // The plan plays faster than the history; every other beat at the speed asked.
       expect(script.map(beat => beat.pace)).toEqual([1, 1, 1, 1, 1, VIDEO_PLAN_PACE, 1, 1, 1, 1]);
     });
@@ -91,6 +104,24 @@ describe('VideoUtils', () => {
       expect(script.map(beat => beat.framing)).toEqual(['closeUp', 'timelapse', 'timelapse', 'timelapse', 'timelapse']);
       expect(script.map(beat => beat.plan)).toEqual(script.map(() => null));
       expect(script.map(beat => beat.pace)).toEqual(script.map(() => 1));
+    });
+  });
+
+  describe('wholeFitMsOf', () => {
+    const plan = planOf('later', 'concept');
+
+    test("rises slowly to the whole network as a plan's finale starts, and frames it no more till the end, the camera turning round it", () => {
+      const script = videoScriptOf(plan, 'full');
+      const fits = script.map((_, place) => wholeFitMsOf(script, place));
+      expect(script.map(beat => beat.scene)).toEqual(['ready', 'title', 'history', 'overview', 'insights', 'plan', 'overview', 'end', 'outro', 'done']);
+      expect(fits).toEqual([null, null, null, WHOLE_FIT_MS, WHOLE_FIT_MS, null, FINALE_RISE_MS, null, null, null]);
+    });
+
+    test('draws back to the whole network after a history alone, framing it again only where the framing changes', () => {
+      const script = videoScriptOf(null, 'full');
+      const fits = script.map((_, place) => wholeFitMsOf(script, place));
+      expect(script.map(beat => beat.scene)).toEqual(['ready', 'title', 'history', 'overview', 'insights', 'end', 'outro', 'done']);
+      expect(fits).toEqual([null, null, null, WHOLE_FIT_MS, WHOLE_FIT_MS, null, WHOLE_FIT_MS, null]);
     });
   });
 
@@ -188,7 +219,7 @@ describe('VideoUtils', () => {
     });
 
     test("keeps a plan's end card clear down one side, the network given the rest", () => {
-      const { left, right, top } = videoPaddingOf({ width: 1920, height: 1080 }, 'ending');
+      const { left, right, top } = videoPaddingOf({ width: 1920, height: 1080 }, 'finale');
       expect(left).toBeGreaterThan(right);
       expect(top).toBeLessThan(videoPaddingOf({ width: 1920, height: 1080 }, 'whole').top);
     });
@@ -201,7 +232,7 @@ describe('VideoUtils', () => {
       const edge = Math.min(size.width, size.height) / 100;
       expect(videoPaddingOf(size, 'insights').left).toBeGreaterThan((size.width * INSIGHTS_COLUMN_VW) / 100 + 2.5 * edge);
       expect(videoPaddingOf(size, 'insights').right).toBeGreaterThan((size.width * INSIGHTS_COLUMN_VW) / 100 + 2.5 * edge);
-      expect(videoPaddingOf(size, 'ending').left).toBeGreaterThan((size.width * PLAN_END_VW) / 100 + 5 * edge);
+      expect(videoPaddingOf(size, 'finale').left).toBeGreaterThan((size.width * PLAN_END_VW) / 100 + 5 * edge);
     });
   });
 
@@ -248,6 +279,9 @@ describe('VideoUtils', () => {
       expect(videoLayersOf({ ...still, scene: 'plan', elapsed: FADE_MS }).haze).toBe(1);
       expect(videoLayersOf({ ...still, scene: 'overview', elapsed: FADE_MS }).haze).toBe(0);
       expect(videoLayersOf({ ...still, tilted: false, scene: 'history', elapsed: FADE_MS }).haze).toBe(0);
+      // A plan's finale is seen tilted too, the minimap gone.
+      expect((['overview', 'end', 'outro'] as const).map(scene => videoLayersOf({ ...still, planned: true, scene, elapsed: FADE_MS }).haze)).toEqual([1, 1, 1]);
+      expect(videoLayersOf({ ...still, planned: true, tilted: false, scene: 'end', elapsed: FADE_MS }).haze).toBe(0);
     });
 
     test('brings the date in with the history and keeps it to the end card, the end card fading in beside it', () => {
@@ -363,12 +397,24 @@ describe('VideoUtils', () => {
       });
     });
 
-    test("lies flat beside a plan's end card, clear of it", () => {
-      expect(videoMapPropsOf({ ...input, framing: 'ending' })).toMatchObject({
-        viewMode: '2d',
+    test("sees a plan's finale as asked, clear of its end card, turning round the network", () => {
+      expect(videoMapPropsOf({ ...input, framing: 'finale' })).toMatchObject({
+        viewMode: '3d',
         overlay: null,
-        padding: videoPaddingOf(size, 'ending'),
+        drift: true,
+        padding: videoPaddingOf(size, 'finale'),
       });
+      expect(videoMapPropsOf({ ...input, viewMode: '2d', framing: 'finale' }).viewMode).toBe('2d');
+    });
+
+    test('turns round what it looks at only as a change plays and in a finale: still close in as it waits to start, and on a flat map', () => {
+      expect((['closeUp', 'opening', 'whole', 'insights', 'timelapse'] as const).map(framing => videoMapPropsOf({ ...input, framing }).drift)).toEqual([
+        false,
+        false,
+        false,
+        false,
+        false,
+      ]);
     });
   });
 

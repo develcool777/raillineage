@@ -12,7 +12,7 @@ import { timeAt } from '@test/support/factories/timeState.utils';
 import { mapOnStandIn, standInMap } from '@test/support/factories/transitMap.utils';
 import { LOUDNESS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import { instrumentOf, toneOf } from '~/features/video/sound/sound.utils';
-import { OPENING_REVEAL_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
+import { FINALE_RISE_MS, OPENING_REVEAL_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
 import { useVideoStore } from '~/features/video/video.store';
 import type { VideoSize } from '~/features/video/video.types';
 import { historySpeedOf, openingStationOf } from '~/features/video/video.utils';
@@ -229,20 +229,24 @@ describe('VideoStore', () => {
       { name: 'update', args: [store.mapProps] },
       { name: 'play', args: [laid?.playheads.start()] },
     ]);
+    // Its finale, without a cut: the camera rises slowly from the last change to the whole network, still
+    // seen as asked, and turns round it from there to the end, never framing it again.
     store.END_PLAYBACK();
     expect(store.scene).toBe('overview');
     expect(store.planFacts).toBe(laid);
-    expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '2d', overlay: null });
+    expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '3d', overlay: null, drift: true });
     expect(store.planGain).toBeNull();
+    expect(commands.at(-1)).toEqual({ name: 'fitNetwork', args: [FINALE_RISE_MS] });
+    const fits = commands.filter(command => command.name === 'fitNetwork').length;
     store.TICK(TITLE_MS + OVERVIEW_MS + INSIGHTS_MS + OVERVIEW_MS);
     expect(store.scene).toBe('end');
     expect(store.planGain?.map(gain => gain.label)).toContain('Stations');
-    expect(commands.at(-1)).toEqual({ name: 'fitNetwork', args: [WHOLE_FIT_MS] });
     // The plan's card stays as the outro comes, to fade there, rather than the city's taking its place.
     store.TICK(TITLE_MS + OVERVIEW_MS + INSIGHTS_MS + OVERVIEW_MS + END_MS);
     expect(store.scene).toBe('outro');
     expect(store.planGain).not.toBeNull();
-    expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '2d' });
+    expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '3d', drift: true });
+    expect(commands.filter(command => command.name === 'fitNetwork')).toHaveLength(fits);
   });
 
   test("plays the plan on the plan's own network, on the map itself, as its beat starts: no flush between", async () => {

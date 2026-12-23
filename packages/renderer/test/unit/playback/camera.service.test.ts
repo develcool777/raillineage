@@ -84,14 +84,14 @@ describe('CameraDirector', () => {
     expect(fake.moves[1]).toMatchObject({ kind: 'fly', target: start, options: { pitch: VIEW_3D_PITCH, zoom: CLOSE_UP_ZOOM, duration: MIN_MOVE_MS } });
     // While it flies there, the line is left to it.
     fake.view.moving = true;
-    camera.follow(targetAt(coordOf('c')), 0.1, true);
+    camera.follow(targetAt(coordOf('c')), 0.1);
     expect(fake.moves).toHaveLength(2);
     // Then it sits where the line's path says.
     fake.view.moving = false;
-    camera.follow(targetAt(coordOf('c')), 0.1, true);
+    camera.follow(targetAt(coordOf('c')), 0.1);
     expect(fake.moves[2]).toMatchObject({ kind: 'jump', target: coordOf('c') });
     // Nothing growing, nothing to follow.
-    camera.follow(null, 0.1, true);
+    camera.follow(null, 0.1);
     expect(fake.moves).toHaveLength(3);
   });
 
@@ -105,7 +105,7 @@ describe('CameraDirector', () => {
       target: coordOf('c'),
       options: { pitch: VIEW_3D_PITCH, zoom: CLOSE_UP_ZOOM, duration: VIEW_TILT_MS },
     });
-    camera.follow({ ...growing, center: coordOf('d') }, 0.1, true);
+    camera.follow({ ...growing, center: coordOf('d') }, 0.1);
     expect(fake.moves.at(-1)).toMatchObject({ kind: 'jump', target: coordOf('d') });
     // Back flat, it lies flat; into 3D with nothing growing, it only tilts.
     settings.viewMode = '2d';
@@ -139,10 +139,10 @@ describe('CameraDirector', () => {
     expect(flight).toMatchObject({ kind: 'fly', options: { minZoom: CHASE_FLIGHT_PEAK_ZOOM } });
     expect(flight.options).not.toHaveProperty('bearing');
     // Landed, it faces as it did; the line growing on from b towards d turns it, a little a frame.
-    camera.follow({ center: coordOf('c'), behind: coordOf('b'), ahead: coordOf('d') }, 0.1, true);
+    camera.follow({ center: coordOf('c'), behind: coordOf('b'), ahead: coordOf('d') }, 0.1);
     const turned = fake.view.bearing;
     expect(turned).not.toBe(facing);
-    camera.follow({ center: coordOf('c'), behind: coordOf('b'), ahead: coordOf('d') }, 0.1, true);
+    camera.follow({ center: coordOf('c'), behind: coordOf('b'), ahead: coordOf('d') }, 0.1);
     expect(Math.abs(fake.view.bearing - facing)).toBeGreaterThan(Math.abs(turned - facing));
   });
 
@@ -172,29 +172,26 @@ describe('CameraDirector', () => {
     expect(camera.focusStep(animation, new Set(), coordOf, 200)).toBe(MIN_MOVE_MS);
   });
 
-  test('in 3D, drifts round what it looks at while playback plays and the line stands still, easing in, and follows the line again as it grows', () => {
+  test('in 3D, drifts round what it looks at while the line stands still, playback playing or over, easing in, and follows the line again as it grows', () => {
     const { fake, camera, view, settings, animation, coordOf } = stepAfter('1905-01-01');
     view('3d');
     settings.drift = true;
     camera.focusStep(animation, new Set(), coordOf, 1000);
     const held = targetAt(coordOf('c'));
-    camera.follow(held, 0.1, true);
+    camera.follow(held, 0.1);
     // Held: it turns, a little more each frame as it eases in.
     const bearings = [0, 1, 2].map(() => {
-      camera.follow(held, 0.1, true);
+      camera.follow(held, 0.1);
       return fake.view.bearing;
     });
     expect(bearings[0]).toBeGreaterThan(0);
     expect(bearings[2]! - bearings[1]!).toBeGreaterThan(bearings[1]! - bearings[0]!);
-    // Paused, it stays as it is.
+    // Nothing growing, playback over, it drifts on, round the whole network as a video's finale has it.
     const moves = fake.moves.length;
-    camera.follow(held, 0.1, false);
-    expect(fake.view.bearing).toBe(bearings[2]);
-    // Nothing growing, it drifts on.
-    camera.follow(null, 0.1, true);
+    camera.follow(null, 0.1);
     expect(fake.view.bearing).toBeGreaterThan(bearings[2]!);
     // The line grows again: it sits on it once more.
-    camera.follow(targetAt(coordOf('d')), 0.1, true);
+    camera.follow(targetAt(coordOf('d')), 0.1);
     expect(fake.moves.slice(moves).at(-1)).toMatchObject({ kind: 'jump', target: coordOf('d') });
   });
 
@@ -202,23 +199,23 @@ describe('CameraDirector', () => {
     const { fake, camera, view, settings, animation, coordOf } = stepAfter('1905-01-01');
     view('3d');
     camera.focusStep(animation, new Set(), coordOf, 1000);
-    camera.follow(null, 0.1, true);
+    camera.follow(null, 0.1);
     expect(fake.view.bearing).toBe(0);
     settings.drift = true;
     view('2d');
-    camera.follow(null, 0.1, true);
+    camera.follow(null, 0.1);
     expect(fake.view.bearing).toBe(0);
   });
 
   test('follows nothing on the flat map, or when not following', () => {
     const { fake, camera, view, settings, animation, coordOf } = stepAfter('1905-01-01');
     camera.focusStep(animation, new Set(), coordOf, 1000);
-    camera.follow(targetAt(coordOf('c')), 0.1, true);
+    camera.follow(targetAt(coordOf('c')), 0.1);
     expect(fake.moves.map(move => move.kind)).toEqual(['fit']);
     view('3d');
     settings.camera = 'overview';
     camera.focusStep(animation, new Set([stationId('a')]), coordOf, 1000);
-    camera.follow(targetAt(coordOf('c')), 0.1, true);
+    camera.follow(targetAt(coordOf('c')), 0.1);
     expect(fake.moves.map(move => move.kind)).toEqual(['fit', 'ease', 'fit']);
   });
 
