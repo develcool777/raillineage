@@ -8,6 +8,7 @@ import type { Credit, TimeState, ViewMode } from '@raillineage/renderer/transitM
 import { freePlaybackSeconds } from '@raillineage/renderer/transitMap.utils';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { LineId, Network } from '@raillineage/schema/network.types';
+import { markedOf } from '@raillineage/video/voice.utils';
 import { defineStore } from 'pinia';
 import { computed, markRaw, ref, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';
@@ -122,8 +123,15 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const planId = computed(() => beat.value?.plan?.id ?? null);
   /** The city's network with that plan laid on it, made once for the beats that share it; `null` while none is. */
   const planFacts = computed(() => (network.value && planId.value ? markRaw(NetworkFacts.create(network.value, { plan: planId.value })) : null));
-  /** The sentences the video says over the plan it plays (`PlanInfo.narration`); none for no plan, or one that says nothing. */
-  const sentences = computed(() => script.value.find(each => each.plan)?.plan?.narration ?? []);
+  /**
+   * The sentences the video says over the plan it plays (`PlanInfo.narration`), each name the city gives
+   * the sounds of marked with them, for the voice to say as given (`markedOf`); none for no plan, or one
+   * that says nothing.
+   */
+  const sentences = computed(() => {
+    const sounds = facts.value?.pronunciations() ?? {};
+    return (script.value.find(each => each.plan)?.plan?.narration ?? []).map(sentence => markedOf(sentence, sounds));
+  });
   /** When each of them is said, and how long the plan must play for them, once their lengths are known. */
   const narration = computed(() => narrationOf(sentences.value, spoken.value));
   /**

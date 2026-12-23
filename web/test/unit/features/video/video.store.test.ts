@@ -271,10 +271,11 @@ describe('VideoStore', () => {
     expect(store.time).toMatchObject({ cursor: store.planFacts?.playheads.start().cursor, playing: true, atRest: false });
   });
 
-  test("asks how long its plan's narration takes to say before it is ready, says it sentence by sentence from the plan's start, and slows the whole plan evenly to say it all", async () => {
+  test("asks how long its plan's narration takes to say before it is ready, each name the city gives the sounds of marked with them, says it sentence by sentence from the plan's start, and slows the whole plan evenly to say it all", async () => {
     const network = tinyNetwork();
     const named = required(keysOf(network.plans ?? {})[0], 'a plan');
     required(network.plans?.[named], 'the plan').narration = ['Red runs on.', 'It reaches E.'];
+    network.pronunciations = { Red: 'ɹˈɛd' };
     setActivePinia(createPinia());
     const asked: { url: string; options: unknown }[] = [];
     let answer: (seconds: Record<string, number>) => void = () => {};
@@ -291,8 +292,8 @@ describe('VideoStore', () => {
     store.MAP_READY();
     await expect.poll(() => store.outlineSettled).toBe(true);
     expect(store.pageState).toBe('loading');
-    expect(asked).toEqual([{ url: VOICE_ROUTE, options: { method: 'POST', body: { sentences: ['Red runs on.', 'It reaches E.'] } } }]);
-    answer({ 'Red runs on.': 4, 'It reaches E.': 3 });
+    expect(asked).toEqual([{ url: VOICE_ROUTE, options: { method: 'POST', body: { sentences: ['[Red](/ɹˈɛd/) runs on.', 'It reaches E.'] } } }]);
+    answer({ '[Red](/ɹˈɛd/) runs on.': 4, 'It reaches E.': 3 });
     await expect.poll(() => store.pageState).toBe('ready');
     store.START();
     store.TICK(TITLE_MS);
@@ -303,7 +304,7 @@ describe('VideoStore', () => {
     expect(store.scene).toBe('plan');
     const { lead, breath } = NARRATION_GAPS;
     expect(store.score.cues.filter(cue => 'says' in cue)).toEqual([
-      { atMs: planAt + lead * 1000, says: 'Red runs on.', loudness: LOUDNESS.voice },
+      { atMs: planAt + lead * 1000, says: '[Red](/ɹˈɛd/) runs on.', loudness: LOUDNESS.voice },
       { atMs: planAt + (lead + 4 + breath) * 1000, says: 'It reaches E.', loudness: LOUDNESS.voice },
     ]);
     // So short a plan, played at its own pace, would be over before the words are: it is slowed until they fit.

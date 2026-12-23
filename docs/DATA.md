@@ -37,6 +37,10 @@ the plan as a whole, who drew it up and how far it got, where its lines run and 
 as it was planned, a concept's as we draw it, never the one for the other. The sentences are said one
 after another from the plan's start, whatever is drawn as each is said, and the plan is slowed, the whole
 of it evenly, if they would outlast it. A plan with none plays as before, with nothing said.
+The voice reads English: a city gives the sounds of the names its narration uses (`pronunciations`, by the
+name as written there, in the voice's phonemes: `"Gocław": "ɡˈɔtswɑf"`), an English speaker's sounds for
+the city's own word, each tried with `pnpm video:say "[Gocław](/ɡˈɔtswɑf/)"` and kept once it sounds as the
+city says it. A name not given is read as English reads it.
 A station's `infill` on a line is dated once the line runs there (dated after the line has left, it
 says the line never called there); its `closed` while the line runs there; its `suspended`, spells it
 closed for a while and reopened, each while the line runs there and calls, in order. The schema refuses

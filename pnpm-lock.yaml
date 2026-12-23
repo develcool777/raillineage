@@ -21,6 +21,7 @@ overrides:
 
 patchedDependencies:
   '@stryker-mutator/core@10.1.1': caac941c82050549093460333d663f17e6e960afc15cf395b987caefc67b6ea7
+  kokoro-js@1.2.1: c94a80e8ed0c551bc537849a8a910ecd516af5c51e38dafef858f68b9cceb090
 
 importers:
 
@@ -218,7 +219,7 @@ importers:
         version: link:../schema
       kokoro-js:
         specifier: ^1.2.1
-        version: 1.2.1(@types/node@26.6.12)
+        version: 1.2.1(patch_hash=c94a80e8ed0c551bc537849a8a910ecd516af5c51e38dafef858f68b9cceb090)(@types/node@26.6.12)
     devDependencies:
       '@raillineage/network':
         specifier: workspace:*
@@ -12907,7 +12908,7 @@ snapshots:
 
   knitwork@1.3.0: {}
 
-  kokoro-js@1.2.1(@types/node@26.6.12):
+  kokoro-js@1.2.1(patch_hash=c94a80e8ed0c551bc537849a8a910ecd516af5c51e38dafef858f68b9cceb090)(@types/node@26.6.12):
     dependencies:
       '@huggingface/transformers': 3.8.1(@types/node@26.6.12)
       phonemizer: 1.2.1

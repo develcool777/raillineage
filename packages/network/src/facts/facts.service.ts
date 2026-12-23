@@ -187,6 +187,16 @@ export class NetworkFacts {
   }
 
   /**
+   * How the videos' voice says the names its plans' narration uses (`Network.pronunciations`): each
+   * one's sounds, in the voice's phonemes, by the name as written; none for a city that gives none.
+   *
+   * @returns The sounds, by name.
+   */
+  public pronunciations(): Readonly<Record<string, string>> {
+    return this.stored.pronunciations ?? {};
+  }
+
+  /**
    * A line by a string that may be its id, if the network has it (its plan built on it): where an
    * address's line becomes one.
    *

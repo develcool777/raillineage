@@ -92,4 +92,5 @@ export const networkShape = z.object({
   segments: z.array(segmentSchema),
   transfers: z.array(transferSchema).exactOptional(),
   plans: z.record(planId, planSchema).exactOptional(),
+  pronunciations: z.record(z.string().trim().min(1), z.string().trim().min(1)).exactOptional(),
 });
