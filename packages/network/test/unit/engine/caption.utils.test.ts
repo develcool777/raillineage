@@ -122,6 +122,7 @@ describe('CaptionUtils', () => {
         line: lineId('red'),
         lineNames: expect.objectContaining({ name: 'Red line' }),
         badge: null,
+        says: null,
         stations: [stationId('d')],
       });
     });
@@ -190,6 +191,7 @@ describe('CaptionUtils', () => {
         line: lineId('blue'),
         lineNames: expect.objectContaining({ name: 'Blue line' }),
         badge: null,
+        says: null,
         stations: [],
       });
       expect(captionAfter(tinyNetwork(), '1949-01-01')).toMatchObject({
@@ -245,6 +247,7 @@ describe('CaptionUtils', () => {
         line: lineId('red'),
         lineNames: expect.objectContaining({ name: 'Red line' }),
         badge: null,
+        says: null,
         stations: [stationId('c')],
       });
       const network = tinyNetwork();
@@ -298,6 +301,7 @@ describe('CaptionUtils', () => {
         line: lineId('red'),
         lineNames: expect.objectContaining({ name: 'Red line' }),
         badge: null,
+        says: null,
         stations: [stationId('d')],
       });
     });

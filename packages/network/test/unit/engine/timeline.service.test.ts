@@ -204,6 +204,25 @@ describe('Timeline', () => {
     expect(timeline.growths.growthOf(openings[0]!).reach.map(reached => reached.station)[1]).toBe('b');
   });
 
+  test("gives a plan line's first step what its sections say, in their order, and the app its change with it; no other step says anything", () => {
+    const network = planOnlyNetwork();
+    network.plans![planId('first')]!.sections = [
+      { line: lineId('red'), stations: [stationId('b'), stationId('c')], says: 'Red runs from B to C.' },
+      { line: lineId('red'), stations: [stationId('b'), stationId('a')], says: 'And on to A.' },
+    ];
+    const facts = factsOf(network, planId('first'));
+    const { steps } = engineOf(facts).timeline;
+    const said = steps.filter(step => step.says !== null);
+    expect(said.map(step => [step.kind, step.says])).toEqual([['open', 'Red runs from B to C. And on to A.']]);
+    expect(said[0]).toBe(steps.find(step => step.planned));
+    expect(
+      facts
+        .changes()
+        .filter(change => change.says !== null)
+        .map(change => [change.index, change.says]),
+    ).toEqual([[said[0]!.index, 'Red runs from B to C. And on to A.']]);
+  });
+
   test("opens a plan's line where it forks a branch at a time, its way first", () => {
     const network = planOnlyNetwork();
     const first = network.plans![planId('first')]!;

@@ -8,15 +8,17 @@ import { asNetwork, lineId, networkId, planId, stationId } from '../../support/i
 
 describe('PlanBuildUtils', () => {
   describe('buildPlan', () => {
-    test('says what each section opens, in order, with no dates', () => {
-      const { network, sections } = buildPlan(asNetwork(plannedNetwork()), planId('extension'));
+    test('says what each section opens, in order, with no dates, and what a video says as it plays', () => {
+      const said = plannedNetwork();
+      said.plans!.extension!.sections[1]!.says = 'It runs on to D.';
+      const { network, sections } = buildPlan(asNetwork(said), planId('extension'));
       const named = sections.map(section => ({
         ...section,
         segments: section.segments.map(position => `${network.segments[position]!.stationA}-${network.segments[position]!.stationB}`),
       }));
       expect(named).toEqual([
-        { line: 'red', infills: ['b'], segments: [] },
-        { line: 'red', infills: [], segments: ['c-d'] },
+        { line: 'red', infills: ['b'], segments: [], says: null },
+        { line: 'red', infills: [], segments: ['c-d'], says: 'It runs on to D.' },
       ]);
     });
 
@@ -107,7 +109,7 @@ describe('PlanBuildUtils', () => {
       const network = asNetwork(plannedNetwork());
       network.plans![planId('extension')]!.sections = [{ line: lineId('red'), stations: [stationId('c'), stationId('a')] }];
       const built = buildPlan(network, planId('extension'));
-      expect(built.sections).toEqual([{ line: 'red', infills: [], segments: [] }]);
+      expect(built.sections).toEqual([{ line: 'red', infills: [], segments: [], says: null }]);
       expect(built.network.segments).toHaveLength(1);
     });
 

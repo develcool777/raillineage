@@ -25,6 +25,7 @@ export const DEFAULT_MAP_PROPS: Omit<MapProps, 'facts'> = {
   trains: false,
   focusedLines: null,
   speed: 1,
+  leastStepSeconds: {},
   camera: 'follow',
   drift: false,
   boundary: null,

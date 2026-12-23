@@ -57,7 +57,7 @@ export const arrivalTimeOf = (facts: NetworkFacts, arrival: MapProps['arrival'])
  * @returns The seconds.
  */
 export const freePlaybackSeconds = (facts: NetworkFacts, viewMode: ViewMode): number => {
-  const player = playerOf(engineOf(facts), () => ({ speed: 1, viewMode }));
+  const player = playerOf(engineOf(facts), () => ({ speed: 1, leastStepSeconds: {}, viewMode }));
   player.play(facts.playheads.start());
   let seconds = 0;
   while (player.playing) {

@@ -151,6 +151,12 @@ export type PlanSection = {
    * plan's track between them (`Plan.track`), straight where it has none.
    */
   stations: StationId[];
+  /**
+   * What a video says as the section plays, in English, a sentence or two: where it runs and what for,
+   * as it was planned or, for a concept, as we draw it. A line's sections play as one, so theirs are
+   * said one after another, as it starts to draw.
+   */
+  says?: string;
 };
 
 /**

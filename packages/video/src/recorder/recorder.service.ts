@@ -321,9 +321,7 @@ export class VideoRecorder {
   private async sound(recording: Recording, ffmpeg: string, sounds: SoundCue[], seconds: number): Promise<void> {
     const sentences = [...new Set(sounds.flatMap(sound => ('says' in sound ? [sound.says] : [])))];
     this.report(`sound: ${sounds.length} sounds, ${sentences.length} sentences said${recording.music === null ? '' : ', with music under them'}`);
-    const clips = new Map<string, Float32Array>();
-    // One at a time: the voice's model says one sentence at once.
-    for (const sentence of sentences) clips.set(sentence, await this.voice.clipOf(sentence));
+    const clips = await this.voice.clipsOf(sentences);
     const files = soundFilesOf(recording.out);
     try {
       const soundtrack = soundtrackOf(sounds, clips, { seconds, sampleRate: SAMPLE_RATE, offsetMs: -1000 / recording.fps });

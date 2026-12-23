@@ -43,6 +43,14 @@ describe('NetworkSchema', () => {
     expect(problemsOf(network)).toEqual([]);
   });
 
+  test('accepts a section that says what a video says as it plays, and refuses one that says nothing', () => {
+    const network = plannedNetwork();
+    network.plans!.extension!.sections[0]!.says = 'Red runs on to D.';
+    expect(problemsOf(network)).toEqual([]);
+    network.plans!.extension!.sections[0]!.says = '  ';
+    expect(problemsOf(network)).toHaveLength(1);
+  });
+
   test("reports the network's own problems once, not again for each plan", () => {
     const network = plannedNetwork();
     network.transfers = [{ stationA: 'a', stationB: 'nowhere' }];

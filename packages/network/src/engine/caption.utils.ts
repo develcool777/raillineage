@@ -444,6 +444,7 @@ export const captionOf = (step: Step, context: CaptionContext): StepInfo => {
     color: context.index.colorOf(parts.line),
     lineNames: context.index.lineNames(parts.line),
     badge: badgeOf(context.index.lineOf(parts.line).name),
+    says: step.says,
   };
 };
 

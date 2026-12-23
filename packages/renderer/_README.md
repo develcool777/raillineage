@@ -29,7 +29,8 @@ map.destroy();
 
 `Player` gives each step three phases, in seconds at 1×: **pre** (the camera moves, up to 1 s, in 3D up to 3 s as it flies across the city, and never quicker than 0.7 s of real time; a beat where the camera already frames the change, following, or has it in view, in overview, so it stays), **draw**
 (the change animates) and **hold** (what changed stays marked). The clock stops on the step's date
-for all three. Between dates it runs at 4 years/s through quiet periods and slows steadily to 1.2
+for all three. A step the app asks to play at least so long (`leastStepSeconds`, real seconds by its
+index, whatever the speed: a sentence said over it) is held until they have gone by. Between dates it runs at 4 years/s through quiet periods and slows steadily to 1.2
 years/s over the last years before the next change.
 
 A new stretch grows as a train runs (`steps/animation.utils.ts`): it speeds up out of a station, runs at

@@ -51,6 +51,8 @@ type StepBase = {
   time: number;
   /** It is a plan's: a section built, in the plan's order, or before them the return of what is closed with no return dated. After every dated step. */
   planned: boolean;
+  /** What a video says as it plays: a plan line's sentences (`PlanSection.says`), on the first step its sections make; `null` for nothing. */
+  says: string | null;
 };
 
 /** A connected stretch of one (effective) line opens. */

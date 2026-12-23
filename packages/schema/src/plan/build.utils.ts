@@ -36,6 +36,7 @@ export const buildPlan = (network: Network, planId: PlanId): BuiltPlan => {
     sections: works.sections.map(section => ({
       line: section.line,
       infills: section.infills,
+      says: section.says,
       segments: section.segments.map(segment => required(position.get(segment), "a section's segment among the network's")),
     })),
   };

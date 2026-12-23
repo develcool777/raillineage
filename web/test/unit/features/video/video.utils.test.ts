@@ -303,9 +303,9 @@ describe('VideoUtils', () => {
   describe('videoMapPropsOf', () => {
     const facts = NetworkFacts.create(tinyNetwork());
     const size = { width: 1920, height: 1080 };
-    const input = { facts, size, viewMode: '3d' as const, speed: VIDEO_SPEED, boundary: AROUND_TINY };
+    const input = { facts, size, viewMode: '3d' as const, speed: VIDEO_SPEED, leastStepSeconds: { 3: 7.5 }, boundary: AROUND_TINY };
 
-    test("shows the network dark, seen as asked while it plays, following every change, never still, at the beat's pace, without street names, each station by its own name first, a plan bold, framing clear of what lies over it", () => {
+    test("shows the network dark, seen as asked while it plays, following every change, never still, at the beat's pace, each change held for its sentence, without street names, each station by its own name first, a plan bold, framing clear of what lies over it", () => {
       expect(videoMapPropsOf({ ...input, framing: 'playing' })).toEqual({
         facts,
         theme: 'dark',
@@ -313,6 +313,7 @@ describe('VideoUtils', () => {
         overlay: null,
         boundary: AROUND_TINY,
         speed: VIDEO_SPEED,
+        leastStepSeconds: { 3: 7.5 },
         camera: 'follow',
         drift: true,
         streetLabels: false,

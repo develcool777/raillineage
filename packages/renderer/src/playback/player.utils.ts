@@ -12,7 +12,7 @@ import { Player } from './player.service';
  * @param props - The map's props, read each time.
  * @returns The player, at today.
  */
-export const playerOf = (engine: NetworkEngine, props: () => Pick<MapProps, 'speed' | 'viewMode'>): Player => {
+export const playerOf = (engine: NetworkEngine, props: () => Pick<MapProps, 'speed' | 'leastStepSeconds' | 'viewMode'>): Player => {
   const { index, timeline } = engine;
   return new Player(engine, step => new StepAnimation(step, { index, timeline, view: props().viewMode }), props);
 };

@@ -67,6 +67,12 @@ export type MapProps = {
   overlay: OverlayRequest | null;
   /** The playback speed: 1 is normal. */
   speed: number;
+  /**
+   * The least a step plays, from its start, by its index (`ChangeInfo.index`): real seconds, whatever the
+   * speed, held after it draws until they have gone by, for what the app lays over it, a sentence said;
+   * a step not named plays its own time.
+   */
+  leastStepSeconds: Readonly<Record<number, number>>;
   /** How the camera follows playback. */
   camera: CameraMode;
   /**

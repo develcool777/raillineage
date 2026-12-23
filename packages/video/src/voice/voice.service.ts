@@ -71,4 +71,29 @@ export class Voice {
     renameSync(`${file}.writing`, file);
     return clip;
   }
+
+  /**
+   * Sentences, said one at a time, as the voice's model says one sentence at once: each kept from
+   * before, or said now and kept.
+   *
+   * @param texts - The sentences.
+   * @returns Each sentence's samples, by its words.
+   */
+  public async clipsOf(texts: readonly string[]): Promise<Map<string, Float32Array>> {
+    const clips = new Map<string, Float32Array>();
+    for (const text of texts) clips.set(text, await this.clipOf(text));
+    return clips;
+  }
+
+  /**
+   * How long each sentence takes to say, said now if it is not kept yet (`clipsOf`), so a page can give
+   * it the time.
+   *
+   * @param texts - The sentences.
+   * @returns Each sentence's seconds, by its words.
+   */
+  public async secondsOf(texts: readonly string[]): Promise<Record<string, number>> {
+    const clips = await this.clipsOf(texts);
+    return Object.fromEntries([...clips].map(([text, clip]) => [text, clip.length / SAMPLE_RATE]));
+  }
 }

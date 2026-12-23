@@ -5,7 +5,7 @@ import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import type { Network } from '@raillineage/schema/network.types';
 import { lineId } from '@raillineage/schema/testing/ids';
 import { createPinia, setActivePinia } from 'pinia';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { changeAt } from '@test/support/factories/change.utils';
 import { timeAt } from '@test/support/factories/timeState.utils';
 import { mapOnStandIn, standInMap } from '@test/support/factories/transitMap.utils';
@@ -15,6 +15,7 @@ import { OPENING_REVEAL_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED, WHOLE_FIT_MS
 import { useVideoStore } from '~/features/video/video.store';
 import type { VideoSize } from '~/features/video/video.types';
 import { historySpeedOf, openingStationOf } from '~/features/video/video.utils';
+import { VOICE_ROUTE, VOICE_TAIL_SECONDS } from '~/features/video/voice/voice.constants';
 
 /** How long each scene that moves on by itself shows, ms. */
 const { title: TITLE_MS = 0, insights: INSIGHTS_MS = 0, overview: OVERVIEW_MS = 0, end: END_MS = 0, outro: OUTRO_MS = 0 } = SCENE_MS;
@@ -267,6 +268,53 @@ describe('VideoStore', () => {
     expect(store.scene).toBe('plan');
     frame();
     expect(store.time).toMatchObject({ cursor: store.planFacts?.playheads.start().cursor, playing: true, atRest: false });
+  });
+
+  test("asks how long its plan's sentences take to say before it is ready, holds each change that says one that long and a breath, and says it as the change starts", async () => {
+    const network = tinyNetwork();
+    const named = required(keysOf(network.plans ?? {})[0], 'a plan');
+    const laid = required(network.plans?.[named], 'the plan');
+    laid.sections = laid.sections.map((section, place) => (place === 0 ? { ...section, says: 'Red runs on.' } : section));
+    setActivePinia(createPinia());
+    const asked: { url: string; options: unknown }[] = [];
+    let answer: (seconds: Record<string, number>) => void = () => {};
+    vi.stubGlobal('$fetch', (url: string, options: unknown) => {
+      asked.push({ url, options });
+      return new Promise(resolve => {
+        answer = seconds => resolve({ seconds });
+      });
+    });
+    const store = useVideoStore();
+    store.OPEN({ network, size: { width: 1920, height: 1080 }, viewMode: '3d', speed: 2, outline: OUTLINE, plan: named });
+    const { map } = standInMap();
+    store.ATTACH(map);
+    store.MAP_READY();
+    await expect.poll(() => store.outlineSettled).toBe(true);
+    expect(store.pageState).toBe('loading');
+    expect(asked).toEqual([{ url: VOICE_ROUTE, options: { method: 'POST', body: { sentences: ['Red runs on.'] } } }]);
+    answer({ 'Red runs on.': 4 });
+    await expect.poll(() => store.pageState).toBe('ready');
+    store.START();
+    store.beatIndex = store.script.findIndex(beat => beat.scene === 'plan');
+    const said = required(
+      store.planFacts?.changes().find(change => change.says !== null),
+      'the change that says it',
+    );
+    expect(store.mapProps?.leastStepSeconds).toEqual({ [said.index]: 4 + VOICE_TAIL_SECONDS });
+    store.SET_STEP(said);
+    expect(store.score.cues).toContainEqual({ atMs: 0, says: 'Red runs on.', loudness: LOUDNESS.voice });
+    vi.unstubAllGlobals();
+  });
+
+  test('stays loading when the dev server cannot say its sentences, so it is never recorded without them', async () => {
+    setActivePinia(createPinia());
+    vi.stubGlobal('$fetch', () => Promise.reject(new Error('the voice could not say it')));
+    const store = useVideoStore();
+    await expect(store.LOAD_VOICE(['Red runs on.'])).rejects.toThrow('the voice could not say it');
+    expect(store.voiceSettled).toBe(false);
+    await store.LOAD_VOICE([]);
+    expect(store.voiceSettled).toBe(true);
+    vi.unstubAllGlobals();
   });
 
   test('keeps where the history is, as the map tells it, for the year card to count to', async () => {

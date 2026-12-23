@@ -2,7 +2,8 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { VIDEOS_FOLDER } from '../../../src/recorder/recorder.constants.ts';
 import { levelOf } from '../../../src/recorder/soundtrack.utils.ts';
-import { clipNameOf, resampledOf, sayingOf } from '../../../src/voice/voice.utils.ts';
+import { SENTENCES_ASKED } from '../../../src/voice/voice.constants.ts';
+import { clipNameOf, resampledOf, sayingOf, sentencesOf } from '../../../src/voice/voice.utils.ts';
 
 /**
  * A sine, a second long.
@@ -45,6 +46,22 @@ describe('VoiceUtils', () => {
     test('leaves a sound already at the rate as it is', () => {
       const sound = sineOf(440, 48_000);
       expect(resampledOf(sound, 48_000, 48_000)).toBe(sound);
+    });
+  });
+
+  describe('sentencesOf', () => {
+    test('takes the sentences a request asks the length of, each once', () => {
+      expect(sentencesOf({ sentences: ['Line D runs south.', 'And on.', 'Line D runs south.'] })).toEqual(['Line D runs south.', 'And on.']);
+      expect(sentencesOf({ sentences: [] })).toEqual([]);
+    });
+
+    test('refuses anything but words: no list, too many, a blank one, one too long, one not a string', () => {
+      expect(() => sentencesOf(null)).toThrow('say up to');
+      expect(() => sentencesOf({ sentences: 'Line D' })).toThrow('say up to');
+      expect(() => sentencesOf({ sentences: Array.from({ length: SENTENCES_ASKED.most + 1 }, () => 'A.') })).toThrow('say up to');
+      expect(() => sentencesOf({ sentences: [' '] })).toThrow('each sentence is words');
+      expect(() => sentencesOf({ sentences: ['A'.repeat(SENTENCES_ASKED.longest + 1)] })).toThrow('each sentence is words');
+      expect(() => sentencesOf({ sentences: [7] })).toThrow('each sentence is words');
     });
   });
 

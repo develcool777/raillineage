@@ -34,7 +34,7 @@ describe('PlanBuilder', () => {
     const builder = new PlanBuilder(startOf());
     builder.build(INFILL);
     expect(segmentsOf(builder)).toEqual(['a-b', 'b-c']);
-    expect(builder.sections).toEqual([{ line: lineId('red'), segments: [], infills: [stationId('b')] }]);
+    expect(builder.sections).toEqual([{ line: lineId('red'), segments: [], infills: [stationId('b')], says: null }]);
     expect(builder.laid.size).toBe(0);
   });
 
