@@ -92,6 +92,9 @@
       "names": {"pl":"Rozbudowa M2 na zachód (w budowie)"},
       "status": "under-construction",
       "description": "Three more stations west of Bemowo, Lazurowa, Chrzanów and Karolin, with the line's second depot at Karolin; building began in 2021 and finished in November 2026, due to open early in 2027.",
+      "narration": [
+        "The three new stations on M2, out west to Karolin, are finished and should open early in 2027."
+      ],
       "stations": {
         "chrzanow": {"name":"Chrzanów","coordinate":[20.88968,52.22799]},
         "karolin": {"name":"Karolin","coordinate":[20.88622,52.21704]},
@@ -106,6 +109,10 @@
       "names": {"pl":"Stacje Plac Konstytucji i Muranów"},
       "status": "proposed",
       "description": "Two M1 stations planned in the 1980s and dropped in 1989 to save money, leaving gaps between Politechnika and Centrum and between Ratusz Arsenał and Dworzec Gdański; a design tender was announced in 2019 and the 2023 plan keeps them.",
+      "narration": [
+        "M1 was meant to have two more stations, Plac Konstytucji and Muranów, but they were dropped in 1989 to save money.",
+        "The city still plans to add them."
+      ],
       "stations": {
         "muranow": {"name":"Muranów","coordinate":[20.99857,52.25065]},
         "plac-konstytucji": {"name":"Constitution Square","names":{"pl":"Plac Konstytucji"},"coordinate":[21.01516,52.2239]}
@@ -120,6 +127,10 @@
       "names": {"pl":"M3, I etap"},
       "status": "planned",
       "description": "A third line from the spare platform at Stadion Narodowy, built in 2015 for it, to Gocław through Grochów, with a depot at Kozia Górka; approved in 2021, in design since 2024, construction planned from 2028.",
+      "narration": [
+        "M3 will start from a spare platform at the National Stadium, built for it in 2015, and run east through Grochów to Gocław.",
+        "Building is due to start in 2028."
+      ],
       "lines": {
         "m3": {"name":"M3","names":{"pl":"Linia M3"},"network":"metro","mode":"metro","color":"#00B050"}
       },
@@ -141,6 +152,17 @@
       "names": {"pl":"Stolica pięciu linii metra (2050)"},
       "status": "planned",
       "description": "The city's February 2023 plan, with M2's and M5's stations in Ursus as the city drew them in 2026: M1's two missing stations, M2 extended to Ursus and from Bródno under the Vistula to Marymont, M3 on from Gocław under the river to Żwirki i Wigury, and two new lines, M4 (Tarchomin–Wilanów, stations as designed in 2026) and M5 (Ursus–Gocławek). The draft Strategy 2040+ of December 2026 expects M1's stations, M2 at both ends, M3 to Gocław and the whole of M4 by 2044, and M3 beyond Gocław and M5 only after 2044, if studies show them worth building. M4 is in design, M2 to Ursus in pre-design since 2026, the rest are studies.",
+      "narration": [
+        "In February 2023 the city set out what it wants by 2050: five metro lines.",
+        "M1 gets its two missing stations.",
+        "M2 goes on west to Ursus, and from Bródno under the Vistula to Marymont.",
+        "M3 carries on past Gocław, under the river again, through Mokotów to Żwirki i Wigury.",
+        "M4 is a new line from Tarchomin in the north to Wilanów in the south, and it's already being designed.",
+        "M5 would run from Ursus, through the centre, to Gocławek.",
+        "The city has since cut that back.",
+        "Its new strategy, still a draft, expects M1's two stations, all of M4, M2 at both ends and M3 as far as Gocław by 2044.",
+        "The rest comes later, if studies show it's worth building."
+      ],
       "lines": {
         "m3": {"name":"M3","names":{"pl":"Linia M3"},"network":"metro","mode":"metro","color":"#00B050"},
         "m4": {"name":"M4","names":{"pl":"Linia M4"},"network":"metro","mode":"metro","color":"#FFC000"},
@@ -236,6 +258,21 @@
       "names": {"pl":"Warszawa 2070"},
       "status": "concept",
       "description": "A concept for Warsaw's metro in 2070, not a city plan: the city's whole plan of five lines, which its Strategy 2040+ now expects only in part by 2044, the two additions that reach the most people per kilometre of what it leaves out, and one of them carried on through the airport to Ursynów, all within the city's limits. It adds 100 km in the 44 years to 2070, 2.3 km a year: the pace the city now plans to 2044 (M3 to Gocław, the whole of M4 and M2 at both ends, some 41 km in 18 years), and faster than Warsaw has ever built (40 km in its first 27 years, 1995–2022, 1.5 km a year). M2 runs from Ursus Niedźwiadek to Marymont, under the Vistula from Bródno; M3 from Stadion Narodowy to Gocław and on under the river to Żwirki i Wigury, and further west past the railway at Rakowiec to meet M6 at Flisa, on Łopuszańska, and one more to the homes of Okęcie at Modularna; M5 from Ursus to Gocławek; M1 gains Plac Konstytucji and Muranów; and M4 runs from Wilanów to Myśliborska as designed in 2026, and on in the same direction into western Tarchomin and north through Nowodwory along Światowida and Modlińska, where 45,000 people live more than a kilometre from any station the city plans, from its depot at Polfa. A new line M6 runs north to south across the west of the city, on the flat ground of the Bemowo plateau: from Pułkowa in northern Młociny, through M1 at Młociny, Chomiczówka, Bemowo-Lotnisko and M2 at Bemowo to Jelonki, under the railway at Odolany, and M5 at Aleje Jerozolimskie, linking three lines without the centre and reaching some 87,000 people the city's plans leave more than a kilometre from a station, with a link to M2's depot at Karolin; and on through Raków to Chopin Airport, beside its railway station: few new residents, but an airport that handled 24 million passengers in 2025; and on through Kłobucka and Poleczki to western Ursynów at the WOŚP Roundabout, some 1.5 km west of M1, reaching about 18,000 people more. Together they bring a station within 1 km of about 79% of Warsaw's people, against 40% today and 69% with the city's plans (by the 2021 census on a 100 m grid, as the crow flies).",
+      "narration": [
+        "This last one is our own idea of Warsaw in 2070, not a plan of the city's.",
+        "It starts with the five lines the city wants, and builds all of them.",
+        "M2 reaches Ursus in the west, and crosses the river from Bródno to Marymont.",
+        "M1 gets the two stations that were dropped in 1989.",
+        "M3 runs under the Vistula to Mokotów, and then we take it further west, to the homes of Okęcie.",
+        "M4 is the long one, from Tarchomin in the north down to Wilanów.",
+        "We carry it on to Nowodwory, where about 45,000 people live more than a kilometre from any planned station.",
+        "M5 links Ursus with Gocławek, through the centre.",
+        "And a new line, M6, runs north to south down the west of the city.",
+        "It meets M1, M2 and M5 without going through the centre, then carries on past Chopin Airport to Ursynów.",
+        "Building it all means a bit over two kilometres of metro a year, faster than Warsaw has ever built.",
+        "But then about four in five people here would live within a kilometre of a station.",
+        "Today it's two in five."
+      ],
       "lines": {
         "m3": {"name":"M3","names":{"pl":"Linia M3"},"network":"metro","mode":"metro","color":"#00B050"},
         "m4": {"name":"M4","names":{"pl":"Linia M4"},"network":"metro","mode":"metro","color":"#FFC000"},
@@ -353,6 +390,10 @@
       "names": {"pl":"Metro głębokie (1950–1957)"},
       "status": "abandoned",
       "description": "A Y-shaped deep-level line decided in 1950, from Plac Komuny Paryskiej (Plac Wilsona) to Plac Unii Lubelskiej with a branch from ul. Próżna under the Vistula to Dworzec Wileński and a depot at Targówek. Work began on the Praga side in 1951, was cut back to a trial section in 1953 and stopped in 1957, leaving a 1.3 km tunnel near ul. Radzymińska.",
+      "narration": [
+        "In 1950 the government decided to build a deep metro, with a tunnel under the Vistula.",
+        "Digging began on the Praga side a year later, was cut back to a trial stretch in 1953, and stopped in 1957."
+      ],
       "lines": {
         "deep": {"name":"Deep metro","names":{"pl":"Metro głębokie"},"network":"metro","mode":"metro","color":"#E8730C"}
       },
@@ -373,6 +414,13 @@
       "names": {"pl":"Kolej metropolitalna (1927–1939)"},
       "status": "abandoned",
       "description": "The city's pre-war underground: a north–south line from Plac Wilsona to Plac Unii Lubelskiej and an east–west line from ul. Wolska under the Vistula to Dworzec Wschodni, approved in 1927 and revised from 1938, within a seven-line network to be built over 35 years; preparatory work stopped when the war broke out.",
+      "narration": [
+        "Warsaw's first plans for an underground go back to the twenties.",
+        "There were two lines: one north to south through the centre, and one from Wola across the Vistula to Praga.",
+        "The slump of the early thirties stopped the work.",
+        "In 1938 the mayor, Stefan Starzyński, set up an office to plan it again, this time as a whole network.",
+        "Then the war came, and none of it was built."
+      ],
       "lines": {
         "a": {"name":"A","names":{"pl":"Linia A"},"network":"metro","mode":"metro","color":"#E71212"},
         "b": {"name":"B","names":{"pl":"Linia B"},"network":"metro","mode":"metro","color":"#094FA3"},
@@ -438,5 +486,27 @@
         {"line":"f","stations":["kowelska","dworzec-wilenski","dworzec-wschodni"]}
       ]
     }
+  },
+  "pronunciations": {
+    "Bródno": "bɹˈudnɔ",
+    "Gocław": "ɡˈɔtswɑf",
+    "Gocławek": "ɡɔtswˈɑvɛk",
+    "Grochów": "ɡɹˈɔhuf",
+    "Karolin": "kɑɹˈɔlin",
+    "Marymont": "mɑɹˈɪmɔnt",
+    "Mokotów": "mɔkˈɔtuf",
+    "Muranów": "muɹˈɑnuf",
+    "Myśliborska": "mɪʃlibˈɔɹskɑ",
+    "Nowodwory": "nɔvɔdvˈɔɹɪ",
+    "Okęcie": "ɔkˈɛntʃɛ",
+    "Plac Konstytucji": "plˈɑts kɔnstɪtˈutsji",
+    "Praga": "pɹˈɑɡɑ",
+    "Stefan Starzyński": "stˈɛfɑn stɑʒˈɪnski",
+    "Tarchomin": "tɑɹhˈɔmin",
+    "Ursus": "ˈuɹsus",
+    "Ursynów": "uɹsˈɪnuf",
+    "Wilanów": "vilˈɑnuf",
+    "Wola": "vˈɔlɑ",
+    "Żwirki i Wigury": "ʒvˈiɹki i viɡˈuɹɪ"
   }
 }
