@@ -9,12 +9,12 @@ built, close in at its heart, the station most lines call at (`closeUp`, seen as
 filling the frame (`opening`); then the
 history plays from its first change, and the plan after it, seen as asked, the plan faster
 (`VIDEO_PLAN_PACE`). After a plan comes its finale, without a cut (`finale`): the camera rises from the
-plan's last change to the whole network, seen as asked, room kept for the plan's end card
-(`FINALE_RISE_MS`), and turns slowly round it from there to the end, framing it no more (`wholeFitMsOf`),
-the far city still in its haze. After the end card it ends on its outro, ten seconds of the whole network
-alone, dimmed (`OUTRO_DIM`), nothing over it: where YouTube lays its end screen, which shows over a
-video's last 5 to 20 seconds; flat after a history alone, still turning after a plan. The camera goes to every change as the explorer's does,
-each played as the renderer's `CHANGE_PLAYS` says; and as a change plays, and in a plan's finale, it never stands still, drifting round what it
+plan's last change to the whole network in one slow move, lying flat as it goes, room kept for the
+plan's end card (`FINALE_RISE_MS`), and stays there to the end, framing it no more (`wholeFitMsOf`).
+After the end card it ends on its outro, ten seconds of the whole network alone, flat and dimmed
+(`OUTRO_DIM`), nothing over it: where YouTube lays its end screen, which shows over a video's last 5 to
+20 seconds. The camera goes to every change as the explorer's does,
+each played as the renderer's `CHANGE_PLAYS` says; and it never stands still, drifting round what it
 looks at while nothing else moves it (`drift`); the far city fades into a haze at the top of the frame. Planned track is bold
 wherever the video shows it.
 

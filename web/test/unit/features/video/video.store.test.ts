@@ -229,12 +229,12 @@ describe('VideoStore', () => {
       { name: 'update', args: [store.mapProps] },
       { name: 'play', args: [laid?.playheads.start()] },
     ]);
-    // Its finale, without a cut: the camera rises slowly from the last change to the whole network, still
-    // seen as asked, and turns round it from there to the end, never framing it again.
+    // Its finale, without a cut: the camera rises slowly from the last change to the whole network,
+    // lying flat as it goes, room kept for the end card, and stays there to the end, never framing it again.
     store.END_PLAYBACK();
     expect(store.scene).toBe('overview');
     expect(store.planFacts).toBe(laid);
-    expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '3d', overlay: null, drift: true });
+    expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '2d', overlay: null });
     expect(store.planGain).toBeNull();
     expect(commands.at(-1)).toEqual({ name: 'fitNetwork', args: [FINALE_RISE_MS] });
     const fits = commands.filter(command => command.name === 'fitNetwork').length;
@@ -245,7 +245,7 @@ describe('VideoStore', () => {
     store.TICK(TITLE_MS + OVERVIEW_MS + INSIGHTS_MS + OVERVIEW_MS + END_MS);
     expect(store.scene).toBe('outro');
     expect(store.planGain).not.toBeNull();
-    expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '3d', drift: true });
+    expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '2d' });
     expect(commands.filter(command => command.name === 'fitNetwork')).toHaveLength(fits);
   });
 

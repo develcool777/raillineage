@@ -33,7 +33,7 @@ export const SCENE_MS: Partial<Record<VideoScene, number>> = {
   // The camera draws back to the panels' room, they come in round it, and hold.
   insights: 10_000,
   // After the history, the camera lies flat and draws back (`WHOLE_FIT_MS`), and the whole network holds
-  // for three seconds; after a plan, it rises to it slowly as asked (`FINALE_RISE_MS`), and starts to turn round it.
+  // for three seconds; after a plan, it rises to it slowly, lying flat as it goes (`FINALE_RISE_MS`).
   overview: 5000,
   // Long enough to read: a plan's card says what it changes.
   end: 8000,
@@ -52,8 +52,8 @@ export const PLAN_INTRO_MS = 6000;
 export const WHOLE_FIT_MS = 2000;
 
 /**
- * How long the camera takes, as a plan's last change is drawn, to rise from where it is to look on the
- * whole network, as asked, ms: one slow move, the city opening out under it, before it turns round it.
+ * How long the camera takes, as a plan's last change is drawn, to rise from where it is to look down on
+ * the whole network, flat, ms: one slow move, the city opening out under it as it lies flat.
  */
 export const FINALE_RISE_MS = 4500;
 

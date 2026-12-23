@@ -21,8 +21,8 @@ export type VideoCut = 'full' | 'short';
 /**
  * How the map is seen in a beat: as asked, close in at the network's heart; flat, the whole network
  * filling the frame, the title over it; as asked, following what plays; flat, the whole network; flat
- * between the panels, its coverage drawn; as asked, after a plan, the whole network beside room for its
- * end card, the camera turning slowly round it (`finale`); or, in a Short, flat, the whole network in a
+ * between the panels, its coverage drawn; flat after a plan, risen to from its last change without a
+ * cut, the whole network beside room for its end card (`finale`); or, in a Short, flat, the whole network in a
  * tall frame, the camera still while it plays.
  */
 export type VideoFraming = 'closeUp' | 'opening' | 'playing' | 'whole' | 'insights' | 'finale' | 'timelapse';

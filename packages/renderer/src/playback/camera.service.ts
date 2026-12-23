@@ -210,15 +210,15 @@ export class CameraDirector {
 
   /**
    * In 3D, follows the change playing as it is drawn: called each frame with its growing tips. While
-   * the line stands still (grown and held, or none growing, playback playing or over), it drifts instead,
-   * if the settings say so: it turns slowly round what it looks at, easing in. Leaves the camera be on the
-   * flat map, in another mode, while it is moving (flying to the change, framing the network, or dragged),
-   * or with no tip.
+   * playback plays and the line stands still (grown and held, or none growing), it drifts instead, if
+   * the settings say so: it turns slowly round what it looks at, easing in. Leaves the camera be on the
+   * flat map, in another mode, while it is moving (flying to the change, or dragged), or with no tip.
    *
    * @param target - Where to look from, and which way, this frame; `null` when nothing grows.
    * @param seconds - The time since the last frame.
+   * @param playing - Whether playback plays: paused, the camera never drifts.
    */
-  public follow(target: ChaseTarget | null, seconds: number): void {
+  public follow(target: ChaseTarget | null, seconds: number, playing: boolean): void {
     const front = target?.center ?? null;
     const still = front === null || (this.lastFront?.[0] === front[0] && this.lastFront[1] === front[1]);
     this.lastFront = front;
@@ -226,7 +226,7 @@ export class CameraDirector {
       this.driftSpeed = 0;
       return;
     }
-    if (still && this.settings().drift) {
+    if (playing && still && this.settings().drift) {
       this.drift(seconds);
       return;
     }

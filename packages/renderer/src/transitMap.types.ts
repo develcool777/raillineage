@@ -70,8 +70,8 @@ export type MapProps = {
   /** How the camera follows playback. */
   camera: CameraMode;
   /**
-   * In 3D, following playback, whether the camera turns slowly round what it looks at while nothing else
-   * moves it (a change held, none playing, or playback over), so the picture never stands still.
+   * In 3D, following playback, whether the camera turns slowly round what it looks at while playback
+   * plays and nothing else moves it (a change held, or none playing), so the picture never stands still.
    */
   drift: boolean;
   /** Room the app's own panels take up, kept clear when the camera frames something. */

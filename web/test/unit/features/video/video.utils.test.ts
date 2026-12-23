@@ -279,9 +279,6 @@ describe('VideoUtils', () => {
       expect(videoLayersOf({ ...still, scene: 'plan', elapsed: FADE_MS }).haze).toBe(1);
       expect(videoLayersOf({ ...still, scene: 'overview', elapsed: FADE_MS }).haze).toBe(0);
       expect(videoLayersOf({ ...still, tilted: false, scene: 'history', elapsed: FADE_MS }).haze).toBe(0);
-      // A plan's finale is seen tilted too, the minimap gone.
-      expect((['overview', 'end', 'outro'] as const).map(scene => videoLayersOf({ ...still, planned: true, scene, elapsed: FADE_MS }).haze)).toEqual([1, 1, 1]);
-      expect(videoLayersOf({ ...still, planned: true, tilted: false, scene: 'end', elapsed: FADE_MS }).haze).toBe(0);
     });
 
     test('brings the date in with the history and keeps it to the end card, the end card fading in beside it', () => {
@@ -397,24 +394,12 @@ describe('VideoUtils', () => {
       });
     });
 
-    test("sees a plan's finale as asked, clear of its end card, turning round the network", () => {
+    test("lies flat in a plan's finale, however it was asked to be seen, clear of its end card", () => {
       expect(videoMapPropsOf({ ...input, framing: 'finale' })).toMatchObject({
-        viewMode: '3d',
+        viewMode: '2d',
         overlay: null,
-        drift: true,
         padding: videoPaddingOf(size, 'finale'),
       });
-      expect(videoMapPropsOf({ ...input, viewMode: '2d', framing: 'finale' }).viewMode).toBe('2d');
-    });
-
-    test('turns round what it looks at only as a change plays and in a finale: still close in as it waits to start, and on a flat map', () => {
-      expect((['closeUp', 'opening', 'whole', 'insights', 'timelapse'] as const).map(framing => videoMapPropsOf({ ...input, framing }).drift)).toEqual([
-        false,
-        false,
-        false,
-        false,
-        false,
-      ]);
     });
   });
 
