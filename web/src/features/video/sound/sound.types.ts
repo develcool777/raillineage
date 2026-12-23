@@ -6,15 +6,13 @@ import type { SoundCue, Tone, TonePartial } from '@raillineage/video/videoPage.t
  * draw, by its kind: a line opening, something closing for good (`closes`) or for a spell (`suspends`),
  * and coming back (two notes rising, `returnFrom` then `returnTo`), stations renamed (two notes, their
  * old names and their new, `renameFrom` then `renameTo`), or lines' colours changed; a station
- * appearing; the hum of a line growing or retracting as a train runs (`ride`); a year going by; a panel coming in;
- * and a chord for its end card.
+ * appearing; a year going by; a panel coming in; and a chord for its end card.
  */
 export type VideoSound =
   | 'swell'
   | 'planSwell'
   | 'opens'
   | 'station'
-  | 'ride'
   | 'closes'
   | 'suspends'
   | 'returnFrom'
@@ -29,10 +27,10 @@ export type VideoSound =
 /**
  * How a sound stands in the video, which says how loud it is heard (`LOUDNESS`): a change, a station or a
  * panel, each as loud as the next, whatever its note or its line's instrument (`event`); a year going by,
- * under them (`tick`); the chords the title, a plan and the end rise or ring on (`swell`); the hum under
- * a line growing (`hum`); a plan's sentences said (`voice`), every other sound lowered under them.
+ * under them (`tick`); the chords the title, a plan and the end rise or ring on (`swell`); a plan's
+ * sentences said (`voice`), every other sound lowered under them.
  */
-export type SoundRole = 'event' | 'tick' | 'swell' | 'hum' | 'voice';
+export type SoundRole = 'event' | 'tick' | 'swell' | 'voice';
 
 /**
  * How a sound is heard: its tone, as loud as its role (`SoundRole`), and the least time since it was
@@ -56,12 +54,11 @@ export type TimedSound = { sound: VideoSound; afterMs: number };
  * What the video has played, all its sound is worked out from: the cues asked of the recorder so far
  * (`VideoPageHandle.sounds`), when each sound was last heard, ms since the start, how many notes of the
  * melody have played, the city's lines in order, each playing the instrument in its place
- * (`LINE_INSTRUMENTS`), and the hum of a line growing, from where its leg started, if one is.
+ * (`LINE_INSTRUMENTS`).
  */
 export type VideoScore = {
   cues: SoundCue[];
   heardAt: Partial<Record<VideoSound, number>>;
   notesPlayed: number;
   lines: LineId[];
-  ride: { fromMs: number } | null;
 };

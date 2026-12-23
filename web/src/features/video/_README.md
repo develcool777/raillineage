@@ -26,14 +26,13 @@ change sounds as it starts to draw, not as the camera sets off for it, by its ki
 line opening, a closure for good or a softer one for a spell, a return in two notes rising, a day's
 renames in two, the old name and the new; each station appearing on a line plays the melody's next
 note on its line's instrument, each line its own (`LINE_INSTRUMENTS`), so a network grows to a tune
-(`MELODY`); under a line growing, or retracting, as a train runs (`CHANGE_PLAYS`) a low hum, a leg of it from station to
-station, so it dips at each; a year going by ticks, softly, a few a second at most; the panels pop in;
+(`MELODY`), the line drawing between them in silence; a year going by ticks, softly, a few a second at most; the panels pop in;
 the end card rings out. What it has played is its score (`VideoScore`), changed only by
-`sound.utils.ts` (`heardIn`, `rideStarted`, `rideAtStation`, `rideEnded`), the store passing on what
+`sound.utils.ts` (`heardIn`, `saidIn`), the store passing on what
 happens: a sound heard again before its gap is let go, so a Short's fast run never roars. What each
 sounds like is a tone said as data (`SOUND_VOICES`), and how loud it is heard is its role's
 (`SoundRole`, `LOUDNESS`): every change, station and panel alike, whatever its note or its line's
-instrument, a year's tick under them, the chords and the hum their own; the score keeps every sound asked for, on the
+instrument, a year's tick under them, the chords their own; the score keeps every sound asked for, on the
 page's clock from its start, and the page's handle gives them to the recorder (`sounds`), which makes
 them into the video's soundtrack and lays any music asked for under them (`pnpm video:record --music`).
 
@@ -61,17 +60,17 @@ minimap's own measures (`PLAN_INTRO_TOP_VMIN`); the right-hand panels start wher
 as they follow it in one column; and a chart measures what its panel leaves (`VideoPanelChart`), as
 the panel mounts, long before it shows.
 
-| Where                        | What                                                                                                                                                                               |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `video.utils.ts`             | The rules: the script (`videoScriptOf`, each beat's scene, plan and framing), what shows when                                                                                      |
-| `video.store.ts`             | The state: walks the script, one beat at a time; `layers`, `insights` and `mapProps` follow the beat                                                                               |
-| `video.composable.ts`        | The effect: makes the map, gives the store each frame's clock, tells a recorder where it is, and when drawn                                                                        |
-| `components/`                | The frame, and what shows over the map: title, minimap, year, caption, the plan's name, the end cards                                                                              |
-| `insights/insights.utils.ts` | The panels' numbers, asked of the network, and how each panel comes in                                                                                                             |
-| `sound/sound.utils.ts`       | The score: which sounds a scene and a change make, a melody's note on a line's instrument, the hum under a line growing, when one is heard again; `sound.constants.ts` their tones |
-| `voice/voice.utils.ts`       | The plan's narration: when each sentence is said, and how fast the plan plays for all of them                                                                                      |
-| `insights/components/`       | The panels, a column each side; their charts are the app's own (`components/ui/`), as the explorer's                                                                               |
-| `record/`                    | The setup page's (`/<city>/video/`): its preview framed, every setting, Record and how the recording goes                                                                          |
+| Where                        | What                                                                                                                                                 |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `video.utils.ts`             | The rules: the script (`videoScriptOf`, each beat's scene, plan and framing), what shows when                                                        |
+| `video.store.ts`             | The state: walks the script, one beat at a time; `layers`, `insights` and `mapProps` follow the beat                                                 |
+| `video.composable.ts`        | The effect: makes the map, gives the store each frame's clock, tells a recorder where it is, and when drawn                                          |
+| `components/`                | The frame, and what shows over the map: title, minimap, year, caption, the plan's name, the end cards                                                |
+| `insights/insights.utils.ts` | The panels' numbers, asked of the network, and how each panel comes in                                                                               |
+| `sound/sound.utils.ts`       | The score: which sounds a scene and a change make, a melody's note on a line's instrument, when one is heard again; `sound.constants.ts` their tones |
+| `voice/voice.utils.ts`       | The plan's narration: when each sentence is said, and how fast the plan plays for all of them                                                        |
+| `insights/components/`       | The panels, a column each side; their charts are the app's own (`components/ui/`), as the explorer's                                                 |
+| `record/`                    | The setup page's (`/<city>/video/`): its preview framed, every setting, Record and how the recording goes                                            |
 
 Two pages, under `pnpm dev` only (the site built leaves them out, `nuxt.config.ts`): the video,
 `/<city>/video/preview`, which a recorder records and starts itself, and which, watched, plays as soon as

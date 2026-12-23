@@ -108,11 +108,11 @@ export const LINE_INSTRUMENTS: readonly LineInstrument[] = [
 /**
  * How loud each role is heard, dB, A-weighted, against a sine at 1 kHz at full scale
  * (`SoundCue.loudness`): every change and station alike, a year's tick 9 dB under them, heard but
- * never over them, the chords a little under, the hum a bed far under. A sentence is heard on average
+ * never over them, the chords a little under. A sentence is heard on average
  * (`SpokenCue.loudness`), its words' peaks above it: a little under a change's loudest, and over every
  * other sound, which the recorder lowers 10 dB while it is said.
  */
-export const LOUDNESS: Record<SoundRole, number> = { event: -13, tick: -22, swell: -18, hum: -34, voice: -16 };
+export const LOUDNESS: Record<SoundRole, number> = { event: -13, tick: -22, swell: -18, voice: -16 };
 
 /** How a sound is heard, as most are: its own tone, never too soon after itself. */
 const VOICE = { melodic: false, instrumental: false } as const;
@@ -120,8 +120,7 @@ const VOICE = { melodic: false, instrumental: false } as const;
 /**
  * How each sound is heard, each as loud as its role (`LOUDNESS`). Each station appearing is a note struck on its line's instrument
  * (`LINE_INSTRUMENTS`), on the melody's next note; a line opening a bass note an octave under, longer,
- * its stations running over it; and under a line growing or retracting as a train runs, a low hum, a leg of it from
- * station to station, so it dips at each (`holdMs` set for each leg). Something closing for good falls
+ * its stations running over it. Something closing for good falls
  * a third; for a spell, a soft low thud; back after it, two notes rising. Stations renamed are two
  * glassy notes, the old name and the new; lines' colours changed a tick, as is a year going by, quieter,
  * and never more than a few a second. The title and a plan rise on a slow chord, major for the
@@ -153,7 +152,6 @@ export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
     melodic: true,
     instrumental: true,
   },
-  ride: { ...VOICE, tone: { partials: chordOf([NOTE.C3, NOTE.G3]), attackMs: 140, releaseMs: 260 }, role: 'hum', gapMs: 0 },
   closes: {
     ...VOICE,
     tone: {

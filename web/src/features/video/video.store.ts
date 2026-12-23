@@ -2,7 +2,6 @@ import { yearOf } from '@raillineage/core/date.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { ChangeInfo } from '@raillineage/network/facts.types';
 import { namesLed } from '@raillineage/network/names.utils';
-import { CHANGE_PLAYS } from '@raillineage/renderer/animation.constants';
 import type { TransitMap } from '@raillineage/renderer/transitMap.service';
 import type { Credit, TimeState, ViewMode } from '@raillineage/renderer/transitMap.types';
 import { freePlaybackSeconds } from '@raillineage/renderer/transitMap.utils';
@@ -14,17 +13,7 @@ import { computed, markRaw, ref, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';
 import { insightsMotionOf, planGainOf, videoInsightsOf } from '~/features/video/insights/insights.utils';
 import type { VideoScore, VideoSound } from '~/features/video/sound/sound.types';
-import {
-  emptyScore,
-  heardIn,
-  rideAtStation,
-  rideEnded,
-  rideStarted,
-  saidIn,
-  sceneSoundsOf,
-  stationsSound,
-  stepSoundsOf,
-} from '~/features/video/sound/sound.utils';
+import { emptyScore, heardIn, saidIn, sceneSoundsOf, stationsSound, stepSoundsOf } from '~/features/video/sound/sound.utils';
 import { OPENING_REVEAL_MS, VIDEO_NAME_LEAD, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
 import type { VideoBeat, VideoCut, VideoOpening, VideoSize } from '~/features/video/video.types';
 import {
@@ -216,7 +205,6 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const ADVANCE = () => {
     beatIndex.value++;
     sceneStartedAt.value = now.value;
-    play(rideEnded);
     for (const { sound, afterMs } of sceneSoundsOf(scene.value)) hear(sound, afterMs);
     if (mapProps.value) map.value?.update(mapProps.value);
     switch (scene.value) {
@@ -366,8 +354,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   };
   /**
    * The history moved on: a year gone by as it plays ticks, and a change sounds as it starts to draw
-   * (`stepSoundsOf`), not as the camera sets off for it; one ridden as a train runs (`CHANGE_PLAYS`) hums
-   * as it draws, stopping once it is drawn.
+   * (`stepSoundsOf`), not as the camera sets off for it.
    *
    * @param state - Where it is.
    */
@@ -376,12 +363,10 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     time.value = state;
     if (!before || !playing.value) return;
     if (yearOf(state.time) !== yearOf(before.time)) hear('year');
-    if (state.progress >= 1 || state.progress === 0 || state.cursor !== before.cursor) play(rideEnded);
     const drawing = state.progress > 0 && (before.progress === 0 || before.cursor !== state.cursor);
     const change = caption.value;
     if (!drawing || !change) return;
     for (const { sound, afterMs } of stepSoundsOf(change.kind)) hear(sound, afterMs, change.line);
-    if (CHANGE_PLAYS[change.kind].ridden) play(rideStarted);
   };
   /**
    * A change starts, captioned, none of its stations shown yet; or its caption should go.
@@ -400,8 +385,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   };
   /**
    * More of the change playing's stations have appeared: each sounds the melody's next note on its
-   * line's instrument, if the change is a line opening or a station added (`stationsSound`), and the
-   * hum under a line growing dips there (`rideAtStation`).
+   * line's instrument, if the change is a line opening or a station added (`stationsSound`).
    *
    * @param appeared - How many have appeared.
    */
@@ -411,7 +395,6 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     const change = caption.value;
     if (!more || !change || !playing.value) return;
     if (stationsSound(change.kind)) hear('station', 0, change.line);
-    play(rideAtStation);
   };
   /** The history, or the plan, has played to its end: on to the next beat. */
   const END_PLAYBACK = () => {

@@ -107,7 +107,7 @@ describe('VideoStore', () => {
     expect(store.pageState).toBe('done');
   });
 
-  test("asks for its sounds once started, timed from then: a swell as its title rises, a tick as a year goes by, a change as it starts to draw, each station as it appears on its line's instrument, a hum under a line growing", async () => {
+  test("asks for its sounds once started, timed from then: a swell as its title rises, a tick as a year goes by, a change as it starts to draw, each station as it appears on its line's instrument, and no hum under a line growing", async () => {
     const { store } = await readyVideo();
     const opening = changeAt(0, null);
     store.SET_STEP(opening);
@@ -142,17 +142,13 @@ describe('VideoStore', () => {
     store.SET_TIME(timeAt({ time: Date.UTC(1961, 0, 1), cursor: 0, progress: 1 }));
     // The red line, the city's first, plays the first instrument.
     const red = instrumentOf(lineId('red'), [lineId('red')]);
-    const { tone: ride, role: rideRole } = SOUND_VOICES.ride;
     // A year is heard as it goes by, not as the clock moves within it; the change once, as it starts to
-    // draw; a station each time more appear; the hum from the start of the drawing, a leg to each station, until it is drawn.
+    // draw; a station each time more appear; nothing as the line draws between them.
     expect(store.score.cues.slice(1)).toEqual([
       { atMs: since(1000), tone: SOUND_VOICES.year.tone, loudness: LOUDNESS[SOUND_VOICES.year.role] },
       { atMs: since(2000), tone: toneOf('opens', 0, red), loudness: LOUDNESS[SOUND_VOICES.opens.role] },
       { atMs: since(2000), tone: toneOf('station', 1, red), loudness: LOUDNESS[SOUND_VOICES.station.role] },
-      { atMs: since(2000), tone: { ...ride, holdMs: 0 }, loudness: LOUDNESS[rideRole] },
       { atMs: since(2500), tone: toneOf('station', 2, red), loudness: LOUDNESS[SOUND_VOICES.station.role] },
-      { atMs: since(2000), tone: { ...ride, holdMs: 500 - ride.attackMs }, loudness: LOUDNESS[rideRole] },
-      { atMs: since(2500), tone: { ...ride, holdMs: 500 - ride.attackMs }, loudness: LOUDNESS[rideRole] },
     ]);
     store.OPEN({ network: tinyNetwork(), size: { width: 1920, height: 1080 }, viewMode: '3d', speed: 2, outline: OUTLINE, plan: null });
     expect(store.score.cues).toEqual([]);
