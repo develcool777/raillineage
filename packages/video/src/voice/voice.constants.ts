@@ -22,12 +22,5 @@ export const CLIPS_FOLDER = `${PACKAGE_FOLDER}.cache/voice`;
  */
 export const RESAMPLE_TAPS = 16;
 
-/**
- * A name given by its sounds in a sentence, as Kokoro writes one: `[Gocław](/ɡˈɔtswɑf/)`, the name, then
- * its sounds in the voice's phonemes between slashes (`markedOf`, `piecesOf`); a name up to 100
- * characters, its sounds up to 200.
- */
-export const SOUNDS_MARK = /\[([^\]]{1,100})\]\(\/([^/]{1,200})\/\)/gu;
-
 /** The most sentences one request may ask the length of, and the longest each may be, in characters: a video's plan, with room. */
 export const SENTENCES_ASKED = { most: 200, longest: 1000 };
