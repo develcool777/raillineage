@@ -32,6 +32,7 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 | `recorder/cli.ts`                | `pnpm video:record`: the arguments in, Ctrl+C as a cancel                                                    |
 | `jobs/jobs.service.ts`           | `RecordingJobs`: recordings started from elsewhere (the video page, through the dev server), one at a time   |
 | `jobs/jobs.utils.ts`             | Pure, the page's too: a request checked, the command's arguments for it, whether one runs, a file's range    |
+| `requests/requests.utils.ts`     | The dev server's answers: a web request in (the page's), a web response out, the recorder's state or why not |
 | `thumbnail/thumbnail.service.ts` | `ThumbnailShooter`: a thumbnail, the explorer photographed with its words over it                            |
 | `thumbnail/thumbnail.utils.ts`   | Pure: the arguments, the words, the track's points, the framing, the explorer's address, the bare style      |
 | `thumbnail/cli.ts`               | `pnpm video:thumbnail`: the arguments in                                                                     |
@@ -111,7 +112,9 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 ## From the video page (`jobs/jobs.service.ts`, `RecordingJobs`)
 
 The video page's panel records through the dev server (`web/modules/videoRecorder.ts`, which only
-carries requests here). Each recording is the command run as a process of its own, as one would type
+carries requests here): `recorderAnswerOf` answers each, a web `Request` in and a `Response` out, so it
+holds whichever server Nuxt runs (an `h3` handler is given the event of the `h3` that server runs, which
+need not be the one it was written for). Each recording is the command run as a process of its own, as one would type
 it (`argsOf`, which `recordingOf` reads back), so a restart of the dev server stops none; its status file
 (`.cache/recording.json`) says how it goes, its log (`.cache/recording.log`) what it said, for one that
 fails; Cancel is Ctrl+C. One records at a time.
