@@ -52,6 +52,13 @@ export const TONE_FLOOR = 0.001;
  */
 export const A_WEIGHTING = { lowHz: 20.6, lowMidHz: 107.7, highMidHz: 737.9, highHz: 12_194, atKilohertz: 10 ** (2 / 20) };
 
+/**
+ * How every other sound is lowered while a sentence is said, tones and music alike: to a share of
+ * itself, 10 dB under, heard still but under the words; going down over `rampMs` before the words
+ * start, and coming back over as long after they end.
+ */
+export const VOICE_DUCK = { gain: 10 ** (-10 / 20), rampMs: 250 };
+
 /** How loud music given is under the page's sounds: about -9 dB, a bed they stand out of. */
 export const MUSIC_GAIN = 0.35;
 

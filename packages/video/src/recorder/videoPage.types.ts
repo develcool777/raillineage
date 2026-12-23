@@ -31,12 +31,23 @@ export type TonePartial = { hz: number; toHz?: number; level: number };
 export type Tone = { partials: TonePartial[]; attackMs: number; holdMs?: number; releaseMs: number };
 
 /**
- * A sound to be heard in the video: the tone, as loud as it is heard at its loudest, dB, A-weighted (as a
- * sound meter hears, the ear's own curve, against a sine at 1 kHz at full scale, 0 dB), from a time, ms
- * since the page was started, on its clock. How loud, not at what gain: a low note at the gain of a high
- * one is heard quieter, so the recorder works its gain out from its partials (`gainOf`).
+ * A tone to be heard in the video: as loud as it is heard at its loudest, dB, A-weighted (as a sound
+ * meter hears, the ear's own curve, against a sine at 1 kHz at full scale, 0 dB), from a time, ms since
+ * the page was started, on its clock. How loud, not at what gain: a low note at the gain of a high one is
+ * heard quieter, so the recorder works its gain out from its partials (`gainOf`).
  */
-export type SoundCue = { atMs: number; tone: Tone; loudness: number };
+export type ToneCue = { atMs: number; tone: Tone; loudness: number };
+
+/**
+ * A sentence to be said in the video, in its voice (`Voice`), from a time on the page's clock: as loud
+ * as it is heard on average, dB, against a sine at full scale (speech lies where the ear's curve is
+ * near flat, so its level is as heard, as a tone's is), every other sound lowered under it
+ * (`VOICE_DUCK`). Said as words: the recorder says them, and knows nothing of what they mean.
+ */
+export type SpokenCue = { atMs: number; says: string; loudness: number };
+
+/** A sound to be heard in the video: a tone, or a sentence said. */
+export type SoundCue = ToneCue | SpokenCue;
 
 /** What a page offers the recorder: where it is, how to start it once `ready`, when a frame can be taken, and what it asks to be heard. */
 export type VideoPageHandle = {

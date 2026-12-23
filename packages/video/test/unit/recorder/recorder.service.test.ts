@@ -4,11 +4,13 @@ import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { BrowserContext } from 'playwright-core';
 import { describe, expect, onTestFinished, test, vi } from 'vitest';
-import { OPEN_TIMEOUT_MS, SAMPLE_RATE, WARM_UP_SECONDS } from '../../../src/recorder/recorder.constants.ts';
+import { OPEN_TIMEOUT_MS, SAMPLE_RATE, VOICE_DUCK, WARM_UP_SECONDS } from '../../../src/recorder/recorder.constants.ts';
 import { VideoRecorder } from '../../../src/recorder/recorder.service.ts';
 import type { Recording, RecordingPhase, RecordingStatus } from '../../../src/recorder/recorder.types.ts';
 import { drawnOnceHeld, pageUrlOf, recordingOf, soundFilesOf, writingOf } from '../../../src/recorder/recorder.utils.ts';
 import type { RecordedWindow, SoundCue, VideoPageState } from '../../../src/recorder/videoPage.types.ts';
+import { Voice } from '../../../src/voice/voice.service.ts';
+import type { Speaker } from '../../../src/voice/voice.types.ts';
 
 /** The folder the command was typed in. */
 const TYPED_IN = '/home/someone/raillineage';
@@ -161,20 +163,49 @@ const KEEPS_FRAMES = 'cat > "$out"';
 
 /**
  * A stand-in ffmpeg that keeps the frames it is given, and, asked to give the video its sound, writes
- * the video it was given with `+sound` after it, keeping the soundtrack it was given as `heard.wav` and
- * how it was called as `called`, both beside it.
+ * the video it was given with `+sound` after it, keeping the soundtrack it was given as `heard.wav`, the
+ * share of music heard under its sentences as `ducked.wav`, and how it was called as `called`, all beside it.
  */
 const KEEPS_SOUND = `here="$(dirname "$out")"
 case "$*" in
   *filter_complex*)
     echo "$*" > "$here/called"
-    for given; do case "$given" in *.wav) cp "$given" "$here/heard.wav";; esac; done
+    for given; do case "$given" in *.duck.wav) cp "$given" "$here/ducked.wav";; *.wav) cp "$given" "$here/heard.wav";; esac; done
     { cat "$here/.kyiv.mp4"; printf '+sound'; } > "$out";;
   *) cat > "$out";;
 esac`;
 
 /** A sound the page asks for: a short tone a second in. */
 const SOUND: SoundCue = { atMs: 1000, tone: { partials: [{ hz: 440, level: 1 }], attackMs: 5, releaseMs: 100 }, loudness: -10 };
+
+/** A sentence the page asks to be said, half a second in. */
+const SENTENCE: SoundCue = { atMs: 500, says: 'Line D runs south.', loudness: -20 };
+
+/**
+ * The videos' voice with a stand-in for its model, in a folder of the test's own: each sentence a
+ * quarter of a second of a steady hum, and the sentences it was asked.
+ *
+ * @returns The voice, and what its model was asked.
+ */
+const voiceApart = (): { voice: Voice; asked: string[] } => {
+  const asked: string[] = [];
+  const speaker: Speaker = text => {
+    asked.push(text);
+    return Promise.resolve({ samples: Float32Array.from({ length: 6000 }, (_, index) => 0.5 * Math.sin(index / 4)), sampleRate: 24_000 });
+  };
+  return { voice: new Voice({ speaker, folder: folderApart() }), asked };
+};
+
+/**
+ * A 16-bit WAV's samples, after its 44-byte header.
+ *
+ * @param file - The file.
+ * @returns Its samples, -1 to 1.
+ */
+const samplesOf = (file: string): Float32Array => {
+  const bytes = readFileSync(file);
+  return Float32Array.from({ length: (bytes.length - 44) / 2 }, (_, index) => bytes.readInt16LE(44 + index * 2) / 0x7f_ff);
+};
 
 /**
  * What a recording's status file says now.
@@ -231,10 +262,33 @@ describe('VideoRecorder', () => {
     // As long as the video: two seconds of 16-bit samples, after its 44-byte header.
     expect(heard).toHaveLength(44 + 2 * SAMPLE_RATE * 2);
     expect(readFileSync(join(folder, 'called'), 'utf8')).not.toContain('stream_loop');
-    expect(report).toHaveBeenCalledWith('sound: 1 sounds');
-    expect([writingOf(recording.out), soundFilesOf(recording.out).soundtrack, soundFilesOf(recording.out).sounded].filter(file => existsSync(file))).toEqual(
-      [],
-    );
+    expect(report).toHaveBeenCalledWith('sound: 1 sounds, 0 sentences said');
+    expect([writingOf(recording.out), ...Object.values(soundFilesOf(recording.out))].filter(file => existsSync(file))).toEqual([]);
+  });
+
+  test("says the page's sentences in the videos' voice, each once, at its time, and lowers the music under them as its tones", async () => {
+    const folder = folderApart();
+    const music = join(folder, 'calm.mp3');
+    writeFileSync(music, 'music');
+    const { context } = browserWith({ playsFor: 2000, sounds: [SENTENCE, { ...SENTENCE, atMs: 1500 }] });
+    const { recording, ffmpeg } = recordingApart(KEEPS_SOUND, { rehearse: false, music });
+    const { voice, asked } = voiceApart();
+    const report = vi.fn();
+    await new VideoRecorder({ launch: () => Promise.resolve(context), ffmpeg, voice, report }).record(recording);
+    expect(asked).toEqual(['Line D runs south.']);
+    expect(report).toHaveBeenCalledWith('sound: 2 sounds, 1 sentences said, with music under them');
+    const here = dirname(recording.out);
+    const heard = samplesOf(join(here, 'heard.wav'));
+    // Said from half a second in, a frame early: silent before it.
+    const startsAt = (0.5 - 1 / FPS) * SAMPLE_RATE;
+    expect(Math.max(...heard.subarray(0, startsAt - 1).map(Math.abs))).toBe(0);
+    expect(Math.max(...heard.subarray(startsAt, startsAt + SAMPLE_RATE / 4).map(Math.abs))).toBeGreaterThan(0.05);
+    const ducked = samplesOf(join(here, 'ducked.wav'));
+    expect(ducked).toHaveLength(heard.length);
+    expect(ducked[startsAt + 100]).toBeCloseTo(VOICE_DUCK.gain, 3);
+    expect(ducked.at(-1)).toBeCloseTo(1, 3);
+    expect(readFileSync(join(here, 'called'), 'utf8')).toContain('amultiply');
+    expect([writingOf(recording.out), ...Object.values(soundFilesOf(recording.out))].filter(file => existsSync(file))).toEqual([]);
   });
 
   test('lays music under the sounds when given, and says so before Chrome starts when there is none where it says', async () => {

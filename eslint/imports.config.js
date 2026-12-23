@@ -52,8 +52,10 @@ export const importsConfig = [
     files: ['**/*.{js,ts,vue}'],
     settings: {
       // Nuxt's generated `#imports` re-exports every composable: read through, every file importing it
-      // would look like a circle.
-      'import-x/ignore': [String.raw`[/\\]\.nuxt[/\\]`],
+      // would look like a circle. kokoro-js's types (the video package's voice) hold a `readonly` getter
+      // TypeScript takes but ESLint's parser refuses, so read through they only fill the log with its
+      // error; a package of the store's can make no circle with this repo's files.
+      'import-x/ignore': [String.raw`[/\\]\.nuxt[/\\]`, String.raw`[/\\]kokoro-js[/\\]`],
       'import-x/resolver-next': [
         createTypeScriptImportResolver({
           project: ['packages/*/tsconfig.json', 'web/.nuxt/tsconfig.app.json', 'web/.nuxt/tsconfig.node.json'],
