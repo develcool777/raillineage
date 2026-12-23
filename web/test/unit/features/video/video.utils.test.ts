@@ -182,7 +182,7 @@ describe('VideoUtils', () => {
   });
 
   describe('videoPaddingOf', () => {
-    test('keeps room for the year above and the caption below, more below, in proportion to the size', () => {
+    test('keeps room for the date above and the caption below, more below, in proportion to the size', () => {
       expect(videoPaddingOf({ width: 1920, height: 1080 }, 'playing')).toEqual({ top: 173, bottom: 281, left: 154, right: 154 });
       expect(videoPaddingOf({ width: 1080, height: 1920 }, 'playing').bottom).toBe(499);
     });
@@ -250,33 +250,33 @@ describe('VideoUtils', () => {
       expect(videoLayersOf({ ...still, tilted: false, scene: 'history', elapsed: FADE_MS }).haze).toBe(0);
     });
 
-    test('brings the year in with the history and keeps it to the end card, the end card fading in beside it', () => {
-      expect(videoLayersOf({ ...still, scene: 'history', elapsed: FADE_MS / 2 }).year).toBe(0.5);
-      expect(['insights', 'plan', 'overview', 'end'].map(scene => videoLayersOf({ ...still, scene: scene as 'plan' }).year)).toEqual([1, 1, 1, 1]);
+    test('brings the date in with the history and keeps it to the end card, the end card fading in beside it', () => {
+      expect(videoLayersOf({ ...still, scene: 'history', elapsed: FADE_MS / 2 }).date).toBe(0.5);
+      expect(['insights', 'plan', 'overview', 'end'].map(scene => videoLayersOf({ ...still, scene: scene as 'plan' }).date)).toEqual([1, 1, 1, 1]);
       expect(videoLayersOf({ ...still, scene: 'overview' }).end).toBe(0);
       expect(videoLayersOf({ ...still, scene: 'end', elapsed: FADE_MS / 2 }).end).toBe(0.5);
       expect(videoLayersOf({ ...still, scene: 'end', elapsed: FADE_MS }).end).toBe(1);
     });
 
-    test("ends on the outro: the year and the end card out, the map dimmed under YouTube's end screen to the video's end", () => {
+    test("ends on the outro: the date and the end card out, the map dimmed under YouTube's end screen to the video's end", () => {
       expect(videoLayersOf({ ...still, scene: 'end' }).dim).toBe(0);
       const outro = (elapsed: number) => videoLayersOf({ ...still, scene: 'outro', elapsed });
-      expect([outro(FADE_MS / 2).year, outro(FADE_MS / 2).end]).toEqual([0.5, 0.5]);
-      expect([outro(FADE_MS).year, outro(FADE_MS).end, outro(FADE_MS).totals]).toEqual([0, 0, 0]);
+      expect([outro(FADE_MS / 2).date, outro(FADE_MS / 2).end]).toEqual([0.5, 0.5]);
+      expect([outro(FADE_MS).date, outro(FADE_MS).end, outro(FADE_MS).totals]).toEqual([0, 0, 0]);
       expect([outro(WHOLE_FIT_MS / 2).dim, outro(WHOLE_FIT_MS).dim]).toEqual([0.5, 1]);
-      expect(videoLayersOf({ ...still, scene: 'done' })).toMatchObject({ year: 0, end: 0, dim: 1, caption: 0, minimap: 0 });
+      expect(videoLayersOf({ ...still, scene: 'done' })).toMatchObject({ date: 0, end: 0, dim: 1, caption: 0, minimap: 0 });
     });
 
     test('keeps a Short on its end card when it is over: it has no outro', () => {
-      expect(videoLayersOf({ ...still, cut: 'short', scene: 'done' })).toMatchObject({ year: 1, end: 1, dim: 0 });
+      expect(videoLayersOf({ ...still, cut: 'short', scene: 'done' })).toMatchObject({ date: 1, end: 1, dim: 0 });
     });
 
-    test("takes the year card out as a plan's end card comes, which says all it does", () => {
+    test("takes the date card out as a plan's end card comes, which says all it does", () => {
       const planned = { ...still, planned: true };
-      expect(videoLayersOf({ ...planned, scene: 'overview' }).year).toBe(1);
-      expect(videoLayersOf({ ...planned, scene: 'end', elapsed: FADE_MS / 2 }).year).toBe(0.5);
-      expect(videoLayersOf({ ...planned, scene: 'end', elapsed: FADE_MS }).year).toBe(0);
-      expect(videoLayersOf({ ...planned, scene: 'done' }).year).toBe(0);
+      expect(videoLayersOf({ ...planned, scene: 'overview' }).date).toBe(1);
+      expect(videoLayersOf({ ...planned, scene: 'end', elapsed: FADE_MS / 2 }).date).toBe(0.5);
+      expect(videoLayersOf({ ...planned, scene: 'end', elapsed: FADE_MS }).date).toBe(0);
+      expect(videoLayersOf({ ...planned, scene: 'done' }).date).toBe(0);
     });
 
     test('takes the totals out as the panels come, which say them, and brings them back as a plan plays', () => {
@@ -291,7 +291,7 @@ describe('VideoUtils', () => {
       expect(videoLayersOf({ ...still, planned: true, scene: 'end', elapsed: FADE_MS / 2 }).totals).toBe(1);
     });
 
-    test('fades a caption in as its change starts and out once it goes, never more than the year', () => {
+    test('fades a caption in as its change starts and out once it goes, never more than the date', () => {
       const playing = { scene: 'history' as const, cut: 'full' as const, planned: false, tilted: true, elapsed: 10_000 };
       expect(videoLayersOf({ ...playing, sinceCaption: FADE_MS / 2, sinceCaptionGone: null }).caption).toBe(0.5);
       expect(videoLayersOf({ ...playing, sinceCaption: 5000, sinceCaptionGone: null }).caption).toBe(1);
@@ -301,9 +301,9 @@ describe('VideoUtils', () => {
 
     test('shows a Short no minimap and no captions, and its totals go as its end card comes, which says them', () => {
       const short = { ...still, cut: 'short' as const, elapsed: 10_000, sinceCaption: 5000 };
-      expect(videoLayersOf({ ...short, scene: 'history' })).toMatchObject({ minimap: 0, caption: 0, year: 1, totals: 1 });
-      expect(videoLayersOf({ ...short, scene: 'end', elapsed: FADE_MS / 2 })).toMatchObject({ totals: 0.5, end: 0.5, year: 1 });
-      expect(videoLayersOf({ ...short, scene: 'done' })).toMatchObject({ totals: 0, end: 1, year: 1 });
+      expect(videoLayersOf({ ...short, scene: 'history' })).toMatchObject({ minimap: 0, caption: 0, date: 1, totals: 1 });
+      expect(videoLayersOf({ ...short, scene: 'end', elapsed: FADE_MS / 2 })).toMatchObject({ totals: 0.5, end: 0.5, date: 1 });
+      expect(videoLayersOf({ ...short, scene: 'done' })).toMatchObject({ totals: 0, end: 1, date: 1 });
     });
   });
 

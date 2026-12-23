@@ -321,7 +321,7 @@ describe('VideoStore', () => {
     vi.unstubAllGlobals();
   });
 
-  test('keeps where the history is, as the map tells it, for the year card to count to', async () => {
+  test('keeps where the history is, as the map tells it, for the date card to count to', async () => {
     const { store } = await readyVideo();
     const state = timeAt({ stats: { stations: 3, km: 7.6, lines: 1 } });
     store.SET_TIME(state);

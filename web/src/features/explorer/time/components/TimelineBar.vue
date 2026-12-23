@@ -75,6 +75,7 @@
   import type { TimelineScale, TimelineTarget, TimelineTick } from '~/features/explorer/time/timeline.types';
   import { datedShare, targetAt, thumbPosition, timelineLabels, timelineTicks } from '~/features/explorer/time/timeline.utils';
   import type { NamedChange } from '~/utils/changes.types';
+  import { formatDay } from '~/utils/format.utils';
 
   const props = defineProps<{
     /** The network's changes, in order: a mark each. */
@@ -109,7 +110,7 @@
   });
   const valueText = computed(() => {
     if (!props.time) return '';
-    return props.time.inPlan ? 'Plan' : String(yearOf(props.time.time));
+    return props.time.inPlan ? 'Plan' : formatDay(props.time.time);
   });
 
   /**

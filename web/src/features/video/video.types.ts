@@ -60,7 +60,7 @@ export type VideoLayers = {
   planIntro: number;
   minimap: number;
   haze: number;
-  year: number;
+  date: number;
   totals: number;
   caption: number;
   end: number;
