@@ -32,7 +32,8 @@ export const SCENE_MS: Partial<Record<VideoScene, number>> = {
   title: 6000,
   // The camera draws back to the panels' room, they come in round it, and hold.
   insights: 10_000,
-  // The camera lies flat and draws back (`WHOLE_FIT_MS`), and the whole network holds for three seconds.
+  // After the history, the camera lies flat and draws back (`WHOLE_FIT_MS`), and the whole network holds
+  // for three seconds; after a plan, it rises to it slowly, lying flat as it goes (`FINALE_RISE_MS`).
   overview: 5000,
   // Long enough to read: a plan's card says what it changes.
   end: 8000,
@@ -49,6 +50,12 @@ export const PLAN_INTRO_MS = 6000;
 
 /** How long the camera takes to draw back to the whole network, ms. */
 export const WHOLE_FIT_MS = 2000;
+
+/**
+ * How long the camera takes, as a plan's last change is drawn, to rise from where it is to look down on
+ * the whole network, flat, ms: one slow move, the city opening out under it as it lies flat.
+ */
+export const FINALE_RISE_MS = 4500;
 
 /** How dark the outro leaves the map, 0 to 1: the network still there, under YouTube's end screen. */
 export const OUTRO_DIM = 0.55;
@@ -90,7 +97,7 @@ export const VIDEO_PADDING_SHARES: Record<VideoFraming, VideoPadding> = {
   playing: OPEN_MAP_PADDING_SHARES,
   whole: OPEN_MAP_PADDING_SHARES,
   insights: { top: 0.08, bottom: 0.22, left: INSIGHTS_CLEAR_VW / 100, right: INSIGHTS_CLEAR_VW / 100 },
-  ending: { top: 0.06, bottom: 0.06, left: PLAN_END_CLEAR_VW / 100, right: 0.05 },
+  finale: { top: 0.06, bottom: 0.06, left: PLAN_END_CLEAR_VW / 100, right: 0.05 },
   // A tall frame: the year at the top right, the end card along the foot.
   timelapse: { top: 0.14, bottom: 0.14, left: 0.06, right: 0.06 },
 };

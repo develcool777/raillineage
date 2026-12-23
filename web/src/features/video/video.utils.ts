@@ -9,6 +9,7 @@ import { videoPagePathOf } from '@raillineage/video/recording.utils';
 import type { VideoPageState } from '@raillineage/video/videoPage.types';
 import {
   FADE_MS,
+  FINALE_RISE_MS,
   PLAN_INTRO_MS,
   SCENE_MS,
   SHORT_HISTORY_SECONDS,
@@ -40,9 +41,10 @@ import { fadedIn } from '~/utils/motion.utils';
  * as the title shows, the camera rises to look down on the whole of it, flat, filling the frame; then
  * its history from the first change, the whole network flat, and its numbers round it, which its end
  * card comes in over. With a plan it goes on past them: the plan played from today, faster than the
- * history (`VIDEO_PLAN_PACE`), the network with it built flat, and the plan's end card beside it.
- * Either way it ends on its outro: the whole network flat and dimmed, nothing over it, where YouTube
- * lays its end screen. A Short, which has none, opens as it does, rises to the whole network in its tall frame, and holds it there as the
+ * history (`VIDEO_PLAN_PACE`); then, without a cut, its finale: the camera rises from the plan's last
+ * change to the whole network with it built, lying flat as it goes, room kept for the plan's end card,
+ * which comes in beside it, and stays there to the end. Either way it ends on its outro: the whole
+ * network dimmed, nothing over it, where YouTube lays its end screen. A Short, which has none, opens as it does, rises to the whole network in its tall frame, and holds it there as the
  * history plays and its end card comes: no numbers, no plan.
  *
  * @param plan - The plan it plays; `null` for none.
@@ -62,7 +64,7 @@ export const videoScriptOf = (plan: PlanInfo | null, cut: VideoCut): VideoBeat[]
   ];
   if (!plan) return [...story, asBuilt('end', 'insights'), asBuilt('outro', 'whole'), asBuilt('done', 'whole')];
   const plays: VideoBeat = { scene: 'plan', plan, framing: 'playing', pace: VIDEO_PLAN_PACE };
-  return [...story, plays, asLeft('overview', 'whole'), asLeft('end', 'ending'), asLeft('outro', 'whole'), asLeft('done', 'whole')];
+  return [...story, plays, ...(['overview', 'end', 'outro', 'done'] as const).map(scene => asLeft(scene, 'finale'))];
 };
 
 /**
@@ -82,6 +84,24 @@ export const videoCutOf = (size: VideoSize): VideoCut => (size.height > size.wid
  * @returns The view.
  */
 const framedViewOf = (framing: VideoFraming, asked: ViewMode): ViewMode => (framing === 'playing' || framing === 'closeUp' ? asked : '2d');
+
+/**
+ * How long the camera takes to frame the whole network as a beat starts, ms, or `null` where it stays: a
+ * beat framed as the one before it already has it framed, so its camera goes on as it was (in a plan's
+ * finale, the network beside the plan's end card); the finale rises to it slowly (`FINALE_RISE_MS`), any other draws back to it
+ * (`WHOLE_FIT_MS`). Only the beats that look at the whole network frame it: the panels, the overview, the end
+ * card and the outro.
+ *
+ * @param script - The video's beats.
+ * @param place - The beat starting, by its place in them.
+ * @returns How long the move takes, or `null` for none.
+ */
+export const wholeFitMsOf = (script: readonly VideoBeat[], place: number): number | null => {
+  const beat = script[place];
+  const looksAtWhole = beat?.scene === 'insights' || beat?.scene === 'overview' || beat?.scene === 'end' || beat?.scene === 'outro';
+  if (!beat || !looksAtWhole || script[place - 1]?.framing === beat.framing) return null;
+  return beat.framing === 'finale' ? FINALE_RISE_MS : WHOLE_FIT_MS;
+};
 
 /**
  * How fast a video's history plays: as asked; in a Short, as fast as fits it in `SHORT_HISTORY_SECONDS`
