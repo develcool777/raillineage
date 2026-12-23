@@ -3,7 +3,7 @@ import type { StepAnimation } from '../steps/animation.service';
 import type { MapProps } from '../transitMap.types';
 
 /** What the player reads from the map's props. */
-export type PlayerSettings = Pick<MapProps, 'speed'>;
+export type PlayerSettings = Pick<MapProps, 'speed' | 'leastStepSeconds'>;
 
 /** The step playing now. */
 export type ActivePlayback = {

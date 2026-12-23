@@ -52,6 +52,16 @@ describe('Voice', () => {
     expect(readdirSync(folder).every(file => file.endsWith('.f32'))).toBe(true);
   });
 
+  test('says how long each sentence takes to say, saying each once, one at a time', async () => {
+    const { speaker, asked } = speakerHeard();
+    const voice = new Voice({ speaker, folder: folderApart() });
+    const seconds = await voice.secondsOf(['Hello', 'Goodbye']);
+    expect(Object.keys(seconds)).toEqual(['Hello', 'Goodbye']);
+    expect(seconds.Hello).toBeCloseTo(0.1, 5);
+    await expect(voice.clipsOf(['Goodbye', 'Hello'])).resolves.toHaveProperty('size', 2);
+    expect(asked).toEqual(['Hello', 'Goodbye']);
+  });
+
   test('keeps nothing of a sentence its speaker failed to say', async () => {
     const folder = folderApart();
     const failing: Speaker = () => Promise.reject(new Error('no model'));

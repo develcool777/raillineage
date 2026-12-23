@@ -21,3 +21,6 @@ export const CLIPS_FOLDER = `${PACKAGE_FOLDER}.cache/voice`;
  * this wide keeps speech's every frequency and leaves no echo of them above it.
  */
 export const RESAMPLE_TAPS = 16;
+
+/** The most sentences one request may ask the length of, and the longest each may be, in characters: a video's plan, with room. */
+export const SENTENCES_ASKED = { most: 200, longest: 1000 };

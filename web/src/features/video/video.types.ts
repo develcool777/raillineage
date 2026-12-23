@@ -88,6 +88,8 @@ export type VideoMapInput = {
   viewMode: ViewMode;
   /** How fast the beat plays: the speed asked, times its pace. */
   speed: number;
+  /** How long each change is held at least, real seconds by its index, for its sentence to be said (`leastStepSecondsOf`). */
+  leastStepSeconds: Readonly<Record<number, number>>;
   framing: VideoFraming;
   /** The city's outline, coverage's; `null` for none (yet). */
   boundary: CityBoundary | null;

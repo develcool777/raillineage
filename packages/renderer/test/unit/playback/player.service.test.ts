@@ -96,7 +96,7 @@ describe('Player', () => {
     const player = new Player(
       engineOf(facts),
       step => new StepAnimation(step, { index, timeline, view }),
-      () => ({ speed: 1 }),
+      () => ({ speed: 1, leastStepSeconds: {} }),
     );
     player.seek(facts.playheads.on(toTimestamp('1905-01-01')));
     player.skip();
@@ -204,7 +204,7 @@ describe('Player', () => {
   test('plays faster at a higher speed, read as it runs, and not at all while paused', () => {
     const { facts } = playbackOf(tinyNetwork());
     const { index, timeline } = engineOf(facts);
-    const settings = { speed: 1 };
+    const settings = { speed: 1, leastStepSeconds: {} as Record<number, number> };
     const playerAt = (date: string) => {
       const player = new Player(
         engineOf(facts),
@@ -229,6 +229,38 @@ describe('Player', () => {
     const before = between.clock;
     between.tick(0.01);
     expect((between.clock - before) / YEAR_MS).toBeCloseTo(2 * FAST_YEARS_PER_SECOND * 0.01);
+  });
+
+  test('holds a step it is asked to play at least so long, in real seconds whatever the speed, after it draws; another plays its own time', () => {
+    const { facts } = playbackOf(tinyNetwork());
+    const { index, timeline } = engineOf(facts);
+    const settings = { speed: 2, leastStepSeconds: {} as Record<number, number> };
+    const player = new Player(
+      engineOf(facts),
+      step => new StepAnimation(step, { index, timeline, view: '2d' }),
+      () => settings,
+    );
+    /**
+     * How long, in real seconds, the step the player starts next plays.
+     *
+     * @returns The seconds, a frame at a time.
+     */
+    const playedSeconds = (): number => {
+      player.seek(facts.playheads.before(0));
+      player.play();
+      // Read anew each frame, as a tick moves it.
+      const playing = (): boolean => player.active !== null;
+      let seconds = 0;
+      while (!playing()) player.tick(0.01);
+      for (; playing() && seconds < 60; seconds += 0.01) player.tick(0.01);
+      return seconds;
+    };
+    const own = playedSeconds();
+    settings.leastStepSeconds = { 0: own + 5 };
+    expect(playedSeconds()).toBeCloseTo(own + 5, 1);
+    // Asked less than its own time, it plays its own.
+    settings.leastStepSeconds = { 0: own / 2 };
+    expect(playedSeconds()).toBeCloseTo(own, 1);
   });
 
   test('ends at today, or at a change dated after it, with the clock there', () => {

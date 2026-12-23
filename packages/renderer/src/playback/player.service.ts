@@ -116,7 +116,7 @@ export class Player {
   /** How far the active step's highlight has faded: 0 → 1 over `hold`. */
   public get holdProgress(): number {
     const active = this.current;
-    return active ? clamp((active.elapsed - active.preSeconds - active.animation.drawSeconds) / active.animation.holdSeconds, 0, 1) : 0;
+    return active ? clamp((active.elapsed - active.preSeconds - active.animation.drawSeconds) / this.heldSeconds(active), 0, 1) : 0;
   }
 
   /** What the change playing asks of the network under it, at the phase it is in; between changes, nothing. */
@@ -211,7 +211,7 @@ export class Player {
     if (this.current) {
       this.current.elapsed += seconds * this.speed;
       const { preSeconds, animation } = this.current;
-      if (this.current.elapsed >= preSeconds + animation.drawSeconds + animation.holdSeconds) this.finishStep(events);
+      if (this.current.elapsed >= preSeconds + animation.drawSeconds + this.heldSeconds(this.current)) this.finishStep(events);
       return events;
     }
     this.advanceClock(seconds, events);
@@ -276,7 +276,21 @@ export class Player {
   private elapsedAt(animation: ActivePlayback['animation'], preSeconds: number, phase: Phase, fraction: number): number {
     if (phase === 'pre') return fraction * preSeconds;
     if (phase === 'draw') return preSeconds + fraction * animation.drawSeconds;
-    return preSeconds + animation.drawSeconds + fraction * animation.holdSeconds;
+    return preSeconds + animation.drawSeconds + fraction * this.heldSeconds({ animation, preSeconds });
+  }
+
+  /**
+   * How long a step playing is held once drawn, seconds at 1×: its own hold, or longer, so it plays from
+   * its start at least the real seconds asked of it (`leastStepSeconds`), whatever the speed.
+   *
+   * @param playing - The step: its animation and the camera's beat before it draws.
+   * @param playing.animation - Its animation.
+   * @param playing.preSeconds - The camera's beat.
+   * @returns The seconds.
+   */
+  private heldSeconds({ animation, preSeconds }: Pick<ActivePlayback, 'animation' | 'preSeconds'>): number {
+    const least = this.settings().leastStepSeconds[animation.step.index] ?? 0;
+    return Math.max(animation.holdSeconds, least * this.speed - preSeconds - animation.drawSeconds);
   }
 
   /**

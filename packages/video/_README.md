@@ -23,25 +23,25 @@ pnpm video:say "Line D runs south."                              # a sentence in
 Its arguments are read in `recorder.utils.ts` (`recordingOf`); its defaults, the command's and the
 page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so the page reads it too.
 
-| Where                            | What                                                                                                         |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `recorder/recorder.service.ts`   | `VideoRecorder`: records one video, the page on a clock only it moves                                        |
-| `recorder/soundtrack.utils.ts`   | Pure: the page's sounds made into one soundtrack (`soundtrackOf`), and that as a WAV file (`wavOf`)          |
-| `recorder/tool.service.ts`       | `runToEnd`: ffmpeg or ffprobe run to its end, failing with what it said, the one way the package runs a tool |
-| `recorder/statusFile.service.ts` | `StatusFile`: the one way a recording's status file is written and read                                      |
-| `recorder/cli.ts`                | `pnpm video:record`: the arguments in, Ctrl+C as a cancel                                                    |
-| `jobs/jobs.service.ts`           | `RecordingJobs`: recordings started from elsewhere (the video page, through the dev server), one at a time   |
-| `jobs/jobs.utils.ts`             | Pure, the page's too: a request checked, the command's arguments for it, whether one runs, a file's range    |
-| `requests/requests.utils.ts`     | The dev server's answers: a web request in (the page's), a web response out, the recorder's state or why not |
-| `thumbnail/thumbnail.service.ts` | `ThumbnailShooter`: a thumbnail, the explorer photographed with its words over it                            |
-| `thumbnail/thumbnail.utils.ts`   | Pure: the arguments, the words, the track's points, the framing, the explorer's address, the bare style      |
-| `thumbnail/cli.ts`               | `pnpm video:thumbnail`: the arguments in                                                                     |
-| `youtube/check.service.ts`       | `YouTubeChecker`: a recording's copy made as YouTube streams it at 1080p, each frame scored against it       |
-| `youtube/check.utils.ts`         | Pure: the arguments, ffmpeg's for each step, the scores read, the findings and what is said of them          |
-| `youtube/cli.ts`                 | `pnpm video:youtube-check`: the arguments in                                                                 |
-| `voice/voice.service.ts`         | `Voice`: a sentence said in the videos' voice, kept by its words; `kokoroSpeaker`, the model that says it    |
-| `voice/voice.utils.ts`           | Pure: a sentence's name in the cache, samples brought to another rate, the command's arguments               |
-| `voice/cli.ts`                   | `pnpm video:say`: a sentence into a WAV file, to hear before a video says it                                 |
+| Where                            | What                                                                                                                              |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `recorder/recorder.service.ts`   | `VideoRecorder`: records one video, the page on a clock only it moves                                                             |
+| `recorder/soundtrack.utils.ts`   | Pure: the page's sounds made into one soundtrack (`soundtrackOf`), and that as a WAV file (`wavOf`)                               |
+| `recorder/tool.service.ts`       | `runToEnd`: ffmpeg or ffprobe run to its end, failing with what it said, the one way the package runs a tool                      |
+| `recorder/statusFile.service.ts` | `StatusFile`: the one way a recording's status file is written and read                                                           |
+| `recorder/cli.ts`                | `pnpm video:record`: the arguments in, Ctrl+C as a cancel                                                                         |
+| `jobs/jobs.service.ts`           | `RecordingJobs`: recordings started from elsewhere (the video page, through the dev server), one at a time                        |
+| `jobs/jobs.utils.ts`             | Pure, the page's too: a request checked, the command's arguments for it, whether one runs, a file's range                         |
+| `requests/requests.utils.ts`     | The dev server's answers: a web request in (the page's), a web response out: the recorder's state, sentences' lengths, or why not |
+| `thumbnail/thumbnail.service.ts` | `ThumbnailShooter`: a thumbnail, the explorer photographed with its words over it                                                 |
+| `thumbnail/thumbnail.utils.ts`   | Pure: the arguments, the words, the track's points, the framing, the explorer's address, the bare style                           |
+| `thumbnail/cli.ts`               | `pnpm video:thumbnail`: the arguments in                                                                                          |
+| `youtube/check.service.ts`       | `YouTubeChecker`: a recording's copy made as YouTube streams it at 1080p, each frame scored against it                            |
+| `youtube/check.utils.ts`         | Pure: the arguments, ffmpeg's for each step, the scores read, the findings and what is said of them                               |
+| `youtube/cli.ts`                 | `pnpm video:youtube-check`: the arguments in                                                                                      |
+| `voice/voice.service.ts`         | `Voice`: a sentence said in the videos' voice, kept by its words; `kokoroSpeaker`, the model that says it                         |
+| `voice/voice.utils.ts`           | Pure: a sentence's name in the cache, samples brought to another rate, the command's arguments                                    |
+| `voice/cli.ts`                   | `pnpm video:say`: a sentence into a WAV file, to hear before a video says it                                                      |
 
 ## How it records (`recorder.service.ts`, `VideoRecorder`)
 
@@ -97,7 +97,9 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 - **Said once, then kept.** Each sentence said is kept at the soundtrack's rate in `.cache/voice/`, by its
   words and the voice (`clipNameOf`), so a video recorded again says it the same, at once: an
   11-second sentence takes some 3 s to say, 0.1 s to take as kept. A sentence changed, or the voice, is
-  said again.
+  said again. Sentences are said one at a time (`clipsOf`), as the model says one at once; a page asks
+  how long each takes (`secondsOf`, through the dev server: `voiceAnswerOf`), so it can hold its step
+  that long, and the sentence is kept by the time the recording says it.
 - **At video's rate.** Kokoro speaks at 24 kHz; each sentence is brought to the soundtrack's 48 by a
   windowed sinc (`resampledOf`), its pitch and its level kept, nothing added above it.
 - **Heard first.** `pnpm video:say "<sentence>"` says one into `videos/say.wav`, as a recording would:

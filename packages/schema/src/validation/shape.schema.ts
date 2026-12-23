@@ -74,7 +74,7 @@ const planSchema = z.object({
   description: z.string().min(1).exactOptional(),
   lines: z.record(lineId, lineSchema).exactOptional(),
   stations: z.record(stationId, stationSchema).exactOptional(),
-  sections: z.array(z.object({ line: lineId, stations: z.array(stationId).min(2) })),
+  sections: z.array(z.object({ line: lineId, stations: z.array(stationId).min(2), says: z.string().trim().min(1).exactOptional() })),
   track: z.array(z.object({ stationA: stationId, stationB: stationId, coordinates: z.array(lngLat).min(2) })).exactOptional(),
   transfers: z.array(transferSchema).exactOptional(),
 });

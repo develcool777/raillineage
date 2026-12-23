@@ -32,7 +32,7 @@ export class PlanBuilder {
    * @param section - The section.
    */
   public build(section: PlanSection): void {
-    const works: SectionWorks = { line: section.line, segments: [], infills: [] };
+    const works: SectionWorks = { line: section.line, segments: [], infills: [], says: section.says ?? null };
     this.sections.push(works);
     for (const [index, station] of section.stations.entries()) {
       const [before, after] = [section.stations[index - 1], section.stations[index + 1]];

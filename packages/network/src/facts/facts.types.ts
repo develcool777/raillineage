@@ -65,6 +65,8 @@ export type StepInfo = {
   badge: string | null;
   /** The stations this step opens, in the order they appear. */
   stations: StationId[];
+  /** What a video says as it plays, in English: a plan line's sentences (`PlanSection.says`), on its first step; `null` for nothing. */
+  says: string | null;
 };
 
 /** One change in the timeline, for a list of changes: its caption and where it plays. */

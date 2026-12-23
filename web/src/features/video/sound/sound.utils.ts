@@ -152,6 +152,20 @@ export const toneOf = (sound: VideoSound, played: number, instrument: LineInstru
 export const emptyScore = (lines: readonly LineId[]): VideoScore => ({ cues: [], heardAt: {}, notesPlayed: 0, lines: [...lines], ride: null });
 
 /**
+ * The score with a sentence said at a time, in the videos' voice, as loud as a voice is heard
+ * (`LOUDNESS.voice`): asked of the recorder, which says it.
+ *
+ * @param score - The score.
+ * @param says - The sentence.
+ * @param atMs - When, ms since the video started.
+ * @returns The score after.
+ */
+export const saidIn = (score: VideoScore, says: string, atMs: number): VideoScore => ({
+  ...score,
+  cues: [...score.cues, { atMs, says, loudness: LOUDNESS.voice }],
+});
+
+/**
  * The score with a sound heard at a time: its tone asked of the recorder, as loud as its role, unless it was
  * heard too lately (`SoundVoice.gapMs`), so a fast run of changes or years never blurs into a roar. A
  * note of the melody moves it on; one its line plays is struck on its instrument (`instrumentOf`).

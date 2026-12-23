@@ -143,15 +143,16 @@ export const videoPlanOf = (plans: PlanInfo[], planOnly: boolean, asked: string 
   planOnly ? null : (plans.find(plan => plan.id === asked) ?? null);
 
 /**
- * Where the video is, as the page tells a recorder (`VideoPageHandle`): ready only once the city's
- * outline has come, or is known to be missing, so the panels' coverage is never left out of a take.
+ * Where the video is, as the page tells a recorder (`VideoPageHandle`): ready only once all it waits
+ * for has come, the city's outline (or the news it is missing) and its sentences' lengths, so the
+ * panels' coverage is never left out of a take, nor a sentence said over a change too short for it.
  *
  * @param scene - The scene shown.
- * @param outlineSettled - Whether the outline has come, or is known to be missing.
+ * @param settled - Whether all it waits for has come.
  * @returns Loading, ready, playing, or over.
  */
-export const pageStateOf = (scene: VideoScene, outlineSettled: boolean): VideoPageState => {
-  if (scene === 'ready') return outlineSettled ? 'ready' : 'loading';
+export const pageStateOf = (scene: VideoScene, settled: boolean): VideoPageState => {
+  if (scene === 'ready') return settled ? 'ready' : 'loading';
   if (scene === 'loading' || scene === 'done') return scene;
   return 'playing';
 };
@@ -391,6 +392,7 @@ export const videoMapPropsOf = (input: VideoMapInput): Pick<MapProps, 'facts'> &
   overlay: input.framing === 'insights' && input.boundary ? { kind: 'coverage', metres: COVERAGE_DEFAULT_METRES } : null,
   boundary: input.boundary,
   speed: input.speed,
+  leastStepSeconds: input.leastStepSeconds,
   camera: input.framing === 'timelapse' ? 'free' : 'follow',
   drift: true,
   streetLabels: false,

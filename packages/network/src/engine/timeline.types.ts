@@ -2,9 +2,9 @@ import type { LineId, StationId } from '@raillineage/schema/network.types';
 import type { LineSegment, StationRename, Step } from './engine.types';
 
 /** A step of one kind before the timeline numbers it: spread over a union, each kind its own. */
-type DraftOf<Kind> = Kind extends Step ? Omit<Kind, 'index' | 'planned'> : never;
+type DraftOf<Kind> = Kind extends Step ? Omit<Kind, 'index' | 'planned' | 'says'> : never;
 
-/** A step before the timeline numbers it, and marks it planned by its time. */
+/** A step before the timeline numbers it, marks it planned by its time, and gives it what a plan says of it. */
 export type StepDraft = DraftOf<Step>;
 
 /** A line at a station on a day: it opens, or closes, there. */

@@ -9,6 +9,7 @@ import {
   rideAtStation,
   rideEnded,
   rideStarted,
+  saidIn,
   sceneSoundsOf,
   stationsSound,
   stepSoundsOf,
@@ -91,6 +92,15 @@ describe('SoundUtils', () => {
     test("plays a line opening an octave under the melody's note, whatever its instrument, and any other sound as it is", () => {
       expect(toneOf('opens', 2, LINE_INSTRUMENTS[3]!).partials[0]?.hz).toBe((MELODY[2] ?? 0) / 2);
       expect(toneOf('closes', 5, FIRST)).toBe(SOUND_VOICES.closes.tone);
+    });
+  });
+
+  describe('saidIn', () => {
+    test('asks the recorder for a sentence at a time, as loud as a voice is heard, the rest of the score as it was', () => {
+      const score = emptyScore([lineId('red')]);
+      const said = saidIn(score, 'Red runs on.', 1200);
+      expect(said.cues).toEqual([{ atMs: 1200, says: 'Red runs on.', loudness: LOUDNESS.voice }]);
+      expect({ ...said, cues: [] }).toEqual(score);
     });
   });
 

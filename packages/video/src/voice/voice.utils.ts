@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { fileIn } from '../recorder/recorder.utils.ts';
-import { RESAMPLE_TAPS, VOICE } from './voice.constants.ts';
+import { RESAMPLE_TAPS, SENTENCES_ASKED, VOICE } from './voice.constants.ts';
 import type { Saying } from './voice.types.ts';
 
 /**
@@ -65,4 +65,23 @@ export const sayingOf = (args: string[], cwd: string): Saying => {
   const text = positionals.join(' ').trim();
   if (text === '') throw new Error('say a sentence');
   return { text, out: fileIn(values.out, 'say.wav', cwd) };
+};
+
+/**
+ * The sentences a request asks the length of, checked: each is said by the model, so nothing else
+ * reaches it.
+ *
+ * @param body - The request's body: `{ sentences: [...] }`.
+ * @returns The sentences, each once.
+ * @throws {Error} Saying what is wrong, for anything else.
+ */
+export const sentencesOf = (body: unknown): string[] => {
+  const given = typeof body === 'object' && body !== null ? (body as Record<string, unknown>).sentences : undefined;
+  if (!Array.isArray(given) || given.length > SENTENCES_ASKED.most) throw new TypeError(`say up to ${SENTENCES_ASKED.most} sentences`);
+  const sentences = given.map(sentence => {
+    if (typeof sentence !== 'string' || sentence.trim() === '' || sentence.length > SENTENCES_ASKED.longest)
+      throw new TypeError(`each sentence is words, up to ${SENTENCES_ASKED.longest} characters`);
+    return sentence;
+  });
+  return [...new Set(sentences)];
 };
