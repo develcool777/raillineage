@@ -151,12 +151,6 @@ export type PlanSection = {
    * plan's track between them (`Plan.track`), straight where it has none.
    */
   stations: StationId[];
-  /**
-   * What a video says as the section plays, in English, a sentence or two: where it runs and what for,
-   * as it was planned or, for a concept, as we draw it. A line's sections play as one, so theirs are
-   * said one after another, as it starts to draw.
-   */
-  says?: string;
 };
 
 /**
@@ -187,6 +181,12 @@ export type Plan = {
   status: PlanStatus;
   /** What it is, who drew it up and how far it got: shown on its card. */
   description?: string;
+  /**
+   * What a video says over it as it plays, in English, sentence by sentence, one after another from its
+   * start: the plan as a whole, who drew it up and how far it got, where its lines run and what for; the
+   * city's plan as it was planned, a concept's as we draw it, never the one for the other.
+   */
+  narration?: string[];
   lines?: Record<LineId, Line>;
   stations?: Record<StationId, Station>;
   sections: PlanSection[];

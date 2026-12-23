@@ -53,7 +53,14 @@ const changeOn = (date: string | null) => ({ time: date === null ? null : Date.p
  * @param status - How far it has got.
  * @returns The plan.
  */
-const planOf = (id: string, status: PlanStatus): PlanInfo => ({ id: planId(id), name: id, otherNames: [], status, facts: { stations: 0, km: 0, lines: [] } });
+const planOf = (id: string, status: PlanStatus): PlanInfo => ({
+  id: planId(id),
+  name: id,
+  otherNames: [],
+  status,
+  narration: [],
+  facts: { stations: 0, km: 0, lines: [] },
+});
 
 /** How long each scene that moves on by itself shows, ms. */
 const { title: TITLE_MS = 0, insights: INSIGHTS_MS = 0, overview: OVERVIEW_MS = 0, end: END_MS = 0 } = SCENE_MS;
@@ -303,9 +310,9 @@ describe('VideoUtils', () => {
   describe('videoMapPropsOf', () => {
     const facts = NetworkFacts.create(tinyNetwork());
     const size = { width: 1920, height: 1080 };
-    const input = { facts, size, viewMode: '3d' as const, speed: VIDEO_SPEED, leastStepSeconds: { 3: 7.5 }, boundary: AROUND_TINY };
+    const input = { facts, size, viewMode: '3d' as const, speed: VIDEO_SPEED, boundary: AROUND_TINY };
 
-    test("shows the network dark, seen as asked while it plays, following every change, never still, at the beat's pace, each change held for its sentence, without street names, each station by its own name first, a plan bold, framing clear of what lies over it", () => {
+    test("shows the network dark, seen as asked while it plays, following every change, never still, at the beat's pace, without street names, each station by its own name first, a plan bold, framing clear of what lies over it", () => {
       expect(videoMapPropsOf({ ...input, framing: 'playing' })).toEqual({
         facts,
         theme: 'dark',
@@ -313,7 +320,6 @@ describe('VideoUtils', () => {
         overlay: null,
         boundary: AROUND_TINY,
         speed: VIDEO_SPEED,
-        leastStepSeconds: { 3: 7.5 },
         camera: 'follow',
         drift: true,
         streetLabels: false,

@@ -5,5 +5,9 @@
  */
 export const VOICE_ROUTE = '/_video/voice';
 
-/** How long a change is held past the end of its sentence, seconds: a breath before the next one starts. */
-export const VOICE_TAIL_SECONDS = 0.6;
+/**
+ * How a plan's narration is spaced, seconds: from the plan's start to its first sentence, as its name
+ * comes in; a breath between one sentence and the next; and from its last to the plan's end at the
+ * soonest, so the words never run into what comes after.
+ */
+export const NARRATION_GAPS = { lead: 1.5, breath: 0.7, tail: 2 } as const;

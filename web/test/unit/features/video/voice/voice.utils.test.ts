@@ -1,32 +1,35 @@
 import { describe, expect, test } from 'vitest';
-import { changeAt } from '@test/support/factories/change.utils';
-import { VOICE_TAIL_SECONDS } from '~/features/video/voice/voice.constants';
-import { leastStepSecondsOf, sentencesSaidIn } from '~/features/video/voice/voice.utils';
+import { NARRATION_GAPS } from '~/features/video/voice/voice.constants';
+import { narratedPaceOf, narrationOf } from '~/features/video/voice/voice.utils';
 
 describe('VoiceUtils', () => {
-  /** A plan's changes: two lines that say something, the second said twice over, and one that says nothing. */
-  const CHANGES = [
-    changeAt(4, null, { says: 'Red runs on.' }),
-    changeAt(5, null),
-    changeAt(6, null, { says: 'Green comes.' }),
-    changeAt(7, null, { says: 'Green comes.' }),
-  ];
+  const { lead, breath, tail } = NARRATION_GAPS;
 
-  describe('sentencesSaidIn', () => {
-    test('says each sentence once, in the order they are said', () => {
-      expect(sentencesSaidIn(CHANGES)).toEqual(['Red runs on.', 'Green comes.']);
-      expect(sentencesSaidIn([changeAt(0, 1960)])).toEqual([]);
+  describe('narrationOf', () => {
+    test("says each sentence after the one before it and a breath, from just after the plan's start, and needs the plan to play until a while after the last", () => {
+      const narration = narrationOf(['Red runs on.', 'It reaches E.'], { 'Red runs on.': 4, 'It reaches E.': 3 });
+      expect(narration.said).toEqual([
+        { says: 'Red runs on.', atSeconds: lead },
+        { says: 'It reaches E.', atSeconds: lead + 4 + breath },
+      ]);
+      expect(narration.seconds).toBeCloseTo(lead + 4 + breath + 3 + tail);
+    });
+
+    test('needs nothing for no sentences, and no time for one whose length is not known', () => {
+      expect(narrationOf([], {})).toEqual({ said: [], seconds: 0 });
+      expect(narrationOf(['Red runs on.'], {}).seconds).toBe(lead + tail);
     });
   });
 
-  describe('leastStepSecondsOf', () => {
-    test('holds each change that says something as long as its sentence and a breath, by its index; one whose length is not known, for nothing', () => {
-      expect(leastStepSecondsOf(CHANGES, { 'Red runs on.': 3 })).toEqual({ 4: 3 + VOICE_TAIL_SECONDS });
-      expect(leastStepSecondsOf(CHANGES, { 'Red runs on.': 3, 'Green comes.': 2 })).toEqual({
-        4: 3 + VOICE_TAIL_SECONDS,
-        6: 2 + VOICE_TAIL_SECONDS,
-        7: 2 + VOICE_TAIL_SECONDS,
-      });
+  describe('narratedPaceOf', () => {
+    const narration = narrationOf(['Red runs on.'], { 'Red runs on.': 10 - lead - tail });
+
+    test('plays a plan at its own pace when its narration fits, and slows the whole of it when it would not, so it lasts as long', () => {
+      // 40 s at 1×, at 2× its pace of 1.5: 13.3 s, longer than the narration's 10.
+      expect(narratedPaceOf(1.5, 2, 40, narration)).toBe(1.5);
+      // 20 s at 1×, at 2×: 10 s at a pace of 1.
+      expect(narratedPaceOf(1.5, 2, 20, narration)).toBeCloseTo(1);
+      expect(narratedPaceOf(1.5, 2, 20, narrationOf([], {}))).toBe(1.5);
     });
   });
 });

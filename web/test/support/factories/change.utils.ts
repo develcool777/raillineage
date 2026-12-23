@@ -25,6 +25,5 @@ export const changeAt = (index: number, year: number | null, change: Partial<Nam
   badge: null,
   stations: [],
   stationNames: [],
-  says: null,
   ...change,
 });

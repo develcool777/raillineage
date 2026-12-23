@@ -32,10 +32,11 @@ A plan plays in its order, line by line: a line's sections go together and play 
 growing from an end, never from its middle one way and back, a branch after the way it leaves, built whole
 before the next, and its track unbroken, a section adding only stations on it before or after the
 sections laying it, never between (the schema refuses either).
-A section may say what a video says as it plays (`says`, in English, a sentence or two: where it
-runs and what for), the city's plan as it was planned, a concept's as we draw it, never the one for the
-other; a line's sections play as one, so theirs are said one after another as it starts to draw, and
-the video holds the line until they are said. A plan with none plays as before, with nothing said.
+A plan may say what a video says over it as it plays (`narration`, in English, sentence by sentence):
+the plan as a whole, who drew it up and how far it got, where its lines run and what for; the city's plan
+as it was planned, a concept's as we draw it, never the one for the other. The sentences are said one
+after another from the plan's start, whatever is drawn as each is said, and the plan is slowed, the whole
+of it evenly, if they would outlast it. A plan with none plays as before, with nothing said.
 A station's `infill` on a line is dated once the line runs there (dated after the line has left, it
 says the line never called there); its `closed` while the line runs there; its `suspended`, spells it
 closed for a while and reopened, each while the line runs there and calls, in order. The schema refuses

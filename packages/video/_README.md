@@ -98,8 +98,8 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
   words and the voice (`clipNameOf`), so a video recorded again says it the same, at once: an
   11-second sentence takes some 3 s to say, 0.1 s to take as kept. A sentence changed, or the voice, is
   said again. Sentences are said one at a time (`clipsOf`), as the model says one at once; a page asks
-  how long each takes (`secondsOf`, through the dev server: `voiceAnswerOf`), so it can hold its step
-  that long, and the sentence is kept by the time the recording says it.
+  how long each takes (`secondsOf`, through the dev server: `voiceAnswerOf`), so it can play long enough
+  to say them, and each sentence is kept by the time the recording says it.
 - **At video's rate.** Kokoro speaks at 24 kHz; each sentence is brought to the soundtrack's 48 by a
   windowed sinc (`resampledOf`), its pitch and its level kept, nothing added above it.
 - **Heard first.** `pnpm video:say "<sentence>"` says one into `videos/say.wav`, as a recording would:

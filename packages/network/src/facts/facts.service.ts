@@ -181,6 +181,7 @@ export class NetworkFacts {
       ...namesOf(plan),
       status: plan.status,
       ...(plan.description && { description: plan.description }),
+      narration: plan.narration ?? [],
       facts: planFacts(plan, buildPlan(network, id), has),
     }));
   }

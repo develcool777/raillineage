@@ -392,7 +392,6 @@ export const videoMapPropsOf = (input: VideoMapInput): Pick<MapProps, 'facts'> &
   overlay: input.framing === 'insights' && input.boundary ? { kind: 'coverage', metres: COVERAGE_DEFAULT_METRES } : null,
   boundary: input.boundary,
   speed: input.speed,
-  leastStepSeconds: input.leastStepSeconds,
   camera: input.framing === 'timelapse' ? 'free' : 'follow',
   drift: true,
   streetLabels: false,
