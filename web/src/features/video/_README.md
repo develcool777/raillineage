@@ -37,8 +37,9 @@ instrument, a year's tick under them, the chords and the hum their own; the scor
 page's clock from its start, and the page's handle gives them to the recorder (`sounds`), which makes
 them into the video's soundtrack and lays any music asked for under them (`pnpm video:record --music`).
 
-It says its plan (`voice/`), where the plan has a narration (`PlanInfo.narration`): as it opens, the
-store asks the dev server how long each sentence takes to say (`VOICE_ROUTE`, `modules/videoRecorder.ts`,
+It says its plan (`voice/`), where the plan has a narration (`PlanInfo.narration`), each name the city
+gives the sounds of marked with them (`NetworkFacts.pronunciations`, `@raillineage/video`'s `markedOf`),
+so the voice says it as the city does: as it opens, the store asks the dev server how long each sentence takes to say (`VOICE_ROUTE`, `modules/videoRecorder.ts`,
 which says each in the videos' voice, `@raillineage/video`'s `Voice`, and keeps it for the recording); it
 is ready only once they have come, and stays loading if they cannot, so a video meant to say its plan is
 never recorded without it. As the plan starts, it asks the recorder for each sentence, one after another

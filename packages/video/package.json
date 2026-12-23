@@ -22,7 +22,8 @@
     "./jobs.types": "./src/jobs/jobs.types.ts",
     "./jobs.utils": "./src/jobs/jobs.utils.ts",
     "./requests.utils": "./src/requests/requests.utils.ts",
-    "./voice.service": "./src/voice/voice.service.ts"
+    "./voice.service": "./src/voice/voice.service.ts",
+    "./voice.utils": "./src/voice/voice.utils.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^3.8.1",

@@ -1,34 +1,53 @@
-import type { KokoroTTS } from 'kokoro-js';
+import type { RawAudio } from '@huggingface/transformers';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SAMPLE_RATE } from '../recorder/recorder.constants.ts';
 import { CLIPS_FOLDER, MODEL_FOLDER, VOICE } from './voice.constants.ts';
 import type { Speaker } from './voice.types.ts';
-import { clipNameOf, resampledOf } from './voice.utils.ts';
+import { clipNameOf, phonemesOf, piecesOf, resampledOf, unknownSoundsOf } from './voice.utils.ts';
+
+/** The voice's model, loaded: its sounds, how it reads words into them, and how it says them. */
+type Kokoro = { sounds: ReadonlySet<string>; phonemize: (words: string) => Promise<string>; say: (phonemes: string) => Promise<RawAudio> };
 
 /**
  * The voice's model, loaded: its runtime imported, its files fetched into `MODEL_FOLDER` the first time.
  *
- * @returns The model.
+ * @returns The model, and how it reads words, as its own voice does (American English for `af_heart`).
  */
-const kokoroOf = async (): Promise<KokoroTTS> => {
+const kokoroOf = async (): Promise<Kokoro> => {
   const [kokoro, transformers] = await Promise.all([import('kokoro-js'), import('@huggingface/transformers')]);
   transformers.env.cacheDir = MODEL_FOLDER;
-  return kokoro.KokoroTTS.from_pretrained(VOICE.model, { dtype: VOICE.dtype, device: 'cpu' });
+  const model = await kokoro.KokoroTTS.from_pretrained(VOICE.model, { dtype: VOICE.dtype, device: 'cpu' });
+  return {
+    sounds: new Set(model.tokenizer.model.vocab),
+    phonemize: words => kokoro.phonemize(words, model._validate_voice(VOICE.name)),
+    say: async phonemes => {
+      // As the model's own `generate` reads them: the sounds' ids, the sentence's ends marked.
+      const { input_ids: ids } = model.tokenizer._call(phonemes, { truncation: true });
+      if (!(ids instanceof transformers.Tensor)) throw new TypeError('the voice read the sounds into no tensor');
+      return model.generate_from_ids(ids, { voice: VOICE.name });
+    },
+  };
 };
 
 /**
  * The videos' voice, Kokoro (`VOICE`), run here on the CPU: its model loaded when the first sentence is
- * asked, and only then, so a video with nothing said never loads it.
+ * asked, and only then, so a video with nothing said never loads it. A sentence is said as the model's
+ * own `generate` says it, its words read into the voice's phonemes and said from them, except that a
+ * name given by its sounds (`SOUNDS_MARK`) is said as given.
  *
  * @returns What says a sentence in it.
+ * @throws {Error} For a name given a sound the voice has not, which it would leave out.
  */
 const kokoroSpeaker = (): Speaker => {
-  let loaded: Promise<KokoroTTS> | null = null;
+  let loaded: Promise<Kokoro> | null = null;
   return async text => {
     loaded ??= kokoroOf();
-    const model = await loaded;
-    const said = await model.generate(text, { voice: VOICE.name });
+    const { sounds, phonemize, say } = await loaded;
+    const pieces = piecesOf(text);
+    const unknown = unknownSoundsOf(pieces, sounds);
+    if (unknown.length > 0) throw new Error(`the voice has no sound ${unknown.join(' ')}, given in "${text}"`);
+    const said = await say(await phonemesOf(pieces, phonemize));
     return { samples: said.audio, sampleRate: said.sampling_rate };
   };
 };

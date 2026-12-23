@@ -224,6 +224,13 @@ describe('NetworkFacts', () => {
     expect(facts.plans().map(plan => plan.narration)).toEqual([['The city plans it.', 'It runs on to E.'], ...others.map(() => [])]);
   });
 
+  test("gives how the videos' voice says the city's names, and nothing for a city that gives none", () => {
+    const network = tinyNetwork();
+    expect(NetworkFacts.create(network, { today: TODAY }).pronunciations()).toEqual({});
+    network.pronunciations = { Gocław: 'ɡˈɔtswɑf' };
+    expect(NetworkFacts.create(network, { today: TODAY, plan: planId('extension') }).pronunciations()).toEqual({ Gocław: 'ɡˈɔtswɑf' });
+  });
+
   test('sums the network up as stored, whichever plan is built', () => {
     expect(factsOf(planId('extension')).summary()).toEqual(factsOf().summary());
     expect(factsOf().summary()).toMatchObject({ plans: keysOf(tinyNetwork().plans ?? {}).length, planOnly: false });

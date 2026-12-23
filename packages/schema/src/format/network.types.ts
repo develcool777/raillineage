@@ -214,4 +214,10 @@ export type Network = {
   transfers?: Transfer[];
   /** Its plans, by id: none is part of the network until chosen (see `buildPlan`). */
   plans?: Record<PlanId, Plan>;
+  /**
+   * How the videos' voice says the names its plans' narration uses (`Plan.narration`), by the name as
+   * written there: in the voice's own phonemes, an English speaker's sounds for the city's own word
+   * (`Gocław`: `ɡˈɔtswɑf`). A name not here is read as English is.
+   */
+  pronunciations?: Record<string, string>;
 };

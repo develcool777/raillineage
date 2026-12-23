@@ -60,6 +60,10 @@ patchedDependencies:
   # Static mutants switched on before any test imports their module, also when a run names its tests
   # (stryker-js#6144), as in dataroom-ui.
   '@stryker-mutator/core@10.1.1': patches/@stryker-mutator__core@10.1.1.patch
+  # Exports its own `phonemize`, which `generate` says a sentence through, so a sentence whose names are
+  # given by their sounds is said as the rest of it would be (`@raillineage/video`'s `Voice`). Its files
+  # are minified to a line each, which the patch replaces whole: it adds one export to each.
+  'kokoro-js@1.2.1': patches/kokoro-js@1.2.1.patch
 
 # Security: GHSA-gcqx-w48m-w2h4 (deepmerge, low) names 4.3.2 as patched, but npm's latest is 4.3.1:
 # there is nothing to override to. Reached only through Nitro's bundler, `@rollup/plugin-node-resolve`,

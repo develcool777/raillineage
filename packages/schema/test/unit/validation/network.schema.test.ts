@@ -138,6 +138,16 @@ describe('NetworkSchema', () => {
     expect(problemsOf(network)).toEqual(['Too small: expected string to have >=1 characters']);
   });
 
+  test("accepts how the videos' voice says a name, and refuses a name or its sounds left blank", () => {
+    const network = plannedNetwork();
+    network.pronunciations = { Gocław: 'ɡˈɔtswɑf' };
+    expect(problemsOf(network)).toEqual([]);
+    network.pronunciations = { Gocław: ' ' };
+    expect(problemsOf(network)).toEqual(['Too small: expected string to have >=1 characters']);
+    network.pronunciations = { ' ': 'ɡˈɔtswɑf' };
+    expect(problemsOf(network)).toEqual(['Invalid key in record']);
+  });
+
   test('refuses a segment saying its lines are all on one track: that is said by saying nothing', () => {
     const one = plannedNetwork();
     one.segments[0]!.tracks = [['red']];
