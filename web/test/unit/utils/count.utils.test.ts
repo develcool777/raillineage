@@ -3,9 +3,12 @@ import { describe, expect, test } from 'vitest';
 import { COUNT_MS, LEAST_BLUR, MOST_BLUR, SHUTTER_MS } from '~/constants/count.constants';
 import type { Count, Counting, Reel, ReelMark } from '~/utils/count.types';
 import {
+  allRestingOn,
   countedAt,
   countedOnTo,
+  countingsOnTo,
   countOf,
+  countsOf,
   datePartsOf,
   dayReelOf,
   monthReelOf,
@@ -13,6 +16,7 @@ import {
   restingOn,
   shareNumberOf,
   spokenCount,
+  stillCounting,
   wordWidthOf,
 } from '~/utils/count.utils';
 import { formatShare } from '~/utils/format.utils';
@@ -136,6 +140,24 @@ describe('CountUtils', () => {
       expect(spokenCount({ now: 1960, before: 1960 }, { decimals: 0, grouped: true })).toBe('1,960');
       expect(spokenCount({ now: 1960, before: 1960 }, { decimals: 0, grouped: false })).toBe('1960');
       expect(spokenCount({ now: 1234.4, before: 1200 }, { decimals: 1, grouped: true })).toBe('123.4');
+    });
+  });
+
+  describe('countingsOnTo', () => {
+    test('leaves them as they are while none comes to another whole number', () => {
+      const countings = allRestingOn({ day: 10, year: 1975 });
+      expect(countingsOnTo(countings, { day: 10.2, year: 1975 }, 100)).toBe(countings);
+    });
+
+    test('starts those that change together on the one clock, landing together, and rests the rest', () => {
+      const countings = countingsOnTo(allRestingOn({ day: 10, month: 5, year: 1975 }), { day: 5000, month: 170, year: 1975 }, 100);
+      expect(countings.day.startedAt).toBe(100);
+      expect(countings.month.startedAt).toBe(100);
+      expect(countings.year).toEqual(restingOn(1975));
+      expect(stillCounting(countings, 100 + COUNT_MS - 1)).toBe(true);
+      expect(stillCounting(countings, 100 + COUNT_MS)).toBe(false);
+      const { day, month, year } = countsOf(countings, 100 + COUNT_MS);
+      expect([day.now, month.now, year.now]).toEqual([5000, 170, 1975]);
     });
   });
 

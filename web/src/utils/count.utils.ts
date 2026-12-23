@@ -1,3 +1,4 @@
+import { entriesOf, fromEntriesOf } from '@raillineage/core/collection.utils';
 import { DAY_MS, MONTH_NAMES } from '@raillineage/core/date.utils';
 import { BLUR_PER_DIGIT, COUNT_MS, LEAST_BLUR, MOST_BLUR, SHUTTER_MS } from '~/constants/count.constants';
 import type { Count, Counting, DateParts, Reel, ReelMark, ReelNumber, WordReel } from '~/utils/count.types';
@@ -54,6 +55,54 @@ export const countedOnTo = (counting: Counting, value: number, time: number): Co
   if (to === counting.to) return counting;
   return { from: countedAt(counting.from, counting.to, time - counting.startedAt, COUNT_MS), to, startedAt: time };
 };
+
+/**
+ * Numbers resting on their values, as they are first told them: nothing to count from.
+ *
+ * @param values - Each one's value.
+ * @returns Each one, long landed.
+ */
+export const allRestingOn = <Part extends string>(values: Readonly<Record<Part, number>>): Readonly<Record<Part, Counting>> =>
+  fromEntriesOf(entriesOf(values).map(([part, value]) => [part, restingOn(value)]));
+
+/**
+ * Numbers told new values together, a date's parts: each counts on from where it is to its own
+ * (`countedOnTo`) on the one clock, so those that change start together and land together, and those
+ * that do not rest.
+ *
+ * @param countings - How each counts now.
+ * @param values - Each one's new value.
+ * @param time - The page's clock, ms.
+ * @returns How they count from now: the same, if none comes to another whole number.
+ */
+export const countingsOnTo = <Part extends string>(
+  countings: Readonly<Record<Part, Counting>>,
+  values: Readonly<Record<Part, number>>,
+  time: number,
+): Readonly<Record<Part, Counting>> => {
+  const next = entriesOf(values).map(([part, value]) => [part, countedOnTo(countings[part], value, time)] as const);
+  return next.every(([part, counting]) => counting === countings[part]) ? countings : fromEntriesOf(next);
+};
+
+/**
+ * Numbers as they count this frame (`countOf`).
+ *
+ * @param countings - How each counts.
+ * @param time - The page's clock, ms.
+ * @returns Each one's count.
+ */
+export const countsOf = <Part extends string>(countings: Readonly<Record<Part, Counting>>, time: number): Readonly<Record<Part, Count>> =>
+  fromEntriesOf(entriesOf(countings).map(([part, { from, to, startedAt }]) => [part, countOf(from, to, time - startedAt)]));
+
+/**
+ * Whether any of the numbers is still on its way, so another frame is wanted.
+ *
+ * @param countings - How each counts.
+ * @param time - The page's clock, ms.
+ * @returns `true` until the last has landed.
+ */
+export const stillCounting = <Part extends string>(countings: Readonly<Record<Part, Counting>>, time: number): boolean =>
+  entriesOf(countings).some(([, { startedAt }]) => time - startedAt < COUNT_MS);
 
 /**
  * A number on reels as it is read out: what it comes to, its thousands parted unless it is one, as a

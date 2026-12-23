@@ -1,8 +1,8 @@
 <template>
-  <!-- A number on reels that counts to each new value (`CountingValue`). -->
-  <CountingValue v-slot="{ count }" :value>
-    <ReelNumber :count :decimals :ungrouped />
-  </CountingValue>
+  <!-- A number on reels that counts to each new value (`CountingValues`). -->
+  <CountingValues v-slot="{ counts }" :values="{ value }">
+    <ReelNumber :count="counts.value" :decimals :ungrouped />
+  </CountingValues>
 </template>
 
 <script setup lang="ts">
