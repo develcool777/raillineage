@@ -154,8 +154,6 @@ export const mapPropsOf = (input: MapPropsInput): MapProps => ({
   overlay: input.overlay,
   boundary: input.boundary,
   speed: input.player.speed,
-  // The explorer lays nothing over a change that it must wait for.
-  leastStepSeconds: {},
   camera: input.player.camera,
   // The camera keeps still between changes: whoever watches may be about to move it.
   drift: false,

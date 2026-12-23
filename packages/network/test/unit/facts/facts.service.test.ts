@@ -216,6 +216,14 @@ describe('NetworkFacts', () => {
     expect(facts.plans().map(plan => plan.otherNames)).toEqual([['Продовження'], ...others.map(() => [])]);
   });
 
+  test('gives a plan what a video says over it, sentence by sentence, and a plan with none nothing', () => {
+    const network = tinyNetwork();
+    const [first, ...others] = keysOf(network.plans ?? {});
+    network.plans![first!] = { ...network.plans![first!]!, narration: ['The city plans it.', 'It runs on to E.'] };
+    const facts = NetworkFacts.create(network, { today: TODAY });
+    expect(facts.plans().map(plan => plan.narration)).toEqual([['The city plans it.', 'It runs on to E.'], ...others.map(() => [])]);
+  });
+
   test('sums the network up as stored, whichever plan is built', () => {
     expect(factsOf(planId('extension')).summary()).toEqual(factsOf().summary());
     expect(factsOf().summary()).toMatchObject({ plans: keysOf(tinyNetwork().plans ?? {}).length, planOnly: false });

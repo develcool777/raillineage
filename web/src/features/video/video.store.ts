@@ -5,6 +5,7 @@ import { namesLed } from '@raillineage/network/names.utils';
 import { CHANGE_PLAYS } from '@raillineage/renderer/animation.constants';
 import type { TransitMap } from '@raillineage/renderer/transitMap.service';
 import type { Credit, TimeState, ViewMode } from '@raillineage/renderer/transitMap.types';
+import { freePlaybackSeconds } from '@raillineage/renderer/transitMap.utils';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { LineId, Network } from '@raillineage/schema/network.types';
 import { defineStore } from 'pinia';
@@ -38,7 +39,7 @@ import {
   videoScriptOf,
 } from '~/features/video/video.utils';
 import { VOICE_ROUTE } from '~/features/video/voice/voice.constants';
-import { leastStepSecondsOf, sentencesSaidIn } from '~/features/video/voice/voice.utils';
+import { narratedPaceOf, narrationOf } from '~/features/video/voice/voice.utils';
 import type { NamedChange } from '~/utils/changes.types';
 import { namedChangeOf } from '~/utils/changes.utils';
 import { fetchAskedBoundary } from '~/utils/city.utils';
@@ -60,9 +61,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const facts = shallowRef<NetworkFacts | null>(null);
   /** The video, beat by beat, once opened. */
   const script = shallowRef<VideoBeat[]>([]);
-  /** The city's network with the plan the script plays laid on it, made once as it opens, its sentences known before it starts; `null` for none. */
-  const scriptPlanFacts = shallowRef<NetworkFacts | null>(null);
-  /** How long each sentence the plan says takes to say, seconds by its words, once the dev server has said them. */
+  /** How long each sentence of the plan's narration takes to say, seconds by its words, once the dev server has said them. */
   const spoken = shallowRef<Readonly<Record<string, number>>>({});
   /** The sentences whose lengths were asked for: an answer for any others is dropped. */
   const voiceAsked = shallowRef<readonly string[] | null>(null);
@@ -121,10 +120,21 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   });
   /** That plan's id, which the beats that play it share; `null` while none is laid on. */
   const planId = computed(() => beat.value?.plan?.id ?? null);
-  /** The city's network with that plan laid on it, made once as the video opens, for the beats that share it; `null` while none is. */
-  const planFacts = computed(() => (planId.value === null ? null : scriptPlanFacts.value));
-  /** How long each change the map plays is held at least, for its sentence to be said over it: the plan's, while it plays. */
-  const leastStepSeconds = computed(() => (planFacts.value ? leastStepSecondsOf(planFacts.value.changes(), spoken.value) : {}));
+  /** The city's network with that plan laid on it, made once for the beats that share it; `null` while none is. */
+  const planFacts = computed(() => (network.value && planId.value ? markRaw(NetworkFacts.create(network.value, { plan: planId.value })) : null));
+  /** The sentences the video says over the plan it plays (`PlanInfo.narration`); none for no plan, or one that says nothing. */
+  const sentences = computed(() => script.value.find(each => each.plan)?.plan?.narration ?? []);
+  /** When each of them is said, and how long the plan must play for them, once their lengths are known. */
+  const narration = computed(() => narrationOf(sentences.value, spoken.value));
+  /**
+   * How fast the beat plays, times the speed asked: its own pace; the plan's, slowed evenly if its
+   * narration would outlast it (`narratedPaceOf`), measured only for a plan that says something.
+   */
+  const pace = computed(() => {
+    const own = beat.value?.pace ?? 1;
+    if (scene.value !== 'plan' || narration.value.seconds === 0 || !planFacts.value) return own;
+    return narratedPaceOf(own, speed.value, freePlaybackSeconds(planFacts.value, viewMode.value), narration.value);
+  });
   /** The network the map shows: with the beat's plan laid on it, or today's. */
   const shown = computed(() => planFacts.value ?? facts.value);
   /** What the map shows, once there is a network. */
@@ -134,8 +144,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
           facts: shown.value,
           size: size.value,
           viewMode: viewMode.value,
-          speed: speed.value * (beat.value?.pace ?? 1),
-          leastStepSeconds: leastStepSeconds.value,
+          speed: speed.value * pace.value,
           framing: framing.value,
           boundary: boundary.value,
         })
@@ -220,6 +229,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
       }
       case 'plan': {
         if (planFacts.value) map.value?.play(planFacts.value.playheads.start());
+        for (const { says, atSeconds } of narration.value.said) play((cues, atMs) => saidIn(cues, says, atMs + atSeconds * 1000));
         return;
       }
       case 'insights':
@@ -240,7 +250,6 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     network.value = null;
     facts.value = null;
     script.value = [];
-    scriptPlanFacts.value = null;
     spoken.value = {};
     voiceAsked.value = null;
     voiceSettled.value = false;
@@ -282,15 +291,15 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
    * none to ask, it is settled at once. One it cannot have is thrown, for the recorder to say, and the
    * video stays loading: a video meant to say its plan is never recorded without it.
    *
-   * @param sentences - The sentences.
+   * @param said - The sentences.
    * @throws {Error} For the dev server failing to say them.
    */
-  const LOAD_VOICE = async (sentences: readonly string[]) => {
-    voiceAsked.value = sentences;
-    voiceSettled.value = sentences.length === 0;
-    if (sentences.length === 0) return;
-    const answer = await $fetch<{ seconds: Record<string, number> }>(VOICE_ROUTE, { method: 'POST', body: { sentences } });
-    if (voiceAsked.value !== sentences) return;
+  const LOAD_VOICE = async (said: readonly string[]) => {
+    voiceAsked.value = said;
+    voiceSettled.value = said.length === 0;
+    if (said.length === 0) return;
+    const answer = await $fetch<{ seconds: Record<string, number> }>(VOICE_ROUTE, { method: 'POST', body: { sentences: said } });
+    if (voiceAsked.value !== said) return;
     spoken.value = answer.seconds;
     voiceSettled.value = true;
   };
@@ -311,10 +320,8 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     size.value = opening.size;
     viewMode.value = opening.viewMode;
     speed.value = historySpeedOf(cut.value, opening, facts.value);
-    const played = script.value.find(each => each.plan)?.plan;
-    scriptPlanFacts.value = played ? markRaw(NetworkFacts.create(opening.network, { plan: played.id })) : null;
     void LOAD_BOUNDARY(opening.outline);
-    void LOAD_VOICE(sentencesSaidIn(scriptPlanFacts.value?.changes() ?? []));
+    void LOAD_VOICE(sentences.value);
   };
   /**
    * Takes the map, once it is made.
@@ -378,8 +385,6 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     const played = shown.value;
     if (step && played) {
       stationsShown.value = 0;
-      const { says } = step;
-      if (says !== null && playing.value) play((cues, atMs) => saidIn(cues, says, atMs));
       caption.value = namedChangeOf(played, step, VIDEO_NAME_LEAD);
       captionShownAt.value = now.value;
       captionGoneAt.value = null;
@@ -410,7 +415,6 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     network,
     facts,
     script,
-    scriptPlanFacts,
     spoken,
     voiceAsked,
     voiceSettled,
@@ -440,7 +444,9 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     framing,
     plan,
     planFacts,
-    leastStepSeconds,
+    sentences,
+    narration,
+    pace,
     shown,
     mapProps,
     layers,

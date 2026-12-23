@@ -204,6 +204,7 @@ describe('PanelUtils', () => {
       name: 'Extension',
       otherNames: [],
       status: 'planned',
+      narration: [],
       facts: { stations: 2, km: 1.6, lines: [{ id: lineId('red'), name: 'Red', otherNames: [], color: { light: '#ff0000', dark: '#ff6666' } }] },
     };
 

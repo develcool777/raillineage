@@ -12,7 +12,7 @@ describe('PlayerUtils', () => {
     test('draws each change at the pace of the view the props say as it starts, at the speed they say', () => {
       const facts = NetworkFacts.create(tinyNetwork());
       const engine = engineOf(facts);
-      const props: Pick<MapProps, 'speed' | 'leastStepSeconds' | 'viewMode'> = { speed: 2, leastStepSeconds: {}, viewMode: '3d' };
+      const props: Pick<MapProps, 'speed' | 'viewMode'> = { speed: 2, viewMode: '3d' };
       const player = playerOf(engine, () => props);
       expect(player.speed).toBe(2);
       player.play(facts.playheads.start());

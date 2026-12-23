@@ -37,14 +37,15 @@ instrument, a year's tick under them, the chords and the hum their own; the scor
 page's clock from its start, and the page's handle gives them to the recorder (`sounds`), which makes
 them into the video's soundtrack and lays any music asked for under them (`pnpm video:record --music`).
 
-It says its plan (`voice/`), where the plan's sections say something (`PlanSection.says`, on the first
-change of each line, `ChangeInfo.says`): as it opens, the store lays its plan on the network once and
-asks the dev server how long each sentence takes to say (`VOICE_ROUTE`, `modules/videoRecorder.ts`, which
-says each in the videos' voice, `@raillineage/video`'s `Voice`, and keeps it for the recording); it is
-ready only once they have come, and stays loading if they cannot, so a video meant to say its plan is
-never recorded without it. While the plan plays, each change that says something is held for its
-sentence and a breath (`leastStepSecondsOf`, the map's `leastStepSeconds`), and asks the recorder for the
-sentence as it starts (`saidIn`, a `SpokenCue`), which says it, every other sound lowered under it.
+It says its plan (`voice/`), where the plan has a narration (`PlanInfo.narration`): as it opens, the
+store asks the dev server how long each sentence takes to say (`VOICE_ROUTE`, `modules/videoRecorder.ts`,
+which says each in the videos' voice, `@raillineage/video`'s `Voice`, and keeps it for the recording); it
+is ready only once they have come, and stays loading if they cannot, so a video meant to say its plan is
+never recorded without it. As the plan starts, it asks the recorder for each sentence, one after another
+with a breath between (`narrationOf`, `saidIn`, a `SpokenCue` each), which says them, every other sound
+lowered under them, whatever is drawn meanwhile: the words are about the plan as a whole, never one
+change's. If they would outlast the plan at its own pace, the whole plan plays slower, evenly, until they
+fit (`narratedPaceOf`); no change is held for them.
 
 Numbers roll on the app's reels, and there is one clock: a recorder replaces `performance.now` and
 `requestAnimationFrame`, and the store's frames and `CountingNumber` both read them. So the year card is
@@ -67,7 +68,7 @@ the panel mounts, long before it shows.
 | `components/`                | The frame, and what shows over the map: title, minimap, year, caption, the plan's name, the end cards                                                                              |
 | `insights/insights.utils.ts` | The panels' numbers, asked of the network, and how each panel comes in                                                                                                             |
 | `sound/sound.utils.ts`       | The score: which sounds a scene and a change make, a melody's note on a line's instrument, the hum under a line growing, when one is heard again; `sound.constants.ts` their tones |
-| `voice/voice.utils.ts`       | The plan's sentences, each once, and how long each change that says one is held                                                                                                    |
+| `voice/voice.utils.ts`       | The plan's narration: when each sentence is said, and how fast the plan plays for all of them                                                                                      |
 | `insights/components/`       | The panels, a column each side; their charts are the app's own (`components/ui/`), as the explorer's                                                                               |
 | `record/`                    | The setup page's (`/<city>/video/`): its preview framed, every setting, Record and how the recording goes                                                                          |
 

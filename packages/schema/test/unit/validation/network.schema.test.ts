@@ -43,14 +43,6 @@ describe('NetworkSchema', () => {
     expect(problemsOf(network)).toEqual([]);
   });
 
-  test('accepts a section that says what a video says as it plays, and refuses one that says nothing', () => {
-    const network = plannedNetwork();
-    network.plans!.extension!.sections[0]!.says = 'Red runs on to D.';
-    expect(problemsOf(network)).toEqual([]);
-    network.plans!.extension!.sections[0]!.says = '  ';
-    expect(problemsOf(network)).toHaveLength(1);
-  });
-
   test("reports the network's own problems once, not again for each plan", () => {
     const network = plannedNetwork();
     network.transfers = [{ stationA: 'a', stationB: 'nowhere' }];
@@ -134,6 +126,16 @@ describe('NetworkSchema', () => {
       'expected #rrggbb',
       'Too small: expected string to have >=1 characters',
     ]);
+  });
+
+  test("accepts a plan's narration, sentence by sentence, and refuses one with no sentence or a blank one", () => {
+    const network = plannedNetwork();
+    network.plans!.extension!.narration = ['The city plans it.', 'It runs on to D.'];
+    expect(problemsOf(network)).toEqual([]);
+    network.plans!.extension!.narration = [];
+    expect(problemsOf(network)).toEqual(['Too small: expected array to have >=1 items']);
+    network.plans!.extension!.narration = ['The city plans it.', '  '];
+    expect(problemsOf(network)).toEqual(['Too small: expected string to have >=1 characters']);
   });
 
   test('refuses a segment saying its lines are all on one track: that is said by saying nothing', () => {

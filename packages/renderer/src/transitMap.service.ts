@@ -283,9 +283,8 @@ export class TransitMap {
       selectedStation: () => this.playback.select(this.props.current.selectedStation),
       overlay: () => this.playback.drawOverlay(),
       boundary: () => this.playback.drawOverlay(),
-      // The player reads them each time its clock moves.
+      // The player reads it each time its clock moves.
       speed: () => {},
-      leastStepSeconds: () => {},
       // The camera reads it each time it frames; a change waits as long as the camera's move to it
       // takes, a free camera's none (`Playback.focusActive`).
       camera: () => {},

@@ -72,9 +72,10 @@ const planSchema = z.object({
   names: names.exactOptional(),
   status: z.enum(['under-construction', 'planned', 'proposed', 'concept', 'abandoned']),
   description: z.string().min(1).exactOptional(),
+  narration: z.array(z.string().trim().min(1)).min(1).exactOptional(),
   lines: z.record(lineId, lineSchema).exactOptional(),
   stations: z.record(stationId, stationSchema).exactOptional(),
-  sections: z.array(z.object({ line: lineId, stations: z.array(stationId).min(2), says: z.string().trim().min(1).exactOptional() })),
+  sections: z.array(z.object({ line: lineId, stations: z.array(stationId).min(2) })),
   track: z.array(z.object({ stationA: stationId, stationB: stationId, coordinates: z.array(lngLat).min(2) })).exactOptional(),
   transfers: z.array(transferSchema).exactOptional(),
 });

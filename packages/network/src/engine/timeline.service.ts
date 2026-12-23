@@ -292,15 +292,14 @@ export class Timeline {
    */
   private addStep(draft: StepDraft): number {
     const index = this.steps.length;
-    this.steps.push({ ...draft, index, planned: draft.time === Infinity, says: null });
+    this.steps.push({ ...draft, index, planned: draft.time === Infinity });
     return index;
   }
 
   /**
    * A plan's steps. First what is closed with no return dated comes back, as a plan is laid on the
    * network whole. Then each plan line's, in the plan's order, its sections (which come together) as one:
-   * its new track, grown as a day's openings grow; then its stations on existing track. What its
-   * sections say goes on the first of them, said in their order, as the line starts to draw.
+   * its new track, grown as a day's openings grow; then its stations on existing track.
    *
    * @param undated - The returns from spells nobody has dated, if any.
    */
@@ -318,7 +317,6 @@ export class Timeline {
       else lines.push({ line: section.line, positions: [position] });
     }
     for (const { line, positions } of lines) {
-      const first = this.steps.length;
       this.addOpenSteps(
         Infinity,
         positions.flatMap(position => bySection.get(position) ?? []),
@@ -329,9 +327,6 @@ export class Timeline {
         Infinity,
         positions.flatMap(position => required(this.index.sections[position], `section ${position}`).infills.map(station => ({ station, line }))),
       );
-      const said = positions.flatMap(position => this.index.sections[position]?.says ?? []);
-      const step = this.steps[first];
-      if (step && said.length > 0) this.steps[first] = { ...step, says: said.join(' ') };
     }
   }
 

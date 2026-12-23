@@ -2,6 +2,7 @@ import { keysOf } from '@raillineage/core/collection.utils';
 import { required } from '@raillineage/core/required.utils';
 import { AROUND_TINY } from '@raillineage/network/testing/boundaries';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { freePlaybackSeconds } from '@raillineage/renderer/transitMap.utils';
 import type { Network } from '@raillineage/schema/network.types';
 import { lineId } from '@raillineage/schema/testing/ids';
 import { createPinia, setActivePinia } from 'pinia';
@@ -15,7 +16,7 @@ import { OPENING_REVEAL_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED, WHOLE_FIT_MS
 import { useVideoStore } from '~/features/video/video.store';
 import type { VideoSize } from '~/features/video/video.types';
 import { historySpeedOf, openingStationOf } from '~/features/video/video.utils';
-import { VOICE_ROUTE, VOICE_TAIL_SECONDS } from '~/features/video/voice/voice.constants';
+import { NARRATION_GAPS, VOICE_ROUTE } from '~/features/video/voice/voice.constants';
 
 /** How long each scene that moves on by itself shows, ms. */
 const { title: TITLE_MS = 0, insights: INSIGHTS_MS = 0, overview: OVERVIEW_MS = 0, end: END_MS = 0, outro: OUTRO_MS = 0 } = SCENE_MS;
@@ -270,11 +271,10 @@ describe('VideoStore', () => {
     expect(store.time).toMatchObject({ cursor: store.planFacts?.playheads.start().cursor, playing: true, atRest: false });
   });
 
-  test("asks how long its plan's sentences take to say before it is ready, holds each change that says one that long and a breath, and says it as the change starts", async () => {
+  test("asks how long its plan's narration takes to say before it is ready, says it sentence by sentence from the plan's start, and slows the whole plan evenly to say it all", async () => {
     const network = tinyNetwork();
     const named = required(keysOf(network.plans ?? {})[0], 'a plan');
-    const laid = required(network.plans?.[named], 'the plan');
-    laid.sections = laid.sections.map((section, place) => (place === 0 ? { ...section, says: 'Red runs on.' } : section));
+    required(network.plans?.[named], 'the plan').narration = ['Red runs on.', 'It reaches E.'];
     setActivePinia(createPinia());
     const asked: { url: string; options: unknown }[] = [];
     let answer: (seconds: Record<string, number>) => void = () => {};
@@ -291,18 +291,25 @@ describe('VideoStore', () => {
     store.MAP_READY();
     await expect.poll(() => store.outlineSettled).toBe(true);
     expect(store.pageState).toBe('loading');
-    expect(asked).toEqual([{ url: VOICE_ROUTE, options: { method: 'POST', body: { sentences: ['Red runs on.'] } } }]);
-    answer({ 'Red runs on.': 4 });
+    expect(asked).toEqual([{ url: VOICE_ROUTE, options: { method: 'POST', body: { sentences: ['Red runs on.', 'It reaches E.'] } } }]);
+    answer({ 'Red runs on.': 4, 'It reaches E.': 3 });
     await expect.poll(() => store.pageState).toBe('ready');
     store.START();
-    store.beatIndex = store.script.findIndex(beat => beat.scene === 'plan');
-    const said = required(
-      store.planFacts?.changes().find(change => change.says !== null),
-      'the change that says it',
-    );
-    expect(store.mapProps?.leastStepSeconds).toEqual({ [said.index]: 4 + VOICE_TAIL_SECONDS });
-    store.SET_STEP(said);
-    expect(store.score.cues).toContainEqual({ atMs: 0, says: 'Red runs on.', loudness: LOUDNESS.voice });
+    store.TICK(TITLE_MS);
+    store.END_PLAYBACK();
+    store.TICK(TITLE_MS + OVERVIEW_MS);
+    const planAt = TITLE_MS + OVERVIEW_MS + INSIGHTS_MS;
+    store.TICK(planAt);
+    expect(store.scene).toBe('plan');
+    const { lead, breath } = NARRATION_GAPS;
+    expect(store.score.cues.filter(cue => 'says' in cue)).toEqual([
+      { atMs: planAt + lead * 1000, says: 'Red runs on.', loudness: LOUDNESS.voice },
+      { atMs: planAt + (lead + 4 + breath) * 1000, says: 'It reaches E.', loudness: LOUDNESS.voice },
+    ]);
+    // So short a plan, played at its own pace, would be over before the words are: it is slowed until they fit.
+    const playSeconds = freePlaybackSeconds(required(store.planFacts ?? undefined, 'the plan laid'), '3d');
+    expect(playSeconds / (2 * VIDEO_PLAN_PACE)).toBeLessThan(store.narration.seconds);
+    expect(playSeconds / (store.mapProps?.speed ?? 0)).toBeCloseTo(store.narration.seconds);
     vi.unstubAllGlobals();
   });
 
