@@ -17,6 +17,7 @@ pnpm video:record kyiv --size 1080x1920          # its Short, in a tall frame
 pnpm video:record kyiv --music ~/Music/calm.mp3  # a track under the page's own sounds
 pnpm video:thumbnail kyiv --plan kyiv-2070 --hook "WHAT IF?"   # a thumbnail: videos/kyiv-kyiv-2070.thumbnail.jpg
 pnpm video:youtube-check kyiv.mp4 --from 120 --seconds 20       # 20 s of it as YouTube streams it: videos/kyiv.check/
+pnpm video:say "Line D runs south."                              # a sentence in the videos' voice: videos/say.wav
 ```
 
 Its arguments are read in `recorder.utils.ts` (`recordingOf`); its defaults, the command's and the
@@ -37,6 +38,9 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 | `youtube/check.service.ts`       | `YouTubeChecker`: a recording's copy made as YouTube streams it at 1080p, each frame scored against it       |
 | `youtube/check.utils.ts`         | Pure: the arguments, ffmpeg's for each step, the scores read, the findings and what is said of them          |
 | `youtube/cli.ts`                 | `pnpm video:youtube-check`: the arguments in                                                                 |
+| `voice/voice.service.ts`         | `Voice`: a sentence said in the videos' voice, kept by its words; `kokoroSpeaker`, the model that says it    |
+| `voice/voice.utils.ts`           | Pure: a sentence's name in the cache, samples brought to another rate, the command's arguments               |
+| `voice/cli.ts`                   | `pnpm video:say`: a sentence into a WAV file, to hear before a video says it                                 |
 
 ## How it records (`recorder.service.ts`, `VideoRecorder`)
 
@@ -73,7 +77,30 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
   clock moves a frame before the first is taken. ffmpeg then lays it beside the picture, which it copies
   as it is, with music under it if `--music` names a track: looped for as long as the video, quieter
   (`MUSIC_GAIN`), faded in and out (`muxArgsOf`). A page that asks for none, and no music, makes a video
-  without sound. What a sound is, and when, is the page's: the recorder knows only tones.
+  without sound. What a sound is, and when, is the page's: the recorder knows only tones and words.
+- **Its words, the page's, in the videos' voice.** A page may ask for a sentence to be said
+  (`SpokenCue`) as it asks for a tone: its words, from a time, as loud as heard on average (`levelOf`). The
+  recorder says each in the videos' voice (`Voice`, below) and lays it in at that loudness; every other
+  sound, its tones and the music under them, is lowered 10 dB while it is said (`VOICE_DUCK`, `duckOf`), going
+  down a quarter of a second before the words and coming back as long after, staying down between
+  sentences closer than that. One share of sound heard, sample by sample, lowers both: the tones in the
+  soundtrack, the music by ffmpeg multiplying it by the same shares, written beside the soundtrack.
+
+## The videos' voice (`voice/voice.service.ts`, `Voice`)
+
+- **Kokoro, here.** An open model of speech (82 million parameters, Apache 2.0: a video needs no credit
+  for it), its ONNX build run on the CPU by Transformers.js (`kokoro-js`), in its voice `af_heart`
+  (`VOICE`). No account, nothing sent anywhere: the model is fetched once (some 300 MB) into
+  `.cache/models/`, and loaded only when a sentence is first asked, so a video with nothing said never
+  loads it.
+- **Said once, then kept.** Each sentence said is kept at the soundtrack's rate in `.cache/voice/`, by its
+  words and the voice (`clipNameOf`), so a video recorded again says it the same, at once: an
+  11-second sentence takes some 3 s to say, 0.1 s to take as kept. A sentence changed, or the voice, is
+  said again.
+- **At video's rate.** Kokoro speaks at 24 kHz; each sentence is brought to the soundtrack's 48 by a
+  windowed sinc (`resampledOf`), its pitch and its level kept, nothing added above it.
+- **Heard first.** `pnpm video:say "<sentence>"` says one into `videos/say.wav`, as a recording would:
+  for hearing how a sentence, or a name in it, comes out before a video says it.
 - **Saying how it goes.** With `--status <file>` it writes how far it has got (`RecordingStatus`:
   starting, rehearsing, recording, encoding; done, failed or cancelled) to that file as it goes.
 - **Cancelled** by Ctrl+C (or a stop signal): at the next frame, Chrome closed, ffmpeg killed, nothing written.

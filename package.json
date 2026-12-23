@@ -24,6 +24,7 @@
     "data:summaries": "pnpm --filter @raillineage/data summaries",
     "data:previews": "pnpm --filter @raillineage/data previews",
     "video:record": "pnpm --filter @raillineage/video record",
+    "video:say": "pnpm --filter @raillineage/video say",
     "video:thumbnail": "pnpm --filter @raillineage/video thumbnail",
     "video:youtube-check": "pnpm --filter @raillineage/video youtube-check",
     "test-unit-coverage": "vitest run --coverage",

@@ -52,6 +52,9 @@ pnpm video:youtube-check kyiv.mp4 --from 120 --seconds 20  # a recording as YouT
                            # its copy made as YouTube makes it (VP9 at its bitrate), each frame scored against
                            # the recording, the share smeared and the worst moments pictured side by side, into
                            # packages/video/videos/kyiv.check/ (no --from, --seconds: the whole video, slowly)
+pnpm video:say "Line D runs south."  # a sentence in the videos' voice (Kokoro, af_heart), as a recording says
+                           # it, into packages/video/videos/say.wav (--out): to hear one before a video says it;
+                           # the first fetches the voice's model (some 300 MB) into packages/video/.cache
 
 ## How it's built
 
@@ -68,7 +71,8 @@ raillineage/
 │   ├── tooling/     the repo's own tools: the house's lint rules, pnpm test-mutation
 │   └── video/       videos of the app: pnpm video:record, a page recorded frame by frame into an MP4;
 │                    pnpm video:thumbnail, the picture a video's thumbnail is made on;
-│                    pnpm video:youtube-check, a recording as YouTube streams it at 1080p
+│                    pnpm video:youtube-check, a recording as YouTube streams it at 1080p;
+│                    pnpm video:say, a sentence in the videos' voice
 ├── web/             the app: Nuxt 4 and Nuxt UI around the renderer; src/ by surface (features/explorer,
 │                    features/landing, features/seo), shared code at its top
 └── .github/         CI (checks on every pull request) and the Cloudflare deploy

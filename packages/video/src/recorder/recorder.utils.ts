@@ -137,14 +137,15 @@ export const assertServed = async (origin: string): Promise<void> => {
 export const writingOf = (out: string): string => join(dirname(out), `.${basename(out)}`);
 
 /**
- * Where a video's sound is made, beside its file, hidden as it is written: its soundtrack, and the
- * video with it, until that takes the written video's place.
+ * Where a video's sound is made, beside its file, hidden as it is written: its soundtrack, the share of
+ * music heard under its sentences, and the video with them, until that takes the written video's place.
  *
  * @param out - The video's file.
- * @returns The two (`videos/.kyiv.mp4.wav`, `videos/.kyiv.mp4.sound.mp4`).
+ * @returns The three (`videos/.kyiv.mp4.wav`, `videos/.kyiv.mp4.duck.wav`, `videos/.kyiv.mp4.sound.mp4`).
  */
-export const soundFilesOf = (out: string): { soundtrack: string; sounded: string } => ({
+export const soundFilesOf = (out: string): { soundtrack: string; duck: string; sounded: string } => ({
   soundtrack: `${writingOf(out)}.wav`,
+  duck: `${writingOf(out)}.duck.wav`,
   sounded: `${writingOf(out)}.sound.mp4`,
 });
 
@@ -230,24 +231,28 @@ export const ffmpegArgsOf = (recording: Recording): string[] => [
 
 /**
  * How ffmpeg is called to give a video its sound: its picture kept as it is, frame for frame, and its
- * soundtrack, with music under it if given (`MUSIC_GAIN`), looped for as long as the video and faded in
- * at its start and out at its end; in stereo AAC, as YouTube takes it.
+ * soundtrack, with music under it if given (`MUSIC_GAIN`), looped for as long as the video, faded in
+ * at its start and out at its end, and lowered under its sentences as its tones are, by the soundtrack's
+ * own shares (`duckOf`), if it has any; in stereo AAC, as YouTube takes it.
  *
- * @param files - The video without sound, its soundtrack, the music if any, and the video to write.
+ * @param files - The video without sound, its soundtrack, the shares of music heard under its sentences, the music if any, and the video to write.
  * @param files.picture - The video without sound.
  * @param files.soundtrack - Its soundtrack, as long as it (`soundtrackOf`).
+ * @param files.duck - The share of music heard, sample by sample, as a soundtrack as long; `null` for no sentence said.
  * @param files.music - Music to lie under it; `null` for none.
  * @param files.out - The video to write.
  * @param seconds - How long the video is.
  * @returns ffmpeg's arguments.
  */
-export const muxArgsOf = (files: { picture: string; soundtrack: string; music: string | null; out: string }, seconds: number): string[] => {
+export const muxArgsOf = (
+  files: { picture: string; soundtrack: string; duck: string | null; music: string | null; out: string },
+  seconds: number,
+): string[] => {
   const format = `aformat=sample_rates=${SAMPLE_RATE}:channel_layouts=stereo`;
   const fadeOut = Math.max(0, seconds - MUSIC_FADE_SECONDS.out);
-  const graph =
-    files.music === null
-      ? `[1:a]${format}[a]`
-      : `[1:a]${format}[s];[2:a]${format},volume=${MUSIC_GAIN},afade=t=in:d=${MUSIC_FADE_SECONDS.in},afade=t=out:st=${fadeOut}:d=${MUSIC_FADE_SECONDS.out}[m];[s][m]amix=inputs=2:duration=first:normalize=0[a]`;
+  const music = `[2:a]${format},volume=${MUSIC_GAIN},afade=t=in:d=${MUSIC_FADE_SECONDS.in},afade=t=out:st=${fadeOut}:d=${MUSIC_FADE_SECONDS.out}`;
+  const ducked = files.duck === null ? `${music}[m]` : `${music}[f];[3:a]${format}[d];[f][d]amultiply[m]`;
+  const graph = files.music === null ? `[1:a]${format}[a]` : `[1:a]${format}[s];${ducked};[s][m]amix=inputs=2:duration=first:normalize=0[a]`;
   return [
     '-y',
     '-loglevel',
@@ -257,6 +262,7 @@ export const muxArgsOf = (files: { picture: string; soundtrack: string; music: s
     '-i',
     files.soundtrack,
     ...(files.music === null ? [] : ['-stream_loop', '-1', '-i', files.music]),
+    ...(files.music === null || files.duck === null ? [] : ['-i', files.duck]),
     '-filter_complex',
     graph,
     '-map',

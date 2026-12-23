@@ -5,6 +5,7 @@ import { dirname } from 'node:path';
 import type { Readable, Writable } from 'node:stream';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { type BrowserContext, chromium, type Page } from 'playwright-core';
+import { Voice } from '../voice/voice.service.ts';
 import { BROWSER_PROFILE, DRAWN_POLL_MS, DRAWN_TIMEOUT_MS, FRAME_QUALITY, OPEN_TIMEOUT_MS, SAMPLE_RATE, WARM_UP_SECONDS } from './recorder.constants.ts';
 import type { RecorderOptions, Recording, RecordingPhase } from './recorder.types.ts';
 import {
@@ -46,15 +47,17 @@ import type { RecordedWindow, SoundCue, VideoPageState } from './videoPage.types
  * Chrome and ffmpeg.
  *
  * Its sound is the page's: once the take is over, the page says every sound it asked for, each a tone
- * from a time (`SoundCue`), which the recorder makes into one soundtrack (`soundtrackOf`) and ffmpeg lays
- * beside the picture, with music under it if given. A page that asks for none, and no music, makes a
- * video without sound.
+ * or a sentence from a time (`SoundCue`), which the recorder makes into one soundtrack (`soundtrackOf`),
+ * each sentence said in the videos' voice (`Voice`), and ffmpeg lays beside the picture, with music
+ * under it if given. A page that asks for none, and no music, makes a video without sound.
  */
 export class VideoRecorder {
   /** Starts the browser. */
   private readonly launch: (recording: Recording) => Promise<BrowserContext>;
   /** Finds ffmpeg, or says how to install it. */
   private readonly ffmpegPath: () => string;
+  /** Says the page's sentences. */
+  private readonly voice: Voice;
   /** What it says as it goes. */
   private readonly report: RecorderOptions['report'];
   /** The browser, once started: Chrome on its own profile, which keeps its cache. */
@@ -76,6 +79,7 @@ export class VideoRecorder {
     this.report = options.report;
     this.launch = options.launch ?? (recording => chromium.launchPersistentContext(BROWSER_PROFILE, launchOptionsOf(recording)));
     this.ffmpegPath = () => options.ffmpeg ?? ffmpegPathOf(existsSync);
+    this.voice = options.voice ?? new Voice();
   }
 
   /**
@@ -303,9 +307,10 @@ export class VideoRecorder {
   }
 
   /**
-   * Gives the video written its sound: the page's sounds made into a soundtrack, laid beside its picture
-   * with music under it if given (`muxArgsOf`), in the written video's place. The soundtrack starts a
-   * frame early: the recorder moves the clock that frame before it takes the first.
+   * Gives the video written its sound: the page's sentences said, its sounds made into a soundtrack, laid
+   * beside its picture with music under it if given (`muxArgsOf`), lowered under the sentences as the
+   * tones are, in the written video's place. The soundtrack starts a frame early: the recorder moves the
+   * clock that frame before it takes the first.
    *
    * @param recording - The recording.
    * @param ffmpeg - Where ffmpeg is.
@@ -314,21 +319,27 @@ export class VideoRecorder {
    * @throws {Error} For ffmpeg failing: what it said.
    */
   private async sound(recording: Recording, ffmpeg: string, sounds: SoundCue[], seconds: number): Promise<void> {
-    this.report(`sound: ${sounds.length} sounds${recording.music === null ? '' : ', with music under them'}`);
+    const sentences = [...new Set(sounds.flatMap(sound => ('says' in sound ? [sound.says] : [])))];
+    this.report(`sound: ${sounds.length} sounds, ${sentences.length} sentences said${recording.music === null ? '' : ', with music under them'}`);
+    const clips = new Map<string, Float32Array>();
+    // One at a time: the voice's model says one sentence at once.
+    for (const sentence of sentences) clips.set(sentence, await this.voice.clipOf(sentence));
     const files = soundFilesOf(recording.out);
     try {
-      writeFileSync(files.soundtrack, wavOf(soundtrackOf(sounds, { seconds, sampleRate: SAMPLE_RATE, offsetMs: -1000 / recording.fps }), SAMPLE_RATE));
+      const soundtrack = soundtrackOf(sounds, clips, { seconds, sampleRate: SAMPLE_RATE, offsetMs: -1000 / recording.fps });
+      writeFileSync(files.soundtrack, wavOf(soundtrack.samples, SAMPLE_RATE));
+      if (soundtrack.duck) writeFileSync(files.duck, wavOf(soundtrack.duck, SAMPLE_RATE));
+      const duck = soundtrack.duck ? files.duck : null;
       await runToEnd(
         ffmpeg,
-        muxArgsOf({ picture: writingOf(recording.out), soundtrack: files.soundtrack, music: recording.music, out: files.sounded }, seconds),
+        muxArgsOf({ picture: writingOf(recording.out), soundtrack: files.soundtrack, duck, music: recording.music, out: files.sounded }, seconds),
         {
           doing: 'give the video its sound',
         },
       );
       renameSync(files.sounded, writingOf(recording.out));
     } finally {
-      rmSync(files.soundtrack, { force: true });
-      rmSync(files.sounded, { force: true });
+      for (const file of Object.values(files)) rmSync(file, { force: true });
     }
   }
 

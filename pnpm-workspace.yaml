@@ -5,6 +5,13 @@ packages:
 allowBuilds:
   # Nuxt/Vite's bundler: its install script checks its native binary for this platform.
   esbuild: true
+  # Declined, the video package's voice (kokoro-js): onnxruntime-node ships its binaries for every
+  # platform but Linux's CUDA, all its postinstall fetches; protobufjs's postinstall only checks the
+  # versions of its CLI's dependencies; sharp's install builds from source only where it has no
+  # prebuilt binary, which it has for each platform.
+  onnxruntime-node: false
+  protobufjs: false
+  sharp: false
   # Declined, as in dataroom-ui: its postinstall only picks the Vue 2/3 build of its shim, and the
   # Vue 3 build is already the default it ships.
   vue-demi: false
@@ -44,6 +51,10 @@ overrides:
   minimatch@>=7 <11.0.10: ^11.0.10
   # Stryker's version checks (GHSA-rfgr-cjwv-66j6): mutation testing only, never in the site.
   semver@>=7 <7.8.6: ^7.8.6
+  # The image library Transformers.js asks for (libvips', libheif's and librsvg's advisories, fixed in
+  # 0.35.5), under the video package's voice: it reads images for image models, never a voice's,
+  # and 0.35 keeps the API it calls. Only on this machine, never in the site.
+  sharp@<0.35.5: ^0.35.5
 
 patchedDependencies:
   # Static mutants switched on before any test imports their module, also when a run names its tests

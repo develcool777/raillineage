@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { TONE_FLOOR } from '../../../src/recorder/recorder.constants.ts';
-import { aWeightOf, envelopeAt, gainOf, soundtrackOf, wavOf } from '../../../src/recorder/soundtrack.utils.ts';
+import { TONE_FLOOR, VOICE_DUCK } from '../../../src/recorder/recorder.constants.ts';
+import { aWeightOf, duckOf, envelopeAt, gainOf, levelOf, soundtrackOf, wavOf } from '../../../src/recorder/soundtrack.utils.ts';
 import type { Tone } from '../../../src/recorder/videoPage.types.ts';
 
 /** Few samples a second, so a soundtrack is short to check. */
@@ -8,6 +8,12 @@ const RATE = 1000;
 
 /** A tone of one partial: 100 Hz, rising over 10 ms, dying away over 90. */
 const TONE: Tone = { partials: [{ hz: 100, level: 1 }], attackMs: 10, releaseMs: 90 };
+
+/** No sentence said. */
+const NONE_SAID = new Map<string, Float32Array>();
+
+/** A sentence, as said: 200 ms of a steady hum at half scale, 50 Hz. */
+const HELLO = Float32Array.from({ length: 200 }, (_, index) => 0.5 * Math.sin((2 * Math.PI * 50 * index) / RATE));
 
 /**
  * The loudest a stretch of samples is.
@@ -46,7 +52,7 @@ describe('SoundtrackUtils', () => {
 
   describe('soundtrackOf', () => {
     test('is as long as the video, silent but where a sound is, from its time moved by the offset', () => {
-      const samples = soundtrackOf([{ atMs: 300, tone: TONE, loudness: loudnessAt(0.5) }], { seconds: 1, sampleRate: RATE, offsetMs: -100 });
+      const samples = soundtrackOf([{ atMs: 300, tone: TONE, loudness: loudnessAt(0.5) }], NONE_SAID, { seconds: 1, sampleRate: RATE, offsetMs: -100 }).samples;
       expect(samples).toHaveLength(RATE);
       expect(peakOf(samples.subarray(0, 200))).toBe(0);
       expect(peakOf(samples.subarray(200, 300))).toBeGreaterThan(0.3);
@@ -55,13 +61,17 @@ describe('SoundtrackUtils', () => {
 
     test('sums sounds that meet, keeping them within full scale, and leaves out what falls past its end or before its start', () => {
       const loud = { atMs: 0, tone: TONE, loudness: loudnessAt(1) };
-      const samples = soundtrackOf([loud, loud, loud, { ...loud, atMs: 950 }, { ...loud, atMs: 2000 }], { seconds: 1, sampleRate: RATE, offsetMs: 0 });
+      const samples = soundtrackOf([loud, loud, loud, { ...loud, atMs: 950 }, { ...loud, atMs: 2000 }], NONE_SAID, {
+        seconds: 1,
+        sampleRate: RATE,
+        offsetMs: 0,
+      }).samples;
       expect(peakOf(samples)).toBeLessThan(1);
-      expect(peakOf(samples.subarray(0, 100))).toBeGreaterThan(peakOf(soundtrackOf([loud], { seconds: 1, sampleRate: RATE, offsetMs: 0 })));
+      expect(peakOf(samples.subarray(0, 100))).toBeGreaterThan(peakOf(soundtrackOf([loud], NONE_SAID, { seconds: 1, sampleRate: RATE, offsetMs: 0 }).samples));
       expect(peakOf(samples.subarray(950))).toBeGreaterThan(0);
       // Started 50 ms before it: heard from 50 ms in, never from its start.
-      const late = soundtrackOf([loud], { seconds: 1, sampleRate: RATE, offsetMs: -50 });
-      expect(late.subarray(0, 50)).toEqual(soundtrackOf([loud], { seconds: 1, sampleRate: RATE, offsetMs: 0 }).subarray(50, 100));
+      const late = soundtrackOf([loud], NONE_SAID, { seconds: 1, sampleRate: RATE, offsetMs: -50 }).samples;
+      expect(late.subarray(0, 50)).toEqual(soundtrackOf([loud], NONE_SAID, { seconds: 1, sampleRate: RATE, offsetMs: 0 }).samples.subarray(50, 100));
     });
 
     test('glides a partial to its other frequency over the tone: from 110 Hz to 220, half as many cycles again', () => {
@@ -76,8 +86,70 @@ describe('SoundtrackUtils', () => {
       const timing = { seconds: 0.1, sampleRate: 8000, offsetMs: 0 };
       const tone = { ...TONE, partials: [{ hz: 110, level: 1 }] };
       // 11 cycles, then 16.5: 110 Hz on average, then 165.
-      expect(crossingsOf(soundtrackOf([{ atMs: 0, tone, loudness: -6 }], timing))).toBe(22);
-      expect(crossingsOf(soundtrackOf([{ atMs: 0, tone: { ...tone, partials: [{ hz: 110, toHz: 220, level: 1 }] }, loudness: -6 }], timing))).toBe(33);
+      expect(crossingsOf(soundtrackOf([{ atMs: 0, tone, loudness: -6 }], NONE_SAID, timing).samples)).toBe(22);
+      expect(
+        crossingsOf(soundtrackOf([{ atMs: 0, tone: { ...tone, partials: [{ hz: 110, toHz: 220, level: 1 }] }, loudness: -6 }], NONE_SAID, timing).samples),
+      ).toBe(33);
+    });
+
+    test('says a sentence from its time, as loud as asked on average, and nothing lowered where none is said', () => {
+      const said = new Map([['Hello', HELLO]]);
+      const { samples, duck } = soundtrackOf([{ atMs: 300, says: 'Hello', loudness: -20 }], said, { seconds: 1, sampleRate: RATE, offsetMs: -100 });
+      expect(peakOf(samples.subarray(0, 200))).toBe(0);
+      expect(levelOf(samples.subarray(200, 400))).toBeCloseTo(-20, 1);
+      expect(peakOf(samples.subarray(400))).toBe(0);
+      expect(duck).not.toBeNull();
+      expect(soundtrackOf([{ atMs: 0, tone: TONE, loudness: -6 }], said, { seconds: 1, sampleRate: RATE, offsetMs: 0 }).duck).toBeNull();
+    });
+
+    test('lowers every tone under a sentence by the duck, and leaves one clear of it as loud as ever', () => {
+      const said = new Map([['Hello', HELLO]]);
+      const timing = { seconds: 2, sampleRate: RATE, offsetMs: 0 };
+      // A quiet sentence, so the tone under it is heard apart from it.
+      const sentence = { atMs: 500, says: 'Hello', loudness: -200 };
+      const under = { atMs: 550, tone: TONE, loudness: -6 };
+      const clear = { atMs: 1500, tone: TONE, loudness: -6 };
+      const alone = peakOf(soundtrackOf([under], NONE_SAID, timing).samples);
+      const { samples } = soundtrackOf([sentence, under, clear], said, timing);
+      expect(peakOf(samples.subarray(550, 650))).toBeCloseTo(Math.tanh(Math.atanh(alone) * VOICE_DUCK.gain), 2);
+      expect(peakOf(samples.subarray(1500, 1600))).toBeCloseTo(alone, 5);
+    });
+
+    test('says which sentence it was given no clip for', () => {
+      expect(() => soundtrackOf([{ atMs: 0, says: 'Unsaid', loudness: -20 }], NONE_SAID, { seconds: 1, sampleRate: RATE, offsetMs: 0 })).toThrow(
+        'no clip said for "Unsaid"',
+      );
+    });
+  });
+
+  describe('duckOf', () => {
+    test('lowers a span to the duck, over its ramp before and after, the lower where two meet', () => {
+      const ramp = (VOICE_DUCK.rampMs / 1000) * RATE;
+      const shares = duckOf([{ from: 400, to: 500 }], 1000, RATE);
+      expect(shares[400 - ramp - 1]).toBe(1);
+      expect(shares[400 - ramp / 2]).toBeCloseTo(1 - (1 - VOICE_DUCK.gain) / 2, 5);
+      expect([shares[400], shares[450], shares[499]]).toEqual([VOICE_DUCK.gain, VOICE_DUCK.gain, VOICE_DUCK.gain].map(Math.fround));
+      expect(shares[500 + ramp / 2]).toBeCloseTo(1 - (1 - VOICE_DUCK.gain) / 2, 5);
+      expect(shares[500 + ramp]).toBe(1);
+      // Two sentences closer than their ramps: lowered all the way between them.
+      const twice = duckOf(
+        [
+          { from: 100, to: 200 },
+          { from: 300, to: 400 },
+        ],
+        1000,
+        RATE,
+      );
+      expect(twice[250]).toBeCloseTo(VOICE_DUCK.gain, 5);
+    });
+  });
+
+  describe('levelOf', () => {
+    test('hears a sine at full scale at 0 dB, one at a tenth 20 dB under, silence as nothing', () => {
+      const sine = (level: number) => Float32Array.from({ length: RATE }, (_, index) => level * Math.sin((2 * Math.PI * 100 * index) / RATE));
+      expect(levelOf(sine(1))).toBeCloseTo(0, 5);
+      expect(levelOf(sine(0.1))).toBeCloseTo(-20, 5);
+      expect(levelOf(new Float32Array(10))).toBe(-Infinity);
     });
   });
 
@@ -119,7 +191,7 @@ describe('SoundtrackUtils', () => {
       // Held long enough for a cycle of the low note at its loudest.
       const timing = { seconds: 0.15, sampleRate: 48_000, offsetMs: 0 };
       const peak = (frequency: number) =>
-        peakOf(soundtrackOf([{ atMs: 0, tone: { ...TONE, holdMs: 50, partials: [{ hz: frequency, level: 1 }] }, loudness: -40 }], timing));
+        peakOf(soundtrackOf([{ atMs: 0, tone: { ...TONE, holdMs: 50, partials: [{ hz: frequency, level: 1 }] }, loudness: -40 }], NONE_SAID, timing).samples);
       expect(peak(1000)).toBeCloseTo(0.01, 3);
       expect(20 * Math.log10(peak(100) / peak(1000))).toBeCloseTo(19.1, 0);
     });

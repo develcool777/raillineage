@@ -1,4 +1,4 @@
-import { A_WEIGHTING, TONE_FLOOR } from './recorder.constants.ts';
+import { A_WEIGHTING, TONE_FLOOR, VOICE_DUCK } from './recorder.constants.ts';
 import type { SoundCue, Tone } from './videoPage.types.ts';
 
 /**
@@ -84,25 +84,91 @@ export const gainOf = (tone: Tone, loudness: number): number => {
 };
 
 /**
- * A page's sounds made into one soundtrack, as long as its video: each cue's tone, as loud as it asks
- * (`gainOf`), from its time moved by an offset (a page's time and its video's differ by the frame the
- * recorder moves its clock before it takes the first), summed, and kept within full scale by a soft limit that leaves quiet
- * sound as it is and rounds loud peaks off rather than clipping them.
+ * How loud a sentence said is on average, dB, against a sine at full scale (0 dB): its power over its
+ * whole length. Silence is heard as nothing: -Infinity.
+ *
+ * @param clip - The sentence's samples.
+ * @returns Its level.
+ */
+export const levelOf = (clip: Float32Array): number => {
+  const power = clip.reduce((sum, sample) => sum + sample ** 2, 0) / Math.max(1, clip.length);
+  return 10 * Math.log10(power * 2);
+};
+
+/**
+ * How much of every other sound is heard, sample by sample, while sentences are said: all of it, but
+ * for each sentence's span, lowered to `VOICE_DUCK.gain` over its ramp before the words start and
+ * back over as long after they end. Sentences closer than the two ramps are one span: what is under
+ * them stays down between them, rather than rising for a moment and falling again.
+ *
+ * @param spans - Each sentence's first sample and its last, past it.
+ * @param length - The soundtrack's samples.
+ * @param sampleRate - Samples a second.
+ * @returns Each sample's share, `VOICE_DUCK.gain` to 1.
+ */
+export const duckOf = (spans: { from: number; to: number }[], length: number, sampleRate: number): Float32Array => {
+  const ramp = Math.max(1, Math.round((VOICE_DUCK.rampMs / 1000) * sampleRate));
+  const joined: { from: number; to: number }[] = [];
+  for (const span of spans.toSorted((one, other) => one.from - other.from)) {
+    const last = joined.at(-1);
+    if (last && span.from - last.to < 2 * ramp) last.to = Math.max(last.to, span.to);
+    else joined.push({ ...span });
+  }
+  const shares = new Float32Array(length).fill(1);
+  for (const { from, to } of joined) {
+    for (let sample = Math.max(0, from - ramp); sample < Math.min(length, to + ramp); sample++) {
+      const down = Math.min(1, (sample - (from - ramp)) / ramp, (to + ramp - sample) / ramp);
+      shares[sample] = Math.min(shares[sample] ?? 1, 1 - down * (1 - VOICE_DUCK.gain));
+    }
+  }
+  return shares;
+};
+
+/** A page's sounds made into a soundtrack: its samples, and the share of other sound heard under its sentences (`duckOf`), `null` with none said. */
+type Soundtrack = { samples: Float32Array; duck: Float32Array | null };
+
+/**
+ * A page's sounds made into one soundtrack, as long as its video, each from its time moved by an offset
+ * (a page's time and its video's differ by the frame the recorder moves its clock before it takes the
+ * first): each tone as loud as it asks (`gainOf`), lowered under the sentences said (`duckOf`), and each
+ * sentence, its clip at the gain that brings it to its loudness (`levelOf`); summed, and kept within full
+ * scale by a soft limit that leaves quiet sound as it is and rounds loud peaks off rather than clipping them.
  *
  * @param cues - The page's sounds.
+ * @param clips - Each sentence said, by its words, at the soundtrack's rate.
  * @param timing - The video's length, seconds; its samples a second; and the offset to its time, ms.
  * @param timing.seconds - The video's length.
  * @param timing.sampleRate - Samples a second.
  * @param timing.offsetMs - Added to each cue's time.
- * @returns Its samples, mono, -1 to 1.
+ * @returns Its samples, mono, -1 to 1, and the share of other sound heard under its sentences.
+ * @throws {Error} For a sentence with no clip.
  */
-export const soundtrackOf = (cues: SoundCue[], { seconds, sampleRate, offsetMs }: { seconds: number; sampleRate: number; offsetMs: number }): Float32Array => {
-  const samples = new Float32Array(Math.round(seconds * sampleRate));
+export const soundtrackOf = (
+  cues: SoundCue[],
+  clips: ReadonlyMap<string, Float32Array>,
+  { seconds, sampleRate, offsetMs }: { seconds: number; sampleRate: number; offsetMs: number },
+): Soundtrack => {
+  const tones = new Float32Array(Math.round(seconds * sampleRate));
+  const voice = new Float32Array(tones.length);
+  const spans: { from: number; to: number }[] = [];
   for (const cue of cues) {
     const from = Math.round(((cue.atMs + offsetMs) / 1000) * sampleRate);
-    if (from < samples.length) addTone(samples, from, cue.tone, gainOf(cue.tone, cue.loudness), sampleRate);
+    if (from >= tones.length) continue;
+    if ('tone' in cue) {
+      addTone(tones, from, cue.tone, gainOf(cue.tone, cue.loudness), sampleRate);
+      continue;
+    }
+    const clip = clips.get(cue.says);
+    if (!clip) throw new Error(`no clip said for "${cue.says}"`);
+    const gain = 10 ** ((cue.loudness - levelOf(clip)) / 20);
+    for (const [index, sample] of clip.entries()) {
+      const place = from + index;
+      if (place >= 0 && place < voice.length) voice[place] = (voice[place] ?? 0) + gain * sample;
+    }
+    spans.push({ from, to: from + clip.length });
   }
-  return samples.map(sample => Math.tanh(sample));
+  const duck = spans.length === 0 ? null : duckOf(spans, tones.length, sampleRate);
+  return { samples: tones.map((tone, index) => Math.tanh(tone * (duck?.[index] ?? 1) + (voice[index] ?? 0))), duck };
 };
 
 /**

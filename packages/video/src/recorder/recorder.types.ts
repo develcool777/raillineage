@@ -1,4 +1,5 @@
 import type { BrowserContext } from 'playwright-core';
+import type { Voice } from '../voice/voice.service.ts';
 import type { RecordedWindow } from './videoPage.types.ts';
 
 /** The page a video is made of: the one made for it, or the explorer as anyone sees it. */
@@ -78,4 +79,6 @@ export type RecorderOptions = {
   launch?: (recording: Recording) => Promise<BrowserContext>;
   /** Where ffmpeg is: the first of `FFMPEG_LOCATIONS` that has it, unless a test gives a stand-in. */
   ffmpeg?: string;
+  /** Says the page's sentences: the videos' own voice (`Voice`, Kokoro), unless a test gives one with a stand-in speaker. */
+  voice?: Voice;
 };

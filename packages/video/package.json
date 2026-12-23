@@ -7,6 +7,7 @@
   "scripts": {
     "type-check": "tsc --noEmit",
     "record": "node src/recorder/cli.ts",
+    "say": "node src/voice/cli.ts",
     "test-unit": "vitest",
     "test-unit-ci": "vitest run",
     "thumbnail": "node src/thumbnail/cli.ts",
@@ -22,9 +23,11 @@
     "./jobs.utils": "./src/jobs/jobs.utils.ts"
   },
   "dependencies": {
+    "@huggingface/transformers": "^3.8.1",
     "@raillineage/core": "workspace:*",
     "@raillineage/data": "workspace:*",
-    "@raillineage/schema": "workspace:*"
+    "@raillineage/schema": "workspace:*",
+    "kokoro-js": "^1.2.1"
   },
   "devDependencies": {
     "@raillineage/network": "workspace:*",
