@@ -181,13 +181,13 @@ const minimapShownIn = (scene: VideoScene, elapsed: number): number => {
 };
 
 /**
- * How much of the year card shows in a scene: in with the history, and on to the end card; out as a
+ * How much of the date card shows in a scene: in with the history, and on to the end card; out as a
  * plan's end card comes, which says all it does, or as the outro does. A Short, with no outro, ends on it.
  *
  * @param moment - The scene, how long it has shown, whether a plan is laid on the network, and the cut.
  * @returns Its opacity, 0 to 1.
  */
-const yearShownIn = ({ scene, elapsed, planned, cut }: VideoMoment): number => {
+const dateShownIn = ({ scene, elapsed, planned, cut }: VideoMoment): number => {
   switch (scene) {
     case 'history': {
       return fadedIn(elapsed, FADE_MS);
@@ -215,7 +215,7 @@ const yearShownIn = ({ scene, elapsed, planned, cut }: VideoMoment): number => {
 };
 
 /**
- * How much of the year card's totals show, of the card: out as the panels come, which say them, and
+ * How much of the date card's totals show, of the card: out as the panels come, which say them, and
  * back as a plan plays; gone with the panels' end card, staying while a plan's takes the card away. A
  * Short has no panels: they go as its end card, which says them too, comes.
  *
@@ -259,8 +259,8 @@ const dimIn = ({ scene, elapsed, cut }: VideoMoment): number => {
 /**
  * How much of each piece over the map shows at a moment: the title over its scene, and the plan's
  * name as it starts to play, fading in and out; the minimap (`minimapShownIn`), and with it, while the
- * map plays tilted, the haze the far city fades into at the top of the frame; the year (`yearShownIn`) and its totals (`totalsShownIn`); a caption in as its change starts,
- * out once it goes, and never more than the year; the end card in at its scene and out as the outro
+ * map plays tilted, the haze the far city fades into at the top of the frame; the date (`dateShownIn`) and its totals (`totalsShownIn`); a caption in as its change starts,
+ * out once it goes, and never more than the date; the end card in at its scene and out as the outro
  * comes, which dims the map to the video's end (`dim`). A Short shows no minimap, its whole network in
  * view, no captions, its changes come and gone faster than one is read, and no outro: its end card
  * stays when the video is over.
@@ -275,11 +275,11 @@ export const videoLayersOf = (moment: VideoMoment): VideoLayers => {
   const planIntro = scene === 'plan' ? shownFor(elapsed, PLAN_INTRO_MS, FADE_MS) : 0;
   const minimap = full ? minimapShownIn(scene, elapsed) : 0;
   const haze = tilted ? minimap : 0;
-  const year = yearShownIn(moment);
+  const date = dateShownIn(moment);
   const totals = totalsShownIn(moment);
   const captionGone = sinceCaptionGone === null ? 1 : 1 - fadedIn(sinceCaptionGone, FADE_MS);
-  const caption = full ? Math.min(fadedIn(sinceCaption, FADE_MS), captionGone, year) : 0;
-  return { title, planIntro, minimap, haze, year, totals, caption, end: endShownIn(moment), dim: dimIn(moment) };
+  const caption = full ? Math.min(fadedIn(sinceCaption, FADE_MS), captionGone, date) : 0;
+  return { title, planIntro, minimap, haze, date, totals, caption, end: endShownIn(moment), dim: dimIn(moment) };
 };
 
 /**
@@ -298,7 +298,7 @@ export const historySpan = (changes: ChangeInfo[]): string => {
 
 /**
  * Room the camera keeps clear on a video of a size, so what it frames is never under what lies over
- * the map: the year and a caption, the panels, or a plan's end card.
+ * the map: the date and a caption, the panels, or a plan's end card.
  *
  * @param size - The video's size.
  * @param framing - How the map is seen.

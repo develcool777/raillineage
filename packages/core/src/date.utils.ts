@@ -47,6 +47,17 @@ export const todayTimestamp = (): number => {
 export const yearOf = (timestamp: number): number => new Date(timestamp).getUTCFullYear();
 
 /**
+ * The day of a timestamp, and its month, in UTC, as people write them: a date but for its year.
+ *
+ * @param timestamp - Milliseconds since the epoch.
+ * @returns "20 August".
+ */
+export const dayMonthOf = (timestamp: number): string => {
+  const date = new Date(timestamp);
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()] ?? ''}`;
+};
+
+/**
  * The month of a timestamp, and its year, in UTC, as people write them.
  *
  * @param timestamp - Milliseconds since the epoch.

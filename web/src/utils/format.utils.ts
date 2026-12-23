@@ -1,5 +1,5 @@
 import { inkOn } from '@raillineage/core/color.utils';
-import { decadeOf, monthYearOf, yearOf } from '@raillineage/core/date.utils';
+import { dayMonthOf, decadeOf, yearOf } from '@raillineage/core/date.utils';
 import type { LineColor, NetworkStats } from '@raillineage/network/facts.types';
 import { shareNumberOf } from '~/utils/count.utils';
 
@@ -86,7 +86,7 @@ export const formatPlanFacts = (stations: number, km: number): string => {
  * @param time - A timestamp.
  * @returns "1 December 1968".
  */
-export const formatDay = (time: number): string => `${new Date(time).getUTCDate()} ${monthYearOf(time)}`;
+export const formatDay = (time: number): string => `${dayMonthOf(time)} ${yearOf(time)}`;
 
 /**
  * Two days as people write a span between them: the year once where they share it.
@@ -95,10 +95,8 @@ export const formatDay = (time: number): string => `${new Date(time).getUTCDate(
  * @param until - The last, a timestamp.
  * @returns "12 June – 20 August 2006", or "7 November 2020 – 14 May 2022".
  */
-export const formatDays = (from: number, until: number): string => {
-  const first = formatDay(from);
-  return yearOf(from) === yearOf(until) ? `${first.slice(0, first.lastIndexOf(' '))} – ${formatDay(until)}` : `${first} – ${formatDay(until)}`;
-};
+export const formatDays = (from: number, until: number): string =>
+  `${yearOf(from) === yearOf(until) ? dayMonthOf(from) : formatDay(from)} – ${formatDay(until)}`;
 
 /**
  * What is on the map, in a line.

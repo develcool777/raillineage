@@ -17,9 +17,9 @@
     </div>
     <VideoTitle :name="cityName" :networks="summary.networks" :span="store.span" :plan="store.plan?.name ?? null" :shown="store.layers.title" />
     <VideoPlanIntro v-if="store.plan" :plan="store.plan" :shown="store.layers.planIntro" />
-    <!-- Down the right: the year, and the panels that side filling what it leaves, wherever it ends. -->
+    <!-- Down the right: the date, and the panels that side filling what it leaves, wherever it ends. -->
     <div class="pointer-events-none absolute top-[4vmin] right-[2.5vmin] bottom-[4vmin] flex flex-col items-end">
-      <VideoYear v-if="store.time" :time="store.time" :plan="store.plan" :shown="store.layers.year" :totals="store.layers.totals" class="mr-[2.5vmin]" />
+      <VideoDate v-if="store.time" :time="store.time" :plan="store.plan" :shown="store.layers.date" :totals="store.layers.totals" class="mr-[2.5vmin]" />
       <VideoTodayPanels v-if="store.insights" :insights="store.insights" :motion="store.insightsMotion" class="min-h-0 flex-1" />
     </div>
     <VideoCaption

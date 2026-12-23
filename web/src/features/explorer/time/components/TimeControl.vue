@@ -4,7 +4,7 @@
     <!-- As tall as a caption, playing or not, so the card keeps its shape. -->
     <div class="flex items-center" :class="phone ? 'min-h-13 gap-2' : 'min-h-16 gap-3'">
       <p class="text-highlighted flex-none font-extrabold tracking-[-0.02em] tabular-nums" :class="phone ? 'text-xl leading-6' : 'text-[28px] leading-8'">
-        <CountingNumber v-if="shownYear !== null" :value="shownYear" ungrouped />
+        <CountingDate v-if="shownDay !== null" :value="shownDay" />
         <template v-else>{{ yearWord }}</template>
       </p>
       <ChangeCaption v-if="step && mode === 'playing'" class="flex-1" :step :planName="plan?.name ?? 'Plan'" :size="phone ? 'phone' : 'site'" />
@@ -68,7 +68,6 @@
 </template>
 
 <script setup lang="ts">
-  import { yearOf } from '@raillineage/core/date.utils';
   import type { TimeState } from '@raillineage/renderer/transitMap.types';
   import { computed } from 'vue';
   import type { PlayerSettings, TimeMode } from '~/features/explorer/explorer.types';
@@ -115,8 +114,8 @@
     return props.planOnly || (props.plan && (atToday.value || inPlan.value)) ? 'Play the plan' : 'Play';
   });
 
-  /** The year on the card, while it is one. */
-  const shownYear = computed(() => (props.time && !inPlan.value && !atToday.value ? yearOf(props.time.time) : null));
+  /** The day on the card, while it is one. */
+  const shownDay = computed(() => (props.time && !inPlan.value && !atToday.value ? props.time.time : null));
   const yearWord = computed(() => (inPlan.value ? 'Plan' : 'Today'));
 
   /** What the card says of a plan built, while it shows and no change is captioned. */

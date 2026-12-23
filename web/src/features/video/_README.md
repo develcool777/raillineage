@@ -48,15 +48,15 @@ change's. If they would outlast the plan at its own pace, the whole plan plays s
 fit (`narratedPaceOf`); no change is held for them.
 
 Numbers roll on the app's reels, and there is one clock: a recorder replaces `performance.now` and
-`requestAnimationFrame`, and the store's frames and `CountingNumber` both read them. So the year card is
-`CountingNumber` on where the history is, counting to each value as the explorer's does. What has a
+`requestAnimationFrame`, and the store's frames and `CountingNumber` both read them. So the date card is
+`CountingDate` on where the history is, its year a `CountingNumber`, counting to each value as the explorer's does. What has a
 fixed start and end, a panel's number or an end card's, is `countOf` on its scene's time, with
-`ReelNumber`. A viewer who asks for less motion gets the year card's numbers straight away; a recording
+`ReelNumber`. A viewer who asks for less motion gets the date card's numbers straight away; a recording
 still rolls, as Playwright's Chrome reports no preference whatever the machine's is.
 
 Where things lie is said once. A width over the map (`INSIGHTS_COLUMN_VW`, `PLAN_END_VW`) is a constant
 that lays the piece out and gives the map its padding; a plan's name stands under the minimap by the
-minimap's own measures (`PLAN_INTRO_TOP_VMIN`); the right-hand panels start where the year ends,
+minimap's own measures (`PLAN_INTRO_TOP_VMIN`); the right-hand panels start where the date ends,
 as they follow it in one column; and a chart measures what its panel leaves (`VideoPanelChart`), as
 the panel mounts, long before it shows.
 
@@ -65,7 +65,7 @@ the panel mounts, long before it shows.
 | `video.utils.ts`             | The rules: the script (`videoScriptOf`, each beat's scene, plan and framing), what shows when                                                        |
 | `video.store.ts`             | The state: walks the script, one beat at a time; `layers`, `insights` and `mapProps` follow the beat                                                 |
 | `video.composable.ts`        | The effect: makes the map, gives the store each frame's clock, tells a recorder where it is, and when drawn                                          |
-| `components/`                | The frame, and what shows over the map: title, minimap, year, caption, the plan's name, the end cards                                                |
+| `components/`                | The frame, and what shows over the map: title, minimap, date, caption, the plan's name, the end cards                                                |
 | `insights/insights.utils.ts` | The panels' numbers, asked of the network, and how each panel comes in                                                                               |
 | `sound/sound.utils.ts`       | The score: which sounds a scene and a change make, a melody's note on a line's instrument, when one is heard again; `sound.constants.ts` their tones |
 | `voice/voice.utils.ts`       | The plan's narration: when each sentence is said, and how fast the plan plays for all of them                                                        |

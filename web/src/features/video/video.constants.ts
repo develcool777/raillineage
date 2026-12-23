@@ -74,7 +74,7 @@ const PLAN_END_CLEAR_VW = PLAN_END_VW + 7;
 /** Room kept clear at the map's edges as the video opens: nothing over the map but the title, over its middle. */
 const OPENING_PADDING_SHARES = { top: 0.06, bottom: 0.06, left: 0.06, right: 0.06 };
 
-/** Room kept clear at the map's edges while it plays, or shows the whole network: the year at the top, the caption at the bottom. */
+/** Room kept clear at the map's edges while it plays, or shows the whole network: the date at the top, the caption at the bottom. */
 const OPEN_MAP_PADDING_SHARES = { top: 0.16, bottom: 0.26, left: 0.08, right: 0.08 };
 
 /**
