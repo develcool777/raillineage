@@ -55,27 +55,19 @@ export const coverageTitleOf = (info: CoverageInfo): string => `${info.name} wit
 export const linesTitleOf = ({ lines, stats }: Pick<VideoInsights, 'lines' | 'stats'>): string => (lines.length < stats.lines ? 'Longest lines' : 'Lines');
 
 /**
- * How much of the city a network reaches, where it rests.
+ * What a plan changes, each thing asked of its network by today and once it is built: its lines,
+ * stations and track, and how much of the city it reaches, as its map shades them (`coverageShownIn`).
+ * What it leaves as it is goes unsaid.
  *
- * @param facts - The network.
- * @param boundary - The city's outline.
- * @returns Its coverage.
- */
-const coverageAtRest = (facts: NetworkFacts, boundary: CityBoundary): CoverageInfo =>
-  facts.coverage(boundary).info(facts.playheads.rest().cursor, COVERAGE_DEFAULT_METRES);
-
-/**
- * What a plan changes, each thing asked of the network without it and with it: its lines, stations and
- * track, and how much of the city it reaches. What it leaves as it is goes unsaid.
- *
- * @param today - The network as built.
  * @param planned - The network with the plan laid on it.
  * @param boundary - The city's outline; `null` for none, which leaves out what it reaches.
  * @returns What it changes.
  */
-export const planGainOf = (today: NetworkFacts, planned: NetworkFacts, boundary: CityBoundary | null): PlanGain[] => {
-  const before = today.asOf(today.playheads.rest()).stats();
-  const after = planned.asOf(planned.playheads.rest()).stats();
+export const planGainOf = (planned: NetworkFacts, boundary: CityBoundary | null): PlanGain[] => {
+  const today = planned.playheads.today();
+  const rest = planned.playheads.rest();
+  const before = planned.asOf(today).stats();
+  const after = planned.asOf(rest).stats();
   const km = Math.round(before.km);
   const gains: PlanGain[] = [
     { label: 'Lines', before: formatNumber(before.lines), from: before.lines, to: after.lines, decimals: 0, unit: '' },
@@ -83,8 +75,9 @@ export const planGainOf = (today: NetworkFacts, planned: NetworkFacts, boundary:
     { label: 'Track', before: `${formatNumber(km)} km`, from: km, to: Math.round(after.km), decimals: 0, unit: ' km' },
   ];
   if (boundary) {
-    const reached = coverageAtRest(today, boundary);
-    const { value, decimals } = shareNumberOf(coverageAtRest(planned, boundary).share);
+    const measure = planned.coverage(boundary);
+    const reached = measure.info(today.cursor, COVERAGE_DEFAULT_METRES);
+    const { value, decimals } = shareNumberOf(measure.info(rest.cursor, COVERAGE_DEFAULT_METRES).share);
     gains.push({
       label: coverageTitleOf(reached),
       before: formatShare(reached.share),

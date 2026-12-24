@@ -163,8 +163,9 @@ nameCompare)` (`@raillineage/core/collection.utils`), not `a - b || nameCompare`
                           out up front, `videoScriptOf`: its title, the history to today, the whole
                           network flat, its numbers on `insights/` panels round it, its coverage drawn,
                           and the end card over them; with `?plan=<id>` on past them, the plan played
-                          from today, the network with it built flat, and its end card beside it, what it
-                          changes rolling on from today's figures;
+                          from today, the network with it built flat, today's coverage shaded and what the
+                          plan gains spreading over it, and its end card beside it, what it changes rolling
+                          on from today's figures, the same measure's;
                           `pnpm dev` only, the built site leaves it out; its state a store,
                           `video.store.ts`, its rules in `video.utils.ts`, its map an effect,
                           `video.composable.ts`, as the explorer's; its setup page, `record/`

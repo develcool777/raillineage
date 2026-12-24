@@ -11,6 +11,10 @@ history plays from its first change, and the plan after it, seen as asked, the p
 (`VIDEO_PLAN_PACE`). After a plan comes its finale, without a cut (`finale`): the camera rises from the
 plan's last change to the whole network in one slow move, lying flat as it goes, room kept for the
 plan's end card (`FINALE_RISE_MS`), and stays there to the end, framing it no more (`wholeFitMsOf`).
+As it rises, the map shades how much of the city is within a walk of a station today, and what the plan
+gains on it spreads over it, out from the stations that bring it, in a colour of its own
+(`coverageShownIn`, the renderer's coverage with `gain`): the end card's coverage figure is the same
+measure's, the plan's network by today and once built (`planGainOf`), so what it says is what the map shows.
 After the end card it ends on its outro, ten seconds of the whole network alone, flat and dimmed
 (`OUTRO_DIM`), nothing over it: where YouTube lays its end screen, which shows over a video's last 5 to
 20 seconds. The camera goes to every change as the explorer's does,

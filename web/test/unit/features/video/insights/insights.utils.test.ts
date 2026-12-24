@@ -55,16 +55,24 @@ describe('InsightsUtils', () => {
     const before = today.asOf(today.playheads.rest()).stats();
     const after = planned.asOf(planned.playheads.rest()).stats();
 
-    test('says what the plan changes, from the network without it to the network with it', () => {
-      const gains = planGainOf(today, planned, AROUND_TINY);
+    test('says what the plan changes, from its network by today, the network as built, to its network built', () => {
+      const gains = planGainOf(planned, AROUND_TINY);
       expect(gains.find(gain => gain.label === 'Stations')).toMatchObject({ from: before.stations, to: after.stations, before: String(before.stations) });
       expect(gains.find(gain => gain.label === 'Track')).toMatchObject({ from: Math.round(before.km), to: Math.round(after.km), unit: ' km' });
       expect(gains.at(-1)).toMatchObject({ label: coverageTitleOf(today.coverage(AROUND_TINY).info(0, 800)), unit: '%' });
     });
 
+    test("measures what it reaches on the plan's network, as its map shades it: today's share, and what the plan gains on it", () => {
+      const measure = planned.coverage(AROUND_TINY);
+      const reached = measure.info(planned.playheads.today().cursor, 800).share;
+      expect(reached).toBe(today.coverage(AROUND_TINY).info(today.playheads.rest().cursor, 800).share);
+      const coverage = planGainOf(planned, AROUND_TINY).at(-1);
+      expect(coverage?.from).toBeCloseTo(reached * 100 * 10 ** (coverage?.decimals ?? 0));
+    });
+
     test('leaves out what it reaches without an outline, and whatever it leaves as it is', () => {
-      expect(planGainOf(today, planned, null).map(gain => gain.unit)).not.toContain('%');
-      expect(planGainOf(today, today, AROUND_TINY)).toEqual([]);
+      expect(planGainOf(planned, null).map(gain => gain.unit)).not.toContain('%');
+      expect(planGainOf(today, AROUND_TINY)).toEqual([]);
     });
   });
 

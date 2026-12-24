@@ -152,6 +152,17 @@ instanced draw, an instance a stroke, from the bottom up; flat, every mover is o
 each its own, the furthest from the camera first (`drawOrderOf`), so the nearer stands in front. It is
 drawn as a lines' layer over the buildings, so none hides it, and touches none of MapLibre's depth.
 
+## Coverage coming in
+
+Coverage comes in as it opens, on the map's own clock, so a recording has it as a browser does: it fades
+in (`COVERAGE_FADE_SECONDS`, a paint value each frame, `CoverageLayer.fade`), and asked for with its
+`gain`, today's alone is held a moment (`GAIN_HOLD_SECONDS`), then what the network gains on it by the
+date shown spreads over it, out from the stations that bring it to its full reach, slow in and slow out
+(`GAIN_SPREAD_SECONDS`), in a pale veil of its own (`GAIN_COLOR`, `GAIN_ALPHA`): each cell the network's `gain` says only the
+later moment reaches shows once the spread has got as far as its distance (`coverageMotionAt`,
+`coverageImage`). The same coverage asked for again (another distance, another date) does not come in
+again.
+
 ## Lines side by side
 
 Where several lines share a segment, each is drawn with a `line-offset` slot (…-1, -0.5, 0, 0.5, 1…)

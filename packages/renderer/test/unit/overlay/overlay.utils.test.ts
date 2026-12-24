@@ -1,3 +1,4 @@
+import { channelsOf } from '@raillineage/core/color.utils';
 import { toTimestamp } from '@raillineage/core/date.utils';
 import type { CoverageCells, RouteInfo, RouteLegInfo } from '@raillineage/network/facts.types';
 import { TINY_WITH_HOLE as CITY } from '@raillineage/network/testing/boundaries';
@@ -5,8 +6,26 @@ import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import type { StationId } from '@raillineage/schema/network.types';
 import { lineId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { COVERAGE_ALPHA, UNCOVERED_ALPHA } from '../../../src/overlay/overlay.constants';
-import { coverageDrawing, coverageImage, reachStops, reachTrack, routeStopMarks, routeStops, routeTrack } from '../../../src/overlay/overlay.utils';
+import {
+  COVERAGE_ALPHA,
+  COVERAGE_FADE_SECONDS,
+  GAIN_ALPHA,
+  GAIN_COLOR,
+  GAIN_HOLD_SECONDS,
+  GAIN_SPREAD_SECONDS,
+  UNCOVERED_ALPHA,
+} from '../../../src/overlay/overlay.constants';
+import {
+  coverageDrawing,
+  coverageImage,
+  coverageMotionAt,
+  coverageSettled,
+  reachStops,
+  reachTrack,
+  routeStopMarks,
+  routeStops,
+  routeTrack,
+} from '../../../src/overlay/overlay.utils';
 import { networkNow, playbackOf } from '../../support/playback.utils';
 /** How far one gets from A in 1955, when red runs A–B–C–D, the network it is found on, and its stations' names then. */
 const reachFromA = () => {
@@ -170,6 +189,33 @@ describe('OverlayUtils', () => {
       expect(pixelAt(1)).toEqual([0x1f, 0xa8, 0x9f, COVERAGE_ALPHA]);
       expect(pixelAt(2)).toEqual([0x80, 0x80, 0x80, UNCOVERED_ALPHA]);
       expect(pixelAt(3)).toEqual([0, 0, 0, 0]);
+    });
+
+    test('shades each cell gained as far as the gain has spread in its own colour, over whatever was there', () => {
+      const gained = Float32Array.from([Infinity, Infinity, 300, Infinity]);
+      const pixelAt = (pixels: Uint8ClampedArray, cell: number) => [...pixels.slice(cell * 4, cell * 4 + 4)];
+      expect(pixelAt(coverageImage(CELLS, { gained, reached: 500 }), 2)).toEqual([...channelsOf(GAIN_COLOR), GAIN_ALPHA]);
+      // Not reached yet: the city as it was.
+      expect(coverageImage(CELLS, { gained, reached: 200 })).toEqual(coverageImage(CELLS));
+    });
+  });
+
+  describe('coverageMotionAt', () => {
+    test('fades coverage in, then holds what was there, then spreads what it gains, slow in and slow out', () => {
+      const hold = COVERAGE_FADE_SECONDS + GAIN_HOLD_SECONDS;
+      expect(coverageMotionAt(0, true)).toEqual({ opacity: 0, spread: 0 });
+      expect(coverageMotionAt(COVERAGE_FADE_SECONDS / 2, true).opacity).toBeCloseTo(0.5);
+      expect(coverageMotionAt(hold, true)).toEqual({ opacity: 1, spread: 0 });
+      expect(coverageMotionAt(hold + GAIN_SPREAD_SECONDS / 2, true).spread).toBeCloseTo(0.5);
+      expect(coverageMotionAt(hold + GAIN_SPREAD_SECONDS / 4, true).spread).toBeLessThan(0.25);
+      expect(coverageMotionAt(hold + GAIN_SPREAD_SECONDS, true)).toEqual({ opacity: 1, spread: 1 });
+    });
+
+    test('has nothing to spread for coverage without a gain', () => {
+      expect(coverageMotionAt(0, false)).toEqual({ opacity: 0, spread: 1 });
+      expect(coverageSettled(COVERAGE_FADE_SECONDS, false)).toBe(true);
+      expect(coverageSettled(COVERAGE_FADE_SECONDS, true)).toBe(false);
+      expect(coverageSettled(COVERAGE_FADE_SECONDS + GAIN_HOLD_SECONDS + GAIN_SPREAD_SECONDS, true)).toBe(true);
     });
   });
 

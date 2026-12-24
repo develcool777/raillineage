@@ -1,6 +1,95 @@
-import { stationId } from '@raillineage/schema/testing/ids';
+import { toTimestamp } from '@raillineage/core/date.utils';
+import { NetworkFacts } from '@raillineage/network/facts.service';
+import { TINY_WITH_HOLE as CITY } from '@raillineage/network/testing/boundaries';
+import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { overlaySubjectOf } from '../../../src/overlay/controller.service';
+import { OverlayController, overlaySubjectOf } from '../../../src/overlay/controller.service';
+import { COVERAGE_FADE_SECONDS, GAIN_HOLD_SECONDS, GAIN_SPREAD_SECONDS } from '../../../src/overlay/overlay.constants';
+import type { CoverageDrawing } from '../../../src/overlay/overlay.types';
+import { coverageImage } from '../../../src/overlay/overlay.utils';
+import type { OverlayRequest } from '../../../src/transitMap.types';
+
+/** A frame at 60 a second, in seconds. */
+const FRAME_SECONDS = 1 / 60;
+
+/**
+ * A controller drawing on a plan's network where it ends, what it paints of coverage written down.
+ *
+ * @returns It, the network, and every picture and fade it painted, in order.
+ */
+const controllerOf = () => {
+  const facts = NetworkFacts.create(tinyNetwork(), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
+  const pictures: Uint8ClampedArray[] = [];
+  const fades: number[] = [];
+  const controller = new OverlayController({
+    route: { update: () => {} },
+    reach: { update: () => {} },
+    coverage: {
+      update: (drawing: CoverageDrawing) => {
+        if (drawing) pictures.push(drawing.image.pixels);
+      },
+      fade: shown => {
+        fades.push(shown);
+      },
+    },
+    camera: { fit: () => {} },
+    facts: () => facts,
+    moment: () => facts.playheads.end(),
+    theme: () => 'dark',
+    nameLead: () => 'english',
+    report: () => {},
+  });
+  /**
+   * Plays frames for a while.
+   *
+   * @param request - What the props ask for.
+   * @param seconds - For how long.
+   */
+  const playFor = (request: OverlayRequest, seconds: number) => {
+    for (let played = 0; played < seconds; played += FRAME_SECONDS) controller.follow(request, CITY, FRAME_SECONDS);
+  };
+  return { controller, facts, pictures, fades, playFor };
+};
+
+describe('OverlayController', () => {
+  test("brings coverage asked for with its gain in on the map's clock: today's fading in, held, then the gain spreading to its full reach", () => {
+    const { controller, facts, pictures, fades, playFor } = controllerOf();
+    const request: OverlayRequest = { kind: 'coverage', metres: 800, gain: true };
+    const { before, gained } = facts.coverage(CITY).gain(facts.playheads.today().cursor, facts.playheads.end().cursor, 800);
+    controller.draw(request, CITY);
+    expect(fades).toEqual([0]);
+    expect(pictures).toEqual([coverageImage(before)]);
+
+    playFor(request, COVERAGE_FADE_SECONDS + GAIN_HOLD_SECONDS);
+    expect(fades.at(-1)).toBe(1);
+    // Today's alone, as long as it is held.
+    expect(pictures).toHaveLength(1);
+
+    playFor(request, GAIN_SPREAD_SECONDS + FRAME_SECONDS);
+    expect(pictures.length).toBeGreaterThan(2);
+    expect(pictures.at(-1)).toEqual(coverageImage(before, { gained, reached: 800 }));
+    expect(pictures.at(-1)).not.toEqual(pictures[0]);
+    // Come all the way in, it is painted no more.
+    const painted = pictures.length;
+    playFor(request, 1);
+    expect(pictures).toHaveLength(painted);
+  });
+
+  test('fades plain coverage in once, at the moment shown, and leaves it be as the same coverage is drawn again', () => {
+    const { controller, facts, pictures, fades, playFor } = controllerOf();
+    const request: OverlayRequest = { kind: 'coverage', metres: 800 };
+    controller.draw(request, CITY);
+    expect(pictures).toEqual([coverageImage(facts.coverage(CITY).cells(facts.playheads.end().cursor, 800))]);
+    playFor(request, COVERAGE_FADE_SECONDS + FRAME_SECONDS);
+    expect(fades[0]).toBe(0);
+    expect(fades.at(-1)).toBe(1);
+    expect(pictures).toHaveLength(1);
+    // Asked for again, as the theme changes, it is the same coverage: it does not fade in again.
+    controller.draw({ kind: 'coverage', metres: 400 }, CITY);
+    expect(fades.at(-1)).toBe(1);
+  });
+});
 
 describe('ControllerUtils', () => {
   describe('overlaySubjectOf', () => {
@@ -12,6 +101,7 @@ describe('ControllerUtils', () => {
         overlaySubjectOf({ kind: 'reach', from: stationId('a') }),
         overlaySubjectOf({ kind: 'reach', from: stationId('b') }),
         overlaySubjectOf({ kind: 'coverage', metres: 800 }),
+        overlaySubjectOf({ kind: 'coverage', metres: 800, gain: true }),
       ];
       expect(new Set(subjects).size).toBe(subjects.length);
       expect(overlaySubjectOf({ kind: 'reach', from: stationId('a') })).toBe(overlaySubjectOf({ kind: 'reach', from: stationId('a') }));

@@ -48,4 +48,15 @@ describe('CoverageLayer', () => {
     expect([LAYERS.coverageHeat, LAYERS.coverageOutline].map(id => fake.layers.get(id)?.layout.visibility)).toEqual(['none', 'none']);
     expect(pictures).toHaveLength(1);
   });
+
+  test('shows the heatmap and the outline as strongly as asked, a paint value set once for each hundredth', () => {
+    const fake = fakeMap();
+    const layer = new CoverageLayer(fake.map, () => 'data:image/png;base64,drawn');
+    layer.install(['Font']);
+    const opacities = () => [fake.layers.get(LAYERS.coverageHeat)?.paint['raster-opacity'], fake.layers.get(LAYERS.coverageOutline)?.paint['line-opacity']];
+    layer.fade(0.333);
+    expect(opacities()).toEqual([0.33, 0.33]);
+    layer.fade(1);
+    expect(opacities()).toEqual([1, 1]);
+  });
 });

@@ -281,6 +281,20 @@ export type CoverageCells = {
   cells: Int8Array;
 };
 
+/**
+ * What a city's coverage gains between two moments, cell by cell: the earlier moment's coverage, and
+ * what only the later one reaches, how far each such cell is from its nearest station then.
+ */
+export type CoverageGain = {
+  /** The coverage at the earlier moment. */
+  before: CoverageCells;
+  /**
+   * Each cell within the distance of a station at the later moment and of none at the earlier: metres
+   * to its nearest station at the later; `Infinity` for every other cell.
+   */
+  gained: Float32Array;
+};
+
 /** The share of a city within the headline distance of a station at the end of a year. */
 export type CoverageYear = { year: number; share: number };
 

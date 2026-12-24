@@ -1,6 +1,7 @@
 import type { CoverageMeasure } from '@raillineage/network/coverage.service';
 import type { NetworkFacts } from '@raillineage/network/facts.service';
-import type { CoverageDistance, NameLead, Playhead, ReachInfo, RouteInfo, Theme } from '@raillineage/network/facts.types';
+import type { CoverageCells, CoverageDistance, NameLead, Playhead, ReachInfo, RouteInfo, Theme } from '@raillineage/network/facts.types';
+import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { CameraDirector } from '../playback/camera.service';
 import type { OverlayResult } from '../transitMap.types';
 import type { CoverageLayer } from './coverage.service';
@@ -11,7 +12,7 @@ import type { RouteLayer } from './route.service';
 export type OverlayParts = {
   route: Pick<RouteLayer, 'update'>;
   reach: Pick<ReachLayer, 'update'>;
-  coverage: Pick<CoverageLayer, 'update'>;
+  coverage: Pick<CoverageLayer, 'update' | 'fade'>;
   camera: Pick<CameraDirector, 'fit'>;
   /** The network drawn now. */
   facts: () => NetworkFacts;
@@ -35,6 +36,20 @@ export type OverlayDrawing = {
   route: RouteInfo | null;
   /** Where a reach gets to; `null` for none. */
   reach: ReachInfo | null;
-  /** Coverage, measured within the distance asked for, once the outline is in; `null` for none. */
-  coverage: { measure: CoverageMeasure; metres: CoverageDistance } | null;
+  /** Coverage, measured within the distance asked for, with what it gains if asked, once the outline is in; `null` for none. */
+  coverage: { measure: CoverageMeasure; metres: CoverageDistance; gain: boolean } | null;
+};
+
+/** The coverage drawn, as worked out at the moment shown: what it is of, its cells, and what it gains. */
+export type CoverageShading = {
+  /** What it is of (`overlaySubjectOf`): another comes in afresh. */
+  subject: string | null;
+  /** The city cell by cell: at the moment shown, or, with a gain, by today. */
+  cells: CoverageCells;
+  /** What it gains by the moment shown (`CoverageGain.gained`); `null` for coverage drawn without. */
+  gained: Float32Array | null;
+  /** The distance it is measured within. */
+  metres: CoverageDistance;
+  /** The city's outline. */
+  boundary: CityBoundary;
 };

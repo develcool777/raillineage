@@ -83,6 +83,7 @@ then.closures(); // what is closed for a while then, to come back: stretches as 
 then.trains(); // the trains it runs then: a TrainService
 facts.coverage(boundary).info(cursor, metres);
 facts.coverage(boundary).history(metres);
+facts.coverage(boundary).gain(since, cursor, metres); // the first cursor's cells, and what only the second reaches
 facts.coverage(boundary).stationsHeld(); // the share of its stations the outline holds
 ```
 
@@ -114,7 +115,7 @@ hands over only through `engineOf(facts)` (`engine.utils`), is the raw network t
 draws: the index (track, stations), the timeline (its steps, and each opening's growth) and the dates it
 runs between. ESLint keeps `web`, `data` and `video`, their tests too, from importing it, and that import
 is the only way to it; a city's test reads it as the renderer's playback hands it over. What the renderer draws over the network comes as answers, as the app's do: a route's
-segments, a reach's `track` in its `bands`, coverage's `cells(cursor)`; it works no fact out itself.
+segments, a reach's `track` in its `bands`, coverage's `cells(cursor)` (or its `gain` on today's); it works no fact out itself.
 
 ## `renderer`: the contract
 
@@ -132,7 +133,8 @@ network's `NetworkFacts`. A feature picks its channel by what it is.
 `facts`, `arrival` (where the map stands on a network as it is given it), `padding`, `cover`, `theme`,
 `viewMode`, `stationLabels`, `streetLabels`, `boldPlans`, `trains`, `focusedLines`, `speed`, `camera`,
 `drift` (in 3D, the camera turning slowly while nothing else moves it), `boundary`,
-`selectedStation`, `overlay` (a route, a reach, coverage).
+`selectedStation`, `overlay` (a route, a reach, coverage; coverage with `gain`, today's and what the network gains
+on it by the date shown, spreading over it as it comes in, on the map's own clock).
 
 - **The app owns them; the map never changes one.** It acts on them and reports facts as events;
   whether a fact changes a prop is the app's to decide.
@@ -211,7 +213,8 @@ TransitMap            facade: owns MapLibre, the frame loop and the event queue;
 │  ├─ NetworkParts       what one network is drawn with, made again for another (`facts`):
 │  │  ├─ Player             the clock and each step's phases, moved only by its commands; reads `speed` from the props
 │  │  └─ FrameRenderer      each frame on the layers; nothing sent when nothing changed
-│  └─ OverlayController  a route, a reach or coverage at the moment shown: drawn, framed when new, reported
+│  └─ OverlayController  a route, a reach or coverage at the moment shown: drawn, framed when new, reported;
+│                         coverage brought in on the map's clock, a gain spreading over today's
 ├─ CameraDirector     every move of the camera: where it opens, frames steps, follows in 3D; reads its settings from the props
 └─ MapLayers, Minimap the layer groups in their order, and the inset: draw what they are given
 ```

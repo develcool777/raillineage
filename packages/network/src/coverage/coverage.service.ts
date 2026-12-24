@@ -6,9 +6,9 @@ import { required } from '@raillineage/core/required.utils';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { NetworkIndex } from '../engine/index.service';
 import type { Timeline } from '../engine/timeline.service';
-import type { CoverageCells, CoverageDistance, CoverageInfo, CoverageYear, GridCorners } from '../facts/facts.types';
+import type { CoverageCells, CoverageDistance, CoverageGain, CoverageInfo, CoverageYear, GridCorners } from '../facts/facts.types';
 import { COVERAGE_BANDS, MAX_CELLS, MIN_CELL_KM } from './coverage.constants.ts';
-import { bandsWithin, cellBands, coverageHistory, coverageOf, crossingsOf, holds, servedStations } from './coverage.utils.ts';
+import { bandsWithin, cellBands, coverageHistory, coverageOf, crossingsOf, gainedDistances, holds, servedStations } from './coverage.utils.ts';
 
 /**
  * A city cut into cells, as the map draws it: columns even in longitude, rows even on the map, the
@@ -232,9 +232,35 @@ export class CoverageMeasure {
    * @returns The cells, where they lie, and the bands.
    */
   public cells(cursor: number, metres: CoverageDistance): CoverageCells {
+    return this.cellsOf(this.distances(cursor, metres), metres);
+  }
+
+  /**
+   * What the city's coverage gains from one cursor to another: the first's, cell by cell, and each cell
+   * only the second reaches within a distance, with how far it is from the second's nearest station.
+   * What a picture of a plan's reach spreading over today's is drawn from.
+   *
+   * @param since - The earlier cursor.
+   * @param cursor - The later cursor.
+   * @param metres - The distance.
+   * @returns The earlier coverage and the cells gained.
+   */
+  public gain(since: number, cursor: number, metres: CoverageDistance): CoverageGain {
+    const before = this.distances(since, metres);
+    return { before: this.cellsOf(before, metres), gained: gainedDistances(before, this.distances(cursor, metres), metres) };
+  }
+
+  /**
+   * The city cell by cell, each in its band up to a distance, the rest farther.
+   *
+   * @param distances - Each cell's distance to the nearest station.
+   * @param metres - The distance.
+   * @returns The cells, where they lie, and the bands.
+   */
+  private cellsOf(distances: Float32Array, metres: CoverageDistance): CoverageCells {
     const { columns, rows, corners } = this.grid;
     const bands = bandsWithin(COVERAGE_BANDS, metres);
-    return { columns, rows, corners, bands, cells: cellBands(this.grid, this.distances(cursor, metres), bands) };
+    return { columns, rows, corners, bands, cells: cellBands(this.grid, distances, bands) };
   }
 
   /**

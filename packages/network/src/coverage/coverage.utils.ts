@@ -56,6 +56,17 @@ export const cellBands = (grid: CoverageGrid, distances: Float32Array, bands: Co
   });
 
 /**
+ * The cells only the later of two moments reaches within a distance, each with its distance then.
+ *
+ * @param before - Each cell's distance to the nearest station at the earlier moment, `grid.distances` gave.
+ * @param after - The same at the later moment.
+ * @param metres - The distance.
+ * @returns Metres, cell by cell, for a cell gained; `Infinity` for every other.
+ */
+export const gainedDistances = (before: Float32Array, after: Float32Array, metres: number): Float32Array =>
+  after.map((distance, cell) => (distance <= metres && (before[cell] ?? Infinity) > metres ? distance : Infinity));
+
+/**
  * How much of the city lies in each band, and within the headline distance.
  *
  * @param grid - The city's grid.
