@@ -142,7 +142,9 @@ nameCompare)` (`@raillineage/core/collection.utils`), not `a - b || nameCompare`
   pages/  css/            routes, styles
   components/ui/          components every surface uses (SiteHeader, MapCredits, the charts: GrowthChart,
                           DecadeChart, CoverageChart, on YearChart's round years…; a number on rolling reels: ReelNumber draws a count,
-                          CountingNumber counts to each value on the page's clock, which a recorder moves;
+                          CountingValues counts numbers to each value on one clock, the page's, which a
+                          recorder moves, and CountingNumber is the two; a date on reels: CountingDate counts
+                          its day, month and year together, ReelDate draws them, day and month words on a ReelWindow;
                           a line's diagram: LineDiagram, its branches forking off, each stop's row its surface's;
                           the header's city picker, CitySelect, the explorer's and the video page's;
                           a station's, a line's or a plan's names, NameLabel: the English, its other

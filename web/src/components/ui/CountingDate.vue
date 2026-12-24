@@ -1,13 +1,12 @@
 <template>
-  <!-- A date as people write it, its day and month as they are and its year counting to each new one, as the history's clock moves on (`CountingNumber`). -->
-  <span class="inline-flex items-baseline gap-[0.25em] whitespace-nowrap">
-    <span>{{ dayMonthOf(value) }}</span>
-    <CountingNumber :value="yearOf(value)" ungrouped />
-  </span>
+  <!-- A date as people write it, on reels: its day, its month and its year each counting to the new one on one clock (`CountingValues`), so a day goes by on the day's reel alone, and a jump turns all three as one movement, landing together. -->
+  <CountingValues v-slot="{ counts }" :values="datePartsOf(value)">
+    <ReelDate v-bind="counts" />
+  </CountingValues>
 </template>
 
 <script setup lang="ts">
-  import { dayMonthOf, yearOf } from '@raillineage/core/date.utils';
+  import { datePartsOf } from '~/utils/count.utils';
 
   defineProps<{
     /** The day, a UTC timestamp. */

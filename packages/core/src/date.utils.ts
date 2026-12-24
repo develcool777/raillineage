@@ -7,7 +7,7 @@ export const DAY_MS = 864e5;
 export const YEAR_MS = 365.25 * DAY_MS;
 
 /** The months' names, January first. */
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /**
  * The UTC midnight of an ISO date.
@@ -54,7 +54,7 @@ export const yearOf = (timestamp: number): number => new Date(timestamp).getUTCF
  */
 export const dayMonthOf = (timestamp: number): string => {
   const date = new Date(timestamp);
-  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()] ?? ''}`;
+  return `${date.getUTCDate()} ${MONTH_NAMES[date.getUTCMonth()] ?? ''}`;
 };
 
 /**
@@ -65,7 +65,7 @@ export const dayMonthOf = (timestamp: number): string => {
  */
 export const monthYearOf = (timestamp: number): string => {
   const date = new Date(timestamp);
-  return `${MONTHS[date.getUTCMonth()] ?? ''} ${date.getUTCFullYear()}`;
+  return `${MONTH_NAMES[date.getUTCMonth()] ?? ''} ${date.getUTCFullYear()}`;
 };
 
 /**
