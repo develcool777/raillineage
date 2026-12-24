@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { FFMPEG_LOCATIONS, MUSIC_FADE_SECONDS, MUSIC_GAIN, SAMPLE_RATE, VIDEOS_FOLDER } from '../../../src/recorder/recorder.constants.ts';
+import { FFMPEG_LOCATIONS, MUSIC_FADE_SECONDS, SAMPLE_RATE, VIDEOS_FOLDER } from '../../../src/recorder/recorder.constants.ts';
 import type { RecordingScope } from '../../../src/recorder/recorder.types.ts';
 import {
   assertServed,
@@ -162,7 +162,7 @@ describe('RecorderUtils', () => {
     test("makes a video's sound beside the video written, hidden", () => {
       expect(soundFilesOf('/videos/kyiv.mp4')).toEqual({
         soundtrack: '/videos/.kyiv.mp4.wav',
-        duck: '/videos/.kyiv.mp4.duck.wav',
+        music: '/videos/.kyiv.mp4.music.wav',
         sounded: '/videos/.kyiv.mp4.sound.mp4',
       });
     });
@@ -254,7 +254,7 @@ describe('RecorderUtils', () => {
   });
 
   describe('muxArgsOf', () => {
-    const files = { picture: '/videos/.kyiv.mp4', soundtrack: '/videos/.kyiv.mp4.wav', duck: null, music: null, out: '/videos/.kyiv.mp4.sound.mp4' };
+    const files = { picture: '/videos/.kyiv.mp4', soundtrack: '/videos/.kyiv.mp4.wav', music: null, out: '/videos/.kyiv.mp4.sound.mp4' };
 
     test('lays the soundtrack beside the picture, the picture kept as it is, in stereo AAC', () => {
       const command = muxArgsOf(files, 60).join(' ');
@@ -265,22 +265,13 @@ describe('RecorderUtils', () => {
       expect(muxArgsOf(files, 60).at(-1)).toBe(files.out);
     });
 
-    test('lays music under it, looped as long as the video, quieter, faded in at its start and out at its end', () => {
-      const command = muxArgsOf({ ...files, music: '/tracks/calm.mp3' }, 60).join(' ');
-      expect(command).toContain('-stream_loop -1 -i /tracks/calm.mp3');
-      expect(command).toContain(
-        `volume=${MUSIC_GAIN},afade=t=in:d=${MUSIC_FADE_SECONDS.in},afade=t=out:st=${60 - MUSIC_FADE_SECONDS.out}:d=${MUSIC_FADE_SECONDS.out}`,
-      );
+    test('lays music under it, looped as long as the video, at the levels the page asked, faded in at its start and out at its end', () => {
+      const command = muxArgsOf({ ...files, music: { track: '/tracks/calm.mp3', levels: '/videos/.kyiv.mp4.music.wav' } }, 60).join(' ');
+      expect(command).toContain('-stream_loop -1 -i /tracks/calm.mp3 -i /videos/.kyiv.mp4.music.wav');
+      expect(command).toContain(`afade=t=in:d=${MUSIC_FADE_SECONDS.in},afade=t=out:st=${60 - MUSIC_FADE_SECONDS.out}:d=${MUSIC_FADE_SECONDS.out}[f]`);
+      expect(command).toContain(`[3:a]aformat=sample_rates=${SAMPLE_RATE}:channel_layouts=stereo[l];[f][l]amultiply[m]`);
       expect(command).toContain('[s][m]amix=inputs=2:duration=first:normalize=0[a]');
-      expect(command).not.toContain('amultiply');
-    });
-
-    test("lowers the music under the sentences by the soundtrack's own shares, given after it; with no music, has no use for them", () => {
-      const ducked = { ...files, duck: '/videos/.kyiv.mp4.duck.wav' };
-      const command = muxArgsOf({ ...ducked, music: '/tracks/calm.mp3' }, 60).join(' ');
-      expect(command).toContain('-stream_loop -1 -i /tracks/calm.mp3 -i /videos/.kyiv.mp4.duck.wav');
-      expect(command).toContain(`[3:a]aformat=sample_rates=${SAMPLE_RATE}:channel_layouts=stereo[d];[f][d]amultiply[m]`);
-      expect(muxArgsOf(ducked, 60).join(' ')).not.toContain('duck.wav');
+      expect(command).not.toContain('volume=');
     });
   });
 

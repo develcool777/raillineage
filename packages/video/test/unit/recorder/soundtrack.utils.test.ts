@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { TONE_FLOOR, VOICE_DUCK } from '../../../src/recorder/recorder.constants.ts';
-import { aWeightOf, duckOf, envelopeAt, gainOf, levelOf, soundtrackOf, wavOf } from '../../../src/recorder/soundtrack.utils.ts';
+import { MUSIC_GAIN, MUSIC_RAMP_MS, TONE_FLOOR, VOICE_DUCK } from '../../../src/recorder/recorder.constants.ts';
+import { aWeightOf, duckOf, envelopeAt, gainOf, levelOf, musicOf, soundtrackOf, wavOf } from '../../../src/recorder/soundtrack.utils.ts';
 import type { Tone } from '../../../src/recorder/videoPage.types.ts';
 
 /** Few samples a second, so a soundtrack is short to check. */
@@ -92,14 +92,17 @@ describe('SoundtrackUtils', () => {
       ).toBe(33);
     });
 
-    test('says a sentence from its time, as loud as asked on average, and nothing lowered where none is said', () => {
+    test('says a sentence from its time, as loud as asked on average, and leaves the music at the level asked under it', () => {
       const said = new Map([['Hello', HELLO]]);
-      const { samples, duck } = soundtrackOf([{ atMs: 300, says: 'Hello', loudness: -20 }], said, { seconds: 1, sampleRate: RATE, offsetMs: -100 });
+      const cues = [
+        { atMs: 0, music: 0.5 },
+        { atMs: 300, says: 'Hello', loudness: -20 },
+      ];
+      const { samples, music } = soundtrackOf(cues, said, { seconds: 1, sampleRate: RATE, offsetMs: -100 });
       expect(peakOf(samples.subarray(0, 200))).toBe(0);
       expect(levelOf(samples.subarray(200, 400))).toBeCloseTo(-20, 1);
       expect(peakOf(samples.subarray(400))).toBe(0);
-      expect(duck).not.toBeNull();
-      expect(soundtrackOf([{ atMs: 0, tone: TONE, loudness: -6 }], said, { seconds: 1, sampleRate: RATE, offsetMs: 0 }).duck).toBeNull();
+      expect(new Set(music)).toEqual(new Set([0.5]));
     });
 
     test('lowers every tone under a sentence by the duck, and leaves one clear of it as loud as ever', () => {
@@ -119,6 +122,44 @@ describe('SoundtrackUtils', () => {
       expect(() => soundtrackOf([{ atMs: 0, says: 'Unsaid', loudness: -20 }], NONE_SAID, { seconds: 1, sampleRate: RATE, offsetMs: 0 })).toThrow(
         'no clip said for "Unsaid"',
       );
+    });
+  });
+
+  describe('musicOf', () => {
+    const timing = { sampleRate: RATE, offsetMs: 0 };
+    const ramp = (MUSIC_RAMP_MS / 1000) * RATE;
+
+    test('holds the music at the level a page asks from the start, and goes to the next over its ramp from its time, held there', () => {
+      const levels = musicOf(
+        [
+          { atMs: 4000, music: 0.2 },
+          { atMs: 0, music: 0.5 },
+        ],
+        8000,
+        timing,
+      );
+      expect([levels[0], levels[3999]]).toEqual([0.5, 0.5]);
+      expect(levels[4000 + ramp / 2]).toBeCloseTo(0.35, 5);
+      expect([levels[4000 + ramp], levels[7999]]).toEqual([0.2, 0.2].map(Math.fround));
+    });
+
+    test('goes on from where it had got to when the next level is asked before it got there', () => {
+      const levels = musicOf(
+        [
+          { atMs: 0, music: 1 },
+          { atMs: 1000, music: 0 },
+          { atMs: 1000 + ramp / 2, music: 1 },
+        ],
+        4000,
+        timing,
+      );
+      expect(levels[1000 + ramp / 2]).toBeCloseTo(levels[1000 + ramp / 2 - 1] ?? 0, 2);
+      expect(levels.at(-1)).toBe(1);
+    });
+
+    test('keeps the music at its usual level under a page that asks for none, whatever it says or plays', () => {
+      const levels = musicOf([{ atMs: 0, says: 'Hello', loudness: -20 }], 1000, timing);
+      expect(new Set(levels)).toEqual(new Set([Math.fround(MUSIC_GAIN)]));
     });
   });
 

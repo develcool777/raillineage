@@ -1,7 +1,7 @@
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { BrowserType } from 'playwright-core';
-import { FFMPEG_LOCATIONS, MUSIC_FADE_SECONDS, MUSIC_GAIN, SAMPLE_RATE, VIDEOS_FOLDER } from './recorder.constants.ts';
+import { FFMPEG_LOCATIONS, MUSIC_FADE_SECONDS, SAMPLE_RATE, VIDEOS_FOLDER } from './recorder.constants.ts';
 import type { DrawnScope, RecordedPageKind, Recording, RecordingPhase, RecordingScope, RecordingStatus } from './recorder.types.ts';
 import { RECORDING_DEFAULTS } from './recording.constants.ts';
 import { isEvenSide, videoPagePathOf } from './recording.utils.ts';
@@ -138,14 +138,14 @@ export const writingOf = (out: string): string => join(dirname(out), `.${basenam
 
 /**
  * Where a video's sound is made, beside its file, hidden as it is written: its soundtrack, the share of
- * music heard under its sentences, and the video with them, until that takes the written video's place.
+ * the music's level heard under it, and the video with them, until that takes the written video's place.
  *
  * @param out - The video's file.
- * @returns The three (`videos/.kyiv.mp4.wav`, `videos/.kyiv.mp4.duck.wav`, `videos/.kyiv.mp4.sound.mp4`).
+ * @returns The three (`videos/.kyiv.mp4.wav`, `videos/.kyiv.mp4.music.wav`, `videos/.kyiv.mp4.sound.mp4`).
  */
-export const soundFilesOf = (out: string): { soundtrack: string; duck: string; sounded: string } => ({
+export const soundFilesOf = (out: string): { soundtrack: string; music: string; sounded: string } => ({
   soundtrack: `${writingOf(out)}.wav`,
-  duck: `${writingOf(out)}.duck.wav`,
+  music: `${writingOf(out)}.music.wav`,
   sounded: `${writingOf(out)}.sound.mp4`,
 });
 
@@ -231,28 +231,26 @@ export const ffmpegArgsOf = (recording: Recording): string[] => [
 
 /**
  * How ffmpeg is called to give a video its sound: its picture kept as it is, frame for frame, and its
- * soundtrack, with music under it if given (`MUSIC_GAIN`), looped for as long as the video, faded in
- * at its start and out at its end, and lowered under its sentences as its tones are, by the soundtrack's
- * own shares (`duckOf`), if it has any; in stereo AAC, as YouTube takes it.
+ * soundtrack, with music under it if given, looped for as long as the video, at the level the page
+ * asked for each part of it (`musicOf`), faded in at its start and out at its end; in stereo AAC, as
+ * YouTube takes it.
  *
- * @param files - The video without sound, its soundtrack, the shares of music heard under its sentences, the music if any, and the video to write.
+ * @param files - The video without sound, its soundtrack, the music if any, and the video to write.
  * @param files.picture - The video without sound.
  * @param files.soundtrack - Its soundtrack, as long as it (`soundtrackOf`).
- * @param files.duck - The share of music heard, sample by sample, as a soundtrack as long; `null` for no sentence said.
- * @param files.music - Music to lie under it; `null` for none.
+ * @param files.music - Music to lie under it, its track and the share of its level heard, sample by sample, as a soundtrack as long; `null` for none.
  * @param files.out - The video to write.
  * @param seconds - How long the video is.
  * @returns ffmpeg's arguments.
  */
 export const muxArgsOf = (
-  files: { picture: string; soundtrack: string; duck: string | null; music: string | null; out: string },
+  files: { picture: string; soundtrack: string; music: { track: string; levels: string } | null; out: string },
   seconds: number,
 ): string[] => {
   const format = `aformat=sample_rates=${SAMPLE_RATE}:channel_layouts=stereo`;
   const fadeOut = Math.max(0, seconds - MUSIC_FADE_SECONDS.out);
-  const music = `[2:a]${format},volume=${MUSIC_GAIN},afade=t=in:d=${MUSIC_FADE_SECONDS.in},afade=t=out:st=${fadeOut}:d=${MUSIC_FADE_SECONDS.out}`;
-  const ducked = files.duck === null ? `${music}[m]` : `${music}[f];[3:a]${format}[d];[f][d]amultiply[m]`;
-  const graph = files.music === null ? `[1:a]${format}[a]` : `[1:a]${format}[s];${ducked};[s][m]amix=inputs=2:duration=first:normalize=0[a]`;
+  const music = `[2:a]${format},afade=t=in:d=${MUSIC_FADE_SECONDS.in},afade=t=out:st=${fadeOut}:d=${MUSIC_FADE_SECONDS.out}[f];[3:a]${format}[l];[f][l]amultiply[m]`;
+  const graph = files.music === null ? `[1:a]${format}[a]` : `[1:a]${format}[s];${music};[s][m]amix=inputs=2:duration=first:normalize=0[a]`;
   return [
     '-y',
     '-loglevel',
@@ -261,8 +259,7 @@ export const muxArgsOf = (
     files.picture,
     '-i',
     files.soundtrack,
-    ...(files.music === null ? [] : ['-stream_loop', '-1', '-i', files.music]),
-    ...(files.music === null || files.duck === null ? [] : ['-i', files.duck]),
+    ...(files.music === null ? [] : ['-stream_loop', '-1', '-i', files.music.track, '-i', files.music.levels]),
     '-filter_complex',
     graph,
     '-map',

@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { BrowserContext } from 'playwright-core';
 import { describe, expect, onTestFinished, test, vi } from 'vitest';
-import { OPEN_TIMEOUT_MS, SAMPLE_RATE, VOICE_DUCK, WARM_UP_SECONDS } from '../../../src/recorder/recorder.constants.ts';
+import { OPEN_TIMEOUT_MS, SAMPLE_RATE, WARM_UP_SECONDS } from '../../../src/recorder/recorder.constants.ts';
 import { VideoRecorder } from '../../../src/recorder/recorder.service.ts';
 import type { Recording, RecordingPhase, RecordingStatus } from '../../../src/recorder/recorder.types.ts';
 import { drawnOnceHeld, pageUrlOf, recordingOf, soundFilesOf, writingOf } from '../../../src/recorder/recorder.utils.ts';
@@ -164,13 +164,13 @@ const KEEPS_FRAMES = 'cat > "$out"';
 /**
  * A stand-in ffmpeg that keeps the frames it is given, and, asked to give the video its sound, writes
  * the video it was given with `+sound` after it, keeping the soundtrack it was given as `heard.wav`, the
- * share of music heard under its sentences as `ducked.wav`, and how it was called as `called`, all beside it.
+ * share of the music's level heard under it as `levels.wav`, and how it was called as `called`, all beside it.
  */
 const KEEPS_SOUND = `here="$(dirname "$out")"
 case "$*" in
   *filter_complex*)
     echo "$*" > "$here/called"
-    for given; do case "$given" in *.duck.wav) cp "$given" "$here/ducked.wav";; *.wav) cp "$given" "$here/heard.wav";; esac; done
+    for given; do case "$given" in *.music.wav) cp "$given" "$here/levels.wav";; *.wav) cp "$given" "$here/heard.wav";; esac; done
     { cat "$here/.kyiv.mp4"; printf '+sound'; } > "$out";;
   *) cat > "$out";;
 esac`;
@@ -266,27 +266,32 @@ describe('VideoRecorder', () => {
     expect([writingOf(recording.out), ...Object.values(soundFilesOf(recording.out))].filter(file => existsSync(file))).toEqual([]);
   });
 
-  test("says the page's sentences in the videos' voice, each once, at its time, and lowers the music under them as its tones", async () => {
+  test("says the page's sentences in the videos' voice, each once, at its time, the music under them at the levels the page asks, not lowered under them", async () => {
     const folder = folderApart();
     const music = join(folder, 'calm.mp3');
     writeFileSync(music, 'music');
-    const { context } = browserWith({ playsFor: 2000, sounds: [SENTENCE, { ...SENTENCE, atMs: 1500 }] });
+    const levels = [
+      { atMs: 0, music: 0.5 },
+      { atMs: 1000, music: 0.2 },
+    ];
+    // Long enough for the music to have got from the first level to the next.
+    const { context } = browserWith({ playsFor: 3000, sounds: [...levels, SENTENCE, { ...SENTENCE, atMs: 1500 }] });
     const { recording, ffmpeg } = recordingApart(KEEPS_SOUND, { rehearse: false, music });
     const { voice, asked } = voiceApart();
     const report = vi.fn();
     await new VideoRecorder({ launch: () => Promise.resolve(context), ffmpeg, voice, report }).record(recording);
     expect(asked).toEqual(['Line D runs south.']);
-    expect(report).toHaveBeenCalledWith('sound: 2 sounds, 1 sentences said, with music under them');
+    expect(report).toHaveBeenCalledWith('sound: 4 sounds, 1 sentences said, with music under them');
     const here = dirname(recording.out);
     const heard = samplesOf(join(here, 'heard.wav'));
     // Said from half a second in, a frame early: silent before it.
     const startsAt = (0.5 - 1 / FPS) * SAMPLE_RATE;
     expect(Math.max(...heard.subarray(0, startsAt - 1).map(Math.abs))).toBe(0);
     expect(Math.max(...heard.subarray(startsAt, startsAt + SAMPLE_RATE / 4).map(Math.abs))).toBeGreaterThan(0.05);
-    const ducked = samplesOf(join(here, 'ducked.wav'));
-    expect(ducked).toHaveLength(heard.length);
-    expect(ducked[startsAt + 100]).toBeCloseTo(VOICE_DUCK.gain, 3);
-    expect(ducked.at(-1)).toBeCloseTo(1, 3);
+    const heardLevels = samplesOf(join(here, 'levels.wav'));
+    expect(heardLevels).toHaveLength(heard.length);
+    expect(heardLevels[startsAt + 100]).toBeCloseTo(0.5, 3);
+    expect(heardLevels.at(-1)).toBeCloseTo(0.2, 3);
     expect(readFileSync(join(here, 'called'), 'utf8')).toContain('amultiply');
     expect([writingOf(recording.out), ...Object.values(soundFilesOf(recording.out))].filter(file => existsSync(file))).toEqual([]);
   });

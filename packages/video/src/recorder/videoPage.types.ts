@@ -41,13 +41,21 @@ export type ToneCue = { atMs: number; tone: Tone; loudness: number };
 /**
  * A sentence to be said in the video, in its voice (`Voice`), from a time on the page's clock: as loud
  * as it is heard on average, dB, against a sine at full scale (speech lies where the ear's curve is
- * near flat, so its level is as heard, as a tone's is), every other sound lowered under it
+ * near flat, so its level is as heard, as a tone's is), the page's tones lowered under it
  * (`VOICE_DUCK`). Said as words: the recorder says them, and knows nothing of what they mean.
  */
 export type SpokenCue = { atMs: number; says: string; loudness: number };
 
-/** A sound to be heard in the video: a tone, or a sentence said. */
-export type SoundCue = ToneCue | SpokenCue;
+/**
+ * How loud the music under the video is (`--music`), from a time on the page's clock until the next:
+ * a share of the track's own level, 0 to 1, reached over `MUSIC_RAMP_MS`. The page asks for it by the
+ * part it plays, so the music holds one level through a part rather than moving with each sound in it;
+ * the recorder knows nothing of what a part is.
+ */
+export type MusicCue = { atMs: number; music: number };
+
+/** What a page asks to be heard in the video: a tone, a sentence said, or how loud the music is. */
+export type SoundCue = ToneCue | SpokenCue | MusicCue;
 
 /** What a page offers the recorder: where it is, how to start it once `ready`, when a frame can be taken, and what it asks to be heard. */
 export type VideoPageHandle = {
