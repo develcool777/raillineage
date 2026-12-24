@@ -25,6 +25,7 @@ import {
   openingStationOf,
   pageStateOf,
   sceneEnded,
+  sceneMsOf,
   shownFor,
   spokenAddress,
   videoAddressOf,
@@ -39,6 +40,7 @@ import {
   wholeFitMsOf,
   videoSetupAddressOf,
 } from '~/features/video/video.utils';
+import { narrationOf } from '~/features/video/voice/voice.utils';
 
 /**
  * A change on a date, or a planned one.
@@ -61,6 +63,7 @@ const planOf = (id: string, status: PlanStatus): PlanInfo => ({
   otherNames: [],
   status,
   narration: [],
+  closing: [],
   facts: { stations: 0, km: 0, lines: [] },
 });
 
@@ -161,16 +164,29 @@ describe('VideoUtils', () => {
   });
 
   describe('sceneEnded', () => {
+    const silent = narrationOf([], {});
+
     test('ends the title, the numbers, the overview and the end card as their time runs out', () => {
-      expect(sceneEnded('title', TITLE_MS - 1)).toBe(false);
-      expect(sceneEnded('title', TITLE_MS)).toBe(true);
-      expect(sceneEnded('insights', INSIGHTS_MS)).toBe(true);
-      expect(sceneEnded('overview', OVERVIEW_MS)).toBe(true);
-      expect(sceneEnded('end', END_MS)).toBe(true);
+      expect(sceneEnded('title', TITLE_MS - 1, silent)).toBe(false);
+      expect(sceneEnded('title', TITLE_MS, silent)).toBe(true);
+      expect(sceneEnded('insights', INSIGHTS_MS, silent)).toBe(true);
+      expect(sceneEnded('overview', OVERVIEW_MS, silent)).toBe(true);
+      expect(sceneEnded('end', END_MS, silent)).toBe(true);
+    });
+
+    test("keeps a plan's end card as long as its closing takes to say over it, and never shorter than its own", () => {
+      const closing = narrationOf(['It adds a station.', 'It reaches more of the city.'], { 'It adds a station.': 8, 'It reaches more of the city.': 9 });
+      expect(closing.seconds * 1000).toBeGreaterThan(END_MS);
+      expect(sceneMsOf('end', closing)).toBe(closing.seconds * 1000);
+      expect(sceneEnded('end', END_MS, closing)).toBe(false);
+      expect(sceneEnded('end', closing.seconds * 1000, closing)).toBe(true);
+      expect(sceneMsOf('end', narrationOf(['It adds a station.'], { 'It adds a station.': 1 }))).toBe(END_MS);
+      // Only the end card is said over: the rest keep their own.
+      expect(sceneMsOf('outro', closing)).toBe(SCENE_MS.outro);
     });
 
     test('leaves the history and a plan to their playback, and a video not started, or over, as it is', () => {
-      for (const scene of ['history', 'plan', 'ready', 'done'] as const) expect(sceneEnded(scene, 10 * 60_000)).toBe(false);
+      for (const scene of ['history', 'plan', 'ready', 'done'] as const) expect(sceneEnded(scene, 10 * 60_000, silent)).toBe(false);
     });
   });
 

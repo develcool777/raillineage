@@ -1,4 +1,5 @@
 import type { CoverageInfo, CoverageYear, DecadeOpenings, NetworkRecords, NetworkStats } from '@raillineage/network/facts.types';
+import type { Count } from '~/utils/count.types';
 import type { YearPoint } from '~/utils/yearChart.types';
 
 /** A panel round the map. */
@@ -16,7 +17,7 @@ export type PlanGain = {
   label: string;
   /** What it is today, as written. */
   before: string;
-  /** What it counts from and to, in the units of the reels. */
+  /** What it counts from and to, whole numbers in the units of the reels. */
   from: number;
   to: number;
   /** How many of those digits follow a point. */
@@ -24,6 +25,9 @@ export type PlanGain = {
   /** What follows the number. */
   unit: string;
 };
+
+/** One thing a plan changes, as its end card shows it this frame: the figure, and where it is as it counts. */
+export type PlanFigure = { gain: PlanGain; count: Count };
 
 /** The network's numbers, for the panels round the map. */
 export type VideoInsights = {

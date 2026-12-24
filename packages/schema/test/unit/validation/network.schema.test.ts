@@ -128,13 +128,19 @@ describe('NetworkSchema', () => {
     ]);
   });
 
-  test("accepts a plan's narration, sentence by sentence, and refuses one with no sentence or a blank one", () => {
+  test("accepts a plan's narration and its closing, sentence by sentence, and refuses either with no sentence or a blank one", () => {
     const network = plannedNetwork();
     network.plans!.extension!.narration = ['The city plans it.', 'It runs on to D.'];
+    network.plans!.extension!.closing = ['It adds two stations.'];
     expect(problemsOf(network)).toEqual([]);
     network.plans!.extension!.narration = [];
     expect(problemsOf(network)).toEqual(['Too small: expected array to have >=1 items']);
     network.plans!.extension!.narration = ['The city plans it.', '  '];
+    expect(problemsOf(network)).toEqual(['Too small: expected string to have >=1 characters']);
+    network.plans!.extension!.narration = ['The city plans it.'];
+    network.plans!.extension!.closing = [];
+    expect(problemsOf(network)).toEqual(['Too small: expected array to have >=1 items']);
+    network.plans!.extension!.closing = [' '];
     expect(problemsOf(network)).toEqual(['Too small: expected string to have >=1 characters']);
   });
 

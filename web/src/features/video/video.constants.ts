@@ -35,7 +35,7 @@ export const SCENE_MS: Partial<Record<VideoScene, number>> = {
   // After the history, the camera lies flat and draws back (`WHOLE_FIT_MS`), and the whole network holds
   // for three seconds; after a plan, it rises to it slowly, lying flat as it goes (`FINALE_RISE_MS`).
   overview: 5000,
-  // Long enough to read: a plan's card says what it changes.
+  // Long enough to read: a plan's card says what it changes; longer while its closing is said over it (`sceneMsOf`).
   end: 8000,
   // Room for YouTube's end screen, which shows over a video's last 5 to 20 seconds: the whole network
   // alone, dimmed and drifting, nothing else over it.

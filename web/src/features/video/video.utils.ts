@@ -33,6 +33,7 @@ import type {
   VideoScene,
   VideoSize,
 } from '~/features/video/video.types';
+import type { Narration } from '~/features/video/voice/voice.types';
 import { fadedIn } from '~/utils/motion.utils';
 
 /**
@@ -137,15 +138,29 @@ export const openingStationOf = (facts: NetworkFacts): StationId | null => {
 };
 
 /**
- * Whether a scene has shown as long as it shows (`SCENE_MS`). The history and the plan end when their
- * playback does, which the map says (`end`), not the time.
+ * How long a scene that moves on by itself shows, ms (`SCENE_MS`): a plan's end card as long as its
+ * closing takes to say over it, if that is longer than its own. The history and the plan have none: they
+ * end when their playback does, which the map says (`end`), not the time.
+ *
+ * @param scene - The scene.
+ * @param closing - What the video says over its end card: nothing, unless it ends on a plan with a closing.
+ * @returns How long it shows, or `undefined` for none.
+ */
+export const sceneMsOf = (scene: VideoScene, closing: Narration): number | undefined => {
+  const own = SCENE_MS[scene];
+  return scene === 'end' && own !== undefined ? Math.max(own, closing.seconds * 1000) : own;
+};
+
+/**
+ * Whether a scene has shown as long as it shows (`sceneMsOf`).
  *
  * @param scene - The scene shown.
  * @param elapsed - How long it has shown, ms.
+ * @param closing - What the video says over its end card.
  * @returns Whether its time is up.
  */
-export const sceneEnded = (scene: VideoScene, elapsed: number): boolean => {
-  const length = SCENE_MS[scene];
+export const sceneEnded = (scene: VideoScene, elapsed: number, closing: Narration): boolean => {
+  const length = sceneMsOf(scene, closing);
   return length !== undefined && elapsed >= length;
 };
 

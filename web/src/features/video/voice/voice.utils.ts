@@ -2,9 +2,10 @@ import { NARRATION_GAPS } from './voice.constants';
 import type { Narration } from './voice.types';
 
 /**
- * A plan's narration as a video says it (`PlanInfo.narration`): its sentences one after another from the
- * plan's start, a breath between them (`NARRATION_GAPS`), whatever is drawn as each is said; and how long
- * the plan must play for all of them to be said. A sentence whose length is not known takes none.
+ * What a video says over a scene, as it says it: a plan's narration over the plan (`PlanInfo.narration`),
+ * or its closing over its end card (`PlanInfo.closing`), the sentences one after another from the scene's
+ * start, a breath between them (`NARRATION_GAPS`), whatever is drawn as each is said; and how long the
+ * scene must last for all of them to be said. A sentence whose length is not known takes none.
  *
  * @param sentences - The sentences, in order.
  * @param seconds - How long each takes to say, by its words.
@@ -18,6 +19,17 @@ export const narrationOf = (sentences: readonly string[], seconds: Readonly<Reco
     return sentence;
   });
   return { said, seconds: said.length === 0 ? 0 : next - NARRATION_GAPS.breath + NARRATION_GAPS.tail };
+};
+
+/**
+ * When the words are said, ms from the scene's start: from the first sentence's start to the last one's end.
+ *
+ * @param narration - What is said.
+ * @returns From when to when; `null` for nothing said.
+ */
+export const spokenSpanOf = (narration: Narration): { fromMs: number; toMs: number } | null => {
+  const first = narration.said[0];
+  return first ? { fromMs: first.atSeconds * 1000, toMs: (narration.seconds - NARRATION_GAPS.tail) * 1000 } : null;
 };
 
 /**

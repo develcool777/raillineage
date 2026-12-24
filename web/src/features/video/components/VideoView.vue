@@ -29,13 +29,7 @@
       :planName="store.plan?.name ?? 'Plan'"
       :size="store.cut === 'short' ? 'short' : 'video'" />
     <VideoHistoryPanels v-if="store.insights" :insights="store.insights" :motion="store.insightsMotion" />
-    <VideoPlanEnd
-      v-if="store.plan && store.planGain"
-      :plan="store.plan"
-      :gains="store.planGain"
-      :counted="store.endCounted"
-      :address
-      :shown="store.layers.end" />
+    <VideoPlanEnd v-if="store.plan && store.planGain" :plan="store.plan" :figures="store.planFigures" :address :shown="store.layers.end" />
     <VideoEnd
       v-else
       :name="cityName"

@@ -182,12 +182,13 @@ export class NetworkFacts {
       status: plan.status,
       ...(plan.description && { description: plan.description }),
       narration: plan.narration ?? [],
+      closing: plan.closing ?? [],
       facts: planFacts(plan, buildPlan(network, id), has),
     }));
   }
 
   /**
-   * How the videos' voice says the names its plans' narration uses (`Network.pronunciations`): each
+   * How the videos' voice says the names its plans' words use (`Network.pronunciations`): each
    * one's sounds, in the voice's phonemes, by the name as written; none for a city that gives none.
    *
    * @returns The sounds, by name.

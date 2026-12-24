@@ -1,3 +1,4 @@
+import { required } from '@raillineage/core/required.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import { AROUND_TINY } from '@raillineage/network/testing/boundaries';
 import { planOnlyNetwork } from '@raillineage/network/testing/planOnlyNetwork';
@@ -5,8 +6,21 @@ import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import { planId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { INSIGHTS_DRAW_MS, INSIGHTS_STAGGER_MS, INSIGHTS_START_MS } from '~/features/video/insights/insights.constants';
-import { countUp, coverageTitleOf, insightsMotionOf, linesTitleOf, planGainOf, sharesOf, videoInsightsOf } from '~/features/video/insights/insights.utils';
+import {
+  countUp,
+  coverageTitleOf,
+  insightsMotionOf,
+  linesTitleOf,
+  planFiguresOf,
+  planGainOf,
+  sharesOf,
+  videoInsightsOf,
+} from '~/features/video/insights/insights.utils';
 import { FADE_MS, SCENE_MS } from '~/features/video/video.constants';
+import { narrationOf, spokenSpanOf } from '~/features/video/voice/voice.utils';
+import { countOf } from '~/utils/count.utils';
+
+const END_MS = SCENE_MS.end ?? 0;
 
 describe('InsightsUtils', () => {
   describe('videoInsightsOf', () => {
@@ -67,7 +81,8 @@ describe('InsightsUtils', () => {
       const reached = measure.info(planned.playheads.today().cursor, 800).share;
       expect(reached).toBe(today.coverage(AROUND_TINY).info(today.playheads.rest().cursor, 800).share);
       const coverage = planGainOf(planned, AROUND_TINY).at(-1);
-      expect(coverage?.from).toBeCloseTo(reached * 100 * 10 ** (coverage?.decimals ?? 0));
+      expect(coverage?.from).toBe(Math.round(reached * 100 * 10 ** (coverage?.decimals ?? 0)));
+      expect(Number.isSafeInteger(coverage?.from)).toBe(true);
     });
 
     test('leaves out what it reaches without an outline, and whatever it leaves as it is', () => {
@@ -76,38 +91,64 @@ describe('InsightsUtils', () => {
     });
   });
 
+  describe('planFiguresOf', () => {
+    const gains = planGainOf(NetworkFacts.create(tinyNetwork(), { plan: planId('extension') }), AROUND_TINY);
+    const closing = narrationOf(['It adds a station.', 'It reaches more of the city.'], { 'It adds a station.': 4, 'It reaches more of the city.': 5 });
+    const span = required(spokenSpanOf(closing) ?? undefined, 'the words said');
+    const each = (span.toMs - span.fromMs) / gains.length;
+
+    test('rolls each figure on from today one after another as the closing is said, the last landing as its last word does', () => {
+      expect(gains.length).toBeGreaterThan(1);
+      const nows = (counted: number) => planFiguresOf(gains, counted, closing).map(({ count }) => count.now);
+      expect(nows(span.fromMs)).toEqual(gains.map(gain => gain.from));
+      // Halfway through the first one's share: it is on its way, the rest still on today's.
+      const [first, ...rest] = nows(span.fromMs + each / 2);
+      expect(first).toBeGreaterThan(gains[0]?.from ?? 0);
+      expect(rest).toEqual(gains.slice(1).map(gain => gain.from));
+      expect(nows(span.fromMs + each)[0]).toBe(gains[0]?.to);
+      expect(nows(span.toMs - each / 2).at(-1)).toBeLessThan(gains.at(-1)?.to ?? 0);
+      expect(nows(span.toMs)).toEqual(gains.map(gain => gain.to));
+      expect(planFiguresOf(gains, Infinity, closing).map(({ gain }) => gain)).toEqual(gains);
+    });
+
+    test('rolls them all together as the card comes in, with nothing said', () => {
+      const figures = planFiguresOf(gains, INSIGHTS_DRAW_MS / 2, narrationOf([], {}));
+      for (const [place, { count }] of figures.entries())
+        expect(count).toEqual(countOf(gains[place]?.from ?? 0, gains[place]?.to ?? 0, INSIGHTS_DRAW_MS / 2, INSIGHTS_DRAW_MS));
+    });
+  });
+
   describe('insightsMotionOf', () => {
     const last = INSIGHTS_START_MS + 3 * INSIGHTS_STAGGER_MS + FADE_MS / 2 + INSIGHTS_DRAW_MS;
 
     test('shows nothing at the very start of its scene', () => {
-      expect(insightsMotionOf('insights', INSIGHTS_START_MS, false).growth).toMatchObject({ shown: 0, drawn: 0 });
+      expect(insightsMotionOf('insights', INSIGHTS_START_MS, null).growth).toMatchObject({ shown: 0, drawn: 0 });
     });
 
     test('brings the panels in one after another', () => {
-      const { growth, lines } = insightsMotionOf('insights', INSIGHTS_START_MS + INSIGHTS_STAGGER_MS / 2, false);
+      const { growth, lines } = insightsMotionOf('insights', INSIGHTS_START_MS + INSIGHTS_STAGGER_MS / 2, null);
       expect(growth.shown).toBeGreaterThan(0);
       expect(lines.shown).toBe(0);
     });
 
     test('counts its numbers along with its chart, resting on them through a scene after it', () => {
-      expect(insightsMotionOf('insights', INSIGHTS_START_MS + FADE_MS / 2, false).growth.counted).toBe(0);
-      expect(insightsMotionOf('end', 0, false).growth.counted).toBe(Infinity);
+      expect(insightsMotionOf('insights', INSIGHTS_START_MS + FADE_MS / 2, null).growth.counted).toBe(0);
+      expect(insightsMotionOf('end', 0, null).growth.counted).toBe(Infinity);
     });
 
     test('has each panel whole once its time is up, and on through an end card over them', () => {
-      expect(insightsMotionOf('insights', last, false).coverage).toMatchObject({ shown: 1, drawn: 1 });
-      expect(insightsMotionOf('end', 0, true).coverage).toMatchObject({ shown: 1, drawn: 1 });
+      expect(insightsMotionOf('insights', last, null).coverage).toMatchObject({ shown: 1, drawn: 1 });
+      expect(insightsMotionOf('end', 0, END_MS).coverage).toMatchObject({ shown: 1, drawn: 1 });
     });
 
     test('takes them out as their scene ends, if the next has none', () => {
       const scene = SCENE_MS.insights ?? 0;
-      expect(insightsMotionOf('insights', scene - FADE_MS / 2, true).growth.shown).toBe(0.5);
-      expect(insightsMotionOf('insights', scene, true).coverage.shown).toBe(0);
-      expect(insightsMotionOf('insights', scene, false).coverage.shown).toBe(1);
+      expect(insightsMotionOf('insights', scene - FADE_MS / 2, scene).growth.shown).toBe(0.5);
+      expect(insightsMotionOf('insights', scene, scene).coverage.shown).toBe(0);
+      expect(insightsMotionOf('insights', scene, null).coverage.shown).toBe(1);
       // An end card over them: they go as it ends, for the outro, which has none.
-      const end = SCENE_MS.end ?? 0;
-      expect(insightsMotionOf('end', end - FADE_MS / 2, true).lines.shown).toBe(0.5);
-      expect(insightsMotionOf('end', end, true).lines.shown).toBe(0);
+      expect(insightsMotionOf('end', END_MS - FADE_MS / 2, END_MS).lines.shown).toBe(0.5);
+      expect(insightsMotionOf('end', END_MS, END_MS).lines.shown).toBe(0);
     });
   });
 

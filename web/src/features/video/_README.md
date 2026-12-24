@@ -52,7 +52,10 @@ never recorded without it. As the plan starts, it asks the recorder for each sen
 with a breath between (`narrationOf`, `saidIn`, a `SpokenCue` each), which says them, every other sound
 lowered under them, whatever is drawn meanwhile: the words are about the plan as a whole, never one
 change's. If they would outlast the plan at its own pace, the whole plan plays slower, evenly, until they
-fit (`narratedPaceOf`); no change is held for them.
+fit (`narratedPaceOf`); no change is held for them. As the plan's end card comes, it says its closing
+(`PlanInfo.closing`) the same way, the card's figures rolling on from today's one after another, each over
+its share of the words, so the last lands as the voice does (`planFiguresOf`), and the card shows as long
+as they take, its own time at the least (`sceneMsOf`), so the outro is never talked over.
 
 Numbers roll on the app's reels, and there is one clock: a recorder replaces `performance.now` and
 `requestAnimationFrame`, and the store's frames and `CountingValues` both read them. So the date card is
@@ -78,7 +81,7 @@ the panel mounts, long before it shows.
 | `components/`                | The frame, and what shows over the map: title, minimap, date, caption, the plan's name, the end cards                                                |
 | `insights/insights.utils.ts` | The panels' numbers, asked of the network, and how each panel comes in                                                                               |
 | `sound/sound.utils.ts`       | The score: which sounds a scene and a change make, a melody's note on a line's instrument, when one is heard again; `sound.constants.ts` their tones |
-| `voice/voice.utils.ts`       | The plan's narration: when each sentence is said, and how fast the plan plays for all of them                                                        |
+| `voice/voice.utils.ts`       | What the video says, over the plan and its end card: when each sentence is said, and how fast the plan plays for all of them                         |
 | `insights/components/`       | The panels, a column each side; their charts are the app's own (`components/ui/`), as the explorer's                                                 |
 | `record/`                    | The setup page's (`/<city>/video/`): its preview framed, every setting, Record and how the recording goes                                            |
 

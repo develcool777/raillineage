@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { NARRATION_GAPS } from '~/features/video/voice/voice.constants';
-import { narratedPaceOf, narrationOf } from '~/features/video/voice/voice.utils';
+import { narratedPaceOf, narrationOf, spokenSpanOf } from '~/features/video/voice/voice.utils';
 
 describe('VoiceUtils', () => {
   const { lead, breath, tail } = NARRATION_GAPS;
@@ -18,6 +18,14 @@ describe('VoiceUtils', () => {
     test('needs nothing for no sentences, and no time for one whose length is not known', () => {
       expect(narrationOf([], {})).toEqual({ said: [], seconds: 0 });
       expect(narrationOf(['Red runs on.'], {}).seconds).toBe(lead + tail);
+    });
+  });
+
+  describe('spokenSpanOf', () => {
+    test("says when the words are said, from the first sentence's start to the last one's end, and nothing for none", () => {
+      const narration = narrationOf(['Red runs on.', 'It reaches E.'], { 'Red runs on.': 4, 'It reaches E.': 3 });
+      expect(spokenSpanOf(narration)).toEqual({ fromMs: lead * 1000, toMs: expect.closeTo((lead + 4 + breath + 3) * 1000) });
+      expect(spokenSpanOf(narrationOf([], {}))).toBeNull();
     });
   });
 
