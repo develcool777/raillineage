@@ -40,7 +40,8 @@ of it evenly, if they would outlast it. A plan with none plays as before, with n
 It may say what the video says as it ends on it, over its end card (`closing`, the same way): what building
 it would take and what it would reach, by the card's own figures, in the card's order (its lines, stations and
 track, then how much of the city is within a walk of a station, as the map shades it). The figures roll in
-one after another as it is said, the last as its last word does, and the card shows as long as it takes.
+one after another as it is said, the last as its last word does; then the card holds a few seconds, its chord
+ringing out, before the outro.
 The voice reads English: a city gives the sounds of the names its words use (`pronunciations`, by the
 name as written there, in the voice's phonemes: `"Gocław": "ɡˈɔtswɑf"`), an English speaker's sounds for
 the city's own word, each tried with `pnpm video:say "[Gocław](/ɡˈɔtswɑf/)"` and kept once it sounds as the

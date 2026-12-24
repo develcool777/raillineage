@@ -5,6 +5,8 @@ import { INSIGHTS_PLACES, INSIGHTS_START_MS, INSIGHTS_STAGGER_MS } from '~/featu
 import { LINE_INSTRUMENTS, LOUDNESS, MELODY, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import type { LineInstrument, TimedSound, VideoScore, VideoSound } from '~/features/video/sound/sound.types';
 import type { VideoScene } from '~/features/video/video.types';
+import type { Narration } from '~/features/video/voice/voice.types';
+import { spokenSpanOf } from '~/features/video/voice/voice.utils';
 
 /**
  * The sounds a change makes as it starts to draw, by its kind: a line opening; something closing, for
@@ -78,13 +80,15 @@ export const stationsSound = (kind: StepKind): boolean => {
 
 /**
  * The sounds a scene makes as it starts: the title's swell as the camera rises, a plan's as it starts
- * to play, each panel's as it comes in (`INSIGHTS_PLACES`), and the end card's chord. The history and
+ * to play, each panel's as it comes in (`INSIGHTS_PLACES`), and the end card's chord, as it comes in, or
+ * once the closing said over it is done, as its figures land, never under the words. The history and
  * the plan make theirs as they play, change by change.
  *
  * @param scene - The scene starting.
+ * @param closing - What the video says over its end card: nothing, unless it ends on a plan with a closing.
  * @returns Its sounds, each with how long after the start.
  */
-export const sceneSoundsOf = (scene: VideoScene): TimedSound[] => {
+export const sceneSoundsOf = (scene: VideoScene, closing: Narration): TimedSound[] => {
   switch (scene) {
     case 'title': {
       return [{ sound: 'swell', afterMs: 0 }];
@@ -96,7 +100,7 @@ export const sceneSoundsOf = (scene: VideoScene): TimedSound[] => {
       return Object.values(INSIGHTS_PLACES).map(place => ({ sound: 'panel', afterMs: INSIGHTS_START_MS + place * INSIGHTS_STAGGER_MS }));
     }
     case 'end': {
-      return [{ sound: 'end', afterMs: 0 }];
+      return [{ sound: 'end', afterMs: spokenSpanOf(closing)?.toMs ?? 0 }];
     }
     case 'loading':
     case 'ready':

@@ -35,12 +35,18 @@ export const SCENE_MS: Partial<Record<VideoScene, number>> = {
   // After the history, the camera lies flat and draws back (`WHOLE_FIT_MS`), and the whole network holds
   // for three seconds; after a plan, it rises to it slowly, lying flat as it goes (`FINALE_RISE_MS`).
   overview: 5000,
-  // Long enough to read: a plan's card says what it changes; longer while its closing is said over it (`sceneMsOf`).
+  // Long enough to read: a plan's card says what it changes; longer while its closing is said over it, and held after (`sceneMsOf`).
   end: 8000,
   // Room for YouTube's end screen, which shows over a video's last 5 to 20 seconds: the whole network
   // alone, dimmed and drifting, nothing else over it.
   outro: 10_000,
 };
+
+/**
+ * How long a plan's end card holds after its closing's last word, ms: its figures landed and its chord
+ * ringing out, nothing moving but the camera's drift, a summary to read before the outro takes it.
+ */
+export const END_HOLD_MS = 5000;
 
 /** How long the camera takes, as the title shows, to rise from street level at the network's heart to look down on the whole of it, ms. */
 export const OPENING_REVEAL_MS = 5000;
