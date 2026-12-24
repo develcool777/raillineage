@@ -316,6 +316,52 @@ describe('VideoStore', () => {
     vi.unstubAllGlobals();
   });
 
+  test("says a plan's closing over its end card, its figures rolling on one after another as it is said, and keeps the card for as long as it takes", async () => {
+    const network = tinyNetwork();
+    const named = required(keysOf(network.plans ?? {})[0], 'a plan');
+    required(network.plans?.[named], 'the plan').narration = ['Red runs on.'];
+    required(network.plans?.[named], 'the plan').closing = ['Red gains a station.', 'It reaches more of the city.'];
+    setActivePinia(createPinia());
+    const asked: unknown[] = [];
+    vi.stubGlobal('$fetch', (_url: string, options: unknown) => {
+      asked.push(options);
+      return Promise.resolve({ seconds: { 'Red runs on.': 2, 'Red gains a station.': 6, 'It reaches more of the city.': 7 } });
+    });
+    const store = useVideoStore();
+    store.OPEN({ network, size: { width: 1920, height: 1080 }, viewMode: '2d', speed: VIDEO_SPEED, outline: OUTLINE, plan: named });
+    const { map } = standInMap();
+    store.ATTACH(map);
+    store.MAP_READY();
+    await expect.poll(() => store.pageState).toBe('ready');
+    expect(asked).toEqual([{ method: 'POST', body: { sentences: ['Red runs on.', 'Red gains a station.', 'It reaches more of the city.'] } }]);
+    store.START();
+    store.TICK(TITLE_MS);
+    store.END_PLAYBACK();
+    for (let second = 0; second < 60 && store.scene !== 'plan'; second++) store.TICK(store.now + 1000);
+    store.END_PLAYBACK();
+    for (let second = 0; second < 60 && store.scene !== 'end'; second++) store.TICK(store.now + 1000);
+    const endAt = store.now;
+    const { lead, breath, tail } = NARRATION_GAPS;
+    expect(store.score.cues.filter(cue => 'says' in cue).slice(1)).toEqual([
+      { atMs: endAt + lead * 1000, says: 'Red gains a station.', loudness: LOUDNESS.voice },
+      { atMs: endAt + (lead + 6 + breath) * 1000, says: 'It reaches more of the city.', loudness: LOUDNESS.voice },
+    ]);
+    const saidMs = (lead + 6 + breath + 7) * 1000;
+    expect(saidMs + tail * 1000).toBeGreaterThan(END_MS);
+    // The first figure rolls on as the closing starts, the last still on today's until its share of the words.
+    store.TICK(endAt + lead * 1000 + 500);
+    const [first, ...rest] = store.planFigures;
+    expect(first?.count.now).toBeGreaterThan(first?.gain.from ?? Infinity);
+    expect(rest.at(-1)?.count.now).toBe(rest.at(-1)?.gain.from);
+    store.TICK(endAt + END_MS);
+    expect(store.scene).toBe('end');
+    store.TICK(endAt + saidMs);
+    expect(store.planFigures.map(({ count }) => count.now)).toEqual(store.planFigures.map(({ gain }) => gain.to));
+    store.TICK(endAt + saidMs + tail * 1000);
+    expect(store.scene).toBe('outro');
+    vi.unstubAllGlobals();
+  });
+
   test('stays loading when the dev server cannot say its sentences, so it is never recorded without them', async () => {
     setActivePinia(createPinia());
     vi.stubGlobal('$fetch', () => Promise.reject(new Error('the voice could not say it')));

@@ -277,6 +277,12 @@
         "Last comes a line of our own, M6, down the west side of the city.",
         "It links M1, M2 and M5 without going through the centre, then runs on past Chopin Airport, the busiest in Poland, to Ursynów."
       ],
+      "closing": [
+        "All of it comes to a hundred kilometres of new metro in forty-four years, a bit over two a year.",
+        "That's the pace the city has set itself to 2044, and already faster than Warsaw has ever built, so we stopped there.",
+        "It would put almost a third of the city within eight hundred metres of a station.",
+        "Today it's about a tenth."
+      ],
       "lines": {
         "m3": {"name":"M3","names":{"pl":"Linia M3"},"network":"metro","mode":"metro","color":"#00B050"},
         "m4": {"name":"M4","names":{"pl":"Linia M4"},"network":"metro","mode":"metro","color":"#FFC000"},

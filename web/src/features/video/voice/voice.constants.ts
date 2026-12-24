@@ -6,8 +6,8 @@
 export const VOICE_ROUTE = '/_video/voice';
 
 /**
- * How a plan's narration is spaced, seconds: from the plan's start to its first sentence, as its name
- * comes in; a breath between one sentence and the next; and from its last to the plan's end at the
- * soonest, so the words never run into what comes after.
+ * How what a video says is spaced, seconds: from its scene's start to its first sentence, as the plan's
+ * name or its end card comes in; a breath between one sentence and the next; and from its last to the
+ * scene's end at the soonest, so the words never run into what comes after.
  */
 export const NARRATION_GAPS = { lead: 1.5, breath: 0.7, tail: 2 } as const;

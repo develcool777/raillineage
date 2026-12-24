@@ -11,7 +11,7 @@ import { markedOf } from '@raillineage/video/marks.utils';
 import { defineStore } from 'pinia';
 import { computed, markRaw, ref, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';
-import { insightsMotionOf, planGainOf, videoInsightsOf } from '~/features/video/insights/insights.utils';
+import { insightsMotionOf, planFiguresOf, planGainOf, videoInsightsOf } from '~/features/video/insights/insights.utils';
 import type { VideoScore, VideoSound } from '~/features/video/sound/sound.types';
 import { emptyScore, heardIn, saidIn, sceneSoundsOf, stationsSound, stepSoundsOf } from '~/features/video/sound/sound.utils';
 import { OPENING_REVEAL_MS, VIDEO_NAME_LEAD, VIDEO_SPEED } from '~/features/video/video.constants';
@@ -22,6 +22,7 @@ import {
   openingStationOf,
   pageStateOf,
   sceneEnded,
+  sceneMsOf,
   videoCutOf,
   videoLayersOf,
   videoMapPropsOf,
@@ -30,6 +31,7 @@ import {
   wholeFitMsOf,
 } from '~/features/video/video.utils';
 import { VOICE_ROUTE } from '~/features/video/voice/voice.constants';
+import type { Narration } from '~/features/video/voice/voice.types';
 import { narratedPaceOf, narrationOf } from '~/features/video/voice/voice.utils';
 import type { NamedChange } from '~/utils/changes.types';
 import { namedChangeOf } from '~/utils/changes.utils';
@@ -52,7 +54,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const facts = shallowRef<NetworkFacts | null>(null);
   /** The video, beat by beat, once opened. */
   const script = shallowRef<VideoBeat[]>([]);
-  /** How long each sentence of the plan's narration takes to say, seconds by its words, once the dev server has said them. */
+  /** How long each sentence the video says takes to say, seconds by its words, once the dev server has said them. */
   const spoken = shallowRef<Readonly<Record<string, number>>>({});
   /** The sentences whose lengths were asked for: an answer for any others is dropped. */
   const voiceAsked = shallowRef<readonly string[] | null>(null);
@@ -114,16 +116,24 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   /** The city's network with that plan laid on it, made once for the beats that share it; `null` while none is. */
   const planFacts = computed(() => (network.value && planId.value ? markRaw(NetworkFacts.create(network.value, { plan: planId.value })) : null));
   /**
-   * The sentences the video says over the plan it plays (`PlanInfo.narration`), each name the city gives
-   * the sounds of marked with them, for the voice to say as given (`markedOf`); none for no plan, or one
-   * that says nothing.
+   * What the video says of the plan it plays: over it (`PlanInfo.narration`), and over its end card
+   * (`PlanInfo.closing`), each name the city gives the sounds of marked with them, for the voice to say as
+   * given (`markedOf`); none for no plan, or one that says nothing.
    */
-  const sentences = computed(() => {
+  const words = computed(() => {
     const sounds = facts.value?.pronunciations() ?? {};
-    return (script.value.find(each => each.plan)?.plan?.narration ?? []).map(sentence => markedOf(sentence, sounds));
+    const played = script.value.find(each => each.plan)?.plan;
+    const marked = (said: readonly string[]) => said.map(sentence => markedOf(sentence, sounds));
+    return { narration: marked(played?.narration ?? []), closing: marked(played?.closing ?? []) };
   });
-  /** When each of them is said, and how long the plan must play for them, once their lengths are known. */
-  const narration = computed(() => narrationOf(sentences.value, spoken.value));
+  /** Every sentence the video says, in order, which the dev server is asked to say. */
+  const sentences = computed(() => [...words.value.narration, ...words.value.closing]);
+  /** When each sentence over the plan is said, and how long the plan must play for them, once their lengths are known. */
+  const narration = computed(() => narrationOf(words.value.narration, spoken.value));
+  /** When each sentence over its end card is said, and how long the card must show for them. */
+  const closing = computed(() => narrationOf(words.value.closing, spoken.value));
+  /** How long the scene shown shows, ms (`sceneMsOf`); `undefined` for one that ends with its playback. */
+  const sceneMs = computed(() => sceneMsOf(scene.value, closing.value));
   /**
    * How fast the beat plays, times the speed asked: its own pace; the plan's, slowed evenly if its
    * narration would outlast it (`narratedPaceOf`), measured only for a plan that says something.
@@ -166,10 +176,12 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const planGain = computed(() => (['end', 'outro', 'done'].includes(scene.value) && planFacts.value ? planGainOf(planFacts.value, boundary.value) : null));
   /** How far each panel has come this frame: they go with their scene if the next beat has none. */
   const insightsMotion = computed(() =>
-    insightsMotionOf(scene.value, now.value - sceneStartedAt.value, script.value[beatIndex.value + 1]?.framing !== 'insights'),
+    insightsMotionOf(scene.value, now.value - sceneStartedAt.value, script.value[beatIndex.value + 1]?.framing === 'insights' ? null : (sceneMs.value ?? 0)),
   );
   /** How long the end card's numbers have counted, ms: rested on once its scene is over. */
   const endCounted = computed(() => (scene.value === 'end' ? now.value - sceneStartedAt.value : Infinity));
+  /** The plan's end card's figures this frame, rolling on one after another as its closing is said (`planFiguresOf`). */
+  const planFigures = computed(() => (planGain.value ? planFiguresOf(planGain.value, endCounted.value, closing.value) : []));
   /** Where the video is, as the page tells a recorder. */
   const pageState = computed(() => pageStateOf(scene.value, outlineSettled.value && voiceSettled.value));
   /** The years the city's history spans, for the title. */
@@ -195,6 +207,14 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     play((played, atMs) => heardIn(played, sound, atMs + afterMs, line));
   };
   /**
+   * Says sentences from now, each when it comes (`narrationOf`), every other sound lowered under them.
+   *
+   * @param said - What is said, and when.
+   */
+  const SAY = (said: Narration) => {
+    for (const { says, atSeconds } of said.said) play((cues, atMs) => saidIn(cues, says, atMs + atSeconds * 1000));
+  };
+  /**
    * Gives the map what the beat shows: its props, and the whole network framed as the beat frames it,
    * unless the beat before framed it so already (`wholeFitMsOf`).
    */
@@ -207,7 +227,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
    * Moves the video on to its next beat: the map given what the beat shows (`SHOW_BEAT`), then told what it does with
    * it, as a command acts on the props the map has: ready, at the network's end, close in at its heart
    * at once; the title, rising from there to the whole network, flat; the history played from its start, the plan from its start on the
-   * plan's network. The effect gives the same props again as Vue flushes, which does nothing.
+   * plan's network, its narration said over it; the end card, a plan's closing said over it. The effect gives the same props again as Vue flushes, which does nothing.
    */
   const ADVANCE = () => {
     beatIndex.value++;
@@ -232,12 +252,15 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
       }
       case 'plan': {
         if (planFacts.value) map.value?.play(planFacts.value.playheads.start());
-        for (const { says, atSeconds } of narration.value.said) play((cues, atMs) => saidIn(cues, says, atMs + atSeconds * 1000));
+        SAY(narration.value);
+        return;
+      }
+      case 'end': {
+        SAY(closing.value);
         return;
       }
       case 'insights':
       case 'overview':
-      case 'end':
       case 'outro':
       case 'loading':
       case 'done': {
@@ -354,7 +377,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
    */
   const TICK = (frameTime: number) => {
     now.value = frameTime;
-    if (sceneEnded(scene.value, frameTime - sceneStartedAt.value)) ADVANCE();
+    if (sceneEnded(scene.value, frameTime - sceneStartedAt.value, closing.value)) ADVANCE();
   };
   /**
    * The history moved on: a year gone by as it plays ticks, and a change sounds as it starts to draw
@@ -439,8 +462,11 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     framing,
     plan,
     planFacts,
+    words,
     sentences,
     narration,
+    closing,
+    sceneMs,
     pace,
     shown,
     mapProps,
@@ -449,6 +475,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     planGain,
     insightsMotion,
     endCounted,
+    planFigures,
     pageState,
     span,
     // Actions

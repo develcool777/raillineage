@@ -347,6 +347,8 @@ export type PlanInfo = Names & {
   description?: string;
   /** What a video says over it as it plays, sentence by sentence (`Plan.narration`); none for nothing. */
   narration: string[];
+  /** What a video says as it ends on it, over its end card, sentence by sentence (`Plan.closing`); none for nothing. */
+  closing: string[];
   /** What it would add to the network. */
   facts: PlanFacts;
 };

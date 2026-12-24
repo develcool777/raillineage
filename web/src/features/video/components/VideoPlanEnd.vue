@@ -1,5 +1,5 @@
 <template>
-  <!-- Down one side, the network given the rest: the plan, what it changes, each figure rolling on from today's, and where to see it for yourself. -->
+  <!-- Down one side, the network given the rest: the plan, what it changes, each figure rolling on from today's as the closing says it, and where to see it for yourself. -->
   <section
     v-if="shown > 0"
     class="absolute top-1/2 left-[5vmin] flex flex-col gap-[2.4vmin] rounded-[1.4vmin] bg-[#0b0d10]/92 p-[3vmin] ring-1 ring-white/10"
@@ -9,11 +9,11 @@
       <NameLabel :names="plan" tag="h2" :localScale="0.4" class="mt-[0.6vmin] gap-[1vmin] text-[7vmin] leading-none font-extrabold tracking-tight" />
     </div>
     <dl class="flex flex-col gap-[1.8vmin]">
-      <div v-for="gain in gains" :key="gain.label">
+      <div v-for="{ gain, count } in figures" :key="gain.label">
         <dt class="text-[1.8vmin] font-semibold tracking-[0.14em] text-white/60 uppercase">{{ gain.label }}</dt>
         <dd class="flex items-baseline gap-[1vmin] text-[4.4vmin] leading-tight font-extrabold tracking-tight">
           <span class="text-[2.8vmin] font-medium text-white/60">{{ gain.before }} →</span>
-          <span><ReelNumber :count="countOf(gain.from, gain.to, counted, INSIGHTS_DRAW_MS)" :decimals="gain.decimals" />{{ gain.unit }}</span>
+          <span><ReelNumber :count :decimals="gain.decimals" />{{ gain.unit }}</span>
         </dd>
       </div>
     </dl>
@@ -27,18 +27,14 @@
 <script setup lang="ts">
   import type { PlanInfo } from '@raillineage/network/facts.types';
   import { PLAN_STATUSES } from '~/constants/plan.constants';
-  import { INSIGHTS_DRAW_MS } from '~/features/video/insights/insights.constants';
-  import type { PlanGain } from '~/features/video/insights/insights.types';
+  import type { PlanFigure } from '~/features/video/insights/insights.types';
   import { PLAN_END_VW } from '~/features/video/video.constants';
-  import { countOf } from '~/utils/count.utils';
 
   defineProps<{
     /** The plan the video ends on. */
     plan: PlanInfo;
-    /** What it changes. */
-    gains: PlanGain[];
-    /** How long its numbers have counted, ms. */
-    counted: number;
+    /** What it changes, each figure as it counts this frame. */
+    figures: PlanFigure[];
     /** Where the site is, as said (`example.org`). */
     address: string;
     /** How much of it shows, 0 to 1. */

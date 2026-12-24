@@ -4,9 +4,11 @@ import type { CoverageInfo } from '@raillineage/network/facts.types';
 import { namesLed } from '@raillineage/network/names.utils';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import { INSIGHTS_DRAW_MS, INSIGHTS_LINES, INSIGHTS_PLACES, INSIGHTS_STAGGER_MS, INSIGHTS_START_MS } from '~/features/video/insights/insights.constants';
-import type { InsightsPanel, PanelMotion, PlanGain, VideoInsights } from '~/features/video/insights/insights.types';
-import { FADE_MS, SCENE_MS, VIDEO_NAME_LEAD } from '~/features/video/video.constants';
+import type { InsightsPanel, PanelMotion, PlanFigure, PlanGain, VideoInsights } from '~/features/video/insights/insights.types';
+import { FADE_MS, VIDEO_NAME_LEAD } from '~/features/video/video.constants';
 import type { VideoScene } from '~/features/video/video.types';
+import type { Narration } from '~/features/video/voice/voice.types';
+import { spokenSpanOf } from '~/features/video/voice/voice.utils';
 import type { Count } from '~/utils/count.types';
 import { countOf, shareNumberOf } from '~/utils/count.utils';
 import { formatNumber, formatShare, formatWalk } from '~/utils/format.utils';
@@ -81,13 +83,31 @@ export const planGainOf = (planned: NetworkFacts, boundary: CityBoundary | null)
     gains.push({
       label: coverageTitleOf(reached),
       before: formatShare(reached.share),
-      from: reached.share * 100 * 10 ** decimals,
+      // From today's as the card writes it, a whole number of the reels' units, so it rests on a digit, never between two.
+      from: Math.round(reached.share * 100 * 10 ** decimals),
       to: value,
       decimals,
       unit: '%',
     });
   }
-  return gains.filter(gain => Math.round(gain.from) !== gain.to);
+  return gains.filter(gain => gain.from !== gain.to);
+};
+
+/**
+ * Where a plan's end card's figures are as they count, ms into its scene: rolling on from today's one
+ * after another as its closing is said, each over its share of the words, from the first sentence's start
+ * to the last one's end, so the card lands as the voice does; with nothing said, all together as it comes in.
+ *
+ * @param gains - What it changes, in the card's order (`planGainOf`).
+ * @param counted - How long its numbers have counted, ms.
+ * @param closing - What the video says over it.
+ * @returns Each figure with its count, in the same order.
+ */
+export const planFiguresOf = (gains: readonly PlanGain[], counted: number, closing: Narration): PlanFigure[] => {
+  const span = spokenSpanOf(closing);
+  if (!span) return gains.map(gain => ({ gain, count: countOf(gain.from, gain.to, counted, INSIGHTS_DRAW_MS) }));
+  const each = (span.toMs - span.fromMs) / gains.length;
+  return gains.map((gain, place) => ({ gain, count: countOf(gain.from, gain.to, counted - span.fromMs - place * each, each) }));
 };
 
 /**
@@ -96,12 +116,12 @@ export const planGainOf = (planned: NetworkFacts, boundary: CityBoundary | null)
  *
  * @param scene - The scene shown.
  * @param elapsed - How long it has shown, ms.
- * @param leaving - Whether the panels go with the scene.
+ * @param leavingAtMs - How long the scene shows, ms (`sceneMsOf`), if the panels go with it; `null` if they stay.
  * @returns Each panel's motion.
  */
-export const insightsMotionOf = (scene: VideoScene, elapsed: number, leaving: boolean): Record<InsightsPanel, PanelMotion> => {
+export const insightsMotionOf = (scene: VideoScene, elapsed: number, leavingAtMs: number | null): Record<InsightsPanel, PanelMotion> => {
   const since = scene === 'insights' ? elapsed - INSIGHTS_START_MS : Infinity;
-  const staying = leaving ? fadedIn((SCENE_MS[scene] ?? 0) - elapsed, FADE_MS) : 1;
+  const staying = leavingAtMs === null ? 1 : fadedIn(leavingAtMs - elapsed, FADE_MS);
   const motionAt = (place: number): PanelMotion => {
     const own = since - place * INSIGHTS_STAGGER_MS;
     const counted = own - FADE_MS / 2;
