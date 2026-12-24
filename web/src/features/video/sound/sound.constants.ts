@@ -108,11 +108,11 @@ export const LINE_INSTRUMENTS: readonly LineInstrument[] = [
 /**
  * How loud each role is heard, dB, A-weighted, against a sine at 1 kHz at full scale
  * (`SoundCue.loudness`): every change and station alike, a year's tick 9 dB under them, heard but
- * never over them, the chords a little under. A sentence is heard on average
+ * never over them, the chords a little under, and the end card's under those, a quiet close. A sentence is heard on average
  * (`SpokenCue.loudness`), its words' peaks above it: a little under a change's loudest, and over every
  * other sound, which the recorder lowers 10 dB while it is said.
  */
-export const LOUDNESS: Record<SoundRole, number> = { event: -13, tick: -22, swell: -18, voice: -16 };
+export const LOUDNESS: Record<SoundRole, number> = { event: -13, tick: -22, swell: -18, close: -24, voice: -16 };
 
 /** How a sound is heard, as most are: its own tone, never too soon after itself. */
 const VOICE = { melodic: false, instrumental: false } as const;
@@ -124,7 +124,7 @@ const VOICE = { melodic: false, instrumental: false } as const;
  * a third; for a spell, a soft low thud; back after it, two notes rising. Stations renamed are two
  * glassy notes, the old name and the new; lines' colours changed a tick, as is a year going by, quieter,
  * and never more than a few a second. The title and a plan rise on a slow chord, major for the
- * history, minor for what is only planned; a panel pops in; the end card rings out on the chord the
+ * history, minor for what is only planned; a panel pops in; the end card rings out, softly, on the chord the
  * history rose on, an octave up.
  */
 export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
@@ -245,7 +245,7 @@ export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
     role: 'event',
     gapMs: 0,
   },
-  end: { ...VOICE, tone: { partials: chordOf([NOTE.C4, NOTE.E4, NOTE.G4, NOTE.C5]), attackMs: 40, releaseMs: 4500 }, role: 'swell', gapMs: 0 },
+  end: { ...VOICE, tone: { partials: chordOf([NOTE.C4, NOTE.E4, NOTE.G4, NOTE.C5]), attackMs: 40, releaseMs: 4500 }, role: 'close', gapMs: 0 },
 };
 
 /** How long the second of two notes comes after the first, ms: a change coming back, or stations renamed. */

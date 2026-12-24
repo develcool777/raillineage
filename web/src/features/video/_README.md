@@ -34,7 +34,7 @@ line opening, a closure for good or a softer one for a spell, a return in two no
 renames in two, the old name and the new; each station appearing on a line plays the melody's next
 note on its line's instrument, each line its own (`LINE_INSTRUMENTS`), so a network grows to a tune
 (`MELODY`), the line drawing between them in silence; a year going by ticks, softly, a few a second at most; the panels pop in;
-the end card rings out. What it has played is its score (`VideoScore`), changed only by
+the end card rings out, softly, as it comes or once anything said over it is done, never under the words. What it has played is its score (`VideoScore`), changed only by
 `sound.utils.ts` (`heardIn`, `saidIn`), the store passing on what
 happens: a sound heard again before its gap is let go, so a Short's fast run never roars. What each
 sounds like is a tone said as data (`SOUND_VOICES`), and how loud it is heard is its role's
@@ -54,8 +54,9 @@ lowered under them, whatever is drawn meanwhile: the words are about the plan as
 change's. If they would outlast the plan at its own pace, the whole plan plays slower, evenly, until they
 fit (`narratedPaceOf`); no change is held for them. As the plan's end card comes, it says its closing
 (`PlanInfo.closing`) the same way, the card's figures rolling on from today's one after another, each over
-its share of the words, so the last lands as the voice does (`planFiguresOf`), and the card shows as long
-as they take, its own time at the least (`sceneMsOf`), so the outro is never talked over.
+its share of the words, so the last lands as the voice does (`planFiguresOf`); then the card holds,
+a summary to read, nothing moving but the camera's drift (`END_HOLD_MS`), its own time at the least
+(`sceneMsOf`), so the outro is never talked over.
 
 Numbers roll on the app's reels, and there is one clock: a recorder replaces `performance.now` and
 `requestAnimationFrame`, and the store's frames and `CountingValues` both read them. So the date card is

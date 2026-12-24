@@ -8,6 +8,7 @@ import type { StationId } from '@raillineage/schema/network.types';
 import { videoPagePathOf } from '@raillineage/video/recording.utils';
 import type { VideoPageState } from '@raillineage/video/videoPage.types';
 import {
+  END_HOLD_MS,
   FADE_MS,
   FINALE_RISE_MS,
   PLAN_INTRO_MS,
@@ -34,6 +35,7 @@ import type {
   VideoSize,
 } from '~/features/video/video.types';
 import type { Narration } from '~/features/video/voice/voice.types';
+import { spokenSpanOf } from '~/features/video/voice/voice.utils';
 import { fadedIn } from '~/utils/motion.utils';
 
 /**
@@ -138,9 +140,9 @@ export const openingStationOf = (facts: NetworkFacts): StationId | null => {
 };
 
 /**
- * How long a scene that moves on by itself shows, ms (`SCENE_MS`): a plan's end card as long as its
- * closing takes to say over it, if that is longer than its own. The history and the plan have none: they
- * end when their playback does, which the map says (`end`), not the time.
+ * How long a scene that moves on by itself shows, ms (`SCENE_MS`): a plan's end card until its closing's
+ * last word and a hold after it (`END_HOLD_MS`), if that is longer than its own. The history and the plan
+ * have none: they end when their playback does, which the map says (`end`), not the time.
  *
  * @param scene - The scene.
  * @param closing - What the video says over its end card: nothing, unless it ends on a plan with a closing.
@@ -148,7 +150,8 @@ export const openingStationOf = (facts: NetworkFacts): StationId | null => {
  */
 export const sceneMsOf = (scene: VideoScene, closing: Narration): number | undefined => {
   const own = SCENE_MS[scene];
-  return scene === 'end' && own !== undefined ? Math.max(own, closing.seconds * 1000) : own;
+  const said = scene === 'end' ? spokenSpanOf(closing) : null;
+  return said && own !== undefined ? Math.max(own, said.toMs + END_HOLD_MS) : own;
 };
 
 /**

@@ -232,7 +232,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const ADVANCE = () => {
     beatIndex.value++;
     sceneStartedAt.value = now.value;
-    for (const { sound, afterMs } of sceneSoundsOf(scene.value)) hear(sound, afterMs);
+    for (const { sound, afterMs } of sceneSoundsOf(scene.value, closing.value)) hear(sound, afterMs);
     SHOW_BEAT();
     switch (scene.value) {
       case 'ready': {

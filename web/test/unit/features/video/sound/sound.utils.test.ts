@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { INSIGHTS_START_MS, INSIGHTS_STAGGER_MS } from '~/features/video/insights/insights.constants';
 import { LINE_INSTRUMENTS, LOUDNESS, MELODY, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import { emptyScore, heardIn, instrumentOf, saidIn, sceneSoundsOf, stationsSound, stepSoundsOf, toneOf } from '~/features/video/sound/sound.utils';
+import { narrationOf, spokenSpanOf } from '~/features/video/voice/voice.utils';
 
 /** Every kind of change, in the order the tests list what each sounds. */
 const KINDS = ['open', 'resume', 'infill', 'stationResume', 'close', 'suspend', 'stationClose', 'stationSuspend', 'rename', 'identity'] as const;
@@ -38,15 +39,29 @@ describe('SoundUtils', () => {
   });
 
   describe('sceneSoundsOf', () => {
+    const silent = narrationOf([], {});
+
     test('swells as the title rises and as a plan starts, rings out on the end card, and leaves the history to its changes', () => {
-      expect(sceneSoundsOf('title')).toEqual([{ sound: 'swell', afterMs: 0 }]);
-      expect(sceneSoundsOf('plan')).toEqual([{ sound: 'planSwell', afterMs: 0 }]);
-      expect(sceneSoundsOf('end')).toEqual([{ sound: 'end', afterMs: 0 }]);
-      for (const scene of ['loading', 'ready', 'history', 'overview', 'done'] as const) expect(sceneSoundsOf(scene)).toEqual([]);
+      expect(sceneSoundsOf('title', silent)).toEqual([{ sound: 'swell', afterMs: 0 }]);
+      expect(sceneSoundsOf('plan', silent)).toEqual([{ sound: 'planSwell', afterMs: 0 }]);
+      expect(sceneSoundsOf('end', silent)).toEqual([{ sound: 'end', afterMs: 0 }]);
+      for (const scene of ['loading', 'ready', 'history', 'overview', 'done'] as const) expect(sceneSoundsOf(scene, silent)).toEqual([]);
+    });
+
+    test("rings the end card's chord once the closing said over it is done, as its figures land, never under the words", () => {
+      const closing = narrationOf(['It adds a station.', 'It reaches more of the city.'], { 'It adds a station.': 4, 'It reaches more of the city.': 5 });
+      expect(sceneSoundsOf('end', closing)).toEqual([{ sound: 'end', afterMs: spokenSpanOf(closing)?.toMs }]);
+    });
+
+    test("rings the end card's chord softer than the chords the title and a plan rise on", () => {
+      expect(LOUDNESS[SOUND_VOICES.end.role]).toBeLessThan(LOUDNESS[SOUND_VOICES.swell.role]);
+      expect(LOUDNESS[SOUND_VOICES.end.role]).toBeLessThan(LOUDNESS[SOUND_VOICES.planSwell.role]);
     });
 
     test('pops each panel in as it comes, one after another', () => {
-      expect(sceneSoundsOf('insights').map(({ afterMs }) => afterMs)).toEqual([0, 1, 2, 3].map(place => INSIGHTS_START_MS + place * INSIGHTS_STAGGER_MS));
+      expect(sceneSoundsOf('insights', silent).map(({ afterMs }) => afterMs)).toEqual(
+        [0, 1, 2, 3].map(place => INSIGHTS_START_MS + place * INSIGHTS_STAGGER_MS),
+      );
     });
   });
 

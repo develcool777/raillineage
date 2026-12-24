@@ -27,10 +27,10 @@ export type VideoSound =
 /**
  * How a sound stands in the video, which says how loud it is heard (`LOUDNESS`): a change, a station or a
  * panel, each as loud as the next, whatever its note or its line's instrument (`event`); a year going by,
- * under them (`tick`); the chords the title, a plan and the end rise or ring on (`swell`); a plan's
- * sentences said (`voice`), every other sound lowered under them.
+ * under them (`tick`); the chords the title and a plan rise on (`swell`); the end card's, ringing out
+ * softly over a video ending (`close`); a plan's sentences said (`voice`), every other sound lowered under them.
  */
-export type SoundRole = 'event' | 'tick' | 'swell' | 'voice';
+export type SoundRole = 'event' | 'tick' | 'swell' | 'close' | 'voice';
 
 /**
  * How a sound is heard: its tone, as loud as its role (`SoundRole`), and the least time since it was

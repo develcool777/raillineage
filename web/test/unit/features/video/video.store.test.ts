@@ -13,7 +13,7 @@ import { timeAt } from '@test/support/factories/timeState.utils';
 import { mapOnStandIn, standInMap } from '@test/support/factories/transitMap.utils';
 import { LOUDNESS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import { instrumentOf, toneOf } from '~/features/video/sound/sound.utils';
-import { FINALE_RISE_MS, OPENING_REVEAL_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
+import { END_HOLD_MS, FINALE_RISE_MS, OPENING_REVEAL_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
 import { useVideoStore } from '~/features/video/video.store';
 import type { VideoSize } from '~/features/video/video.types';
 import { historySpeedOf, openingStationOf } from '~/features/video/video.utils';
@@ -316,7 +316,7 @@ describe('VideoStore', () => {
     vi.unstubAllGlobals();
   });
 
-  test("says a plan's closing over its end card, its figures rolling on one after another as it is said, and keeps the card for as long as it takes", async () => {
+  test("says a plan's closing over its end card, its figures rolling on one after another as it is said, its chord after the words, and holds the card after them", async () => {
     const network = tinyNetwork();
     const named = required(keysOf(network.plans ?? {})[0], 'a plan');
     required(network.plans?.[named], 'the plan').narration = ['Red runs on.'];
@@ -341,13 +341,16 @@ describe('VideoStore', () => {
     store.END_PLAYBACK();
     for (let second = 0; second < 60 && store.scene !== 'end'; second++) store.TICK(store.now + 1000);
     const endAt = store.now;
-    const { lead, breath, tail } = NARRATION_GAPS;
+    const { lead, breath } = NARRATION_GAPS;
     expect(store.score.cues.filter(cue => 'says' in cue).slice(1)).toEqual([
       { atMs: endAt + lead * 1000, says: 'Red gains a station.', loudness: LOUDNESS.voice },
       { atMs: endAt + (lead + 6 + breath) * 1000, says: 'It reaches more of the city.', loudness: LOUDNESS.voice },
     ]);
     const saidMs = (lead + 6 + breath + 7) * 1000;
-    expect(saidMs + tail * 1000).toBeGreaterThan(END_MS);
+    expect(saidMs + END_HOLD_MS).toBeGreaterThan(END_MS);
+    // The card's chord rings as the last word ends, not under the first.
+    const chord = SOUND_VOICES.end.tone;
+    expect(store.score.cues.filter(cue => 'tone' in cue && cue.tone === chord)).toEqual([{ atMs: endAt + saidMs, tone: chord, loudness: LOUDNESS.close }]);
     // The first figure rolls on as the closing starts, the last still on today's until its share of the words.
     store.TICK(endAt + lead * 1000 + 500);
     const [first, ...rest] = store.planFigures;
@@ -357,7 +360,9 @@ describe('VideoStore', () => {
     expect(store.scene).toBe('end');
     store.TICK(endAt + saidMs);
     expect(store.planFigures.map(({ count }) => count.now)).toEqual(store.planFigures.map(({ gain }) => gain.to));
-    store.TICK(endAt + saidMs + tail * 1000);
+    store.TICK(endAt + saidMs + END_HOLD_MS - 1);
+    expect(store.scene).toBe('end');
+    store.TICK(endAt + saidMs + END_HOLD_MS);
     expect(store.scene).toBe('outro');
     vi.unstubAllGlobals();
   });

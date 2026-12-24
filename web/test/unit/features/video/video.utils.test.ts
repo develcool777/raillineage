@@ -9,6 +9,7 @@ import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { INSIGHTS_COLUMN_VW } from '~/features/video/insights/insights.constants';
 import {
+  END_HOLD_MS,
   FADE_MS,
   FINALE_RISE_MS,
   WHOLE_FIT_MS,
@@ -40,7 +41,7 @@ import {
   wholeFitMsOf,
   videoSetupAddressOf,
 } from '~/features/video/video.utils';
-import { narrationOf } from '~/features/video/voice/voice.utils';
+import { narrationOf, spokenSpanOf } from '~/features/video/voice/voice.utils';
 
 /**
  * A change on a date, or a planned one.
@@ -174,12 +175,14 @@ describe('VideoUtils', () => {
       expect(sceneEnded('end', END_MS, silent)).toBe(true);
     });
 
-    test("keeps a plan's end card as long as its closing takes to say over it, and never shorter than its own", () => {
+    test("keeps a plan's end card until its closing's last word and a hold after it, and never shorter than its own", () => {
       const closing = narrationOf(['It adds a station.', 'It reaches more of the city.'], { 'It adds a station.': 8, 'It reaches more of the city.': 9 });
-      expect(closing.seconds * 1000).toBeGreaterThan(END_MS);
-      expect(sceneMsOf('end', closing)).toBe(closing.seconds * 1000);
+      const heldMs = (spokenSpanOf(closing)?.toMs ?? 0) + END_HOLD_MS;
+      expect(heldMs).toBeGreaterThan(END_MS);
+      expect(sceneMsOf('end', closing)).toBe(heldMs);
       expect(sceneEnded('end', END_MS, closing)).toBe(false);
-      expect(sceneEnded('end', closing.seconds * 1000, closing)).toBe(true);
+      expect(sceneEnded('end', heldMs - 1, closing)).toBe(false);
+      expect(sceneEnded('end', heldMs, closing)).toBe(true);
       expect(sceneMsOf('end', narrationOf(['It adds a station.'], { 'It adds a station.': 1 }))).toBe(END_MS);
       // Only the end card is said over: the rest keep their own.
       expect(sceneMsOf('outro', closing)).toBe(SCENE_MS.outro);
