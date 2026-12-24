@@ -35,6 +35,7 @@ then.trains(); // the trains it runs then
 facts.coverage(boundary).info(cursor, 800); // how much of the city is within 800 m of a station (400, 800, 1200, 1600 or 2000)
 facts.coverage(boundary).cells(cursor, 800); // the same, cell by cell in its bands, for a picture
 facts.coverage(boundary).history(800); // the share within it, year by year
+facts.coverage(boundary).gain(today, end, 800); // today's cells, and each cell only the end reaches, with its distance then
 facts.coverage(boundary).stationsHeld(); // the share of its stations the outline holds
 ```
 

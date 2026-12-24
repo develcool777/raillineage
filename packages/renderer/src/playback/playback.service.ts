@@ -352,7 +352,7 @@ export class Playback {
       if (selectionGone) this.options.notify('selectionGone', selectedStation);
     }
     // The overlay first, so the app hears of the new date with what the overlay came to on it.
-    this.overlay.follow(shown, boundary);
+    this.overlay.follow(shown, boundary, seconds);
     const time = frames.timeState();
     if (time) this.options.notify('time', time);
   }

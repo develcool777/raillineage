@@ -5,7 +5,17 @@ import { stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { COVERAGE_BANDS } from '../../../src/coverage/coverage.constants';
 import { CoverageGrid } from '../../../src/coverage/coverage.service';
-import { bandAt, bandsWithin, cellBands, coverageHistory, coverageOf, crossingsOf, holds, servedStations } from '../../../src/coverage/coverage.utils';
+import {
+  bandAt,
+  bandsWithin,
+  cellBands,
+  coverageHistory,
+  coverageOf,
+  crossingsOf,
+  gainedDistances,
+  holds,
+  servedStations,
+} from '../../../src/coverage/coverage.utils';
 import { engineOf } from '../../../src/engine/engine.utils';
 import { AROUND_TINY, HOLED, KM_EAST, KM_NORTH, MIDDLE, SQUARE } from '../../support/factories/boundaries.utils';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
@@ -101,6 +111,14 @@ describe('CoverageUtils', () => {
       expect(cellAt(1.95, 1.95)).toBe(COVERAGE_BANDS.length);
       // The hole in the south-west: not the city.
       expect(cellAt(0.15, 0.15)).toBe(-1);
+    });
+  });
+
+  describe('gainedDistances', () => {
+    test('keeps the distance of a cell only the later moment reaches within the distance, and none of any other', () => {
+      const before = Float32Array.from([100, 900, 900, Infinity, 700]);
+      const after = Float32Array.from([50, 300, 1000, 800, 200]);
+      expect([...gainedDistances(before, after, 800)]).toEqual([Infinity, 300, Infinity, 800, Infinity]);
     });
   });
 

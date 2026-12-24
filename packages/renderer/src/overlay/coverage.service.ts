@@ -2,6 +2,7 @@ import type { ImageSource, Map as MapLibreMap } from 'maplibre-gl';
 import { LAYERS, LINE_LAYOUT, SOURCES } from '../layers/ids.constants';
 import { MapLayer } from '../layers/layer.service';
 import type { Palette } from '../layers/theme.types';
+import { toHundredth } from '../support/drawing.utils';
 import type { CoverageDrawing, CoverageImage } from './overlay.types';
 
 /** A clear pixel: what the heatmap's source holds until there is coverage to draw. */
@@ -28,6 +29,8 @@ const canvasUrl = (image: CoverageImage): string => {
 export class CoverageLayer extends MapLayer {
   /** Turns pixels into a picture the map loads. */
   private readonly toUrl: (image: CoverageImage) => string;
+  /** How strongly it shows, as last set. */
+  private shown = 1;
 
   public constructor(map: MapLibreMap, toUrl: (image: CoverageImage) => string = canvasUrl) {
     super(map);
@@ -76,6 +79,20 @@ export class CoverageLayer extends MapLayer {
    */
   public applyPalette(palette: Palette): void {
     this.map.setPaintProperty(LAYERS.coverageOutline, 'line-color', palette.label);
+  }
+
+  /**
+   * Shows the coverage as strongly as it has come in: a paint value each frame, never MapLibre's
+   * transitions, which run on the browser's clock, not the map's.
+   *
+   * @param shown - How strongly, 0..1.
+   */
+  public fade(shown: number): void {
+    const rounded = toHundredth(shown);
+    if (rounded === this.shown) return;
+    this.shown = rounded;
+    this.map.setPaintProperty(LAYERS.coverageHeat, 'raster-opacity', rounded);
+    this.map.setPaintProperty(LAYERS.coverageOutline, 'line-opacity', rounded);
   }
 
   /**

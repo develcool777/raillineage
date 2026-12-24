@@ -3,11 +3,11 @@ import type { LngLat } from '@raillineage/core/geometry.types';
 import { distanceKm, latitudeOf, mercatorY } from '@raillineage/core/geometry.utils';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { Network } from '@raillineage/schema/network.types';
-import { stationId } from '@raillineage/schema/testing/ids';
+import { planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { COVERAGE_BANDS, COVERAGE_DEFAULT_METRES } from '../../../src/coverage/coverage.constants';
 import { CoverageGrid, CoverageMeasure } from '../../../src/coverage/coverage.service';
-import { bandsWithin, cellBands, coverageHistory, coverageOf, servedStations } from '../../../src/coverage/coverage.utils';
+import { bandsWithin, cellBands, coverageHistory, coverageOf, gainedDistances, servedStations } from '../../../src/coverage/coverage.utils';
 import { engineOf } from '../../../src/engine/engine.utils';
 import { AROUND_TINY, KM_EAST, KM_NORTH, TINY_WITH_HOLE as CITY } from '../../support/factories/boundaries.utils';
 import { planOnlyNetwork } from '../../support/factories/planOnlyNetwork.utils';
@@ -244,6 +244,26 @@ describe('CoverageMeasure', () => {
     expect(near.share).toBeLessThan(far.share);
     expect(near.share + near.beyond.share).toBeCloseTo(1);
     expect(measure.cells(cursor, 400).bands).toEqual(bandsWithin(COVERAGE_BANDS, 400));
+  });
+
+  test("draws what the coverage gains from one cursor to another: the first's cells, and the cells only the second reaches", () => {
+    const facts = factsOf(tinyNetwork(), planId('extension'));
+    const { index, timeline } = engineOf(facts);
+    const measure = facts.coverage(CITY);
+    const today = facts.playheads.today().cursor;
+    const end = facts.playheads.end().cursor;
+    const grid = new CoverageGrid(CITY);
+    const distancesAt = (cursor: number) => grid.distances(servedStations(index, timeline, cursor), COVERAGE_DEFAULT_METRES);
+    const gain = measure.gain(today, end, COVERAGE_DEFAULT_METRES);
+    expect(gain.before).toEqual(measure.cells(today, COVERAGE_DEFAULT_METRES));
+    expect(gain.gained).toEqual(gainedDistances(distancesAt(today), distancesAt(end), COVERAGE_DEFAULT_METRES));
+    // The plan's new stations reach cells today's do not, and those make up what its share gains.
+    let gainedKm2 = 0;
+    for (const [cell, metres] of gain.gained.entries()) if (Number.isFinite(metres)) gainedKm2 += grid.cellKm2(cell);
+    expect(gainedKm2).toBeGreaterThan(0);
+    const share = (cursor: number) => measure.info(cursor, COVERAGE_DEFAULT_METRES).share;
+    expect(gainedKm2 / grid.km2).toBeCloseTo(share(end) - share(today));
+    expect(measure.gain(end, end, COVERAGE_DEFAULT_METRES).gained.every(metres => metres === Infinity)).toBe(true);
   });
 
   test('works out the history within each distance from the timeline’s first year to today’s once, frames the city, and draws it cell by cell', () => {

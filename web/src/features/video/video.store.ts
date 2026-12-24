@@ -163,9 +163,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   /** The network's numbers for the panels, while they show. */
   const insights = computed(() => (framing.value === 'insights' && facts.value ? videoInsightsOf(facts.value, boundary.value) : null));
   /** What the plan changes, for its end card, from its scene on: shown, then going as the outro comes. */
-  const planGain = computed(() =>
-    ['end', 'outro', 'done'].includes(scene.value) && facts.value && planFacts.value ? planGainOf(facts.value, planFacts.value, boundary.value) : null,
-  );
+  const planGain = computed(() => (['end', 'outro', 'done'].includes(scene.value) && planFacts.value ? planGainOf(planFacts.value, boundary.value) : null));
   /** How far each panel has come this frame: they go with their scene if the next beat has none. */
   const insightsMotion = computed(() =>
     insightsMotionOf(scene.value, now.value - sceneStartedAt.value, script.value[beatIndex.value + 1]?.framing !== 'insights'),

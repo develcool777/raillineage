@@ -394,12 +394,13 @@ describe('VideoUtils', () => {
       });
     });
 
-    test("lies flat in a plan's finale, however it was asked to be seen, clear of its end card", () => {
+    test("lies flat in a plan's finale, however it was asked to be seen, clear of its end card, today's coverage and what the plan gains drawn", () => {
       expect(videoMapPropsOf({ ...input, framing: 'finale' })).toMatchObject({
         viewMode: '2d',
-        overlay: null,
+        overlay: { kind: 'coverage', metres: COVERAGE_DEFAULT_METRES, gain: true },
         padding: videoPaddingOf(size, 'finale'),
       });
+      expect(videoMapPropsOf({ ...input, framing: 'finale', boundary: null }).overlay).toBeNull();
     });
   });
 

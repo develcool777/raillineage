@@ -1,4 +1,5 @@
 import { channelsOf } from '@raillineage/core/color.utils';
+import { clamp } from '@raillineage/core/number.utils';
 import { required } from '@raillineage/core/required.utils';
 import type { NetworkEngine } from '@raillineage/network/engine.service';
 import type { CoverageCells, ReachInfo, RouteInfo, Theme } from '@raillineage/network/facts.types';
@@ -7,8 +8,18 @@ import type { StationId } from '@raillineage/schema/network.types';
 import { othersOf } from '../layers/label.utils';
 import type { PointFeature, ReachStopProperties, ReachTrackFeature, RouteFeature, RouteStopProperties } from '../layers/snapshot.types';
 import { pointFeature } from '../layers/snapshot.utils';
-import { COVERAGE_ALPHA, UNCOVERED_ALPHA, UNCOVERED_COLOR } from './overlay.constants';
-import type { CoverageDrawing, RouteStopKind, RouteStopMark, StationNamer } from './overlay.types';
+import { easeInOut } from '../support/drawing.utils';
+import {
+  COVERAGE_ALPHA,
+  COVERAGE_FADE_SECONDS,
+  GAIN_ALPHA,
+  GAIN_COLOR,
+  GAIN_HOLD_SECONDS,
+  GAIN_SPREAD_SECONDS,
+  UNCOVERED_ALPHA,
+  UNCOVERED_COLOR,
+} from './overlay.constants';
+import type { CoverageDrawing, CoverageMotion, GainSpread, RouteStopKind, RouteStopMark, StationNamer } from './overlay.types';
 
 /**
  * A route's track: each ride along its segments in its line's colour, each walk straight from one
@@ -134,32 +145,64 @@ export const reachStops = (index: NetworkEngine['index'], names: StationNamer, r
 
 /**
  * The city's coverage as an image, a pixel to a cell: each cell in its band's colour, the rest of the
- * city tinted, outside it clear.
+ * city tinted, outside it clear; and, with what it gains, each cell gained as far as it has spread in
+ * the gain's own colour.
  *
  * @param coverage - The city, cell by cell.
+ * @param spread - What it gains and how far it has spread; `null` for none.
  * @returns RGBA pixels, row by row, the first row the northernmost.
  */
-export const coverageImage = (coverage: CoverageCells): Uint8ClampedArray => {
+export const coverageImage = (coverage: CoverageCells, spread: GainSpread | null = null): Uint8ClampedArray => {
   const pixels = new Uint8ClampedArray(coverage.cells.length * 4);
   const colors = coverage.bands.map(band => [...channelsOf(band.color), COVERAGE_ALPHA]);
   const uncovered = [...channelsOf(UNCOVERED_COLOR), UNCOVERED_ALPHA];
+  const gainedColor = [...channelsOf(GAIN_COLOR), GAIN_ALPHA];
   for (const [cell, band] of coverage.cells.entries()) {
-    // Outside the city stays clear; past the last band is the city beyond them all.
-    if (band >= 0) pixels.set(colors[band] ?? uncovered, cell * 4);
+    // Outside the city stays clear; past the last band is the city beyond them all, unless gained.
+    if (band < 0) continue;
+    const gained = spread !== null && (spread.gained[cell] ?? Infinity) <= spread.reached;
+    pixels.set(gained ? gainedColor : (colors[band] ?? uncovered), cell * 4);
   }
   return pixels;
 };
 
 /**
  * What the map draws of a city's coverage: the city shaded by the distance to the nearest station,
- * and its outline.
+ * what it gains spreading over it if it is drawn with it, and its outline.
  *
- * @param coverage - The city, cell by cell, at the moment shown.
+ * @param coverage - The city, cell by cell, at the moment shown (with a gain, the moment it gains on).
  * @param boundary - The city's outline.
+ * @param spread - What it gains and how far it has spread; `null` for none.
  * @returns The drawing.
  */
-export const coverageDrawing = (coverage: CoverageCells, boundary: CityBoundary): NonNullable<CoverageDrawing> => ({
-  image: { width: coverage.columns, height: coverage.rows, pixels: coverageImage(coverage) },
+export const coverageDrawing = (coverage: CoverageCells, boundary: CityBoundary, spread: GainSpread | null = null): NonNullable<CoverageDrawing> => ({
+  image: { width: coverage.columns, height: coverage.rows, pixels: coverageImage(coverage, spread) },
   corners: coverage.corners,
   outline: boundary.polygons.flat().map(ring => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: ring } })),
 });
+
+/**
+ * How far coverage has come in, a while after it opens: it fades in (`COVERAGE_FADE_SECONDS`); drawn with
+ * what it gains, the earlier coverage then shows alone (`GAIN_HOLD_SECONDS`), and the gain spreads out
+ * from its stations, slow in and slow out (`GAIN_SPREAD_SECONDS`).
+ *
+ * @param seconds - How long since it opened.
+ * @param gains - Whether it is drawn with what it gains.
+ * @returns How strongly it shows, and how far the gain has spread.
+ */
+export const coverageMotionAt = (seconds: number, gains: boolean): CoverageMotion => {
+  const spreading = (seconds - COVERAGE_FADE_SECONDS - GAIN_HOLD_SECONDS) / GAIN_SPREAD_SECONDS;
+  return { opacity: clamp(seconds / COVERAGE_FADE_SECONDS, 0, 1), spread: gains ? clamp(easeInOut(clamp(spreading, 0, 1)), 0, 1) : 1 };
+};
+
+/**
+ * Whether coverage has come all the way in, a while after it opens: faded in, and what it gains spread.
+ *
+ * @param seconds - How long since it opened.
+ * @param gains - Whether it is drawn with what it gains.
+ * @returns Whether it has.
+ */
+export const coverageSettled = (seconds: number, gains: boolean): boolean => {
+  const motion = coverageMotionAt(seconds, gains);
+  return motion.opacity === 1 && motion.spread === 1;
+};

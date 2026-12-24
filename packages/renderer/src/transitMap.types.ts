@@ -146,10 +146,13 @@ export type TimeState = Playhead & {
 /**
  * What the map draws over the network, worked out again on each date and theme: one of the ways between
  * two stations (`option`, fastest first: `FactsAt.routes`), how far one gets from a station, or how much
- * of the city is within a distance of one.
+ * of the city is within a distance of one; with `gain`, how much was by today, and what the network
+ * gains on it by the date shown, spreading over it from the stations that bring it as it comes in.
  */
 export type OverlayRequest =
-  { kind: 'route'; from: StationId; to: StationId; option: number } | { kind: 'reach'; from: StationId } | { kind: 'coverage'; metres: CoverageDistance };
+  | { kind: 'route'; from: StationId; to: StationId; option: number }
+  | { kind: 'reach'; from: StationId }
+  | { kind: 'coverage'; metres: CoverageDistance; gain?: boolean };
 
 /**
  * What the overlay drawn came to on the date shown, for the app to list: a route's every way and the

@@ -395,10 +395,24 @@ export const videoAddressOf = (city: string, asked: VideoAsked): string => addre
 export const videoSetupAddressOf = (city: string, asked: VideoAsked): string => addressOf(`/${encodeURIComponent(city)}/video/`, asked);
 
 /**
+ * The coverage a video draws on its map in a beat, once the city's outline is in: with the panels round
+ * it, the city's; in a plan's finale, today's, and what the plan gains on it spreading over it as the
+ * camera rises to the whole network, so the end card's figures are the map's (`planGainOf`); none while
+ * anything plays.
+ *
+ * @param framing - How the beat frames the map.
+ * @returns The coverage asked for, or `null` for none.
+ */
+const coverageShownIn = (framing: VideoFraming): MapProps['overlay'] => {
+  if (framing === 'insights') return { kind: 'coverage', metres: COVERAGE_DEFAULT_METRES };
+  return framing === 'finale' ? { kind: 'coverage', metres: COVERAGE_DEFAULT_METRES, gain: true } : null;
+};
+
+/**
  * What the map shows in a video: the network, dark, at the beat's pace, without the basemap's street
  * names, each station by its own name in the city's language first, a plan's track bold wherever one is built, framing clear of what lies over it; seen as asked
- * close in at its heart and while it plays, otherwise flat, and with the panels round it the city's coverage
- * drawn within its outline. The camera goes to every change as the explorer's does (`CHANGE_PLAYS`),
+ * close in at its heart and while it plays, otherwise flat, and with the panels round it, or after a plan, the city's
+ * coverage drawn within its outline (`coverageShownIn`). The camera goes to every change as the explorer's does (`CHANGE_PLAYS`),
  * and it never stands still, drifting round what it looks at while nothing else moves it.
  * In a Short's tall frame the camera is free: it holds the whole network as it plays.
  *
@@ -409,7 +423,7 @@ export const videoMapPropsOf = (input: VideoMapInput): Pick<MapProps, 'facts'> &
   facts: input.facts,
   theme: 'dark',
   viewMode: framedViewOf(input.framing, input.viewMode),
-  overlay: input.framing === 'insights' && input.boundary ? { kind: 'coverage', metres: COVERAGE_DEFAULT_METRES } : null,
+  overlay: input.boundary ? coverageShownIn(input.framing) : null,
   boundary: input.boundary,
   speed: input.speed,
   camera: input.framing === 'timelapse' ? 'free' : 'follow',
