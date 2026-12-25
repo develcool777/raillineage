@@ -270,6 +270,66 @@
         {"line":"colinas","stations":["arroios","paiva-couceiro","penha-de-franca","sapadores","graca"]},
         {"line":"colinas","stations":["graca","cerca-moura","santa-apolonia"]}
       ]
+    },
+    "lisbon-2070": {
+      "name": "Lisbon 2070",
+      "names": {"pt":"Lisboa 2070"},
+      "status": "concept",
+      "description": "A concept for Lisbon's metro in 2070, not a city plan: the four projects the Metro is building or has planned, and four extensions that reach the places they leave out, each a line carried on from its end, within the city's limits but for the Violet line, planned beyond them. It adds 34 km in the 44 years to 2070, 0.8 km a year: within the fastest Lisbon has ever built over so long (36 km in 1972–2016), against 0.66 km a year since 1959. The Green line closes its loop by Estrela and Santos. The Violet light metro runs from Odivelas to Loures as planned. The Red line runs from São Sebastião to Alcântara as the Metro plans it, and on across the Alcântara valley into the hills of Ajuda and Restelo, where some 32,000 people live more than a kilometre from any station the city plans, the west the city asked the metro for in 2017 and 2018; and at its other end on from the Airport, once the airport has moved to Alcochete in the 2030s, through the land it frees, where the government foresees 20,000 homes, to Alta de Lisboa and Charneca, with a depot on the old airfield. The Yellow line runs from Telheiras to Benfica as the Metro sketches it, and on to the Sintra line at Benfica's railway station, which that sketch passes by, and Alto da Boavista. The Blue line runs on from Santa Apolónia, off the riverside's soft ground at once and up under the hill, to São João, Madre de Deus and Marvila, inland of the tram the city plans by the river, and down to the railway at Braço de Prata. Together they bring a station within 1 km of about 97% of Lisbon's people, against 74% today and 86% with the city's plans (GHSL's 2025 estimate on a 100 m grid, as the crow flies).",
+      "lines": {
+        "violeta": {"name":"Violet","names":{"pt":"Linha Violeta"},"network":"metro","mode":"metro","color":"#8E5BA6"}
+      },
+      "stations": {
+        "ajuda": {"name":"Ajuda","coordinate":[-9.1955,38.705]},
+        "alcantara": {"name":"Alcântara","coordinate":[-9.1753,38.70685]},
+        "alta-de-lisboa": {"name":"Alta de Lisboa","coordinate":[-9.149,38.7815]},
+        "alto-da-boavista": {"name":"Alto da Boavista","coordinate":[-9.206,38.7333]},
+        "benfica": {"name":"Benfica","coordinate":[-9.2004,38.7505]},
+        "braco-de-prata": {"name":"Braço de Prata","coordinate":[-9.1028,38.7471]},
+        "calhariz-de-benfica": {"name":"Calhariz de Benfica","coordinate":[-9.1996,38.7445]},
+        "campo-de-ourique": {"name":"Campo de Ourique","coordinate":[-9.16539,38.7176]},
+        "campolide-amoreiras": {"name":"Campolide/Amoreiras","coordinate":[-9.15995,38.72478]},
+        "chafariz-del-rei": {"name":"Chafariz d'El Rei","coordinate":[-9.16276,38.79743]},
+        "charneca": {"name":"Charneca","coordinate":[-9.1515,38.7915]},
+        "conventinho": {"name":"Conventinho","coordinate":[-9.15827,38.82186]},
+        "estrela": {"name":"Estrela","coordinate":[-9.15922,38.71342]},
+        "flamenga": {"name":"Flamenga","coordinate":[-9.15672,38.81048]},
+        "herois-de-chaimite": {"name":"Heróis de Chaimite","coordinate":[-9.16918,38.79759]},
+        "hospital-beatriz-angelo": {"name":"Beatriz Ângelo Hospital","names":{"pt":"Hospital Beatriz Ângelo"},"coordinate":[-9.1752,38.8222]},
+        "infante-santo": {"name":"Infante Santo","coordinate":[-9.16621,38.71044]},
+        "jardim-da-radial": {"name":"Radial Garden","names":{"pt":"Jardim da Radial"},"coordinate":[-9.18442,38.80549]},
+        "jardim-do-castelinho": {"name":"Castelinho Garden","names":{"pt":"Jardim do Castelinho"},"coordinate":[-9.18153,38.7942]},
+        "loures": {"name":"Loures","coordinate":[-9.15975,38.82638]},
+        "madre-de-deus": {"name":"Madre de Deus","coordinate":[-9.114,38.7325]},
+        "marvila": {"name":"Marvila","coordinate":[-9.1085,38.7412]},
+        "planalto-da-caldeira": {"name":"Planalto da Caldeira","coordinate":[-9.17771,38.82574]},
+        "portela": {"name":"Portela","coordinate":[-9.1385,38.7745]},
+        "povoa-de-santo-adriao": {"name":"Póvoa de Santo Adrião","coordinate":[-9.16281,38.80018]},
+        "quinta-do-almirante": {"name":"Quinta do Almirante","coordinate":[-9.1565,38.8162]},
+        "ramada-escolas": {"name":"Ramada Schools","names":{"pt":"Ramada Escolas"},"coordinate":[-9.18483,38.80263]},
+        "restelo": {"name":"Restelo","coordinate":[-9.2075,38.7055]},
+        "ribeirada": {"name":"Ribeirada","coordinate":[-9.18276,38.79763]},
+        "santo-amaro": {"name":"Santo Amaro","coordinate":[-9.1855,38.705]},
+        "santo-antonio-dos-cavaleiros": {"name":"Santo António dos Cavaleiros","coordinate":[-9.16134,38.81263]},
+        "santos": {"name":"Santos","coordinate":[-9.15393,38.70949]},
+        "sao-francisco": {"name":"São Francisco","coordinate":[-9.182,38.7665]},
+        "sao-joao": {"name":"São João","coordinate":[-9.119,38.725]},
+        "torres-da-bela-vista": {"name":"Bela Vista Towers","names":{"pt":"Torres da Bela Vista"},"coordinate":[-9.17998,38.81306]},
+        "varzea-de-loures": {"name":"Várzea de Loures","coordinate":[-9.15569,38.83357]}
+      },
+      "sections": [
+        {"line":"verde","stations":["rato","estrela","santos","cais-do-sodre"]},
+        {"line":"violeta","stations":["odivelas","herois-de-chaimite","chafariz-del-rei","povoa-de-santo-adriao","flamenga","santo-antonio-dos-cavaleiros"]},
+        {"line":"violeta","stations":["santo-antonio-dos-cavaleiros","quinta-do-almirante","conventinho","loures","varzea-de-loures"]},
+        {"line":"violeta","stations":["odivelas","jardim-do-castelinho","ribeirada","ramada-escolas","jardim-da-radial"]},
+        {"line":"violeta","stations":["jardim-da-radial","torres-da-bela-vista","planalto-da-caldeira","hospital-beatriz-angelo"]},
+        {"line":"vermelha","stations":["sao-sebastiao","campolide-amoreiras","campo-de-ourique","infante-santo","alcantara"]},
+        {"line":"vermelha","stations":["alcantara","santo-amaro","ajuda","restelo"]},
+        {"line":"vermelha","stations":["aeroporto","portela","alta-de-lisboa","charneca"]},
+        {"line":"amarela","stations":["telheiras","sao-francisco","colegio-militar-luz","benfica"]},
+        {"line":"amarela","stations":["benfica","calhariz-de-benfica","alto-da-boavista"]},
+        {"line":"azul","stations":["santa-apolonia","sao-joao","madre-de-deus","marvila","braco-de-prata"]}
+      ]
     }
   }
 }
