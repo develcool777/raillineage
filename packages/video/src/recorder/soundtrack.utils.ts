@@ -1,5 +1,5 @@
-import { A_WEIGHTING, TONE_FLOOR, VOICE_DUCK } from './recorder.constants.ts';
-import type { SoundCue, Tone } from './videoPage.types.ts';
+import { A_WEIGHTING, MUSIC_GAIN, MUSIC_RAMP_MS, TONE_FLOOR, VOICE_DUCK } from './recorder.constants.ts';
+import type { MusicCue, SoundCue, Tone } from './videoPage.types.ts';
 
 /**
  * How long a tone sounds, seconds: its rise, its hold and its dying away.
@@ -96,7 +96,7 @@ export const levelOf = (clip: Float32Array): number => {
 };
 
 /**
- * How much of every other sound is heard, sample by sample, while sentences are said: all of it, but
+ * How much of the page's tones is heard, sample by sample, while sentences are said: all of it, but
  * for each sentence's span, lowered to `VOICE_DUCK.gain` over its ramp before the words start and
  * back over as long after they end. Sentences closer than the two ramps are one span: what is under
  * them stays down between them, rather than rising for a moment and falling again.
@@ -124,8 +124,36 @@ export const duckOf = (spans: { from: number; to: number }[], length: number, sa
   return shares;
 };
 
-/** A page's sounds made into a soundtrack: its samples, and the share of other sound heard under its sentences (`duckOf`), `null` with none said. */
-type Soundtrack = { samples: Float32Array; duck: Float32Array | null };
+/**
+ * How much of the music's own level is heard, sample by sample, as the page asks (`MusicCue`): from
+ * the start at the first level it asks for, each next reached over `MUSIC_RAMP_MS` from its time and
+ * held until another; `MUSIC_GAIN` throughout for a page that asks for none.
+ *
+ * @param cues - The page's sounds, its music's levels among them.
+ * @param length - The soundtrack's samples.
+ * @param timing - Its samples a second, and the offset to its time, ms.
+ * @param timing.sampleRate - Samples a second.
+ * @param timing.offsetMs - Added to each cue's time.
+ * @returns Each sample's share, 0 to 1.
+ */
+export const musicOf = (cues: SoundCue[], length: number, { sampleRate, offsetMs }: { sampleRate: number; offsetMs: number }): Float32Array => {
+  const asked = cues.filter((cue): cue is MusicCue => 'music' in cue).toSorted((one, other) => one.atMs - other.atMs);
+  const sampleOf = (cue: MusicCue) => Math.min(length, Math.max(0, Math.round(((cue.atMs + offsetMs) / 1000) * sampleRate)));
+  const ramp = Math.max(1, Math.round((MUSIC_RAMP_MS / 1000) * sampleRate));
+  let level = asked[0]?.music ?? MUSIC_GAIN;
+  const shares = new Float32Array(length).fill(level);
+  for (const [index, cue] of asked.entries()) {
+    const from = sampleOf(cue);
+    const next = asked[index + 1];
+    const to = next ? sampleOf(next) : length;
+    for (let sample = from; sample < to; sample++) shares[sample] = level + (cue.music - level) * Math.min(1, (sample - from) / ramp);
+    level = shares[to - 1] ?? level;
+  }
+  return shares;
+};
+
+/** A page's sounds made into a soundtrack: its samples, and the share of the music's own level heard under them (`musicOf`). */
+type Soundtrack = { samples: Float32Array; music: Float32Array };
 
 /**
  * A page's sounds made into one soundtrack, as long as its video, each from its time moved by an offset
@@ -140,7 +168,7 @@ type Soundtrack = { samples: Float32Array; duck: Float32Array | null };
  * @param timing.seconds - The video's length.
  * @param timing.sampleRate - Samples a second.
  * @param timing.offsetMs - Added to each cue's time.
- * @returns Its samples, mono, -1 to 1, and the share of other sound heard under its sentences.
+ * @returns Its samples, mono, -1 to 1, and the share of the music's level heard under them.
  * @throws {Error} For a sentence with no clip.
  */
 export const soundtrackOf = (
@@ -153,7 +181,7 @@ export const soundtrackOf = (
   const spans: { from: number; to: number }[] = [];
   for (const cue of cues) {
     const from = Math.round(((cue.atMs + offsetMs) / 1000) * sampleRate);
-    if (from >= tones.length) continue;
+    if (from >= tones.length || 'music' in cue) continue;
     if ('tone' in cue) {
       addTone(tones, from, cue.tone, gainOf(cue.tone, cue.loudness), sampleRate);
       continue;
@@ -167,8 +195,11 @@ export const soundtrackOf = (
     }
     spans.push({ from, to: from + clip.length });
   }
-  const duck = spans.length === 0 ? null : duckOf(spans, tones.length, sampleRate);
-  return { samples: tones.map((tone, index) => Math.tanh(tone * (duck?.[index] ?? 1) + (voice[index] ?? 0))), duck };
+  const duck = duckOf(spans, tones.length, sampleRate);
+  return {
+    samples: tones.map((tone, index) => Math.tanh(tone * (duck[index] ?? 1) + (voice[index] ?? 0))),
+    music: musicOf(cues, tones.length, { sampleRate, offsetMs }),
+  };
 };
 
 /**

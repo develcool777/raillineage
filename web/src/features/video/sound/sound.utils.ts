@@ -2,7 +2,7 @@ import type { StepKind } from '@raillineage/network/facts.types';
 import type { LineId } from '@raillineage/schema/network.types';
 import type { Tone } from '@raillineage/video/videoPage.types';
 import { INSIGHTS_PLACES, INSIGHTS_START_MS, INSIGHTS_STAGGER_MS } from '~/features/video/insights/insights.constants';
-import { LINE_INSTRUMENTS, LOUDNESS, MELODY, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
+import { LINE_INSTRUMENTS, LOUDNESS, MELODY, MUSIC_LEVELS, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import type { LineInstrument, TimedSound, VideoScore, VideoSound } from '~/features/video/sound/sound.types';
 import type { VideoScene } from '~/features/video/video.types';
 import type { Narration } from '~/features/video/voice/voice.types';
@@ -74,6 +74,34 @@ export const stationsSound = (kind: StepKind): boolean => {
     case 'rename':
     case 'identity': {
       return false;
+    }
+  }
+};
+
+/**
+ * How loud the music is from a scene's start (`MUSIC_LEVELS`): the history's level as the title rises,
+ * the plan's as a plan starts, held from there to the end; any other scene leaves it as it was.
+ *
+ * @param scene - The scene starting.
+ * @returns The music's level from it; `null` for as it was.
+ */
+export const sceneMusicOf = (scene: VideoScene): number | null => {
+  switch (scene) {
+    case 'title': {
+      return MUSIC_LEVELS.history;
+    }
+    case 'plan': {
+      return MUSIC_LEVELS.plan;
+    }
+    case 'loading':
+    case 'ready':
+    case 'history':
+    case 'insights':
+    case 'overview':
+    case 'end':
+    case 'outro':
+    case 'done': {
+      return null;
     }
   }
 };
@@ -167,6 +195,20 @@ export const emptyScore = (lines: readonly LineId[]): VideoScore => ({ cues: [],
 export const saidIn = (score: VideoScore, says: string, atMs: number): VideoScore => ({
   ...score,
   cues: [...score.cues, { atMs, says, loudness: LOUDNESS.voice }],
+});
+
+/**
+ * The score with the music under the video at a level from a time (`sceneMusicOf`): asked of the
+ * recorder, which lays any music it is given under the video so.
+ *
+ * @param score - The score.
+ * @param music - The share of the music's own level heard, 0 to 1.
+ * @param atMs - When, ms since the video started.
+ * @returns The score after.
+ */
+export const musicIn = (score: VideoScore, music: number, atMs: number): VideoScore => ({
+  ...score,
+  cues: [...score.cues, { atMs, music }],
 });
 
 /**

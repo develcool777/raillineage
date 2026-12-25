@@ -1,8 +1,19 @@
 import { lineId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { INSIGHTS_START_MS, INSIGHTS_STAGGER_MS } from '~/features/video/insights/insights.constants';
-import { LINE_INSTRUMENTS, LOUDNESS, MELODY, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
-import { emptyScore, heardIn, instrumentOf, saidIn, sceneSoundsOf, stationsSound, stepSoundsOf, toneOf } from '~/features/video/sound/sound.utils';
+import { LINE_INSTRUMENTS, LOUDNESS, MELODY, MUSIC_LEVELS, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
+import {
+  emptyScore,
+  heardIn,
+  instrumentOf,
+  musicIn,
+  saidIn,
+  sceneMusicOf,
+  sceneSoundsOf,
+  stationsSound,
+  stepSoundsOf,
+  toneOf,
+} from '~/features/video/sound/sound.utils';
 import { narrationOf, spokenSpanOf } from '~/features/video/voice/voice.utils';
 
 /** Every kind of change, in the order the tests list what each sounds. */
@@ -35,6 +46,15 @@ describe('SoundUtils', () => {
   describe('stationsSound', () => {
     test("sounds the stations of a line opening or back, or a station added, as they appear, and no other change's", () => {
       expect(KINDS.map(stationsSound)).toEqual([true, true, true, false, false, false, false, false, false, false]);
+    });
+  });
+
+  describe('sceneMusicOf', () => {
+    test("sets the music at the history's level as the title rises, lower as a plan starts, and leaves it there through every other scene", () => {
+      expect(sceneMusicOf('title')).toBe(MUSIC_LEVELS.history);
+      expect(sceneMusicOf('plan')).toBe(MUSIC_LEVELS.plan);
+      expect(MUSIC_LEVELS.plan).toBeLessThan(MUSIC_LEVELS.history);
+      for (const scene of ['loading', 'ready', 'history', 'insights', 'overview', 'end', 'outro', 'done'] as const) expect(sceneMusicOf(scene)).toBeNull();
     });
   });
 
@@ -107,6 +127,15 @@ describe('SoundUtils', () => {
     });
   });
 
+  describe('musicIn', () => {
+    test('asks the recorder for the music at a level from a time, the rest of the score as it was', () => {
+      const score = emptyScore([lineId('red')]);
+      const set = musicIn(score, MUSIC_LEVELS.plan, 1200);
+      expect(set.cues).toEqual([{ atMs: 1200, music: MUSIC_LEVELS.plan }]);
+      expect({ ...set, cues: [] }).toEqual(score);
+    });
+  });
+
   describe('heardIn', () => {
     test('asks for a sound as loud as its role, from its time, its line playing it, and moves the melody on by a note of it', () => {
       const score = heardIn(heardIn(emptyScore(LINES), 'station', 100, lineId('blue')), 'closes', 200, lineId('blue'));
@@ -118,8 +147,10 @@ describe('SoundUtils', () => {
     });
 
     test("asks every change, station and panel alike, whatever its kind, note or line, a year's tick under them, heard", () => {
-      const loudnessOf = (sound: Parameters<typeof heardIn>[1], line = lineId('red'), played = 0) =>
-        heardIn({ ...emptyScore(LINES), notesPlayed: played }, sound, 0, line).cues[0]?.loudness;
+      const loudnessOf = (sound: Parameters<typeof heardIn>[1], line = lineId('red'), played = 0) => {
+        const heard = heardIn({ ...emptyScore(LINES), notesPlayed: played }, sound, 0, line).cues[0];
+        return heard && 'loudness' in heard ? heard.loudness : undefined;
+      };
       const changes = KINDS.flatMap(kind => stepSoundsOf(kind)).map(({ sound }) => loudnessOf(sound));
       const stations = LINES.flatMap(line => MELODY.map((_, played) => loudnessOf('station', line, played)));
       expect(new Set([...changes, ...stations, loudnessOf('panel')])).toEqual(new Set([LOUDNESS.event]));

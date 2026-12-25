@@ -53,14 +53,17 @@ export const TONE_FLOOR = 0.001;
 export const A_WEIGHTING = { lowHz: 20.6, lowMidHz: 107.7, highMidHz: 737.9, highHz: 12_194, atKilohertz: 10 ** (2 / 20) };
 
 /**
- * How every other sound is lowered while a sentence is said, tones and music alike: to a share of
- * itself, 10 dB under, heard still but under the words; going down over `rampMs` before the words
- * start, and coming back over as long after they end.
+ * How the page's tones are lowered while a sentence is said: to a share of themselves, 10 dB under,
+ * heard still but under the words; going down over `rampMs` before the words start, and coming back
+ * over as long after they end. The music is left at the level the page asks (`MusicCue`).
  */
 export const VOICE_DUCK = { gain: 10 ** (-10 / 20), rampMs: 250 };
 
-/** How loud music given is under the page's sounds: about -9 dB, a bed they stand out of. */
+/** How loud music given is under a page that asks for no level of it (`MusicCue`): about -9 dB, a bed its sounds stand out of. */
 export const MUSIC_GAIN = 0.35;
+
+/** How long the music takes to go from one level a page asks for to the next, ms: a change heard as one, never a dip. */
+export const MUSIC_RAMP_MS = 1500;
 
 /** How long music given takes to come in at the start, and to go at the end, seconds. */
 export const MUSIC_FADE_SECONDS = { in: 2, out: 4 };

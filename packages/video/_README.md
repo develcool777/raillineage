@@ -79,16 +79,20 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
   alike, as the ear hears it quieter. The recorder makes them into one soundtrack (`soundtrack.utils.ts`): each tone
   synthesised, summed and softly limited, the whole a frame earlier than the page's times, as the
   clock moves a frame before the first is taken. ffmpeg then lays it beside the picture, which it copies
-  as it is, with music under it if `--music` names a track: looped for as long as the video, quieter
-  (`MUSIC_GAIN`), faded in and out (`muxArgsOf`). A page that asks for none, and no music, makes a video
-  without sound. What a sound is, and when, is the page's: the recorder knows only tones and words.
+  as it is, with music under it if `--music` names a track: looped for as long as the video, faded in
+  and out (`muxArgsOf`), at the level the page asks for (`MusicCue`, a share of the track's own, from a
+  time until the next, reached over `MUSIC_RAMP_MS`, `musicOf`), or `MUSIC_GAIN` throughout for a page
+  that asks for none; the page asks by the part it plays, and the recorder knows nothing of what a part is. A page that asks for no sound, and no music, makes a
+  video without sound. What a sound is, and when, is the page's: the recorder knows only tones, words
+  and levels.
 - **Its words, the page's, in the videos' voice.** A page may ask for a sentence to be said
   (`SpokenCue`) as it asks for a tone: its words, from a time, as loud as heard on average (`levelOf`). The
-  recorder says each in the videos' voice (`Voice`, below) and lays it in at that loudness; every other
-  sound, its tones and the music under them, is lowered 10 dB while it is said (`VOICE_DUCK`, `duckOf`), going
-  down a quarter of a second before the words and coming back as long after, staying down between
-  sentences closer than that. One share of sound heard, sample by sample, lowers both: the tones in the
-  soundtrack, the music by ffmpeg multiplying it by the same shares, written beside the soundtrack.
+  recorder says each in the videos' voice (`Voice`, below) and lays it in at that loudness; the page's
+  tones are lowered 10 dB while it is said (`VOICE_DUCK`, `duckOf`), going down a quarter of a second
+  before the words and coming back as long after, staying down between sentences closer than that. The
+  music stays at the level the page asked for, which a page that speaks holds low under all its words
+  rather than moving with each: written beside the soundtrack, a share of it sample by sample, which
+  ffmpeg multiplies the music by.
 
 ## The videos' voice (`voice/voice.service.ts`, `Voice`)
 

@@ -109,10 +109,17 @@ export const LINE_INSTRUMENTS: readonly LineInstrument[] = [
  * How loud each role is heard, dB, A-weighted, against a sine at 1 kHz at full scale
  * (`SoundCue.loudness`): every change and station alike, a year's tick 9 dB under them, heard but
  * never over them, the chords a little under, and the end card's under those, a quiet close. A sentence is heard on average
- * (`SpokenCue.loudness`), its words' peaks above it: a little under a change's loudest, and over every
- * other sound, which the recorder lowers 10 dB while it is said.
+ * (`SpokenCue.loudness`), its words' peaks above it: a little under a change's loudest, and over the
+ * tones, which the recorder lowers 10 dB while it is said, and the music, held low under a plan (`MUSIC_LEVELS`).
  */
 export const LOUDNESS: Record<SoundRole, number> = { event: -13, tick: -22, swell: -18, close: -24, voice: -16 };
+
+/**
+ * How loud the music under a video is (`MusicCue`), as a share of its track's own level: half of it
+ * through the history, which only its tones play over; a fifth from a plan's start to the end, under
+ * the voice that tells it, held there through the plan rather than dipping under each sentence.
+ */
+export const MUSIC_LEVELS = { history: 0.5, plan: 0.2 } as const;
 
 /** How a sound is heard, as most are: its own tone, never too soon after itself. */
 const VOICE = { melodic: false, instrumental: false } as const;

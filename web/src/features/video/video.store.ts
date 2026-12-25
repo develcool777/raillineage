@@ -13,7 +13,7 @@ import { computed, markRaw, ref, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';
 import { insightsMotionOf, planFiguresOf, planGainOf, videoInsightsOf } from '~/features/video/insights/insights.utils';
 import type { VideoScore, VideoSound } from '~/features/video/sound/sound.types';
-import { emptyScore, heardIn, saidIn, sceneSoundsOf, stationsSound, stepSoundsOf } from '~/features/video/sound/sound.utils';
+import { emptyScore, heardIn, musicIn, saidIn, sceneMusicOf, sceneSoundsOf, stationsSound, stepSoundsOf } from '~/features/video/sound/sound.utils';
 import { OPENING_REVEAL_MS, VIDEO_NAME_LEAD, VIDEO_SPEED } from '~/features/video/video.constants';
 import type { VideoBeat, VideoCut, VideoOpening, VideoSize } from '~/features/video/video.types';
 import {
@@ -207,7 +207,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     play((played, atMs) => heardIn(played, sound, atMs + afterMs, line));
   };
   /**
-   * Says sentences from now, each when it comes (`narrationOf`), every other sound lowered under them.
+   * Says sentences from now, each when it comes (`narrationOf`), the tones lowered under them.
    *
    * @param said - What is said, and when.
    */
@@ -224,7 +224,8 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     if (fitMs !== null) map.value?.fitNetwork(fitMs);
   };
   /**
-   * Moves the video on to its next beat: the map given what the beat shows (`SHOW_BEAT`), then told what it does with
+   * Moves the video on to its next beat: its scene's sounds and the music's level asked for (`sceneSoundsOf`, `sceneMusicOf`),
+   * the map given what the beat shows (`SHOW_BEAT`), then told what it does with
    * it, as a command acts on the props the map has: ready, at the network's end, close in at its heart
    * at once; the title, rising from there to the whole network, flat; the history played from its start, the plan from its start on the
    * plan's network, its narration said over it; the end card, a plan's closing said over it. The effect gives the same props again as Vue flushes, which does nothing.
@@ -233,6 +234,8 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     beatIndex.value++;
     sceneStartedAt.value = now.value;
     for (const { sound, afterMs } of sceneSoundsOf(scene.value, closing.value)) hear(sound, afterMs);
+    const music = sceneMusicOf(scene.value);
+    if (music !== null) play((played, atMs) => musicIn(played, music, atMs));
     SHOW_BEAT();
     switch (scene.value) {
       case 'ready': {

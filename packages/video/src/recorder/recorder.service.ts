@@ -308,8 +308,8 @@ export class VideoRecorder {
 
   /**
    * Gives the video written its sound: the page's sentences said, its sounds made into a soundtrack, laid
-   * beside its picture with music under it if given (`muxArgsOf`), lowered under the sentences as the
-   * tones are, in the written video's place. The soundtrack starts a frame early: the recorder moves the
+   * beside its picture with music under it if given, at the levels the page asked for (`muxArgsOf`),
+   * in the written video's place. The soundtrack starts a frame early: the recorder moves the
    * clock that frame before it takes the first.
    *
    * @param recording - The recording.
@@ -326,15 +326,11 @@ export class VideoRecorder {
     try {
       const soundtrack = soundtrackOf(sounds, clips, { seconds, sampleRate: SAMPLE_RATE, offsetMs: -1000 / recording.fps });
       writeFileSync(files.soundtrack, wavOf(soundtrack.samples, SAMPLE_RATE));
-      if (soundtrack.duck) writeFileSync(files.duck, wavOf(soundtrack.duck, SAMPLE_RATE));
-      const duck = soundtrack.duck ? files.duck : null;
-      await runToEnd(
-        ffmpeg,
-        muxArgsOf({ picture: writingOf(recording.out), soundtrack: files.soundtrack, duck, music: recording.music, out: files.sounded }, seconds),
-        {
-          doing: 'give the video its sound',
-        },
-      );
+      const music = recording.music === null ? null : { track: recording.music, levels: files.music };
+      if (music) writeFileSync(music.levels, wavOf(soundtrack.music, SAMPLE_RATE));
+      await runToEnd(ffmpeg, muxArgsOf({ picture: writingOf(recording.out), soundtrack: files.soundtrack, music, out: files.sounded }, seconds), {
+        doing: 'give the video its sound',
+      });
       renameSync(files.sounded, writingOf(recording.out));
     } finally {
       for (const file of Object.values(files)) rmSync(file, { force: true });

@@ -11,7 +11,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { changeAt } from '@test/support/factories/change.utils';
 import { timeAt } from '@test/support/factories/timeState.utils';
 import { mapOnStandIn, standInMap } from '@test/support/factories/transitMap.utils';
-import { LOUDNESS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
+import { LOUDNESS, MUSIC_LEVELS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import { instrumentOf, toneOf } from '~/features/video/sound/sound.utils';
 import { END_HOLD_MS, FINALE_RISE_MS, OPENING_REVEAL_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
 import { useVideoStore } from '~/features/video/video.store';
@@ -116,7 +116,10 @@ describe('VideoStore', () => {
     expect(store.score.cues).toEqual([]);
     store.TICK(500);
     store.START();
-    expect(store.score.cues).toEqual([{ atMs: 0, tone: SOUND_VOICES.swell.tone, loudness: LOUDNESS[SOUND_VOICES.swell.role] }]);
+    expect(store.score.cues).toEqual([
+      { atMs: 0, tone: SOUND_VOICES.swell.tone, loudness: LOUDNESS[SOUND_VOICES.swell.role] },
+      { atMs: 0, music: MUSIC_LEVELS.history },
+    ]);
     store.TICK(500 + TITLE_MS);
     expect(store.scene).toBe('history');
     /**
@@ -144,8 +147,8 @@ describe('VideoStore', () => {
     // The red line, the city's first, plays the first instrument.
     const red = instrumentOf(lineId('red'), [lineId('red')]);
     // A year is heard as it goes by, not as the clock moves within it; the change once, as it starts to
-    // draw; a station each time more appear; nothing as the line draws between them.
-    expect(store.score.cues.slice(1)).toEqual([
+    // draw; a station each time more appear; nothing as the line draws between them. After the title's swell and the music's level.
+    expect(store.score.cues.slice(2)).toEqual([
       { atMs: since(1000), tone: SOUND_VOICES.year.tone, loudness: LOUDNESS[SOUND_VOICES.year.role] },
       { atMs: since(2000), tone: toneOf('opens', 0, red), loudness: LOUDNESS[SOUND_VOICES.opens.role] },
       { atMs: since(2000), tone: toneOf('station', 1, red), loudness: LOUDNESS[SOUND_VOICES.station.role] },
@@ -308,6 +311,11 @@ describe('VideoStore', () => {
     expect(store.score.cues.filter(cue => 'says' in cue)).toEqual([
       { atMs: planAt + lead * 1000, says: '[Red](/ɹˈɛd/) runs on.', loudness: LOUDNESS.voice },
       { atMs: planAt + (lead + 4 + breath) * 1000, says: 'It reaches E.', loudness: LOUDNESS.voice },
+    ]);
+    // The music held lower from the plan's start, under every sentence alike.
+    expect(store.score.cues.filter(cue => 'music' in cue)).toEqual([
+      { atMs: 0, music: MUSIC_LEVELS.history },
+      { atMs: planAt, music: MUSIC_LEVELS.plan },
     ]);
     // So short a plan, played at its own pace, would be over before the words are: it is slowed until they fit.
     const playSeconds = freePlaybackSeconds(required(store.planFacts ?? undefined, 'the plan laid'), '3d');
