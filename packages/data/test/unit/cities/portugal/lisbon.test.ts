@@ -9,6 +9,10 @@ describe('Lisbon', () => {
       'azul 1997-10-19: 2 pieces',
       // Works above ground broke through the Blue line's tunnel by Praça de Espanha.
       'azul 2020-09-30: 2 pieces',
+      // New track between Praça de Espanha and São Sebastião, trains on either side.
+      'azul 2022-08-11: 2 pieces',
+      // Track works at Cidade Universitária, trains on either side.
+      'amarela 2022-10-31: 2 pieces',
       // Amarela parted at Campo Grande for the Circular line's works.
       'amarela 2023-05-02: 2 pieces',
       'amarela 2024-08-03: 2 pieces',
@@ -28,6 +32,12 @@ describe('Lisbon', () => {
     ],
     // Arroios, its trains passing, rebuilt for six-car trains; works above ground through the Blue line's tunnel.
     ['2020-09-30', ['azul Laranjeiras – Marquês de Pombal 2020-09-30 → 2020-10-02', 'verde Arroios 2017-07-19 → 2021-09-14']],
+    // Parque, its trains passing, while its escalators were rebuilt; Arroios still shut for its rebuilding.
+    ['2019-09-05', ['azul Park 2019-09-02 → 2019-09-08', 'verde Arroios 2017-07-19 → 2021-09-14']],
+    // New track between Praça de Espanha and São Sebastião.
+    ['2022-08-13', ['azul Laranjeiras – Marquês de Pombal 2022-08-11 → 2022-08-16']],
+    // Track works at Cidade Universitária.
+    ['2022-11-03', ['amarela Entre Campos – Campo Grande 2022-10-31 → 2022-11-07']],
     // Signalling for the Circular line.
     ['2026-08-15', ['verde Cais do Sodré – Baixa-Chiado 2026-08-08 → 2026-08-27']],
   ])('says what is closed for a while on %s, to the day it comes back', (date, closed) => {
