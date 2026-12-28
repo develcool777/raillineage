@@ -11,8 +11,8 @@ import type {
   RouteInfo,
   Theme,
 } from '@raillineage/network/facts.types';
-import type { CityBoundary } from '@raillineage/schema/boundary.types';
-import type { LineId, StationId } from '@raillineage/schema/network.types';
+import type { CityBoundary } from '@raillineage/parser/boundary.types';
+import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
 

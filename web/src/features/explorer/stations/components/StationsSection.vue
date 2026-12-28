@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { StationId } from '@raillineage/schema/network.types';
+  import type { StationId } from '@raillineage/parser/network.types';
   import { computed, ref } from 'vue';
   import { PANEL_SEARCH_HEIGHT } from '~/features/explorer/panel/panel.constants';
   import { LETTER_HEADING_ESTIMATE, STATION_ROW_ESTIMATE } from '~/features/explorer/stations/station.constants';

@@ -1,7 +1,7 @@
 import { engineOf } from '@raillineage/network/engine.utils';
 import { planOnlyNetwork } from '@raillineage/network/testing/planOnlyNetwork';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import { lineId, planId } from '@raillineage/schema/testing/ids';
+import { lineId, planId } from '@raillineage/parser/testing/ids';
 import { YEAR_MS, toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { FAST_YEARS_PER_SECOND, SLOW_YEARS_PER_SECOND } from '../../../src/playback/player.constants';

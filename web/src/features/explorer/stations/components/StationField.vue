@@ -56,7 +56,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { StationId } from '@raillineage/schema/network.types';
+  import type { StationId } from '@raillineage/parser/network.types';
   import { computed, ref } from 'vue';
   import type { StationChoice } from '~/features/explorer/stations/station.types';
   import { stationChoices } from '~/features/explorer/stations/station.utils';

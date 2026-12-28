@@ -1,5 +1,5 @@
-import { buildPlan } from '@raillineage/schema/plan.utils';
-import { lineId, networkId, planId, stationId } from '@raillineage/schema/testing/ids';
+import { buildPlan } from '@raillineage/parser/plan.utils';
+import { lineId, networkId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { NetworkIndex } from '../../../src/engine/index.service';

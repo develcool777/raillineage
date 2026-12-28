@@ -1,5 +1,5 @@
-import type { Network } from '@raillineage/schema/network.types';
-import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
+import type { Network } from '@raillineage/parser/network.types';
+import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { backSaid, captionOf, durationSaid, stationChangesOf, stationStatusSaid } from '../../../src/engine/caption.utils';

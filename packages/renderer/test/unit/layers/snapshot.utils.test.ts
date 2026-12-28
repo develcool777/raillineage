@@ -1,7 +1,7 @@
 import type { LineSegment } from '@raillineage/network/engine.types';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import type { Network, SegmentLine } from '@raillineage/schema/network.types';
-import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
+import type { Network, SegmentLine } from '@raillineage/parser/network.types';
+import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { fromEntriesOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';

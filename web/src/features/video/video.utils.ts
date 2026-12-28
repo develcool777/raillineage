@@ -1,9 +1,9 @@
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/network/coverage.constants';
 import type { NetworkFacts } from '@raillineage/network/facts.service';
 import type { ChangeInfo, PlanInfo } from '@raillineage/network/facts.types';
+import type { StationId } from '@raillineage/parser/network.types';
 import type { MapProps, ViewMode } from '@raillineage/renderer/transitMap.types';
 import { playbackSeconds } from '@raillineage/renderer/transitMap.utils';
-import type { StationId } from '@raillineage/schema/network.types';
 import { yearOf } from '@raillineage/utils/date.utils';
 import { videoPagePathOf } from '@raillineage/video/recording.utils';
 import type { VideoPageState } from '@raillineage/video/videoPage.types';

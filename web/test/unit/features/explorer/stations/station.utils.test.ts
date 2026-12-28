@@ -1,5 +1,5 @@
-import type { StationId } from '@raillineage/schema/network.types';
-import { stationId } from '@raillineage/schema/testing/ids';
+import type { StationId } from '@raillineage/parser/network.types';
+import { stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { findStations, foldName, stationChoices, stationRows, stationsByLetter, stripAround } from '~/features/explorer/stations/station.utils';
 

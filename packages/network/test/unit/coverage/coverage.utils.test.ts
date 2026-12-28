@@ -1,5 +1,5 @@
-import type { CityBoundary } from '@raillineage/schema/boundary.types';
-import { stationId } from '@raillineage/schema/testing/ids';
+import type { CityBoundary } from '@raillineage/parser/boundary.types';
+import { stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { describe, expect, test } from 'vitest';

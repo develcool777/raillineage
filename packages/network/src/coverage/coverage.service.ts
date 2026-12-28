@@ -1,4 +1,4 @@
-import type { CityBoundary } from '@raillineage/schema/boundary.types';
+import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import { yearOf } from '@raillineage/utils/date.utils';
 import { KM_PER_DEGREE_LATITUDE, KM_PER_DEGREE_LONGITUDE_AT_EQUATOR, RADIANS_PER_DEGREE } from '@raillineage/utils/geometry.constants';
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';

@@ -1,4 +1,4 @@
-import type { LineId } from '@raillineage/schema/network.types';
+import type { LineId } from '@raillineage/parser/network.types';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { toHundredth } from '../support/drawing.utils';
 import { cardImage } from './card.utils';

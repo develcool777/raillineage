@@ -1,4 +1,4 @@
-import type { LineId, StationId } from '@raillineage/schema/network.types';
+import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { decadeOf, endOfYear, yearOf } from '@raillineage/utils/date.utils';
 import type { DecadeOpenings, YearStats, NetworkStats } from '../facts/facts.types';
 import type { NetworkHistory, OpenNetwork } from './history.types';

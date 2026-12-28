@@ -1,4 +1,4 @@
-import type { LineId } from '@raillineage/schema/network.types';
+import type { LineId } from '@raillineage/parser/network.types';
 import type { FilterSpecification, Map as MapLibreMap, SymbolLayerSpecification } from 'maplibre-gl';
 import type { StepDrawing } from '../steps/animation.types';
 import { toHundredth } from '../support/drawing.utils';

@@ -1,6 +1,6 @@
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import type { CityIndex } from '@raillineage/schema/cityIndex.types';
+import type { CityIndex } from '@raillineage/parser/cityIndex.types';
 import { keysOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';

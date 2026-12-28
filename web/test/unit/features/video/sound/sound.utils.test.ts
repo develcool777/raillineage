@@ -1,4 +1,4 @@
-import { lineId } from '@raillineage/schema/testing/ids';
+import { lineId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { INSIGHTS_START_MS, INSIGHTS_STAGGER_MS } from '~/features/video/insights/insights.constants';
 import { LINE_INSTRUMENTS, LOUDNESS, MELODY, MUSIC_LEVELS, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';

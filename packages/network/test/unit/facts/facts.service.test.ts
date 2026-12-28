@@ -1,5 +1,5 @@
-import type { PlanId } from '@raillineage/schema/network.types';
-import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
+import type { PlanId } from '@raillineage/parser/network.types';
+import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { keysOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';

@@ -1,5 +1,5 @@
-import type { LineId, Plan, StationId } from '@raillineage/schema/network.types';
-import type { BuiltPlan } from '@raillineage/schema/plan.types';
+import type { LineId, Plan, StationId } from '@raillineage/parser/network.types';
+import type { BuiltPlan } from '@raillineage/parser/plan.types';
 import { firstDifference, pushTo } from '@raillineage/utils/collection.utils';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { required } from '@raillineage/utils/required.utils';

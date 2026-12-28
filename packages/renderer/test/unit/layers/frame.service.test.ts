@@ -1,7 +1,7 @@
 import { engineOf } from '@raillineage/network/engine.utils';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import type { PlanId } from '@raillineage/schema/network.types';
-import { planId, stationId } from '@raillineage/schema/testing/ids';
+import type { PlanId } from '@raillineage/parser/network.types';
+import { planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test, vi } from 'vitest';
 import { FrameRenderer } from '../../../src/layers/frame.service';

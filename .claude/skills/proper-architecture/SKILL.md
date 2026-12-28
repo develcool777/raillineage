@@ -21,11 +21,11 @@ Answer these, from the code, and say the answers in the reply in a line or two e
    wrongly" is never the cause.
 3. **Every occurrence.** Search (`grep`, not memory) for the concept's siblings, not the line's: every reader and writer
    of the data, every copy of the pattern, in every package and in `web`. A change to what stored data means (a city
-   file's shape, a unit, who writes it) lists every reader before any code is written: the schema, the network, the
+   file's shape, a unit, who writes it) lists every reader before any code is written: the parser, the network, the
    renderer, `web`, `data`'s commands, `video`. Fix them in the same change.
 4. **The reach.** Does the change make one layer act on another by side effect: a composable holding state, the app
    driving the player's clock, a store reading one that reads it back? Dependencies go one way; a lower package never
-   reaches up (`utils` ← `schema` ← `network` ← `renderer` ← `web`).
+   reaches up (`utils` ← `parser` ← `network` ← `renderer` ← `web`).
 
 ## Patch signs: stop and redesign
 
@@ -33,7 +33,7 @@ Answer these, from the code, and say the answers in the reply in a line or two e
   fails a copy).
 - A condition added to an existing `if` at the line the report names, and nothing else.
 - A fact about the network worked out in `web`, `data` or the renderer, rather than asked of `NetworkFacts`.
-- A rule for one city, line or station in a generic package (`schema`, `network`, `renderer`), or a number tuned to one
+- A rule for one city, line or station in a generic package (`parser`, `network`, `renderer`), or a number tuned to one
   city: the rule is the network's, from the data.
 - The renderer taking UI, Vue or a `setX` method; the app reaching into the renderer's engine.
 - A composable holding a `ref`, `computed` or `reactive`; one store synced into another by a watcher; correctness that

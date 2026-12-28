@@ -1,6 +1,6 @@
 import { planOnlyNetwork } from '@raillineage/network/testing/planOnlyNetwork';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import { lineId, stationId } from '@raillineage/schema/testing/ids';
+import { lineId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { cityOverviewOf } from '~/features/overview/cityOverview.utils';
 import type { OverviewLine } from '~/features/overview/overview.types';

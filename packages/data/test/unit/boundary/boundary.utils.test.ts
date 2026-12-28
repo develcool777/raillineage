@@ -1,6 +1,6 @@
 import { NetworkFacts } from '@raillineage/network/facts.service';
-import { parseBoundary } from '@raillineage/schema/boundary.schema';
-import type { CityBoundary } from '@raillineage/schema/boundary.types';
+import { parseBoundary } from '@raillineage/parser/boundary.schema';
+import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { required } from '@raillineage/utils/required.utils';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';

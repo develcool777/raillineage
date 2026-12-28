@@ -1,5 +1,5 @@
-import type { Network } from '@raillineage/schema/network.types';
-import { servedNetwork } from '@raillineage/schema/served.utils';
+import type { Network } from '@raillineage/parser/network.types';
+import { servedNetwork } from '@raillineage/parser/served.utils';
 import type { Ref } from 'vue';
 import { useFetch, useRuntimeConfig } from '#imports';
 import { networkUrlOf } from '~/utils/city.utils';

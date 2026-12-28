@@ -4,8 +4,8 @@ import { entryOf, optionsOf, sourceDirOf, targetOf, testDirOf } from '../../../s
 describe('TargetUtils', () => {
   describe('optionsOf', () => {
     test('takes folders and flags in any order, six test runners unless told', () => {
-      expect(optionsOf(['packages/schema', '--fresh', 'packages/renderer/src/core', '--disable-bail', '--concurrency=8'])).toEqual({
-        paths: ['packages/schema', 'packages/renderer/src/core'],
+      expect(optionsOf(['packages/parser', '--fresh', 'packages/renderer/src/core', '--disable-bail', '--concurrency=8'])).toEqual({
+        paths: ['packages/parser', 'packages/renderer/src/core'],
         fresh: true,
         disableBail: true,
         concurrency: 8,
@@ -25,17 +25,17 @@ describe('TargetUtils', () => {
 
   describe('sourceDirOf', () => {
     test("takes a package as its src/, and a folder in a package's or the web app's src/ as it is", () => {
-      expect(sourceDirOf('packages/schema')).toBe('packages/schema/src');
+      expect(sourceDirOf('packages/parser')).toBe('packages/parser/src');
       expect(sourceDirOf('./packages/renderer/src/route/')).toBe('packages/renderer/src/route');
-      expect(sourceDirOf('packages/schema/src')).toBe('packages/schema/src');
+      expect(sourceDirOf('packages/parser/src')).toBe('packages/parser/src');
       expect(sourceDirOf('web/src/utils')).toBe('web/src/utils');
     });
 
     test('refuses a path outside the code', () => {
-      expect(() => sourceDirOf('packages/schema/test/unit')).toThrow('No code in packages/schema/test/unit');
+      expect(() => sourceDirOf('packages/parser/test/unit')).toThrow('No code in packages/parser/test/unit');
       expect(() => sourceDirOf('web')).toThrow('No code in web');
       expect(() => sourceDirOf('src/route')).toThrow('No code in src/route');
-      expect(() => sourceDirOf('old/packages/schema')).toThrow('No code in old/packages/schema');
+      expect(() => sourceDirOf('old/packages/parser')).toThrow('No code in old/packages/parser');
       expect(() => sourceDirOf('old/web/src/utils')).toThrow('No code in old/web/src/utils');
     });
   });
@@ -43,22 +43,22 @@ describe('TargetUtils', () => {
   describe('testDirOf', () => {
     test('mirrors src/ under test/unit/, the top of it too', () => {
       expect(testDirOf('packages/renderer/src/route')).toBe('packages/renderer/test/unit/route');
-      expect(testDirOf('packages/schema/src')).toBe('packages/schema/test/unit');
+      expect(testDirOf('packages/parser/src')).toBe('packages/parser/test/unit');
       expect(testDirOf('web/src/utils')).toBe('web/test/unit/utils');
     });
   });
 
   describe('targetOf', () => {
     test("mutates each folder's code against its own tests, with a report and a cache of its own", () => {
-      expect(targetOf(['packages/schema/src/plan', 'packages/schema/src/core'], { fresh: true, disableBail: false, concurrency: 4 })).toEqual({
-        mutate: ['packages/schema/src/plan/**/*.ts', 'packages/schema/src/core/**/*.ts', '!**/*.types.ts', '!**/*.constants.ts', '!**/cli.*.ts'],
-        testFiles: ['packages/schema/test/unit/plan/**/*.@(test|spec).ts', 'packages/schema/test/unit/core/**/*.@(test|spec).ts'],
-        incrementalFile: 'test-reports/stryker-incremental/packages-schema-src-plan+packages-schema-src-core.json',
+      expect(targetOf(['packages/parser/src/plan', 'packages/parser/src/validation'], { fresh: true, disableBail: false, concurrency: 4 })).toEqual({
+        mutate: ['packages/parser/src/plan/**/*.ts', 'packages/parser/src/validation/**/*.ts', '!**/*.types.ts', '!**/*.constants.ts', '!**/cli.*.ts'],
+        testFiles: ['packages/parser/test/unit/plan/**/*.@(test|spec).ts', 'packages/parser/test/unit/validation/**/*.@(test|spec).ts'],
+        incrementalFile: 'test-reports/stryker-incremental/packages-parser-src-plan+packages-parser-src-validation.json',
         force: true,
         disableBail: false,
         concurrency: 4,
-        htmlReporter: { fileName: 'test-reports/mutation/packages-schema-src-plan+packages-schema-src-core/index.html' },
-        jsonReporter: { fileName: 'test-reports/mutation/packages-schema-src-plan+packages-schema-src-core/mutation.json' },
+        htmlReporter: { fileName: 'test-reports/mutation/packages-parser-src-plan+packages-parser-src-validation/index.html' },
+        jsonReporter: { fileName: 'test-reports/mutation/packages-parser-src-plan+packages-parser-src-validation/mutation.json' },
       });
     });
 

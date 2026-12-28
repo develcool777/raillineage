@@ -1,5 +1,5 @@
 import type { Names } from '@raillineage/network/facts.types';
-import type { LineId, StationId } from '@raillineage/schema/network.types';
+import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { clamp } from '@raillineage/utils/number.utils';
 import type { ExpressionSpecification, Map as MapLibreMap, PointLike, SymbolLayerSpecification } from 'maplibre-gl';

@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { Network } from '@raillineage/schema/network.types';
+  import type { Network } from '@raillineage/parser/network.types';
   import type { RecordedWindow } from '@raillineage/video/videoPage.types';
   import { computed, useTemplateRef, watch } from 'vue';
   import { useRoute, useRuntimeConfig } from '#imports';

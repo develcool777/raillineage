@@ -1,5 +1,5 @@
-import type { CityIndexEntry } from '@raillineage/schema/cityIndex.types';
-import type { LineId, NetworkId, PlanId, PlanStatus, StationId } from '@raillineage/schema/network.types';
+import type { CityIndexEntry } from '@raillineage/parser/cityIndex.types';
+import type { LineId, NetworkId, PlanId, PlanStatus, StationId } from '@raillineage/parser/network.types';
 import type { IsoDate } from '@raillineage/utils/date.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 
@@ -117,7 +117,7 @@ export type NamedLine = Names & { id: LineId; color: LineColor };
 export type TransferInfo = { id: StationId; lines: NamedLine[] };
 
 /**
- * Something closed for a while at a moment, to come back (`suspended` in the schema): a stretch of a
+ * Something closed for a while at a moment, to come back (`suspended` in the format): a stretch of a
  * line's track its trains are away from, as far as they all return on one day, or a station a line
  * runs through without calling.
  */

@@ -1,6 +1,6 @@
 import { NetworkFacts } from '@raillineage/network/facts.service';
-import type { CityIndex, CityIndexEntry } from '@raillineage/schema/cityIndex.types';
-import type { Network } from '@raillineage/schema/network.types';
+import type { CityIndex, CityIndexEntry } from '@raillineage/parser/cityIndex.types';
+import type { Network } from '@raillineage/parser/network.types';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { slugOf } from '@raillineage/utils/text.utils';
@@ -58,7 +58,7 @@ export const formatSummaries = (summaries: CityIndex): string =>
  * @param report - Says what was written.
  * @param found - The cities: every city kept, unless given.
  * @param path - Where the list is kept: `cities/cities.json`, unless given.
- * @throws Zod's error, if the schema refuses a city's network.
+ * @throws Zod's error, if the parser refuses a city's network.
  * @throws {Error} If a city is not in its country's folder.
  */
 export const writeSummaries = (report: Report, found: City[] = cities(), path = SUMMARIES_PATH): void => {

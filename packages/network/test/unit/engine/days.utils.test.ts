@@ -1,4 +1,4 @@
-import { lineId, stationId } from '@raillineage/schema/testing/ids';
+import { lineId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { collectDays } from '../../../src/engine/days.utils';

@@ -54,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { LineId, StationId } from '@raillineage/schema/network.types';
+  import type { LineId, StationId } from '@raillineage/parser/network.types';
   import { computed } from 'vue';
   import type { OverviewLine } from '~/features/overview/overview.types';
   import { lineFactsOf, linesByNetwork, mapLinkOf, unfoldedLinesOf } from '~/features/overview/overview.utils';

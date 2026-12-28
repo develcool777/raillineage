@@ -1,4 +1,4 @@
-import type { StationId } from '@raillineage/schema/network.types';
+import type { StationId } from '@raillineage/parser/network.types';
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import { boundsOf, distanceKm } from '@raillineage/utils/geometry.utils';
 import type { Map as MapLibreMap } from 'maplibre-gl';

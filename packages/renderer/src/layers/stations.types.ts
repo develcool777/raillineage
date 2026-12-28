@@ -1,5 +1,5 @@
 import type { StationChange } from '@raillineage/network/engine.types';
-import type { StationId } from '@raillineage/schema/network.types';
+import type { StationId } from '@raillineage/parser/network.types';
 import type { StationLines } from './snapshot.types';
 
 /** Everything the station layer needs for one frame. */

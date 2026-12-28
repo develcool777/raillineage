@@ -1,5 +1,5 @@
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import { lineId } from '@raillineage/schema/testing/ids';
+import { lineId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { CARD_IMAGE, LAYERS, SOURCES } from '../../../src/layers/ids.constants';

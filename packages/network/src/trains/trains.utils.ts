@@ -1,4 +1,4 @@
-import type { LineId } from '@raillineage/schema/network.types';
+import type { LineId } from '@raillineage/parser/network.types';
 import { pushTo } from '@raillineage/utils/collection.utils';
 import { required } from '@raillineage/utils/required.utils';
 import type { TrackSegment } from '../engine/engine.types';

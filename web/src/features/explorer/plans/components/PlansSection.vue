@@ -34,7 +34,7 @@
 
 <script setup lang="ts">
   import type { PlanInfo } from '@raillineage/network/facts.types';
-  import type { PlanId } from '@raillineage/schema/network.types';
+  import type { PlanId } from '@raillineage/parser/network.types';
   import { computed } from 'vue';
   import { PLAN_STATUSES } from '~/constants/plan.constants';
   import { formatPlanFacts, lineColor } from '~/utils/format.utils';

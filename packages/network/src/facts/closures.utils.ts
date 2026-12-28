@@ -1,4 +1,4 @@
-import type { LineId, StationId } from '@raillineage/schema/network.types';
+import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { entriesOf, firstDifference, keysOf } from '@raillineage/utils/collection.utils';
 import type { IsoDate } from '@raillineage/utils/date.types';
 import { DAY_MS, toIsoDate } from '@raillineage/utils/date.utils';

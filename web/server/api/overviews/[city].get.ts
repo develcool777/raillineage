@@ -1,4 +1,4 @@
-import { servedNetwork, servedStory } from '@raillineage/schema/served.utils';
+import { servedNetwork, servedStory } from '@raillineage/parser/served.utils';
 import { createError, defineEventHandler, getRouterParam } from 'h3';
 import { useStorage } from 'nitropack/runtime';
 import { cityOverviewOf } from '~/features/overview/cityOverview.utils';

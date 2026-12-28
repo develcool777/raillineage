@@ -1,4 +1,4 @@
-import type { CityBoundary } from '@raillineage/schema/boundary.types';
+import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import { endOfYear } from '@raillineage/utils/date.utils';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { required } from '@raillineage/utils/required.utils';

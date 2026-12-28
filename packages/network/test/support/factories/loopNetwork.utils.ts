@@ -1,5 +1,5 @@
-import type { Network } from '@raillineage/schema/network.types';
-import { asNetwork } from '@raillineage/schema/testing/ids';
+import type { Network } from '@raillineage/parser/network.types';
+import { asNetwork } from '@raillineage/parser/testing/ids';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 
 /** Where the loop's stations stand: A to the north, B south of it, C east of them. */

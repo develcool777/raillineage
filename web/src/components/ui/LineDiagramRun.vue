@@ -40,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { StationId } from '@raillineage/schema/network.types';
+  import type { StationId } from '@raillineage/parser/network.types';
   import type { DiagramRow, DiagramStop } from '~/utils/lineDiagram.types';
 
   defineProps<{

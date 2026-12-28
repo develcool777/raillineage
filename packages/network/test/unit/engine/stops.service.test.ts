@@ -1,4 +1,4 @@
-import { lineId, stationId } from '@raillineage/schema/testing/ids';
+import { lineId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { StationStops } from '../../../src/engine/stops.service';
 

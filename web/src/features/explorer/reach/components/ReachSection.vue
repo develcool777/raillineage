@@ -62,7 +62,7 @@
 
 <script setup lang="ts">
   import type { ReachInfo } from '@raillineage/network/facts.types';
-  import type { StationId } from '@raillineage/schema/network.types';
+  import type { StationId } from '@raillineage/parser/network.types';
   import { computed, ref, watch } from 'vue';
   import { formatMinutes, reachGroups } from '~/features/explorer/reach/reach.utils';
   import type { NamedStation, NamedSummary, StationNamer } from '~/utils/stationNames.types';

@@ -1,5 +1,5 @@
 import type { Names, StationSummary } from '@raillineage/network/facts.types';
-import type { StationId } from '@raillineage/schema/network.types';
+import type { StationId } from '@raillineage/parser/network.types';
 
 /**
  * A station's names as the app shows them, by its id: the network answers with ids, and every list,

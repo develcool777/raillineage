@@ -1,5 +1,5 @@
 import type { LineInfo, NetworkChoice } from '@raillineage/network/facts.types';
-import { lineId, networkId } from '@raillineage/schema/testing/ids';
+import { lineId, networkId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { lineGroups } from '~/features/explorer/lines/line.utils';
 

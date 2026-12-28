@@ -1,5 +1,5 @@
 import type { TrackSegment } from '@raillineage/network/engine.types';
-import type { LineId } from '@raillineage/schema/network.types';
+import type { LineId } from '@raillineage/parser/network.types';
 import { channelsOf } from '@raillineage/utils/color.utils';
 import type { ExpressionSpecification } from 'maplibre-gl';
 import { UNFOCUSED_OPACITY } from './ids.constants';

@@ -1,6 +1,6 @@
-import type { CityBoundary } from '@raillineage/schema/boundary.types';
-import type { Network } from '@raillineage/schema/network.types';
-import { planId, stationId } from '@raillineage/schema/testing/ids';
+import type { CityBoundary } from '@raillineage/parser/boundary.types';
+import type { Network } from '@raillineage/parser/network.types';
+import { planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { distanceKm, latitudeOf, mercatorY } from '@raillineage/utils/geometry.utils';

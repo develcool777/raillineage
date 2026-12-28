@@ -21,7 +21,7 @@
   "dependencies": {
     "@raillineage/utils": "workspace:*",
     "@raillineage/network": "workspace:*",
-    "@raillineage/schema": "workspace:*"
+    "@raillineage/parser": "workspace:*"
   },
   "devDependencies": {
     "@raillineage/renderer": "workspace:*",

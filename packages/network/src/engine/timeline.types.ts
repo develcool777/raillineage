@@ -1,4 +1,4 @@
-import type { LineId, StationId } from '@raillineage/schema/network.types';
+import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { LineSegment, StationRename, Step } from './engine.types';
 
 /** A step of one kind before the timeline numbers it: spread over a union, each kind its own. */

@@ -1,7 +1,7 @@
 import type { Step } from '@raillineage/network/engine.types';
 import { awayWithNoReturn, tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import type { Network, StationId } from '@raillineage/schema/network.types';
-import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
+import type { Network, StationId } from '@raillineage/parser/network.types';
+import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';

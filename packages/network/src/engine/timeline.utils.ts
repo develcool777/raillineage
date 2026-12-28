@@ -1,4 +1,4 @@
-import type { LineId, StationId } from '@raillineage/schema/network.types';
+import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { pushTo } from '@raillineage/utils/collection.utils';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { distanceKm } from '@raillineage/utils/geometry.utils';

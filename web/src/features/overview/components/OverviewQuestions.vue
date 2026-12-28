@@ -8,7 +8,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { StoryQuestion } from '@raillineage/schema/story.types';
+  import type { StoryQuestion } from '@raillineage/parser/story.types';
 
   defineProps<{
     /** What people ask of the city's network, each with its answer. */

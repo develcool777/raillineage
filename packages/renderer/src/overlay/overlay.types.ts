@@ -1,5 +1,5 @@
 import type { CoverageCells, Names } from '@raillineage/network/facts.types';
-import type { StationId } from '@raillineage/schema/network.types';
+import type { StationId } from '@raillineage/parser/network.types';
 import type { OutlineFeature } from '../layers/snapshot.types';
 
 /** How a route marks a stop: one it passes, one where a ride begins (its start, or a change), or its end. */

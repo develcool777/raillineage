@@ -65,18 +65,18 @@ parts, is [ARCHITECTURE.md](../ARCHITECTURE.md); how a test is written, [TESTING
   1 January 1970 (`closes !== null`, `option > 0`). A sort's tie-breaks are `firstDifference(a - b,
 nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare`.
 - **An id is its kind's** (`StationId`, `LineId`, `NetworkId`, `PlanId`: `Brand<string, …>`, in
-  `schema`'s format): a line's id where a station's goes does not compile, and a map or set of them
+  `parser`'s format): a line's id where a station's goes does not compile, and a map or set of them
   says which (`Map<StationId, number>`). A string becomes an id only where it is checked: `parseNetwork`
   for a city's file, `isStationIn`/`isLineIn`/`isPlanIn` (`facts.findStation`, `findLine`, `planToOpen`)
   for an address; never by `as` elsewhere, a template's expressions included (`house/checked-ids`). A
   city's file becomes a `Network`, a `CityBoundary` or a `CityStory` at a door: `parseNetwork`/`parseBoundary`/`parseStory`, which
-  check it, or where it is served `servedNetwork`/`servedBoundary`/`servedStory` (`@raillineage/schema/served.utils`), which
+  check it, or where it is served `servedNetwork`/`servedBoundary`/`servedStory` (`@raillineage/parser/served.utils`), which
   trust what CI checked; never by `as` or a fetch's type argument elsewhere (`house/served-files`). A record keyed by ids is walked with
   `keysOf`/`entriesOf` and made with `fromEntriesOf` (`@raillineage/utils/collection.utils`), which keep the
   key's kind, where `Object.keys` makes it `string` (`house/branded-record-keys`). An id key beside a
   spread, `{ ...plans, [id]: plan }`, is one TypeScript checks nothing under: copy, then set it by key
   (`house/branded-spread-key`). A test names its ids with `stationId('a')`, `lineId('red')`, and writes a
-  network as its file is, `asNetwork({…})` (`@raillineage/schema/testing/ids`), helpers that trust what
+  network as its file is, `asNetwork({…})` (`@raillineage/parser/testing/ids`), helpers that trust what
   they are given, which source never imports (`house/test-helpers`). The house's rules read types, and
   live, tested, in `packages/tooling/src/lint/`.
 - **A key left out is not a key given `undefined`** (`exactOptionalPropertyTypes`, in the packages):
@@ -119,7 +119,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   holds state (`PreviewRenderer`: a server, Chrome, a page); beside it one types and one constants file.
 - **Erasable TypeScript only** (`erasableSyntaxOnly`): scripts run directly under Node's type
   stripping, so no enums or constructor parameter properties; and in the code they run (`utils`,
-  `schema`, `network`, `data/src`) a runtime import names its file, `.ts` included (ESLint).
+  `parser`, `network`, `data/src`) a runtime import names its file, `.ts` included (ESLint).
 - **A package through its door**: another package is imported by its `exports` (`@raillineage/<package>/…`),
   never by a path into its folders (ESLint); what its tests share, from `@raillineage/<package>/testing/…`.
   `@raillineage/network/engine.*` is the renderer's alone, `web`'s and `data`'s code and tests kept out (ESLint):
@@ -127,7 +127,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   see: `data`'s `london.test.ts` and `lineSplits` read the raw `index` and `timeline` that `playbackOf`
   (`@raillineage/renderer/testing/playback`) hands over, for what no fact says: which stretch a step opens, a
   segment's direction, a line's track holding together past a junction its trains pass. Else they ask the facts.
-  No package takes Vue (its stores, Nuxt), and `utils`, `schema` and `network` take no map either: the
+  No package takes Vue (its stores, Nuxt), and `utils`, `parser` and `network` take no map either: the
   renderer is the one that draws (ESLint).
 
 ## Folders and files

@@ -1,4 +1,4 @@
-import { stationId } from '@raillineage/schema/testing/ids';
+import { stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import type { DiagramStop } from '~/utils/lineDiagram.types';
 import { lineDiagramOf } from '~/utils/lineDiagram.utils';

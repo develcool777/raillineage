@@ -66,7 +66,7 @@ export type Line = {
   color: string;
   /** Used on dark backgrounds where `color` would disappear (a black line). */
   darkColor?: string;
-  /** What it was drawn as, in the order they ended (the schema checks). */
+  /** What it was drawn as, in the order they ended (the parser checks). */
   aliases?: LineAlias[];
   /** Exists only as an alias target: never toggled or listed on its own. */
   pseudo?: boolean;

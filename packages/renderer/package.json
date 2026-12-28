@@ -24,7 +24,7 @@
   "dependencies": {
     "@raillineage/utils": "workspace:*",
     "@raillineage/network": "workspace:*",
-    "@raillineage/schema": "workspace:*",
+    "@raillineage/parser": "workspace:*",
     "maplibre-gl": "^6.22.0"
   },
   "devDependencies": {

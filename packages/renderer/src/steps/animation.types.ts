@@ -1,6 +1,6 @@
 import type { NetworkEngine } from '@raillineage/network/engine.service';
 import type { Growth, LineSegment, SegmentPlan, StationChange } from '@raillineage/network/engine.types';
-import type { LineId, StationId } from '@raillineage/schema/network.types';
+import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { FeatureCollection, HeadProperties, LineFeature, NetworkSnapshot, PointFeature, StationLines } from '../layers/snapshot.types';
 import type { RenderState } from '../layers/style.types';

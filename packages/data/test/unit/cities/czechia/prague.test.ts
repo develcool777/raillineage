@@ -1,4 +1,4 @@
-import { planId } from '@raillineage/schema/testing/ids';
+import { planId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { cityNetwork, closuresOn, lineSplits, playPlan, playWholeHistory } from '../../../support/history.utils';
 

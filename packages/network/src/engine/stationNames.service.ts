@@ -1,4 +1,4 @@
-import type { StationId } from '@raillineage/schema/network.types';
+import type { StationId } from '@raillineage/parser/network.types';
 import { pushTo } from '@raillineage/utils/collection.utils';
 import type { Names } from '../facts/facts.types';
 import type { RenameStep, Step } from './engine.types';

@@ -1,6 +1,6 @@
 import { NetworkFacts } from '@raillineage/network/facts.service';
+import { stationId } from '@raillineage/parser/testing/ids';
 import { playbackOf, snapshotOf, trainsOf } from '@raillineage/renderer/testing/playback';
-import { stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { benchAgainstLastRun, benchCity } from '../support/bench.utils';
 

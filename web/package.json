@@ -24,7 +24,7 @@
     "@raillineage/data": "workspace:*",
     "@raillineage/network": "workspace:*",
     "@raillineage/renderer": "workspace:*",
-    "@raillineage/schema": "workspace:*",
+    "@raillineage/parser": "workspace:*",
     "@raillineage/video": "workspace:*",
     "@tanstack/charts": "1.5.0",
     "@tanstack/vue-virtual": "3.13.60",

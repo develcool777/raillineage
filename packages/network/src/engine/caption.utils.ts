@@ -1,4 +1,4 @@
-import type { LineId, StationId } from '@raillineage/schema/network.types';
+import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { pushTo } from '@raillineage/utils/collection.utils';
 import { DAY_MS, monthYearOf, YEAR_MS, yearOf } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';

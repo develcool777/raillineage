@@ -1,7 +1,7 @@
 import type { NetworkFacts } from '@raillineage/network/facts.service';
 import type { ChangeInfo, ChangeSubject, NameLead, StepInfo } from '@raillineage/network/facts.types';
 import { namesLed } from '@raillineage/network/names.utils';
-import type { StationId } from '@raillineage/schema/network.types';
+import type { StationId } from '@raillineage/parser/network.types';
 import type { ChangeGlyph, ChangeGroup, ChangeMark, NamedChange } from '~/utils/changes.types';
 import { decadeHeading, formatDay, formatDays } from '~/utils/format.utils';
 

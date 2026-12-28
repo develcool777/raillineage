@@ -8,7 +8,7 @@ traps. ESLint enforces the conventions (`pnpm eslint-check` must pass), each nam
 
 A pnpm monorepo, a job to each part (`ARCHITECTURE.md`): `packages/utils` (helpers about nothing in
 rail, used by more than one package: dates, geometry, `required`; a helper is never copied, it moves
-here), `packages/schema` (the format: `format/` its
+here), `packages/parser` (the format: `format/` its
 types, `validation/` the Zod shape and the checks between parts, `plan/` building a plan on a network),
 `packages/network` (the facts: `NetworkFacts` for everyone, every answer about the network, its history
 and its plans; `NetworkEngine`, `engineOf(facts)`, the raw network the renderer plays and draws),
@@ -86,7 +86,7 @@ test.
 ## Data
 
 [docs/DATA.md](docs/DATA.md): a city's network as its source of truth (edited directly, never
-regenerated), what the schema holds its track, stations and plans to, hidden lines and networks, the
+regenerated), what the parser holds its track, stations and plans to, hidden lines and networks, the
 dates each city's test lists, and its outline. Read it before editing anything in `packages/data/cities/`.
 
 Before adding a city, auditing one, adding a plan, or acting on a report that a city's history is missing or wrong,

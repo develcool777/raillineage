@@ -1,5 +1,5 @@
-import type { Line, LineId, Network, Plan, PlanId, Segment, Station } from '@raillineage/schema/network.types';
-import { samePair } from '@raillineage/schema/track.utils';
+import type { Line, LineId, Network, Plan, PlanId, Segment, Station } from '@raillineage/parser/network.types';
+import { samePair } from '@raillineage/parser/track.utils';
 import { entriesOf, fromEntriesOf, keysOf, pairsOf } from '@raillineage/utils/collection.utils';
 import { required } from '@raillineage/utils/required.utils';
 import type { LineGap } from '../engine/engine.types';

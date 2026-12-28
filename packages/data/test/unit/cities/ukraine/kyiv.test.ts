@@ -1,5 +1,5 @@
+import { lineId, planId } from '@raillineage/parser/testing/ids';
 import { playbackOf } from '@raillineage/renderer/testing/playback';
-import { lineId, planId } from '@raillineage/schema/testing/ids';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';
 import { cityNetwork, closuresOn, lineSplits, playPlan, playWholeHistory } from '../../../support/history.utils';

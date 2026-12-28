@@ -1,5 +1,5 @@
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import { stationId } from '@raillineage/schema/testing/ids';
+import { stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { arrivalSeconds, chaseAlong, chaseKmAt, frontKmAt, growthSeconds, mainPathOf, pointAlong } from '../../../src/steps/animation.utils';
 import { stepAfter } from '../../support/stepFrames.utils';

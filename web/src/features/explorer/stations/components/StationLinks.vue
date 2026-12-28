@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
   import type { TransferInfo } from '@raillineage/network/facts.types';
-  import type { StationId } from '@raillineage/schema/network.types';
+  import type { StationId } from '@raillineage/parser/network.types';
   import { lineColor } from '~/utils/format.utils';
   import type { StationNamer } from '~/utils/stationNames.types';
 
