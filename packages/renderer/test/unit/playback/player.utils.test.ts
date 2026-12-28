@@ -13,16 +13,17 @@ describe('PlayerUtils', () => {
       const facts = NetworkFacts.create(tinyNetwork());
       const engine = engineOf(facts);
       const props: Pick<MapProps, 'speed' | 'viewMode'> = { speed: 2, viewMode: '3d' };
-      const player = playerOf(engine, () => props);
+      const player = playerOf(facts, () => props);
       expect(player.speed).toBe(2);
       player.play(facts.playheads.start());
       while (!player.active) player.tick(0.05);
-      const { step, drawSeconds } = player.active.animation;
-      const context = { index: engine.index, timeline: engine.timeline };
-      expect(drawSeconds).toBe(new StepAnimation(step, { ...context, view: '3d' }).drawSeconds);
+      const { step, animation } = player.active;
+      expect(animation.change).toEqual(facts.changeOnMap(step.index));
+      const change = facts.changeOnMap(step.index);
+      expect(animation.drawSeconds).toBe(new StepAnimation(change, { index: engine.index, view: '3d' }).drawSeconds);
       props.viewMode = '2d';
       player.rebuild();
-      expect(player.active.animation.drawSeconds).toBe(new StepAnimation(step, { ...context, view: '2d' }).drawSeconds);
+      expect(player.active.animation.drawSeconds).toBe(new StepAnimation(change, { index: engine.index, view: '2d' }).drawSeconds);
     });
   });
 

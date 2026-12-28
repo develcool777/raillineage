@@ -1,20 +1,21 @@
-import type { NetworkEngine } from '@raillineage/engine/engine.service';
+import { engineOf } from '@raillineage/engine/engine.utils';
+import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import { StepAnimation } from '../steps/animation.service';
 import type { MapProps } from '../transitMap.types';
 import { FREE_CAMERA_PRE_SECONDS } from './player.constants';
 import { Player } from './player.service';
 
 /**
- * A network's player as a map plays it: each change drawn at the pace of the view the props say as it
- * starts, at the speed they say.
+ * A network's player as a map plays it: each change as the facts say it plays (`changeOnMap`), drawn
+ * at the pace of the view the props say as it starts, at the speed they say.
  *
- * @param engine - The network.
+ * @param facts - The network.
  * @param props - The map's props, read each time.
  * @returns The player, at today.
  */
-export const playerOf = (engine: NetworkEngine, props: () => Pick<MapProps, 'speed' | 'viewMode'>): Player => {
-  const { index, timeline } = engine;
-  return new Player(engine, step => new StepAnimation(step, { index, timeline, view: props().viewMode }), props);
+export const playerOf = (facts: NetworkFacts, props: () => Pick<MapProps, 'speed' | 'viewMode'>): Player => {
+  const engine = engineOf(facts);
+  return new Player(engine, step => new StepAnimation(facts.changeOnMap(step.index), { index: engine.index, view: props().viewMode }), props);
 };
 
 /**

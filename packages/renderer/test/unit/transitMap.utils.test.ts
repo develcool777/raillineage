@@ -59,7 +59,7 @@ describe('TransitMapUtils', () => {
       const { index, timeline } = engineOf(facts);
       let seconds = 0;
       for (const step of timeline.steps) {
-        const animation = new StepAnimation(step, { index, timeline, view });
+        const animation = new StepAnimation(facts.changeOnMap(step.index), { index, view });
         seconds += FREE_CAMERA_PRE_SECONDS + animation.drawSeconds + animation.holdSeconds;
       }
       return seconds;
@@ -90,8 +90,9 @@ describe('TransitMapUtils', () => {
      * @returns Each change's animation.
      */
     const animationsOf = (view: ViewMode) => {
-      const { index, timeline } = engineOf(asBuilt());
-      return timeline.steps.map(step => new StepAnimation(step, { index, timeline, view }));
+      const facts = asBuilt();
+      const { index, timeline } = engineOf(facts);
+      return timeline.steps.map(step => new StepAnimation(facts.changeOnMap(step.index), { index, view }));
     };
 
     test("following, each change waits for the camera to get there: flat, a framing at least the camera's beat", () => {

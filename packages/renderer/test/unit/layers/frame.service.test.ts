@@ -312,7 +312,7 @@ describe('FrameRenderer', () => {
     playback.player.play();
     playback.player.skip();
     frames.stepStarted();
-    expect(playback.player.active?.animation.step.kind).toBe('rename');
+    expect(playback.player.active?.step.kind).toBe('rename');
     for (let tick = 1; tick <= 200; tick++) {
       playback.player.tick(1 / 60);
       frames.draw(tick * 16, null);

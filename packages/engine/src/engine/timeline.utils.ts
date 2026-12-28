@@ -3,7 +3,8 @@ import { pushTo } from '@raillineage/utils/collection.utils';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { distanceKm } from '@raillineage/utils/geometry.utils';
 import { required } from '@raillineage/utils/required.utils';
-import type { Growth, LineSegment, Step, TrackSegment } from './engine.types';
+import type { LineSegment, Step, TrackSegment } from './engine.types';
+import type { Growth } from './growth.types';
 
 /**
  * Splits one day's openings, or closures, for one line into connected stretches, nearest the

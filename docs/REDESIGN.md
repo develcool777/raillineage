@@ -391,7 +391,14 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     scene, each line's colour once a frame, and a station a step reaches is ringed as the scene after the step has
     it. Measured on the London benchmark: the scene 0.58 ms and its features 0.09 ms, where the snapshot took 0.61 ms.
     **Done.**
-12. What each step does is the engine's: its paths, its stops, what it reaches and keeps served.
+12. What each change does on the map as it plays is the engine's (`NetworkFacts.changeOnMap`, `facts/changeOnMap.utils`):
+    a stretch's segments as its front runs them (its growth, `growth.types`, kept inside the engine), the way a camera
+    follows (`mainPathOf`, from the renderer), its stations and where it stops, the lines it brings or takes as drawn,
+    whether its track is a plan's, the transfers it links; a station's lines once it opens, or whether another line keeps
+    it served as it closes; the track on the map of lines taking their own colour; the card at each station it is
+    about. The renderer's step animation only times and draws it, and takes of `NetworkEngine` only where the track
+    runs (lint); the player keeps the step it plays; the engine's `engine.changes` export goes. Every history and plan
+    of every city, replayed frame by frame in both views, draws as it did. **Done.**
 13. Geometry by id and one extent; the thumbnail asks for them instead of building plans.
 14. The facts the site and the video work out move in: since when, the opening year, other lines at a stop, a line's
     status, what a plan adds, the insights (perhaps two pull requests).

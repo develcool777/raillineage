@@ -7,6 +7,9 @@ export type PlayerSettings = Pick<MapProps, 'speed'>;
 
 /** The step playing now. */
 export type ActivePlayback = {
+  /** The step, as the history has it. */
+  step: Step;
+  /** How it plays on the map. */
   animation: StepAnimation;
   /** Seconds into the step, at 1×. */
   elapsed: number;

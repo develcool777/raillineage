@@ -94,7 +94,7 @@ const moveToChangeOf = (
  */
 export const playbackSeconds = (facts: NetworkFacts, seen: Pick<MapProps, 'viewMode' | 'camera'>): number => {
   const { index, timeline } = engineOf(facts);
-  const player = playerOf(engineOf(facts), () => ({ speed: 1, viewMode: seen.viewMode }));
+  const player = playerOf(facts, () => ({ speed: 1, viewMode: seen.viewMode }));
   player.play(facts.playheads.start());
   let seconds = 0;
   let camera: LngLat | null = null;

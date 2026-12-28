@@ -81,8 +81,9 @@ describe('London', () => {
 
   test('suspends the District past the future Hounslow East in 1905 without a stop there: it opened only in 1909', () => {
     const suspended = stepsOn('1905-06-13').find(step => step.kind === 'suspend');
-    if (suspended?.kind !== 'suspend') throw new Error('the District leaves its direct Hounslow line on 13 June 1905');
-    expect(timeline.growths.retreatOf(suspended).reach.filter(reached => reached.isNew)).toEqual([]);
+    const change = suspended && factsOf(london).changeOnMap(suspended.index);
+    if (change?.kind !== 'suspend') throw new Error('the District leaves its direct Hounslow line on 13 June 1905');
+    expect(change.stretch.stations.filter(station => station.stop)).toEqual([]);
   });
 
   test('opens the Hampstead tube in 1907 a branch at a time: to Golders Green, then from Camden Town to Highgate', () => {
@@ -106,7 +107,9 @@ describe('London', () => {
     const facts = NetworkFacts.create(london, { today: toTimestamp('2026-01-01') });
     const extended = stepsOn('1920-08-03').find(step => step.kind === 'open' && step.line === 'central');
     if (extended?.kind !== 'open') throw new Error('the Central line reaches Ealing Broadway on 3 August 1920');
-    expect(timeline.growths.growthOf(extended).reach[0]?.station).toBe('white-city');
+    const change = facts.changeOnMap(extended.index);
+    if (change.kind !== 'open') throw new Error('an extension opens a stretch');
+    expect(change.stretch.stations[0]?.station).toBe('white-city');
     const { subject } = facts.change(extended.index);
     if (subject.kind !== 'stretch') throw new Error('an extension is a stretch');
     const after = facts.playheads.after(extended.index + 1);

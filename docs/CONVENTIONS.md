@@ -134,8 +134,10 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   never by a path into its folders (ESLint); what its tests share, from `@raillineage/<package>/testing/…`.
   `@raillineage/engine/engine.*` is the renderer's alone, `core`'s, `web`'s, `tooling`'s and `video`'s code and tests kept out
   (ESLint): `engineOf(facts)` is the one way from a network's facts to `NetworkEngine`, and no package hands it on. What
-  no fact says (which stretch a step opens, a segment's direction, a line's track holding together past a junction
-  its trains pass) is checked inside the engine, whose city tests read `NetworkEngine` from within.
+  no fact says (a segment's direction, a line's track holding together past a junction its trains pass) is checked
+  inside the engine, whose city tests read `NetworkEngine` from within. Of it, the renderer's step animation takes
+  only where the track runs (`NetworkEngine`'s index, a `TrackSegment`): what a change does on the map is the
+  facts' (`NetworkFacts.changeOnMap`), and it times and draws it (ESLint).
   No package takes Vue (its stores, Nuxt), and `utils`, `parser` and `engine` take no map either: the
   renderer is the one that draws (ESLint). `core`, what both apps are built on, takes no MapLibre and nothing of
   Nuxt (`#imports`, its modules): each of its modules imports what it uses, so it runs under Nuxt and plain

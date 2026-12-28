@@ -16,6 +16,8 @@ import { namesOf } from '../engine/names.utils.ts';
 import { stationStatusAt } from '../engine/stationStatus.utils.ts';
 import type { Timeline } from '../engine/timeline.service';
 import { RouteFinder } from '../route/finder.service.ts';
+import type { ChangeOnMap } from './changeOnMap.types';
+import { changeOnMapOf } from './changeOnMap.utils.ts';
 import { SCENES_KEPT } from './facts.constants.ts';
 import type {
   ChangeInfo,
@@ -275,6 +277,19 @@ export class NetworkFacts {
   public change(index: number): ChangeInfo {
     const step = required(this.timeline.steps[index], `change ${index}`);
     return { index, ...changeOf(step, { index: this.index, timeline: this.timeline }) };
+  }
+
+  /**
+   * One change as the map plays it, in facts (`ChangeOnMap`): what it opens, closes or changes, by id; a
+   * stretch's front, the way it runs, where it stops, what it brings to each station and the transfers
+   * it links; whether a station it closes stays served; what it does to each station it is about. For
+   * the map to time and draw.
+   *
+   * @param index - Its place in the history (`ChangeInfo.index`).
+   * @returns The change on the map.
+   */
+  public changeOnMap(index: number): ChangeOnMap {
+    return changeOnMapOf(this.index, this.timeline, required(this.timeline.steps[index], `change ${index}`));
   }
 
   /**
