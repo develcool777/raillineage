@@ -68,7 +68,7 @@ describe('ExplorerUtils', () => {
   });
 
   describe('chromeOf', () => {
-    const desk = { phone: false, mapOnly: false, sheet: 'peek' as const, timeMode: 'timeline' as const, minimap: true };
+    const desk = { phone: false, mapOnly: false, sheet: 'peek' as const, timeMode: 'timeline' as const, minimap: true, mapUnavailable: false };
 
     test('shows it all beside the map, the minimap only while playing', () => {
       expect(chromeOf(desk)).toEqual({ header: true, rail: true, panel: true, tools: true, timeControl: true, minimap: false, credits: 'line' });
@@ -93,6 +93,19 @@ describe('ExplorerUtils', () => {
       const phone = chromeOf({ ...desk, phone: true, timeMode: 'playing' });
       expect(phone).toMatchObject({ rail: false, minimap: false, credits: 'button', timeControl: true });
       expect(chromeOf({ ...desk, phone: true, sheet: 'full' }).timeControl).toBe(false);
+    });
+
+    test("with no map the browser can draw, shows none of the map's: its tools, time control, minimap or credits; the panel stays", () => {
+      expect(chromeOf({ ...desk, mapUnavailable: true, timeMode: 'playing' })).toEqual({
+        header: true,
+        rail: true,
+        panel: true,
+        tools: false,
+        timeControl: false,
+        minimap: false,
+        credits: null,
+      });
+      expect(chromeOf({ ...desk, phone: true, mapUnavailable: true }).credits).toBeNull();
     });
   });
 

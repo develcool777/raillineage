@@ -204,6 +204,11 @@ view loaded, the minimap's too), moving or not, which is what a recorder holding
 and `settled`: drawn, and nothing moves on its own (the camera, a station popping in or pulsing), which
 needs the clock to run. A history playing can be settled: its clock is the app's to run.
 
+A browser that cannot draw a map (no WebGL2: its graphics acceleration off, or given up after its
+graphics crashed) makes the constructor throw `MapUnavailableError`, the renderer's own, so the app
+never reads MapLibre's errors: the explorer's map store holds it (`unavailable`), and the page says so
+where the map would be, with what fixes it, its panel kept and the map's own controls gone.
+
 ### Inside
 
 ```text

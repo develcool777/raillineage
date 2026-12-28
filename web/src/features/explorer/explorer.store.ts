@@ -81,7 +81,14 @@ export const useExplorerStore = defineStore(STORE_IDS.EXPLORER, () => {
     }),
   );
   const chrome = computed(() =>
-    chromeOf({ phone: layout.phone, mapOnly: mapOnly.value, sheet: layout.sheet, timeMode: timeStore.timeMode, minimap: timeStore.player.minimap }),
+    chromeOf({
+      phone: layout.phone,
+      mapOnly: mapOnly.value,
+      sheet: layout.sheet,
+      timeMode: timeStore.timeMode,
+      minimap: timeStore.player.minimap,
+      mapUnavailable: mapStore.unavailable,
+    }),
   );
   const panelCover = computed(() => panelCoverOf({ phone: layout.phone, mapOnly: mapOnly.value, panelOpen: panelOpen.value, panelWidth: layout.panelWidth }));
   /** Everything the map shows; none before the network is open. */

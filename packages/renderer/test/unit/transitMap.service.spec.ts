@@ -6,7 +6,7 @@ import { TINY_WITH_HOLE } from '@raillineage/network/testing/boundaries';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import type { LineId, Network } from '@raillineage/schema/network.types';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
-import type { LayerSpecification } from 'maplibre-gl';
+import { GPUInitializationError, type LayerSpecification } from 'maplibre-gl';
 import { describe, expect, test } from 'vitest';
 import { LAYERS, SOURCES, UNFOCUSED_OPACITY } from '../../src/layers/ids.constants';
 import type { LineFeature } from '../../src/layers/snapshot.types';
@@ -16,7 +16,7 @@ import { CLOSE_UP_ZOOM, VIEW_3D_PITCH } from '../../src/playback/camera.constant
 import { END_OVERVIEW_MS, MAX_TILE_WAIT_SECONDS } from '../../src/playback/playback.constants';
 import { FAST_YEARS_PER_SECOND } from '../../src/playback/player.constants';
 import { FIT_NETWORK_MS } from '../../src/transitMap.constants';
-import { TransitMap } from '../../src/transitMap.service';
+import { MapUnavailableError, TransitMap } from '../../src/transitMap.service';
 import type { MapProps, MapPropsUpdate, TransitMapListeners, TransitMapOptions } from '../../src/transitMap.types';
 import { fakeMap } from '../support/factories/fakeMap.utils';
 
@@ -165,6 +165,23 @@ describe('TransitMap', () => {
   test("credits on the map its tiles and OpenStreetMap, as their licences ask, not the network's other sources", () => {
     const { map } = mapOf();
     expect(map.credits).toEqual([...DEFAULT_BASEMAP_CREDITS, OPENSTREETMAP_CREDIT]);
+  });
+
+  test('says a browser that cannot draw a map in its own words, and lets any other failure through as it is', () => {
+    const facts = NetworkFacts.create(tinyNetwork(), { today: toTimestamp('2026-01-01') });
+    const failing = (error: Error) => () =>
+      new TransitMap({
+        container: {} as HTMLElement,
+        props: { facts },
+        createMap: () => {
+          throw error;
+        },
+      });
+    const noWebGl = new GPUInitializationError({}, null);
+    const other = new Error('A style that does not parse');
+
+    expect(failing(noWebGl)).toThrow(expect.objectContaining({ name: MapUnavailableError.name, cause: noWebGl }));
+    expect(failing(other)).toThrow(other);
   });
 
   test("places a frame's labels as it is drawn: a name changed, or moved from a step's label to its own, shows in that frame, never at MapLibre's next placement", () => {

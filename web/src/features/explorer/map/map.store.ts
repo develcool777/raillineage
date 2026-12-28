@@ -5,8 +5,8 @@ import { markRaw, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';
 
 /**
- * The map, once mounted (`useTransitMap` makes it and hands it here): what it owes credit to, where it
- * looks, and the commands that move its camera. The time store sends it the commands that move it
+ * The map, once mounted (`useTransitMap` makes it and hands it here), or that the browser cannot draw
+ * one: what it owes credit to, where it looks, and the commands that move its camera. The time store sends it the commands that move it
  * through time; nothing else gives it any. It reads no other store.
  */
 export const useMapStore = defineStore(STORE_IDS.EXPLORER_MAP, () => {
@@ -17,6 +17,8 @@ export const useMapStore = defineStore(STORE_IDS.EXPLORER_MAP, () => {
   const credits = shallowRef<Credit[]>([]);
   /** Where the map looks: as it opened, then as it tells it. */
   const view = shallowRef<MapView | null>(null);
+  /** The browser cannot draw the map (no WebGL2): the page says so where it would be. */
+  const unavailable = shallowRef(false);
 
   // ---- Actions
   /**
@@ -35,6 +37,11 @@ export const useMapStore = defineStore(STORE_IDS.EXPLORER_MAP, () => {
   const ATTACH = (mounted: TransitMap) => {
     map.value = markRaw(mounted);
     credits.value = mounted.credits;
+    unavailable.value = false;
+  };
+  /** The browser could not draw the map: there is none to take. */
+  const MARK_UNAVAILABLE = () => {
+    unavailable.value = true;
   };
   /** Lets the map go, as it is taken down. */
   const DETACH = () => {
@@ -66,9 +73,11 @@ export const useMapStore = defineStore(STORE_IDS.EXPLORER_MAP, () => {
     map,
     credits,
     view,
+    unavailable,
     // Actions
     OPEN,
     ATTACH,
+    MARK_UNAVAILABLE,
     DETACH,
     SET_VIEW,
     ZOOM_IN,

@@ -126,6 +126,14 @@
           <div class="absolute inset-0">
             <div ref="mapElement" class="size-full" />
           </div>
+          <!-- A browser that cannot draw the map is told so in its place, centred on what the panel leaves of it, and scrolled where it is taller; on a phone from the top, above the sheet. -->
+          <div
+            v-if="unavailable"
+            class="absolute inset-0 flex justify-center overflow-y-auto p-4"
+            :class="{ 'transition-[padding] duration-200 ease-out': !resizing }"
+            :style="{ paddingLeft: `${panelCover + 16}px`, paddingBottom: `${(sheetHeight ?? 0) + 16}px` }">
+            <MapUnavailable :overview="overviewPathOf(city)" class="my-auto max-lg:mt-0" />
+          </div>
 
           <PlanLegend
             v-if="planLegend && chrome.tools"
@@ -152,7 +160,7 @@
             @mapOnly="store.SET_MAP_ONLY(true)"
             @help="store.OPEN_DIALOG('help')" />
           <UButton
-            v-else
+            v-else-if="mapOnly"
             icon="i-lucide-minimize-2"
             label="Exit map only"
             color="neutral"
@@ -281,10 +289,10 @@
   const opening = () => ({ stored: props.network, asked: parseExplorerQuery(route.query), outline: `${baseURL}${boundaryUrlOf(props.city)}` });
   store.OPEN(opening());
 
-  const { section, railSection, dialog, panelOpen, panelCover, viewMode, stationNames, trains, streetNames, chrome } = storeToRefs(store);
+  const { section, railSection, dialog, panelOpen, panelCover, mapOnly, viewMode, stationNames, trains, streetNames, chrome } = storeToRefs(store);
   const { phone, tabLabels, sheet, sheetHeight, panelWidth, resizing } = storeToRefs(layout);
   const { lines, changes, plans, pickedPlan, planOnly, networkChoices, growth, hasHistory, range } = storeToRefs(networkStore);
-  const { credits } = storeToRefs(mapStore);
+  const { credits, unavailable } = storeToRefs(mapStore);
   const { timeMode, player, time, caption, shownYear } = storeToRefs(timeStore);
   const { foundRoutes, foundReach, coverage, coverageHistory, boundaryState } = storeToRefs(tools);
   const {
