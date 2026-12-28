@@ -1,5 +1,5 @@
-import type { LngLat } from '@raillineage/core/geometry.types';
 import type { Network } from '@raillineage/schema/network.types';
+import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { Browser } from 'playwright-core';
 
 /** One thumbnail's picture: a city's network, today's or with a plan built, from the app, and where it goes. */

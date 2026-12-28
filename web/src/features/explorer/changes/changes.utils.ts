@@ -1,5 +1,5 @@
-import { yearOf } from '@raillineage/core/date.utils';
 import type { TimeState } from '@raillineage/renderer/transitMap.types';
+import { yearOf } from '@raillineage/utils/date.utils';
 import type { ChangeRow, ChangeState } from '~/features/explorer/changes/changes.types';
 import { foldName } from '~/features/explorer/stations/station.utils';
 import type { NamedChange, ChangeGroup } from '~/utils/changes.types';

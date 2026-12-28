@@ -31,7 +31,7 @@ web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, 
 
 - `network` and the renderer know no city: their tests use made-up networks (`tinyNetwork`). A check of a city's
   history (the Victoria line's three stages, London's size today) goes in
-  `packages/data/test/unit/cities/<country>/<city>.test.ts`. Nor do `core`, `schema`, `network` or the
+  `packages/data/test/unit/cities/<country>/<city>.test.ts`. Nor do `utils`, `schema`, `network` or the
   renderer name one, in their code, comments or tests: `data`'s `city.utils.test.ts` reads every city's
   name in `cities.json` and fails on any it finds there.
 

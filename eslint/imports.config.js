@@ -3,7 +3,7 @@ import { house } from './shared.js';
 
 /** A package is reached through its door (`exports`), never by a path into its folders. */
 const ACROSS_PACKAGES = {
-  regex: '(^|/)(core|schema|network|renderer|data|tooling|video)/(src|test)/',
+  regex: '(^|/)(utils|schema|network|renderer|data|tooling|video)/(src|test)/',
   message: "Import another package by its exports (`@raillineage/<package>/…`, its tests' helpers from `@raillineage/<package>/testing/…`).",
 };
 
@@ -36,7 +36,7 @@ const NO_VUE = {
 /** The network and what it is built from take no map: the renderer is the one package that draws. */
 const NO_MAP = {
   group: ['maplibre-gl', 'maplibre-gl/*'],
-  message: "Pure first: core, schema and network take no map, so they run and are tested anywhere. Drawing is the renderer's.",
+  message: "Pure first: utils, schema and network take no map, so they run and are tested anywhere. Drawing is the renderer's.",
 };
 
 /** What a `*.utils.ts` may not take at run time: a store, a composable, Vue, the map. Its types are erased, so they may. */
@@ -125,7 +125,7 @@ export const importsConfig = [
     rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES] }] },
   },
   {
-    files: ['packages/{core,schema,network}/src/**/*.ts'],
+    files: ['packages/{utils,schema,network}/src/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NAMED_FILE, NO_VUE, NO_MAP] }] },
   },
   {

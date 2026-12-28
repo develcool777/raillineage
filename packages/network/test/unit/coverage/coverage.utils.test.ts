@@ -1,7 +1,7 @@
-import { toTimestamp } from '@raillineage/core/date.utils';
-import type { LngLat } from '@raillineage/core/geometry.types';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import { stationId } from '@raillineage/schema/testing/ids';
+import { toTimestamp } from '@raillineage/utils/date.utils';
+import type { LngLat } from '@raillineage/utils/geometry.types';
 import { describe, expect, test } from 'vitest';
 import { COVERAGE_BANDS } from '../../../src/coverage/coverage.constants';
 import { CoverageGrid } from '../../../src/coverage/coverage.service';

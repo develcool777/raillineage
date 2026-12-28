@@ -1,10 +1,10 @@
-import { toTimestamp } from '@raillineage/core/date.utils';
-import { byCodeUnits } from '@raillineage/core/text.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import { tightestHeadway } from '@raillineage/network/testing/trains';
 import { playbackOf } from '@raillineage/renderer/testing/playback';
 import type { StationId } from '@raillineage/schema/network.types';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
+import { toTimestamp } from '@raillineage/utils/date.utils';
+import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';
 import { cityNetwork, lineSplits, playPlan, playWholeHistory } from '../../../support/history.utils';
 

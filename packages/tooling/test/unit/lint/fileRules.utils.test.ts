@@ -16,21 +16,21 @@ const ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
 
 tester.run('mirrored-tests', mirroredTests, {
   valid: [
-    { name: 'a test named for its source file, suffix and all', code: '', filename: `${ROOT}packages/core/test/unit/number.utils.test.ts` },
-    { name: 'a source file with its test', code: '', filename: `${ROOT}packages/core/src/number.utils.ts` },
+    { name: 'a test named for its source file, suffix and all', code: '', filename: `${ROOT}packages/utils/test/unit/number.utils.test.ts` },
+    { name: 'a source file with its test', code: '', filename: `${ROOT}packages/utils/src/number.utils.ts` },
     { name: 'a file in no package folder the rule knows', code: '', filename: `${ROOT}vitest.shared.ts` },
   ],
   invalid: [
     {
       name: 'a test named for its source without its suffix',
       code: '',
-      filename: `${ROOT}packages/core/test/unit/number.test.ts`,
+      filename: `${ROOT}packages/utils/test/unit/number.test.ts`,
       errors: [{ messageId: 'noSource', data: { source: 'src/number.ts or src/number.vue' } }],
     },
     {
       name: 'a source file without its test',
       code: '',
-      filename: `${ROOT}packages/core/src/missing.utils.ts`,
+      filename: `${ROOT}packages/utils/src/missing.utils.ts`,
       errors: [{ messageId: 'noTest', data: { test: 'test/unit/missing.utils.test.ts or test/unit/missing.utils.spec.ts' } }],
     },
   ],

@@ -1,4 +1,4 @@
-import { required } from '@raillineage/core/required.utils';
+import { required } from '@raillineage/utils/required.utils';
 import type { StationStops } from './stops.service.ts';
 import type { DayChanges, StepDraft } from './timeline.types';
 import { byStation } from './timeline.utils.ts';

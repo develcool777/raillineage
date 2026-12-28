@@ -1,10 +1,10 @@
-import { entriesOf, keysOf, pushTo } from '@raillineage/core/collection.utils';
-import { toTimestamp } from '@raillineage/core/date.utils';
-import type { Bounds, LngLat } from '@raillineage/core/geometry.types';
-import { boundsOf, cumulativeDistances } from '@raillineage/core/geometry.utils';
-import { required } from '@raillineage/core/required.utils';
 import type { Line, LineId, Network, Segment, SegmentLine, Station, StationId } from '@raillineage/schema/network.types';
 import type { BuiltSection } from '@raillineage/schema/plan.types';
+import { entriesOf, keysOf, pushTo } from '@raillineage/utils/collection.utils';
+import { toTimestamp } from '@raillineage/utils/date.utils';
+import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
+import { boundsOf, cumulativeDistances } from '@raillineage/utils/geometry.utils';
+import { required } from '@raillineage/utils/required.utils';
 import type { LineColor, NamedLine, Names } from '../facts/facts.types';
 import type { LineGap, LineSegment, TrackSegment } from './engine.types';
 import { outsideGaps } from './gaps.utils.ts';

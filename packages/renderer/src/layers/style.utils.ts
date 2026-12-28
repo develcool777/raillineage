@@ -1,6 +1,6 @@
-import { channelsOf } from '@raillineage/core/color.utils';
 import type { TrackSegment } from '@raillineage/network/engine.types';
 import type { LineId } from '@raillineage/schema/network.types';
+import { channelsOf } from '@raillineage/utils/color.utils';
 import type { ExpressionSpecification } from 'maplibre-gl';
 import { UNFOCUSED_OPACITY } from './ids.constants';
 import { CITY_ZOOM, CLOSE_GROWTH, CLOSE_ZOOM, SIDE_BY_SIDE_PX, STREET_ZOOM } from './style.constants';

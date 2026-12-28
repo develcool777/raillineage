@@ -1,6 +1,6 @@
-import type { Bounds, LngLat } from '@raillineage/core/geometry.types';
-import { boundsOf, distanceKm } from '@raillineage/core/geometry.utils';
 import type { StationId } from '@raillineage/schema/network.types';
+import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
+import { boundsOf, distanceKm } from '@raillineage/utils/geometry.utils';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import type { StepAnimation } from '../steps/animation.service';
 import type { ChaseTarget } from '../steps/animation.types';

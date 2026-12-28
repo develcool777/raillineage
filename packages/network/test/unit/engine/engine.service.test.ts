@@ -1,5 +1,5 @@
-import { toTimestamp } from '@raillineage/core/date.utils';
 import { planId, stationId } from '@raillineage/schema/testing/ids';
+import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { NetworkEngine } from '../../../src/engine/engine.service';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';

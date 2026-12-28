@@ -1,8 +1,8 @@
-import { required } from '@raillineage/core/required.utils';
-import { slugOf } from '@raillineage/core/text.utils';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { CityIndexEntry } from '@raillineage/schema/cityIndex.types';
 import { servedBoundary } from '@raillineage/schema/served.utils';
+import { required } from '@raillineage/utils/required.utils';
+import { slugOf } from '@raillineage/utils/text.utils';
 import { CITIES, CITY_SUMMARIES } from '~/constants/city.constants';
 
 /**

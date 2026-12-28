@@ -6,7 +6,7 @@ traps. ESLint enforces the conventions (`pnpm eslint-check` must pass), each nam
 
 ## What this is
 
-A pnpm monorepo, a job to each part (`ARCHITECTURE.md`): `packages/core` (helpers about nothing in
+A pnpm monorepo, a job to each part (`ARCHITECTURE.md`): `packages/utils` (helpers about nothing in
 rail, used by more than one package: dates, geometry, `required`; a helper is never copied, it moves
 here), `packages/schema` (the format: `format/` its
 types, `validation/` the Zod shape and the checks between parts, `plan/` building a plan on a network),
@@ -45,7 +45,7 @@ to undo. Until a step lands, this file describes the code as it is.
 
 `pnpm type-check` (each package's own, by `pnpm -r`: a new package gives itself one), `pnpm test-unit-ci`,
 `pnpm eslint-check`, `pnpm format-check`, `pnpm code-quality:dead-code` (knip),
-`pnpm code-quality:duplication` (jscpd: a helper copied rather than moved to `core` fails it),
+`pnpm code-quality:duplication` (jscpd: a helper copied rather than moved to `utils` fails it),
 `pnpm audit` and `pnpm --filter @raillineage/web test-e2e` (the built site in Chromium, `web/test/e2e/`) must
 all pass; CI runs them on every pull request. An advisory with no fix to take is listed under
 `auditConfig` in `pnpm-workspace.yaml` with its reason, never left failing. Node 24.15 or later

@@ -1,6 +1,6 @@
-import { toTimestamp } from '@raillineage/core/date.utils';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import { lineId } from '@raillineage/schema/testing/ids';
+import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { BOLD_PLANNED_DASHES, GONE_OPACITY, LAYERS, PAUSED_OPACITY, PLANNED_DASHES, SOURCES, UNFOCUSED_OPACITY } from '../../../src/layers/ids.constants';
 import { ActiveStepLayer, NetworkLayer } from '../../../src/layers/network.service';

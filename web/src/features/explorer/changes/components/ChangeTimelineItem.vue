@@ -24,7 +24,7 @@
 
 <script setup lang="ts">
   import { tv } from '@nuxt/ui/utils/tv';
-  import { yearOf } from '@raillineage/core/date.utils';
+  import { yearOf } from '@raillineage/utils/date.utils';
   import { computed } from 'vue';
   import theme from '#build/ui/timeline';
   import { useAppConfig } from '#imports';

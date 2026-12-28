@@ -1,4 +1,4 @@
-import { required } from '@raillineage/core/required.utils';
+import { required } from '@raillineage/utils/required.utils';
 import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

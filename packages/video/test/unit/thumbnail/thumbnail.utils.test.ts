@@ -1,6 +1,6 @@
-import type { LngLat } from '@raillineage/core/geometry.types';
 import { planOnlyNetwork } from '@raillineage/network/testing/planOnlyNetwork';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import type { LngLat } from '@raillineage/utils/geometry.types';
 import { describe, expect, test } from 'vitest';
 import { VIDEOS_FOLDER } from '../../../src/recorder/recorder.constants.ts';
 import { BARE_SOURCE_LAYERS, THUMBNAIL_YELLOW, WORDS_SIZES } from '../../../src/thumbnail/thumbnail.constants.ts';

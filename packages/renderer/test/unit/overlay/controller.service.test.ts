@@ -1,8 +1,8 @@
-import { toTimestamp } from '@raillineage/core/date.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import { TINY_WITH_HOLE as CITY } from '@raillineage/network/testing/boundaries';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import { planId, stationId } from '@raillineage/schema/testing/ids';
+import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { OverlayController, overlaySubjectOf } from '../../../src/overlay/controller.service';
 import { COVERAGE_FADE_SECONDS, GAIN_HOLD_SECONDS, GAIN_SPREAD_SECONDS } from '../../../src/overlay/overlay.constants';

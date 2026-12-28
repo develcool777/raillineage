@@ -1,6 +1,6 @@
-import { toTimestamp } from '@raillineage/core/date.utils';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import { stationId } from '@raillineage/schema/testing/ids';
+import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import {
   CHASE_FLIGHT_MAX_MS,

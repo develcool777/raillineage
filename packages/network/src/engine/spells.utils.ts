@@ -1,7 +1,7 @@
-import { pushTo } from '@raillineage/core/collection.utils';
-import { toTimestamp } from '@raillineage/core/date.utils';
-import { required } from '@raillineage/core/required.utils';
 import type { Suspension } from '@raillineage/schema/network.types';
+import { pushTo } from '@raillineage/utils/collection.utils';
+import { toTimestamp } from '@raillineage/utils/date.utils';
+import { required } from '@raillineage/utils/required.utils';
 import type { LineSegment, SpellStretch } from './engine.types';
 import type { NetworkIndex } from './index.service';
 import type { Timeline } from './timeline.service';

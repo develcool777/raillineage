@@ -1,4 +1,4 @@
-import type { IsoDate } from '@raillineage/core/date.types';
+import type { IsoDate } from '@raillineage/utils/date.types';
 
 /**
  * The day `cities/cities.json` counts every city as of: stated, never the clock's, so the list is what

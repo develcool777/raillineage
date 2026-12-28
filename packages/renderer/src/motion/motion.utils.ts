@@ -1,7 +1,7 @@
-import { channelsOf } from '@raillineage/core/color.utils';
-import type { LngLat } from '@raillineage/core/geometry.types';
-import { mercatorY } from '@raillineage/core/geometry.utils';
-import { required } from '@raillineage/core/required.utils';
+import { channelsOf } from '@raillineage/utils/color.utils';
+import type { LngLat } from '@raillineage/utils/geometry.types';
+import { mercatorY } from '@raillineage/utils/geometry.utils';
+import { required } from '@raillineage/utils/required.utils';
 import { atZoom } from '../layers/style.utils';
 import type { Palette } from '../layers/theme.types';
 import { MAP_TILE_PX, MAX_SIDE_STEPS, SEGMENT_CORNERS, SIDE_OVERLAP, STROKE_VERTEX_FLOATS } from './motion.constants';

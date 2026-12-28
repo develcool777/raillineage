@@ -1,5 +1,5 @@
-import { yearOf } from '@raillineage/core/date.utils';
 import type { CityIndexEntry } from '@raillineage/schema/cityIndex.types';
+import { yearOf } from '@raillineage/utils/date.utils';
 import { PLAN_STATUSES } from '~/constants/plan.constants';
 import type { ExplorerUrlState } from '~/features/explorer/address/address.types';
 import { formatExplorerQuery, parseExplorerQuery } from '~/features/explorer/address/address.utils';

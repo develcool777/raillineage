@@ -354,7 +354,7 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
 
 ### One way in and out for the data
 
-1. `core` renamed `utils`, so the name is free for what both apps share.
+1. `core` renamed `utils`, so the name is free for what both apps share. **Done.**
 2. `schema` renamed `parser`.
 3. The parser knows where every file lives, and reads it: in Node (checked), in the browser, in the build; the nine
    places and the city tests read through it; lint: nobody else reads a city's file.

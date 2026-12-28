@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-  import { DAY_MS, MONTH_NAMES } from '@raillineage/core/date.utils';
+  import { DAY_MS, MONTH_NAMES } from '@raillineage/utils/date.utils';
   import { computed, onMounted, ref, useTemplateRef } from 'vue';
   import type { Count } from '~/utils/count.types';
   import { dayReelOf, monthReelOf, reelsOf, wordWidthOf } from '~/utils/count.utils';

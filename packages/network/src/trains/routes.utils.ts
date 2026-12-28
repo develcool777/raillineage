@@ -1,6 +1,6 @@
-import { firstDifference } from '@raillineage/core/collection.utils';
-import { required } from '@raillineage/core/required.utils';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
+import { firstDifference } from '@raillineage/utils/collection.utils';
+import { required } from '@raillineage/utils/required.utils';
 import type { NetworkIndex } from '../engine/index.service';
 import type { LineRun } from '../engine/lineDetails.types';
 import { lineRuns } from '../engine/lineDetails.utils.ts';

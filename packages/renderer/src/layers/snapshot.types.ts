@@ -1,6 +1,6 @@
-import type { LngLat } from '@raillineage/core/geometry.types';
 import type { StationChange } from '@raillineage/network/engine.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
+import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { RouteStopKind } from '../overlay/overlay.types';
 import type { SideBySide } from './style.types';
 

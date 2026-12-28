@@ -1,9 +1,9 @@
-import { toTimestamp } from '@raillineage/core/date.utils';
-import { byCodeUnits } from '@raillineage/core/text.utils';
 import type { Step } from '@raillineage/network/engine.types';
 import { awayWithNoReturn, tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import type { Network, StationId } from '@raillineage/schema/network.types';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
+import { toTimestamp } from '@raillineage/utils/date.utils';
+import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';
 import { buildNetworkSnapshot } from '../../../src/layers/snapshot.utils';
 import { BRIEF_SPELL_HOLD_SECONDS, CHANGE_PLAYS, GROWTH_PACE, STATION_CARD_ROOM, UNTOUCHED_BASE } from '../../../src/steps/animation.constants';

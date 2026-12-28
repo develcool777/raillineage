@@ -1,4 +1,3 @@
-import type { LngLat } from '@raillineage/core/geometry.types';
 import type { NetworkFacts } from '@raillineage/network/facts.service';
 import type {
   ChangeInfo,
@@ -14,6 +13,7 @@ import type {
 } from '@raillineage/network/facts.types';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
+import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
 
 /** `follow` goes to each change and frames it, as close as it fits; `overview` the change plus the network so far; `free` leaves the camera alone. */

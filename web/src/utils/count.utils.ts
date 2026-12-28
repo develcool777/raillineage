@@ -1,5 +1,5 @@
-import { entriesOf, fromEntriesOf } from '@raillineage/core/collection.utils';
-import { DAY_MS, MONTH_NAMES } from '@raillineage/core/date.utils';
+import { entriesOf, fromEntriesOf } from '@raillineage/utils/collection.utils';
+import { DAY_MS, MONTH_NAMES } from '@raillineage/utils/date.utils';
 import { BLUR_PER_DIGIT, COUNT_MS, LEAST_BLUR, MOST_BLUR, SHUTTER_MS } from '~/constants/count.constants';
 import type { Count, Counting, DateParts, Reel, ReelMark, ReelNumber, WordReel } from '~/utils/count.types';
 import { easedOut, fadedIn } from '~/utils/motion.utils';

@@ -1,4 +1,3 @@
-import { yearOf } from '@raillineage/core/date.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { ChangeInfo } from '@raillineage/network/facts.types';
 import { namesLed } from '@raillineage/network/names.utils';
@@ -7,6 +6,7 @@ import type { Credit, TimeState, ViewMode } from '@raillineage/renderer/transitM
 import { playbackSeconds } from '@raillineage/renderer/transitMap.utils';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { LineId, Network } from '@raillineage/schema/network.types';
+import { yearOf } from '@raillineage/utils/date.utils';
 import { markedOf } from '@raillineage/video/marks.utils';
 import { defineStore } from 'pinia';
 import { computed, markRaw, ref, shallowRef } from 'vue';

@@ -1,8 +1,8 @@
-import type { LngLat } from '@raillineage/core/geometry.types';
-import { boundsOf, distanceKm } from '@raillineage/core/geometry.utils';
 import { engineOf } from '@raillineage/network/engine.utils';
 import type { NetworkFacts } from '@raillineage/network/facts.service';
 import type { Playhead } from '@raillineage/network/facts.types';
+import type { LngLat } from '@raillineage/utils/geometry.types';
+import { boundsOf, distanceKm } from '@raillineage/utils/geometry.utils';
 import { chaseFlightMsOf, framingMsOf, ridesAlong } from './playback/camera.utils';
 import { CAMERA_PRE_SECONDS } from './playback/player.constants';
 import { leadInSeconds, playerOf } from './playback/player.utils';

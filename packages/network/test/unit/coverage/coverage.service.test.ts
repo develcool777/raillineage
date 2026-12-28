@@ -1,9 +1,9 @@
-import { toTimestamp } from '@raillineage/core/date.utils';
-import type { LngLat } from '@raillineage/core/geometry.types';
-import { distanceKm, latitudeOf, mercatorY } from '@raillineage/core/geometry.utils';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { Network } from '@raillineage/schema/network.types';
 import { planId, stationId } from '@raillineage/schema/testing/ids';
+import { toTimestamp } from '@raillineage/utils/date.utils';
+import type { LngLat } from '@raillineage/utils/geometry.types';
+import { distanceKm, latitudeOf, mercatorY } from '@raillineage/utils/geometry.utils';
 import { describe, expect, test } from 'vitest';
 import { COVERAGE_BANDS, COVERAGE_DEFAULT_METRES } from '../../../src/coverage/coverage.constants';
 import { CoverageGrid, CoverageMeasure } from '../../../src/coverage/coverage.service';

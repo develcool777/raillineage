@@ -12,7 +12,7 @@ export default {
   workspaces: {
     '.': { entry: ['vitest.shared.ts'], project: ['vitest.*.ts', 'eslint/*.js'] },
     'packages/data': { entry: ['src/*/cli.ts', 'src/*/*.entry.ts', 'test/**/*.@(test|spec|bench).ts'], project: PROJECT },
-    'packages/core': { entry: [TESTS], project: PROJECT },
+    'packages/utils': { entry: [TESTS], project: PROJECT },
     'packages/schema': { entry: [TESTS], project: PROJECT },
     'packages/network': { entry: [TESTS], project: PROJECT },
     'packages/renderer': { entry: [TESTS], project: PROJECT },

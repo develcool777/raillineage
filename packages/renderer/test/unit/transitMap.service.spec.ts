@@ -1,11 +1,11 @@
-import { toTimestamp, YEAR_MS } from '@raillineage/core/date.utils';
-import { required } from '@raillineage/core/required.utils';
 import { engineOf } from '@raillineage/network/engine.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import { TINY_WITH_HOLE } from '@raillineage/network/testing/boundaries';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import type { LineId, Network } from '@raillineage/schema/network.types';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
+import { toTimestamp, YEAR_MS } from '@raillineage/utils/date.utils';
+import { required } from '@raillineage/utils/required.utils';
 import { GPUInitializationError, type LayerSpecification } from 'maplibre-gl';
 import { describe, expect, test } from 'vitest';
 import { LAYERS, SOURCES, UNFOCUSED_OPACITY } from '../../src/layers/ids.constants';

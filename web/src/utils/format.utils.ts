@@ -1,6 +1,6 @@
-import { inkOn } from '@raillineage/core/color.utils';
-import { dayMonthOf, decadeOf, yearOf } from '@raillineage/core/date.utils';
 import type { LineColor, NetworkStats } from '@raillineage/network/facts.types';
+import { inkOn } from '@raillineage/utils/color.utils';
+import { dayMonthOf, decadeOf, yearOf } from '@raillineage/utils/date.utils';
 import { shareNumberOf } from '~/utils/count.utils';
 
 /**

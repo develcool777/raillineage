@@ -1,6 +1,6 @@
-import { toTimestamp } from '@raillineage/core/date.utils';
 import type { Line, Station } from '@raillineage/schema/network.types';
 import { lineId, networkId } from '@raillineage/schema/testing/ids';
+import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { gapsOf, lineWithout, runsOutside, stationOutside } from '../../../src/facts/aliases.utils';
 

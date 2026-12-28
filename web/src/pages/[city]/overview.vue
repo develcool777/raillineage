@@ -102,8 +102,8 @@
 </template>
 
 <script setup lang="ts">
-  import { required } from '@raillineage/core/required.utils';
   import { PREVIEW_SIZE } from '@raillineage/data/preview.constants';
+  import { required } from '@raillineage/utils/required.utils';
   import { ref } from 'vue';
   import { createError, definePageMeta, navigateTo, useRoute, useRuntimeConfig } from '#imports';
   import { useCityOverview, useSectionRead } from '~/features/overview/overview.composable';

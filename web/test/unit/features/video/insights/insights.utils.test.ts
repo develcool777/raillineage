@@ -1,9 +1,9 @@
-import { required } from '@raillineage/core/required.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import { AROUND_TINY } from '@raillineage/network/testing/boundaries';
 import { planOnlyNetwork } from '@raillineage/network/testing/planOnlyNetwork';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import { planId } from '@raillineage/schema/testing/ids';
+import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
 import { INSIGHTS_DRAW_MS, INSIGHTS_STAGGER_MS, INSIGHTS_START_MS } from '~/features/video/insights/insights.constants';
 import {

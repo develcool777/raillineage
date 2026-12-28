@@ -114,7 +114,7 @@ export const brandedRecordKeys = createRule({
     docs: { description: "A record keyed by ids is walked with `keysOf`/`entriesOf` and made with `fromEntriesOf`, which keep the keys' kind." },
     schema: [],
     messages: {
-      untyped: '`Object.{{ name }}` types every key `string`, losing what kind of id it is: `{{ helper }}` (`@raillineage/core/collection.utils`) keeps it.',
+      untyped: '`Object.{{ name }}` types every key `string`, losing what kind of id it is: `{{ helper }}` (`@raillineage/utils/collection.utils`) keeps it.',
     },
     defaultOptions: [],
   },
