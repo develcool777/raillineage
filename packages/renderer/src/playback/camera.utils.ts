@@ -2,11 +2,20 @@ import { RADIANS_PER_DEGREE } from '@raillineage/core/geometry.constants';
 import type { Bounds, LngLat } from '@raillineage/core/geometry.types';
 import { offsetKm } from '@raillineage/core/geometry.utils';
 import type { MapOptions } from 'maplibre-gl';
+import type { StepAnimation } from '../steps/animation.service';
 import type { ChaseTarget } from '../steps/animation.types';
 import { OPENING_MAX_ZOOM, OPENING_SIDE_PADDING } from '../transitMap.constants';
 import type { MapView, Padding } from '../transitMap.types';
-import { DRIFT_DEGREES_PER_SECOND, DRIFT_EASE_RATE, MIN_TURN_KM, TURN_RATE } from './camera.constants';
-import type { Chase, Drift } from './camera.types';
+import {
+  CHASE_FLIGHT_MAX_MS,
+  CHASE_FLIGHT_MS_PER_KM,
+  DRIFT_DEGREES_PER_SECOND,
+  DRIFT_EASE_RATE,
+  MIN_MOVE_MS,
+  MIN_TURN_KM,
+  TURN_RATE,
+} from './camera.constants';
+import type { CameraSettings, Chase, Drift } from './camera.types';
 
 /**
  * Where the map opens: a view the app linked to, or the whole network, fitted clear of the title, the
@@ -93,3 +102,35 @@ export const driftOf = (drift: Drift, seconds: number): Drift => {
   const speed = drift.speed + (DRIFT_DEGREES_PER_SECOND - drift.speed) * (1 - Math.exp(-seconds * DRIFT_EASE_RATE));
   return { bearing: drift.bearing + speed * seconds, speed };
 };
+
+/**
+ * Whether the camera comes down to street level for a change, to ride along it as it is drawn: in 3D,
+ * following, a stretch ridden as a train runs (`StepAnimation.ridden`). Any other is framed as on the
+ * flat map, the view still tilted.
+ *
+ * @param seen - How the map is seen, and how its camera follows playback.
+ * @param animation - The change's animation.
+ * @returns Whether it flies down to where the change starts.
+ */
+export const ridesAlong = (seen: Pick<CameraSettings, 'viewMode' | 'camera'>, animation: Pick<StepAnimation, 'ridden'>): boolean =>
+  seen.viewMode === '3d' && seen.camera === 'follow' && animation.ridden;
+
+/**
+ * How long the camera's move to frame a change takes, ms: as long as asked, never a jolt.
+ *
+ * @param leastMs - The least it should take.
+ * @returns At least `MIN_MOVE_MS`.
+ */
+export const framingMsOf = (leastMs: number): number => Math.max(MIN_MOVE_MS, leastMs);
+
+/**
+ * How long the 3D camera's flight to where a change starts takes, ms: the farther the longer, up to
+ * `CHASE_FLIGHT_MAX_MS`, and the faster playback goes the quicker, never under a framing's.
+ *
+ * @param km - How far it flies.
+ * @param speed - The playback's speed.
+ * @param leastMs - The least the move should take.
+ * @returns The flight's length.
+ */
+export const chaseFlightMsOf = (km: number, speed: number, leastMs: number): number =>
+  Math.max(framingMsOf(leastMs), Math.min(CHASE_FLIGHT_MAX_MS, km * CHASE_FLIGHT_MS_PER_KM) / speed);

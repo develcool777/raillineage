@@ -3,7 +3,7 @@ import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { ChangeInfo, PlanInfo } from '@raillineage/network/facts.types';
 import { AROUND_TINY } from '@raillineage/network/testing/boundaries';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import { freePlaybackSeconds } from '@raillineage/renderer/transitMap.utils';
+import { playbackSeconds } from '@raillineage/renderer/transitMap.utils';
 import type { PlanStatus } from '@raillineage/schema/network.types';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
 import { describe, expect, test } from 'vitest';
@@ -145,7 +145,7 @@ describe('VideoUtils', () => {
     });
 
     test("plays a Short's history in its length, flat and its camera free whatever the view asked, never slower than a video's own", () => {
-      const seconds = freePlaybackSeconds(facts, '2d');
+      const seconds = playbackSeconds(facts, { viewMode: '2d', camera: 'free' });
       expect(historySpeedOf('short', { speed: 2, viewMode: '3d' }, facts)).toBe(Math.max(VIDEO_SPEED, seconds / SHORT_HISTORY_SECONDS));
       expect(
         historySpeedOf('short', { speed: 2, viewMode: '3d' }, NetworkFacts.create(tinyNetwork(), { hidden: [lineId('red'), lineId('pink'), lineId('green')] })),

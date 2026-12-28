@@ -3,7 +3,7 @@ import { COVERAGE_DEFAULT_METRES } from '@raillineage/network/coverage.constants
 import type { NetworkFacts } from '@raillineage/network/facts.service';
 import type { ChangeInfo, PlanInfo } from '@raillineage/network/facts.types';
 import type { MapProps, ViewMode } from '@raillineage/renderer/transitMap.types';
-import { freePlaybackSeconds } from '@raillineage/renderer/transitMap.utils';
+import { playbackSeconds } from '@raillineage/renderer/transitMap.utils';
 import type { StationId } from '@raillineage/schema/network.types';
 import { videoPagePathOf } from '@raillineage/video/recording.utils';
 import type { VideoPageState } from '@raillineage/video/videoPage.types';
@@ -79,14 +79,18 @@ export const videoScriptOf = (plan: PlanInfo | null, cut: VideoCut): VideoBeat[]
 export const videoCutOf = (size: VideoSize): VideoCut => (size.height > size.width ? 'short' : 'full');
 
 /**
- * How the map is seen in a beat: as asked close in at the network's heart and following what plays;
- * flat for anything else, the whole network in view.
+ * How the map is seen in a beat, and how its camera follows what plays: as asked close in at the
+ * network's heart and following what plays, flat for anything else, the whole network in view; the
+ * camera going to every change, but in a timelapse, which holds the whole network as it plays.
  *
  * @param framing - How the beat frames the map.
  * @param asked - How the video was asked to be seen.
- * @returns The view.
+ * @returns The view and the camera.
  */
-const framedViewOf = (framing: VideoFraming, asked: ViewMode): ViewMode => (framing === 'playing' || framing === 'closeUp' ? asked : '2d');
+export const framedSeenOf = (framing: VideoFraming, asked: ViewMode): Pick<MapProps, 'viewMode' | 'camera'> => ({
+  viewMode: framing === 'playing' || framing === 'closeUp' ? asked : '2d',
+  camera: framing === 'timelapse' ? 'free' : 'follow',
+});
 
 /**
  * How long the camera takes to frame the whole network as a beat starts, ms, or `null` where it stays: a
@@ -108,8 +112,8 @@ export const wholeFitMsOf = (script: readonly VideoBeat[], place: number): numbe
 
 /**
  * How fast a video's history plays: as asked; in a Short, as fast as fits it in `SHORT_HISTORY_SECONDS`
- * (the map's length for it at 1×, seen as its `timelapse` beats see it, their camera free:
- * `freePlaybackSeconds`), never slower than a video's own.
+ * (the map's length for it at 1×, seen as its `timelapse` beats see it: `playbackSeconds`), never
+ * slower than a video's own.
  *
  * @param cut - The whole video, or a Short.
  * @param asked - The speed and the view its address asks.
@@ -118,7 +122,7 @@ export const wholeFitMsOf = (script: readonly VideoBeat[], place: number): numbe
  */
 export const historySpeedOf = (cut: VideoCut, asked: Pick<VideoOpening, 'speed' | 'viewMode'>, facts: NetworkFacts): number => {
   if (cut === 'full') return asked.speed;
-  return Math.max(VIDEO_SPEED, freePlaybackSeconds(facts, framedViewOf('timelapse', asked.viewMode)) / SHORT_HISTORY_SECONDS);
+  return Math.max(VIDEO_SPEED, playbackSeconds(facts, framedSeenOf('timelapse', asked.viewMode)) / SHORT_HISTORY_SECONDS);
 };
 
 /**
@@ -440,11 +444,10 @@ const coverageShownIn = (framing: VideoFraming): MapProps['overlay'] => {
 export const videoMapPropsOf = (input: VideoMapInput): Pick<MapProps, 'facts'> & Partial<MapProps> => ({
   facts: input.facts,
   theme: 'dark',
-  viewMode: framedViewOf(input.framing, input.viewMode),
+  ...framedSeenOf(input.framing, input.viewMode),
   overlay: input.boundary ? coverageShownIn(input.framing) : null,
   boundary: input.boundary,
   speed: input.speed,
-  camera: input.framing === 'timelapse' ? 'free' : 'follow',
   drift: true,
   streetLabels: false,
   nameLead: VIDEO_NAME_LEAD,

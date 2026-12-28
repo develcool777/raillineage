@@ -138,8 +138,9 @@ describe('StepAnimation, opening a stretch', () => {
     expect([quarter.lines.features, quarter.growing.features.length]).toEqual([[], 1]);
     const [growing] = quarter.growing.features;
     expect(growing?.geometry.coordinates[0]).toEqual([ONE_KM, 51.5]);
-    // A camera following it starts where it grows from: B.
+    // A camera following it starts where it grows from: B, and ends where it has grown to: D.
     expect(animation.startPoint()).toEqual([ONE_KM, 51.5]);
+    expect(animation.endPoint()).toEqual(playback.index.coordOf(stationId('d')));
     // A quarter of its time in, as far as the front has run then, east of B.
     const quarterKm = frontKmAt(animation.drawSeconds / 4, [totalKm], totalKm, GROWTH_PACE['2d']);
     expect(growing?.geometry.coordinates.at(-1)?.[0]).toBeCloseTo(ONE_KM + (quarterKm / totalKm) * 2 * ONE_KM, 4);
@@ -267,6 +268,7 @@ describe('StepAnimation, closing track', () => {
     expect(animation.drawSeconds).toBeCloseTo(growthSeconds([0], 1, pace));
     expect(animation.holdSeconds).toBe(CHANGE_PLAYS.close.holdSeconds);
     expect(animation.startPoint()).toEqual(playback.index.coordOf(stationId('e')));
+    expect(animation.endPoint()).toEqual(playback.index.coordOf(stationId('d')));
     const after = (seconds: number) => draw(seconds / animation.drawSeconds);
     // Waiting at E: the track still whole, E half faded.
     const waiting = after(pace.stationSeconds / 2);
@@ -308,8 +310,9 @@ describe('StepAnimation, a station opening on its line', () => {
     const drawing = draw(0.1);
     expect([...drawing.highlighted]).toEqual(['c']);
     expect(drawing.reached.get(stationId('c'))).toEqual(new Map([['red', '#ff0000']]));
-    // A lone station starts and ends where it stands.
+    // A lone station starts where it stands, with no stretch to end along.
     expect(animation.startPoint()).toEqual(animation.cameraPoints()[0]);
+    expect(animation.endPoint()).toBeNull();
     expect(animation.cameraPoints()).toEqual([playback.index.coordOf(stationId('c'))]);
   });
 });

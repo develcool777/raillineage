@@ -3,7 +3,7 @@ import { required } from '@raillineage/core/required.utils';
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/network/coverage.constants';
 import { AROUND_TINY } from '@raillineage/network/testing/boundaries';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import { freePlaybackSeconds } from '@raillineage/renderer/transitMap.utils';
+import { playbackSeconds } from '@raillineage/renderer/transitMap.utils';
 import type { Network } from '@raillineage/schema/network.types';
 import { lineId } from '@raillineage/schema/testing/ids';
 import { createPinia, setActivePinia } from 'pinia';
@@ -317,8 +317,9 @@ describe('VideoStore', () => {
       { atMs: 0, music: MUSIC_LEVELS.history },
       { atMs: planAt, music: MUSIC_LEVELS.plan },
     ]);
-    // So short a plan, played at its own pace, would be over before the words are: it is slowed until they fit.
-    const playSeconds = freePlaybackSeconds(required(store.planFacts ?? undefined, 'the plan laid'), '3d');
+    // So short a plan, played at its own pace, would be over before the words are: it is slowed until they
+    // fit, as it plays, its camera flying to each change.
+    const playSeconds = playbackSeconds(required(store.planFacts ?? undefined, 'the plan laid'), { viewMode: '3d', camera: 'follow' });
     expect(playSeconds / (2 * VIDEO_PLAN_PACE)).toBeLessThan(store.narration.seconds);
     expect(playSeconds / (store.mapProps?.speed ?? 0)).toBeCloseTo(store.narration.seconds);
     vi.unstubAllGlobals();

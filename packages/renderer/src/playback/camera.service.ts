@@ -7,12 +7,9 @@ import type { ChaseTarget } from '../steps/animation.types';
 import { NO_COVER } from '../transitMap.constants';
 import type { MapView, Padding, ViewMode } from '../transitMap.types';
 import {
-  CHASE_FLIGHT_MAX_MS,
-  CHASE_FLIGHT_MS_PER_KM,
   CHASE_FLIGHT_PEAK_ZOOM,
   CLOSE_UP_ZOOM,
   EDGE_SLACK_PX,
-  MIN_MOVE_MS,
   OVERVIEW_MAX_ZOOM,
   VIEW_3D_BEARING,
   VIEW_3D_ENTRY_ZOOM,
@@ -21,7 +18,7 @@ import {
   ZOOM_SLACK,
 } from './camera.constants';
 import type { CameraSettings, Chase } from './camera.types';
-import { chaseStartOf, driftOf, followOf } from './camera.utils';
+import { chaseFlightMsOf, chaseStartOf, driftOf, followOf, framingMsOf, ridesAlong } from './camera.utils';
 
 /**
  * Everything the main map's camera does: where it opens, the room panels take over the map's edges,
@@ -167,10 +164,10 @@ export class CameraDirector {
     if (this.mode === 'overview') for (const station of stationsOnMap) points.push(coordOf(station));
     const bounds = boundsOf(points);
     if (!bounds) return 0;
-    if (this.ridesAlong(animation)) return this.flyToStart(animation, bounds, Math.max(MIN_MOVE_MS, durationMs));
+    if (ridesAlong(this.settings(), animation)) return this.flyToStart(animation, bounds, durationMs);
     const maxZoom = this.closestZoom;
     if (this.settled(points, bounds, maxZoom, animation.cameraRoom)) return 0;
-    const moveMs = Math.max(MIN_MOVE_MS, durationMs);
+    const moveMs = framingMsOf(durationMs);
     this.fit(bounds, maxZoom, moveMs, animation.cameraRoom);
     return moveMs;
   }
@@ -250,18 +247,6 @@ export class CameraDirector {
   }
 
   /**
-   * Whether the camera comes down to street level for a change, to ride along it as it is drawn: in 3D,
-   * following, a stretch ridden as a train runs (`StepAnimation.ridden`). Any other is framed as on the
-   * flat map, the view still tilted.
-   *
-   * @param animation - The change's animation.
-   * @returns Whether it flies down to where the change starts.
-   */
-  private ridesAlong(animation: StepAnimation): boolean {
-    return this.viewMode === '3d' && this.mode === 'follow' && animation.ridden;
-  }
-
-  /**
    * In 3D, flies to where a change starts, close enough to see it drawn: up over the city, high enough
    * that it lies below as its streets' pattern (`CHASE_FLIGHT_PEAK_ZOOM`), the farther the longer, and
    * the faster playback goes the quicker, and down there. It faces as it did all the way, as a turn on top
@@ -277,8 +262,7 @@ export class CameraDirector {
     const middle: LngLat = [(southWest[0] + northEast[0]) / 2, (southWest[1] + northEast[1]) / 2];
     this.chase = { center: animation.startPoint() ?? middle, bearing: this.map.getBearing() };
     const here = this.map.getCenter();
-    const flightMs = Math.min(CHASE_FLIGHT_MAX_MS, distanceKm([here.lng, here.lat], this.chase.center) * CHASE_FLIGHT_MS_PER_KM);
-    const duration = Math.max(durationMs, flightMs / this.settings().speed);
+    const duration = chaseFlightMsOf(distanceKm([here.lng, here.lat], this.chase.center), this.settings().speed, durationMs);
     this.map.flyTo({ center: this.chase.center, zoom: CLOSE_UP_ZOOM, minZoom: CHASE_FLIGHT_PEAK_ZOOM, pitch: VIEW_3D_PITCH, duration });
     return duration;
   }

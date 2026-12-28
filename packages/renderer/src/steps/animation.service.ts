@@ -203,6 +203,21 @@ export class StepAnimation {
   }
 
   /**
+   * Where a camera following a stretch as it is drawn ends: where it has grown to, or, a closed one,
+   * retracted to (`startPoint` the other way).
+   *
+   * @returns The point, or `null` for a change with no stretch.
+   */
+  public endPoint(): LngLat | null {
+    if (!this.stretch) return null;
+    const { path, retracts } = this.stretch;
+    const plan = retracts ? path[0] : path.at(-1);
+    if (!plan) return null;
+    const track = plan.fromStationA ? plan.segment.coordinates : plan.segment.reversedCoordinates;
+    return (retracts ? track[0] : track.at(-1)) ?? null;
+  }
+
+  /**
    * Adds this frame of the step to the drawing: the change, and a card at each station it is about
    * that is on the map, saying what it does.
    *
