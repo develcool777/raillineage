@@ -99,10 +99,11 @@ export class TransitMap {
     if (options.workerUrl) setWorkerUrl(options.workerUrl);
     for (const [event, listener] of Object.entries(options.on ?? {})) this.events.on(event as keyof TransitMapEvents, listener as never);
     this.scheduler = options.scheduler ?? BROWSER_FRAMES;
-    // The network first: a prop's effect runs in the props' order, and every other draws on it.
-    const { facts, ...given } = options.props;
+    // The network first: a prop's effect runs in the props' order, and every other draws on it. Its words
+    // last: a new text names every label again, and draws the overlay again where the others have framed it.
+    const { facts, text, ...given } = options.props;
     // The defaults, then what is given as `update` takes it: a prop given as `undefined` keeps its default.
-    this.props = new PropsReconciler({ facts, ...DEFAULT_MAP_PROPS }, this.effects);
+    this.props = new PropsReconciler({ facts, ...DEFAULT_MAP_PROPS, text }, this.effects);
     this.props.update(given);
     const props = this.props.current;
 
@@ -121,9 +122,9 @@ export class TransitMap {
     this.camera.open(options.view, props.cover);
     this.layers = new MapLayers(
       this.map,
-      () => engineOf(this.playback.facts),
+      () => this.playback.facts,
       () => this.playback.player.shownAt,
-      () => this.props.current.nameLead,
+      () => this.props.current.text,
     );
     const { minimapContainer } = options;
     this.minimap = minimapContainer
@@ -295,6 +296,11 @@ export class TransitMap {
   private get effects(): Record<keyof MapProps, () => void> {
     return {
       facts: () => this.playback.showNetwork(),
+      // Each label is named as it is drawn, a route's and a reach's too.
+      text: () => {
+        this.playback.redraw();
+        this.playback.drawOverlay();
+      },
       // Read as `facts` changes.
       arrival: () => {},
       theme: () => {
@@ -307,11 +313,6 @@ export class TransitMap {
       },
       viewMode: () => this.playback.showView(),
       stationLabels: () => this.layers.stations.showLabels(this.props.current.stationLabels),
-      // Each label is named as it is drawn, a route's and a reach's too.
-      nameLead: () => {
-        this.playback.redraw();
-        this.playback.drawOverlay();
-      },
       streetLabels: () => this.layers.showStreetLabels(this.props.current.streetLabels),
       boldPlans: () => this.layers.network.boldPlans(this.props.current.boldPlans),
       // Each frame reads it: they run on the frames' clock.

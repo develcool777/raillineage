@@ -4,7 +4,7 @@ import type {
   CoverageDistance,
   CoverageInfo,
   Moment,
-  NameLead,
+  Names,
   NetworkStats,
   Playhead,
   ReachInfo,
@@ -29,6 +29,15 @@ export type Padding = { top: number; bottom: number; left: number; right: number
 export type MapView = { center: LngLat; zoom: number };
 
 /**
+ * The words the map draws, the app's to say: the map holds none of its own. Each is a function of what
+ * the network answers, so it draws the words for whatever it shows.
+ */
+export type MapText = {
+  /** A station's names as its label shows them, a card's, a route's stop's or a reach's: the one leading as `name`, the others after it, in order. */
+  names: (names: Names) => Names;
+};
+
+/**
  * How the map is set: everything the app decides and the map shows, as one object (`ARCHITECTURE.md`,
  * Props). The app owns it and gives it whole or in part to `update`, as often as it likes; the map
  * acts on what changed and never changes it itself.
@@ -39,6 +48,8 @@ export type MapProps = {
    * (the network with a plan, or without) is drawn on the same map, where `arrival` says, the camera left where it is.
    */
   facts: NetworkFacts;
+  /** The words it draws, the app's (`MapText`): a new one names every label again. */
+  text: MapText;
   /**
    * Where the map stands on a network as it is given it, read then and at no other time, so the two are
    * said together, before the map is ready as after: a moment (`Playheads.moment`), which means the same
@@ -51,8 +62,6 @@ export type MapProps = {
   viewMode: ViewMode;
   /** Whether the stations are named, or only their dots shown. */
   stationLabels: boolean;
-  /** Which of a station's names leads its label, the others under it: English, or its own in the city's language. */
-  nameLead: NameLead;
   /** Whether the basemap names its streets and places, or shows the city unnamed but for the stations. */
   streetLabels: boolean;
   /** Whether planned track is drawn bold, still broken but wider and stronger: for a map that is about the plan. */
@@ -103,8 +112,8 @@ export type MapPropsUpdate = { [Key in keyof MapProps]?: MapProps[Key] | undefin
 /** What a `TransitMap` is made with. */
 export type TransitMapOptions = {
   container: HTMLElement;
-  /** How it is set at first: the network it draws, and the rest as given or the defaults (`DEFAULT_MAP_PROPS`). */
-  props: Pick<MapProps, 'facts'> & MapPropsUpdate;
+  /** How it is set at first: the network it draws and its words, and the rest as given or the defaults (`DEFAULT_MAP_PROPS`). */
+  props: Pick<MapProps, 'facts' | 'text'> & MapPropsUpdate;
   /** Its listeners, from the start. */
   on?: TransitMapListeners;
   /** Where the map opens. Without one it fits the whole network. */

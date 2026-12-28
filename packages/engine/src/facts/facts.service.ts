@@ -272,15 +272,15 @@ export class NetworkFacts {
   }
 
   /**
-   * A station's names at a playhead: as it was called then, a rename of that day once its own change has
-   * played. Around a change, `playheads.after(index + 1)` names its stations as it leaves them, and
-   * `playheads.before(index)` a station it renames as it was called before.
+   * A station's names at a playhead, or at the changes done and the clock alone: as it was called then, a
+   * rename of that day once its own change has played. Around a change, `playheads.after(index + 1)` names
+   * its stations as it leaves them, and `playheads.before(index)` a station it renames as it was called before.
    *
    * @param station - The station id.
-   * @param playhead - When.
+   * @param playhead - When: the changes done and the clock, its progress not needed.
    * @returns Its names then.
    */
-  public namesAt(station: StationId, playhead: Playhead): Names {
+  public namesAt(station: StationId, playhead: Pick<Playhead, 'cursor' | 'time'>): Names {
     return this.timeline.names.ofStation(station, playhead.cursor, playhead.time);
   }
 

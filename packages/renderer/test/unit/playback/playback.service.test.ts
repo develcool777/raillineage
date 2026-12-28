@@ -1,4 +1,3 @@
-import { engineOf } from '@raillineage/engine/engine.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { toTimestamp } from '@raillineage/utils/date.utils';
@@ -12,6 +11,7 @@ import { DEFAULT_MAP_PROPS } from '../../../src/transitMap.constants';
 import type { MapProps } from '../../../src/transitMap.types';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { LAND_LAYER } from '../../support/fakeMap.constants';
+import { NAMES_AS_GIVEN } from '../../support/text.constants';
 
 /** Today, for every playback here. */
 const TODAY = toTimestamp('2026-01-01');
@@ -30,12 +30,12 @@ const BASEMAP: LayerSpecification[] = [
  */
 const playbackOn = () => {
   const fake = fakeMap(BASEMAP);
-  const props: MapProps = { facts: NetworkFacts.create(tinyNetwork(), { today: TODAY }), ...DEFAULT_MAP_PROPS };
+  const props: MapProps = { facts: NetworkFacts.create(tinyNetwork(), { today: TODAY }), ...DEFAULT_MAP_PROPS, text: NAMES_AS_GIVEN };
   const layers = new MapLayers(
     fake.map,
-    () => engineOf(props.facts),
+    () => props.facts,
     () => ({ cursor: 0, time: 0 }),
-    () => props.nameLead,
+    () => props.text,
   );
   layers.install();
   const told: string[] = [];

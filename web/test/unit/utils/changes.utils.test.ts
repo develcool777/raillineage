@@ -1,5 +1,5 @@
+import type { NameLead } from '@raillineage/core/names.types';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
-import type { NameLead } from '@raillineage/engine/facts.types';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';

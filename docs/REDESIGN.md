@@ -375,7 +375,7 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
 
 8. `network` renamed `engine`. **Done.**
 9. `core` made, starting with the wording: names through the engine's one door, which name leads said by `core`; the
-   renderer takes its names' text from the app; the engine's `names.utils` export goes.
+   renderer takes its names' text from the app; the engine's `names.utils` export goes. **Done.**
 10. Captions: the engine describes each change in facts; `core` says it; the site, the renderer (through its text) and
     the video take their sentences from `core`; `caption.utils` leaves the engine.
 11. The scene at a moment is the engine's: segment and station states, statuses, closed stretches, one rule for an

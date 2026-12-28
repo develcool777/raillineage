@@ -1,6 +1,7 @@
-import type { NameLead, Names, StationSummary } from '@raillineage/engine/facts.types';
+import type { NameLead } from '@raillineage/core/names.types';
+import { namesLed } from '@raillineage/core/names.utils';
+import type { Names, StationSummary } from '@raillineage/engine/facts.types';
 import type { FactsAt } from '@raillineage/engine/moment.service';
-import { namesLed } from '@raillineage/engine/names.utils';
 import type { StationId } from '@raillineage/parser/network.types';
 import type { NamedStation, NamedSummary, StationNamer } from '~/utils/stationNames.types';
 

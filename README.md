@@ -71,7 +71,9 @@ raillineage/
 │   │                shape and the checks between parts), plan/ (building a plan on a network)
 │   ├── engine/      the facts: NetworkFacts, every answer about a network, its history and its plans;
 │   │                its city tests (test/cities/), each city's own facts and what every city holds
-│   ├── renderer/    the engine, TransitMap: draws a network on MapLibre and plays its history; no UI
+│   ├── renderer/    the engine, TransitMap: draws a network on MapLibre and plays its history; no UI,
+│   │                and its words the app's
+│   ├── core/        what both apps are built on: so far the wording of which name leads, and the map's text
 │   ├── tooling/     the repo's own tools: the house's lint rules, pnpm test-mutation, and the data's
 │   │                commands (pnpm data:boundary, data:previews)
 │   └── video/       videos of the app: pnpm video:record, a page recorded frame by frame into an MP4;
@@ -84,8 +86,8 @@ raillineage/
 ````
 
 A city's network flows one way: `data/` → `parser` reads and checks it → `engine` answers about it →
-`renderer` draws it → `web` puts controls around it. The landing page reads only the list of cities, summed up as
-the site is built; a city's page loads its own network.
+`renderer` draws it → `core` words it → `web` puts controls around it, and gives the map its words from `core`.
+The landing page reads only the list of cities, summed up as the site is built; a city's page loads its own network.
 
 | What         | Used                                                                         |
 | ------------ | ---------------------------------------------------------------------------- |
@@ -98,7 +100,7 @@ More: [ARCHITECTURE.md](ARCHITECTURE.md) (the parts and the contract between the
 [docs/CONVENTIONS.md](docs/CONVENTIONS.md) (how the code is written), [docs/TESTING.md](docs/TESTING.md)
 and [docs/DATA.md](docs/DATA.md); and each package's README: [utils](packages/utils/_README.md) (the helpers), [parser](packages/parser/_README.md) (the format and its doors),
 [engine](packages/engine/_README.md) (the facts, steps and cursors),
-[renderer](packages/renderer/_README.md) (frames), [tooling](packages/tooling/_README.md) (the house's lint
+[renderer](packages/renderer/_README.md) (frames), [core](packages/core/_README.md) (the wording both apps share), [tooling](packages/tooling/_README.md) (the house's lint
 rules, mutation testing, the data's commands) and [video](packages/video/_README.md) (recording); and the
 data's, [data/README.md](data/README.md) (each city's files).
 

@@ -9,15 +9,16 @@ moves what it settles into this file; until a step lands, this file describes th
 
 ## The packages: one job each
 
-| Package    | Job                                                                             | Depends on                                     |
-| ---------- | ------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `utils`    | **Helpers about nothing in rail**: dates, geometry, `required`, lists           | —                                              |
-| `parser`   | **The format and its door**: the files' types, their checks, where each is kept | utils                                          |
-| `engine`   | **The facts**: the network through time, and every number and answer about it   | utils, parser                                  |
-| `renderer` | **Drawing**: a network on a map, and playing its history                        | utils, engine, parser, MapLibre                |
-| `web`      | **The app**: what is open, the layout, how numbers and dates are written        | all of them                                    |
-| `video`    | **Videos of the app**: a page of it recorded frame by frame, as an MP4          | utils, parser (a thumbnail's framing)          |
-| `tooling`  | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands | utils, parser, engine, renderer (its commands) |
+| Package    | Job                                                                                          | Depends on                                     |
+| ---------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `utils`    | **Helpers about nothing in rail**: dates, geometry, `required`, lists                        | —                                              |
+| `parser`   | **The format and its door**: the files' types, their checks, where each is kept              | utils                                          |
+| `engine`   | **The facts**: the network through time, and every number and answer about it                | utils, parser                                  |
+| `renderer` | **Drawing**: a network on a map, and playing its history                                     | utils, engine, parser, MapLibre                |
+| `core`     | **What both apps are built on**: so far, the wording of which name leads, and the map's text | engine, renderer                               |
+| `web`      | **The app**: what is open, the layout, how numbers and dates are written                     | all of them                                    |
+| `video`    | **Videos of the app**: a page of it recorded frame by frame, as an MP4                       | utils, parser (a thumbnail's framing)          |
+| `tooling`  | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands              | utils, parser, engine, renderer (its commands) |
 
 - **`data/` holds everything stored, and no code.** Every city's files and the list of cities, at the root,
   beside the packages, not one of them: the parser alone reads or writes them (`house/data-files`), so the
@@ -29,7 +30,13 @@ moves what it settles into this file; until a step lands, this file describes th
   city's files is kept (`files/`), and it is the only code that reads or writes one: the commands, every
   test, the video's thumbnail and the site's build ask it. Building a plan stays in it: its validation
   builds every plan to check it fits, so `engine` cannot hold it without a cycle.
-- **`renderer` draws and plays, and knows nothing it can ask `engine`.**
+- **`renderer` draws and plays, and knows nothing it can ask `engine`.** The words it draws are the app's
+  (`MapProps.text`): it names a station by its names as the facts answer them, worded as the app's text says.
+- **`core` says what both apps write, and takes nothing of Nuxt.** So far, which of a station's, a line's or a
+  plan's names leads (`namesLed`, for the lead each page gives, `NameLead`) and the words a map draws
+  (`mapTextOf`, given to it as its `text`); the rest of the wording, the clock and the Vue both apps share come
+  to it step by step (`docs/REDESIGN.md`). Each of its modules imports what it uses, so it runs under Nuxt
+  and plain Vite alike: ESLint keeps out Nuxt (`#imports`, its modules), MapLibre and `NetworkEngine`.
 - **`video` records, and knows nothing of what it records.** It takes a page of the app by its address,
   on a clock it moves a frame at a time; what a video shows is the app's, in `web`. The two meet on
   the page's `window`, in one contract `video` defines (`@raillineage/video/videoPage.types`): the
@@ -69,7 +76,7 @@ facts.stationOfCity(id); // the same among what the city has, whatever is hidden
 facts.lines();
 facts.changes();
 facts.change(index);
-facts.namesAt(station, playhead); // a station's names then: what a caption's stations are named by
+facts.namesAt(station, playhead); // a station's names then (a playhead, or its changes done and clock alone): what a caption's stations and the map's labels are named by
 facts.growth();
 facts.hasHistory();
 facts.today(); // the questions below, for today
@@ -147,7 +154,8 @@ engine's `NetworkFacts`. A feature picks its channel by what it is.
 
 ### Props: `update(props: Partial<MapProps>)`
 
-`facts`, `arrival` (where the map stands on a network as it is given it), `padding`, `cover`, `theme`,
+`facts`, `text` (the words it draws, the app's: each station's names as its labels show them, `MapText`),
+`arrival` (where the map stands on a network as it is given it), `padding`, `cover`, `theme`,
 `viewMode`, `stationLabels`, `streetLabels`, `boldPlans`, `trains`, `focusedLines`, `speed`, `camera`,
 `drift` (in 3D, the camera turning slowly while nothing else moves it), `boundary`,
 `selectedStation`, `overlay` (a route, a reach, coverage; coverage with `gain`, today's and what the network gains
@@ -262,12 +270,15 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   names a station either: it gives the station's id, and its names at a moment are an answer of their
   own (`FactsAt.names`, `NetworkFacts.namesAt`), which `web` names it by in one place (`stationNamerOf`,
   `utils/stationNames.utils.ts`), so how a name is shown, and the order a list goes in by name, are
-  decided there. Which name leads (`NameLead`, `namesLed`), a station's, a line's or a plan's, is the
-  page's: English on the explorer and the overview (`PAGE_NAME_LEAD`), the city's own in a video
-  (`VIDEO_NAME_LEAD`), its captions, panels, plan cards and map (`MapProps.nameLead`) alike. `web` keeps presentation: formatting, grouping, the search.
+  decided there. Which name leads, a station's, a line's or a plan's, `core` says (`namesLed`), for the
+  lead the page gives: English on the explorer and the overview (`PAGE_NAME_LEAD`), the city's own in a video
+  (`VIDEO_NAME_LEAD`), its captions, panels, plan cards and map alike. The map words the names it asks of the
+  facts as the page's text says (`MapProps.text`, made by `core`'s `mapTextOf`: `EXPLORER_MAP_TEXT`,
+  `VIDEO_MAP_TEXT`). `web` keeps presentation: formatting, grouping, the search.
 - **The renderer has no UI and no facts.** Controls, captions and panels are Nuxt UI components in
   `web`; the renderer takes props, commands and listeners (`transitMap.types.ts`, `ARCHITECTURE.md`)
-  and never imports Vue. A setting it shows is a prop, never a `setX` method.
+  and never imports Vue. A setting it shows is a prop, never a `setX` method, and the names it draws are
+  worded by the app's text (`MapProps.text`).
 - **Pure first.** All of `packages/engine`, the renderer's player, `steps/` and every `*.utils.ts`
   take no map: keep new logic there and test it (docs/TESTING.md). A layer
   group is tested on the stand-in map (`test/support/factories/fakeMap.utils.ts`), which refuses what
@@ -349,13 +360,14 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 
 ## Ownership
 
-| Fact                                               | Owner                         | Others                               |
-| -------------------------------------------------- | ----------------------------- | ------------------------------------ |
-| The network, its plans, its history, every answer  | `NetworkFacts` (`engine`)     | —                                    |
-| The clock, the cursor, playing, the step playing   | `Player` (`renderer`)         | time's store: a copy, `time`, `step` |
-| How the map is set (`MapProps`)                    | the explorer's store (`web`)  | `TransitMap`: the props last applied |
-| The camera between commands                        | MapLibre, and the user's hand | the map store: a copy, `view`        |
-| What is open: tabs, panels, dialogs, the time card | the explorer's and time's     | the address                          |
+| Fact                                               | Owner                            | Others                               |
+| -------------------------------------------------- | -------------------------------- | ------------------------------------ |
+| The network, its plans, its history, every answer  | `NetworkFacts` (`engine`)        | —                                    |
+| Which of a name leads, the words the map draws     | `core` (`namesLed`, `mapTextOf`) | each page: its lead                  |
+| The clock, the cursor, playing, the step playing   | `Player` (`renderer`)            | time's store: a copy, `time`, `step` |
+| How the map is set (`MapProps`)                    | the explorer's store (`web`)     | `TransitMap`: the props last applied |
+| The camera between commands                        | MapLibre, and the user's hand    | the map store: a copy, `view`        |
+| What is open: tabs, panels, dialogs, the time card | the explorer's and time's        | the address                          |
 
 ## Adding a feature
 

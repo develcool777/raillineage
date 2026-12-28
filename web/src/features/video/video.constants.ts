@@ -1,4 +1,6 @@
-import type { NameLead } from '@raillineage/engine/facts.types';
+import { mapTextOf } from '@raillineage/core/mapText.utils';
+import type { NameLead } from '@raillineage/core/names.types';
+import type { MapText } from '@raillineage/renderer/transitMap.types';
 import { INSIGHTS_CLEAR_VW } from '~/features/video/insights/insights.constants';
 import type { VideoCut, VideoFraming, VideoPadding, VideoScene } from '~/features/video/video.types';
 
@@ -7,6 +9,9 @@ import type { VideoCut, VideoFraming, VideoPadding, VideoScene } from '~/feature
  * panels and its plan cards: the city's own, as its people say it, English under it.
  */
 export const VIDEO_NAME_LEAD: NameLead = 'local';
+
+/** The words a video's map draws, said by core: each station by its own name first (`VIDEO_NAME_LEAD`). */
+export const VIDEO_MAP_TEXT: MapText = mapTextOf(VIDEO_NAME_LEAD);
 
 /** How fast the history plays unless its address asks otherwise (`speed`): a little slower than the explorer's does at first, each change given time to be read. */
 export const VIDEO_SPEED = 1.5;

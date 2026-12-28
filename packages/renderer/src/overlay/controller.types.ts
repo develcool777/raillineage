@@ -1,14 +1,14 @@
 import type { CoverageMeasure } from '@raillineage/engine/coverage.service';
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
-import type { CoverageCells, CoverageDistance, NameLead, Playhead, ReachInfo, RouteInfo, Theme } from '@raillineage/engine/facts.types';
+import type { CoverageCells, CoverageDistance, Playhead, ReachInfo, RouteInfo, Theme } from '@raillineage/engine/facts.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { CameraDirector } from '../playback/camera.service';
-import type { OverlayResult } from '../transitMap.types';
+import type { MapText, OverlayResult } from '../transitMap.types';
 import type { CoverageLayer } from './coverage.service';
 import type { ReachLayer } from './reach.service';
 import type { RouteLayer } from './route.service';
 
-/** What the overlay controller draws with, and where it reads the network, the moment and the theme. */
+/** What the overlay controller draws with, and where it reads the network, the moment, the theme and the words. */
 export type OverlayParts = {
   route: Pick<RouteLayer, 'update'>;
   reach: Pick<ReachLayer, 'update'>;
@@ -20,8 +20,8 @@ export type OverlayParts = {
   moment: () => Playhead;
   /** The theme it is drawn in. */
   theme: () => Theme;
-  /** Which of a station's names leads its label. */
-  nameLead: () => NameLead;
+  /** The words it draws, the app's: a station's names as a label shows them. */
+  text: () => MapText;
   /** Says what the overlay came to. */
   report: (result: OverlayResult | null) => void;
 };

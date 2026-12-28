@@ -19,6 +19,7 @@ import { FIT_NETWORK_MS } from '../../src/transitMap.constants';
 import { MapUnavailableError, TransitMap } from '../../src/transitMap.service';
 import type { MapProps, MapPropsUpdate, TransitMapListeners, TransitMapOptions } from '../../src/transitMap.types';
 import { fakeMap } from '../support/factories/fakeMap.utils';
+import { NAMES_AS_GIVEN } from '../support/text.constants';
 
 /**
  * The tiny network's map on a stand-in, with frames stepped by hand, and every event it delivers.
@@ -61,7 +62,7 @@ const mapOf = ({
   const facts = props.facts ?? NetworkFacts.create(tinyNetwork(), { today: toTimestamp('2026-01-01') });
   const map = new TransitMap({
     container: {} as HTMLElement,
-    props: { ...props, facts },
+    props: { ...props, facts, text: props.text ?? NAMES_AS_GIVEN },
     on: recordAll,
     ...options,
     ...(minimapContainer && { minimapContainer }),
@@ -172,7 +173,7 @@ describe('TransitMap', () => {
     const failing = (error: Error) => () =>
       new TransitMap({
         container: {} as HTMLElement,
-        props: { facts },
+        props: { facts, text: NAMES_AS_GIVEN },
         createMap: () => {
           throw error;
         },
@@ -209,7 +210,7 @@ describe('TransitMap', () => {
     expect(fake.layers.get(LAYERS.planned)?.paint['line-opacity']).toBeCloseTo(0.85);
   });
 
-  test("names each station by the name its prop says leads, the others under it, a reach's too, as it changes", () => {
+  test("names each station as its text says, the others under it, a reach's too, as the text changes", () => {
     const { map, fake, frame, ready, playheads } = mapOf({ props: { overlay: { kind: 'reach', from: stationId('d') } } });
     ready();
     // D, named in Ukrainian too, open.
@@ -220,7 +221,8 @@ describe('TransitMap', () => {
       fake.featuresIn(SOURCES.reachStops).find(stop => stop.properties.origin === true)?.properties,
     ];
     expect(named()).toEqual([expect.objectContaining({ name: 'D', others: 'Д' }), expect.objectContaining({ label: 'D', others: 'Д' })]);
-    map.update({ nameLead: 'local' });
+    // A text that names a station by its other names, its English one after them.
+    map.update({ text: { names: ({ name, otherNames }) => ({ name: otherNames.join(' / '), otherNames: [name] }) } });
     frame();
     expect(named()).toEqual([expect.objectContaining({ name: 'Д', others: 'D' }), expect.objectContaining({ label: 'Д', others: 'D' })]);
   });

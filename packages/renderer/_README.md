@@ -2,22 +2,25 @@
 
 Draws a network on a MapLibre basemap at any moment of its history, and plays that history step by
 step. It owns the map and nothing else: no buttons, no captions, no facts. Every fact about the
-network (a station's lines, a route, a caption) is `@raillineage/engine`'s. Its contract (props,
+network (a station's lines, a route, a caption) is `@raillineage/engine`'s, and the words it draws of a
+station's names are the app's (`MapProps.text`, from `@raillineage/core`). Its contract (props,
 commands, events, lifecycle) is in `../../ARCHITECTURE.md`.
 
 ```ts
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { TransitMap } from '@raillineage/renderer/transitMap.service';
+import type { MapText } from '@raillineage/renderer/transitMap.types';
 import '@raillineage/renderer/transitMap.css';
 
 const facts = NetworkFacts.create(network, { plan });
+const text: MapText = { names: names => names }; // the words it draws, the app's: an app takes core's (`mapTextOf(lead)`)
 const map = new TransitMap({
   container,
-  props: { facts, theme: 'dark', selectedStation: 'bank' }, // the network and how it is set; the rest, DEFAULT_MAP_PROPS
+  props: { facts, text, theme: 'dark', selectedStation: 'north-square' }, // the network, its words and how it is set; the rest, DEFAULT_MAP_PROPS
   on: { time: state => …, step: change => …, stationClick: id => …, overlay: result => … },
   minimapContainer,
 });
-map.update({ viewMode: '3d', overlay: { kind: 'route', from: 'bank', to: 'oval', option: 0 } });
+map.update({ viewMode: '3d', overlay: { kind: 'route', from: 'north-square', to: 'riverside', option: 0 } });
 map.update({ facts: NetworkFacts.create(network, { plan: 'another' }), arrival: null }); // drawn on the same map, where it rests: `arrival`, a moment, says otherwise
 map.seek(facts.playheads.on(Date.UTC(1950, 0, 1))); // any Playhead: .after(cursor, progress), .before(cursor), .today(), .end(), a TimeState
 map.play(); // on from here; at the end, again from history's first date (a plan's: today); or play(playhead)
@@ -88,7 +91,7 @@ stretch says nothing more, its stretch's pill saying it once; one gone for good 
 named by its grey dot all in grey, "closed 1973" under it, smaller, and placed after every other name, so it gives way (`stationLabel`). A spell whose return is the very next change is held only for its caption
 to be read (`BRIEF_SPELL_HOLD_SECONDS`): the return follows, as one event. A plan's stretch grows dashed, as
 the map draws a plan (`planned` on its features). The player's `progress` is linear: each kind of step moves through its time its own way. Every label naming a station, a route's stop or a reach's, is written one way (`namedLabel`,
-`layers/label.utils.ts`): the name leading (`MapProps.nameLead`: English, or the city's own), under it
+`layers/label.utils.ts`): the name leading, as the app's text words a station's names (`MapProps.text`: English first on the site, the city's own in a video), under it
 its other names (the feature's `others`), smaller, in the basemap's italic and a shade softer
 (`otherNamesLabel`), so they read as the same name in another language. A name sits right of its dot; one the map may leave out for want of room (a station's label, a
 reach's, a route's passed stop) tries the other sides when that is taken (`NAME_SIDES`), so a crowded name
@@ -105,7 +108,7 @@ Written in the map's own font, no strike-through character, which the font draws
 own crossbar (н, и). A day's renames play one by one, each its own step. A station opening on lines
 already running has no card: its name is new on the map, in the look every new station's has. A station is named as the map shows the changes (`Player.shownAt`): those
 done and the one playing once it is on the map, past the camera's lead-in (`Player.drawing`), so one renamed later the same day keeps its old name until its turn
-(`timeline.names`). A card stands clear of its dot and the ring round it (`text-radial-offset`), a name of
+(`NetworkFacts.namesAt`, the facts' one door to a station's names). A card stands clear of its dot and the ring round it (`text-radial-offset`), a name of
 some 30 letters on one line (`text-max-width`). The camera keeps room to the right of a change's cards
 (`StepAnimation.cameraRoom`, `STATION_CARD_ROOM`); the box is one image MapLibre
 colours and stretches round the text (`cardImage`, an SDF). A stretch's stations have no card, their

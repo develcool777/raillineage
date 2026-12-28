@@ -1,6 +1,5 @@
 import { engineOf } from '@raillineage/engine/engine.utils';
 import type { FactsAt } from '@raillineage/engine/moment.service';
-import { namesLed } from '@raillineage/engine/names.utils';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import { boundsOf } from '@raillineage/utils/geometry.utils';
@@ -20,7 +19,7 @@ import { coverageDrawing, coverageMotionAt, coverageSettled, reachStops, reachTr
  * network, and the same overlay on another is left where it is.
  */
 export class OverlayController {
-  /** The layers, the camera, and where the network's facts, the moment and the theme are read. */
+  /** The layers, the camera, and where the network's facts, the moment, the theme and the words are read. */
   private readonly parts: OverlayParts;
   /** The cursor it was last worked out at: it is worked out again when the moment moves on. */
   private drawnAt = -1;
@@ -64,8 +63,8 @@ export class OverlayController {
     const drawing = this.workOut(request, boundary, then);
 
     const { index } = engineOf(facts);
-    const lead = this.parts.nameLead();
-    const names = (station: StationId) => namesLed(then.names(station), lead);
+    const { text } = this.parts;
+    const names = (station: StationId) => text().names(then.names(station));
     const { route, reach, coverage } = drawing;
     const routeLine = routeTrack(index, route, theme);
     const reachStations = reachStops(index, names, reach);

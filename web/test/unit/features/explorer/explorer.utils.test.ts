@@ -1,8 +1,11 @@
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import type { PanelView } from '~/features/explorer/explorer.types';
 import {
   chromeOf,
+  mapPropsOf,
   openingSectionOf,
   openLineOf,
   openStationOf,
@@ -128,6 +131,29 @@ describe('ExplorerUtils', () => {
     test('opens on Plans with a plan shown, else on Lines', () => {
       expect(openingSectionOf(planId('extension'))).toBe('plans');
       expect(openingSectionOf(undefined)).toBe('lines');
+    });
+  });
+
+  describe('mapPropsOf', () => {
+    test("names each station on the map by its English name first, the city's own after it, as the site's pages do", () => {
+      const props = mapPropsOf({
+        facts: NetworkFacts.create(tinyNetwork()),
+        theme: 'dark',
+        viewMode: '2d',
+        stationNames: true,
+        trains: false,
+        streetNames: true,
+        arrival: null,
+        timeMode: 'timeline',
+        openStation: null,
+        openLine: null,
+        overlay: null,
+        boundary: null,
+        player: { speed: 1, camera: 'follow', minimap: false },
+        padding: { top: 0, right: 0, bottom: 0, left: 0 },
+        panelCover: 0,
+      });
+      expect(props.text.names({ name: 'D', otherNames: ['Д'] })).toEqual({ name: 'D', otherNames: ['Д'] });
     });
   });
 });

@@ -26,6 +26,8 @@ packages/renderer/
                             playback/player.service.test.ts plays every city's history and plans to their end
   test/support/             fakeMap, playback.utils.ts (a player wired as the map wires it, and what the map draws)
   test/bench/               a frame of the largest city kept, timed (`pnpm test-bench`)
+packages/core/
+  test/unit/                mirrors src/, as engine's: wording/names.utils.test.ts, which name leads
 packages/tooling/
   test/unit/lint/           mirrors src/lint/: each house rule's own cases (RuleTester)
   test/unit/data/<feature>/ mirrors src/data/<feature>/: boundary/, preview/ (a command each), and
@@ -36,7 +38,7 @@ web/test/unit/              mirrors web/src/ for its helpers (*.utils.ts), store
 web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, a file per surface: landing, explorer, overview)
 ```
 
-- `utils`, `parser`, `engine` and the renderer know no city: their tests use made-up networks (`tinyNetwork`),
+- `utils`, `parser`, `engine`, the renderer and `core` know no city: their tests use made-up networks (`tinyNetwork`),
   and none names one, in its code, comments or tests: ESLint fails any kept city's id or name, its network's
   (`house/unnamed-cities`). A check every city keeps runs over each, naming none (the parser's, that each reads;
   the engine's, that each plan builds; the renderer's, that each history and plan plays). The one place a city is

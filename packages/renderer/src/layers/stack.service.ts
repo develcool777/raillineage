@@ -1,6 +1,5 @@
-import type { NetworkEngine } from '@raillineage/engine/engine.service';
-import type { NameLead } from '@raillineage/engine/facts.types';
-import { namesLed } from '@raillineage/engine/names.utils';
+import { engineOf } from '@raillineage/engine/engine.utils';
+import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { LineId } from '@raillineage/parser/network.types';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { MotionLayer } from '../motion/motion.service';
@@ -8,6 +7,7 @@ import { CoverageLayer } from '../overlay/coverage.service';
 import { ReachLayer } from '../overlay/reach.service';
 import { RouteLayer } from '../overlay/route.service';
 import type { ShownAt } from '../playback/player.types';
+import type { MapText } from '../transitMap.types';
 import { basemapFont, recolorBasemap, showBasemapLabels } from './basemap.utils';
 import { BuildingsLayer } from './buildings.service';
 import type { MapLayer } from './layer.service';
@@ -45,7 +45,7 @@ export class MapLayers {
   /** The map they are drawn on. */
   private readonly map: MapLibreMap;
 
-  public constructor(map: MapLibreMap, engine: () => NetworkEngine, shown: () => ShownAt, lead: () => NameLead) {
+  public constructor(map: MapLibreMap, facts: () => NetworkFacts, shown: () => ShownAt, text: () => MapText) {
     this.map = map;
     this.network = new NetworkLayer(map);
     this.activeStep = new ActiveStepLayer(map);
@@ -55,12 +55,13 @@ export class MapLayers {
     this.reach = new ReachLayer(map);
     this.coverage = new CoverageLayer(map);
     this.buildings = new BuildingsLayer(map);
-    // Asked of the network drawn now: another has its own stations and lines.
+    // Asked of the network drawn now: another has its own stations and lines. A station's names are the
+    // facts' answer at the moment shown, or the one asked, as the app's text writes them.
     this.stations = new StationLayer(
       map,
-      station => engine().index.coordOf(station),
-      (station, moment = shown()) => namesLed(engine().timeline.names.ofStation(station, moment.cursor, moment.time), lead()),
-      (first, second) => engine().index.compareLines(first, second),
+      station => engineOf(facts()).index.coordOf(station),
+      (station, moment = shown()) => text().names(facts().namesAt(station, moment)),
+      (first, second) => engineOf(facts()).index.compareLines(first, second),
     );
   }
 
