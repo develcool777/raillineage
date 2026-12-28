@@ -6,7 +6,10 @@ traps. ESLint enforces the conventions (`pnpm eslint-check` must pass), each nam
 
 ## What this is
 
-A pnpm monorepo, a job to each part (`ARCHITECTURE.md`): `packages/utils` (helpers about nothing in
+A pnpm monorepo, a job to each part (`ARCHITECTURE.md`): `data/` (everything stored, and no code: every
+city's files in `cities/<country>/<city>/`, its network `<city>.json`, outline, story and pictures; the index
+of them, `cities/cities.json`; their licence, kind by kind; only the parser reads or writes them),
+`packages/utils` (helpers about nothing in
 rail, used by more than one package: dates, geometry, `required`; a helper is never copied, it moves
 here), `packages/parser` (the format and its door: `format/` its
 types, `validation/` the Zod shape and the checks between parts, `files/` where each of a city's files is
@@ -14,17 +17,16 @@ kept and the only code that reads or writes one, checked in Node, trusted in the
 plan on a network),
 `packages/network` (the facts: `NetworkFacts` for everyone, every answer about the network, its history
 and its plans; `NetworkEngine`, `engineOf(facts)`, the raw network the renderer plays and draws),
-`packages/renderer` (drawing: the MapLibre engine, `TransitMap`), `packages/data` (storage: every
-city's files in `cities/<country>/<city>/`, its network `<city>.json`, outline, story and pictures; the index
-of them, `cities/cities.json`; and the commands that keep them, a folder each in `src/`: `summary/`,
-`boundary/`, `preview/`), `packages/tooling` (the repo's own tools: `pnpm test-mutation`, and the house's typed lint rules),
+`packages/renderer` (drawing: the MapLibre engine, `TransitMap`), `packages/tooling` (the repo's own tools:
+`pnpm test-mutation`, the house's typed lint rules, and the commands that keep the data, a folder each in
+`src/data/`: `summary/`, `boundary/`, `preview/`),
 `packages/video` (videos of the app: `pnpm video:record <city>` records its video page frame by frame,
 on a clock only it moves, into an MP4 with ffmpeg, after a rehearsal that fetches every map tile the
 camera will look at into Chrome's own cache; it knows a page by its handle alone, which starts it, says
 when it is over, and says a frame is drawn, the map answering: the tiles in view, never motion, which
 stands still with the clock; what a video shows stays in `web`; `pnpm video:thumbnail <city> [--plan <id>]`
 takes a video's thumbnail, the explorer map only at 4K with its words over it, the network framed from
-`data`, the one thing `video` knows of a city; `pnpm video:youtube-check <video>` makes a recording's copy as
+`data/`, through the parser, the one thing `video` knows of a city; `pnpm video:youtube-check <video>` makes a recording's copy as
 YouTube streams it at 1080p and scores each frame against it, so a change to how a video looks is measured;
 `pnpm video:say "<sentence>"` says a sentence in the videos' voice, Kokoro run locally, as a recording says a page's
 sentences, each kept by its words in `.cache/voice/`) and `web` (the app: the Nuxt 4 + Nuxt UI
@@ -89,7 +91,7 @@ test.
 
 [docs/DATA.md](docs/DATA.md): a city's network as its source of truth (edited directly, never
 regenerated), what the parser holds its track, stations and plans to, hidden lines and networks, the
-dates a line comes apart that the network's city tests list, and its outline. Read it before editing anything in `packages/data/cities/`.
+dates a line comes apart that the network's city tests list, and its outline. Read it before editing anything in `data/cities/`.
 
 Before adding a city, auditing one, adding a plan, or acting on a report that a city's history is missing or wrong,
 invoke the `city-research` skill ([.claude/skills/city-research/](.claude/skills/city-research/SKILL.md)) and follow it:
@@ -106,8 +108,8 @@ physical checks (rivers, depth, gradient, depots) and the city's pace of buildin
   on 11 (`pnpm eslint-check` fails to start if not), or it needs a patch in `patches/`.
 - The required check on `main` is named `CI`: the gate job in `.github/workflows/test.yml` keeps that
   name. Requiring a job by its own name pins it: renamed, its check never reports again.
-- Run Prettier from the root: inside a package it misses the root's `.prettierignore` and rewrites the
-  cities' files, which keep a line per station and segment.
+- Run Prettier from the root: inside a folder (`data/`, a package) it misses the root's `.prettierignore` and
+  rewrites what it ignores, the cities' files among them, which keep a line per station and segment.
 - A city's page is published at its address with a slash (`/kyiv/`): a link or a navigation the app
   makes says it so, as the site redirects to it.
 

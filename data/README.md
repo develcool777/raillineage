@@ -1,28 +1,25 @@
-# @raillineage/data
+# The data
 
-Every city's files, grouped by country, their summaries, and the commands that keep them, with the
-commands' tests. Each command is a folder, `src/<feature>/`: a `cli.ts` that hands its arguments to the
-feature and says what it reports, a function in its utils (or a service where it holds state: the
-previews' Chrome), and one types and one constants file. A city is a folder, `cities/<country>/<city>/`: its network (`<city>.json`, its lines,
-stations, track and history), its outline and its pictures. Only the parser knows that layout, and
-only it reads or writes the files (`@raillineage/parser/stored.utils`): a command asks it for the cities
-and their files, checked, and writes what it makes through it, checked too, so nothing it writes is
-refused when it is read.
+Everything stored, in one place, and no code: every city's files, grouped by country, and the list of
+cities. A city is a folder, `cities/<country>/<city>/`: its network (`<city>.json`, its lines, stations,
+track, history and plans), its outline, its story and its pictures. Only the parser knows that layout, and
+only it reads or writes the files: in Node checked (`@raillineage/parser/stored.utils`), in the browser
+as the site serves them (`served.utils`), so the day they move elsewhere, the parser alone changes. The
+rules each file keeps are in [docs/DATA.md](../docs/DATA.md); its licence, by kind, in
+[LICENSE.md](LICENSE.md); the commands that keep them are the repo's tools (`pnpm data:summaries`,
+`data:boundary`, `data:previews`, in `packages/tooling/src/data/`).
 
 ```text
-packages/data/
+data/
+  LICENSE.md                             the licence of each kind of file below
   cities/
-    cities.json                          every city's summary: what the landing page shows of each
-    united-kingdom/london/london.json    a city's network, its source of truth
-    united-kingdom/london/london.boundary.json   its outline, which Coverage measures within
-    united-kingdom/london/london.dark.webp, london.light.webp, london.social.jpg   its pictures
+    cities.json                          every city's summary, in the menu's order, as the landing page lists it
+    united-kingdom/london/london.json    a city's network, its source of truth, written by hand
+    united-kingdom/london/london.boundary.json   its outline, which Coverage measures within, fetched
+    united-kingdom/london/london.story.json      its story, as its overview tells it, written by hand
+    united-kingdom/london/london.dark.webp, london.light.webp, london.social.jpg   its pictures, drawn
     ukraine/kyiv/kyiv.json
     …
-  src/city.utils.ts                      the cities a command is asked for: one, or every city kept
-  src/summary/                           pnpm data:summaries                    writeSummaries
-  src/boundary/                          pnpm data:boundary [city [relation]]   fetchBoundaries
-  src/preview/                           pnpm data:previews [city]              PreviewRenderer
-  test/unit/<feature>/                   mirrors src/<feature>/, and checks every city's files
 ```
 
 What each city's history holds is tested where it is read: the network's `test/cities/`
@@ -31,26 +28,28 @@ trains and its sums, and each city's own facts; the renderer's, every history an
 
 The site serves `cities/` as the parser keeps it, at `/data/`: `/data/united-kingdom/london/london.json`.
 
-## The summaries
+## The list of cities
 
 `cities/cities.json` sums up each city (its name and country, as its network's `meta` gives them; how
 many lines, stations and plans, when it opened), so the landing page needs one small file, not every
 network: it is built into the page, which is prerendered whole. It is also the site's one list of
 cities, in the order the menu shows them: grouped by country, the countries in the order they come.
 `pnpm data:summaries` rewrites it and keeps that order, a new city after the last of its country;
-to reorder, move a line. It counts each city as of `SUMMARY_DAY` (`src/summary/summary.constants.ts`),
-never the clock's day, so a date passing changes nothing: to count what has opened since, move that
-day on and run it again. A test fails while it is out of date.
+to reorder, move a line. It counts each city as of `SUMMARY_DAY`
+(`packages/tooling/src/data/summary/summary.constants.ts`), never the clock's day, so a date passing changes
+nothing: to count what has opened since, move that day on and run it again. A test fails while it is out of
+date.
 
-## The previews
+## The pictures
 
 Each city's card shows a picture of its network: the map's own basemap in the theme's colours, with
 today's track over it (a network never built: its first plan, dashed). `pnpm data:previews [city]`
-draws them, `<city>.dark.webp` and `<city>.light.webp` beside the network, in the Chrome installed on
-the machine (Playwright drives it) with the renderer's `BasemapStill`, in a page bundled from
-`src/preview/page.entry.ts`, which frames what it is given as the map frames a network; it needs the
-network for the basemap's tiles. Run it after changing a city's track or its lines' colours. The pictures are
-committed, as the networks are; a test fails while a city has none.
+draws them, `<city>.dark.webp` and `<city>.light.webp` beside the network, and its social card,
+`<city>.social.jpg`, the picture a link to its page shows, in the Chrome installed on the machine
+(Playwright drives it) with the renderer's `BasemapStill`, in a page bundled from
+`packages/tooling/src/data/preview/page.entry.ts`, which frames what it is given as the map frames a
+network; it needs the network for the basemap's tiles. Run it after changing a city's track or its lines'
+colours. The pictures are committed, as the networks are; a test fails while a city has none.
 
 ## A city's network
 

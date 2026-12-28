@@ -1,5 +1,5 @@
 import { required } from '@raillineage/utils/required.utils';
-import STORED_INDEX from '../../../data/cities/cities.json' with { type: 'json' };
+import STORED_INDEX from '../../../../data/cities/cities.json' with { type: 'json' };
 import type { CityBoundary } from '../format/boundary.types';
 import type { CityIndex } from '../format/cities.types';
 import type { Network } from '../format/network.types';
@@ -12,7 +12,7 @@ import { countryFolderOf, fileOf } from './files.utils.ts';
 // (`stored.utils`): trusted here. Parsing it again in a visitor's browser would take the largest city 110
 // to 160 ms and put Zod's 97 KB (gzipped) on every page, to catch nothing a build lets through.
 
-/** Every city, in the order the site lists them, as the site is built with the list: checked in CI (`readCityIndex`), trusted here. */
+/** Every city, in the order the site lists them, as the site is built with the list (bundled from `DATA_FOLDER`'s): checked in CI (`readCityIndex`), trusted here. */
 export const CITY_INDEX: CityIndex = STORED_INDEX;
 
 /**

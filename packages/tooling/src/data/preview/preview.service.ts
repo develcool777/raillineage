@@ -1,4 +1,5 @@
 import type { Theme } from '@raillineage/network/facts.types';
+import { LANDING_PICTURE_SIZE, LANDING_PICTURES, SOCIAL_CARD_SIZE } from '@raillineage/parser/files.constants';
 import type { StoredCity } from '@raillineage/parser/files.types';
 import { readNetwork, writePicture } from '@raillineage/parser/stored.utils';
 import type { StillRequest } from '@raillineage/renderer/basemapStill.types';
@@ -11,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { type Browser, chromium, type Page } from 'playwright-core';
 import type { Report } from '../city.types.ts';
 import { citiesNamed } from '../city.utils.ts';
-import { PREVIEW_SIZE, PREVIEW_THEMES, PREVIEW_TIMEOUT_MS, SOCIAL_SIZE, SOCIAL_THEME } from './preview.constants.ts';
+import { PREVIEW_TIMEOUT_MS, SOCIAL_THEME } from './preview.constants.ts';
 import type { PreviewOptions, PreviewWindow, Served } from './preview.types.ts';
 import { previewRequestOf } from './preview.utils.ts';
 
@@ -61,14 +62,14 @@ export class PreviewRenderer {
       await this.start();
       for (const city of chosen) {
         const network = readNetwork(city);
-        for (const theme of PREVIEW_THEMES) {
-          const request = previewRequestOf(network, theme, PREVIEW_SIZE);
+        for (const theme of LANDING_PICTURES) {
+          const request = previewRequestOf(network, theme, LANDING_PICTURE_SIZE);
           if (!request) continue;
           const picture = await this.render(theme, request);
           writePicture(city, theme, picture);
           this.report(`${city.id} ${theme}: ${Math.round(picture.length / 1024)} KB`);
         }
-        const social = previewRequestOf(network, SOCIAL_THEME, SOCIAL_SIZE);
+        const social = previewRequestOf(network, SOCIAL_THEME, SOCIAL_CARD_SIZE);
         if (!social) continue;
         const card = await this.render(SOCIAL_THEME, { ...social, format: 'image/jpeg' });
         writePicture(city, 'social', card);

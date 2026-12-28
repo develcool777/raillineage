@@ -1,12 +1,13 @@
+import { LANDING_PICTURE_SIZE, LANDING_PICTURES, SOCIAL_CARD_SIZE } from '@raillineage/parser/files.constants';
 import type { CityPicture, StoredCity } from '@raillineage/parser/files.types';
 import { fileOf } from '@raillineage/parser/files.utils';
 import { cityApart } from '@raillineage/parser/testing/folders';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
-import { PREVIEW_SIZE, PREVIEW_THEMES, SOCIAL_SIZE, SOCIAL_THEME } from '../../../src/preview/preview.constants.ts';
-import { PreviewRenderer } from '../../../src/preview/preview.service.ts';
-import { fakeBrowser } from '../../support/factories/fakeBrowser.utils.ts';
+import { SOCIAL_THEME } from '../../../../src/data/preview/preview.constants.ts';
+import { PreviewRenderer } from '../../../../src/data/preview/preview.service.ts';
+import { fakeBrowser } from '../../../support/factories/fakeBrowser.utils.ts';
 
 describe('PreviewRenderer', () => {
   /**
@@ -46,11 +47,11 @@ describe('PreviewRenderer', () => {
       await new PreviewRenderer({ launch: browser.launch, report: said }).drawCities([city]);
       expect(said).toHaveBeenCalledWith(expect.stringMatching(/^kyiv dark: \d+ KB$/));
       expect(browser.drawn.map(({ theme, request }) => [theme, request.width, request.format])).toEqual([
-        ...PREVIEW_THEMES.map(theme => [theme, PREVIEW_SIZE.width, undefined]),
-        [SOCIAL_THEME, SOCIAL_SIZE.width, 'image/jpeg'],
+        ...LANDING_PICTURES.map(theme => [theme, LANDING_PICTURE_SIZE.width, undefined]),
+        [SOCIAL_THEME, SOCIAL_CARD_SIZE.width, 'image/jpeg'],
       ]);
-      for (const theme of PREVIEW_THEMES) expect(writtenOf(city, theme)).toBe(`${theme} ${PREVIEW_SIZE.width}`);
-      expect(writtenOf(city, 'social')).toBe(`${SOCIAL_THEME} ${SOCIAL_SIZE.width}`);
+      for (const theme of LANDING_PICTURES) expect(writtenOf(city, theme)).toBe(`${theme} ${LANDING_PICTURE_SIZE.width}`);
+      expect(writtenOf(city, 'social')).toBe(`${SOCIAL_THEME} ${SOCIAL_CARD_SIZE.width}`);
       expect(browser.isClosed()).toBe(true);
     });
 

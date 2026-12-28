@@ -11,7 +11,6 @@ const PROJECT = ['src/**/*.ts', 'test/**/*.ts'];
 export default {
   workspaces: {
     '.': { entry: ['vitest.shared.ts'], project: ['vitest.*.ts', 'eslint/*.js'] },
-    'packages/data': { entry: ['src/*/cli.ts', 'src/*/*.entry.ts', TESTS], project: PROJECT },
     'packages/utils': { entry: [TESTS], project: PROJECT },
     'packages/parser': { entry: [TESTS], project: PROJECT },
     'packages/network': { entry: [TESTS], project: PROJECT },
@@ -23,6 +22,6 @@ export default {
       ignoreDependencies: ['@iconify-json/lucide', 'vue-tsc'],
     },
     'packages/video': { entry: ['src/*/cli.ts', TESTS], project: PROJECT },
-    'packages/tooling': { entry: ['src/cli.*.ts', TESTS], project: PROJECT },
+    'packages/tooling': { entry: ['src/cli.*.ts', 'src/data/*/cli.ts', 'src/data/*/*.entry.ts', TESTS], project: PROJECT },
   },
 };

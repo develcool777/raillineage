@@ -1,9 +1,9 @@
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { Theme } from '@raillineage/network/facts.types';
+import type { PictureSize } from '@raillineage/parser/files.types';
 import type { Network } from '@raillineage/parser/network.types';
 import type { StillRequest, StillTrack } from '@raillineage/renderer/basemapStill.types';
 import { MAX_PREVIEW_ZOOM, PREVIEW_PADDING } from './preview.constants.ts';
-import type { PreviewSize } from './preview.types.ts';
 
 /**
  * What a preview draws of a network: its sketch (`NetworkFacts.sketch`), each line in the theme's
@@ -26,7 +26,7 @@ export const previewTrackOf = (network: Network, theme: Theme): StillTrack[] =>
  * @param size - The preview's size, in CSS pixels.
  * @returns The request, or `null` for a network with no track to show.
  */
-export const previewRequestOf = (network: Network, theme: Theme, size: PreviewSize): StillRequest | null => {
+export const previewRequestOf = (network: Network, theme: Theme, size: PictureSize): StillRequest | null => {
   const track = previewTrackOf(network, theme);
   const points = track.flatMap(line => line.paths.flat());
   if (points.length === 0) return null;

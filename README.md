@@ -31,7 +31,7 @@ pnpm --filter @raillineage/web test-e2e   # the built site in Chromium (Playwrig
 pnpm test-mutation packages/parser   # Stryker: which deliberate bugs the folder's tests miss (no folder: the list, with scores)
 pnpm test-bench          # how long opening London, a route, coverage and a frame take, beside the last run
 
-pnpm data:summaries  # sum up every city into cities/cities.json, the landing page's list
+pnpm data:summaries  # sum up every city into data/cities/cities.json, the landing page's list
 pnpm data:previews london  # draw its card's pictures (needs Chrome)
 pnpm data:boundary london  # fetch its outline from OpenStreetMap again; add a relation id for a new city
 
@@ -58,10 +58,14 @@ pnpm video:say "Line D runs south."  # a sentence in the videos' voice (Kokoro, 
 
 ## How it's built
 
-A pnpm workspace of TypeScript packages; every package keeps its tests beside its code.
+A pnpm workspace of TypeScript packages, each keeping its tests beside its code, and the data they read,
+stored at the root in `data/`.
 
 ```text
 raillineage/
+├── data/            everything stored, no code: every city's files, by country (cities/<country>/<city>/:
+│                    its network, outline, story and pictures), the list of cities (cities/cities.json),
+│                    and their licence; only the parser reads or writes them
 ├── packages/
 │   ├── utils/       helpers about nothing in rail, each written once: dates, geometry, lists, required
 │   ├── parser/      the Network format every city's network is in: format/ (its types), validation/ (the Zod
@@ -69,9 +73,8 @@ raillineage/
 │   ├── network/     the facts: NetworkFacts, every answer about a network, its history and its plans;
 │   │                its city tests (test/cities/), each city's own facts and what every city holds
 │   ├── renderer/    the engine, TransitMap: draws a network on MapLibre and plays its history; no UI
-│   ├── data/        every city's network, by country (cities/<country>/<city>/), their summaries
-│   │                (cities/cities.json) and pnpm data:summaries
-│   ├── tooling/     the repo's own tools: the house's lint rules, pnpm test-mutation
+│   ├── tooling/     the repo's own tools: the house's lint rules, pnpm test-mutation, and the data's
+│   │                commands (pnpm data:summaries, data:boundary, data:previews)
 │   └── video/       videos of the app: pnpm video:record, a page recorded frame by frame into an MP4;
 │                    pnpm video:thumbnail, the picture a video's thumbnail is made on;
 │                    pnpm video:youtube-check, a recording as YouTube streams it at 1080p;
@@ -81,8 +84,9 @@ raillineage/
 └── .github/         CI (checks on every pull request) and the Cloudflare deploy
 ````
 
-A city's network flows one way: `data` → `parser` validates it → `renderer` draws it → `web` puts
-controls around it. The landing page reads only the small index; a city's page loads its own network.
+A city's network flows one way: `data/` → `parser` reads and checks it → `network` answers about it →
+`renderer` draws it → `web` puts controls around it. The landing page reads only the small index; a city's
+page loads its own network.
 
 | What         | Used                                                                         |
 | ------------ | ---------------------------------------------------------------------------- |
@@ -95,12 +99,14 @@ More: [ARCHITECTURE.md](ARCHITECTURE.md) (the parts and the contract between the
 [docs/CONVENTIONS.md](docs/CONVENTIONS.md) (how the code is written), [docs/TESTING.md](docs/TESTING.md)
 and [docs/DATA.md](docs/DATA.md); and each package's README: [utils](packages/utils/_README.md) (the helpers), [parser](packages/parser/_README.md) (the format and its doors),
 [network](packages/network/_README.md) (the facts, steps and cursors),
-[renderer](packages/renderer/_README.md) (frames), [data](packages/data/README.md) (each city and its
-commands), [tooling](packages/tooling/_README.md) (the house's lint rules, mutation testing) and
-[video](packages/video/_README.md) (recording).
+[renderer](packages/renderer/_README.md) (frames), [tooling](packages/tooling/_README.md) (the house's lint
+rules, mutation testing, the data's commands) and [video](packages/video/_README.md) (recording); and the
+data's, [data/README.md](data/README.md) (each city's files).
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The datasets in `packages/data/cities/` are derived from
-OpenStreetMap and are under the [Open Database Licence](packages/data/LICENSE.md),
-© OpenStreetMap contributors.
+The code is under the [MIT licence](LICENSE). The data in `data/` is under the terms
+[data/LICENSE.md](data/LICENSE.md) gives each kind: the networks, the list of cities and the outlines are
+derived from OpenStreetMap and are under the Open Database Licence, © OpenStreetMap contributors; the
+stories and the pictures are our own, all rights reserved, the pictures crediting OpenFreeMap, OpenMapTiles
+and OpenStreetMap, whose map and data they draw.

@@ -97,7 +97,7 @@ export const mirroredTests = createRule({
  * What names one of a city's files or the folder they are kept in: a city file's ending, the list of
  * cities, the data's folder.
  */
-const DATA_FILE = /\.(?:boundary|story)\.json|\.(?:dark|light)\.webp|\.social\.jpg|\bcities\.json|^(?:\.{1,2}\/)*cities\/$|\bpackages\/data\/cities\b/;
+const DATA_FILE = /\.(?:boundary|story)\.json|\.(?:dark|light)\.webp|\.social\.jpg|\bcities\.json|^(?:\.{1,2}\/)*cities\/$|\bdata\/cities\b/;
 
 /**
  * A city's files are named by the parser alone, which knows where each is kept and is the one to read and

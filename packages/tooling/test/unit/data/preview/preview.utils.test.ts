@@ -1,10 +1,11 @@
+import { LANDING_PICTURE_SIZE, LANDING_PICTURES } from '@raillineage/parser/files.constants';
 import { fileOf } from '@raillineage/parser/files.utils';
 import { readNetwork, storedCities, storedCity } from '@raillineage/parser/stored.utils';
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { MAX_PREVIEW_ZOOM, PREVIEW_PADDING, PREVIEW_SIZE, PREVIEW_THEMES } from '../../../src/preview/preview.constants.ts';
-import { previewRequestOf, previewTrackOf } from '../../../src/preview/preview.utils.ts';
+import { MAX_PREVIEW_ZOOM, PREVIEW_PADDING } from '../../../../src/data/preview/preview.constants.ts';
+import { previewRequestOf, previewTrackOf } from '../../../../src/data/preview/preview.utils.ts';
 
 /**
  * A city's network, by its id.
@@ -35,20 +36,20 @@ describe('PreviewUtils', () => {
 
   describe('previewRequestOf', () => {
     test('frames the track at the preview size', () => {
-      const request = previewRequestOf(networkOf('kyiv'), 'dark', PREVIEW_SIZE);
-      expect(request).toMatchObject({ ...PREVIEW_SIZE, padding: PREVIEW_PADDING, maxZoom: MAX_PREVIEW_ZOOM });
+      const request = previewRequestOf(networkOf('kyiv'), 'dark', LANDING_PICTURE_SIZE);
+      expect(request).toMatchObject({ ...LANDING_PICTURE_SIZE, padding: PREVIEW_PADDING, maxZoom: MAX_PREVIEW_ZOOM });
       expect(request?.points).toEqual(request?.track?.flatMap(line => line.paths.flat()));
     });
 
     test('asks for no picture of a network with no track', () => {
       const kyiv = networkOf('kyiv');
-      expect(previewRequestOf({ ...kyiv, lines: {}, stations: {}, segments: [], plans: {} }, 'dark', PREVIEW_SIZE)).toBeNull();
+      expect(previewRequestOf({ ...kyiv, lines: {}, stations: {}, segments: [], plans: {} }, 'dark', LANDING_PICTURE_SIZE)).toBeNull();
     });
   });
 
   describe('every city', () => {
     test.each(storedCities())('$id has its pictures drawn, a preview in every theme and its social card (pnpm data:previews <city>)', city => {
-      for (const picture of [...PREVIEW_THEMES, 'social' as const]) {
+      for (const picture of [...LANDING_PICTURES, 'social' as const]) {
         const file = fileOf(city, picture);
         expect(statSync(join(city.root, file), { throwIfNoEntry: false })?.size ?? 0, file).toBeGreaterThan(2048);
       }

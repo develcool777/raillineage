@@ -22,8 +22,8 @@
                     :light="`${baseURL}${servedAddressOf(city, 'light')}`"
                     :dark="`${baseURL}${servedAddressOf(city, 'dark')}`"
                     :alt="`Map of the ${cityName} network`"
-                    :width="PREVIEW_SIZE.width"
-                    :height="PREVIEW_SIZE.height"
+                    :width="LANDING_PICTURE_SIZE.width"
+                    :height="LANDING_PICTURE_SIZE.height"
                     class="w-full rounded-lg" />
                   <figcaption class="text-muted text-center text-sm">
                     {{ entry.planOnly ? `${cityName}'s first plan, as it would run` : `${cityName}'s network today` }}
@@ -102,7 +102,7 @@
 </template>
 
 <script setup lang="ts">
-  import { PREVIEW_SIZE } from '@raillineage/data/preview.constants';
+  import { LANDING_PICTURE_SIZE } from '@raillineage/parser/files.constants';
   import { servedAddressOf } from '@raillineage/parser/served.utils';
   import { required } from '@raillineage/utils/required.utils';
   import { ref } from 'vue';

@@ -17,8 +17,8 @@
         :dark="servedAddressOf(city, 'dark')"
         :alt="`Map of the ${name} network`"
         class="h-42.5 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-        :width="PREVIEW_SIZE.width"
-        :height="PREVIEW_SIZE.height"
+        :width="LANDING_PICTURE_SIZE.width"
+        :height="LANDING_PICTURE_SIZE.height"
         loading="lazy"
         :fetchpriority="preload ? 'high' : 'auto'"
         decoding="async" />
@@ -58,8 +58,8 @@
 </template>
 
 <script setup lang="ts">
-  import { PREVIEW_SIZE, PREVIEW_THEMES } from '@raillineage/data/preview.constants';
   import type { CityIndexEntry } from '@raillineage/parser/cityIndex.types';
+  import { LANDING_PICTURE_SIZE, LANDING_PICTURES } from '@raillineage/parser/files.constants';
   import { servedAddressOf } from '@raillineage/parser/served.utils';
   import { computed } from 'vue';
   import { useHead } from '#imports';
@@ -80,7 +80,7 @@
   // unless the visitor picked the other: a preload says which by its media query, where an eager image cannot.
   useHead(() => ({
     link: props.preload
-      ? PREVIEW_THEMES.map(theme => ({
+      ? LANDING_PICTURES.map(theme => ({
           key: `preview-${props.city}-${theme}`,
           rel: 'preload',
           as: 'image',

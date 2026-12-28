@@ -12,8 +12,14 @@ export type StoredCity = CityFolder & {
   root: string;
 };
 
+/** A city's pictures on the landing page, one a theme: its card shows the one in the page's. */
+export type LandingPicture = 'dark' | 'light';
+
 /** A city's pictures, drawn from its network: the landing's, dark and light, and its social card. */
-export type CityPicture = 'dark' | 'light' | 'social';
+export type CityPicture = LandingPicture | 'social';
+
+/** A picture's size, CSS pixels: the room the site lays it out in, drawn at the map's still pixel ratio. */
+export type PictureSize = { width: number; height: number };
 
 /** Each file a city keeps, by what it holds: its network, its outline, its story, its pictures. */
 export type CityFile = 'network' | 'boundary' | 'story' | CityPicture;

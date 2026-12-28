@@ -2,7 +2,7 @@
 
 A city's network through time, and every fact about it: what it is and was on any date, its lines,
 stations, routes, how far one gets, how much of the city is near a station, how it grew, and each
-change in words. Pure: no map, no clock; the renderer, the app, `packages/data` and the tests all ask
+change in words. Pure: no map, no clock; the renderer, the app, the data's commands and the tests all ask
 it (`../../ARCHITECTURE.md`).
 
 ```ts
@@ -41,7 +41,7 @@ facts.coverage(boundary).stationsHeld(); // the share of its stations the outlin
 
 Behind it is `NetworkEngine` (`engineOf(facts)`; `engine.service`, `engine.types`, `engine.utils`): the
 index, the timeline and each opening's `growths`, the range. It is the raw network the renderer plays and
-draws, and nothing else's: `web`, `data` and `video` cannot import it (ESLint), and that import is the only way to it.
+draws, and nothing else's: `web`, `tooling` and `video` cannot import it (ESLint), and that import is the only way to it.
 What no fact says (where a line's track holds together past a junction its trains pass) is tested here, from
 within: `test/cities/` holds each city kept, the one place a package beneath the data names a city, its own
 facts (its closures, its renames, its trains' real times) in a test of its own and what every city holds

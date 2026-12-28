@@ -152,9 +152,9 @@ export const javascriptConfig = [
       'unicorn/prefer-simple-condition-first': 'off',
     },
   },
-  // The data and video commands drive one browser page, or a service that asks for a pause between
+  // The data's commands and the video's drive one browser page, or a service that asks for a pause between
   // requests, and a recorder steps its page a frame at a time: their awaits wait in turn on purpose.
-  { files: ['packages/{data,video}/src/**/*.ts'], rules: { 'no-await-in-loop': 'off' } },
+  { files: ['packages/tooling/src/data/**/*.ts', 'packages/video/src/**/*.ts'], rules: { 'no-await-in-loop': 'off' } },
   // A command says what it did on the console, a feature through what the command gives it (`report`);
   // and the test setup watches it, failing a test that warns.
   { files: [...CLI_FILES, 'vitest.setup.ts'], rules: { 'no-console': 'off' } },

@@ -1,14 +1,4 @@
 {
-  "packages/data/src": [
-    {
-      "date": "2026-10-31",
-      "score": 59.7,
-      "killed": 222,
-      "survived": 45,
-      "noCoverage": 105,
-      "fresh": false
-    }
-  ],
   "packages/parser/src": [
     {
       "date": "2026-10-31",
@@ -154,6 +144,16 @@
       "killed": 121,
       "survived": 0,
       "noCoverage": 0,
+      "fresh": false
+    }
+  ],
+  "packages/tooling/src/data": [
+    {
+      "date": "2026-10-31",
+      "score": 59.7,
+      "killed": 222,
+      "survived": 45,
+      "noCoverage": 105,
       "fresh": false
     }
   ]

@@ -1,4 +1,4 @@
-import type { CityFile } from './files.types';
+import type { CityFile, LandingPicture, PictureSize } from './files.types';
 
 /** How each of a city's files is named: the city's id, then this (`<city>.json`, `<city>.boundary.json`, `<city>.dark.webp`). */
 export const FILE_ENDINGS: Readonly<Record<CityFile, string>> = {
@@ -9,6 +9,15 @@ export const FILE_ENDINGS: Readonly<Record<CityFile, string>> = {
   light: '.light.webp',
   social: '.social.jpg',
 };
+
+/** A city's pictures on the landing page, one a theme, each drawn in its own. */
+export const LANDING_PICTURES: readonly LandingPicture[] = ['dark', 'light'];
+
+/** A landing picture's size, CSS pixels: a city card's picture, a little wider than most cards, which crop it. */
+export const LANDING_PICTURE_SIZE: PictureSize = { width: 400, height: 170 };
+
+/** A social card's size, CSS pixels: drawn at twice that, 1200 × 630, as link previews want. */
+export const SOCIAL_CARD_SIZE: PictureSize = { width: 600, height: 315 };
 
 /** The list of cities, beside the countries' folders. */
 export const CITY_INDEX_FILE = 'cities.json';
