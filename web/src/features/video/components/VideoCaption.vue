@@ -9,7 +9,8 @@
 </template>
 
 <script setup lang="ts">
-  import type { NamedChange, CaptionSize } from '~/utils/changes.types';
+  import type { NamedChange } from '@raillineage/core/changes.types';
+  import type { CaptionSize } from '~/utils/changes.types';
 
   defineProps<{
     /** The change. */

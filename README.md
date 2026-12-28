@@ -73,7 +73,8 @@ raillineage/
 │   │                its city tests (test/cities/), each city's own facts and what every city holds
 │   ├── renderer/    the engine, TransitMap: draws a network on MapLibre and plays its history; no UI,
 │   │                and its words the app's
-│   ├── core/        what both apps are built on: so far the wording of which name leads, and the map's text
+│   ├── core/        what both apps are built on: so far the wording (which name leads, each change said,
+│   │                the map's sentences, counts, dates and durations)
 │   ├── tooling/     the repo's own tools: the house's lint rules, pnpm test-mutation, and the data's
 │   │                commands (pnpm data:boundary, data:previews)
 │   └── video/       videos of the app: pnpm video:record, a page recorded frame by frame into an MP4;

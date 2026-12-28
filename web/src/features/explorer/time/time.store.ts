@@ -1,3 +1,4 @@
+import { namedChangeOf } from '@raillineage/core/changes.utils';
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { ChangeInfo, Moment, Playhead } from '@raillineage/engine/facts.types';
 import type { TimeState } from '@raillineage/renderer/transitMap.types';
@@ -13,7 +14,6 @@ import { useMapStore } from '~/features/explorer/map/map.store';
 import { useNetworkStore } from '~/features/explorer/network.store';
 import { DEFAULT_PLAYER } from '~/features/explorer/time/time.constants';
 import type { TimelineTarget } from '~/features/explorer/time/timeline.types';
-import { namedChangeOf } from '~/utils/changes.utils';
 import { PAGE_NAME_LEAD } from '~/utils/stationNames.constants';
 
 /**

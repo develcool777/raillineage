@@ -9,33 +9,38 @@ moves what it settles into this file; until a step lands, this file describes th
 
 ## The packages: one job each
 
-| Package    | Job                                                                                          | Depends on                                     |
-| ---------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `utils`    | **Helpers about nothing in rail**: dates, geometry, `required`, lists                        | —                                              |
-| `parser`   | **The format and its door**: the files' types, their checks, where each is kept              | utils                                          |
-| `engine`   | **The facts**: the network through time, and every number and answer about it                | utils, parser                                  |
-| `renderer` | **Drawing**: a network on a map, and playing its history                                     | utils, engine, parser, MapLibre                |
-| `core`     | **What both apps are built on**: so far, the wording of which name leads, and the map's text | engine, renderer                               |
-| `web`      | **The app**: what is open, the layout, how numbers and dates are written                     | all of them                                    |
-| `video`    | **Videos of the app**: a page of it recorded frame by frame, as an MP4                       | utils, parser (a thumbnail's framing)          |
-| `tooling`  | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands              | utils, parser, engine, renderer (its commands) |
+| Package    | Job                                                                                                                                   | Depends on                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `utils`    | **Helpers about nothing in rail**: dates, geometry, `required`, lists                                                                 | —                                              |
+| `parser`   | **The format and its door**: the files' types, their checks, where each is kept                                                       | utils                                          |
+| `engine`   | **The facts**: the network through time, and every number and answer about it                                                         | utils, parser                                  |
+| `renderer` | **Drawing**: a network on a map, and playing its history                                                                              | utils, engine, parser, MapLibre                |
+| `core`     | **What both apps are built on**: so far, the wording: which name leads, the changes, the map's sentences, counts, dates and durations | utils, parser, engine, renderer                |
+| `web`      | **The app**: what is open, the layout, how its pages present the facts                                                                | all of them                                    |
+| `video`    | **Videos of the app**: a page of it recorded frame by frame, as an MP4                                                                | utils, parser (a thumbnail's framing)          |
+| `tooling`  | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                       | utils, parser, engine, renderer (its commands) |
 
 - **`data/` holds everything stored, and no code.** Every city's files and the list of cities, at the root,
   beside the packages, not one of them: the parser alone reads or writes them (`house/data-files`), so the
   day they move to a backend, the parser's readers and writers change and nothing above them does.
 - **A fact is asked of `engine`, never worked out where it is needed.** A count, a length, a
-  station's neighbours, a route, a caption, what a plan adds: `web` and the data's commands ask `engine`. What
-  stays in `web` is presentation: formatting, grouping a list A to Z, the search.
+  station's neighbours, a route, a change in the history, what a plan adds: `web` and the data's commands ask
+  `engine`, which gives each in facts and says none (`core` does). What stays in `web` is presentation:
+  formatting, grouping a list A to Z, the search.
 - **`parser` holds the format and the door to the files, and nothing else.** It alone knows where each of a
   city's files is kept (`files/`), and it is the only code that reads or writes one: the commands, every
   test, the video's thumbnail and the site's build ask it. Building a plan stays in it: its validation
   builds every plan to check it fits, so `engine` cannot hold it without a cycle.
 - **`renderer` draws and plays, and knows nothing it can ask `engine`.** The words it draws are the app's
-  (`MapProps.text`): it names a station by its names as the facts answer them, worded as the app's text says.
+  (`MapProps.text`): it names a station by its names as the facts answer them, and says what a station is, a
+  closed stretch's pill, a station's card and a reach's times in the text's sentences, of the facts it has.
 - **`core` says what both apps write, and takes nothing of Nuxt.** So far, which of a station's, a line's or a
-  plan's names leads (`namesLed`, for the lead each page gives, `NameLead`) and the words a map draws
-  (`mapTextOf`, given to it as its `text`); the rest of the wording, the clock and the Vue both apps share come
-  to it step by step (`docs/REDESIGN.md`). Each of its modules imports what it uses, so it runs under Nuxt
+  plan's names leads (`namesLed`, for the lead each page gives, `NameLead`); each change in the history, said
+  of the facts the engine gives (`namedChangeOf`: what happened, to what, how long; its heading and its
+  caption's words); the words a map draws (`mapTextOf`, given to it as its `text`: names, a station's status
+  and card, a closed stretch's pill, a reach's times); and how counts, dates and durations are written
+  (`counted`, `formatDay`, `durationSaid`, `formatMinutes`). The rest of the wording, the clock and the Vue
+  both apps share come to it step by step (`docs/REDESIGN.md`). Each of its modules imports what it uses, so it runs under Nuxt
   and plain Vite alike: ESLint keeps out Nuxt (`#imports`, its modules), MapLibre and `NetworkEngine`.
 - **`video` records, and knows nothing of what it records.** It takes a page of the app by its address,
   on a clock it moves a frame at a time; what a video shows is the app's, in `web`. The two meet on
@@ -52,7 +57,8 @@ moves what it settles into this file; until a step lands, this file describes th
   the city's network through the parser (with a plan built by it) to frame it, and nothing more.
 - **A helper used in two packages lives once, in `utils`, the bottom of the stack.** Never a copy: a
   date, a distance, a bounding box, `clamp`, `pushTo`, `required`, and the coordinate and date types.
-  Within one package, one helper too: the app's counts and numbers are `web/src/utils/format.utils.ts`.
+  Within one package, one helper too; and what both apps write is written once, in `core`: counts, dates
+  and durations are its `wording/` (`counted`, `formatDay`, `durationSaid`), never again in `web`.
 
 ## `engine`: the facts
 
@@ -154,7 +160,8 @@ engine's `NetworkFacts`. A feature picks its channel by what it is.
 
 ### Props: `update(props: Partial<MapProps>)`
 
-`facts`, `text` (the words it draws, the app's: each station's names as its labels show them, `MapText`),
+`facts`, `text` (the words it draws, the app's, `MapText`: each station's names as its labels show them, and
+its sentences: a station's status and card, a closed stretch's pill, a reach's times),
 `arrival` (where the map stands on a network as it is given it), `padding`, `cover`, `theme`,
 `viewMode`, `stationLabels`, `streetLabels`, `boldPlans`, `trains`, `focusedLines`, `speed`, `camera`,
 `drift` (in 3D, the camera turning slowly while nothing else moves it), `boundary`,
@@ -260,7 +267,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 
 ## Where a change goes
 
-- **A fact is `engine`'s.** A count, a length, a station's neighbours, a route, a caption: a method
+- **A fact is `engine`'s.** A count, a length, a station's neighbours, a route, a change: a method
   on `NetworkFacts` (or the `FactsAt` its `asOf` gives, `facts/moment.service.ts`), tested in `packages/engine`; `web` and the data's
   commands ask it, never work it out, and never import its `engine.*` (`NetworkEngine`, `engineOf`, ESLint), which is the
   renderer's: the engine's own tests read the raw network from within, its city tests among them.
@@ -274,11 +281,14 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   lead the page gives: English on the explorer and the overview (`PAGE_NAME_LEAD`), the city's own in a video
   (`VIDEO_NAME_LEAD`), its captions, panels, plan cards and map alike. The map words the names it asks of the
   facts as the page's text says (`MapProps.text`, made by `core`'s `mapTextOf`: `EXPLORER_MAP_TEXT`,
-  `VIDEO_MAP_TEXT`). `web` keeps presentation: formatting, grouping, the search.
+  `VIDEO_MAP_TEXT`). No answer says a change either: it gives what the change did, to what, and what else is
+  so of it (`ChangeInfo`: an extension or not, the whole line or not, until and since when, its other lines),
+  and `core` says it (`namedChangeOf`), the same in a list, a panel and a caption. `web` keeps presentation:
+  formatting, grouping, the search.
 - **The renderer has no UI and no facts.** Controls, captions and panels are Nuxt UI components in
   `web`; the renderer takes props, commands and listeners (`transitMap.types.ts`, `ARCHITECTURE.md`)
-  and never imports Vue. A setting it shows is a prop, never a `setX` method, and the names it draws are
-  worded by the app's text (`MapProps.text`).
+  and never imports Vue. A setting it shows is a prop, never a `setX` method, and the names and sentences it
+  draws are the app's text (`MapProps.text`).
 - **Pure first.** All of `packages/engine`, the renderer's player, `steps/` and every `*.utils.ts`
   take no map: keep new logic there and test it (docs/TESTING.md). A layer
   group is tested on the stand-in map (`test/support/factories/fakeMap.utils.ts`), which refuses what
@@ -360,22 +370,22 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 
 ## Ownership
 
-| Fact                                               | Owner                            | Others                               |
-| -------------------------------------------------- | -------------------------------- | ------------------------------------ |
-| The network, its plans, its history, every answer  | `NetworkFacts` (`engine`)        | —                                    |
-| Which of a name leads, the words the map draws     | `core` (`namesLed`, `mapTextOf`) | each page: its lead                  |
-| The clock, the cursor, playing, the step playing   | `Player` (`renderer`)            | time's store: a copy, `time`, `step` |
-| How the map is set (`MapProps`)                    | the explorer's store (`web`)     | `TransitMap`: the props last applied |
-| The camera between commands                        | MapLibre, and the user's hand    | the map store: a copy, `view`        |
-| What is open: tabs, panels, dialogs, the time card | the explorer's and time's        | the address                          |
+| Fact                                                                                  | Owner                                             | Others                               |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------ |
+| The network, its plans, its history, every answer                                     | `NetworkFacts` (`engine`)                         | —                                    |
+| Which of a name leads; a change, a station and the map said; counts, dates, durations | `core` (`namesLed`, `namedChangeOf`, `mapTextOf`) | each page: its lead                  |
+| The clock, the cursor, playing, the step playing                                      | `Player` (`renderer`)                             | time's store: a copy, `time`, `step` |
+| How the map is set (`MapProps`)                                                       | the explorer's store (`web`)                      | `TransitMap`: the props last applied |
+| The camera between commands                                                           | MapLibre, and the user's hand                     | the map store: a copy, `view`        |
+| What is open: tabs, panels, dialogs, the time card                                    | the explorer's and time's                         | the address                          |
 
 ## Adding a feature
 
-| You want                                    | Do                                                                                                                                                                                            | Never                                             |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| A number, a list, an answer about a network | a method on `NetworkFacts` (or `asOf`), tested in `engine`                                                                                                                                    | working it out in `web` or a command              |
-| A setting the user sees on the map          | a field in `MapProps`, its effect in `TransitMap`, a test; in the explorer store's `mapPropsOf`                                                                                               | a `setX` method; a watcher in the app             |
-| A new way to move through time              | a `Player` command, then a `TransitMap` command over it, a store action                                                                                                                       | the app driving the clock                         |
-| Something drawn over the network            | a kind of `OverlayRequest`/`OverlayResult`, in `OverlayController`                                                                                                                            | a layer the app shows and hides by hand           |
-| A new kind of change in the history         | `engine`: its step in the timeline and its caption; `renderer`: its row in `CHANGE_PLAYS` and a case in `StepAnimation` (what it frames, what it asks of the network under it, what it draws) | a branch in the player, the frame or the snapshot |
-| Something a button opens or sets            | state and an action in the store; the button calls the action                                                                                                                                 | a ref in a component that another part reads      |
+| You want                                    | Do                                                                                                                                                                                                                                                                                              | Never                                             |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| A number, a list, an answer about a network | a method on `NetworkFacts` (or `asOf`), tested in `engine`                                                                                                                                                                                                                                      | working it out in `web` or a command              |
+| A setting the user sees on the map          | a field in `MapProps`, its effect in `TransitMap`, a test; in the explorer store's `mapPropsOf`                                                                                                                                                                                                 | a `setX` method; a watcher in the app             |
+| A new way to move through time              | a `Player` command, then a `TransitMap` command over it, a store action                                                                                                                                                                                                                         | the app driving the clock                         |
+| Something drawn over the network            | a kind of `OverlayRequest`/`OverlayResult`, in `OverlayController`                                                                                                                                                                                                                              | a layer the app shows and hides by hand           |
+| A new kind of change in the history         | `engine`: its step in the timeline and its facts (`changeOf`); `core`: how it is said (`namedChangeOf`, and `stationChangeSaid` for a station's own); `renderer`: its row in `CHANGE_PLAYS` and a case in `StepAnimation` (what it frames, what it asks of the network under it, what it draws) | a branch in the player, the frame or the snapshot |
+| Something a button opens or sets            | state and an action in the store; the button calls the action                                                                                                                                                                                                                                   | a ref in a component that another part reads      |

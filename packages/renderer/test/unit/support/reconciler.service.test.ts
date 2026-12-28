@@ -5,10 +5,10 @@ import { describe, expect, test } from 'vitest';
 import { PropsReconciler, stateChanges } from '../../../src/support/reconciler.service';
 import { DEFAULT_MAP_PROPS } from '../../../src/transitMap.constants';
 import type { MapProps } from '../../../src/transitMap.types';
-import { NAMES_AS_GIVEN } from '../../support/text.constants';
+import { PLAIN_TEXT } from '../../support/text.constants';
 
 /** The defaults, on the tiny network: the network first and its words last, as the map orders them. */
-const PROPS: MapProps = { facts: NetworkFacts.create(tinyNetwork()), ...DEFAULT_MAP_PROPS, text: NAMES_AS_GIVEN };
+const PROPS: MapProps = { facts: NetworkFacts.create(tinyNetwork()), ...DEFAULT_MAP_PROPS, text: PLAIN_TEXT };
 
 /**
  * A reconciler whose effects say which props they ran for.

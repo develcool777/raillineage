@@ -11,7 +11,7 @@ import { DEFAULT_MAP_PROPS } from '../../../src/transitMap.constants';
 import type { MapProps } from '../../../src/transitMap.types';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { LAND_LAYER } from '../../support/fakeMap.constants';
-import { NAMES_AS_GIVEN } from '../../support/text.constants';
+import { PLAIN_TEXT } from '../../support/text.constants';
 
 /** Today, for every playback here. */
 const TODAY = toTimestamp('2026-01-01');
@@ -30,7 +30,7 @@ const BASEMAP: LayerSpecification[] = [
  */
 const playbackOn = () => {
   const fake = fakeMap(BASEMAP);
-  const props: MapProps = { facts: NetworkFacts.create(tinyNetwork(), { today: TODAY }), ...DEFAULT_MAP_PROPS, text: NAMES_AS_GIVEN };
+  const props: MapProps = { facts: NetworkFacts.create(tinyNetwork(), { today: TODAY }), ...DEFAULT_MAP_PROPS, text: PLAIN_TEXT };
   const layers = new MapLayers(
     fake.map,
     () => props.facts,

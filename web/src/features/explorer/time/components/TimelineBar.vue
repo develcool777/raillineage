@@ -66,6 +66,8 @@
 </template>
 
 <script setup lang="ts">
+  import type { NamedChange } from '@raillineage/core/changes.types';
+  import { formatDay } from '@raillineage/core/dates.utils';
   import type { TimeState } from '@raillineage/renderer/transitMap.types';
   import { YEAR_MS, yearOf } from '@raillineage/utils/date.utils';
   import { clamp } from '@raillineage/utils/number.utils';
@@ -74,8 +76,6 @@
   import { TICK_LOOK, TIMELINE_LABEL_GAP_PX } from '~/features/explorer/time/time.constants';
   import type { TimelineScale, TimelineTarget, TimelineTick } from '~/features/explorer/time/timeline.types';
   import { datedShare, targetAt, thumbPosition, timelineLabels, timelineTicks } from '~/features/explorer/time/timeline.utils';
-  import type { NamedChange } from '~/utils/changes.types';
-  import { formatDay } from '~/utils/format.utils';
 
   const props = defineProps<{
     /** The network's changes, in order: a mark each. */

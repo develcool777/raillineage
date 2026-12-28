@@ -11,10 +11,10 @@
 </template>
 
 <script setup lang="ts">
+  import { pluralOf } from '@raillineage/core/counts.utils';
   import type { PlanInfo } from '@raillineage/engine/facts.types';
   import type { TimeState } from '@raillineage/renderer/transitMap.types';
   import { PLAN_STATUSES } from '~/constants/plan.constants';
-  import { pluralOf } from '~/utils/format.utils';
 
   defineProps<{
     /** Where the history is, and the network's size there. */

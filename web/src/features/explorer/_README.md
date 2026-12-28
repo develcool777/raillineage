@@ -66,8 +66,8 @@ way only (ARCHITECTURE.md, `web`):
 - `shortcuts.constants.ts`: the keys, each the action a button elsewhere does; the keys listen for
   them (`shortcuts.composable.ts`) and the help lists them, from the one list.
 - `explorer.types.ts`, `explorer.constants.ts`: the sections, the time control's modes, the sheet's
-  snaps; the layout's sizes. Dates and counts as the page writes them are the app's
-  (`~/utils/format.utils.ts`), as a city's overview writes them too.
+  snaps; the layout's sizes. Dates and counts as the page writes them are `core`'s
+  (`@raillineage/core/dates.utils`, `counts.utils`), as a city's overview and a video write them too.
 
 ## Where state lives
 

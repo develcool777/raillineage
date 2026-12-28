@@ -3,8 +3,8 @@
 </template>
 
 <script setup lang="ts">
+  import { formatNumber } from '@raillineage/core/counts.utils';
   import { computed } from 'vue';
-  import { formatNumber } from '~/utils/format.utils';
   import type { GrowthMetric } from '~/utils/growth.types';
   import { formatMetric } from '~/utils/growth.utils';
 

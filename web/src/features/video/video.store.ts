@@ -1,3 +1,5 @@
+import type { NamedChange } from '@raillineage/core/changes.types';
+import { namedChangeOf } from '@raillineage/core/changes.utils';
 import { namesLed } from '@raillineage/core/names.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { ChangeInfo } from '@raillineage/engine/facts.types';
@@ -34,8 +36,6 @@ import {
 import { VOICE_ROUTE } from '~/features/video/voice/voice.constants';
 import type { Narration } from '~/features/video/voice/voice.types';
 import { narratedPaceOf, narrationOf } from '~/features/video/voice/voice.utils';
-import type { NamedChange } from '~/utils/changes.types';
-import { namedChangeOf } from '~/utils/changes.utils';
 import { fetchAskedBoundary } from '~/utils/city.utils';
 
 /**

@@ -68,12 +68,12 @@
 </template>
 
 <script setup lang="ts">
+  import type { NamedChange } from '@raillineage/core/changes.types';
+  import { pluralOf } from '@raillineage/core/counts.utils';
   import type { TimeState } from '@raillineage/renderer/transitMap.types';
   import { computed } from 'vue';
   import type { PlayerSettings, TimeMode } from '~/features/explorer/explorer.types';
   import type { TimelineTarget } from '~/features/explorer/time/timeline.types';
-  import type { NamedChange } from '~/utils/changes.types';
-  import { pluralOf } from '~/utils/format.utils';
 
   const props = defineProps<{
     /** The timeline, or the player playing the history. */

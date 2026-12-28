@@ -1,20 +1,7 @@
-import type { NameLead } from '@raillineage/core/names.types';
-import { NetworkFacts } from '@raillineage/engine/facts.service';
-import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { stationId } from '@raillineage/parser/testing/ids';
+import type { NamedChange } from '@raillineage/core/changes.types';
+import { changeAt } from '@raillineage/core/testing/change';
 import { describe, expect, test } from 'vitest';
-import { changeAt } from '@test/support/factories/change.utils';
-import type { NamedChange } from '~/utils/changes.types';
-import {
-  captionKickerOf,
-  captionMetaOf,
-  changeGlyphOf,
-  changeHeadingOf,
-  changeMarkOf,
-  changesByDecade,
-  changeSubjectOf,
-  namedChangeOf,
-} from '~/utils/changes.utils';
+import { changeGlyphOf, changeMarkOf, changesByDecade } from '~/utils/changes.utils';
 
 const change = (index: number, year: number | null): NamedChange => changeAt(index, year);
 
@@ -64,64 +51,6 @@ describe('ChangesUtils', () => {
         'renamed',
       ]);
       expect([changeGlyphOf(changeAt(0, null)), changeGlyphOf(changeAt(0, null, { kind: 'infill' }))]).toEqual(['planned', 'planned']);
-    });
-  });
-
-  describe('changeHeadingOf', () => {
-    test('names the line, then what happened', () => {
-      expect(changeHeadingOf(changeAt(0, 1900, { kicker: 'Extended' }))).toBe('Red line · Extended');
-    });
-  });
-
-  describe('captionKickerOf', () => {
-    test('leaves the line to its badge where it has a code, and names it where its name is a word', () => {
-      expect([captionKickerOf(changeAt(0, 1900, { badge: 'M2' })), captionKickerOf(changeAt(0, 1900))]).toEqual(['Opens', 'Red line · Opens']);
-    });
-  });
-
-  describe('namedChangeOf', () => {
-    const facts = NetworkFacts.create(tinyNetwork());
-    const namedOfD = (kind: string, lead: NameLead = 'english') => {
-      const playing = facts.changes().find(found => found.kind === kind && found.stations.includes(stationId('d')));
-      return namedChangeOf(facts, playing!, lead);
-    };
-
-    test('names a stretch by its ends and the stations it opens, as they were called then', () => {
-      // D opened in 1910 as Old D.
-      expect(namedOfD('open')).toMatchObject({ title: 'B – Old D', stationNames: ['Old D'] });
-    });
-
-    test('names a station renamed by what it was called and what it is', () => {
-      expect(namedOfD('rename')).toMatchObject({ title: 'Old D → D', stationNames: ['D'] });
-    });
-
-    test("says each station by the name leading, its own in the city's language where that leads", () => {
-      expect(namedOfD('rename', 'local')).toMatchObject({ lineName: 'Червона лінія', title: 'Старий Д → Д', stationNames: ['Д'] });
-      expect(namedOfD('rename')).toMatchObject({ lineName: 'Red line' });
-    });
-
-    test("says lines redrawn in the data's words", () => {
-      const redrawn = facts.changes().find(found => found.kind === 'identity')!;
-      expect(namedChangeOf(facts, redrawn, 'english').title).toBe('Pink becomes its own line');
-    });
-  });
-
-  describe('changeSubjectOf', () => {
-    test('says what it happened to, and what else it says', () => {
-      expect([changeSubjectOf(changeAt(0, 1900, { title: 'C – B' })), changeSubjectOf(changeAt(0, 1900, { title: 'C – B', detail: 'after 5 years' }))]).toEqual(
-        ['C – B', 'C – B · after 5 years'],
-      );
-    });
-  });
-
-  describe('captionMetaOf', () => {
-    test("says a change's day, a temporary closure's span with how long it lasts, and a plan's by its name", () => {
-      const closure = changeAt(0, null, { kind: 'suspend', time: Date.UTC(2006, 5, 12), until: Date.UTC(2006, 7, 20), detail: '9 weeks' });
-      const open = changeAt(3, null, { kind: 'suspend', time: Date.UTC(2006, 5, 12), detail: 'return not announced' });
-      const back = changeAt(1, null, { kind: 'resume', time: Date.UTC(2006, 7, 20), detail: 'after 9 weeks' });
-      expect([captionMetaOf(closure, 'Plan'), captionMetaOf(open, 'Plan'), captionMetaOf(back, 'Plan'), captionMetaOf(changeAt(2, null), 'Extension')]).toEqual(
-        ['12 June – 20 August 2006 · 9 weeks', '12 June 2006 · return not announced', '20 August 2006 · after 9 weeks', 'Extension'],
-      );
     });
   });
 });

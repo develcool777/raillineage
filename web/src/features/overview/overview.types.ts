@@ -1,7 +1,8 @@
+import type { NamedChange } from '@raillineage/core/changes.types';
 import type { LineColor, Names, NetworkGrowth, NetworkStats, PlanInfo } from '@raillineage/engine/facts.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { CityStory } from '@raillineage/parser/story.types';
-import type { NamedChange, ChangeGroup } from '~/utils/changes.types';
+import type { ChangeGroup } from '~/utils/changes.types';
 import type { NamedStation } from '~/utils/stationNames.types';
 
 /** One line on a city's overview, as it runs on the network described. */

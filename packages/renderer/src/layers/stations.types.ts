@@ -1,4 +1,4 @@
-import type { StationChange } from '@raillineage/engine/engine.types';
+import type { StationChange } from '@raillineage/engine/facts.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import type { StationLines } from './snapshot.types';
 
@@ -28,6 +28,8 @@ export type StationFrame = {
   gone: readonly StationId[];
   /** Station → what it does of its own in the playing step: written on its card. */
   changed: Map<StationId, StationChange>;
+  /** Station → what its card says, as the app's text words its change (`MapText.change`). */
+  cards: ReadonlyMap<StationId, string>;
   /** Opacity of new stations' labels: fades out at the end of their step. */
   newLabelOpacity: number;
   /** Show every station at once, with no pop-in (after a jump in time, a toggle or a theme change). */

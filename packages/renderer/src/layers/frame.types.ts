@@ -5,6 +5,7 @@ import type { Minimap } from '../minimap/minimap.service';
 import type { MotionLayer } from '../motion/motion.service';
 import type { Player } from '../playback/player.service';
 import type { ChaseTarget } from '../steps/animation.types';
+import type { MapText } from '../transitMap.types';
 import type { ActiveStepLayer, NetworkLayer } from './network.service';
 import type { PillLayer } from './pills.service';
 import type { MoverKind } from './stack.types';
@@ -32,6 +33,8 @@ export type FrameParts = {
   minimap: Pick<Minimap, 'setNetwork' | 'setActive' | 'flush'> | null;
   /** A line's own colour in the current theme. */
   baseColor: (line: LineId) => string;
+  /** The words it draws, the app's (`MapProps.text`). */
+  text: () => MapText;
 };
 
 /** What a frame drew that the map tells the app. */

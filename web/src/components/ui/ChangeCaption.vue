@@ -25,10 +25,12 @@
 </template>
 
 <script setup lang="ts">
+  import type { NamedChange } from '@raillineage/core/changes.types';
+  import { captionKickerOf, captionMetaOf } from '@raillineage/core/changes.utils';
   import { computed } from 'vue';
   import { CAPTION_PX } from '~/constants/caption.constants';
-  import type { NamedChange, CaptionSize } from '~/utils/changes.types';
-  import { captionKickerOf, captionMetaOf, changeGlyphOf } from '~/utils/changes.utils';
+  import type { CaptionSize } from '~/utils/changes.types';
+  import { changeGlyphOf } from '~/utils/changes.utils';
   import { lineColor, lineInk } from '~/utils/format.utils';
 
   const props = defineProps<{

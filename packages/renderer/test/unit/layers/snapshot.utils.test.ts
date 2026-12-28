@@ -9,6 +9,7 @@ import { describe, expect, test } from 'vitest';
 import { buildNetworkSnapshot } from '../../../src/layers/snapshot.utils';
 import { UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
 import { playbackOf, renderStateOf } from '../../support/playback.utils';
+import { PLAIN_TEXT } from '../../support/text.constants';
 
 /**
  * The tiny network with green also on a branch from D to a station E of its own, opening in 1970.
@@ -36,7 +37,7 @@ describe('NetworkSnapshotUtils', () => {
     test('gathers what is on the map at a date, with shared track side by side', () => {
       const playback = playbackOf(tinyNetwork());
       playback.player.seek(playback.facts.playheads.on(toTimestamp('1935-01-01')));
-      const snapshot = buildNetworkSnapshot(renderStateOf(playback));
+      const snapshot = buildNetworkSnapshot(renderStateOf(playback), PLAIN_TEXT);
       expect(snapshot.stations.size).toBe(4);
       expect(snapshot.sideBySide.get(1)).toEqual(['red', 'blue']);
     });
@@ -48,13 +49,13 @@ describe('NetworkSnapshotUtils', () => {
       const blue = new Set(playback.index.lineSegments.filter(lineSegment => lineSegment.line === lineId('blue')));
       const red = new Set(playback.index.lineSegments.filter(lineSegment => lineSegment.line === lineId('red')));
       const lines = (leavesOut: typeof blue) =>
-        buildNetworkSnapshot({ ...state, base: { ...UNTOUCHED_BASE, leavesOut } }).lines.features.map(feature => feature.properties.line);
+        buildNetworkSnapshot({ ...state, base: { ...UNTOUCHED_BASE, leavesOut } }, PLAIN_TEXT).lines.features.map(feature => feature.properties.line);
       expect(new Set(lines(new Set()))).toEqual(new Set(['red', 'blue']));
       expect(new Set(lines(blue))).toEqual(new Set(['red']));
-      const taken = buildNetworkSnapshot({ ...state, base: { ...UNTOUCHED_BASE, leavesOut: red } });
+      const taken = buildNetworkSnapshot({ ...state, base: { ...UNTOUCHED_BASE, leavesOut: red } }, PLAIN_TEXT);
       // Pink, drawn as red, serves A too, and blue B: C and D are red's alone.
       expect([...taken.closingOnly].toSorted(byCodeUnits)).toEqual(['c', 'd']);
-      expect(buildNetworkSnapshot(state).closingOnly.size).toBe(0);
+      expect(buildNetworkSnapshot(state, PLAIN_TEXT).closingOnly.size).toBe(0);
     });
 
     test('moves the track on the map aside for a line a step is bringing, before it is open', () => {
@@ -62,14 +63,14 @@ describe('NetworkSnapshotUtils', () => {
       playback.player.seek(playback.facts.playheads.on(toTimestamp('1925-01-01')));
       const state = renderStateOf(playback);
       const blue = new Set(playback.index.lineSegments.filter(lineSegment => lineSegment.line === lineId('blue')));
-      expect(buildNetworkSnapshot(state).sideBySide.get(1)).toEqual(['red']);
-      expect(buildNetworkSnapshot({ ...state, base: { ...UNTOUCHED_BASE, makesRoom: blue } }).sideBySide.get(1)).toEqual(['red', 'blue']);
+      expect(buildNetworkSnapshot(state, PLAIN_TEXT).sideBySide.get(1)).toEqual(['red']);
+      expect(buildNetworkSnapshot({ ...state, base: { ...UNTOUCHED_BASE, makesRoom: blue } }, PLAIN_TEXT).sideBySide.get(1)).toEqual(['red', 'blue']);
     });
 
     test('tags each stretch of track with its line, so lines can be brought forward', () => {
       const playback = playbackOf(tinyNetwork());
       playback.player.seek(playback.facts.playheads.on(toTimestamp('1935-01-01')));
-      const snapshot = buildNetworkSnapshot(renderStateOf(playback));
+      const snapshot = buildNetworkSnapshot(renderStateOf(playback), PLAIN_TEXT);
       expect(new Set(snapshot.lines.features.map(feature => feature.properties.line))).toEqual(new Set(['red', 'blue']));
       expect(snapshot.transfers.features.every(feature => feature.properties.line === '')).toBe(true);
     });
@@ -77,7 +78,7 @@ describe('NetworkSnapshotUtils', () => {
     test("draws a plan's track as planned, and a station only it reaches", () => {
       const playback = playbackOf(tinyNetwork(), { plan: planId('extension') });
       playback.player.seek(playback.facts.playheads.end());
-      const snapshot = buildNetworkSnapshot(renderStateOf(playback));
+      const snapshot = buildNetworkSnapshot(renderStateOf(playback), PLAIN_TEXT);
       const extension = playback.index.segments.at(-1)!.coordinates;
       expect(snapshot.planned.features.map(feature => feature.geometry.coordinates)).toEqual([extension]);
       expect(snapshot.lines.features.map(feature => feature.geometry.coordinates)).not.toContainEqual(extension);
@@ -90,7 +91,7 @@ describe('NetworkSnapshotUtils', () => {
       const playback = playbackOf(tinyNetwork());
       const snapshotOn = (date: string) => {
         playback.player.seek(playback.facts.playheads.on(toTimestamp(date)));
-        return buildNetworkSnapshot(renderStateOf(playback));
+        return buildNetworkSnapshot(renderStateOf(playback), PLAIN_TEXT);
       };
       expect(snapshotOn('1905-01-01').transfers.features).toHaveLength(0);
       const linked = snapshotOn('1915-01-01');
@@ -103,7 +104,7 @@ describe('NetworkSnapshotUtils', () => {
       const blueTrack = playback.index.lineSegments.find(lineSegment => lineSegment.line === 'blue' && lineSegment.next !== null)!.segment;
       const drawnOn = (date: string) => {
         playback.player.seek(playback.facts.playheads.on(toTimestamp(date)));
-        const snapshot = buildNetworkSnapshot(renderStateOf(playback));
+        const snapshot = buildNetworkSnapshot(renderStateOf(playback), PLAIN_TEXT);
         return {
           paused: snapshot.paused.features.map(feature => feature.properties.line),
           gone: snapshot.gone.features.length,
@@ -117,7 +118,7 @@ describe('NetworkSnapshotUtils', () => {
         gone: 0,
         // Beside B, where red still calls; and its pill, saying it once.
         badges: [['blue', false]],
-        pills: ['closed until January 1945'],
+        pills: ['closed until 1945-01-01'],
         sides: ['red', 'blue'],
       });
       expect(drawnOn('1947-01-01')).toMatchObject({ paused: [], gone: 0, badges: [], pills: [] });
@@ -127,13 +128,13 @@ describe('NetworkSnapshotUtils', () => {
     test('sets a pause badge beside a station some of whose lines are away, towards their track, and draws it as an interchange still', () => {
       const playback = playbackOf(tinyNetwork());
       playback.player.seek(playback.facts.playheads.on(toTimestamp('1942-01-01')));
-      const snapshot = buildNetworkSnapshot(renderStateOf(playback));
+      const snapshot = buildNetworkSnapshot(renderStateOf(playback), PLAIN_TEXT);
       // Blue is away from B, red calls: its badge is set off east, where its track to C runs.
       expect(snapshot.interchangePauses.features.map(({ geometry, properties }) => [geometry.coordinates, properties.offset[0] > 0])).toEqual([
         [playback.index.coordOf(stationId('b')), true],
       ]);
       expect([...snapshot.partlyServed]).toEqual(['b']);
-      expect(snapshot.statuses.get(stationId('b'))).toBe('Blue closed until January 1945');
+      expect(snapshot.statuses.get(stationId('b'))).toBe('Blue away until 1945-01-01');
     });
 
     test("draws track the step playing takes for a spell paused, its marks and its stations' words the step's, and none it closes for good where a line runs on", () => {
@@ -143,7 +144,7 @@ describe('NetworkSnapshotUtils', () => {
       const blue = new Set(onBC.filter(lineSegment => lineSegment.line === 'blue' && lineSegment.next !== null));
       const red = new Set(onBC.filter(lineSegment => lineSegment.line === 'red'));
       const taking = (track: Set<LineSegment>, pausing: Set<LineSegment>) =>
-        buildNetworkSnapshot({ ...renderStateOf(playback), base: { ...UNTOUCHED_BASE, leavesOut: track, pausing } });
+        buildNetworkSnapshot({ ...renderStateOf(playback), base: { ...UNTOUCHED_BASE, leavesOut: track, pausing } }, PLAIN_TEXT);
       const suspended = taking(blue, blue);
       expect([
         suspended.paused.features.length,
@@ -152,10 +153,10 @@ describe('NetworkSnapshotUtils', () => {
       ]).toEqual([1, 0, true]);
       // B says it, and has its badge, the step's, as the track is drawn paused: red still calls there.
       expect([suspended.statuses.get(stationId('b')), suspended.interchangePauses.features.map(feature => feature.properties.stepping)]).toEqual([
-        'Blue closed until January 1945',
+        'Blue away until 1945-01-01',
         [true],
       ]);
-      expect(buildNetworkSnapshot(renderStateOf(playback)).interchangePauses.features).toEqual([]);
+      expect(buildNetworkSnapshot(renderStateOf(playback), PLAIN_TEXT).interchangePauses.features).toEqual([]);
       const closed = taking(red, new Set());
       // Blue runs on over B – C: nothing grey under it.
       expect([closed.paused.features.length, closed.gone.features.length]).toEqual([0, 0]);
@@ -165,20 +166,20 @@ describe('NetworkSnapshotUtils', () => {
       const playback = playbackOf(withGreenBranch({ close: '1980-01-01' }));
       const statusesOn = (date: string) => {
         playback.player.seek(playback.facts.playheads.on(toTimestamp(date)));
-        return fromEntriesOf(buildNetworkSnapshot(renderStateOf(playback)).statuses);
+        return fromEntriesOf(buildNetworkSnapshot(renderStateOf(playback), PLAIN_TEXT).statuses);
       };
-      expect(statusesOn('1942-01-01')).toEqual({ b: 'Blue closed until January 1945' });
+      expect(statusesOn('1942-01-01')).toEqual({ b: 'Blue away until 1945-01-01' });
       expect(statusesOn('1935-01-01')).toEqual({});
-      expect(statusesOn('1985-01-01')).toEqual({ e: 'closed 1980' });
+      expect(statusesOn('1985-01-01')).toEqual({ e: 'gone since 1980-01-01' });
     });
 
     test("says nothing under a station closed with its stretch: the stretch's pill says it, once", () => {
       const playback = playbackOf(withGreenBranch({ suspended: [{ from: '1975-01-01', until: '1978-01-01' }] }));
       playback.player.seek(playback.facts.playheads.on(toTimestamp('1976-01-01')));
-      const snapshot = buildNetworkSnapshot(renderStateOf(playback));
+      const snapshot = buildNetworkSnapshot(renderStateOf(playback), PLAIN_TEXT);
       // E, green's alone, is closed with it.
       expect(fromEntriesOf(snapshot.statuses)).toEqual({});
-      expect(snapshot.pills.features.map(feature => feature.properties.label)).toEqual(['closed until January 1978']);
+      expect(snapshot.pills.features.map(feature => feature.properties.label)).toEqual(['closed until 1978-01-01']);
     });
 
     test('draws track gone for good grey as its closure takes it and after, with the stations its line called at and none does now', () => {
@@ -186,7 +187,7 @@ describe('NetworkSnapshotUtils', () => {
       const branch = new Set(playback.index.lineSegments.filter(lineSegment => lineSegment.line === lineId('green') && lineSegment.closes !== null));
       const goneOn = (date: string, leavesOut = new Set<LineSegment>()) => {
         playback.player.seek(playback.facts.playheads.on(toTimestamp(date)));
-        const snapshot = buildNetworkSnapshot({ ...renderStateOf(playback), base: { ...UNTOUCHED_BASE, leavesOut } });
+        const snapshot = buildNetworkSnapshot({ ...renderStateOf(playback), base: { ...UNTOUCHED_BASE, leavesOut } }, PLAIN_TEXT);
         return [snapshot.gone.features.map(feature => feature.properties.line), snapshot.goneStations.features.map(feature => feature.geometry.coordinates)];
       };
       const gone = [['green'], [[0.0576, 51.5]]];
@@ -203,7 +204,7 @@ describe('NetworkSnapshotUtils', () => {
       const playback = playbackOf(network);
       const snapshotOn = (date: string) => {
         playback.player.seek(playback.facts.playheads.on(toTimestamp(date)));
-        return buildNetworkSnapshot(renderStateOf(playback));
+        return buildNetworkSnapshot(renderStateOf(playback), PLAIN_TEXT);
       };
       const stationSpell = snapshotOn('1920-01-01');
       // Pink is drawn as red then: one line.

@@ -23,7 +23,7 @@ export const othersOf = (names: Names): string => names.otherNames.join('\n');
  * The labels of the stations gone for good, by their grey dots: each named, and when it closed.
  *
  * @param gone - The stations.
- * @param statuses - What each is, said: "closed 1973".
+ * @param statuses - What each is, in the app's words (`MapText.status`).
  * @param namesOf - A station's names.
  * @param coordOf - Where a station is.
  * @returns Their features.

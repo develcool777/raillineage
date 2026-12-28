@@ -9,7 +9,7 @@ import { COVERAGE_FADE_SECONDS, GAIN_HOLD_SECONDS, GAIN_SPREAD_SECONDS } from '.
 import type { CoverageDrawing } from '../../../src/overlay/overlay.types';
 import { coverageImage } from '../../../src/overlay/overlay.utils';
 import type { OverlayRequest } from '../../../src/transitMap.types';
-import { NAMES_AS_GIVEN } from '../../support/text.constants';
+import { PLAIN_TEXT } from '../../support/text.constants';
 
 /** A frame at 60 a second, in seconds. */
 const FRAME_SECONDS = 1 / 60;
@@ -38,7 +38,7 @@ const controllerOf = () => {
     facts: () => facts,
     moment: () => facts.playheads.end(),
     theme: () => 'dark',
-    text: () => NAMES_AS_GIVEN,
+    text: () => PLAIN_TEXT,
     report: () => {},
   });
   /**

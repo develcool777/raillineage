@@ -1,4 +1,4 @@
-import type { ChangeInfo } from '@raillineage/engine/facts.types';
+import type { NamedChange } from '@raillineage/core/changes.types';
 
 /**
  * How a change is marked wherever it is listed: an opening (a line or a station opening, or back after
@@ -15,19 +15,6 @@ export type ChangeGlyph = 'opens' | 'service' | 'paused' | 'gone' | 'renamed' | 
 
 /** Where a caption is shown, which sets its size: the site, a phone, the video, its Short. */
 export type CaptionSize = 'site' | 'phone' | 'video' | 'short';
-
-/**
- * A change named, as the app shows it wherever it lists or captions one (`namedChangeOf`): its line,
- * what it happened to, and the stations it opens, each as it was called then, by the name the page leads with.
- */
-export type NamedChange = ChangeInfo & {
-  /** Its line's name: "Red line". */
-  lineName: string;
-  /** What it happened to: "<station> – <station>", "<station>", "<old name> → <new name>", or the data's words. */
-  title: string;
-  /** The stations it opens, named, in the order they appear. */
-  stationNames: string[];
-};
 
 /** The changes of one decade, under its heading. */
 export type ChangeGroup = {

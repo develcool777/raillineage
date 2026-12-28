@@ -2,7 +2,7 @@
 
 A city's network through time, and every fact about it: what it is and was on any date, its lines,
 stations, routes, how far one gets, how much of the city is near a station, how it grew, and each
-change in words. Pure: no map, no clock; the renderer, the app, the data's commands and the tests all ask
+change in facts, for whoever shows it to say (`core`). Pure: no map, no clock; the renderer, the app, the data's commands and the tests all ask
 it (`../../ARCHITECTURE.md`).
 
 ```ts
@@ -14,7 +14,7 @@ facts.summary(); // the city summed up, for a list of cities: its name and count
 facts.sketch(); // each line's track open today, for a picture
 facts.plans(); // every plan, with what it would add to the map today
 facts.lines(); // every line, its colour in both themes
-facts.changes(); // every change, as its caption says it, planned ones last
+facts.changes(); // every change in facts (what it did, to what, until and since when), planned ones last: `core` says it
 facts.growth(); // the network year by year, and openings by decade
 facts.playheads.on(day); // a Playhead { cursor, time, progress }: the map's position in the history
 facts.playheads.after(cursor, progress); // after so many changes, the next drawn so far; .before(cursor), .today(), .start(), .rest(), .end()
@@ -100,7 +100,7 @@ src/
 │   ├── spells.utils.ts        a line away from a segment for a spell at a cursor, or back, or gone for good, and its track away in stretches back on one day: the one rule, for the map and the facts (`engine.spells`)
 │   ├── stationStatus.utils.ts what a station is at a cursor, where not simply served: closed or passed for a spell until when, some of its lines away, or gone since; and each line's dates there (`engine.stations`)
 │   ├── gaps.utils.ts          a run cut at the years its line is left out
-│   ├── caption.utils.ts       a change in words: what happened (its kicker), to what (its title), how long (`durationSaid`, from the exact days), its line by name, by its code for a badge, and in its colour; and what it does to each station it is about (`stationChangesOf`), for the map to say at it
+│   ├── changes.utils.ts       a change in facts (`changeOf`): what it did, to what, an extension or not, the whole line or not, until and since when, its other lines, its line by name, by its code for a badge, and in its colour; and what it does to each station it is about (`stationChangesOf`), for the map to say at it (`engine.changes`)
 │   ├── orientation.utils.ts   a consistent direction of travel per segment
 │   ├── history.utils.ts       the network year by year, openings by decade, its size at a cursor
 │   ├── lineColor.utils.ts     a line's colour in both themes
@@ -127,7 +127,7 @@ animates `steps[k]`. On one date the order is:
 2. **open**: one step per line and per connected stretch, nearest the centre first. Three lines
    opening on the same day play one after another, not at once. Track back after a spell suspended
    (`suspended` in the format) is a **resume**, its own stretch after the day's openings: it knows
-   since when it was closed (`since`), and its caption says how long ("Back in service", "after 17 months").
+   since when it was closed (`since`), for its caption to say how long (`core`: "Back in service", "after 17 months").
 3. **infill**: a station opening on track already drawn. One that opened after a line had left its
    track for good was never a stop on that line: no step, and the line is not listed there. A station
    back after a spell closed (`suspended` in the format) is a **stationResume**, knowing `since` when.
@@ -140,24 +140,24 @@ animates `steps[k]`. On one date the order is:
 5. **close**: one step per line and per connected stretch, as openings. Its track retracts as one
    front, the stretch's growth (`retreatOf`) played backwards, from its far end to the stations that
    stay on the map; gone for good (`closedForGood`), it stays on the map in grey. A line `suspended` on a segment is a
-   **suspend** there, after the day's closures, knowing `until` when it is all back ("closes until
-   2019"; "closes until August 2006" within two years; with no date while nobody has said, and then only a plan brings it back, before its sections), and a resume once it is: each period is its own `LineSegment` (`previous`, `next`), and its
-   track stays on the map, faded, until the line is back, in stretches back on one day (`spellStretches`), each saying it is closed and until when (`closedSaid`: "closed until August 2006"). A station says what it is under its name
-   (`stationStatusAt`, worded by `stationStatusSaid`): "closed until August 2006" while no line calls
+   **suspend** there, after the day's closures, knowing `until` when it is all back (with no date while
+   nobody has said, and then only a plan brings it back, before its sections), and a resume once it is: each period is its own `LineSegment` (`previous`, `next`), and its
+   track stays on the map, faded, until the line is back, in stretches back on one day (`spellStretches`), each a pill saying it is closed and until when, in the app's words (`MapText.closed`; `core`'s: "closed until August 2006"). A station says what it is under its name
+   (`stationStatusAt`, in facts; `core` words it, `stationStatusSaid`): "closed until August 2006" while no line calls
    there for a spell, "trains pass until May 2022" while they run through without calling, "Red closed
    until August 2006" while only some of its lines are away, or "closed 1973" once every line has left it for good.
 6. **rename**: a station taking a new name that day (`formerNames`), with the name it had (`from`): a
    step each, so a day renaming many has as many, one after another in the network's order. A station is named at a cursor (`timeline.names`, which only the facts read: their one door, `FactsAt.names` and `NetworkFacts.namesAt`, is where the map's labels and the app ask): by the date shown, but a rename of that date waits for its own step, so one later in the day's keeps its old name until it plays.
 
-A station's own change, opening or closing on lines running through it or renamed, is said of the
-station too (`stationChangesOf`, a `StationChange` each), in its caption's words, for the map to say
-at it; a stretch's stations have none, their change their line's.
+A station's own change, opening or closing on lines running through it or renamed, is told of the
+station too (`stationChangesOf`, a `StationChange` each, in facts), for the map to say at it in the
+app's words (`MapText.change`); a stretch's stations have none, their change their line's.
 
 A spell is two steps, its suspension and its return, each played where its date falls, whatever
 plays between them: neither is moved or merged, so the network between them is as it was, closed.
 One whose return is the very next step, nothing happening while it lasts, is **brief** (`brief` on
 both, `markBriefSpells`), a stretch closing in parts brief if the next step brings all of it back:
-its caption says for how long ("closes for 2 months"), as that is all there is to say, for the map
+its card says for how long (`core`'s "closes for 2 months"), as that is all there is to say, for the map
 to play the two as one moment.
 
 ## Limits

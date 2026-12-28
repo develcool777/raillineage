@@ -1,3 +1,4 @@
+import { changeAt } from '@raillineage/core/testing/change';
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
 import { AROUND_TINY } from '@raillineage/engine/testing/boundaries';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
@@ -8,7 +9,6 @@ import { keysOf } from '@raillineage/utils/collection.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, test, vi } from 'vitest';
-import { changeAt } from '@test/support/factories/change.utils';
 import { timeAt } from '@test/support/factories/timeState.utils';
 import { mapOnStandIn, standInMap } from '@test/support/factories/transitMap.utils';
 import { LOUDNESS, MUSIC_LEVELS, SOUND_VOICES } from '~/features/video/sound/sound.constants';

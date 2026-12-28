@@ -1,19 +1,20 @@
 # @raillineage/renderer
 
 Draws a network on a MapLibre basemap at any moment of its history, and plays that history step by
-step. It owns the map and nothing else: no buttons, no captions, no facts. Every fact about the
-network (a station's lines, a route, a caption) is `@raillineage/engine`'s, and the words it draws of a
-station's names are the app's (`MapProps.text`, from `@raillineage/core`). Its contract (props,
+step. It owns the map and nothing else: no buttons, no captions, no facts, no words. Every fact about the
+network (a station's lines, a route, a change) is `@raillineage/engine`'s, and every word it draws is the
+app's (`MapProps.text`, from `@raillineage/core`): a station's names, what it is, its card, a closed
+stretch's pill, a reach's times. Its contract (props,
 commands, events, lifecycle) is in `../../ARCHITECTURE.md`.
 
 ```ts
+import { mapTextOf } from '@raillineage/core/mapText.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { TransitMap } from '@raillineage/renderer/transitMap.service';
-import type { MapText } from '@raillineage/renderer/transitMap.types';
 import '@raillineage/renderer/transitMap.css';
 
 const facts = NetworkFacts.create(network, { plan });
-const text: MapText = { names: names => names }; // the words it draws, the app's: an app takes core's (`mapTextOf(lead)`)
+const text = mapTextOf('english'); // the words it draws (`MapText`), the app's: core's, for the lead a page gives
 const map = new TransitMap({
   container,
   props: { facts, text, theme: 'dark', selectedStation: 'north-square' }, // the network, its words and how it is set; the rest, DEFAULT_MAP_PROPS
@@ -68,8 +69,8 @@ after it (`suspend`, `resume`), is never ridden: its front sweeps it end to end 
 (`CHANGE_PLAYS`), easing in and out, however long it is, its colour draining to its own faded
 (`PAUSED_OPACITY`), in its place, its line keeping its side on shared track, which stays through whatever
 plays until the line is back, and lighting up along it again as it returns. While it is away, it says
-so once: a pill saying it is closed and when it is back, to the month (`closedSaid`: `closed until
-August 2006`), between two stations at its middle, over the stations, so their
+so once: a pill saying it is closed and when it is back, in the app's words (`MapText.closed`: `closed
+until August 2006`), between two stations at its middle, over the stations, so their
 names make room for it (`PillLayer`), one for each stretch back on one day (`spellStretches`, the
 stretches `then.closures()` lists). They come as the suspension holds, once the colour has drained, and
 go as the return starts lighting up (`StepDrawing.marks`, a paint value each frame for the step's own
@@ -84,7 +85,7 @@ line's track, its paused track first, so the badge says which (`NetworkSnapshot.
 `INTERCHANGE_PAUSE_OFFSET`); the badge turns with the map, so it keeps to that side as the camera turns,
 a disc in its line's colour with bars in ink that reads on it (`inkOn`, by the colour's luminance,
 never by the line), and comes and goes with the spell's pill. Under its names a station says what it is, where it is not simply served,
-as the network words it (`NetworkSnapshot.statuses`, `stationStatusSaid`), and as the step playing leaves
+in the app's words of what the network answers (`NetworkSnapshot.statuses`, `MapText.status`), and as the step playing leaves
 the network once it takes track, as that track is drawn: smaller, in the colour of a
 closure for a spell ("trains pass until May 2022", "Red closed until August 2006"); one closed with its
 stretch says nothing more, its stretch's pill saying it once; one gone for good is
@@ -98,8 +99,8 @@ reach's, a route's passed stop) tries the other sides when that is taken (`NAME_
 moves rather than goes. A label names, no more: what a change does is its caption's to say. A station changing of its own, closing on lines running
 through it, for good or for a spell, coming back, or renamed, has a card instead while its change plays
 (`stationCardLabel`, the `rt-station-cards` layer): its text on a box in the labels' halo colour, what
-it does over its name, in the network's words, as its caption says it (`StationChange`, from
-`stationChangesOf`: `CLOSES UNTIL 1926`, `REOPENS AFTER 11 YEARS`), in a colour for each kind
+it does over its name, in the app's words (`MapText.change`, of its `StationChange` from
+`stationChangesOf`, said as the frame is drawn, `StationFrame.cards`: `CLOSES UNTIL 1926`, `REOPENS AFTER 11 YEARS`), in a colour for each kind
 (`Palette.changes`); its name large. A renamed station's card reads down from what it was to what it
 is: the name it had and its other names, softer, read at its step (`StationChange.formerAt`) and led as
 every name is; a solid arrow (⬇) in the colour of a rename; its new name large, its other names under it;

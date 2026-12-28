@@ -138,6 +138,7 @@ export class FrameRenderer {
         statuses: snapshot.statuses,
         gone: snapshot.goneStations.features.map(feature => feature.properties.id),
         changed: drawing.changed,
+        cards: new Map([...drawing.changed].map(([station, change]) => [station, this.parts.text().change(change)])),
         newLabelOpacity: clamp((1 - player.holdProgress) / NEW_LABEL_FADE_FRACTION, 0, 1),
         instant: this.instant,
         stepPlaying: player.active !== null,
@@ -223,7 +224,7 @@ export class FrameRenderer {
    * @param state - The render state.
    */
   private refreshSnapshot(state: RenderState): void {
-    this.snapshot = buildNetworkSnapshot(state);
+    this.snapshot = buildNetworkSnapshot(state, this.parts.text());
     this.base = state.base;
     this.parts.network.update(this.snapshot);
     this.parts.pills.update(this.snapshot);

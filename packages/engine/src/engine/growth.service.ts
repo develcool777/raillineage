@@ -5,8 +5,8 @@ import { planGrowth } from './timeline.utils.ts';
 
 /**
  * How a change draws itself along its track: an opening's growth, or a return's after a spell, a
- * closure's retreat, or a suspension's, each worked out the first time it is asked for. Its caption
- * and its animation both read them.
+ * closure's retreat, or a suspension's, each worked out the first time it is asked for. Its facts (the
+ * ends it is named by, the stations it opens) and its animation both read them.
  */
 export class Growths {
   /** The network, indexed. */

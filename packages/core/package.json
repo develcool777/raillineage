@@ -10,13 +10,22 @@
     "test-unit-ci": "vitest run"
   },
   "exports": {
+    "./changes.types": "./src/wording/changes.types.ts",
+    "./changes.utils": "./src/wording/changes.utils.ts",
+    "./counts.utils": "./src/wording/counts.utils.ts",
+    "./dates.constants": "./src/wording/dates.constants.ts",
+    "./dates.utils": "./src/wording/dates.utils.ts",
+    "./durations.utils": "./src/wording/durations.utils.ts",
+    "./mapText.utils": "./src/wording/mapText.utils.ts",
     "./names.types": "./src/wording/names.types.ts",
     "./names.utils": "./src/wording/names.utils.ts",
-    "./mapText.utils": "./src/wording/mapText.utils.ts"
+    "./testing/change": "./test/support/factories/change.utils.ts"
   },
   "dependencies": {
     "@raillineage/engine": "workspace:*",
-    "@raillineage/renderer": "workspace:*"
+    "@raillineage/parser": "workspace:*",
+    "@raillineage/renderer": "workspace:*",
+    "@raillineage/utils": "workspace:*"
   },
   "devDependencies": {
     "vitest": "^5.1.2"

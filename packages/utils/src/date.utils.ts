@@ -6,9 +6,6 @@ export const DAY_MS = 864e5;
 /** Milliseconds in an average year. */
 export const YEAR_MS = 365.25 * DAY_MS;
 
-/** The months' names, January first. */
-export const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
 /**
  * The UTC midnight of an ISO date.
  *
@@ -45,28 +42,6 @@ export const todayTimestamp = (): number => {
  * @returns Its year.
  */
 export const yearOf = (timestamp: number): number => new Date(timestamp).getUTCFullYear();
-
-/**
- * The day of a timestamp, and its month, in UTC, as people write them: a date but for its year.
- *
- * @param timestamp - Milliseconds since the epoch.
- * @returns "20 August".
- */
-export const dayMonthOf = (timestamp: number): string => {
-  const date = new Date(timestamp);
-  return `${date.getUTCDate()} ${MONTH_NAMES[date.getUTCMonth()] ?? ''}`;
-};
-
-/**
- * The month of a timestamp, and its year, in UTC, as people write them.
- *
- * @param timestamp - Milliseconds since the epoch.
- * @returns "August 2006".
- */
-export const monthYearOf = (timestamp: number): string => {
-  const date = new Date(timestamp);
-  return `${MONTH_NAMES[date.getUTCMonth()] ?? ''} ${date.getUTCFullYear()}`;
-};
 
 /**
  * The last day of a year: what a year shown means, the network as it stood when the year ended.

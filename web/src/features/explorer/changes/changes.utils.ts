@@ -1,9 +1,10 @@
+import type { NamedChange } from '@raillineage/core/changes.types';
+import { changeHeadingOf, changeSubjectOf } from '@raillineage/core/changes.utils';
 import type { TimeState } from '@raillineage/renderer/transitMap.types';
 import { yearOf } from '@raillineage/utils/date.utils';
 import type { ChangeRow, ChangeState } from '~/features/explorer/changes/changes.types';
 import { foldName } from '~/features/explorer/stations/station.utils';
-import type { NamedChange, ChangeGroup } from '~/utils/changes.types';
-import { changeHeadingOf, changeSubjectOf } from '~/utils/changes.utils';
+import type { ChangeGroup } from '~/utils/changes.types';
 
 /**
  * The changes a search finds: each word typed in what it says, its line, what it happened to, or its year ("victoria 1968").

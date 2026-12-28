@@ -1,6 +1,6 @@
+import { formatNumber } from '@raillineage/core/counts.utils';
 import { COVERAGE_DISTANCES } from '@raillineage/engine/coverage.constants';
 import type { CoverageDistance } from '@raillineage/engine/facts.types';
-import { formatNumber } from '~/utils/format.utils';
 
 /**
  * An area as a person would read it.

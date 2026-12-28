@@ -1,10 +1,11 @@
-import { stationStatusSaid } from '@raillineage/engine/caption.utils';
 import { closedForGood, closesForGood, closesForSpell, inLineSpell, spellStretches } from '@raillineage/engine/engine.spells';
 import { stationStatusAt } from '@raillineage/engine/engine.stations';
-import type { AwayLine, LineSegment, StationStatus } from '@raillineage/engine/engine.types';
+import type { LineSegment } from '@raillineage/engine/engine.types';
+import type { AwayLine, StationStatus } from '@raillineage/engine/facts.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { required } from '@raillineage/utils/required.utils';
+import type { MapText } from '../transitMap.types';
 import { interchangePauseFeatures, pillFeatures } from './pauses.utils';
 import type { FeatureCollection, GoneStationProperties, LineFeature, NetworkSnapshot, PointFeature, StationLines, StationsFound } from './snapshot.types';
 import type { RenderState, ResolvedLine, SideBySide } from './style.types';
@@ -207,12 +208,14 @@ const addServedStations = (state: RenderState, lineSegment: LineSegment, line: R
 /**
  * Everything already on the map at the cursor, as the step playing has it: lines, planned track, track
  * gone for good and its stations, track closed for a spell with its marks, stations and their lines,
- * and a pause badge beside each station some of whose lines are away while the rest call.
+ * and a pause badge beside each station some of whose lines are away while the rest call; what is
+ * written of them as the app's text says it.
  *
  * @param state - The frame's render state.
+ * @param text - The app's words: a station's status, track closed for a spell.
  * @returns The snapshot.
  */
-export const buildNetworkSnapshot = (state: RenderState): NetworkSnapshot => {
+export const buildNetworkSnapshot = (state: RenderState, text: MapText): NetworkSnapshot => {
   const { timeline, cursor, index, base } = state;
   const resolved = new Map(index.lineIds.map(line => [line, resolveLine(state, line)]));
   const sideBySide = buildSideBySide(state, index.lineSegments, resolved);
@@ -257,10 +260,14 @@ export const buildNetworkSnapshot = (state: RenderState): NetworkSnapshot => {
     gone: { type: 'FeatureCollection', features: gone.track },
     goneStations: { type: 'FeatureCollection', features: gone.stations },
     // A station closed with its stretch says nothing of it: the stretch's pill says it, once.
-    statuses: new Map([...statuses].filter(([, status]) => status.kind !== 'closed').map(([station, status]) => [station, stationStatusSaid(index, status)])),
+    statuses: new Map(
+      [...statuses]
+        .filter(([, status]) => status.kind !== 'closed')
+        .map(([station, status]) => [station, text.status(status, line => index.lineOf(line).name)]),
+    ),
     paused: { type: 'FeatureCollection', features: paused },
     interchangePauses: { type: 'FeatureCollection', features: interchangePauses },
-    pills: { type: 'FeatureCollection', features: pillFeatures(spellStretches(index, timeline, away, cursor), resolved, base.pausing) },
+    pills: { type: 'FeatureCollection', features: pillFeatures(spellStretches(index, timeline, away, cursor), resolved, base.pausing, text.closed) },
     transfers: { type: 'FeatureCollection', features: transfers },
     linked,
     partlyServed: new Set(partly.keys()),

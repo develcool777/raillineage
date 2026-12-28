@@ -18,9 +18,9 @@
 </template>
 
 <script setup lang="ts">
+  import { formatNumber } from '@raillineage/core/counts.utils';
   import type { DecadeOpenings } from '@raillineage/engine/facts.types';
   import { computed } from 'vue';
-  import { formatNumber } from '~/utils/format.utils';
 
   const props = defineProps<{
     /** How many stations first opened in each decade. */

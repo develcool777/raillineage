@@ -1,11 +1,11 @@
+import type { NamedChange } from '@raillineage/core/changes.types';
+import { changeAt } from '@raillineage/core/testing/change';
 import type { LineDetails, LineInfo, PlanInfo, StationInfo } from '@raillineage/engine/facts.types';
 import { lineId, networkId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { changeAt } from '@test/support/factories/change.utils';
 import { timeAt } from '@test/support/factories/timeState.utils';
 import type { SectionTopInput } from '~/features/explorer/panel/panel.types';
 import { lineTop, marksOf, planLegendOf, planSummaryOf, sectionLabelOf, sectionTop, sectionsOf, stationTop } from '~/features/explorer/panel/panel.utils';
-import type { NamedChange } from '~/utils/changes.types';
 
 /**
  * A line, for the Lines section.

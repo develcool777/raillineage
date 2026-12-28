@@ -1,5 +1,5 @@
+import { counted, formatNumber } from '@raillineage/core/counts.utils';
 import type { YearStats } from '@raillineage/engine/facts.types';
-import { counted, formatNumber } from '~/utils/format.utils';
 import type { GrowthMetric } from '~/utils/growth.types';
 
 /**

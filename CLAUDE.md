@@ -18,8 +18,9 @@ plan on a network),
 `packages/engine` (the facts: `NetworkFacts` for everyone, every answer about the network, its history
 and its plans; `NetworkEngine`, `engineOf(facts)`, the raw network the renderer plays and draws),
 `packages/renderer` (drawing: the MapLibre engine, `TransitMap`, its words the app's, `MapProps.text`),
-`packages/core` (what both apps are built on, nothing of Nuxt in it: so far the wording of which name leads,
-`namesLed`, and the map's text, `mapTextOf`), `packages/tooling` (the repo's own tools:
+`packages/core` (what both apps are built on, nothing of Nuxt in it: so far the wording: which name leads,
+`namesLed`; each change said, of the engine's facts, `namedChangeOf`; the map's text, `mapTextOf`; counts, dates
+and durations), `packages/tooling` (the repo's own tools:
 `pnpm test-mutation`, the house's typed lint rules, and the commands that keep the data, a folder each in
 `src/data/`: `boundary/`, `preview/`),
 `packages/video` (videos of the app: `pnpm video:record <city>` records its video page frame by frame,

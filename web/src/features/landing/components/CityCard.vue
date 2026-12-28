@@ -58,13 +58,13 @@
 </template>
 
 <script setup lang="ts">
+  import { counted } from '@raillineage/core/counts.utils';
   import type { NetworkSummary } from '@raillineage/engine/facts.types';
   import { LANDING_PICTURE_SIZE, LANDING_PICTURES } from '@raillineage/parser/files.constants';
   import { servedAddressOf } from '@raillineage/parser/served.utils';
   import { computed } from 'vue';
   import { useHead } from '#imports';
   import { cityNameOf, overviewPathOf } from '~/utils/city.utils';
-  import { counted } from '~/utils/format.utils';
 
   const props = defineProps<{
     /** The city, by its id. */

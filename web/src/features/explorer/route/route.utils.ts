@@ -1,6 +1,6 @@
+import { counted } from '@raillineage/core/counts.utils';
 import type { RouteInfo, RouteLegInfo, RouteStrength } from '@raillineage/engine/facts.types';
 import { ROUTE_STRENGTHS } from '~/features/explorer/route/route.constants';
-import { counted } from '~/utils/format.utils';
 import type { StationNamer } from '~/utils/stationNames.types';
 
 /** A ride, one leg of a route. */

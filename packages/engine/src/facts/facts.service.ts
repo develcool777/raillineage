@@ -6,7 +6,7 @@ import { entriesOf, keysOf } from '@raillineage/utils/collection.utils';
 import { todayTimestamp, yearOf } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { CoverageMeasure } from '../coverage/coverage.service.ts';
-import { captionOf } from '../engine/caption.utils.ts';
+import { changeOf } from '../engine/changes.utils.ts';
 import { ENGINE } from '../engine/engine.constants.ts';
 import { NetworkEngine } from '../engine/engine.service.ts';
 import type { NetworkHistory } from '../engine/history.types';
@@ -252,7 +252,7 @@ export class NetworkFacts {
   }
 
   /**
-   * Every change in the history, planned ones last, described as its caption will be when it plays.
+   * Every change in the history, planned ones last, in facts, as each will play.
    *
    * @returns The changes, in the order they play.
    */
@@ -261,14 +261,14 @@ export class NetworkFacts {
   }
 
   /**
-   * One change, described as its caption says it.
+   * One change, in facts, for whoever shows it to say (`core`'s `namedChangeOf`).
    *
    * @param index - Its place in the history (`ChangeInfo.index`).
    * @returns The change.
    */
   public change(index: number): ChangeInfo {
     const step = required(this.timeline.steps[index], `change ${index}`);
-    return { index, ...captionOf(step, { index: this.index, timeline: this.timeline }) };
+    return { index, ...changeOf(step, { index: this.index, timeline: this.timeline }) };
   }
 
   /**
