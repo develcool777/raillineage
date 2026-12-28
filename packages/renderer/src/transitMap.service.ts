@@ -1,7 +1,7 @@
 import { engineOf } from '@raillineage/network/engine.utils';
 import type { Playhead } from '@raillineage/network/facts.types';
 import type { StationId } from '@raillineage/schema/network.types';
-import { Map as MapLibreMap, type MapMouseEvent, setWorkerUrl } from 'maplibre-gl';
+import { GPUInitializationError, Map as MapLibreMap, type MapMouseEvent, setWorkerUrl } from 'maplibre-gl';
 import { LAYERS } from './layers/ids.constants';
 import { MapLayers } from './layers/stack.service';
 import { DEFAULT_BASEMAP, DEFAULT_BASEMAP_CREDITS, OPENSTREETMAP_CREDIT, PALETTES } from './layers/theme.constants';
@@ -12,13 +12,45 @@ import { Playback } from './playback/playback.service';
 import { EventEmitter } from './support/eventEmitter.service';
 import { PropsReconciler } from './support/reconciler.service';
 import { DEFAULT_MAP_PROPS, FIT_NETWORK_MS, MAX_FRAME_SECONDS } from './transitMap.constants';
-import type { Credit, FrameScheduler, MapProps, MapPropsUpdate, MapView, TransitMapEvents, TransitMapOptions } from './transitMap.types';
+import type { CreateMap, Credit, FrameScheduler, MapProps, MapPropsUpdate, MapView, TransitMapEvents, TransitMapOptions } from './transitMap.types';
 
 /** Frames from the browser, unless a test steps them by hand. */
 const BROWSER_FRAMES: FrameScheduler = {
   request: frame => requestAnimationFrame(frame),
   cancel: id => cancelAnimationFrame(id),
 };
+
+/**
+ * The browser cannot draw a map: it has no WebGL2, or has turned it off (its graphics acceleration
+ * switched off, or given up after its graphics crashed, until it restarts). `TransitMap`'s constructor
+ * throws it, in the renderer's words rather than MapLibre's, for the app to say so where the map would be.
+ */
+export class MapUnavailableError extends Error {
+  /**
+   * @param cause - What MapLibre threw.
+   */
+  public constructor(cause: unknown) {
+    super('This browser cannot draw the map: it has no WebGL2.', { cause });
+    this.name = 'MapUnavailableError';
+  }
+}
+
+/**
+ * Makes maps as `make` does, but says a browser that cannot draw one as `MapUnavailableError`.
+ *
+ * @param make - Makes a MapLibre map.
+ * @returns The same, saying so in the renderer's words.
+ */
+const sayingUnavailable =
+  (make: CreateMap): CreateMap =>
+  mapOptions => {
+    try {
+      return make(mapOptions);
+    } catch (error) {
+      if (error instanceof GPUInitializationError) throw new MapUnavailableError(error);
+      throw error;
+    }
+  };
 
 /**
  * An interactive transit map with a history player: the renderer's one view (`ARCHITECTURE.md`).
@@ -28,7 +60,8 @@ const BROWSER_FRAMES: FrameScheduler = {
  * moves), and events (what happened, delivered between frames, never inside a call). A fact is asked
  * of the `NetworkFacts` it draws, never of the map. The network is a prop too: another (a plan shown,
  * or none) is drawn on the same map, with no new basemap, where the `arrival` given with it says. Made
- * with its props and listeners; `destroy` takes it all down.
+ * with its props and listeners; `destroy` takes it all down. A browser that cannot draw it (no WebGL2)
+ * makes the constructor throw `MapUnavailableError`.
  *
  * Only a facade: it owns MapLibre, the frame loop and the event queue, and hands each call on to the
  * part whose job it is: `Playback`, `CameraDirector` or `MapLayers`.
@@ -57,6 +90,10 @@ export class TransitMap {
   /** When the last frame ran. */
   private lastFrameAt: number | null = null;
 
+  /**
+   * @param options - Where it draws, its props and listeners, and the rest (`TransitMapOptions`).
+   * @throws MapUnavailableError, if the browser cannot draw a map.
+   */
   public constructor(options: TransitMapOptions) {
     // Before the first map: MapLibre starts its workers with it.
     if (options.workerUrl) setWorkerUrl(options.workerUrl);
@@ -70,7 +107,7 @@ export class TransitMap {
     const props = this.props.current;
 
     const { network, bounds } = engineOf(props.facts).index;
-    const createMap = options.createMap ?? (mapOptions => new MapLibreMap(mapOptions));
+    const createMap = sayingUnavailable(options.createMap ?? (mapOptions => new MapLibreMap(mapOptions)));
     this.map = createMap({
       container: options.container,
       style: DEFAULT_BASEMAP,

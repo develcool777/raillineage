@@ -85,18 +85,23 @@ type ChromeInput = {
   timeMode: TimeMode;
   /** The minimap is wanted while history plays. */
   minimap: boolean;
+  /** The browser cannot draw the map. */
+  mapUnavailable: boolean;
 };
 
 /**
  * What the page shows around the map. Map only hides it all; on a phone there is no rail, the time
- * control gives way to the sheet at full height, and the minimap does not fit.
+ * control gives way to the sheet at full height, and the minimap does not fit. With no map, nothing
+ * of the map's shows: its tools, the time control that plays it, the minimap and its credits; the
+ * panel's lists stay.
  *
  * @param input - The layout, the time control's mode, and the minimap's setting.
  * @returns What shows.
  */
 export const chromeOf = (input: ChromeInput): Chrome => {
-  const { phone, mapOnly, sheet, timeMode, minimap } = input;
+  const { phone, mapOnly, sheet, timeMode, minimap, mapUnavailable } = input;
   const shown = !mapOnly;
+  const mapShown = shown && !mapUnavailable;
   // Beside the map the line stays even in map only; a phone's button goes with the rest.
   let credits: Chrome['credits'] = 'line';
   if (phone) credits = shown ? 'button' : null;
@@ -104,10 +109,10 @@ export const chromeOf = (input: ChromeInput): Chrome => {
     header: shown,
     rail: shown && !phone,
     panel: shown,
-    tools: shown,
-    timeControl: shown && !(phone && sheet === 'full'),
-    minimap: shown && !phone && timeMode === 'playing' && minimap,
-    credits,
+    tools: mapShown,
+    timeControl: mapShown && !(phone && sheet === 'full'),
+    minimap: mapShown && !phone && timeMode === 'playing' && minimap,
+    credits: mapUnavailable ? null : credits,
   };
 };
 
