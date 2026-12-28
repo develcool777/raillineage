@@ -19,9 +19,11 @@ them under the `house` plugin, and each `eslint/*.config.js` turns on its own:
 | `house/store-returns-state` | `storeRules.utils.ts`     | a setup store returns all its state                              |
 | `house/store-shape`         | `storeRules.utils.ts`     | a store's headings, their order, its actions' capitals           |
 | `house/mirrored-tests`      | `fileRules.utils.ts`      | a test and its source file named for each other, both ways       |
+| `house/data-files`          | `fileRules.utils.ts`      | a city's files named and found by the parser alone               |
 
-Two more, `house/pure-utils` and `house/test-helpers`, are `no-restricted-imports` under a name of their
-own (`eslint/shared.js`). A rule's link in a report points at its convention in docs/CONVENTIONS.md (`rule.utils.ts`).
+Three more, `house/browser-imports`, `house/pure-utils` and `house/test-helpers`, are `no-restricted-imports`
+under a name of their own (`eslint/shared.js`). A rule's link in a report points at its convention in
+docs/CONVENTIONS.md (`rule.utils.ts`).
 
 ## Mutation testing (`src/cli.mutation.ts`, `src/mutation/`)
 
