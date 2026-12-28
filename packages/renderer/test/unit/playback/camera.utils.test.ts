@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { DRIFT_DEGREES_PER_SECOND } from '../../../src/playback/camera.constants';
-import { chaseStartOf, driftOf, followOf, openingOf } from '../../../src/playback/camera.utils';
+import { CHASE_FLIGHT_MAX_MS, CHASE_FLIGHT_MS_PER_KM, DRIFT_DEGREES_PER_SECOND, MIN_MOVE_MS } from '../../../src/playback/camera.constants';
+import { chaseFlightMsOf, chaseStartOf, driftOf, followOf, framingMsOf, openingOf, ridesAlong } from '../../../src/playback/camera.utils';
 import { OPENING_MAX_ZOOM, OPENING_SIDE_PADDING } from '../../../src/transitMap.constants';
 
 /**
@@ -73,6 +73,32 @@ describe('CameraUtils', () => {
       // Facing 170°, the path due west (270° = -90°): it turns on through 180°, not back through 0°.
       expect(followOf({ center: [0, 51], bearing: 170 }, ahead([-1, 51]), 0.1).bearing).toBeGreaterThan(170);
       expect(followOf({ center: [0, 51], bearing: 33 }, ahead([0, 51]), 0.1)).toEqual({ center: [0, 51], bearing: 33 });
+    });
+  });
+
+  describe('ridesAlong', () => {
+    test('rides along a stretch ridden only in 3D, following', () => {
+      expect(ridesAlong({ viewMode: '3d', camera: 'follow' }, { ridden: true })).toBe(true);
+      expect(ridesAlong({ viewMode: '2d', camera: 'follow' }, { ridden: true })).toBe(false);
+      expect(ridesAlong({ viewMode: '3d', camera: 'overview' }, { ridden: true })).toBe(false);
+      expect(ridesAlong({ viewMode: '3d', camera: 'follow' }, { ridden: false })).toBe(false);
+    });
+  });
+
+  describe('framingMsOf', () => {
+    test('takes as long as asked, never less than a calm move', () => {
+      expect(framingMsOf(1500)).toBe(1500);
+      expect(framingMsOf(100)).toBe(MIN_MOVE_MS);
+    });
+  });
+
+  describe('chaseFlightMsOf', () => {
+    test('flies the longer the farther, up to its longest, the quicker the faster playback goes, never under a framing', () => {
+      expect(chaseFlightMsOf(5, 1, 0)).toBe(5 * CHASE_FLIGHT_MS_PER_KM);
+      expect(chaseFlightMsOf(5, 2, 0)).toBe((5 * CHASE_FLIGHT_MS_PER_KM) / 2);
+      expect(chaseFlightMsOf(Infinity, 1, 0)).toBe(CHASE_FLIGHT_MAX_MS);
+      expect(chaseFlightMsOf(0, 1, 0)).toBe(MIN_MOVE_MS);
+      expect(chaseFlightMsOf(0, 1, 1500)).toBe(1500);
     });
   });
 });

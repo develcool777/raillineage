@@ -183,7 +183,7 @@ src/
 │                              and hands each command and effect to the part whose job it is
 ├── transitMap.utils.ts        Where a network's map stands as it comes (`arrivalPlayhead`), what `time` says of a
 │                              playhead, and of a network just given (`arrivalTimeOf`, for the app); how long it
-│                              plays through, its camera free (`freePlaybackSeconds`); no map
+│                              plays through, its camera free or following (`playbackSeconds`); no map
 ├── minimap/                   Minimap: the overview inset, and the box over it following the main camera's view
 │                              (`minimap.utils.ts` places it)
 ├── playback/

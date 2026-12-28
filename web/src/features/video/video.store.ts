@@ -4,7 +4,7 @@ import type { ChangeInfo } from '@raillineage/network/facts.types';
 import { namesLed } from '@raillineage/network/names.utils';
 import type { TransitMap } from '@raillineage/renderer/transitMap.service';
 import type { Credit, TimeState, ViewMode } from '@raillineage/renderer/transitMap.types';
-import { freePlaybackSeconds } from '@raillineage/renderer/transitMap.utils';
+import { playbackSeconds } from '@raillineage/renderer/transitMap.utils';
 import type { CityBoundary } from '@raillineage/schema/boundary.types';
 import type { LineId, Network } from '@raillineage/schema/network.types';
 import { markedOf } from '@raillineage/video/marks.utils';
@@ -17,6 +17,7 @@ import { emptyScore, heardIn, musicIn, saidIn, sceneMusicOf, sceneSoundsOf, stat
 import { OPENING_REVEAL_MS, VIDEO_NAME_LEAD, VIDEO_SPEED } from '~/features/video/video.constants';
 import type { VideoBeat, VideoCut, VideoOpening, VideoSize } from '~/features/video/video.types';
 import {
+  framedSeenOf,
   historySpan,
   historySpeedOf,
   openingStationOf,
@@ -140,8 +141,8 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
    */
   const pace = computed(() => {
     const own = beat.value?.pace ?? 1;
-    if (scene.value !== 'plan' || narration.value.seconds === 0 || !planFacts.value) return own;
-    return narratedPaceOf(own, speed.value, freePlaybackSeconds(planFacts.value, viewMode.value), narration.value);
+    if (scene.value !== 'plan' || narration.value.seconds === 0 || !planFacts.value || !beat.value) return own;
+    return narratedPaceOf(own, speed.value, playbackSeconds(planFacts.value, framedSeenOf(beat.value.framing, viewMode.value)), narration.value);
   });
   /** The network the map shows: with the beat's plan laid on it, or today's. */
   const shown = computed(() => planFacts.value ?? facts.value);
