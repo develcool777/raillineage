@@ -16,9 +16,9 @@ import {
   yearLinkOf,
 } from '~/features/overview/overview.utils';
 
-/** A network as built, as the index of cities sums it up. */
+/** A network as built, summed up as the list of cities gives it. */
 const BUILT = { name: 'Test', country: 'Testland', networks: ['Metro'], openedYear: 1900, planOnly: false, plans: 1, lines: 3, stations: 4 };
-/** A network never built, as the index sums it up. */
+/** A network never built, summed up. */
 const NEVER_BUILT = { ...BUILT, openedYear: null, planOnly: true, plans: 2 };
 
 /**

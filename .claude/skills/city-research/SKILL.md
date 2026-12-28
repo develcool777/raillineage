@@ -115,7 +115,8 @@ why). The data itself holds no links.
 
 - Edit the city's file by hand from the ledger, by [docs/DATA.md](../../../docs/DATA.md): its layout, a station per
   line; its English names; its track on its stations.
-- Run `pnpm data:summaries`; after a change of colours or track, `pnpm data:previews <city>` too. A date where a line
+- A new city is listed by its id in `data/cities/cities.json`, under its country; after a change of colours or
+  track, run `pnpm data:previews <city>`. A date where a line
   comes apart goes in the network's every-city test (`SPLITS`, `packages/network/test/cities/cities.test.ts`), with
   why; a closure, a rename or a train time worth holding, in the city's own (`packages/network/test/cities/`).
 - On screen, in the explorer: play each closure, rename and opening found; compare the stations and the length today

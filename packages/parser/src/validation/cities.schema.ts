@@ -1,26 +1,22 @@
 import { z } from 'zod';
-import type { CityIndex } from '../format/cities.types';
+import type { CityList } from '../format/cities.types';
 
-/** A count: a whole number, none at least. */
-const count = z.int().nonnegative();
-
-/** One city, as the list sums it up. */
-const entry = z.strictObject({
-  name: z.string().min(1),
-  country: z.string().min(1),
-  networks: z.array(z.string().min(1)),
-  openedYear: z.int().nullable(),
-  planOnly: z.boolean(),
-  plans: count,
-  lines: count,
-  stations: count,
-});
+/** A folder's name among the data: lower-case letters, digits and dashes, a letter first. */
+const FOLDER = /^[a-z][a-z0-9-]*$/;
 
 /**
- * Every city, by its folder's name, in the order the list shows them. It is exactly `CityIndex`, its test
- * tying the two so neither has a key the other lacks, and it refuses a key it does not know.
+ * The list of cities: each country's folder, in the menu's order, with its cities' ids, in theirs; a country with one
+ * city at least, and no city listed twice. It is exactly `CityList`, its test tying the two.
  */
-export const cityIndexSchema = z.record(z.string().regex(/^[a-z][a-z0-9-]*$/, "expected a city's id: lower-case letters, digits and dashes"), entry);
+export const cityListSchema = z
+  .record(
+    z.string().regex(FOLDER, "expected a country's folder: lower-case letters, digits and dashes"),
+    z.array(z.string().regex(FOLDER, "expected a city's id: lower-case letters, digits and dashes")).min(1, 'expected a city in each country listed'),
+  )
+  .superRefine((list, context) => {
+    const ids = Object.values(list).flat();
+    for (const [index, id] of ids.entries()) if (ids.indexOf(id) !== index) context.addIssue({ code: 'custom', message: `${id} is listed twice` });
+  });
 
 /**
  * Validates the list of cities.
@@ -29,4 +25,4 @@ export const cityIndexSchema = z.record(z.string().regex(/^[a-z][a-z0-9-]*$/, "e
  * @returns The list, typed.
  * @throws {z.ZodError} With every problem listed.
  */
-export const parseCityIndex = (input: unknown): CityIndex => cityIndexSchema.parse(input);
+export const parseCityList = (input: unknown): CityList => cityListSchema.parse(input);

@@ -142,8 +142,8 @@ export class NetworkFacts {
   }
 
   /**
-   * How the network sums up, for a list of cities: as `today()` counts it, one never built by its
-   * first plan. Whichever plan is built, the network shown.
+   * How the network sums up, for a list of cities: its city, and the network as `today()` counts it, one
+   * never built by its first plan. Whichever plan is built, the network shown.
    *
    * @returns Its summary.
    */
@@ -153,6 +153,8 @@ export class NetworkFacts {
     const { lines, stations } = engine.statsAt(cursor);
     const opening = this.timeline.steps.find(step => step.kind === 'open' && !step.planned);
     return {
+      name: network.meta.city,
+      country: network.meta.country,
       networks: Object.values(network.networks).map(brand => brand.name),
       openedYear: opening ? yearOf(opening.time) : null,
       planOnly: this.planOnly,

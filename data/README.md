@@ -6,14 +6,14 @@ track, history and plans), its outline, its story and its pictures. Only the par
 only it reads or writes the files: in Node checked (`@raillineage/parser/stored.utils`), in the browser
 as the site serves them (`served.utils`), so the day they move elsewhere, the parser alone changes. The
 rules each file keeps are in [docs/DATA.md](../docs/DATA.md); its licence, by kind, in
-[LICENSE.md](LICENSE.md); the commands that keep them are the repo's tools (`pnpm data:summaries`,
-`data:boundary`, `data:previews`, in `packages/tooling/src/data/`).
+[LICENSE.md](LICENSE.md); the commands that keep them are the repo's tools (`pnpm data:boundary` and
+`data:previews`, in `packages/tooling/src/data/`).
 
 ```text
 data/
   LICENSE.md                             the licence of each kind of file below
   cities/
-    cities.json                          every city's summary, in the menu's order, as the landing page lists it
+    cities.json                          the cities the site lists, in the menu's order, written by hand
     united-kingdom/london/london.json    a city's network, its source of truth, written by hand
     united-kingdom/london/london.boundary.json   its outline, which Coverage measures within, fetched
     united-kingdom/london/london.story.json      its story, as its overview tells it, written by hand
@@ -30,15 +30,16 @@ The site serves `cities/` as the parser keeps it, at `/data/`: `/data/united-kin
 
 ## The list of cities
 
-`cities/cities.json` sums up each city (its name and country, as its network's `meta` gives them; how
-many lines, stations and plans, when it opened), so the landing page needs one small file, not every
-network: it is built into the page, which is prerendered whole. It is also the site's one list of
-cities, in the order the menu shows them: grouped by country, the countries in the order they come.
-`pnpm data:summaries` rewrites it and keeps that order, a new city after the last of its country;
-to reorder, move a line. It counts each city as of `SUMMARY_DAY`
-(`packages/tooling/src/data/summary/summary.constants.ts`), never the clock's day, so a date passing changes
-nothing: to count what has opened since, move that day on and run it again. A test fails while it is out of
-date.
+`cities/cities.json` is the site's one list of cities, in the order its menu shows them, and the one thing
+about the cities written by hand beside their files: each country's folder, the countries in the menu's order,
+with its cities' ids in theirs (`{ "ukraine": ["kyiv", "kharkiv", …] }`). To reorder, move an id. A city is
+listed once it is ready: its folder can be kept while it is researched, before it is listed. The parser refuses
+a list naming a city twice, or one with no network in that country's folder.
+
+Nothing in it can be worked out. What the landing page and the menu show of each city (its name and country,
+as its network's `meta` gives them; its brands, when it opened, how many lines, stations and plans) is summed up
+by `@raillineage/network` as the site is built (`web/modules/cities.ts`), so it says what the network does on the
+build's day and never goes stale.
 
 ## The pictures
 
@@ -84,7 +85,7 @@ Track and stations come from OpenStreetMap.
   left says it never called there. The parser refuses any other date.
 
 A new city is a new network in the same format, in `cities/<country>/<city>/` (its `meta.country` as a
-slug: `United Kingdom`, `united-kingdom`), then `pnpm data:summaries` to add it to the site's list,
+slug: `United Kingdom`, `united-kingdom`), then its id in `cities/cities.json`, under its country, to list it,
 `pnpm data:previews <city>` to draw its card's pictures and `pnpm data:boundary <city> <relation>` for
 its outline: it gets a card on the landing page and its own page at `/<city>`. Its history is tested with
 every city's (`packages/network/test/cities/cities.test.ts`), which lists each date a line comes apart, with

@@ -1,4 +1,4 @@
-import type { CityIndexEntry } from '@raillineage/parser/cityIndex.types';
+import type { NetworkSummary } from '@raillineage/network/facts.types';
 import type { CITIES } from '~/constants/city.constants';
 import type { CityFilter } from './cityFilter.types';
 
@@ -6,11 +6,11 @@ import type { CityFilter } from './cityFilter.types';
  * Whether a city passes the landing page's search and filters.
  *
  * @param city - The city, as `CITIES` lists it.
- * @param summary - Its entry in the index.
+ * @param summary - Its network, summed up as the site was built.
  * @param filter - The search and filters.
  * @returns True to show its card.
  */
-export const matchesFilter = (city: (typeof CITIES)[number], summary: CityIndexEntry, filter: CityFilter): boolean => {
+export const matchesFilter = (city: (typeof CITIES)[number], summary: NetworkSummary, filter: CityFilter): boolean => {
   if (filter.country && city.country !== filter.country) return false;
   const wanted = filter.query.trim().toLowerCase();
   const names = [city.label, city.country, ...summary.networks].map(name => name.toLowerCase());

@@ -6,10 +6,11 @@ editing a city's network, plans or outline. [CONVENTIONS.md](CONVENTIONS.md) hol
 `data/cities/<country>/<city>/<city>.json` is the city's network and its source of truth: edit
 it directly (a date, a station name), keeping its layout (one station or segment per line), never
 regenerate it. The tests read every city through the parser, so one it refuses fails them, a key it
-does not know (a misspelt `formerNames`) included;
-`pnpm data:summaries` rewrites `data/cities/cities.json`, the site's one list of cities (the app's `CITIES`
-is read from it), in its own order: a new city goes after the last of its country, and a city's
-folder is its `meta.country` as a slug. A test fails while it is out of date.
+does not know (a misspelt `formerNames`) included; a city's folder is its `meta.country` as a slug.
+`data/cities/cities.json` is the site's one list of cities, written by hand: each country's folder, in the
+menu's order, with its cities' ids in theirs. A new city is listed by its id, under its country; a city
+being researched is kept, not yet listed. What the site shows of each (its name, its counts) is worked out
+from its network as the site is built, never stored.
 A station's `name`, and each of its former names, is its English one, read first: the words saying what
 it is translated (a square, a street, a station, a bridge), the names of people and places kept as the
 city writes them (`Hősök tere` is `Heroes' Square`, `Deák Ferenc tér` `Deák Ferenc Square`). Its name in

@@ -58,7 +58,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { CityIndexEntry } from '@raillineage/parser/cityIndex.types';
+  import type { NetworkSummary } from '@raillineage/network/facts.types';
   import { LANDING_PICTURE_SIZE, LANDING_PICTURES } from '@raillineage/parser/files.constants';
   import { servedAddressOf } from '@raillineage/parser/served.utils';
   import { computed } from 'vue';
@@ -69,8 +69,8 @@
   const props = defineProps<{
     /** The city, by its id. */
     city: string;
-    /** Its entry in the index of cities. */
-    summary: CityIndexEntry;
+    /** Its network, summed up as the site was built. */
+    summary: NetworkSummary;
     /** Among the first cards on the page: its picture fetched at once, not when scrolled to. */
     preload?: boolean;
   }>();

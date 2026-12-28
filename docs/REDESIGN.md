@@ -128,7 +128,7 @@ data/
   LICENSE.md                  the licence of each kind of file below
   README.md                   what each file is and how it is kept (docs/DATA.md has the rules)
   cities/                     served by the site at /data/…, as now
-    cities.json               the cities listed, by id, in the menu's order
+    cities.json               the cities listed, each country's with its cities' ids, in the menu's order
     <country>/<city>/         the country's English name, lower case, hyphenated; the city's id (portugal/lisbon)
       <city>.json             the network: its lines, stations, track, history and plans (by hand)
       <city>.boundary.json    its outline (fetched from OpenStreetMap)
@@ -175,10 +175,11 @@ map draws it.
 paragraphs, a note), the questions it answers with their answers, its sources (a title and an https link each, one at
 least). The overview tells it.
 
-**The list (`cities.json`)**: the cities the site lists, by id, in the menu's order, the one thing in today's file kept
-by hand. A city's folder can exist before it is listed, while it is researched. Its names, countries, networks, opening
-years and counts are not stored: the engine works them out when the site is built, so they cannot go stale, as a
-backend would work them out too.
+**The list (`cities.json`)**: the cities the site lists, in the menu's order, the one thing in today's file kept by hand:
+each country's folder with its cities' ids (step 7), so the browser finds a city's files from the list alone. A city's
+folder can exist before it is listed, while it is researched. Its names, countries, networks, opening years and counts
+are not stored: the engine works them out when the site is built, so they cannot go stale, as a backend would work them
+out too.
 
 **The pictures**: each city's landing pictures and social card, drawn from its network on the map's tiles, in Chrome:
 too costly for each visit, so stored, and checked: a test fails when the track or the colours change without them.
@@ -368,7 +369,7 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
 6. The data at the root: `packages/data/cities/` to `data/cities/`, one path in the parser, the addresses unchanged;
    the commands to `tooling`; the licence naming each kind; `packages/data` goes. **Done.**
 7. The landing's counts worked out at build: `cities.json` keeps only the list; `SUMMARY_DAY` and `pnpm data:summaries`
-   go.
+   go. **Done.**
 
 ### One brain
 

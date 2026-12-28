@@ -1,8 +1,9 @@
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
-import type { CityIndexEntry } from '@raillineage/parser/cityIndex.types';
-import { CITY_INDEX, fetchBoundary } from '@raillineage/parser/served.utils';
+import { fetchBoundary } from '@raillineage/parser/served.utils';
 import { required } from '@raillineage/utils/required.utils';
+import { LISTED_CITIES } from 'virtual:cities';
 import { CITIES } from '~/constants/city.constants';
+import type { ListedCity } from '~/constants/city.types';
 
 /**
  * Whether a city has a dataset: what a city page's address must name.
@@ -52,13 +53,17 @@ export const cityNameOf = (city: string): string => CITIES.find(candidate => can
 export const overviewPathOf = (city: string): string => `/${city}/overview/`;
 
 /**
- * A city's summary: its lines, stations, plans, when it began.
+ * A city's summary, as the site was built: its lines, stations, plans, when it began.
  *
  * @param city - A city in `CITIES`.
- * @returns Its entry in the list of cities.
- * @throws {Error} If it has none.
+ * @returns It, as the list of cities sums it up.
+ * @throws {Error} If it is not listed.
  */
-export const citySummaryOf = (city: string): CityIndexEntry => required(CITY_INDEX[city], `${city} in the list of cities`);
+export const citySummaryOf = (city: string): ListedCity =>
+  required(
+    LISTED_CITIES.find(listed => listed.id === city),
+    `${city} in the list of cities`,
+  );
 
 /**
  * A city's outline, fetched for whoever asked for it, and handed over only if that is still what they

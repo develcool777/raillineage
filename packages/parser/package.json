@@ -11,7 +11,7 @@
   },
   "exports": {
     "./boundary.types": "./src/format/boundary.types.ts",
-    "./cityIndex.types": "./src/format/cities.types.ts",
+    "./cities.types": "./src/format/cities.types.ts",
     "./files.constants": "./src/files/files.constants.ts",
     "./files.types": "./src/files/files.types.ts",
     "./files.utils": "./src/files/files.utils.ts",

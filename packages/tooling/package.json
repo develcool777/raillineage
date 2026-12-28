@@ -7,7 +7,6 @@
   "scripts": {
     "type-check": "tsc --noEmit",
     "boundary": "node src/data/boundary/cli.ts",
-    "summaries": "node src/data/summary/cli.ts",
     "previews": "node src/data/preview/cli.ts",
     "test-unit": "vitest",
     "test-unit-ci": "vitest run"

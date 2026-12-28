@@ -1,4 +1,3 @@
-import type { CityIndexEntry } from '@raillineage/parser/cityIndex.types';
 import type { LineId, NetworkId, PlanId, PlanStatus, StationId } from '@raillineage/parser/network.types';
 import type { IsoDate } from '@raillineage/utils/date.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
@@ -353,8 +352,25 @@ export type PlanInfo = Names & {
   facts: PlanFacts;
 };
 
-/** A network summed up, for a list of cities. */
-export type NetworkSummary = Omit<CityIndexEntry, 'name' | 'country'>;
+/** A network summed up, for a list of cities: its city's, the brands its lines run under, since when, and how much of it there is. */
+export type NetworkSummary = {
+  /** The city's name, as its network gives it. */
+  name: string;
+  /** Its country's English name, as its network gives it: its folder among the data is this as a slug. */
+  country: string;
+  /** The brands its lines run under. */
+  networks: string[];
+  /** The year its first line opened, or `null` for a network never built. */
+  openedYear: number | null;
+  /** Nothing built: its lines and stations are its first plan's. */
+  planOnly: boolean;
+  /** How many plans it has. */
+  plans: number;
+  /** How many lines run today, as the map counts them (or its first plan's, for a network never built). */
+  lines: number;
+  /** How many stations are open today (or its first plan's, for a network never built). */
+  stations: number;
+};
 
 /**
  * A position in the network's history, as a video's playhead is one in the video: the changes done, the

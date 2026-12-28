@@ -1,6 +1,7 @@
 pnpm-lock.yaml
-# City networks keep their own one-entry-per-line layout, as do their outlines and summaries.
-data/cities/
+# Each city's files keep their own layout, a station or a segment to a line, an outline's ring to a line; the list
+# of cities beside them is Prettier's, as it is written by hand.
+data/cities/*/
 dist/
 .nuxt/
 .output/

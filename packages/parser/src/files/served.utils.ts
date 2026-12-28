@@ -1,28 +1,31 @@
 import { required } from '@raillineage/utils/required.utils';
-import STORED_INDEX from '../../../../data/cities/cities.json' with { type: 'json' };
+import STORED_LIST from '../../../../data/cities/cities.json' with { type: 'json' };
 import type { CityBoundary } from '../format/boundary.types';
-import type { CityIndex } from '../format/cities.types';
 import type { Network } from '../format/network.types';
 import { SERVED_FOLDER } from './files.constants.ts';
 import type { CityFile, CityFolder } from './files.types';
-import { countryFolderOf, fileOf } from './files.utils.ts';
+import { fileOf, listedFolders } from './files.utils.ts';
 
 // The one door for the data in the browser, and the only assertions to a city's files' types
 // (`house/served-files`). What the site serves is what the parser read and checked in CI
 // (`stored.utils`): trusted here. Parsing it again in a visitor's browser would take the largest city 110
 // to 160 ms and put Zod's 97 KB (gzipped) on every page, to catch nothing a build lets through.
 
-/** Every city, in the order the site lists them, as the site is built with the list (bundled from `DATA_FOLDER`'s): checked in CI (`readCityIndex`), trusted here. */
-export const CITY_INDEX: CityIndex = STORED_INDEX;
+/** Every city the site lists, by its folder, as the site is built with the list (bundled from `DATA_FOLDER`'s): checked in CI (`listedCities`), trusted here. */
+const LISTED: CityFolder[] = listedFolders(STORED_LIST);
 
 /**
- * A city's folder, from its country as the list names it.
+ * A city's folder, as the list names it.
  *
  * @param city - The city's id.
  * @returns Its folder.
  * @throws {Error} For a city not in the list.
  */
-const servedFolderOf = (city: string): CityFolder => ({ country: countryFolderOf(required(CITY_INDEX[city], `city ${city}`).country), id: city });
+const servedFolderOf = (city: string): CityFolder =>
+  required(
+    LISTED.find(folder => folder.id === city),
+    `city ${city}`,
+  );
 
 /**
  * Where the site serves one of a city's files, under its base URL.

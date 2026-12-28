@@ -63,7 +63,7 @@ const STORED_IN_PAGE = {
   regex: String.raw`^@raillineage/parser/stored\.utils$`,
   allowTypeImports: true,
   message:
-    "A page runs in the browser: it reads a city's files through `@raillineage/parser/served.utils` (`servedAddressOf`, `fetchNetwork`, `CITY_INDEX`), as `stored.utils` reads the disk, in Node.",
+    "A page runs in the browser: it reads a city's files through `@raillineage/parser/served.utils` (`servedAddressOf`, `fetchNetwork`), as `stored.utils` reads the disk, in Node.",
 };
 
 /** What the modules shared with the page take at run time: one another only. */

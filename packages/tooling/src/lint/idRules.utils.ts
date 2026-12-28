@@ -13,7 +13,7 @@ const OBJECT_KEYS = new Map([
 ]);
 
 /** The types of a city's files, by name. */
-const FILE_TYPES = new Set(['Network', 'CityBoundary', 'CityStory', 'CityIndex']);
+const FILE_TYPES = new Set(['Network', 'CityBoundary', 'CityStory', 'CityList']);
 
 /** What fetches a file and is told its type. */
 const FETCHES = new Set(['useFetch', '$fetch']);
@@ -147,9 +147,9 @@ export const brandedRecordKeys = createRule({
 
 /**
  * A city's files become their types at the parser's two doors only: in Node, `readNetwork`,
- * `readBoundary`, `readStory` and `readCityIndex`, which check them; in the browser, `fetchNetwork`,
- * `fetchBoundary` and `CITY_INDEX`, which trust what CI checked. No assertion anywhere else says a value
- * is one, nor a fetch's type argument, which is an assertion by another name.
+ * `readBoundary`, `readStory` and `listedCities`, which check them; in the browser, `fetchNetwork`,
+ * `fetchBoundary` and the list it is built with, which trust what CI checked. No assertion anywhere else
+ * says a value is one, nor a fetch's type argument, which is an assertion by another name.
  */
 export const servedFiles = createRule({
   name: 'served-files',
@@ -159,7 +159,7 @@ export const servedFiles = createRule({
     schema: [],
     messages: {
       asserted:
-        "A city's file is typed at the parser's door: `readNetwork`/`readBoundary`/`readStory`/`readCityIndex` (`@raillineage/parser/stored.utils`) where it is read to be checked, `fetchNetwork`/`fetchBoundary`/`CITY_INDEX` (`@raillineage/parser/served.utils`) where the browser reads what CI checked; in a test, `asNetwork` (`@raillineage/parser/testing/ids`).",
+        "A city's file is typed at the parser's door: `readNetwork`/`readBoundary`/`readStory`/`listedCities` (`@raillineage/parser/stored.utils`) where it is read to be checked, `fetchNetwork`/`fetchBoundary` (`@raillineage/parser/served.utils`) where the browser reads what CI checked; in a test, `asNetwork` (`@raillineage/parser/testing/ids`).",
     },
     defaultOptions: [],
   },

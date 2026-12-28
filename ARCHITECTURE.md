@@ -61,7 +61,7 @@ facts.plan; // the plan built, or null (none where it builds on a line hidden)
 facts.hidden; // the lines hidden
 facts.planOnly; // never built: only plans
 facts.plans(); // every plan, with what it would add
-facts.summary(); // the city summed up, for a list of cities: what today().stats() counts (a network never built: its first plan whole)
+facts.summary(); // the city summed up, for a list of cities: its name and country, and what today().stats() counts (a network never built: its first plan whole)
 facts.sketch(); // each line's track open today (a network never built: its first plan's), for a picture
 facts.findStation(id); // a string from outside as a station's id, or null
 facts.findLine(id); // a string from outside (an address) as an id: { id, name }, or null
@@ -101,12 +101,13 @@ and `planToOpen` taking an address's (`isStationIn`, `isLineIn`, `isPlanIn` bene
 gives ids already typed, and every question takes them; a test names its own (`stationId('a')`,
 `@raillineage/parser/testing/ids`). A city's files have one door, the parser, which alone knows where
 each is kept. In Node it reads each checked whole, a key its shape does not know refused (each shape strict, and
-tied to its type by a type test), `readNetwork`, `readBoundary`, `readStory` and `readCityIndex`
-(`@raillineage/parser/stored.utils`, a city found by `storedCity`), and writes each checked, `writeBoundary`,
-`writePicture`, `writeCityIndex`, so CI refuses what the parser does and a command never writes what it
-would refuse: the commands, every test (the city tests too), the video's thumbnail and the site's build
-read through it. The browser takes what we serve at the door's other side, `CITY_INDEX`, `servedAddressOf`,
-`fetchNetwork` and `fetchBoundary` (`@raillineage/parser/served.utils`): checked in CI, trusted there, as
+tied to its type by a type test), `readNetwork`, `readBoundary` and `readStory` (`@raillineage/parser/stored.utils`,
+a city found by `storedCity`, the cities the site lists by `listedCities`), and writes each checked, `writeBoundary`
+and `writePicture`, so CI refuses what the parser does and a command never writes what it would refuse: the
+commands, every test (the city tests too), the video's thumbnail and the site's build read through it. The list of
+cities is written by hand alone. The browser takes what we serve at the door's other side, `servedAddressOf`
+(each city's folder from the list it is built with), `fetchNetwork` and `fetchBoundary`
+(`@raillineage/parser/served.utils`): checked in CI, trusted there, as
 parsing the largest city again would take a visitor 110 to 160 ms and Zod's 97 KB (gzipped). No other code
 names a city's file or the folder they are kept in (`house/data-files`), and a page takes no Node reader
 (`house/browser-imports`).
@@ -313,7 +314,10 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   (`web/server/api/overviews/`, the cities' files its server assets), and written into the page with it,
   so a visitor's browser never loads the network to read it. That server is the build's alone: nothing
   it answers is published but in the pages. What it asks is in `cityOverview.utils.ts`, apart from the
-  page's helpers, as a server knows no browser.
+  page's helpers, as a server knows no browser. The list of cities every page has (the menu, the landing's
+  cards) is worked out as the site is built too, each city listed summed up by `network` on the build's day
+  (`web/modules/cities.ts`, the pages' `virtual:cities`), and bundled with them: what is prerendered says the
+  build's day; the explorer, which works out its own facts in the browser, the visitor's.
 - **Stores are the one source of truth.** Every value lives in exactly one store, with all that is
   worked out from it (its getters), and changes only by that store's actions; their rules are pure
   functions in `*.utils.ts`, tested, and each store is tested (`test/unit/…/<name>.store.test.ts`, on a

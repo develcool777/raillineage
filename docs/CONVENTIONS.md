@@ -52,7 +52,7 @@ parts, is [ARCHITECTURE.md](../ARCHITECTURE.md); how a test is written, [TESTING
   already answer (`no-unnecessary-condition`), `??` over `||` for a value that may be missing
   (`prefer-nullish-coalescing`), no promise left floating (`no-floating-promises`: awaited, or `void`
   where it is meant to run on its own), no `any` from `JSON.parse` or an untyped `new Map()` (say what
-  it holds: `as CityIndex`, `new Map<string, string>()`), no assertion the types make needless. A
+  it holds: `as Record<string, number>`, `new Map<string, string>()`), no assertion the types make needless. A
   `switch` over a union names each member or says `default` and why
   (`switch-exhaustiveness-check`): a new kind of step or overlay cannot slip past one. The compiler
   refuses what is never read or never returned (`tsconfig.base.json`: `noUnusedLocals`,
@@ -69,9 +69,9 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   says which (`Map<StationId, number>`). A string becomes an id only where it is checked: the parser's
   `readNetwork` for a city's file, `isStationIn`/`isLineIn`/`isPlanIn` (`facts.findStation`, `findLine`, `planToOpen`)
   for an address; never by `as` elsewhere, a template's expressions included (`house/checked-ids`). A
-  city's file becomes a `Network`, a `CityBoundary`, a `CityStory` or the `CityIndex` at the parser's door, which
-  alone knows where each is kept: in Node `readNetwork`/`readBoundary`/`readStory`/`readCityIndex`
-  (`@raillineage/parser/stored.utils`), which check it, and in the browser `fetchNetwork`/`fetchBoundary`/`CITY_INDEX`
+  city's file becomes a `Network`, a `CityBoundary`, a `CityStory` or the `CityList` at the parser's door, which
+  alone knows where each is kept: in Node `readNetwork`/`readBoundary`/`readStory`/`listedCities`
+  (`@raillineage/parser/stored.utils`), which check it, and in the browser `fetchNetwork`/`fetchBoundary`
   (`@raillineage/parser/served.utils`), which trust what CI checked; never by `as` or a fetch's type argument
   elsewhere (`house/served-files`). Nor does any other code name a city's file or the folder they are kept
   in, a path or an ending (`kyiv.boundary.json`, `.dark.webp`, `cities/`): it asks the parser, `servedAddressOf`
@@ -140,7 +140,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   renderer is the one that draws (ESLint).
 - **The packages beneath the data know no city**: `utils`, `parser`, `network` and the renderer draw, play and
   answer for any network, and name none, by its id or its name, in their code, comments or tests
-  (`house/unnamed-cities`, from the list of cities): a rule for one city is the network's, read from the data.
+  (`house/unnamed-cities`, every city kept, by its id and its network's name): a rule for one city is the network's, read from the data.
   The one place a city is named is the network's `test/cities/`, each city's own facts
   ([TESTING.md](TESTING.md)).
 
