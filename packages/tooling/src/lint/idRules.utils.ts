@@ -13,7 +13,7 @@ const OBJECT_KEYS = new Map([
 ]);
 
 /** The types of a city's files, by name. */
-const FILE_TYPES = new Set(['Network', 'CityBoundary', 'CityStory']);
+const FILE_TYPES = new Set(['Network', 'CityBoundary', 'CityStory', 'CityIndex']);
 
 /** What fetches a file and is told its type. */
 const FETCHES = new Set(['useFetch', '$fetch']);
@@ -35,7 +35,7 @@ export const checkedIds = createRule({
     schema: [],
     messages: {
       asserted:
-        "An id is given by a check, never asserted: `parseNetwork` for a city's file; `isStationIn`, `isLineIn`, `isPlanIn` (`facts.findStation`, `findLine`, `planToOpen`) for a string from outside; in a test, `stationId('a')` (`@raillineage/parser/testing/ids`).",
+        "An id is given by a check, never asserted: the parser's `readNetwork` for a city's file; `isStationIn`, `isLineIn`, `isPlanIn` (`facts.findStation`, `findLine`, `planToOpen`) for a string from outside; in a test, `stationId('a')` (`@raillineage/parser/testing/ids`).",
     },
     defaultOptions: [],
   },
@@ -146,9 +146,10 @@ export const brandedRecordKeys = createRule({
 });
 
 /**
- * A city's files become their types at two doors only: `parseNetwork` and `parseBoundary`, which check
- * them, and `servedNetwork`, `servedBoundary` and `servedStory`, which trust what CI checked. No assertion anywhere
- * else says a value is one, nor a fetch's type argument, which is an assertion by another name.
+ * A city's files become their types at the parser's two doors only: in Node, `readNetwork`,
+ * `readBoundary`, `readStory` and `readCityIndex`, which check them; in the browser, `fetchNetwork`,
+ * `fetchBoundary` and `CITY_INDEX`, which trust what CI checked. No assertion anywhere else says a value
+ * is one, nor a fetch's type argument, which is an assertion by another name.
  */
 export const servedFiles = createRule({
   name: 'served-files',
@@ -158,7 +159,7 @@ export const servedFiles = createRule({
     schema: [],
     messages: {
       asserted:
-        "A city's file is typed at its door: `parseNetwork`/`parseBoundary`/`parseStory` (`@raillineage/parser/*.schema`) where it is read to be checked, `servedNetwork`/`servedBoundary`/`servedStory` (`@raillineage/parser/served.utils`) where the browser reads what CI checked; in a test, `asNetwork` (`@raillineage/parser/testing/ids`).",
+        "A city's file is typed at the parser's door: `readNetwork`/`readBoundary`/`readStory`/`readCityIndex` (`@raillineage/parser/stored.utils`) where it is read to be checked, `fetchNetwork`/`fetchBoundary`/`CITY_INDEX` (`@raillineage/parser/served.utils`) where the browser reads what CI checked; in a test, `asNetwork` (`@raillineage/parser/testing/ids`).",
     },
     defaultOptions: [],
   },

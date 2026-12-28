@@ -1,17 +1,16 @@
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import { tightestHeadway } from '@raillineage/network/testing/trains';
 import type { TrainRun } from '@raillineage/network/trains.types';
-import type { CityIndex } from '@raillineage/parser/cityIndex.types';
 import type { PlanId, StationId } from '@raillineage/parser/network.types';
-import { parseStory } from '@raillineage/parser/story.schema';
+import { readCityIndex, storedCities } from '@raillineage/parser/stored.utils';
 import { playbackOf } from '@raillineage/renderer/testing/playback';
 import { keysOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
-import { existsSync, globSync, readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { cities, citiesNamed, SUMMARIES_PATH } from '../../src/city.utils.ts';
+import { citiesNamed } from '../../src/city.utils.ts';
 import { SUMMARY_DAY } from '../../src/summary/summary.constants.ts';
 import { cityNetwork } from '../support/history.utils';
 
@@ -28,17 +27,15 @@ const TIGHTEST_HEADWAY_SECONDS = 80;
 describe('CityUtils', () => {
   describe('citiesNamed', () => {
     test('gives every city for none named', () => {
-      expect(citiesNamed(undefined)).toEqual(cities());
+      expect(citiesNamed(undefined)).toEqual(storedCities());
     });
 
-    test('gives the city named, where its files are', () => {
-      expect(citiesNamed('kyiv')).toEqual([
-        expect.objectContaining({ country: 'ukraine', id: 'kyiv', networkPath: expect.stringMatching(/\/cities\/ukraine\/kyiv\/kyiv\.json$/) }),
-      ]);
+    test('gives the city named, where it is kept', () => {
+      expect(citiesNamed('kyiv')).toEqual([expect.objectContaining({ country: 'ukraine', id: 'kyiv' })]);
     });
 
-    test('gives none for a city it does not know', () => {
-      expect(citiesNamed('atlantis')).toEqual([]);
+    test('refuses a city it does not know', () => {
+      expect(() => citiesNamed('atlantis')).toThrow('no city atlantis');
     });
   });
 
@@ -68,7 +65,7 @@ describe('CityUtils', () => {
     };
 
     /** Every network a city shows: as built, if it was, and with each of its plans. */
-    const SHOWN = cities().flatMap(({ id }) => {
+    const SHOWN = storedCities().flatMap(({ id }) => {
       const network = cityNetwork(id);
       return [...(NetworkFacts.create(network).planOnly ? [] : [{ id, plan: undefined }]), ...keysOf(network.plans ?? {}).map(plan => ({ id, plan }))];
     });
@@ -85,27 +82,18 @@ describe('CityUtils', () => {
     );
   });
 
-  describe('every story', () => {
-    const TOLD = cities().filter(({ storyPath }) => existsSync(storyPath));
-
-    test.each(TOLD.map(({ id, storyPath }) => ({ id, storyPath })))('$id tells its story as the parser has it', ({ storyPath }) => {
-      const kept: unknown = JSON.parse(readFileSync(storyPath, 'utf8'));
-      expect(parseStory(kept)).toEqual(kept);
-    });
-  });
-
   describe('every city, summed up', () => {
     /** Today, for the sums: the list's own, so a date passing changes none of them. */
     const TODAY = toTimestamp(SUMMARY_DAY);
 
-    test.each(cities().map(({ id }) => ({ id })))('$id sums up as its timeline counts it', ({ id }) => {
+    test.each(storedCities().map(({ id }) => ({ id })))('$id sums up as its timeline counts it', ({ id }) => {
       const facts = NetworkFacts.create(cityNetwork(id), { today: TODAY });
       const planOnly = NetworkFacts.create(cityNetwork(id), { today: TODAY, ...(facts.planOnly && { plan: keysOf(cityNetwork(id).plans ?? {})[0]! }) });
       const { lines, stations } = planOnly.asOf(facts.planOnly ? planOnly.playheads.end() : planOnly.playheads.today()).stats();
       expect(facts.summary()).toMatchObject({ lines, stations });
     });
 
-    test.each(cities().flatMap(({ id }) => keysOf(cityNetwork(id).plans ?? {}).map(plan => ({ id, plan }))))(
+    test.each(storedCities().flatMap(({ id }) => keysOf(cityNetwork(id).plans ?? {}).map(plan => ({ id, plan }))))(
       '$id $plan adds the stations its timeline does',
       ({ id, plan }) => {
         const today = NetworkFacts.create(cityNetwork(id), { today: TODAY });
@@ -121,11 +109,10 @@ describe('CityUtils', () => {
     );
   });
 
-  describe('SUMMARIES_PATH', () => {
+  describe('every city, named', () => {
     // The packages beneath the data know no city: they draw, play and answer for any network.
-    test('names cities no package beneath the data names, in its code or its tests', () => {
-      const summaries = JSON.parse(readFileSync(SUMMARIES_PATH, 'utf8')) as CityIndex;
-      const names = Object.entries(summaries).flatMap(([id, entry]) => [id, entry.name]);
+    test('is named by no package beneath the data, in its code or its tests', () => {
+      const names = Object.entries(required(readCityIndex() ?? undefined, 'the list of cities')).flatMap(([id, entry]) => [id, entry.name]);
       const named = new RegExp(String.raw`\b(${names.map(name => RegExp.escape(name)).join('|')})\b`, 'i');
       const found = globSync('packages/{utils,parser,network,renderer}/{src,test}/**/*.ts', { cwd: ROOT }).flatMap(path =>
         readFileSync(`${ROOT}${path}`, 'utf8')

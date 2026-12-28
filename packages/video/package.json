@@ -28,7 +28,6 @@
   "dependencies": {
     "@huggingface/transformers": "^3.8.1",
     "@raillineage/utils": "workspace:*",
-    "@raillineage/data": "workspace:*",
     "@raillineage/parser": "workspace:*",
     "kokoro-js": "^1.2.1"
   },

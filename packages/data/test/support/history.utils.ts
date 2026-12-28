@@ -1,24 +1,17 @@
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { Network, PlanId } from '@raillineage/parser/network.types';
+import { readNetwork, storedCity } from '@raillineage/parser/stored.utils';
 import { drawnStep, playbackOf } from '@raillineage/renderer/testing/playback';
 import { toIsoDate, toTimestamp } from '@raillineage/utils/date.utils';
-import { globSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-
-/** The package's `cities/` folder: each country's cities, `<country>/<city>/<city>.json`. */
-const DATA = fileURLToPath(new URL('../../cities/', import.meta.url));
 
 /**
- * A city's network, as the app serves it.
+ * A city's network, as the parser reads it: checked, so a city's test never plays a file the site would
+ * refuse.
  *
- * @param city - The city's folder, under its country's in `cities/`.
+ * @param city - The city's id.
  * @returns The network.
  */
-export const cityNetwork = (city: string): Network => {
-  const [path] = globSync(`*/${city}/${city}.json`, { cwd: DATA });
-  if (!path) throw new Error(`No network for ${city} in ${DATA}`);
-  return JSON.parse(readFileSync(`${DATA}${path}`, 'utf8'));
-};
+export const cityNetwork = (city: string): Network => readNetwork(storedCity(city));
 
 /** The stations either end of a stretch of a line's track. */
 type TrackStretch = { segment: { stationA: string; stationB: string } };

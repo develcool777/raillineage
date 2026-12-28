@@ -1,5 +1,6 @@
+import type { TSESTree } from '@typescript-eslint/utils';
 import { existsSync } from 'node:fs';
-import { createRule } from './rule.utils.ts';
+import { createRule, withTemplate } from './rule.utils.ts';
 
 /** Where a package's tests sit, beside its code: `test/unit/` mirrors `src/`. */
 const TESTS = '/test/unit/';
@@ -92,5 +93,48 @@ export const mirroredTests = createRule({
   }),
 });
 
-/** The rules about files: a test and its source named for each other. */
-export const FILE_RULES = { 'mirrored-tests': mirroredTests };
+/**
+ * What names one of a city's files or the folder they are kept in: a city file's ending, the list of
+ * cities, the data's folder.
+ */
+const DATA_FILE = /\.(?:boundary|story)\.json|\.(?:dark|light)\.webp|\.social\.jpg|\bcities\.json|^(?:\.{1,2}\/)*cities\/$|\bpackages\/data\/cities\b/;
+
+/**
+ * A city's files are named by the parser alone, which knows where each is kept and is the one to read and
+ * write it: a name or a path of one written anywhere else is a second door, and a second idea of where
+ * the data is.
+ */
+export const dataFiles = createRule({
+  name: 'data-files',
+  meta: {
+    type: 'problem',
+    docs: { description: "A city's files are named and found by the parser alone." },
+    messages: {
+      named:
+        "A city's files are found by the parser: `storedCity`, `readNetwork`, `writePicture` (`@raillineage/parser/stored.utils`) in Node, `servedAddressOf`, `fetchNetwork`, `CITY_INDEX` (`@raillineage/parser/served.utils`) in the browser.",
+    },
+    schema: [],
+    defaultOptions: [],
+  },
+  create: context => {
+    /**
+     * Reports a text that names a city's file.
+     *
+     * @param node - Where it is written.
+     * @param text - What it says.
+     */
+    const check = (node: TSESTree.Node, text: string): void => {
+      if (DATA_FILE.test(text)) context.report({ node, messageId: 'named' });
+    };
+    const visitors = {
+      Literal: (node: TSESTree.Literal) => {
+        if (typeof node.value === 'string') check(node, node.value);
+      },
+      TemplateElement: (node: TSESTree.TemplateElement) => check(node, node.value.raw),
+    };
+    return withTemplate(context, visitors, visitors);
+  },
+});
+
+/** The rules about files: a test and its source named for each other; a city's files named by the parser alone. */
+export const FILE_RULES = { 'mirrored-tests': mirroredTests, 'data-files': dataFiles };

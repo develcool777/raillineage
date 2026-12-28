@@ -1,10 +1,12 @@
+import type { CityPicture, StoredCity } from '@raillineage/parser/files.types';
+import { fileOf } from '@raillineage/parser/files.utils';
+import { cityApart } from '@raillineage/parser/testing/folders';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
 import { PREVIEW_SIZE, PREVIEW_THEMES, SOCIAL_SIZE, SOCIAL_THEME } from '../../../src/preview/preview.constants.ts';
 import { PreviewRenderer } from '../../../src/preview/preview.service.ts';
-import { previewPathOf, socialPathOf } from '../../../src/preview/preview.utils.ts';
 import { fakeBrowser } from '../../support/factories/fakeBrowser.utils.ts';
-import { cityApart } from '../../support/folders.utils.ts';
 
 describe('PreviewRenderer', () => {
   /**
@@ -18,6 +20,15 @@ describe('PreviewRenderer', () => {
     const content = Buffer.from(`${theme} ${request.width}`).toString('base64');
     return `data:image/webp;base64,${content}`;
   };
+
+  /**
+   * One of a city's pictures, as written.
+   *
+   * @param city - The city.
+   * @param picture - Which picture.
+   * @returns Its file's text.
+   */
+  const writtenOf = (city: StoredCity, picture: CityPicture) => readFileSync(join(city.root, fileOf(city, picture)), 'utf8');
 
   describe('draw', () => {
     test('refuses a city it does not know, before starting anything', async () => {
@@ -38,8 +49,8 @@ describe('PreviewRenderer', () => {
         ...PREVIEW_THEMES.map(theme => [theme, PREVIEW_SIZE.width, undefined]),
         [SOCIAL_THEME, SOCIAL_SIZE.width, 'image/jpeg'],
       ]);
-      for (const theme of PREVIEW_THEMES) expect(readFileSync(previewPathOf(city.networkPath, theme), 'utf8')).toBe(`${theme} ${PREVIEW_SIZE.width}`);
-      expect(readFileSync(socialPathOf(city.networkPath), 'utf8')).toBe(`${SOCIAL_THEME} ${SOCIAL_SIZE.width}`);
+      for (const theme of PREVIEW_THEMES) expect(writtenOf(city, theme)).toBe(`${theme} ${PREVIEW_SIZE.width}`);
+      expect(writtenOf(city, 'social')).toBe(`${SOCIAL_THEME} ${SOCIAL_SIZE.width}`);
       expect(browser.isClosed()).toBe(true);
     });
 

@@ -66,12 +66,16 @@ parts, is [ARCHITECTURE.md](../ARCHITECTURE.md); how a test is written, [TESTING
 nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare`.
 - **An id is its kind's** (`StationId`, `LineId`, `NetworkId`, `PlanId`: `Brand<string, …>`, in
   `parser`'s format): a line's id where a station's goes does not compile, and a map or set of them
-  says which (`Map<StationId, number>`). A string becomes an id only where it is checked: `parseNetwork`
-  for a city's file, `isStationIn`/`isLineIn`/`isPlanIn` (`facts.findStation`, `findLine`, `planToOpen`)
+  says which (`Map<StationId, number>`). A string becomes an id only where it is checked: the parser's
+  `readNetwork` for a city's file, `isStationIn`/`isLineIn`/`isPlanIn` (`facts.findStation`, `findLine`, `planToOpen`)
   for an address; never by `as` elsewhere, a template's expressions included (`house/checked-ids`). A
-  city's file becomes a `Network`, a `CityBoundary` or a `CityStory` at a door: `parseNetwork`/`parseBoundary`/`parseStory`, which
-  check it, or where it is served `servedNetwork`/`servedBoundary`/`servedStory` (`@raillineage/parser/served.utils`), which
-  trust what CI checked; never by `as` or a fetch's type argument elsewhere (`house/served-files`). A record keyed by ids is walked with
+  city's file becomes a `Network`, a `CityBoundary`, a `CityStory` or the `CityIndex` at the parser's door, which
+  alone knows where each is kept: in Node `readNetwork`/`readBoundary`/`readStory`/`readCityIndex`
+  (`@raillineage/parser/stored.utils`), which check it, and in the browser `fetchNetwork`/`fetchBoundary`/`CITY_INDEX`
+  (`@raillineage/parser/served.utils`), which trust what CI checked; never by `as` or a fetch's type argument
+  elsewhere (`house/served-files`). Nor does any other code name a city's file or the folder they are kept
+  in, a path or an ending (`kyiv.boundary.json`, `.dark.webp`, `cities/`): it asks the parser, `servedAddressOf`
+  for an address, `storedCity` for a city's files on disk, the parser's writers to write one (`house/data-files`). A record keyed by ids is walked with
   `keysOf`/`entriesOf` and made with `fromEntriesOf` (`@raillineage/utils/collection.utils`), which keep the
   key's kind, where `Object.keys` makes it `string` (`house/branded-record-keys`). An id key beside a
   spread, `{ ...plans, [id]: plan }`, is one TypeScript checks nothing under: copy, then set it by key
@@ -97,7 +101,8 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   A page's script bundled for the browser is a `*.entry.ts` (`preview/page.entry.ts`), typed as any other. A `*.utils.ts` is pure: it takes no store,
   composable, Vue or map at run time (`house/pure-utils`), only their types.
   A page takes of `@raillineage/video` at run time only the modules it shares with the recorder
-  (`recording.*`, `jobs.utils`, `marks.utils`), which take nothing of Node's, nor any module that does: the
+  (`recording.*`, `jobs.utils`, `marks.utils`), and of the parser's door only its browser side
+  (`served.utils`, never `stored.utils`), which take nothing of Node's, nor any module that does: the
   browser has none of it (`house/browser-imports`).
 - **Every class member has an access modifier** (`public`, `protected`, `private`), and every class,
   member, function, constant and type at a module's top has a JSDoc comment (`jsdoc/require-jsdoc`).

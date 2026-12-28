@@ -1,8 +1,9 @@
-import CITY_INDEX from '@raillineage/data/cities.json' with { type: 'json' };
+import { readCityIndex } from '@raillineage/parser/stored.utils';
+import { required } from '@raillineage/utils/required.utils';
 import { expect, test } from '../support/browser.utils';
 
-/** Every city's name, as the index lists them. */
-const CITY_NAMES = Object.values(CITY_INDEX).map(entry => entry.name);
+/** Every city's name, as the list of cities has them. */
+const CITY_NAMES = Object.values(required(readCityIndex() ?? undefined, 'the list of cities')).map(entry => entry.name);
 
 test.describe('Landing', () => {
   test('lists every city, each a card', async ({ page }) => {

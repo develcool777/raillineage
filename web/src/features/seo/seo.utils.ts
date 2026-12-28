@@ -1,7 +1,8 @@
 import { SOCIAL_SIZE } from '@raillineage/data/preview.constants';
 import type { CityIndexEntry } from '@raillineage/parser/cityIndex.types';
+import { servedAddressOf } from '@raillineage/parser/served.utils';
 import { STILL_PIXEL_RATIO } from '@raillineage/renderer/basemapStill.constants';
-import { cityNameOf, socialUrlOf } from '~/utils/city.utils';
+import { cityNameOf } from '~/utils/city.utils';
 import { counted } from '~/utils/format.utils';
 import type { PageSeo } from './seo.types';
 
@@ -78,7 +79,7 @@ export const termsSeo = (): PageSeo => ({
  * @returns The card.
  */
 const socialCardOf = (city: string): NonNullable<PageSeo['image']> => ({
-  path: socialUrlOf(city),
+  path: servedAddressOf(city, 'social'),
   ...SOCIAL_CARD,
   alt: `Map of the ${cityNameOf(city)} network`,
 });

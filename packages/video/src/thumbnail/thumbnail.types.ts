@@ -44,6 +44,6 @@ export type ThumbnailOptions = {
   report: (line: string) => void;
   /** Starts the browser: the Chrome installed on this machine, unless a test gives a stand-in. */
   launch?: () => Promise<Browser>;
-  /** A city's network, by its id: read from `@raillineage/data`, unless a test gives a stand-in. */
+  /** A city's network, by its id: read from the data by the parser, unless a test gives a stand-in. */
   networkOf?: (city: string) => Network;
 };

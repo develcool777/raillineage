@@ -87,6 +87,15 @@ export const filesConfig = [
     plugins: { 'check-file': checkFile },
     rules: { 'check-file/filename-naming-convention': ['error', { '**/*.vue': 'PASCAL_CASE' }] },
   },
+  // A city's files are named by the parser alone (`house/data-files`), which knows where each is kept
+  // and reads and writes it: everywhere else, tools' configs and tests too, asks it. The rule's own test
+  // names what the rule catches.
+  {
+    files: ['**/*.{ts,vue}'],
+    ignores: ['packages/parser/**', 'packages/tooling/test/unit/lint/fileRules.utils.test.ts'],
+    plugins: { house },
+    rules: { 'house/data-files': 'error' },
+  },
   // Tool configs export what their tool expects.
   {
     files: TOOL_CONFIGS,

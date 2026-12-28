@@ -19,7 +19,7 @@ packages/renderer/
                             the map draws: `@raillineage/renderer/testing/playback` for data's city tests)
 packages/data/
   test/unit/<feature>/      mirrors src/<feature>/: summary/, boundary/, preview/ (a command each)
-  test/unit/city.utils.test.ts  finding the cities and reading their files
+  test/unit/city.utils.test.ts  the cities a command is asked for; over every city, its trains, its sums, its name
   test/unit/cities/         one test per city: unitedKingdom/london.test.ts checks
                             cities/united-kingdom/london/london.json, played through the renderer
   test/bench/               the work a visitor waits on, timed on the largest city (`pnpm test-bench`)
@@ -33,7 +33,7 @@ web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, 
   history (the Victoria line's three stages, London's size today) goes in
   `packages/data/test/unit/cities/<country>/<city>.test.ts`. Nor do `utils`, `parser`, `network` or the
   renderer name one, in their code, comments or tests: `data`'s `city.utils.test.ts` reads every city's
-  name in `cities.json` and fails on any it finds there.
+  name in the list of cities and fails on any it finds there.
 
 - `pnpm test-unit` at the root runs every project (`vitest.config.ts`); options shared by all are in
   `vitest.shared.ts`: mocks reset between tests, random order, node.

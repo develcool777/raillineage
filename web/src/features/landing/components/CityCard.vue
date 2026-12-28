@@ -13,8 +13,8 @@
          page's HTML before any style says it is hidden. -->
     <template #header>
       <UColorModeImage
-        :light="previewUrlOf(city, 'light')"
-        :dark="previewUrlOf(city, 'dark')"
+        :light="servedAddressOf(city, 'light')"
+        :dark="servedAddressOf(city, 'dark')"
         :alt="`Map of the ${name} network`"
         class="h-42.5 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
         :width="PREVIEW_SIZE.width"
@@ -60,9 +60,10 @@
 <script setup lang="ts">
   import { PREVIEW_SIZE, PREVIEW_THEMES } from '@raillineage/data/preview.constants';
   import type { CityIndexEntry } from '@raillineage/parser/cityIndex.types';
+  import { servedAddressOf } from '@raillineage/parser/served.utils';
   import { computed } from 'vue';
   import { useHead } from '#imports';
-  import { cityNameOf, overviewPathOf, previewUrlOf } from '~/utils/city.utils';
+  import { cityNameOf, overviewPathOf } from '~/utils/city.utils';
   import { counted } from '~/utils/format.utils';
 
   const props = defineProps<{
@@ -83,7 +84,7 @@
           key: `preview-${props.city}-${theme}`,
           rel: 'preload',
           as: 'image',
-          href: previewUrlOf(props.city, theme),
+          href: servedAddressOf(props.city, theme),
           media: `(prefers-color-scheme: ${theme})`,
           fetchpriority: 'high',
         }))

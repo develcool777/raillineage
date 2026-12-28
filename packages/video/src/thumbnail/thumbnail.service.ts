@@ -1,6 +1,5 @@
-import { citiesNamed, readNetwork } from '@raillineage/data/city.utils';
 import type { Network } from '@raillineage/parser/network.types';
-import { required } from '@raillineage/utils/required.utils';
+import { readNetwork, storedCity } from '@raillineage/parser/stored.utils';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -22,13 +21,13 @@ import type { BasemapStyle, Thumbnail, ThumbnailOptions } from './thumbnail.type
 import { bareStyleOf, framingOf, networkPointsOf, thumbnailAddressOf, wordsLayerOf, wordsOf } from './thumbnail.utils.ts';
 
 /**
- * A city's network as `@raillineage/data` keeps it.
+ * A city's network as the data keeps it, read and checked by the parser.
  *
  * @param city - The city's id.
  * @returns Its network.
  * @throws {Error} For no such city.
  */
-const storedNetworkOf = (city: string): Network => readNetwork(required(citiesNamed(city)[0], `a city ${city}`));
+const storedNetworkOf = (city: string): Network => readNetwork(storedCity(city));
 
 /**
  * Takes a video's thumbnail: a city's whole network, today's or with one of its plans built, in the app's
@@ -36,8 +35,8 @@ const storedNetworkOf = (city: string): Network => readNetwork(required(citiesNa
  * the map alone, for a design of its own. The network is fitted to the picture's right
  * side (`NETWORK_AREA`), clear of the words a thumbnail puts on its left; the basemap is bare, land and
  * water only (`bareStyleOf`), and tinted deep navy (`THUMBNAIL_CSS`), so the lines are all that stands
- * out. The framing is the one thing it knows of the city: its track's extent, read from
- * `@raillineage/data`, as the explorer, framing for its own panels, would not fit it there. It waits for
+ * out. The framing is the one thing it knows of the city: its track's extent, read from the
+ * data by the parser, as the explorer, framing for its own panels, would not fit it there. It waits for
  * the explorer's handle to say the map is drawn (`VideoPageHandle`), as a recording does.
  */
 export class ThumbnailShooter {

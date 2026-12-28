@@ -20,9 +20,9 @@ const NETWORK_ENGINE = {
   message: "Ask NetworkFacts (@raillineage/network/facts.service): NetworkEngine is the renderer's.",
 };
 
-/** The data commands run under Node's type stripping, which finds a file only by its whole name. */
+/** The data commands run under Node's type stripping, which finds a file only by its whole name: a module's `.ts`, a JSON file's `.json`. */
 const NAMED_FILE = {
-  regex: String.raw`^\.{1,2}/.*(?<!\.ts)$`,
+  regex: String.raw`^\.{1,2}/.*(?<!\.ts)(?<!\.json)$`,
   allowTypeImports: true,
   message: 'A runtime import names its file, `.ts` included: the data commands run this code under Node.',
 };
@@ -57,6 +57,14 @@ const VIDEO_IN_PAGE = {
   regex: `^@raillineage/video/(?!${PAGE_SHARED}$)`,
   allowTypeImports: true,
   message: "A page runs in the browser: take of @raillineage/video at run time only what takes nothing of Node's (`recording.*`, `jobs.utils`, `marks.utils`).",
+};
+
+/** What the app's pages take of the parser at run time: its browser door, never the one that reads the disk. Its types are erased, so any. */
+const STORED_IN_PAGE = {
+  regex: String.raw`^@raillineage/parser/stored\.utils$`,
+  allowTypeImports: true,
+  message:
+    "A page runs in the browser: it reads a city's files through `@raillineage/parser/served.utils` (`servedAddressOf`, `fetchNetwork`, `CITY_INDEX`), as `stored.utils` reads the disk, in Node.",
 };
 
 /** What the modules shared with the page take at run time: one another only. */
@@ -146,12 +154,12 @@ export const importsConfig = [
     plugins: { house },
     rules: { 'house/pure-utils': ['error', { patterns: [IMPURE] }] },
   },
-  // The pages run in the browser: what they take of the video package at run time, and what that takes,
-  // takes nothing of Node's.
+  // The pages run in the browser: what they take of the video package and the parser at run time, and
+  // what that takes, takes nothing of Node's.
   {
     files: ['web/src/**/*.{ts,vue}'],
     plugins: { house },
-    rules: { 'house/browser-imports': ['error', { patterns: [VIDEO_IN_PAGE] }] },
+    rules: { 'house/browser-imports': ['error', { patterns: [VIDEO_IN_PAGE, STORED_IN_PAGE] }] },
   },
   {
     files: ['packages/video/src/{recorder,jobs,voice}/{recording,jobs,marks}.{constants,utils}.ts'],

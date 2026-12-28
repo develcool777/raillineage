@@ -1,8 +1,9 @@
 # @raillineage/parser
 
-The format of a city's files, and the door every file comes in by. What a network, an outline and the
-list of cities are (`format/`), the checks that hold a file to them (`validation/`), and a plan built on
-a network (`plan/`). Pure: no map, no city named (`../../docs/CONVENTIONS.md`).
+The format of a city's files, and the door every file comes in and goes out by. What a network, an
+outline, a story and the list of cities are (`format/`), the checks that hold a file to them
+(`validation/`), where each is kept and its readers and writers (`files/`), and a plan built on a network
+(`plan/`). No map, no city named (`../../docs/CONVENTIONS.md`).
 
 ```text
 src/
@@ -11,26 +12,37 @@ src/
                 story.types.ts (CityStory)
   validation/   the Zod shape (shape.schema.ts) and the checks between its parts, each a problem in words
                 (checks.utils.ts: track ends on its stations, no turn sharper than its trains can;
-                plans.utils.ts: a plan's sections in order, its track unbroken); the doors below
+                plans.utils.ts: a plan's sections in order, its track unbroken); each file's check
+                (network, boundary, story, cities .schema.ts), which only files/ calls
+  files/        where each file is kept (files.utils.ts: fileOf, a city's file at <country>/<city>/;
+                its layout, a ring or a city to a line), and the door below: stored.utils.ts in Node,
+                served.utils.ts in the browser
   plan/         PlanBuilder, buildPlan: a plan's sections laid on the network, built track split where
                 a plan's station sits on it, new track curved through its stations (track.utils.ts)
 ```
 
-## The doors
+## The door
 
-A file becomes a typed value in one place, never by `as` elsewhere (`house/served-files`, `house/checked-ids`):
+Only the parser knows where a city's files are kept, and only it reads or writes one: no other code names
+a file or the folder (`house/data-files`), and a file becomes a typed value here, never by `as` elsewhere
+(`house/served-files`, `house/checked-ids`):
 
 ```ts
-import { parseNetwork } from '@raillineage/parser/network.schema';
-import { parseBoundary } from '@raillineage/parser/boundary.schema';
-import { parseStory } from '@raillineage/parser/story.schema';
-import { servedNetwork, servedBoundary, servedStory } from '@raillineage/parser/served.utils';
+import { readNetwork, readBoundary, readStory, readCityIndex, storedCity, storedCities } from '@raillineage/parser/stored.utils';
+import { writeBoundary, writePicture, writeCityIndex } from '@raillineage/parser/stored.utils';
+import { CITY_INDEX, servedAddressOf, fetchNetwork, fetchBoundary } from '@raillineage/parser/served.utils';
 import { isStationIn, isLineIn, isPlanIn } from '@raillineage/parser/ids.utils';
 
-parseNetwork(json); // checked whole: throws Zod's error with every problem listed (tests, commands)
-servedNetwork(json); // trusted: the browser's door, for a file CI has already checked
-isStationIn(network, 'bank'); // a string from an address becomes a StationId only here
+readNetwork(storedCity(id)); // Node: read and checked whole, throws Zod's error with every problem listed
+writeBoundary(city, outline); // Node: checked, then written in its layout; false if it held this already
+fetchNetwork(`${baseURL}${servedAddressOf(id, 'network')}`); // the browser: trusted, as CI checked it
+isStationIn(network, 'north-square'); // a string from an address becomes a StationId only here
 ```
+
+In Node a city is a handle, `StoredCity`: its folder and the data's (`DATA_FOLDER`, or a test's own, made
+by `@raillineage/parser/testing/folders`), so a test reads and writes a folder apart. The browser knows a city
+by its id, through the list the site is built with (`CITY_INDEX`). The site's build server cannot find the
+folder itself (Nitro rewrites `import.meta`): the Nuxt config passes `DATA_FOLDER` to it.
 
 Tests name their ids and write networks with `@raillineage/parser/testing/ids` (`stationId('a')`,
 `asNetwork({…})`), which trust what they are given: source never imports them (`house/test-helpers`).
@@ -42,3 +54,4 @@ Tests name their ids and write networks with `@raillineage/parser/testing/ids` (
   `checks.utils.ts` or `plans.utils.ts`, with its numbers in `checks.constants.ts`
   (`STATION_GAP_METRES`, `MIN_CURVE_RADIUS_METRES`).
 - Each refused file is a test in `test/unit/validation/`, named for what it refuses.
+- Where a file is kept, or how it is laid out: `files/`, and nowhere else.

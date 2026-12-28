@@ -1,9 +1,9 @@
-import { parseBoundary } from '@raillineage/parser/boundary.schema';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { Network } from '@raillineage/parser/network.types';
-import { existsSync, readFileSync } from 'node:fs';
+import { readBoundary, readNetwork, storedCity } from '@raillineage/parser/stored.utils';
+import { required } from '@raillineage/utils/required.utils';
+import { existsSync } from 'node:fs';
 import type { TestContext } from 'vitest';
-import { citiesNamed, readNetwork } from '../../src/city.utils';
 
 /** Where each benchmark keeps its last run, in this package: `test-reports/` is never committed. */
 const LAST_RUNS = 'test-reports/bench';
@@ -12,15 +12,14 @@ const LAST_RUNS = 'test-reports/bench';
 export type BenchCity = { network: Network; boundary: CityBoundary };
 
 /**
- * A city's network and outline, as the app serves them.
+ * A city's network and outline, as the parser reads them.
  *
  * @param id - The city's id.
  * @returns Its network and outline.
  */
 export const benchCity = (id: string): BenchCity => {
-  const [city] = citiesNamed(id);
-  if (!city) throw new Error(`No city ${id}`);
-  return { network: readNetwork(city), boundary: parseBoundary(JSON.parse(readFileSync(city.boundaryPath, 'utf8'))) };
+  const city = storedCity(id);
+  return { network: readNetwork(city), boundary: required(readBoundary(city) ?? undefined, `${id}'s outline`) };
 };
 
 /**

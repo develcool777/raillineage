@@ -1,5 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-import { fileURLToPath } from 'node:url';
+import { SERVED_FOLDER } from '@raillineage/parser/files.constants';
+import { DATA_FOLDER } from '@raillineage/parser/stored.utils';
 import { CITIES } from './src/constants/city.constants';
 
 /** Where the site is published, on Cloudflare (`wrangler.jsonc`): what a page run anywhere else (under `pnpm dev`, a video recorded) names it by. */
@@ -93,22 +94,21 @@ export default defineNuxtConfig({
       },
     },
   },
-  // The site's address as published, whatever the app runs under: a video names it (`publishedUrl`).
-  runtimeConfig: { public: { publishedUrl: SITE_URL } },
+  // The site's address as published, whatever the app runs under: a video names it (`publishedUrl`). The
+  // data's folder, for the build's own server, which reads each city's overview from it as its page is
+  // prerendered (`server/api/overviews/`): Nitro bundles the parser, so it cannot find the folder itself.
+  runtimeConfig: { dataFolder: DATA_FOLDER, public: { publishedUrl: SITE_URL } },
   // Every page's canonical address and the sitemap start here; the base URL is added to it. Cloudflare
   // serves a page's folder at its address with a slash (it redirects /kyiv to /kyiv/).
   site: { url: SITE_URL, name: 'RailLineage', trailingSlash: true },
   // Written at build time from the prerendered pages: no runtime endpoint. Its images would lose the
   // base URL, and add nothing a page's own social card does not.
   sitemap: { zeroRuntime: true, discoverImages: false },
-  // Each city's dataset, packages/data/cities/<country>/<city>/<city>.json, served as it is kept
-  // (/data/united-kingdom/london/london.json), with its pictures beside it.
+  // The data, served as the parser keeps it, each city's files at their place in it
+  // (/data/united-kingdom/london/london.json), its pictures beside its network.
   // `nuxt generate` prerenders the landing page, About, Privacy, Terms, and every city's page and overview.
   nitro: {
-    publicAssets: [{ dir: fileURLToPath(new URL('../packages/data/cities', import.meta.url)), baseURL: '/data' }],
-    // The same files for the build's own server, which works out each city's overview as its page is
-    // prerendered (`server/api/overviews/`): the prerenderer serves none of the public ones.
-    serverAssets: [{ baseName: 'cities', dir: fileURLToPath(new URL('../packages/data/cities', import.meta.url)) }],
+    publicAssets: [{ dir: DATA_FOLDER, baseURL: `/${SERVED_FOLDER}` }],
     prerender: {
       // Every page is listed here, so nothing is found by following links.
       crawlLinks: false,

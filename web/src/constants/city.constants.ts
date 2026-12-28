@@ -1,14 +1,7 @@
-import CITY_INDEX from '@raillineage/data/cities.json';
-import type { CityIndex } from '@raillineage/parser/cityIndex.types';
+import { CITY_INDEX } from '@raillineage/parser/served.utils';
 
 /**
- * Every city summed up, as `pnpm data:summaries` writes them: the one list of cities, in menu order
- * (grouped by country, in the order the countries come). What the landing page and a city's page show.
+ * The cities the site shows, in menu order (grouped by country, in the order the countries come): the
+ * parser's list of cities (`CITY_INDEX`), as `pnpm data:summaries` writes it.
  */
-export const CITY_SUMMARIES: CityIndex = CITY_INDEX;
-
-/**
- * The cities with a dataset (`data/<country>/<id>/<id>.json`, served at the same path under `/data/`),
- * in menu order. A country's folder is its name as a slug (`united-kingdom`).
- */
-export const CITIES = Object.entries(CITY_SUMMARIES).map(([value, entry]) => ({ label: entry.name, value, country: entry.country }));
+export const CITIES = Object.entries(CITY_INDEX).map(([value, entry]) => ({ label: entry.name, value, country: entry.country }));

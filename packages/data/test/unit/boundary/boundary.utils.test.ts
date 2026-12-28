@@ -1,15 +1,13 @@
 import { NetworkFacts } from '@raillineage/network/facts.service';
-import { parseBoundary } from '@raillineage/parser/boundary.schema';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
+import { readBoundary, readNetwork, storedCities, storedCity, writeBoundary } from '@raillineage/parser/stored.utils';
+import { cityApart } from '@raillineage/parser/testing/folders';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { required } from '@raillineage/utils/required.utils';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, test, vi } from 'vitest';
 import { MIN_STATIONS_HELD, USER_AGENT } from '../../../src/boundary/boundary.constants.ts';
 import type { NominatimPlace } from '../../../src/boundary/boundary.types.ts';
-import { boundaryArgsOf, boundaryOf, fetchBoundary, fetchBoundaries, formatBoundary, lookupUrlOf, relationOf } from '../../../src/boundary/boundary.utils.ts';
-import { cities, citiesNamed, readNetwork } from '../../../src/city.utils.ts';
-import { cityApart } from '../../support/folders.utils.ts';
+import { boundaryArgsOf, boundaryOf, fetchBoundary, fetchBoundaries, lookupUrlOf, relationOf } from '../../../src/boundary/boundary.utils.ts';
 
 /**
  * A closed square ring.
@@ -104,22 +102,6 @@ describe('BoundaryUtils', () => {
     });
   });
 
-  describe('formatBoundary', () => {
-    test('writes a ring to a line, and reads back as it was', () => {
-      const text = formatBoundary(CITY);
-      expect(parseBoundary(JSON.parse(text))).toEqual(CITY);
-      expect(text.split('\n').slice(0, 6)).toEqual([
-        '{',
-        '  "name": "Test",',
-        '  "source": "© OpenStreetMap contributors, relation 42",',
-        '  "polygons": [',
-        '    [',
-        `      ${JSON.stringify(square(0, 0, 10))},`,
-      ]);
-      expect(text.endsWith('  ]\n}\n')).toBe(true);
-    });
-  });
-
   describe('boundaryArgsOf', () => {
     test('takes every city, a city, or a city and its relation', () => {
       expect(boundaryArgsOf([])).toEqual({ city: undefined, relation: null });
@@ -135,7 +117,7 @@ describe('BoundaryUtils', () => {
   });
 
   /** The city the outlines are fetched for. */
-  const KYIV = required(citiesNamed('kyiv')[0], 'kyiv');
+  const KYIV = storedCity('kyiv');
 
   /**
    * Nominatim, answering every lookup with the same response.
@@ -154,16 +136,16 @@ describe('BoundaryUtils', () => {
    * Kyiv, moved into a folder of the test's own, so a test writes no city's file.
    *
    * @param kept - Its outline there at first; none without.
-   * @returns The city, and its outline's file as it stands.
+   * @returns The city, and its outline as it stands, as the parser reads it.
    */
   const kyivApart = (kept?: CityBoundary) => {
     const city = cityApart('kyiv');
-    if (kept) writeFileSync(city.boundaryPath, formatBoundary(kept));
-    return { city, written: () => (existsSync(city.boundaryPath) ? readFileSync(city.boundaryPath, 'utf8') : null) };
+    if (kept) writeBoundary(city, kept);
+    return { city, written: () => readBoundary(city) };
   };
 
   /** Kyiv's outline, as kept. */
-  const KYIV_OUTLINE = parseBoundary(JSON.parse(readFileSync(KYIV.boundaryPath, 'utf8')));
+  const KYIV_OUTLINE = required(readBoundary(KYIV) ?? undefined, "kyiv's outline");
 
   /** Nominatim's answer for Kyiv's relation: its outline, under its own name. */
   const KYIV_PLACE: NominatimPlace = {
@@ -180,7 +162,7 @@ describe('BoundaryUtils', () => {
       const said = vi.fn();
       await fetchBoundary(city, null, said);
       expect(answer).toHaveBeenCalledExactlyOnceWith(lookupUrlOf(KYIV_PLACE.osm_id), { headers: { 'User-Agent': USER_AGENT } });
-      expect(written()).toBe(formatBoundary({ ...KYIV_OUTLINE, name: 'Kyiv city' }));
+      expect(written()).toEqual({ ...KYIV_OUTLINE, name: 'Kyiv city' });
       expect(said).toHaveBeenCalledWith(expect.stringMatching(/^kyiv: Kyiv city, relation \d+, \d+ points, \d+% of its stations, written$/));
       await fetchBoundary(city, null, said);
       expect(said).toHaveBeenLastCalledWith(expect.stringMatching(/, unchanged$/));
@@ -190,7 +172,7 @@ describe('BoundaryUtils', () => {
       const { city, written } = kyivApart();
       nominatimAnswering([KYIV_PLACE]);
       await fetchBoundary(city, KYIV_PLACE.osm_id, vi.fn());
-      expect(parseBoundary(JSON.parse(written() ?? ''))).toMatchObject({ name: 'Kyiv' });
+      expect(written()).toMatchObject({ name: 'Kyiv' });
     });
 
     test('asks for a relation for a city with no outline yet, asking Nominatim nothing', async () => {
@@ -220,7 +202,7 @@ describe('BoundaryUtils', () => {
       const before = written();
       nominatimAnswering(body, status);
       await expect(fetchBoundary(city, 9, vi.fn())).rejects.toThrow(reason);
-      expect(written()).toBe(before);
+      expect(written()).toEqual(before);
     });
   });
 
@@ -242,17 +224,12 @@ describe('BoundaryUtils', () => {
 
   describe("every city's outline", () => {
     test('is there for every city (pnpm data:boundary <city> <relation>)', () => {
-      expect(cities().filter(city => !existsSync(city.boundaryPath))).toEqual([]);
+      expect(storedCities().filter(city => readBoundary(city) === null)).toEqual([]);
     });
 
-    test.each(cities().map(city => ({ name: `${city.country}/${city.id}`, city })))(
-      "$name: valid, kept in its layout, and holding most of its stations: its own city's",
-      ({ city }) => {
-        const text = readFileSync(city.boundaryPath, 'utf8');
-        const boundary = parseBoundary(JSON.parse(text));
-        expect(formatBoundary(boundary)).toBe(text);
-        expect(NetworkFacts.create(readNetwork(city)).coverage(boundary).stationsHeld()).toBeGreaterThan(MIN_STATIONS_HELD);
-      },
-    );
+    test.each(storedCities().map(city => ({ name: `${city.country}/${city.id}`, city })))("$name: holds most of its stations, its own city's", ({ city }) => {
+      const boundary = required(readBoundary(city) ?? undefined, `${city.id}'s outline`);
+      expect(NetworkFacts.create(readNetwork(city)).coverage(boundary).stationsHeld()).toBeGreaterThan(MIN_STATIONS_HELD);
+    });
   });
 });

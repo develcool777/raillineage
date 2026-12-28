@@ -1,10 +1,10 @@
 import { NetworkFacts } from '@raillineage/network/facts.service';
-import { parseBoundary } from '@raillineage/parser/boundary.schema';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import type { StoredCity } from '@raillineage/parser/files.types';
+import { readBoundary, readNetwork, writeBoundary } from '@raillineage/parser/stored.utils';
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { City, Report } from '../city.types.ts';
-import { citiesNamed, readNetwork } from '../city.utils.ts';
+import type { Report } from '../city.types.ts';
+import { citiesNamed } from '../city.utils.ts';
 import { BOUNDARY_DECIMALS, MIN_STATIONS_HELD, NOMINATIM_LOOKUP, NOMINATIM_PAUSE_MS, SIMPLIFY_DEGREES, USER_AGENT } from './boundary.constants.ts';
 import type { BoundaryArgs, NominatimPlace, OutlineGeometry } from './boundary.types.ts';
 
@@ -58,20 +58,6 @@ export const boundaryOf = (place: NominatimPlace, name?: string): CityBoundary =
 };
 
 /**
- * An outline as its file keeps it: a ring to a line, so a change to one is a one-line diff.
- *
- * @param boundary - The outline.
- * @returns The file's text.
- */
-export const formatBoundary = (boundary: CityBoundary): string => {
-  const polygons = boundary.polygons.map(polygon => {
-    const rings = polygon.map(ring => ' '.repeat(6) + JSON.stringify(ring));
-    return `    [\n${rings.join(',\n')}\n    ]`;
-  });
-  return `{\n  "name": ${JSON.stringify(boundary.name)},\n  "source": ${JSON.stringify(boundary.source)},\n  "polygons": [\n${polygons.join(',\n')}\n  ]\n}\n`;
-};
-
-/**
  * What a command was asked for: every city, a city, or a city and its relation.
  *
  * @param args - Its arguments.
@@ -88,16 +74,16 @@ export const boundaryArgsOf = (args: string[]): BoundaryArgs => {
 };
 
 /**
- * Fetches one city's outline from Nominatim and writes it to its `boundaryPath`, if the parser takes it
- * and it is the city's.
+ * Fetches one city's outline from Nominatim and writes it beside its network, if it is the city's and the
+ * parser takes it.
  *
  * @param city - The city.
  * @param relationGiven - The relation to fetch it from; `null` for the one its outline names.
  * @param report - Says what became of it.
  * @throws {Error} If it is not written: no relation, Nominatim's answer, the parser, or an outline that is not the city's.
  */
-export const fetchBoundary = async (city: City, relationGiven: number | null, report: Report): Promise<void> => {
-  const kept: CityBoundary | null = existsSync(city.boundaryPath) ? parseBoundary(JSON.parse(readFileSync(city.boundaryPath, 'utf8'))) : null;
+export const fetchBoundary = async (city: StoredCity, relationGiven: number | null, report: Report): Promise<void> => {
+  const kept = readBoundary(city);
   const relation = relationGiven ?? (kept ? relationOf(kept) : null);
   if (relation === null) throw new Error(`${city.id} has no outline yet: give its relation`);
   const response = await fetch(lookupUrlOf(relation), { headers: { 'User-Agent': USER_AGENT } });
@@ -105,12 +91,10 @@ export const fetchBoundary = async (city: City, relationGiven: number | null, re
   const [place] = (await response.json()) as NominatimPlace[];
   if (!place) throw new Error(`relation ${relation} not found on OpenStreetMap`);
   // A name chosen by hand (Greater London) stays while the relation does.
-  const boundary = parseBoundary(boundaryOf(place, kept && relationOf(kept) === relation ? kept.name : undefined));
+  const boundary = boundaryOf(place, kept && relationOf(kept) === relation ? kept.name : undefined);
   const held = NetworkFacts.create(readNetwork(city)).coverage(boundary).stationsHeld();
   if (held <= MIN_STATIONS_HELD) throw new Error(`relation ${relation} holds ${Math.round(held * 100)}% of the city's stations: is it the city's own?`);
-  const text = formatBoundary(boundary);
-  const changed = !existsSync(city.boundaryPath) || readFileSync(city.boundaryPath, 'utf8') !== text;
-  writeFileSync(city.boundaryPath, text);
+  const changed = writeBoundary(city, boundary);
   const points = boundary.polygons.flat(2 /* a polygon's rings, a ring's points */).length;
   report(
     `${city.id}: ${boundary.name}, relation ${relation}, ${points} points, ${Math.round(held * 100)}% of its stations, ${changed ? 'written' : 'unchanged'}`,
@@ -128,9 +112,8 @@ export const fetchBoundary = async (city: City, relationGiven: number | null, re
  * @throws {Error} For no such city, a relation without one, or naming the cities not written.
  */
 export const fetchBoundaries = async (cityId: string | undefined, relation: number | null, report: Report): Promise<void> => {
-  const chosen = citiesNamed(cityId);
-  if (chosen.length === 0) throw new Error(`no city ${cityId}`);
   if (relation !== null && cityId === undefined) throw new Error('a relation is of one city: name it');
+  const chosen = citiesNamed(cityId);
   const failed: string[] = [];
   for (const [position, city] of chosen.entries()) {
     // Nominatim's usage policy: a request a second at most.
