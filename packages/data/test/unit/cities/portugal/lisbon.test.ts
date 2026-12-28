@@ -50,13 +50,19 @@ describe('Lisbon', () => {
     expect(played.cursor).toBe(played.steps);
   });
 
-  test.each(['linha-circular', 'vermelha-alcantara', 'linha-violeta', 'amarela-benfica', 'loures-sacavem-2009', 'plano-2010-2020', 'linha-das-colinas'])(
-    'plays on through its %s plan, section by section',
-    plan => {
-      const played = playPlan(cityNetwork('lisbon'), planId(plan));
-      expect(played.steps).toBeGreaterThan(0);
-      expect(played.started).toBe(played.steps);
-      expect(played.cursor).toBe(played.steps);
-    },
-  );
+  test.each([
+    'linha-circular',
+    'vermelha-alcantara',
+    'linha-violeta',
+    'amarela-benfica',
+    'loures-sacavem-2009',
+    'plano-2010-2020',
+    'linha-das-colinas',
+    'lisbon-2070',
+  ])('plays on through its %s plan, section by section', plan => {
+    const played = playPlan(cityNetwork('lisbon'), planId(plan));
+    expect(played.steps).toBeGreaterThan(0);
+    expect(played.started).toBe(played.steps);
+    expect(played.cursor).toBe(played.steps);
+  });
 });
