@@ -1,4 +1,4 @@
-import type { NetworkFacts } from '@raillineage/network/facts.service';
+import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type {
   ChangeInfo,
   CoverageDistance,
@@ -10,7 +10,7 @@ import type {
   ReachInfo,
   RouteInfo,
   Theme,
-} from '@raillineage/network/facts.types';
+} from '@raillineage/engine/facts.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';

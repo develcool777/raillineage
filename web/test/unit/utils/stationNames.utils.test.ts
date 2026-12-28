@@ -1,5 +1,5 @@
-import { NetworkFacts } from '@raillineage/network/facts.service';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';

@@ -1,4 +1,4 @@
-import type { NetworkSummary } from '@raillineage/network/facts.types';
+import type { NetworkSummary } from '@raillineage/engine/facts.types';
 import type { CITIES } from '~/constants/city.constants';
 import type { CityFilter } from './cityFilter.types';
 

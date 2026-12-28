@@ -1,5 +1,5 @@
-import { engineOf } from '@raillineage/network/engine.utils';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { engineOf } from '@raillineage/engine/engine.utils';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { PlanId } from '@raillineage/parser/network.types';
 import { planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';

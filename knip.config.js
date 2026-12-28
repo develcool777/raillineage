@@ -13,7 +13,7 @@ export default {
     '.': { entry: ['vitest.shared.ts'], project: ['vitest.*.ts', 'eslint/*.js'] },
     'packages/utils': { entry: [TESTS], project: PROJECT },
     'packages/parser': { entry: [TESTS], project: PROJECT },
-    'packages/network': { entry: [TESTS], project: PROJECT },
+    'packages/engine': { entry: [TESTS], project: PROJECT },
     'packages/renderer': { entry: [TESTS], project: PROJECT },
     web: {
       entry: ['src/pages/**/*.vue', TESTS],

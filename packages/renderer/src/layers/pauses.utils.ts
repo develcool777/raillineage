@@ -1,5 +1,5 @@
-import { closedSaid } from '@raillineage/network/caption.utils';
-import type { AwayLine, LineSegment, SpellStretch, TrackSegment } from '@raillineage/network/engine.types';
+import { closedSaid } from '@raillineage/engine/caption.utils';
+import type { AwayLine, LineSegment, SpellStretch, TrackSegment } from '@raillineage/engine/engine.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { pushTo } from '@raillineage/utils/collection.utils';
 import { inkOn } from '@raillineage/utils/color.utils';

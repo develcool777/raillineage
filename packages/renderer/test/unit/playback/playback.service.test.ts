@@ -1,6 +1,6 @@
-import { engineOf } from '@raillineage/network/engine.utils';
-import { NetworkFacts } from '@raillineage/network/facts.service';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { engineOf } from '@raillineage/engine/engine.utils';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import type { LayerSpecification } from 'maplibre-gl';
 import { describe, expect, test } from 'vitest';

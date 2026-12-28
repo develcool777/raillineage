@@ -1,4 +1,4 @@
-import type { LineDetails, LineInfo, PlanInfo, StationInfo } from '@raillineage/network/facts.types';
+import type { LineDetails, LineInfo, PlanInfo, StationInfo } from '@raillineage/engine/facts.types';
 import { lineId, networkId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { changeAt } from '@test/support/factories/change.utils';

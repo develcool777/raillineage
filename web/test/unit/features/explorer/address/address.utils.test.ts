@@ -1,6 +1,6 @@
-import { NetworkFacts } from '@raillineage/network/facts.service';
-import { hiddenNetwork } from '@raillineage/network/testing/hiddenNetwork';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import { hiddenNetwork } from '@raillineage/engine/testing/hiddenNetwork';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { planId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { explorerAddressOf, formatExplorerQuery, linkedMomentOf, parseExplorerQuery, sameQuery } from '~/features/explorer/address/address.utils';

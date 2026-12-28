@@ -87,7 +87,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { PlanInfo } from '@raillineage/network/facts.types';
+  import type { PlanInfo } from '@raillineage/engine/facts.types';
   import { isVideoName } from '@raillineage/video/jobs.utils';
   import { LARGEST_SIDE, RECORDING_DEFAULTS } from '@raillineage/video/recording.constants';
   import { evenSideOf } from '@raillineage/video/recording.utils';

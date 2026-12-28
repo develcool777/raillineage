@@ -1,7 +1,7 @@
-import { COVERAGE_DEFAULT_METRES } from '@raillineage/network/coverage.constants';
-import type { NetworkFacts } from '@raillineage/network/facts.service';
-import type { CoverageInfo } from '@raillineage/network/facts.types';
-import { namesLed } from '@raillineage/network/names.utils';
+import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
+import type { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { CoverageInfo } from '@raillineage/engine/facts.types';
+import { namesLed } from '@raillineage/engine/names.utils';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import { INSIGHTS_DRAW_MS, INSIGHTS_LINES, INSIGHTS_PLACES, INSIGHTS_STAGGER_MS, INSIGHTS_START_MS } from '~/features/video/insights/insights.constants';
 import type { InsightsPanel, PanelMotion, PlanFigure, PlanGain, VideoInsights } from '~/features/video/insights/insights.types';

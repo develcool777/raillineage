@@ -1,4 +1,4 @@
-import { hiddenNetwork } from '@raillineage/network/testing/hiddenNetwork';
+import { hiddenNetwork } from '@raillineage/engine/testing/hiddenNetwork';
 import { lineId } from '@raillineage/parser/testing/ids';
 import userEvent from '@testing-library/user-event';
 import { screen } from '@testing-library/vue';

@@ -1,4 +1,4 @@
-import type { Moment, Theme } from '@raillineage/network/facts.types';
+import type { Moment, Theme } from '@raillineage/engine/facts.types';
 import type { LineId, Network, PlanId, StationId } from '@raillineage/parser/network.types';
 import type { ViewMode } from '@raillineage/renderer/transitMap.types';
 import { defineStore } from 'pinia';

@@ -1,4 +1,4 @@
-import type { LineInfo, Names } from '@raillineage/network/facts.types';
+import type { LineInfo, Names } from '@raillineage/engine/facts.types';
 import type { TimeState } from '@raillineage/renderer/transitMap.types';
 import type { Section } from '~/features/explorer/explorer.types';
 import type { RouteStops } from '~/features/explorer/tools.types';

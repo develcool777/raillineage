@@ -58,7 +58,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { NetworkSummary } from '@raillineage/network/facts.types';
+  import type { NetworkSummary } from '@raillineage/engine/facts.types';
   import { LANDING_PICTURE_SIZE, LANDING_PICTURES } from '@raillineage/parser/files.constants';
   import { servedAddressOf } from '@raillineage/parser/served.utils';
   import { computed } from 'vue';

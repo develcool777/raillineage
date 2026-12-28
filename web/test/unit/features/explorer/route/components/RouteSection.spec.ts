@@ -1,5 +1,5 @@
-import { NetworkFacts } from '@raillineage/network/facts.service';
-import { routeNetwork } from '@raillineage/network/testing/routeNetwork';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import { routeNetwork } from '@raillineage/engine/testing/routeNetwork';
 import { stationId } from '@raillineage/parser/testing/ids';
 import userEvent from '@testing-library/user-event';
 import { screen, within } from '@testing-library/vue';

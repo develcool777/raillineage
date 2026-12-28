@@ -1,7 +1,7 @@
-import { engineOf } from '@raillineage/network/engine.utils';
-import { NetworkFacts } from '@raillineage/network/facts.service';
-import { planOnlyNetwork } from '@raillineage/network/testing/planOnlyNetwork';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { engineOf } from '@raillineage/engine/engine.utils';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { Network } from '@raillineage/parser/network.types';
 import { readNetwork, storedCities } from '@raillineage/parser/stored.utils';
 import { lineId, planId } from '@raillineage/parser/testing/ids';

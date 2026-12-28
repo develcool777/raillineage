@@ -1,5 +1,5 @@
-import { NetworkFacts } from '@raillineage/network/facts.service';
-import type { Theme } from '@raillineage/network/facts.types';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { Theme } from '@raillineage/engine/facts.types';
 import type { PictureSize } from '@raillineage/parser/files.types';
 import type { Network } from '@raillineage/parser/network.types';
 import type { StillRequest, StillTrack } from '@raillineage/renderer/basemapStill.types';

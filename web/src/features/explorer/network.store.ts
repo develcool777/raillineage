@@ -1,4 +1,4 @@
-import { NetworkFacts } from '@raillineage/network/facts.service';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { LineId, Network, PlanId } from '@raillineage/parser/network.types';
 import { defineStore } from 'pinia';
 import { computed, markRaw, shallowRef } from 'vue';

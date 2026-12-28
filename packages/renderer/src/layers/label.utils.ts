@@ -1,4 +1,4 @@
-import type { Names } from '@raillineage/network/facts.types';
+import type { Names } from '@raillineage/engine/facts.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { ExpressionSpecification, Map as MapLibreMap, SymbolLayerSpecification } from 'maplibre-gl';

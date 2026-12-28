@@ -1,4 +1,4 @@
-import type { NameLead } from '@raillineage/network/facts.types';
+import type { NameLead } from '@raillineage/engine/facts.types';
 
 /**
  * Which name leads on the site's pages, a station's or a change's line's, the explorer's and each

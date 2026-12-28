@@ -84,7 +84,7 @@ way only (ARCHITECTURE.md, `web`):
 | The panel's width, the sheet                               | the layout's store         | the visit                                                                  |
 | The dialog open                                            | the explorer's store       | the visit                                                                  |
 | Dark or light                                              | Nuxt's colour mode → store | the browser (localStorage), the one preference kept                        |
-| Every fact about the network                               | `NetworkFacts` (`network`) | asked, never kept                                                          |
+| Every fact about the network                               | `NetworkFacts` (`engine`)  | asked, never kept                                                          |
 
 `at` names a moment, never a cursor: a cursor counts the changes of one set of facts, and an address
 says neither the lines hidden nor which edit of a city's file it was written against. `at=1935-06-01`
@@ -116,7 +116,7 @@ map rests: today, or the plan built. Anything else opens at rest (`Playheads.mom
 - **A decision** (what the panel's top says, when the timeline opens): a pure function in the
   part's `*.utils.ts`, tested in `web/test/unit/features/explorer/<part>/`, used by a store's getter
   or action. A value goes in the one store that owns it; a composable holds none.
-- **A fact** (a count, a station's neighbours, what a plan adds): `@raillineage/network`, never here.
+- **A fact** (a count, a station's neighbours, what a plan adds): `@raillineage/engine`, never here.
 - **Something the map shows**: a field in the explorer store's `mapPropsOf` (and in the renderer's `MapProps`).
 - **A setting a link carries**: a line in `ADDRESS_SETTINGS` (its parameter, its values, its default),
   in `ExplorerSettings`, and in `parseSettings` (`address.utils.ts`).

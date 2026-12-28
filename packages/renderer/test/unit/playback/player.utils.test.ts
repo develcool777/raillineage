@@ -1,6 +1,6 @@
-import { engineOf } from '@raillineage/network/engine.utils';
-import { NetworkFacts } from '@raillineage/network/facts.service';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { engineOf } from '@raillineage/engine/engine.utils';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { describe, expect, test } from 'vitest';
 import { FREE_CAMERA_PRE_SECONDS } from '../../../src/playback/player.constants';
 import { leadInSeconds, playerOf } from '../../../src/playback/player.utils';

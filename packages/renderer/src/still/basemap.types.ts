@@ -1,4 +1,4 @@
-import type { Theme } from '@raillineage/network/facts.types';
+import type { Theme } from '@raillineage/engine/facts.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { CreateMap } from '../transitMap.types';
 

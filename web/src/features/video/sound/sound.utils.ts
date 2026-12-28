@@ -1,4 +1,4 @@
-import type { StepKind } from '@raillineage/network/facts.types';
+import type { StepKind } from '@raillineage/engine/facts.types';
 import type { LineId } from '@raillineage/parser/network.types';
 import type { Tone } from '@raillineage/video/videoPage.types';
 import { INSIGHTS_PLACES, INSIGHTS_START_MS, INSIGHTS_STAGGER_MS } from '~/features/video/insights/insights.constants';

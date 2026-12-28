@@ -30,7 +30,7 @@ whole repo found (December 2026).
 ### The engine is not the only brain
 
 - The renderer works out facts itself, through the engine's side door: 21 of its files import
-  `@raillineage/network/engine.*`. `buildNetworkSnapshot` decides what is open, paused, planned or gone, which stations
+  `@raillineage/engine/engine.*`. `buildNetworkSnapshot` decides what is open, paused, planned or gone, which stations
   are served, each station's status (which exists nowhere else), and the closed stretches; it calls `spellStretches`
   as the engine's `closures.utils` does, and its rule for an interchange differs from the engine's.
 - `web` works out facts: "since when" three ways, "other lines at this stop" twice, a line's status from the shape of
@@ -373,7 +373,7 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
 
 ### One brain
 
-8. `network` renamed `engine`.
+8. `network` renamed `engine`. **Done.**
 9. `core` made, starting with the wording: names through the engine's one door, which name leads said by `core`; the
    renderer takes its names' text from the app; the engine's `names.utils` export goes.
 10. Captions: the engine describes each change in facts; `core` says it; the site, the renderer (through its text) and

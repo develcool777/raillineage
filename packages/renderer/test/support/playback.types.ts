@@ -1,6 +1,6 @@
-import type { NetworkEngine } from '@raillineage/network/engine.service';
-import type { NetworkFacts } from '@raillineage/network/facts.service';
-import type { NetworkFactsOptions } from '@raillineage/network/facts.types';
+import type { NetworkEngine } from '@raillineage/engine/engine.service';
+import type { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { NetworkFactsOptions } from '@raillineage/engine/facts.types';
 import type { Player } from '../../src/playback/player.service';
 import type { ViewMode } from '../../src/transitMap.types';
 

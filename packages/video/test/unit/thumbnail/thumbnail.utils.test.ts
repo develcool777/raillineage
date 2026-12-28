@@ -1,5 +1,5 @@
-import { planOnlyNetwork } from '@raillineage/network/testing/planOnlyNetwork';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { describe, expect, test } from 'vitest';
 import { VIDEOS_FOLDER } from '../../../src/recorder/recorder.constants.ts';

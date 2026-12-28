@@ -1,4 +1,4 @@
-import { NetworkFacts } from '@raillineage/network/facts.service';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { StoredCity } from '@raillineage/parser/files.types';
 import { readBoundary, readNetwork, writeBoundary } from '@raillineage/parser/stored.utils';

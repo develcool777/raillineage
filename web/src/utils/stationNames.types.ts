@@ -1,4 +1,4 @@
-import type { Names, StationSummary } from '@raillineage/network/facts.types';
+import type { Names, StationSummary } from '@raillineage/engine/facts.types';
 import type { StationId } from '@raillineage/parser/network.types';
 
 /**

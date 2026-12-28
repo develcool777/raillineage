@@ -1,4 +1,4 @@
-import type { LineColor } from '@raillineage/network/facts.types';
+import type { LineColor } from '@raillineage/engine/facts.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import type { NamedSummary } from '~/utils/stationNames.types';
 

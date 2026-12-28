@@ -1,4 +1,4 @@
-import type { CoverageDistance, Moment } from '@raillineage/network/facts.types';
+import type { CoverageDistance, Moment } from '@raillineage/engine/facts.types';
 import type { LineId, PlanId, StationId } from '@raillineage/parser/network.types';
 import type { MapView, ViewMode } from '@raillineage/renderer/transitMap.types';
 import type { PlayerSettings, Section } from '~/features/explorer/explorer.types';

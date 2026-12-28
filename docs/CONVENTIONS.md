@@ -129,19 +129,19 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   holds state (`PreviewRenderer`: a server, Chrome, a page); beside it one types and one constants file.
 - **Erasable TypeScript only** (`erasableSyntaxOnly`): scripts run directly under Node's type
   stripping, so no enums or constructor parameter properties; and in the code they run (the `src/` of
-  `utils`, `parser`, `network`, `tooling` and `video`) a runtime import names its file, `.ts` included (ESLint).
+  `utils`, `parser`, `engine`, `tooling` and `video`) a runtime import names its file, `.ts` included (ESLint).
 - **A package through its door**: another package is imported by its `exports` (`@raillineage/<package>/…`),
   never by a path into its folders (ESLint); what its tests share, from `@raillineage/<package>/testing/…`.
-  `@raillineage/network/engine.*` is the renderer's alone, `web`'s, `tooling`'s and `video`'s code and tests kept out
-  (ESLint): `engineOf(facts)` is the one way from a network's facts to the engine, and no package hands it on. What
+  `@raillineage/engine/engine.*` is the renderer's alone, `web`'s, `tooling`'s and `video`'s code and tests kept out
+  (ESLint): `engineOf(facts)` is the one way from a network's facts to `NetworkEngine`, and no package hands it on. What
   no fact says (which stretch a step opens, a segment's direction, a line's track holding together past a junction
-  its trains pass) is checked inside the network, whose city tests read the engine from within.
-  No package takes Vue (its stores, Nuxt), and `utils`, `parser` and `network` take no map either: the
+  its trains pass) is checked inside the engine, whose city tests read `NetworkEngine` from within.
+  No package takes Vue (its stores, Nuxt), and `utils`, `parser` and `engine` take no map either: the
   renderer is the one that draws (ESLint).
-- **The packages beneath the data know no city**: `utils`, `parser`, `network` and the renderer draw, play and
+- **The packages beneath the data know no city**: `utils`, `parser`, `engine` and the renderer draw, play and
   answer for any network, and name none, by its id or its name, in their code, comments or tests
   (`house/unnamed-cities`, every city kept, by its id and its network's name): a rule for one city is the network's, read from the data.
-  The one place a city is named is the network's `test/cities/`, each city's own facts
+  The one place a city is named is the engine's `test/cities/`, each city's own facts
   ([TESTING.md](TESTING.md)).
 
 ## Folders and files

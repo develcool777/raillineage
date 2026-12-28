@@ -1,4 +1,4 @@
-import type { NetworkEngine } from '@raillineage/network/engine.service';
+import type { NetworkEngine } from '@raillineage/engine/engine.service';
 import type { LineId } from '@raillineage/parser/network.types';
 import type { BaseNetwork } from '../steps/animation.types';
 

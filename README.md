@@ -69,7 +69,7 @@ raillineage/
 │   ├── utils/       helpers about nothing in rail, each written once: dates, geometry, lists, required
 │   ├── parser/      the Network format every city's network is in: format/ (its types), validation/ (the Zod
 │   │                shape and the checks between parts), plan/ (building a plan on a network)
-│   ├── network/     the facts: NetworkFacts, every answer about a network, its history and its plans;
+│   ├── engine/      the facts: NetworkFacts, every answer about a network, its history and its plans;
 │   │                its city tests (test/cities/), each city's own facts and what every city holds
 │   ├── renderer/    the engine, TransitMap: draws a network on MapLibre and plays its history; no UI
 │   ├── tooling/     the repo's own tools: the house's lint rules, pnpm test-mutation, and the data's
@@ -83,7 +83,7 @@ raillineage/
 └── .github/         CI (checks on every pull request) and the Cloudflare deploy
 ````
 
-A city's network flows one way: `data/` → `parser` reads and checks it → `network` answers about it →
+A city's network flows one way: `data/` → `parser` reads and checks it → `engine` answers about it →
 `renderer` draws it → `web` puts controls around it. The landing page reads only the small index; a city's
 page loads its own network.
 
@@ -97,7 +97,7 @@ page loads its own network.
 More: [ARCHITECTURE.md](ARCHITECTURE.md) (the parts and the contract between them),
 [docs/CONVENTIONS.md](docs/CONVENTIONS.md) (how the code is written), [docs/TESTING.md](docs/TESTING.md)
 and [docs/DATA.md](docs/DATA.md); and each package's README: [utils](packages/utils/_README.md) (the helpers), [parser](packages/parser/_README.md) (the format and its doors),
-[network](packages/network/_README.md) (the facts, steps and cursors),
+[engine](packages/engine/_README.md) (the facts, steps and cursors),
 [renderer](packages/renderer/_README.md) (frames), [tooling](packages/tooling/_README.md) (the house's lint
 rules, mutation testing, the data's commands) and [video](packages/video/_README.md) (recording); and the
 data's, [data/README.md](data/README.md) (each city's files).

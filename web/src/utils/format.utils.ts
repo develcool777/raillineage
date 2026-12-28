@@ -1,4 +1,4 @@
-import type { LineColor, NetworkStats } from '@raillineage/network/facts.types';
+import type { LineColor, NetworkStats } from '@raillineage/engine/facts.types';
 import { inkOn } from '@raillineage/utils/color.utils';
 import { dayMonthOf, decadeOf, yearOf } from '@raillineage/utils/date.utils';
 import { shareNumberOf } from '~/utils/count.utils';

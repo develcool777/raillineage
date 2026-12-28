@@ -52,7 +52,7 @@ export const filesConfig = [
       'check-file/filename-naming-convention': ['error', { '**/*.ts': TEST_FILE }],
       'check-file/folder-naming-convention': ['error', { '**/': 'CAMEL_CASE' }],
       // A test is in `test/unit/` (beside the code it mirrors), a benchmark in `test/bench/`, the site's
-      // in a browser in `test/e2e/`, and what they share in `test/support/`; the network's city tests in
+      // in a browser in `test/e2e/`, and what they share in `test/support/`; the engine's city tests in
       // `test/cities/` (below).
       'check-file/folder-match-with-fex': [
         'error',
@@ -66,10 +66,10 @@ export const filesConfig = [
       ],
     },
   },
-  // The network's city tests, beside the tests that mirror its code: each city's own facts and benchmark, named
-  // for the city they check (the network's Vitest config finds each one's city), and what every city holds.
+  // The engine's city tests, beside the tests that mirror its code: each city's own facts and benchmark, named
+  // for the city they check (the engine's Vitest config finds each one's city), and what every city holds.
   {
-    files: ['packages/network/test/cities/**/*.ts'],
+    files: ['packages/engine/test/cities/**/*.ts'],
     plugins: { 'check-file': checkFile },
     rules: { 'check-file/folder-match-with-fex': ['error', { '*.test.ts': '**/test/cities/**', '*.bench.ts': '**/test/cities/**' }] },
   },
@@ -108,11 +108,11 @@ export const filesConfig = [
     rules: { 'house/data-files': 'error' },
   },
   // The packages beneath the data know no city (`house/unnamed-cities`): they draw, play and answer for any
-  // network, in their code, comments and tests. The network's city tests are the one place a city is named:
+  // network, in their code, comments and tests. The engine's city tests are the one place a city is named:
   // each city's own facts, read from inside the engine.
   {
-    files: ['packages/{utils,parser,network,renderer}/**/*.ts'],
-    ignores: ['packages/network/test/cities/**'],
+    files: ['packages/{utils,parser,engine,renderer}/**/*.ts'],
+    ignores: ['packages/engine/test/cities/**'],
     plugins: { house },
     rules: { 'house/unnamed-cities': ['error', { names: CITY_NAMES }] },
   },

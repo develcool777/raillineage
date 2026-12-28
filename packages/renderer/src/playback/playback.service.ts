@@ -1,7 +1,7 @@
-import type { Step } from '@raillineage/network/engine.types';
-import { engineOf } from '@raillineage/network/engine.utils';
-import type { NetworkFacts } from '@raillineage/network/facts.service';
-import type { Playhead } from '@raillineage/network/facts.types';
+import type { Step } from '@raillineage/engine/engine.types';
+import { engineOf } from '@raillineage/engine/engine.utils';
+import type { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { Playhead } from '@raillineage/engine/facts.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import { FrameRenderer } from '../layers/frame.service';
 import { OverlayController } from '../overlay/controller.service';

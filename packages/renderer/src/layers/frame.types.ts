@@ -1,5 +1,5 @@
-import type { NetworkEngine } from '@raillineage/network/engine.service';
-import type { NetworkFacts } from '@raillineage/network/facts.service';
+import type { NetworkEngine } from '@raillineage/engine/engine.service';
+import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { LineId } from '@raillineage/parser/network.types';
 import type { Minimap } from '../minimap/minimap.service';
 import type { MotionLayer } from '../motion/motion.service';

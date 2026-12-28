@@ -1,5 +1,5 @@
-import type { NetworkFacts } from '@raillineage/network/facts.service';
-import type { Theme } from '@raillineage/network/facts.types';
+import type { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { Theme } from '@raillineage/engine/facts.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { LineId, PlanId, StationId } from '@raillineage/parser/network.types';
 import type { TransitMap } from '@raillineage/renderer/transitMap.service';

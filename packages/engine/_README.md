@@ -1,4 +1,4 @@
-# @raillineage/network
+# @raillineage/engine
 
 A city's network through time, and every fact about it: what it is and was on any date, its lines,
 stations, routes, how far one gets, how much of the city is near a station, how it grew, and each
@@ -6,7 +6,7 @@ change in words. Pure: no map, no clock; the renderer, the app, the data's comma
 it (`../../ARCHITECTURE.md`).
 
 ```ts
-import { NetworkFacts } from '@raillineage/network/facts.service';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
 
 const facts = NetworkFacts.create(network, { plan, hidden, today }); // a plan built on it, if one is asked for; lines hidden left out
 facts.range; // { start, end, today }: end is past today when a dated change is
@@ -78,7 +78,7 @@ line, with no change. The rule is `Timeline.drawnAs`; `Timeline.linesCallingAt` 
 ```text
 src/
 ├── facts/                     the front door
-│   ├── facts.service.ts       NetworkFacts: the whole network's answers; facts.types.ts, the answers' types, which import nothing of the engine
+│   ├── facts.service.ts       NetworkFacts: the whole network's answers; facts.types.ts, the answers' types, which import nothing of `engine/`
 │   ├── moment.service.ts      FactsAt: every question at a moment, as the map draws it then
 │   ├── closures.utils.ts      what is closed for a while at a moment: stretches cut where their return differs, ends in the line's order
 │   ├── facts.utils.ts         what a plan adds, a sketch, a reach's bands and track, the records; facts.constants.ts, the reach's bands
@@ -86,7 +86,7 @@ src/
 │   └── aliases.utils.ts       the years a line was drawn as a line hidden: its gaps, and what they cut
 ├── engine/                    the network through time: what NetworkEngine holds
 │   ├── engine.service.ts      NetworkEngine: the index, the timeline, the range; engine.types.ts, the shapes the renderer sees
-│   ├── engine.utils.ts        `engineOf`: the fenced way from a network's facts to its engine
+│   ├── engine.utils.ts        `engineOf`: the fenced way from a network's facts to its `NetworkEngine`
 │   ├── index.service.ts       NetworkIndex: segments prepared, a LineSegment per (segment, line, period)
 │   ├── timeline.service.ts    Timeline: the history as ordered steps; the state at any cursor; what a line is drawn as, and where it calls
 │   ├── growth.service.ts      Growths: how each opening grows and each closure retracts, worked out once

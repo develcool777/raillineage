@@ -1,5 +1,5 @@
-import type { Step } from '@raillineage/network/engine.types';
-import { awayWithNoReturn, tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import type { Step } from '@raillineage/engine/engine.types';
+import { awayWithNoReturn, tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { Network, StationId } from '@raillineage/parser/network.types';
 import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';

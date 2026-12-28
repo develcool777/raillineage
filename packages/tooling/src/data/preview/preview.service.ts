@@ -1,4 +1,4 @@
-import type { Theme } from '@raillineage/network/facts.types';
+import type { Theme } from '@raillineage/engine/facts.types';
 import { LANDING_PICTURE_SIZE, LANDING_PICTURES, SOCIAL_CARD_SIZE } from '@raillineage/parser/files.constants';
 import type { StoredCity } from '@raillineage/parser/files.types';
 import { readNetwork, writePicture } from '@raillineage/parser/stored.utils';

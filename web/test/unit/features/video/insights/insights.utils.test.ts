@@ -1,7 +1,7 @@
-import { NetworkFacts } from '@raillineage/network/facts.service';
-import { AROUND_TINY } from '@raillineage/network/testing/boundaries';
-import { planOnlyNetwork } from '@raillineage/network/testing/planOnlyNetwork';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import { AROUND_TINY } from '@raillineage/engine/testing/boundaries';
+import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { planId } from '@raillineage/parser/testing/ids';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';

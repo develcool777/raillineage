@@ -1,4 +1,4 @@
-import { NetworkFacts } from '@raillineage/network/facts.service';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { listedCities, readNetwork } from '@raillineage/parser/stored.utils';
 import { describe, expect, test } from 'vitest';
 import { CITIES } from '~/constants/city.constants';

@@ -1,4 +1,4 @@
-import type { NetworkSummary } from '@raillineage/network/facts.types';
+import type { NetworkSummary } from '@raillineage/engine/facts.types';
 
 /** A city the site lists: its id, and its network summed up as the site was built (`modules/cities.ts`). */
 export type ListedCity = NetworkSummary & {

@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-  import { NetworkFacts } from '@raillineage/network/facts.service';
+  import { NetworkFacts } from '@raillineage/engine/facts.service';
   import { computed, ref } from 'vue';
   import { definePageMeta, navigateTo, useRoute } from '#imports';
   import { videoAskedOf, videoSetupAddressOf } from '~/features/video/video.utils';

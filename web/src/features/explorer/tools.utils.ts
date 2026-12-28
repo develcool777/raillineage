@@ -1,5 +1,5 @@
-import type { NetworkFacts } from '@raillineage/network/facts.service';
-import type { CoverageDistance, CoverageInfo, ReachInfo } from '@raillineage/network/facts.types';
+import type { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { CoverageDistance, CoverageInfo, ReachInfo } from '@raillineage/engine/facts.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import type { OverlayRequest, OverlayResult } from '@raillineage/renderer/transitMap.types';
 import type { Section, TimeMode } from '~/features/explorer/explorer.types';

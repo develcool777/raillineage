@@ -1,4 +1,4 @@
-import type { NameLead } from '@raillineage/network/facts.types';
+import type { NameLead } from '@raillineage/engine/facts.types';
 import { INSIGHTS_CLEAR_VW } from '~/features/video/insights/insights.constants';
 import type { VideoCut, VideoFraming, VideoPadding, VideoScene } from '~/features/video/video.types';
 

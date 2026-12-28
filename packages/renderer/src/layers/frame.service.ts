@@ -1,4 +1,4 @@
-import type { TrainService } from '@raillineage/network/trains.service';
+import type { TrainService } from '@raillineage/engine/trains.service';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { DAY_MS } from '@raillineage/utils/date.utils';
 import { clamp } from '@raillineage/utils/number.utils';

@@ -6,7 +6,7 @@ type Options = [{ names: string[] }];
 /**
  * The packages beneath the data know no city: they draw, play and answer for any network, so a city's id
  * or name written in one, in its code, a comment or a test, is a rule for one city or a test that holds
- * for it alone. A city's own facts are the network's city tests, the one place one is named.
+ * for it alone. A city's own facts are the engine's city tests, the one place one is named.
  */
 export const unnamedCities = createRule<Options, 'named'>({
   name: 'unnamed-cities',
@@ -15,7 +15,7 @@ export const unnamedCities = createRule<Options, 'named'>({
     docs: { description: 'The packages beneath the data name no city.' },
     messages: {
       named:
-        "`{{name}}` is a city's: a package beneath the data draws, plays and answers for any network. A city's own facts are the network's city tests (`packages/network/test/cities/`).",
+        "`{{name}}` is a city's: a package beneath the data draws, plays and answers for any network. A city's own facts are the engine's city tests (`packages/engine/test/cities/`).",
     },
     schema: [
       {

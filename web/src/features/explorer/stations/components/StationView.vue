@@ -48,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { LineDirection, StationInfo } from '@raillineage/network/facts.types';
+  import type { LineDirection, StationInfo } from '@raillineage/engine/facts.types';
   import type { LineId, StationId } from '@raillineage/parser/network.types';
   import { toTimestamp, yearOf } from '@raillineage/utils/date.utils';
   import { stripAround } from '~/features/explorer/stations/station.utils';
