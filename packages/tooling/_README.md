@@ -20,6 +20,7 @@ them under the `house` plugin, and each `eslint/*.config.js` turns on its own:
 | `house/store-shape`         | `storeRules.utils.ts`     | a store's headings, their order, its actions' capitals           |
 | `house/mirrored-tests`      | `fileRules.utils.ts`      | a test and its source file named for each other, both ways       |
 | `house/data-files`          | `fileRules.utils.ts`      | a city's files named and found by the parser alone               |
+| `house/unnamed-cities`      | `cityRules.utils.ts`      | no city named beneath the data, but in the network's city tests  |
 
 Three more, `house/browser-imports`, `house/pure-utils` and `house/test-helpers`, are `no-restricted-imports`
 under a name of their own (`eslint/shared.js`). A rule's link in a report points at its convention in
