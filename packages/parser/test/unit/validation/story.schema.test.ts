@@ -1,6 +1,7 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, expectTypeOf, test } from 'vitest';
+import type { z } from 'zod';
 import type { CityStory } from '../../../src/format/story.types';
-import { parseStory } from '../../../src/validation/story.schema';
+import { parseStory, storySchema } from '../../../src/validation/story.schema';
 
 /** A short story. */
 const STORY: CityStory = {
@@ -27,5 +28,9 @@ describe('StorySchema', () => {
     ['a field it does not know', { author: 'someone' }, 'Unrecognized key'],
   ])('refuses %s', (_, wrong, problem) => {
     expect(() => parseStory({ ...STORY, ...wrong })).toThrow(problem);
+  });
+
+  test("is the format's type, key for key: neither the shape nor the type has a key the other lacks", () => {
+    expectTypeOf<z.output<typeof storySchema>>().toEqualTypeOf<CityStory>();
   });
 });

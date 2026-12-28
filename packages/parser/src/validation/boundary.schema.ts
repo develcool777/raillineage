@@ -8,8 +8,11 @@ const ring = z
   .min(4)
   .refine(points => points[0]?.[0] === points.at(-1)?.[0] && points[0]?.[1] === points.at(-1)?.[1], 'expected a closed ring: its last point its first');
 
-/** An outline: its name, where it came from, and its polygons. */
-const boundarySchema = z.object({
+/**
+ * An outline: its name, where it came from, and its polygons. It is exactly `CityBoundary`, its test tying
+ * the two so neither has a key the other lacks, and it refuses a key it does not know.
+ */
+export const boundarySchema = z.strictObject({
   name: z.string().min(1),
   source: z.string().min(1),
   polygons: z.array(z.array(ring).min(1)).min(1),

@@ -1,6 +1,7 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, expectTypeOf, test } from 'vitest';
+import type { z } from 'zod';
 import type { CityBoundary } from '../../../src/format/boundary.types';
-import { parseBoundary } from '../../../src/validation/boundary.schema';
+import { boundarySchema, parseBoundary } from '../../../src/validation/boundary.schema';
 
 /** A square city with a lake in it. */
 const square = (): CityBoundary => ({
@@ -69,5 +70,13 @@ describe('BoundarySchema', () => {
       'Too small: expected array to have >=4 items',
       'Too small: expected array to have >=1 items',
     ]);
+  });
+
+  test('refuses a key it does not know: a misspelt one fails rather than vanishing', () => {
+    expect(problemsOf({ ...square(), sourse: '© OpenStreetMap contributors, relation 1' })).toEqual(['Unrecognized key: "sourse"']);
+  });
+
+  test("is the format's type, key for key: neither the shape nor the type has a key the other lacks", () => {
+    expectTypeOf<z.output<typeof boundarySchema>>().toEqualTypeOf<CityBoundary>();
   });
 });

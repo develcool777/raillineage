@@ -16,8 +16,11 @@ const entry = z.strictObject({
   stations: count,
 });
 
-/** Every city, by its folder's name, in the order the list shows them. */
-const indexSchema = z.record(z.string().regex(/^[a-z][a-z0-9-]*$/, "expected a city's id: lower-case letters, digits and dashes"), entry);
+/**
+ * Every city, by its folder's name, in the order the list shows them. It is exactly `CityIndex`, its test
+ * tying the two so neither has a key the other lacks, and it refuses a key it does not know.
+ */
+export const cityIndexSchema = z.record(z.string().regex(/^[a-z][a-z0-9-]*$/, "expected a city's id: lower-case letters, digits and dashes"), entry);
 
 /**
  * Validates the list of cities.
@@ -26,4 +29,4 @@ const indexSchema = z.record(z.string().regex(/^[a-z][a-z0-9-]*$/, "expected a c
  * @returns The list, typed.
  * @throws {z.ZodError} With every problem listed.
  */
-export const parseCityIndex = (input: unknown): CityIndex => indexSchema.parse(input);
+export const parseCityIndex = (input: unknown): CityIndex => cityIndexSchema.parse(input);

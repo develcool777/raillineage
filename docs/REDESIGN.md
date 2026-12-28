@@ -359,7 +359,7 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
 3. The parser knows where every file lives, and reads and writes it: in Node (checked), in the browser, in the
    build; the nine places, the city tests and the commands' writes go through it; lint: nobody else names a city's
    file. **Done.**
-4. The strict shape for the network and the outline (a misspelt key fails), tied to the types by a type test.
+4. The strict shape for the network and the outline (a misspelt key fails), tied to the types by a type test. **Done.**
 5. The city tests go to their owners, and the generic ones become one test over every city: the parser's, that each
    parses; the engine's, that every plan builds (Kraków's third included), with each city's own facts (where its lines
    come apart, its closures, its trains), read from inside it, so `testing/playback`'s hole closes; the renderer's,

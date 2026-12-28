@@ -1,5 +1,8 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, expectTypeOf, test } from 'vitest';
+import type { z } from 'zod';
+import type { Network } from '../../../src/format/network.types';
 import { parseNetwork } from '../../../src/validation/network.schema';
+import { networkShape } from '../../../src/validation/shape.schema';
 import { plannedNetwork } from '../../support/factories/plannedNetwork.utils';
 import type { WrittenNetwork } from '../../support/ids.utils';
 
@@ -158,5 +161,25 @@ describe('NetworkSchema', () => {
     const one = plannedNetwork();
     one.segments[0]!.tracks = [['red']];
     expect(problemsOf(one)).toEqual(['Too small: expected array to have >=2 items']);
+  });
+
+  test('refuses a key it does not know, at every depth: a misspelt one fails rather than vanishing', () => {
+    const network = plannedNetwork();
+    Object.assign(network, { plan: {} });
+    Object.assign(network.meta, { citty: 'Test' });
+    Object.assign(network.stations.a!, { formerNamez: [{ name: 'First', until: '1920-01-01' }] });
+    Object.assign(network.segments[0]!.lines.red!, { opened: '1900-01-01' });
+    Object.assign(network.plans!.extension!.sections[0]!, { stops: ['a'] });
+    expect(problemsOf(network).toSorted((first, second) => first.localeCompare(second))).toEqual([
+      'Unrecognized key: "citty"',
+      'Unrecognized key: "formerNamez"',
+      'Unrecognized key: "opened"',
+      'Unrecognized key: "plan"',
+      'Unrecognized key: "stops"',
+    ]);
+  });
+
+  test("is the format's type, key for key: neither the shape nor the type has a key the other lacks", () => {
+    expectTypeOf<z.output<typeof networkShape>>().toEqualTypeOf<Network>();
   });
 });

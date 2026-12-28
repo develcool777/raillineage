@@ -65,6 +65,10 @@ web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, 
   inside an `if` (`vitest/no-conditional-expect`): gather what a loop finds, then check it once
   (`expect(far).toEqual(far.map(() => Infinity))`).
 - A `console.warn` or `console.error` during a test fails it (`vitest.setup.ts`).
+- **A type test** says what the types must be, not what the code does: `expectTypeOf<A>().toEqualTypeOf<B>()`
+  (Vitest's), checked by `pnpm type-check`, which reads each package's tests with its code; at run time it
+  does nothing. Each stored file's shape is tied to its type so, in its test (`parser`'s
+  `test/unit/validation/*.schema.test.ts`).
 - **The site in a browser** (`pnpm --filter @raillineage/web test-e2e`; CI runs it): `nuxt generate`'s build,
   served as Cloudflare serves it (`web/test/e2e/serve.json`: a page's folder at its address with a slash),
   in Playwright's Chromium (`web/playwright.config.ts`). Only what a browser alone shows: a city opening on

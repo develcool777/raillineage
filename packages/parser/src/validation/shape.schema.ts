@@ -25,7 +25,7 @@ const names = z.record(z.string(), z.string().min(1)).superRefine((byLanguage, c
 });
 
 /** A line: its names, its network, its mode and colours, and what it was drawn as for a while. */
-const lineSchema = z.object({
+const lineSchema = z.strictObject({
   name: z.string().min(1),
   fullName: z.string().min(1).exactOptional(),
   names: names.exactOptional(),
@@ -33,16 +33,16 @@ const lineSchema = z.object({
   mode: z.enum(['metro', 'light-metro', 'tram', 'suburban-rail', 'rail', 'cable']),
   color,
   darkColor: color.exactOptional(),
-  aliases: z.array(z.object({ until: isoDate, as: lineId, text: z.string() })).exactOptional(),
+  aliases: z.array(z.strictObject({ until: isoDate, as: lineId, text: z.string() })).exactOptional(),
   pseudo: z.boolean().exactOptional(),
   way: z.enum(['clockwise', 'anticlockwise']).exactOptional(),
 });
 
 /** A spell a station or a stretch of track is closed for, to reopen after: on a day, or on none yet dated. */
-const suspension = z.object({ from: isoDate, until: isoDate.exactOptional() });
+const suspension = z.strictObject({ from: isoDate, until: isoDate.exactOptional() });
 
 /** A station: its names, where it stands, and how each line's calls there changed. */
-const stationSchema = z.object({
+const stationSchema = z.strictObject({
   name: z.string().min(1),
   names: names.exactOptional(),
   coordinate: lngLat,
@@ -51,26 +51,26 @@ const stationSchema = z.object({
   suspended: z.record(lineId, z.array(suspension)).exactOptional(),
   reverses: z.array(lineId).exactOptional(),
   passes: z.array(lineId).exactOptional(),
-  formerNames: z.array(z.object({ name: z.string().min(1), names: names.exactOptional(), until: isoDate })).exactOptional(),
+  formerNames: z.array(z.strictObject({ name: z.string().min(1), names: names.exactOptional(), until: isoDate })).exactOptional(),
 });
 
 /** Track between two stations, and when each line ran on it. */
-const segmentSchema = z.object({
+const segmentSchema = z.strictObject({
   stationA: stationId,
   stationB: stationId,
   coordinates: z.array(lngLat).min(2),
-  lines: z.record(lineId, z.object({ open: isoDate, close: isoDate.exactOptional(), suspended: z.array(suspension).exactOptional() })),
+  lines: z.record(lineId, z.strictObject({ open: isoDate, close: isoDate.exactOptional(), suspended: z.array(suspension).exactOptional() })),
   tracks: z.array(z.array(lineId).min(1)).min(2).exactOptional(),
 });
 
 /** Two stations a change walks between. */
-const transferSchema = z.object({ stationA: stationId, stationB: stationId });
+const transferSchema = z.strictObject({ stationA: stationId, stationB: stationId });
 
 /** What a video says, sentence by sentence: at least one, none blank. */
 const sentences = z.array(z.string().trim().min(1)).min(1);
 
 /** A plan: its lines, stations and track of its own, and the sections it builds, in order. */
-const planSchema = z.object({
+const planSchema = z.strictObject({
   name: z.string().min(1),
   names: names.exactOptional(),
   status: z.enum(['under-construction', 'planned', 'proposed', 'concept', 'abandoned']),
@@ -79,17 +79,21 @@ const planSchema = z.object({
   closing: sentences.exactOptional(),
   lines: z.record(lineId, lineSchema).exactOptional(),
   stations: z.record(stationId, stationSchema).exactOptional(),
-  sections: z.array(z.object({ line: lineId, stations: z.array(stationId).min(2) })),
-  track: z.array(z.object({ stationA: stationId, stationB: stationId, coordinates: z.array(lngLat).min(2) })).exactOptional(),
+  sections: z.array(z.strictObject({ line: lineId, stations: z.array(stationId).min(2) })),
+  track: z.array(z.strictObject({ stationA: stationId, stationB: stationId, coordinates: z.array(lngLat).min(2) })).exactOptional(),
   transfers: z.array(transferSchema).exactOptional(),
 });
 
-/** The network's shape, its references between parts unchecked. */
-export const networkShape = z.object({
-  meta: z.object({ city: z.string(), country: z.string(), start: isoDate, built: isoDate, attribution: z.string() }),
+/**
+ * The network's shape, its references between parts unchecked. It is exactly `Network`, its test tying the
+ * two so neither has a key the other lacks, and every part of it refuses a key it does not know: a
+ * misspelt one fails rather than vanishing.
+ */
+export const networkShape = z.strictObject({
+  meta: z.strictObject({ city: z.string(), country: z.string(), start: isoDate, built: isoDate, attribution: z.string() }),
   networks: z.record(
     networkId,
-    z.object({ name: z.string(), names: names.exactOptional(), hidden: z.boolean().exactOptional(), start: isoDate.exactOptional() }),
+    z.strictObject({ name: z.string(), names: names.exactOptional(), hidden: z.boolean().exactOptional(), start: isoDate.exactOptional() }),
   ),
   lines: z.record(lineId, lineSchema),
   stations: z.record(stationId, stationSchema),

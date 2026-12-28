@@ -5,7 +5,8 @@ editing a city's network, plans or outline. [CONVENTIONS.md](CONVENTIONS.md) hol
 
 `packages/data/cities/<country>/<city>/<city>.json` is the city's network and its source of truth: edit
 it directly (a date, a station name), keeping its layout (one station or segment per line), never
-regenerate it. The tests read every city through the parser, so one it refuses fails them;
+regenerate it. The tests read every city through the parser, so one it refuses fails them, a key it
+does not know (a misspelt `formerNames`) included;
 `pnpm data:summaries` rewrites `cities/cities.json`, the site's one list of cities (the app's `CITIES`
 is read from it), in its own order: a new city goes after the last of its country, and a city's
 folder is its `meta.country` as a slug. A test fails while it is out of date.

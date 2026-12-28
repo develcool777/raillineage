@@ -75,7 +75,12 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   (`@raillineage/parser/served.utils`), which trust what CI checked; never by `as` or a fetch's type argument
   elsewhere (`house/served-files`). Nor does any other code name a city's file or the folder they are kept
   in, a path or an ending (`kyiv.boundary.json`, `.dark.webp`, `cities/`): it asks the parser, `servedAddressOf`
-  for an address, `storedCity` for a city's files on disk, the parser's writers to write one (`house/data-files`). A record keyed by ids is walked with
+  for an address, `storedCity` for a city's files on disk, the parser's writers to write one (`house/data-files`).
+  Each stored file's shape is strict, `z.strictObject` at every depth (`no-restricted-properties` refuses
+  `z.object`, `z.looseObject` and the methods that loosen one in the parser): a key it does not know is
+  refused, so a misspelt one fails rather than vanishing. And each is tied to its type by a type test,
+  `expectTypeOf<z.output<typeof boundarySchema>>().toEqualTypeOf<CityBoundary>()`, so neither has a key the
+  other lacks: a field is added to the format in both, or `pnpm type-check` fails. A record keyed by ids is walked with
   `keysOf`/`entriesOf` and made with `fromEntriesOf` (`@raillineage/utils/collection.utils`), which keep the
   key's kind, where `Object.keys` makes it `string` (`house/branded-record-keys`). An id key beside a
   spread, `{ ...plans, [id]: plan }`, is one TypeScript checks nothing under: copy, then set it by key
