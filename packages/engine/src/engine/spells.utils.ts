@@ -72,6 +72,34 @@ export const closedForGood = (index: NetworkIndex, timeline: Timeline, lineSegme
   closesForGood(index, lineSegment) && timeline.hasClosed(lineSegment, cursor);
 
 /**
+ * Whether a line's track on a segment is away for a spell at a cursor: suspended, until its line is back
+ * there, or as the change playing takes it for one. What the map draws paused, and what the facts list
+ * as closed for a while.
+ *
+ * @param timeline - The network's history.
+ * @param lineSegment - The line's track on a segment.
+ * @param cursor - The cursor.
+ * @param taken - The change playing takes it from the network.
+ * @returns Whether it is away.
+ */
+export const awayForSpell = (timeline: Timeline, lineSegment: LineSegment, cursor: number, taken: boolean): boolean =>
+  (taken && closesForSpell(lineSegment)) || inLineSpell(timeline, lineSegment, cursor);
+
+/**
+ * Whether a line's track on a segment is gone for good at a cursor: closed for good, or as the change
+ * playing takes it for good. What the map draws grey.
+ *
+ * @param index - The network, indexed.
+ * @param timeline - Its history.
+ * @param lineSegment - The line's track on a segment.
+ * @param cursor - The cursor.
+ * @param taken - The change playing takes it from the network.
+ * @returns Whether it is gone.
+ */
+export const goneForGood = (index: NetworkIndex, timeline: Timeline, lineSegment: LineSegment, cursor: number, taken: boolean): boolean =>
+  (taken && closesForGood(index, lineSegment)) || closedForGood(index, timeline, lineSegment, cursor);
+
+/**
  * The day a line's trains are back on a segment after a spell.
  *
  * @param lineSegment - The line's period there that closes for the spell.

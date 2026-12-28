@@ -235,7 +235,7 @@ The map, the apps and the tools ask it; none of them works anything out from the
   - the history: the steps in order, each with what it opens, closes or changes (segment and station ids), its main
     path and its stops, what stays served, the transfers it makes;
   - the scene at a moment: each segment's state, each station's state and status, the closed stretches and where their
-    marks go, one rule for an interchange (what `buildNetworkSnapshot` works out today);
+    marks go, one rule for an interchange (`NetworkFacts.scene`);
   - the lines, the stations, their names (the one door), the counts, the routes, the reach, the coverage, the trains;
   - geometry by id, and the network's extent (one rule, not three);
   - figures: the year it opened (one rule), what a plan adds, the summary, the insights: one answer the studio, the
@@ -380,8 +380,17 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     with what saying them needs moved there, never copied (counts, dates and months, durations, the reach's minutes);
     the site, the renderer (through its text: statuses, pills, cards, a reach's times) and the video take their
     sentences from `core`; `caption.utils` leaves the engine. **Done.**
-11. The scene at a moment is the engine's: segment and station states, statuses, closed stretches, one rule for an
-    interchange; the renderer's snapshot only makes features of it (measured on the London benchmark).
+11. The scene at a moment is the engine's (`NetworkFacts.scene`, `facts/scene.utils`): each line's track and what it
+    is, side by side; the stations on the map, out of service and gone, what each is, and one rule for an interchange,
+    which the facts' `interchanges()` and the map's rings both read; the statuses; the transfers linked; the closed
+    stretches and the lines away from a station, with where their marks go (`marks.utils`, from the renderer); what a
+    change does to the map under it as it has its say (`sceneChangeOf`), the renderer's `BaseNetwork` keeping only
+    whether it has yet and how far its lines have blended; a line's track away for a spell, or gone, as a change takes
+    it, one rule with the closures' (`awayForSpell`, `goneForGood`); `LineIdentity` with the facts' types; the
+    engine's `engine.spells` and `engine.stations` exports go. The renderer's snapshot only makes features of the
+    scene, each line's colour once a frame, and a station a step reaches is ringed as the scene after the step has
+    it. Measured on the London benchmark: the scene 0.58 ms and its features 0.09 ms, where the snapshot took 0.61 ms.
+    **Done.**
 12. What each step does is the engine's: its paths, its stops, what it reaches and keeps served.
 13. Geometry by id and one extent; the thumbnail asks for them instead of building plans.
 14. The facts the site and the video work out move in: since when, the opening year, other lines at a stop, a line's

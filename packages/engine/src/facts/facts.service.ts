@@ -16,6 +16,7 @@ import { namesOf } from '../engine/names.utils.ts';
 import { stationStatusAt } from '../engine/stationStatus.utils.ts';
 import type { Timeline } from '../engine/timeline.service';
 import { RouteFinder } from '../route/finder.service.ts';
+import { SCENES_KEPT } from './facts.constants.ts';
 import type {
   ChangeInfo,
   LineColor,
@@ -34,6 +35,8 @@ import { FactsAt } from './moment.service.ts';
 import type { MomentSource } from './moment.types';
 import type { ShownNetwork } from './networks.types';
 import { firstPlanOf, isPlanOnly, linesHiddenAtFirst, linesNamed, networkChoicesOf, withLinesHidden } from './networks.utils.ts';
+import type { Scene, SceneMoment } from './scene.types';
+import { sceneAt } from './scene.utils.ts';
 
 /**
  * A city's network, its history and its plans, and every fact about them: what it is and was on any
@@ -66,6 +69,8 @@ export class NetworkFacts {
   private history: NetworkHistory | null = null;
   /** Each outline's coverage, measured the first time it is asked for. */
   private readonly coverages = new WeakMap<CityBoundary, CoverageMeasure>();
+  /** The scenes last asked for, by moment, the oldest first (`SCENES_KEPT`). */
+  private readonly scenes = new Map<string, Scene>();
   /** The network as shown, its plans unbuilt, and the years its lines are out. */
   private readonly shown: ShownNetwork;
   /** The network as stored, every line in it. */
@@ -92,6 +97,7 @@ export class NetworkFacts {
       statsAt: cursor => engine.statsAt(cursor),
       trains: cursor => engine.trainService(cursor),
       firstYears: () => this.networkHistory().firstYears,
+      scene: moment => this.scene(moment),
     };
     this.thisYear = yearOf(today);
   }
@@ -335,6 +341,24 @@ export class NetworkFacts {
    */
   public asOf(moment: Playhead): FactsAt {
     return new FactsAt(this.moments, moment);
+  }
+
+  /**
+   * The network as the map draws it at a moment (`Scene`): each line's track and what it is, the stations
+   * on the map and what each is, the transfers, and what is closed for a spell, with where its marks go.
+   * Worked out once a moment, the last few kept, as a change asks for the same ones again and again.
+   *
+   * @param moment - The changes done, and whether the next one has its say yet.
+   * @returns The scene.
+   */
+  public scene(moment: SceneMoment): Scene {
+    const key = `${moment.cursor}|${moment.stepping}`;
+    const known = this.scenes.get(key);
+    if (known) return known;
+    const scene = sceneAt(this.index, this.timeline, moment);
+    this.scenes.set(key, scene);
+    for (const oldest of [...this.scenes.keys()].slice(0, -SCENES_KEPT)) this.scenes.delete(oldest);
+    return scene;
   }
 
   /**

@@ -16,6 +16,7 @@ facts.plans(); // every plan, with what it would add to the map today
 facts.lines(); // every line, its colour in both themes
 facts.changes(); // every change in facts (what it did, to what, until and since when), planned ones last: `core` says it
 facts.growth(); // the network year by year, and openings by decade
+facts.scene({ cursor, stepping }); // the network as the map draws it at a moment, the change at the cursor having its say if asked (a Scene): what the renderer makes features of
 facts.playheads.on(day); // a Playhead { cursor, time, progress }: the map's position in the history
 facts.playheads.after(cursor, progress); // after so many changes, the next drawn so far; .before(cursor), .today(), .start(), .rest(), .end()
 facts.playheads.hold(playhead); // its rules, in one place: the cursor to the timeline, the clock to its change's years; .dateOf(change), .isRest(), .isToday(), .inPlan()
@@ -40,8 +41,8 @@ facts.coverage(boundary).stationsHeld(); // the share of its stations the outlin
 ```
 
 Behind it is `NetworkEngine` (`engineOf(facts)`; `engine.service`, `engine.types`, `engine.utils`): the
-index, the timeline and each opening's `growths`, the range. It is the raw network the renderer plays and
-draws, and nothing else's: `web`, `tooling` and `video` cannot import it (ESLint), and that import is the only way to it.
+index, the timeline and each opening's `growths`, the range. It is the raw network the renderer plays its
+changes on, and nothing else's: `web`, `tooling` and `video` cannot import it (ESLint), and that import is the only way to it.
 What no fact says (where a line's track holds together past a junction its trains pass) is tested here, from
 within: `test/cities/` holds each city kept, the one place a package beneath the data names a city, its own
 facts (its closures, its renames, its trains' real times) in a test of its own and what every city holds
@@ -81,6 +82,8 @@ src/
 ├── facts/                     the front door
 │   ├── facts.service.ts       NetworkFacts: the whole network's answers; facts.types.ts, the answers' types, which import nothing of `engine/`
 │   ├── moment.service.ts      FactsAt: every question at a moment, as the map draws it then
+│   ├── scene.utils.ts         the network as the map draws it at a moment (`sceneAt`, `NetworkFacts.scene`): each line's track and what it is, side by side; the stations, what each is, and the one rule of an interchange; those gone; the transfers linked; each stretch closed for a spell and each line away from a station, with where its mark goes; what a change does to it as it has its say (`sceneChangeOf`); scene.types.ts, the scene's shape, an answer's (importing nothing of `engine/`); sceneSource.types.ts, what working it out hands on
+│   ├── marks.utils.ts         where a spell's marks go: a stretch's pill at its middle, a line's badge the way its track leaves a station
 │   ├── closures.utils.ts      what is closed for a while at a moment: stretches cut where their return differs, ends in the line's order
 │   ├── facts.utils.ts         what a plan adds, a sketch, a reach's bands and track, the records; facts.constants.ts, the reach's bands
 │   ├── networks.utils.ts      a network with lines hidden (`withLinesHidden`), the lines to show or hide, a network never built
@@ -97,8 +100,8 @@ src/
 │   ├── days.utils.ts          every change in the network gathered by its date, before the timeline cuts it into steps
 │   ├── playheads.service.ts   Playheads: where in its history the map can be, and the rules of it
 │   ├── stops.service.ts       StationStops: when each line calls at each station, through its spells closed
-│   ├── spells.utils.ts        a line away from a segment for a spell at a cursor, or back, or gone for good, and its track away in stretches back on one day: the one rule, for the map and the facts (`engine.spells`)
-│   ├── stationStatus.utils.ts what a station is at a cursor, where not simply served: closed or passed for a spell until when, some of its lines away, or gone since; and each line's dates there (`engine.stations`)
+│   ├── spells.utils.ts        a line away from a segment for a spell at a cursor, or back, or gone for good, as a change playing takes it too, and its track away in stretches back on one day: the one rule, for the scene and the closures
+│   ├── stationStatus.utils.ts what a station is at a cursor, where not simply served: closed or passed for a spell until when, some of its lines away, or gone since; and each line's dates there: for the scene and the facts
 │   ├── gaps.utils.ts          a run cut at the years its line is left out
 │   ├── changes.utils.ts       a change in facts (`changeOf`): what it did, to what, an extension or not, the whole line or not, until and since when, its other lines, its line by name, by its code for a badge, and in its colour; and what it does to each station it is about (`stationChangesOf`), for the map to say at it (`engine.changes`)
 │   ├── orientation.utils.ts   a consistent direction of travel per segment

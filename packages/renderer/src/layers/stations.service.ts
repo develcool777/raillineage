@@ -387,7 +387,7 @@ export class StationLayer extends MapLayer {
           id: station,
           name: names.name,
           others: othersOf(names),
-          interchange: lines.size > 1 || frame.linked.has(station) || frame.partlyServed.has(station),
+          interchange: frame.interchanges.has(station),
           color: this.colorOf(lines),
           highlighted,
           change: frame.cards.get(station) ?? '',

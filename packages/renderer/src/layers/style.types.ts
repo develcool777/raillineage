@@ -1,4 +1,5 @@
 import type { NetworkEngine } from '@raillineage/engine/engine.service';
+import type { LineIdentity } from '@raillineage/engine/scene.types';
 import type { LineId } from '@raillineage/parser/network.types';
 import type { BaseNetwork } from '../steps/animation.types';
 
@@ -13,8 +14,11 @@ export type RenderState = {
   baseColor: (line: LineId) => string;
 };
 
+/** The colour a line is drawn in a frame, by who it is (`colorsAsDrawn`). */
+export type LineColors = (identity: LineIdentity) => string;
+
 /** A line as drawn: the id it is drawn as and its colour now. */
 export type ResolvedLine = { id: LineId; color: string };
 
-/** Per segment index, the (effective) lines on it in side-by-side order. */
-export type SideBySide = Map<number, LineId[]>;
+/** Per segment index, the (effective) lines on it in side-by-side order (`Scene.sideBySide`). */
+export type SideBySide = ReadonlyMap<number, readonly LineId[]>;

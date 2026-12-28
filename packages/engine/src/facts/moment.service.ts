@@ -29,6 +29,7 @@ import type {
 } from './facts.types';
 import { bandOf, byOpening, lineInfoOf, linesAsDrawn, reachedSegments, recordsOf } from './facts.utils.ts';
 import type { MomentSource } from './moment.types';
+import { linesAt } from './scene.utils.ts';
 
 /**
  * The network at one moment, and every question about it then. Every answer says what the map draws
@@ -51,6 +52,8 @@ export class FactsAt {
   private readonly trainsAt: MomentSource['trains'];
   /** The year each station was first on the map, worked out the first time it is asked for. */
   private readonly firstYears: MomentSource['firstYears'];
+  /** The network as the map draws it at a moment. */
+  private readonly sceneAt: MomentSource['scene'];
   /** The moment asked about. */
   private readonly moment: Playhead;
 
@@ -66,6 +69,7 @@ export class FactsAt {
     this.sizeAt = source.statsAt;
     this.trainsAt = source.trains;
     this.firstYears = source.firstYears;
+    this.sceneAt = source.scene;
     this.moment = moment;
   }
 
@@ -102,20 +106,15 @@ export class FactsAt {
   }
 
   /**
-   * The lines to be had at each station on the map: those calling there, then those at the stations
-   * it has a transfer to, each once, as drawn; a line's diagram marks where it meets another.
+   * The lines to be had at each station on the map, as the map draws it (`linesAt`): those calling
+   * there and those away from it for a spell, then, while it is served, those at the served stations it
+   * has a transfer to, each once, as drawn; a line's diagram marks where it meets another.
    *
    * @returns Each station's lines.
    */
   public interchanges(): Map<StationId, NamedLine[]> {
-    const { cursor } = this.moment;
-    return new Map(
-      [...this.timeline.stationsOnMap(cursor)].map(station => {
-        const across = this.index.transfersAt(station).flatMap(other => this.timeline.linesCallingAt(other, cursor));
-        const lines = new Set([...this.timeline.linesCallingAt(station, cursor), ...across]);
-        return [station, [...lines].map(line => this.index.namedLine(line))] as const;
-      }),
-    );
+    const { stations } = this.sceneAt({ cursor: this.moment.cursor, stepping: false });
+    return new Map([...stations.keys()].map(station => [station, linesAt(this.index, stations, station).map(line => this.index.namedLine(line))] as const));
   }
 
   /**

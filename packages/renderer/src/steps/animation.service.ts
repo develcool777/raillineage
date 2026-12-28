@@ -16,6 +16,7 @@ import {
   MIN_DRAW_SECONDS,
   PAUSE_MARKS_FADE,
   STATION_CARD_ROOM,
+  STEPPING_BASE,
   UNTOUCHED_BASE,
 } from './animation.constants';
 import type { BaseNetwork, Phase, StepContext, StepDrawing, StepFrame, Stretch } from './animation.types';
@@ -76,8 +77,6 @@ export class StepAnimation {
   public readonly cameraRoom: Partial<Padding>;
   /** The network as it stood when the step started. */
   private readonly context: StepContext;
-  /** The track a stretch opens or closes: one set for the whole step, so a frame sees the same answer. */
-  private readonly track: ReadonlySet<LineSegment>;
   /** Whether that track is a plan's, drawn dashed: not where a plan only brings back track built before. */
   private readonly tracksPlan: boolean;
 
@@ -86,8 +85,7 @@ export class StepAnimation {
     this.context = context;
     const drawn = stretchGrowthOf(step, context);
     this.stretch = drawn && stretchOf(drawn.growth, drawn.lineSegments, drawn.retracts);
-    this.track = new Set(drawn?.lineSegments);
-    this.tracksPlan = [...this.track].some(lineSegment => lineSegment.section !== null);
+    this.tracksPlan = (drawn?.lineSegments ?? []).some(lineSegment => lineSegment.section !== null);
     const play = CHANGE_PLAYS[step.kind];
     this.ridden = play.ridden;
     this.changes = stationChangesOf(step);
@@ -102,12 +100,12 @@ export class StepAnimation {
   }
 
   /**
-   * What the step asks of the network under it at a phase. An opening, or a return, has what is on the
-   * map make room from the start, so the track is ready for it before it draws in. A closure, or a
-   * suspension, takes its stretch from the network only as it starts retracting it: while the camera
-   * gets there the stretch stands whole. A spell's marks on its stretch are the step's, from when it
-   * starts retracting, or, back, from the start.
-   * Lines blend as the step draws, and stay blended while it is held.
+   * Whether the step has its say over the network under it at a phase, as its kind does it (the
+   * engine's scene, `SceneMoment.stepping`). An opening, or a return, has it from the start, so the
+   * track on the map makes room before it draws in. A closure, or a suspension, only as it starts
+   * retracting its stretch: while the camera gets there the stretch stands whole. A spell's marks on its
+   * stretch are the step's as long as it has its say. An identity change has its lines blend as it
+   * draws, and stay blended while it is held.
    *
    * @param phase - The phase it is in.
    * @param progress - How far through its drawing time it is, linear: 0 before it draws, 1 once drawn.
@@ -115,20 +113,16 @@ export class StepAnimation {
    */
   public baseAt(phase: Phase, progress: number): BaseNetwork {
     switch (this.step.kind) {
-      case 'open': {
-        return { ...UNTOUCHED_BASE, makesRoom: this.track };
-      }
+      case 'open':
       case 'resume': {
-        return { ...UNTOUCHED_BASE, makesRoom: this.track, pausing: this.track };
+        return STEPPING_BASE;
       }
-      case 'close': {
-        return phase === 'pre' ? UNTOUCHED_BASE : { ...UNTOUCHED_BASE, leavesOut: this.track };
-      }
+      case 'close':
       case 'suspend': {
-        return phase === 'pre' ? UNTOUCHED_BASE : { ...UNTOUCHED_BASE, leavesOut: this.track, pausing: this.track };
+        return phase === 'pre' ? UNTOUCHED_BASE : STEPPING_BASE;
       }
       case 'identity': {
-        return phase === 'pre' ? UNTOUCHED_BASE : { ...UNTOUCHED_BASE, blend: easeInOut(progress) };
+        return phase === 'pre' ? UNTOUCHED_BASE : { stepping: true, blend: easeInOut(progress) };
       }
       case 'infill':
       case 'stationResume':

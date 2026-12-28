@@ -1,10 +1,11 @@
 import type { TrackSegment } from '@raillineage/engine/engine.types';
+import type { LineIdentity } from '@raillineage/engine/scene.types';
 import type { LineId } from '@raillineage/parser/network.types';
 import { channelsOf } from '@raillineage/utils/color.utils';
 import type { ExpressionSpecification } from 'maplibre-gl';
 import { UNFOCUSED_OPACITY } from './ids.constants';
 import { CITY_ZOOM, CLOSE_GROWTH, CLOSE_ZOOM, SIDE_BY_SIDE_PX, STREET_ZOOM } from './style.constants';
-import type { RenderState, ResolvedLine, SideBySide } from './style.types';
+import type { LineColors, RenderState, ResolvedLine, SideBySide } from './style.types';
 
 /**
  * A value interpolated by zoom between zoom 10 (the whole city) and zoom 14 (a neighbourhood), and on
@@ -111,6 +112,35 @@ const identityIn = (state: RenderState, line: LineId) => state.timeline.identity
 export const linesAsDrawn = (state: RenderState, lines: readonly LineId[]): LineId[] => [...new Set(lines.map(line => identityIn(state, line).id))];
 
 /**
+ * The colour a line is drawn in this frame, as who it is: its own, in the theme; blending from the
+ * line it was drawn as while it is drawn as its own.
+ *
+ * @param state - The frame's render state.
+ * @param identity - Who the line is.
+ * @returns The colour.
+ */
+const colorAsDrawn = (state: RenderState, identity: LineIdentity): string =>
+  identity.previousId ? mixColors(state.baseColor(identity.previousId), state.baseColor(identity.id), state.base.blend ?? 1) : state.baseColor(identity.id);
+
+/**
+ * The colours lines are drawn in this frame (`colorAsDrawn`), each line's worked out once: a scene
+ * names a line by the same identity on every piece of it, track and stations.
+ *
+ * @param state - The frame's render state.
+ * @returns A line's colour, by who it is.
+ */
+export const colorsAsDrawn = (state: RenderState): LineColors => {
+  const colors = new Map<LineIdentity, string>();
+  return identity => {
+    const known = colors.get(identity);
+    if (known !== undefined) return known;
+    const color = colorAsDrawn(state, identity);
+    colors.set(identity, color);
+    return color;
+  };
+};
+
+/**
  * What a line is drawn as in this frame, and in which colour (blending while its identity changes).
  *
  * @param state - The frame's render state.
@@ -118,10 +148,8 @@ export const linesAsDrawn = (state: RenderState, lines: readonly LineId[]): Line
  * @returns The line as drawn.
  */
 export const resolveLine = (state: RenderState, line: LineId): ResolvedLine => {
-  const { blend } = state.base;
   const identity = identityIn(state, line);
-  const color = identity.previousId ? mixColors(state.baseColor(identity.previousId), state.baseColor(identity.id), blend ?? 1) : state.baseColor(identity.id);
-  return { id: identity.id, color };
+  return { id: identity.id, color: colorAsDrawn(state, identity) };
 };
 
 /**

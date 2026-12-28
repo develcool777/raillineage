@@ -6,6 +6,7 @@ import type { Timeline } from '../engine/timeline.service';
 import type { RouteFinder } from '../route/finder.service';
 import type { TrainService } from '../trains/trains.service';
 import type { NetworkStats } from './facts.types';
+import type { Scene, SceneMoment } from './scene.types';
 
 /** What the answers at a moment draw on: the network, its history, and the search over it. */
 export type MomentSource = {
@@ -19,6 +20,8 @@ export type MomentSource = {
   trains: (cursor: number) => TrainService;
   /** The year each station was first on the map, worked out the first time it is asked for. */
   firstYears: () => ReadonlyMap<StationId, number>;
+  /** The network as the map draws it at a moment, kept for the moments last asked for (`NetworkFacts.scene`). */
+  scene: (moment: SceneMoment) => Scene;
 };
 
 /** What the records are worked out from: the network, and its history. */

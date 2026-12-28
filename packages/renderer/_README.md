@@ -60,7 +60,7 @@ same both ways, so from a spell to its return the camera stays put. Told to drif
 (held once grown, or none growing), easing in from still (`driftOf`), so the picture never freezes;
 paused, it keeps still. The minimap, a second map, takes the line
 growing at most thirty times a second, and outlines the camera's view with an element over it, placed every frame. A station reached is linked to those it changes to as the front
-gets there, ringed as an interchange from then. A closed stretch plays the same way backwards
+gets there, and ringed from then as it is once the change has played (`SceneStation.interchange`). A closed stretch plays the same way backwards
 (`retreatOf`): one front retracts from its far end to the network that stays, at the same pace,
 over what it leaves: track gone for good thin and grey under every line, in no line's colour
 (`Palette.gone`), where no line runs on, its stations shrunk to grey dots as theirs fade, there for good after (`closedForGood`). The stretch stands whole until the front starts on it, the 3D camera following it facing the way it runs, and each
@@ -70,18 +70,18 @@ after it (`suspend`, `resume`), is never ridden: its front sweeps it end to end 
 (`PAUSED_OPACITY`), in its place, its line keeping its side on shared track, which stays through whatever
 plays until the line is back, and lighting up along it again as it returns. While it is away, it says
 so once: a pill saying it is closed and when it is back, in the app's words (`MapText.closed`: `closed
-until August 2006`), between two stations at its middle, over the stations, so their
+until August 2006`), between two stations at its middle (where the scene puts it, `SceneClosure.at`), over the stations, so their
 names make room for it (`PillLayer`), one for each stretch back on one day (`spellStretches`, the
 stretches `then.closures()` lists). They come as the suspension holds, once the colour has drained, and
-go as the return starts lighting up (`StepDrawing.marks`, a paint value each frame for the step's own
-track, `BaseNetwork.pausing`), never by MapLibre's transitions, which run on
+go as the return starts lighting up (`StepDrawing.marks`, a paint value each frame for the marks of the spell the
+step starts or ends, `SceneClosure.stepping`), never by MapLibre's transitions, which run on
 the browser's clock, not the player's. Its
 stations, and a station its lines skip for a spell, are out of service, not gone: they empty to a ring
 in their line's colour as a planned one is (`HOLLOW_FILL`), its pause (‖) in the ring, their names up but dimmed
 (`OUT_OF_SERVICE_NAME_DIM`), until a line calls again (`NetworkSnapshot.outOfService`,
 `StepDrawing.outOfService`). A station some of whose lines are away while the rest call stays an
 interchange, ringed as one, and each line away has a smaller badge beside it, set off towards that
-line's track, its paused track first, so the badge says which (`NetworkSnapshot.interchangePauses`,
+line's track, its paused track first, so the badge says which (`SceneBadge.way`, `NetworkSnapshot.interchangePauses`,
 `INTERCHANGE_PAUSE_OFFSET`); the badge turns with the map, so it keeps to that side as the camera turns,
 a disc in its line's colour with bars in ink that reads on it (`inkOn`, by the colour's luminance,
 never by the line), and comes and goes with the spell's pill. Under its names a station says what it is, where it is not simply served,
@@ -121,10 +121,12 @@ shows, it fades with the step (`markOpacity`). Every frame places its labels ane
 station's own, shows in the frame it changes in. Left to fade, MapLibre places labels only so often
 while the camera moves, and such a name would be missing until then, as a video's drift has it.
 
-What a step does to the network under it is the step's to say, by phase (`StepAnimation.baseAt`, a `BaseNetwork`):
-what the network leaves out, what makes room, and how far lines have blended. The snapshot is built by that answer
-and knows no kind of step: a closure takes its stretch out as it starts retracting, an opening has the track make
-room from the start, an identity step gives a blend as it draws.
+When a step has its say over the network under it is the step's to say, by phase (`StepAnimation.baseAt`, a
+`BaseNetwork`): whether it has yet, and how far its lines have blended. What it does then is the engine's: the
+scene at the moment (`NetworkFacts.scene`, a `Scene`), what is on the map and what each piece of it is, the
+change's say and all. The snapshot only makes features of the scene, in the theme's colours and the app's words, and
+knows no kind of step: a closure takes its stretch out as it starts retracting, an opening has the track make room
+from the start, an identity step gives a blend as it draws.
 
 A frame draws only what changed (`FrameRenderer`): the snapshot is built again when the cursor or the theme moved or
 when the step's answer differs (`sameBase`: a blend only as its value changes), and the step drawn again only once it
@@ -181,8 +183,8 @@ runs in the unit tests as it is; the layers, the minimap, `BasemapStill` and `Tr
 stand-in map (`test/support/factories/fakeMap.utils.ts`, given as their `createMap`) with frames stepped
 by hand; what adds elements of its own (the minimap, `BasemapStill`) in happy-dom, as `*.spec.ts`. Every
 city kept plays, naming none: its whole history and each plan, to its end, drawing every station a change
-brings (`test/unit/playback/player.service.test.ts`); and a frame of the largest is timed (`test/bench/`,
-`pnpm test-bench`).
+brings (`test/unit/playback/player.service.test.ts`); and a frame of the largest is timed, its trains and its snapshot's
+features (`test/bench/`, `pnpm test-bench`; the scene they are made of, in the engine's).
 
 ```text
 src/
@@ -201,13 +203,14 @@ src/
 │   │                          (`player.utils.ts`: a map's player, `playerOf`, and how long a change waits, `leadInSeconds`)
 │   └── camera.service.ts      CameraDirector: every move of the camera: where it opens (`camera.utils.ts`), the panels
 │                              over the edges, one-off moves, framing a step; in 3D, following its line as it grows
-├── steps/                     StepAnimation, one class for every kind of step: how long it takes, what it frames, what it
-│                              asks of the network under it, what it draws; how a stretch grows and the camera's path
+├── steps/                     StepAnimation, one class for every kind of step: how long it takes, what it frames, when it
+│                              has its say over the network under it, what it draws; how a stretch grows and the camera's path
 │                              along it (`animation.utils.ts`)
 ├── layers/                    MapLayers (`stack.service.ts`): the groups in their order, installed and themed together;
 │                              MapLayer; the network's layers and the active step, the stations, a spell's pills, the buildings;
-│                              FrameRenderer, the snapshot, the line styles, the basemap; a spell's marks and the
-│                              images MapLibre colours (`pauses.utils.ts`, `sdf.utils.ts`, `card.utils.ts`)
+│                              FrameRenderer, the snapshot (the facts' scene made features, `snapshot.utils.ts`), the line
+│                              styles, the basemap; a spell's marks and the images MapLibre colours (`pauses.utils.ts`,
+│                              `sdf.utils.ts`, `card.utils.ts`)
 ├── motion/                    MotionLayer: what moves every frame, drawn in the map's own WebGL (StrokePainter, its shaders
 │                              in `motion.constants.ts`); the strokes, their order and their vertices (`motion.utils.ts`)
 ├── overlay/                   OverlayController, and what it draws over the network: RouteLayer, ReachLayer,

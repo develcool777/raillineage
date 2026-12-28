@@ -128,8 +128,7 @@ export class FrameRenderer {
       stationLayer.update({
         now,
         stations,
-        linked: drawing.linked.size > 0 ? new Set([...snapshot.linked, ...drawing.linked]) : snapshot.linked,
-        partlyServed: snapshot.partlyServed,
+        interchanges: this.interchangesOf(state, snapshot, drawing),
         planned: snapshot.plannedStations,
         highlighted: drawing.highlighted,
         fading: drawing.fading,
@@ -219,12 +218,32 @@ export class FrameRenderer {
   }
 
   /**
-   * Rebuilds the snapshot of the network on the map and sends it to the layers.
+   * The stations drawn as interchanges this frame: the network's, and those the step playing has
+   * reached or linked so far as the step leaves them, once it has played.
+   *
+   * @param state - The render state.
+   * @param snapshot - The network on the map.
+   * @param drawing - What the step playing adds to it.
+   * @returns The stations.
+   */
+  private interchangesOf(state: RenderState, snapshot: NetworkSnapshot, drawing: StepDrawing): ReadonlySet<StationId> {
+    const touched = new Set([...drawing.reached.keys(), ...drawing.linked]);
+    if (touched.size === 0) return snapshot.interchanges;
+    const after = this.parts.facts.scene({ cursor: state.cursor + 1, stepping: false });
+    const interchanges = snapshot.interchanges.difference(touched);
+    for (const station of touched) if (after.stations.get(station)?.interchange) interchanges.add(station);
+    return interchanges;
+  }
+
+  /**
+   * Rebuilds the snapshot of the network on the map, from the engine's scene at the cursor as the step
+   * playing has it, and sends it to the layers.
    *
    * @param state - The render state.
    */
   private refreshSnapshot(state: RenderState): void {
-    this.snapshot = buildNetworkSnapshot(state, this.parts.text());
+    const scene = this.parts.facts.scene({ cursor: state.cursor, stepping: state.base.stepping });
+    this.snapshot = buildNetworkSnapshot(state, scene, this.parts.text());
     this.base = state.base;
     this.parts.network.update(this.snapshot);
     this.parts.pills.update(this.snapshot);

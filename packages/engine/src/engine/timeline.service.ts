@@ -2,6 +2,7 @@ import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { entriesOf, keysOf, pushTo } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
+import type { LineIdentity } from '../facts/scene.types';
 import { collectDays, markLinesAfterClosure } from './days.utils.ts';
 import type { LineSegment, Step } from './engine.types';
 import { Growths } from './growth.service.ts';
@@ -9,7 +10,7 @@ import type { NetworkIndex } from './index.service';
 import { StationNames } from './stationNames.service.ts';
 import { addInfillSteps, addStationResumeSteps, addStationSteps } from './stationSteps.utils.ts';
 import { StationStops } from './stops.service.ts';
-import type { AliasEnd, DayChanges, LineIdentity, StepDraft } from './timeline.types';
+import type { AliasEnd, DayChanges, StepDraft } from './timeline.types';
 import { connectedStretches, forkedParts, markBriefSpells, suspendedSince, suspendedUntil } from './timeline.utils.ts';
 
 /**

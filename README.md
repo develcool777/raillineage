@@ -29,7 +29,7 @@ pnpm code-quality:duplication # jscpd: a copy within or between packages
 pnpm audit               # known advisories in the dependencies (exemptions in pnpm-workspace.yaml)
 pnpm --filter @raillineage/web test-e2e   # the built site in Chromium (Playwright; test-e2e-ui to watch)
 pnpm test-mutation packages/parser   # Stryker: which deliberate bugs the folder's tests miss (no folder: the list, with scores)
-pnpm test-bench          # how long opening London, a route, coverage and a frame take, beside the last run
+pnpm test-bench          # how long opening London, a route, coverage, its scene and a frame take, beside the last run
 
 pnpm data:previews london  # draw its card's pictures (needs Chrome)
 pnpm data:boundary london  # fetch its outline from OpenStreetMap again; add a relation id for a new city
