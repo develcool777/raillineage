@@ -84,8 +84,8 @@ raillineage/
 ````
 
 A city's network flows one way: `data/` → `parser` reads and checks it → `network` answers about it →
-`renderer` draws it → `web` puts controls around it. The landing page reads only the small index; a city's
-page loads its own network.
+`renderer` draws it → `web` puts controls around it. The landing page reads only the list of cities, summed up as
+the site is built; a city's page loads its own network.
 
 | What         | Used                                                                         |
 | ------------ | ---------------------------------------------------------------------------- |

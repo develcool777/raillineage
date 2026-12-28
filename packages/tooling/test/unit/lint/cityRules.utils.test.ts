@@ -10,7 +10,7 @@ RuleTester.it = test;
 /** The rule reads only what is written: no types. */
 const tester = new RuleTester();
 
-/** A made-up city's id and name, as the list of cities gives them. */
+/** A made-up city's id and name, as the rule is told them: a city kept, by its id and its network's name. */
 const CITY: [{ names: string[] }] = [{ names: ['north-town', 'North Town'] }];
 
 tester.run('unnamed-cities', unnamedCities, {

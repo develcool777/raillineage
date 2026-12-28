@@ -1,6 +1,6 @@
 import { createRule } from './rule.utils.ts';
 
-/** What the rule is told: the names a city goes by, each city's id and its name, from the list of cities. */
+/** What the rule is told: the names a city goes by, every city kept, by its id and the name its network gives it. */
 type Options = [{ names: string[] }];
 
 /**
