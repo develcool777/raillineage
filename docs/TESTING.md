@@ -55,7 +55,7 @@ web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, 
 - **A test and its file are named for each other**, suffix and all, as in dataroom-ui: `trains.service.ts` is
   tested in `trains.service.test.ts`, `trains.utils.ts` in `trains.utils.test.ts`. A test names a source file that
   is there, and every service, utils and store has its test (`house/mirrored-tests`); a city's test names its
-  city (`vitest.shared.ts`). `*.test.ts` and `*.spec.ts` only in `test/unit/`, helpers only in `test/support/` (ESLint).
+  city (`packages/data/vitest.config.ts`, from the parser's `storedCities`). `*.test.ts` and `*.spec.ts` only in `test/unit/`, helpers only in `test/support/` (ESLint).
 - `describe('<Module>')` (`Timeline`, `GrowthUtils`), a nested `describe` per function for a utils
   module, then `test('does what, when')`; never `it`, nor a test left `.only`, `.skip` or `.todo`, nor
   one only some runs make (`@vitest/eslint-plugin`, `vitest/no-conditional-tests`). A throw is
