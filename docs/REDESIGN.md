@@ -1,0 +1,438 @@
+# The redesign
+
+The repo is being rebuilt to the shape below, a pull request at a time. This file is the target and the order. Each
+pull request makes one step, and moves what it settles into [ARCHITECTURE.md](../ARCHITECTURE.md),
+[CLAUDE.md](../CLAUDE.md), the conventions and the packages' READMEs; when the last step lands, this file goes. Until
+a step lands, those files describe the code as it is.
+
+No videos are made during the redesign. The site's video pages keep passing their tests until the studio replaces them
+(step 24).
+
+## Why
+
+The packages have the right names but not one owner per concern. Five causes explain almost everything an audit of the
+whole repo found (December 2026).
+
+### Nobody owns reading the data
+
+- Where a city's files live is written out in about nine places: `data`'s commands, its tests, `web`'s
+  `utils/city.utils.ts`, the Nuxt config, vitest's config, the previews.
+- The files are trusted three ways: checked with Zod in `data`'s commands; read with a bare `JSON.parse` in the city
+  tests (`test/support/history.utils.ts`), which every city test uses; cast in `web`.
+- The shape drops a misspelt key without a word: every object in the network's and the outline's shape is `z.object`,
+  which strips unknown keys, so a station's `formerNamez` passes CI and vanishes. No city has such a key yet.
+- `cities.json` has no shape (`as CityIndex`). It mixes the menu's order, kept by hand, with counts made on a day moved
+  by hand (`SUMMARY_DAY`): a third idea of "today", beside the build's day (the overview's) and the visitor's.
+- The city tests are kept by hand and drift: Kraków's `premetro-2021` plan is never played. Eleven of the 23 are copies
+  that differ only in names.
+- The licence names only the networks and `cities.json`: not the outlines (OpenStreetMap's), nor the stories.
+
+### The engine is not the only brain
+
+- The renderer works out facts itself, through the engine's side door: 21 of its files import
+  `@raillineage/network/engine.*`. `buildNetworkSnapshot` decides what is open, paused, planned or gone, which stations
+  are served, each station's status (which exists nowhere else), and the closed stretches; it calls `spellStretches`
+  as the engine's `closures.utils` does, and its rule for an interchange differs from the engine's.
+- `web` works out facts: "since when" three ways, "other lines at this stop" twice, a line's status from the shape of
+  the data (`opened === null`, `stations > 0`), a station's line count from its colours.
+- The video works out facts: the opening station, the years a history spans, what a plan adds, the insights. The year
+  a network opened is worked out three ways, which disagree: London is 1863 on the site, 1862 on a thumbnail made
+  without a plan (`meta.start`, 1862-10-01).
+- Names have two doors (the engine's timeline and `FactsAt`). The lint rule that keeps the engine for the renderer
+  matches import names, not the folder: `names.utils` and `caption.utils` live in `engine/`, and four `web` files and
+  five renderer files import them.
+- Segment ids are positions in a list, and building a plan shifts them. An engine instance exists per network, plan,
+  hidden lines and day, so a cursor means nothing in another instance, and `facts.plans()` rebuilds every plan on each
+  call.
+
+### Time is found out while it plays, never planned
+
+- A step's lead-in is decided at its start from where the camera is; waits for map tiles add up to 1.5 s of real time;
+  the clock drops what is left of a frame at each phase's end; station pop-ins and pulses run on real time; MapLibre's
+  own flights move the camera; the buildings fade by a paint transition.
+- So nothing is a function of time: nothing can seek, a video's length is known only once it is recorded, and its sound
+  exists only in the MP4 (the browser has no `AudioContext`, and the soundtrack's constants import `node:url`).
+- `playbackSeconds` is a second copy of playback: it runs the player without a map and re-makes the camera's decisions
+  (`moveToChangeOf`, #362). It is a model beside the real thing, and the two drift apart.
+- Narration is fitted by recording, then measuring when each line draws.
+
+### The video is a page inside the website
+
+- It exists only under `pnpm dev`, is tied to Nuxt (auto-imported components, `#imports`, `useFetch`, `NuxtLink`), and
+  sets up and tears down the map in a second copy of the explorer's code, without its handling of a browser that cannot
+  draw.
+- The recorder knows the website: its routes, its port. Thumbnails photograph the explorer's own page
+  (`/<city>/?map=…&mapOnly=1`), and the website carries their recording hook.
+- A beat is a name, not an object: about 25 places branch on a scene's name (its overlays, music, sounds, commands,
+  framing), and there are no tracks or clips, so a new kind of segment touches all of them.
+- There is nowhere for an edit to go: during playback the renderer owns the camera, the app hears of a step only after
+  it starts, and a page has one map.
+- The video's own words live in the network's file: each plan's `narration` and `closing`, the city's
+  `pronunciations`.
+
+### The words are everywhere
+
+- The engine writes English (`caption.utils.ts`, 478 lines, its biggest file), with decisions mixed in: it picks
+  "Extended" or "Opens". `web` writes the titles and headings, `core` the month names; `counted` is written twice,
+  minutes two ways ("1 h 52 min" and "112 min").
+
+### Smaller things
+
+- The renderer: `jumpTo` has no caller, the `./animation.constants` export no consumer; planned track is dashed three
+  ways (`PLANNED_DASHES`, `[2, 1.5]` on the minimap, `[2, 1.6]` on the stills); "a point along a segment, either way" is
+  written in four places; its folders import each other in cycles.
+- The website: the explorer and the overview build line diagrams, change lists and plan cards separately, and have
+  drifted ("N stations" against `counted`); MapLibre leaks into `web` (its worker, its config, its own dependency).
+- CI builds the site twice on every pull request: in Checks, and again for the end-to-end tests.
+- Nothing checks each package's dependencies against ARCHITECTURE.md's table; the rule that the generic packages name no
+  city is a test that greps four packages; the engine's fence has the hole above.
+
+### What is sound, and stays
+
+The page contract between a video page and the recorder, the stepped clock and the rehearsal, atomic writes, the
+A-weighted loudness, ducking and music levels, the voice cache keyed by its words, the pronunciation marks, the
+YouTube check; in `web`, the raw network handed only to the engine, no geometry, nothing looked up by name, addresses
+that carry ids; `core`'s helpers, apart from their English month names. None of the patches in `patches/` works around
+the architecture.
+
+## The target
+
+```text
+data/        everything stored: the cities, their pictures, the list of cities, the videos' projects
+packages/
+  utils      helpers about nothing in rail (today's core)
+  parser     the one way in and out: every stored file's shape, its checks, its normalising, where it lives
+  engine     every answer about a network, by id, for any plan and moment (today's network)
+  map        plans the map's animation and draws it: the schedule, the camera, the frame at a time t (today's renderer)
+  core       what both apps are built on: the Vue they share, the map in Vue, all the wording, the clock, the theme
+  tooling    the repo's tools: the lint rules, mutation testing, the outline command
+apps/
+  site       the website (Nuxt): landing, explorer, overview, SEO; no video
+  studio     the video editor (Vue + Vite): tracks and clips, scrubbed frame by frame, with sound; its Node side
+```
+
+Each depends only on those above it: `utils ← parser ← engine ← map ← core ← apps`. `tooling` sits beside them.
+
+`core` holds the shared UI only because the helpers leave it for `utils`: every package uses them, and the shared UI
+mounts the map, so a package holding both would sit below the map and above it at once.
+
+### data/: everything stored
+
+Everything the apps keep, and nothing that can be worked out: what is written by hand (the networks, the stories, the
+list of cities, the videos' projects), what is fetched (the outlines), and what is too costly to make on each visit
+(the pictures). No code. One door: only the parser reads or writes it, so the day it moves to a backend, the parser's
+readers and writers change and nothing above them does.
+
+```text
+data/
+  LICENSE.md                  the licence of each kind of file below
+  README.md                   what each file is and how it is kept (docs/DATA.md has the rules)
+  cities/                     served by the site at /data/…, as now
+    cities.json               the cities listed, by id, in the menu's order
+    <country>/<city>/         the country's English name, lower case, hyphenated; the city's id (portugal/lisbon)
+      <city>.json             the network: its lines, stations, track, history and plans (by hand)
+      <city>.boundary.json    its outline (fetched from OpenStreetMap)
+      <city>.story.json       its story, as the overview tells it (by hand)
+      <city>.dark.webp        the landing's pictures, dark and light (drawn by the studio)
+      <city>.light.webp
+      <city>.social.jpg       its social card (drawn by the studio)
+  videos/                     the studio's; not served
+    <city>/
+      pronunciations.json     how the voice says the city's names, shared by its videos
+      <video>.json            a video's project (lisbon-2070.json, a Short's)
+```
+
+**The network (`<city>.json`)**, written by hand from research ([DATA.md](DATA.md), the `city-research` skill):
+
+- `meta`: the city's name, its country, the day its timeline starts, the day the data is researched to, the credit to
+  OpenStreetMap.
+- `networks`, by id: each family of lines run as one brand (a metro, a suburban railway), its English name and its
+  own; one can be hidden until shown (suburban trains beside a metro), and start before the city's own.
+- `lines`, by id: its short English name, its full name where people say it otherwise, its name in the city's language,
+  its network, its kind (metro, light metro, tram, suburban rail, rail, cable), its colour and its colour on dark
+  ground; what it was drawn as before it became its own line (`aliases`), a line that exists only as such (`pseudo`),
+  which way round a one-way loop its trains go (`way`).
+- `stations`, by id: the English name and its own, the coordinate; every former name, with the day it changed; the
+  lines it opened on after they already ran through (`infill`), that stopped calling while running on (`closed`), that
+  ran through it closed for a spell (`suspended`), that pass it without calling (`passes`), whose trains turn back
+  there (`reverses`).
+- `segments`: each stretch of track between two neighbouring stations: its two stations, its course from the first to
+  the second, each line on it with the day it opened, closed, and each spell without trains; which of its lines have
+  tracks of their own beside each other (`tracks`). New: an `id`, only where two stretches join the same two stations
+  (4 of 1,233: London's Heathrow, where the Piccadilly and the Elizabeth line have tunnels of their own); every other
+  stretch is known by its two stations.
+- `transfers`: each change between two stations with names of their own.
+- `plans`, by id: its name and its own, how far it got (being built, adopted, proposed, a concept, abandoned), what it
+  is and who drew it up; the lines and stations it adds; the sections it builds, in order, each a line through its
+  stations; where its new track runs; its transfers.
+- It loses `narration`, `closing` (each plan's) and `pronunciations`, which are a video's.
+
+**The outline (`<city>.boundary.json`)**, fetched once from OpenStreetMap by `tooling`'s command, the one file not
+written by hand: its name, its source (the relation, credited), its polygons. The reach is measured within it, and the
+map draws it.
+
+**The story (`<city>.story.json`)**, written by hand from research: its chapters (an id, a label, a title, its
+paragraphs, a note), the questions it answers with their answers, its sources (a title and an https link each, one at
+least). The overview tells it.
+
+**The list (`cities.json`)**: the cities the site lists, by id, in the menu's order, the one thing in today's file kept
+by hand. A city's folder can exist before it is listed, while it is researched. Its names, countries, networks, opening
+years and counts are not stored: the engine works them out when the site is built, so they cannot go stale, as a
+backend would work them out too.
+
+**The pictures**: each city's landing pictures and social card, drawn from its network on the map's tiles, in Chrome:
+too costly for each visit, so stored, and checked: a test fails when the track or the colours change without them.
+
+**The videos' projects (`videos/<city>/`)**: a file a video, naming its city, plans, lines and stations by id: which
+plans it shows, its narration and closing, its edits, its thumbnail's words, its YouTube title, description and
+chapters (the chapters straight from the schedule); and the city's pronunciations, which its videos share. The studio
+reads and saves them through the parser, so every change to a video is a reviewed diff.
+
+**What holds it:**
+
+- Only the parser reads or writes it (lint). The site serves `data/cities/` as it is, at the same addresses as now
+  (`/data/<country>/<city>/<city>.json`), the open data still open; `data/videos/` is the studio's alone.
+- Strict: a misspelt key fails CI, in every kind of file; every id named resolves; each pair of stations is joined by
+  one stretch, unless each stretch has an `id`.
+- Ids are the references: a city is its folder; a line, station, network or plan its key; a stretch its two stations.
+  Nothing refers to anything here by its name.
+- Prettier keeps a line a station and a stretch, as now.
+- The licence names each kind: the networks and the outlines hold OpenStreetMap's data (ODbL), and the pictures draw
+  it; the stories and the videos' projects are our own writing, under a licence to choose.
+- A backend later: the files become its database and its file store, the parser's readers and writers call it, and
+  nothing above the parser changes. What would change is how an edit is reviewed: today each is a diff in a pull
+  request, and a backend would need a history and a review of its own.
+
+### utils: helpers about nothing in rail
+
+Today's `core`, renamed: dates (without English), geometry (with "a point along a segment, either way", written once),
+lists, numbers, colours, `required`, brands. A helper two packages need moves here, never copied.
+
+### parser: the one way in and out
+
+- **Every stored file's shape:** the network, the outline, the story, the list of cities, a video's project, the
+  pronunciations; the types and one strict shape each (`z.strictObject` throughout), tied both ways by a type test so
+  they cannot drift; the checks between parts (each reference resolves); the date rules written once.
+- **Normalising, once:** dates to timestamps, defaults (`darkColor`), each line's network and the hidden lines
+  resolved, segment ids from their stations. What comes out is a `City`: the same everywhere, whoever reads it.
+- **Where each file lives**, and its address on the site: one module.
+- **Readers and writers:** in Node, read and checked (the tools, the tests, the site's build), and written (the
+  outlines, the pictures, the videos' projects); in the browser, read and normalised without Zod (the site serves only
+  files its build has checked: no 97 KB of Zod, no 110–160 ms on the biggest city), its one cast inside the parser.
+- **Lint:** no code outside the parser reads or writes anything in `data/` (by `node:fs`, by `fetch`, or by importing
+  its JSON).
+
+### engine: every answer about a network
+
+The map, the apps and the tools ask it; none of them works anything out from the data.
+
+- **One instance per city** (`engineOf(city)`, cached), answering for any plan and any moment: a moment carries its
+  plan, the hidden networks it shows, and its day. So a video can cut between today and a plan on one timeline, and a
+  cursor means the same thing everywhere.
+- **Its answers**, today's `NetworkFacts` made whole:
+  - the history: the steps in order, each with what it opens, closes or changes (segment and station ids), its main
+    path and its stops, what stays served, the transfers it makes;
+  - the scene at a moment: each segment's state, each station's state and status, the closed stretches and where their
+    marks go, one rule for an interchange (what `buildNetworkSnapshot` works out today);
+  - the lines, the stations, their names (the one door), the counts, the routes, the reach, the coverage, the trains;
+  - geometry by id, and the network's extent (one rule, not three);
+  - figures: the year it opened (one rule), what a plan adds, the summary, the insights: one answer the studio, the
+    explorer and the overview all show;
+  - building a plan, and its checks (the curves and stops on its built track), which CI runs over every city.
+- **Facts, not words:** a change says what it is (`kind: 'extension'`, its line, its stations, its dates); `core` says
+  it in English.
+- **Its fence:** its exports are its answers; its internals (index, timeline, growths) are private, its own tests
+  included (the city tests that read them through `testing/playback` today become its own).
+
+### map: plans the map's animation, and draws it
+
+- **The schedule of a play**, closed-form: each step's lead-in, draw and hold, the growth along its track, when its front
+  reaches each station, the year ticks, the sections (the history, each plan's lines); speed as a warp of time, not a
+  factor read each frame. Its length is known before anything draws.
+- **The camera plan:** keyframes for each fit, flight, ride along a line and drift, from a pure Mercator fit. MapLibre's
+  own fit ignores pitch (it fits the box, turned by the bearing, in the padded view), so this is its maths without a
+  map. A plan is per output size, as 16:9 and 9:16 frame differently. A video plans every move ahead from its opening
+  shot; the explorer plans each move from wherever the camera is then, so a person who moved the map is never fought.
+  One planner, two callers.
+- **The frame at t:** which step, how far through it, the camera, each station's pop-in and pulse, the coverage's
+  spread, the drift; the same at t however it was reached, so seeking is exact. Its events (each step's start, each
+  station reached, each year) are the cues for sound and narration.
+- The planning is in a folder of its own that imports no MapLibre (lint), so it runs and is tested anywhere.
+- **Drawing:** it takes the city's engine instance, the moment and the time t the app's clock is at; asks the engine
+  for the scene; makes it map features; sets the camera from the plan (`jumpTo`, no MapLibre animation); draws the
+  motion, the cards, the minimap. The few sentences it draws (a station's status, the reach's minutes) come from the
+  app, so it holds no English.
+- **Its contract:** props (the engine instance, the moment, t, how it is seen, the overlays, its text, a video's edits)
+  and events (its schedule, drawn, a station clicked, the camera moved by hand, the map unavailable). No command moves
+  time: the clock is the app's.
+- It replaces the renderer's `Player`, the copies of its clock (`playbackSeconds`, the city tests' tick loop), and
+  `arrivalTimeOf`, which `web` calls today to predict the map. It owns MapLibre whole: its worker, its CSS, its
+  dependency.
+
+### core: what both apps are built on
+
+- **All the wording:** captions, statuses ("closed until …"), durations, counts and plurals, dates and months, the
+  reach's bands, which name leads (the city's own first, then the English). English only for now; another language
+  later is a parameter here.
+- **The clock** both apps play the map with: play, pause, seek, speed, and holding while the map waits for its tiles
+  (the explorer's). The recorder steps t frame by frame instead.
+- **The Vue they share:** the components (rolling numbers and dates, names, captions, the charts, the city picker),
+  each importing what it uses, so it works under Nuxt and plain Vite alike; one map composable (mount, teardown, a
+  browser that cannot draw, the map's text passed in); the formatting and motion helpers; the theme. Nuxt UI has a Vite
+  plugin, so both apps use it.
+- **Lint:** nothing from Nuxt (`#imports`, `useFetch`, `NuxtLink`).
+
+### tooling: the repo's tools
+
+The house's typed lint rules, mutation testing, and the command that fetches a city's outline.
+
+### apps/site: the website
+
+- Pages, the explorer and its stores, the landing, the overview, SEO, the sitemap, AdSense, the header and footer.
+- It reads the list of cities and the pictures from `data/` through the parser, and serves `data/cities/` at the same
+  addresses as now.
+- The explorer's clock is `core`'s; the map draws the time it is given.
+- The overview and the explorer draw the same diagrams, change lists, plan cards and summaries, from the same answers
+  and components.
+- Its counts come from the engine when it is built: everything prerendered says the build's day; the explorer, the
+  visitor's.
+
+### apps/studio: the video editor
+
+- **A video is a composition:** tracks of clips over time, built from its project.
+  - map clips: a section of the map's schedule (the history, a plan's lines), with its camera edits;
+  - overlay clips: the title, the date, the totals, cards, charts, text that moves;
+  - the voice, each sentence at its time; the tones, from the map's events; the music, its levels.
+  - Each clip owns its length, its overlays and its sounds: a new kind of segment is one new clip.
+- **The studio:** the map and its overlays at t, a timeline of its tracks to scrub frame by frame, and the sound played
+  in the browser from the same cues the MP4 mixes, from its first version. The length is shown before recording, and so
+  is each line's window, for fitting its words (by their wording, never by code).
+- **Its projects** are in `data/videos/<city>/`, read and saved through the parser.
+- **Its Node side:** the recorder (frames 0…N at t = n/fps), the voice (Kokoro), the mix, the YouTube check, the jobs (a
+  Vite plugin), and every picture of the map: the thumbnails, the landing pictures and the social cards, each a frame
+  drawn with one Chrome harness.
+- **Edits it can make:** holds, a cut instead of a flight, a punch-in on a station, speed ramps, text that moves, charts
+  that draw themselves, two maps at once (then and now, a plan beside today).
+- **New figures, from the data there is:** the pace (km a decade), the reach year by year, the spacing of stations, the
+  longest line, the busiest year, the renames, the years closed. People within reach needs a population grid the data
+  does not have: a research project of its own, later.
+
+### What holds it (lint, so a copy fails CI, not review)
+
+- each package's `package.json` dependencies, against the table above;
+- only the parser reads or writes `data/`; only each package's exports are imported (the folder, not the name);
+- no MapLibre outside the map, and none in its planning folder; no Vue below `core`; no Nuxt in `core`;
+- the rule that the generic packages name no city, as lint over every package;
+- the folders inside the map and the engine in one direction (no cycles between folders, as between files).
+
+## Decisions
+
+| Question                    | Decision                                                                                                    |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| The names                   | `utils`, `parser`, `engine`, `map`, `core`, `tooling`; the apps `site` and `studio`                         |
+| What `data/` holds          | Everything stored, in one place, so it can move to a backend; nothing that can be worked out                |
+| A package for the words?    | No: all the wording is `core`'s; the engine answers in facts; the map takes its text from the app           |
+| A package for playback?     | No: the schedule and the camera's plan are the map's, in a folder with no MapLibre                          |
+| Is building a plan parsing? | No: an engine operation; its checks run in CI over every city                                               |
+| The browser's reading       | Read and normalised by the parser without Zod; the build checks every file                                  |
+| Engines                     | One per city; a moment carries its plan, its hidden lines and its day                                       |
+| Segment ids                 | From their two stations; an `id` in the data where a pair repeats                                           |
+| `cities.json`               | Only the list, in the menu's order; its numbers are worked out at build                                     |
+| The pictures                | Stored beside their city, at the same addresses, drawn by the studio, checked against the track and colours |
+| The `/data/…` addresses     | Unchanged                                                                                                   |
+| Editor or generator?        | Both: a project per video, made into a composition; the studio edits it and saves the file                  |
+| Scrubbing frame by frame    | Yes: it gives the length, the sound and the edits; it is the main cost                                      |
+| The explorer                | On the same schedule; its camera planned move by move from wherever it is                                   |
+| Waiting for tiles           | The explorer's clock only; the recorder already waits for each frame to draw                                |
+| Music on a beat grid        | Later, as an edit; level cues as now                                                                        |
+
+## The order
+
+Each step is a pull request that leaves everything working, passes every check, and is the final form of what it
+touches: no shim for a later step to remove. Each adds the lint rule that holds its boundary, and changes
+ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract changes. The renames are mechanical.
+
+### One way in and out for the data
+
+1. `core` renamed `utils`, so the name is free for what both apps share.
+2. `schema` renamed `parser`.
+3. The parser knows where every file lives, and reads it: in Node (checked), in the browser, in the build; the nine
+   places and the city tests read through it; lint: nobody else reads a city's file.
+4. The strict shape for the network and the outline (a misspelt key fails), tied to the types by a type test.
+5. The city tests go to their owners, and the generic ones become one test over every city: the parser's, that each
+   parses; the engine's, that every plan builds (Kraków's third included), with each city's own facts (where its lines
+   come apart, its closures, its trains), read from inside it, so `testing/playback`'s hole closes; the renderer's,
+   that every history and plan plays and draws.
+6. The data at the root: `packages/data/cities/` to `data/cities/`, one path in the parser, the addresses unchanged;
+   the commands to `tooling`; the licence naming each kind; `packages/data` goes.
+7. The landing's counts worked out at build: `cities.json` keeps only the list; `SUMMARY_DAY` and `pnpm data:summaries`
+   go.
+
+### One brain
+
+8. `network` renamed `engine`.
+9. `core` made, starting with the wording: names through the engine's one door, which name leads said by `core`; the
+   renderer takes its names' text from the app; the engine's `names.utils` export goes.
+10. Captions: the engine describes each change in facts; `core` says it; the site, the renderer (through its text) and
+    the video take their sentences from `core`; `caption.utils` leaves the engine.
+11. The scene at a moment is the engine's: segment and station states, statuses, closed stretches, one rule for an
+    interchange; the renderer's snapshot only makes features of it (measured on the London benchmark).
+12. What each step does is the engine's: its paths, its stops, what it reaches and keeps served.
+13. Geometry by id and one extent; the thumbnail asks for them instead of building plans.
+14. The facts the site and the video work out move in: since when, the opening year, other lines at a stop, a line's
+    status, what a plan adds, the insights (perhaps two pull requests).
+15. The parser normalises (dates, defaults, hidden lines) and gives segments their ids from their stations; the four
+    Heathrow stretches get theirs in the data.
+16. One instance per city; the engine's fence closes (its internals private, its exports its answers); lint: the
+    dependencies against the table, imports by export only.
+
+### Time as a function
+
+17. `renderer` renamed `map`.
+18. The schedule of a play (each step's draw and hold, the growth, the stations reached, the years), closed-form, in the
+    map's planning folder; its player takes its times from it; the lead-ins stay as they are until 19.
+19. The camera plan, from a pure Mercator fit; each frame's camera set from it; the explorer plans move by move; the
+    schedule's length includes every move, and `playbackSeconds` and `moveToChangeOf` go.
+20. Everything else from t: station pop-ins and pulses, the coverage's spread, the buildings, the captions' life.
+21. The map draws the time it is given: the clock moves to `core`; seeking is exact; ARCHITECTURE.md's "time is the
+    renderer's" becomes "the app's".
+
+### What both apps share, and the studio
+
+22. `core` takes the Vue: the shared components, one map composable, the helpers, the theme; the site uses it.
+23. `web/` moves to `apps/site/` (CI, the deploy, the tests).
+24. The video moves out: `features/video`, its pages, the recorder module and `packages/video` leave for `apps/studio`
+    (Vue + Vite, on `core` and the map), so there is never a second copy of it; the recorder records the studio, and a
+    video recorded before and after is compared frame by frame (the YouTube check's scoring).
+25. The studio's timeline, scrubbed frame by frame, and its sound in the browser, from the same cues as the MP4's mix.
+26. The composition: tracks and clips from a video's project; the scene names' branches go.
+27. The videos' projects: narration, closing and pronunciations leave the networks for `data/videos/<city>/`, with the
+    thumbnail's words and the YouTube title, description and chapters.
+28. Every picture of the map from the studio: the thumbnails, the landing pictures and the social cards, each a frame
+    drawn with one Chrome harness; the explorer's recording hook, `--page explorer` and the pictures' own command go,
+    and the recorder no longer knows the site.
+
+### Edits and figures
+
+29. Holds, cuts, punch-ins, speed ramps, as edits in a project.
+30. Text that moves, charts that draw themselves, both from t.
+31. Two maps at once: then and now, a plan beside today.
+32. The new figures, from the data there is.
+
+### Whenever there is a gap
+
+- CI builds the site once (the end-to-end tests reuse the Checks build).
+- The pictures' check against the track and the colours.
+- The overview and the explorer share their diagrams, change lists and plan cards (after 14).
+- The renderer's leftovers: one dash for planned track, `jumpTo` and `./animation.constants` gone.
+
+## The hard parts
+
+- **The map (18–21).** Its camera, stations, overlays and MapLibre's flights all hold state between frames today; the
+  explorer has to keep working, live, on the same code, and the videos look at least as good. Each step is checked on
+  screen in both, and the video by the YouTube check's frame scores.
+- **The engine's scene (11)** is the hot path: cached per moment, measured on the London benchmark before and after.
+- **The engine's tests (15–16):** 23 of its 34 test files build its internals directly; they move to its answers,
+  which is what they should have tested.
+- **The camera looks a little different** once its moves are ours rather than MapLibre's flights; it is tuned against
+  the recorded videos.
