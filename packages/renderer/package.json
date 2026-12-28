@@ -7,7 +7,8 @@
   "scripts": {
     "type-check": "tsc --noEmit",
     "test-unit": "vitest",
-    "test-unit-ci": "vitest run"
+    "test-unit-ci": "vitest run",
+    "test-bench": "vitest bench --run --reporter=verbose"
   },
   "exports": {
     "./transitMap.service": "./src/transitMap.service.ts",
@@ -18,8 +19,7 @@
     "./basemapStill.constants": "./src/still/basemap.constants.ts",
     "./basemapStill.service": "./src/still/basemap.service.ts",
     "./basemapStill.types": "./src/still/basemap.types.ts",
-    "./testing/fakeMap": "./test/support/factories/fakeMap.utils.ts",
-    "./testing/playback": "./test/support/playback.utils.ts"
+    "./testing/fakeMap": "./test/support/factories/fakeMap.utils.ts"
   },
   "dependencies": {
     "@raillineage/utils": "workspace:*",

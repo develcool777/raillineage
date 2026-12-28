@@ -1,5 +1,13 @@
 import checkFile from 'eslint-plugin-check-file';
+import { readCityIndex } from '../packages/parser/src/files/stored.utils.ts';
 import { CLI_FILES, house, TEST_FILES, TOOL_CONFIGS } from './shared.js';
+
+/** The list of cities, as the parser reads it: whose ids and names the packages beneath the data never write. */
+const CITY_INDEX = readCityIndex();
+if (!CITY_INDEX) throw new Error('No list of cities: the cities the packages beneath the data never name are read from it.');
+
+/** Each city's id and its name. */
+const CITY_NAMES = Object.entries(CITY_INDEX).flatMap(([id, city]) => [id, city.name]);
 
 /**
  * What a source file may be called: `<camelName>.<role>.ts`, or `<camelName>.<role>.types.ts` for the
@@ -44,7 +52,8 @@ export const filesConfig = [
       'check-file/filename-naming-convention': ['error', { '**/*.ts': TEST_FILE }],
       'check-file/folder-naming-convention': ['error', { '**/': 'CAMEL_CASE' }],
       // A test is in `test/unit/` (beside the code it mirrors), a benchmark in `test/bench/`, the site's
-      // in a browser in `test/e2e/`, and what they share in `test/support/`.
+      // in a browser in `test/e2e/`, and what they share in `test/support/`; the network's city tests in
+      // `test/cities/` (below).
       'check-file/folder-match-with-fex': [
         'error',
         {
@@ -57,6 +66,13 @@ export const filesConfig = [
       ],
     },
   },
+  // The network's city tests, beside the tests that mirror its code: each city's own facts and benchmark, named
+  // for the city they check (the network's Vitest config finds each one's city), and what every city holds.
+  {
+    files: ['packages/network/test/cities/**/*.ts'],
+    plugins: { 'check-file': checkFile },
+    rules: { 'check-file/folder-match-with-fex': ['error', { '*.test.ts': '**/test/cities/**', '*.bench.ts': '**/test/cities/**' }] },
+  },
   // A component's spec takes the component's name, in place of a test's (the later block wins).
   {
     files: ['web/test/unit/**/components/*.spec.ts'],
@@ -68,12 +84,7 @@ export const filesConfig = [
   // and store, where the logic is, has its test. A rename or a delete that leaves either behind fails.
   {
     files: ['packages/*/src/**/*.{service,utils,store}.ts', 'web/src/**/*.{service,utils,store}.ts', 'packages/*/test/unit/**/*.ts', 'web/test/unit/**/*.ts'],
-    ignores: [
-      ...CLI_FILES,
-      // A city's test checks the city's network, not code: the data package's Vitest config finds each
-      // one's city (`assertTestsMirrorCities`).
-      'packages/data/test/unit/cities/**',
-    ],
+    ignores: CLI_FILES,
     plugins: { house },
     rules: { 'house/mirrored-tests': 'error' },
   },
@@ -95,6 +106,15 @@ export const filesConfig = [
     ignores: ['packages/parser/**', 'packages/tooling/test/unit/lint/fileRules.utils.test.ts'],
     plugins: { house },
     rules: { 'house/data-files': 'error' },
+  },
+  // The packages beneath the data know no city (`house/unnamed-cities`): they draw, play and answer for any
+  // network, in their code, comments and tests. The network's city tests are the one place a city is named:
+  // each city's own facts, read from inside the engine.
+  {
+    files: ['packages/{utils,parser,network,renderer}/**/*.ts'],
+    ignores: ['packages/network/test/cities/**'],
+    plugins: { house },
+    rules: { 'house/unnamed-cities': ['error', { names: CITY_NAMES }] },
   },
   // Tool configs export what their tool expects.
   {

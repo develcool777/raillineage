@@ -1,14 +1,19 @@
 import { engineOf } from '@raillineage/network/engine.utils';
+import { NetworkFacts } from '@raillineage/network/facts.service';
 import { planOnlyNetwork } from '@raillineage/network/testing/planOnlyNetwork';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import type { Network } from '@raillineage/parser/network.types';
+import { readNetwork, storedCities } from '@raillineage/parser/stored.utils';
 import { lineId, planId } from '@raillineage/parser/testing/ids';
+import { keysOf } from '@raillineage/utils/collection.utils';
 import { YEAR_MS, toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { FAST_YEARS_PER_SECOND, SLOW_YEARS_PER_SECOND } from '../../../src/playback/player.constants';
 import { Player } from '../../../src/playback/player.service';
 import { StepAnimation } from '../../../src/steps/animation.service';
 import type { ViewMode } from '../../../src/transitMap.types';
-import { playbackOf } from '../../support/playback.utils';
+import type { PlaybackOptions } from '../../support/playback.types';
+import { playbackOf, playPlan, playWholeHistory } from '../../support/playback.utils';
 
 describe('Player', () => {
   test('stops on each step and plays it through its phases to the end', () => {
@@ -336,6 +341,66 @@ describe('Player', () => {
       expect(player.active?.animation.step.index).toBe(4);
       player.previousChange();
       expect([player.cursor, player.active]).toEqual([3, null]);
+    });
+  });
+
+  describe('every city', () => {
+    /** Every city kept: its network as the parser reads it, the lines it hides at first, and whether it was never built. */
+    const CITIES = storedCities().map(city => {
+      const network = readNetwork(city);
+      const { hidden, planOnly } = NetworkFacts.create(network);
+      return { id: city.id, network, hidden, planOnly };
+    });
+
+    /**
+     * The ways a city is shown: as the app opens it, and with what it hides at first shown.
+     *
+     * @param hidden - The lines it hides at first.
+     * @returns Each, said as a test's name says it.
+     */
+    const waysShown = (hidden: readonly string[]): { shown: string; options: PlaybackOptions }[] => [
+      { shown: 'as the app opens it', options: {} },
+      ...(hidden.length > 0 ? [{ shown: 'with everything shown', options: { hidden: [] } }] : []),
+    ];
+
+    /**
+     * The lines other lines are drawn as for a while: hidden, those years go with them.
+     *
+     * @param network - The network.
+     * @returns Their ids.
+     */
+    const drawnAsByOthers = (network: Network): string[] => [
+      ...new Set(Object.values(network.lines).flatMap(line => (line.aliases ?? []).map(alias => alias.as))),
+    ];
+
+    /** Each city's history, each way it is shown, and with the lines others are drawn as hidden: a network never built has none. */
+    const HISTORIES = CITIES.filter(({ planOnly }) => !planOnly).flatMap(({ id, network, hidden }) => {
+      const drawnAs = drawnAsByOthers(network);
+      const ways = [
+        ...waysShown(hidden),
+        ...(drawnAs.length > 0 ? [{ shown: 'with the lines others are drawn as hidden', options: { hidden: [...hidden, ...drawnAs] } }] : []),
+      ];
+      return ways.map(way => ({ id, network, ...way }));
+    });
+
+    /** Each plan of each city, each way it is shown. */
+    const PLANS = CITIES.flatMap(({ id, network, hidden }) =>
+      keysOf(network.plans ?? {}).flatMap(plan => waysShown(hidden).map(way => ({ id, network, plan, ...way }))),
+    );
+
+    test.each(HISTORIES)(
+      '$id plays its whole history $shown, every change to its end, drawing every station each brings',
+      ({ network, options }) => {
+        const played = playWholeHistory(network, options);
+        expect(played).toMatchObject({ started: played.steps, cursor: played.steps, ended: true, mostHighlighted: played.mostBrought });
+      },
+      60_000,
+    );
+
+    test.each(PLANS)('$id plays on through its $plan plan $shown, section by section, drawing every station each brings', ({ network, plan, options }) => {
+      const played = playPlan(network, { ...options, plan });
+      expect(played.steps).toBeGreaterThan(0);
+      expect(played).toMatchObject({ started: played.steps, cursor: played.steps, ended: true, mostHighlighted: played.mostBrought });
     });
   });
 });

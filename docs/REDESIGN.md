@@ -363,7 +363,7 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
 5. The city tests go to their owners, and the generic ones become one test over every city: the parser's, that each
    parses; the engine's, that every plan builds (Kraków's third included), with each city's own facts (where its lines
    come apart, its closures, its trains), read from inside it, so `testing/playback`'s hole closes; the renderer's,
-   that every history and plan plays and draws.
+   that every history and plan plays and draws. **Done.**
 6. The data at the root: `packages/data/cities/` to `data/cities/`, one path in the parser, the addresses unchanged;
    the commands to `tooling`; the licence naming each kind; `packages/data` goes.
 7. The landing's counts worked out at build: `cities.json` keeps only the list; `SUMMARY_DAY` and `pnpm data:summaries`

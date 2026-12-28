@@ -1,5 +1,5 @@
-/** What a package's tests are entered by. */
-const TESTS = 'test/**/*.@(test|spec).ts';
+/** What a package's tests and benchmarks are entered by. */
+const TESTS = 'test/**/*.@(test|spec|bench).ts';
 
 /** A package's own files: its source and its tests. */
 const PROJECT = ['src/**/*.ts', 'test/**/*.ts'];
@@ -11,7 +11,7 @@ const PROJECT = ['src/**/*.ts', 'test/**/*.ts'];
 export default {
   workspaces: {
     '.': { entry: ['vitest.shared.ts'], project: ['vitest.*.ts', 'eslint/*.js'] },
-    'packages/data': { entry: ['src/*/cli.ts', 'src/*/*.entry.ts', 'test/**/*.@(test|spec|bench).ts'], project: PROJECT },
+    'packages/data': { entry: ['src/*/cli.ts', 'src/*/*.entry.ts', TESTS], project: PROJECT },
     'packages/utils': { entry: [TESTS], project: PROJECT },
     'packages/parser': { entry: [TESTS], project: PROJECT },
     'packages/network': { entry: [TESTS], project: PROJECT },

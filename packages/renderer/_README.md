@@ -175,7 +175,10 @@ A folder per subject; inside it, files are named for what they are, not for the 
 (`overlay/reach.service.ts` holds `ReachLayer`). What takes no map (`*.utils.ts`, the player, `steps/`)
 runs in the unit tests as it is; the layers, the minimap, `BasemapStill` and `TransitMap` whole run on a
 stand-in map (`test/support/factories/fakeMap.utils.ts`, given as their `createMap`) with frames stepped
-by hand; what adds elements of its own (the minimap, `BasemapStill`) in happy-dom, as `*.spec.ts`.
+by hand; what adds elements of its own (the minimap, `BasemapStill`) in happy-dom, as `*.spec.ts`. Every
+city kept plays, naming none: its whole history and each plan, to its end, drawing every station a change
+brings (`test/unit/playback/player.service.test.ts`); and a frame of the largest is timed (`test/bench/`,
+`pnpm test-bench`).
 
 ```text
 src/

@@ -41,8 +41,12 @@ facts.coverage(boundary).stationsHeld(); // the share of its stations the outlin
 
 Behind it is `NetworkEngine` (`engineOf(facts)`; `engine.service`, `engine.types`, `engine.utils`): the
 index, the timeline and each opening's `growths`, the range. It is the raw network the renderer plays and
-draws, and nothing else's: `web`, `data` and `video` cannot import it (ESLint), and that import is the only way to it. Dates, geometry and `required` are
-`@raillineage/utils`'s. A line's colour is a `LineColor`,
+draws, and nothing else's: `web`, `data` and `video` cannot import it (ESLint), and that import is the only way to it.
+What no fact says (where a line's track holds together past a junction its trains pass) is tested here, from
+within: `test/cities/` holds each city kept, the one place a package beneath the data names a city, its own
+facts (its closures, its renames, its trains' real times) in a test of its own and what every city holds
+(each plan built, each line in one piece but where its history parts it) in `cities.test.ts`. Dates, geometry
+and `required` are `@raillineage/utils`'s. A line's colour is a `LineColor`,
 `{ light, dark }`: no question takes a theme. `testing/*` exports the networks and outlines the tests
 share.
 

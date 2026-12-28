@@ -20,7 +20,8 @@
     "./geometry.utils": "./src/geometry.utils.ts",
     "./number.utils": "./src/number.utils.ts",
     "./required.utils": "./src/required.utils.ts",
-    "./text.utils": "./src/text.utils.ts"
+    "./text.utils": "./src/text.utils.ts",
+    "./testing/bench": "./test/support/bench.utils.ts"
   },
   "devDependencies": {
     "vitest": "^5.1.2"

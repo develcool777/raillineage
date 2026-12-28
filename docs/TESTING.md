@@ -10,30 +10,38 @@ packages/network/
   vitest.config.ts          the package's project (`pnpm --filter @raillineage/network test-unit`)
   test/unit/                mirrors src/, a test a file, named for it: test/unit/engine/timeline.service.test.ts
                             tests src/engine/timeline.service.ts, timeline.utils.test.ts its utils
+  test/cities/              the cities kept, read from inside the engine: cities.test.ts over every city (each
+                            line in one piece but where its history parts it, every plan built, its trains as a
+                            real line runs them, its sums), and a test per city of its own facts:
+                            unitedKingdom/london.test.ts checks cities/united-kingdom/london/london.json;
+                            unitedKingdom/london.bench.ts times the work a visitor waits on (`pnpm test-bench`)
   test/support/             what tests share: factories/ (tinyNetwork, planOnlyNetwork, boundaries,
                             hiddenNetwork, routeNetwork: exported as `@raillineage/network/testing/*` for the other
-                            packages' tests), facts.utils.ts
+                            packages' tests), facts.utils.ts, cities.utils.ts (a kept city's network, where its
+                            lines come apart, what is closed on a day)
+packages/parser/
+  test/unit/                mirrors src/, as network's; files/stored.utils.test.ts reads every city's files, checked
 packages/renderer/
-  test/unit/                mirrors src/, as network's; transitMap.service.spec.ts tests the contract whole
-  test/support/             fakeMap, playback.utils.ts (a player wired as the map wires it, and what
-                            the map draws: `@raillineage/renderer/testing/playback` for data's city tests)
+  test/unit/                mirrors src/, as network's; transitMap.service.spec.ts tests the contract whole;
+                            playback/player.service.test.ts plays every city's history and plans to their end
+  test/support/             fakeMap, playback.utils.ts (a player wired as the map wires it, and what the map draws)
+  test/bench/               a frame of the largest city kept, timed (`pnpm test-bench`)
 packages/data/
   test/unit/<feature>/      mirrors src/<feature>/: summary/, boundary/, preview/ (a command each)
-  test/unit/city.utils.test.ts  the cities a command is asked for; over every city, its trains, its sums, its name
-  test/unit/cities/         one test per city: unitedKingdom/london.test.ts checks
-                            cities/united-kingdom/london/london.json, played through the renderer
-  test/bench/               the work a visitor waits on, timed on the largest city (`pnpm test-bench`)
+  test/unit/city.utils.test.ts  the cities a command is asked for
 web/test/unit/              mirrors web/src/ for its helpers (*.utils.ts), stores and components; they import as
                             the app does, from ~/, and test/support/ from @test/: a component's spec is named
                             for it, features/lines/components/LinesSection.spec.ts
 web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, a file per surface: landing, explorer, overview)
 ```
 
-- `network` and the renderer know no city: their tests use made-up networks (`tinyNetwork`). A check of a city's
-  history (the Victoria line's three stages, London's size today) goes in
-  `packages/data/test/unit/cities/<country>/<city>.test.ts`. Nor do `utils`, `parser`, `network` or the
-  renderer name one, in their code, comments or tests: `data`'s `city.utils.test.ts` reads every city's
-  name in the list of cities and fails on any it finds there.
+- `utils`, `parser`, `network` and the renderer know no city: their tests use made-up networks (`tinyNetwork`),
+  and none names one, in its code, comments or tests: ESLint fails any city's id or name in the list of cities
+  (`house/unnamed-cities`). A check every city keeps runs over each, naming none (the parser's, that each reads;
+  the network's, that each plan builds; the renderer's, that each history and plan plays). The one place a city is
+  named is the network's `test/cities/`: a check of a city's own history (the Victoria line's three stages,
+  London's size today) goes in `packages/network/test/cities/<country>/<city>.test.ts`, which reads the engine from
+  inside the package, as no other package can.
 
 - `pnpm test-unit` at the root runs every project (`vitest.config.ts`); options shared by all are in
   `vitest.shared.ts`: mocks reset between tests, random order, node.
@@ -55,7 +63,8 @@ web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, 
 - **A test and its file are named for each other**, suffix and all, as in dataroom-ui: `trains.service.ts` is
   tested in `trains.service.test.ts`, `trains.utils.ts` in `trains.utils.test.ts`. A test names a source file that
   is there, and every service, utils and store has its test (`house/mirrored-tests`); a city's test names its
-  city (`packages/data/vitest.config.ts`, from the parser's `storedCities`). `*.test.ts` and `*.spec.ts` only in `test/unit/`, helpers only in `test/support/` (ESLint).
+  city (`packages/network/vitest.config.ts`, from the parser's `storedCities`). `*.test.ts` and `*.spec.ts` only
+  in `test/unit/`, the network's city tests in `test/cities/`, helpers only in `test/support/` (ESLint).
 - `describe('<Module>')` (`Timeline`, `GrowthUtils`), a nested `describe` per function for a utils
   module, then `test('does what, when')`; never `it`, nor a test left `.only`, `.skip` or `.todo`, nor
   one only some runs make (`@vitest/eslint-plugin`, `vitest/no-conditional-tests`). A throw is
@@ -87,10 +96,11 @@ web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, 
   loads (a Zod schema, a constant built from others), run with `--fresh`, or those mutants keep their
   old result. A survivor that changes nothing (`i >= 0` where `i > 0` and `list[-1]` is `undefined`)
   or only how the map looks (a halo width) is left; one that changes behaviour gets a test.
-- Benchmarks, by hand: `pnpm test-bench` times the work a visitor waits on, on London, the largest
-  network (in `packages/data/test/bench/`, with the cities: `network` and the renderer know none):
-  opening a city, a route, a reach, coverage's history, a frame's snapshot. Each is set beside its last
-  run on this machine (kept in `packages/data/test-reports/bench/`, never committed): run it on main,
-  then on a branch, to see what the branch changed; a few per cent either way is noise. Each first
+- Benchmarks, by hand: `pnpm test-bench` times the work a visitor waits on, on the largest network: opening
+  London, a route, a reach, coverage's history and its trains worked out (the network's, with its city tests,
+  `test/cities/unitedKingdom/london.bench.ts`), and a frame's trains and snapshot of the largest city kept (the
+  renderer's, `test/bench/`, which names none). Each is set beside its last run on this machine
+  (`@raillineage/utils/testing/bench`, kept in the package's `test-reports/bench/`, never committed): run it on
+  main, then on a branch, to see what the branch changed; a few per cent either way is noise. Each first
   checks its work does its job, so a slip cannot pass for speed. Work a visitor waits on gets one. Lint
   cannot see how much data a loop runs over; this does.

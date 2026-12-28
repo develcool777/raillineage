@@ -125,7 +125,10 @@ for everyone. `NetworkEngine` (`engine.service`, `engine.types`), which `Network
 hands over only through `engineOf(facts)` (`engine.utils`), is the raw network the renderer plays and
 draws: the index (track, stations), the timeline (its steps, and each opening's growth) and the dates it
 runs between. ESLint keeps `web`, `data` and `video`, their tests too, from importing it, and that import
-is the only way to it; a city's test reads it as the renderer's playback hands it over. What the renderer draws over the network comes as answers, as the app's do: a route's
+is the only way to it; no package hands it on. What no fact says (where a line's track holds together past a
+junction its trains pass, which stretch a step opens) is checked inside the network: its city tests
+(`test/cities/`, the one place a package beneath the data names a city) read the engine from within, each
+city's own facts, and over every city that each plan builds. What the renderer draws over the network comes as answers, as the app's do: a route's
 segments, a reach's `track` in its `bands`, coverage's `cells(cursor)` (or its `gain` on today's); it works no fact out itself.
 
 ## `renderer`: the contract
@@ -249,7 +252,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 - **A fact is `network`'s.** A count, a length, a station's neighbours, a route, a caption: a method
   on `NetworkFacts` (or the `FactsAt` its `asOf` gives, `facts/moment.service.ts`), tested in `packages/network`; `web` and `data`
   ask it, never work it out, and never import its `engine.*` (`NetworkEngine`, `engineOf`, ESLint), which is the
-  renderer's: a city's test reads the raw network only as the renderer's playback hands it over.
+  renderer's: the network's own tests read the raw network from within, its city tests among them.
   Every answer at a moment says what the map draws then: a line drawn as another (`LineAlias`) is that line, in a
   station, a route (with no change between them), a line and the records (`Timeline.drawnAs`). No
   answer takes a theme: a line's colour is a `LineColor` in both, and what shows it picks one. No answer
@@ -279,8 +282,8 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 - **Trains on the map are an illustration, run by what real lines do.** The network keeps no timetable, so
   `network`'s `trains/` works one out as an operator does, the same way for any city, and never a number
   tuned for one. `TRAIN_PROFILES` says how each `Mode` runs, in real units: a figure from a published source where one
-  exists, cited, and the rest fitted, each saying so (`trains.constants.ts`); a city's test holds them to its
-  real times (Kyiv's average speed, Glasgow's lap, the Victoria line end to end). A route's ride is timed from them too,
+  exists, cited, and the rest fitted, each saying so (`trains.constants.ts`); a city's test (the network's
+  `test/cities/`) holds them to its real times (Kyiv's average speed, Glasgow's lap, the Victoria line end to end). A route's ride is timed from them too,
   by the same motion rules (`RouteFinder`), so a route and the trains agree.
   Every way along a line from end to end (`routes.utils.ts`): a branch goes on past its fork towards the core,
   the side more lines meet, never doubling back. A train pulls away, runs and brakes (`motion.utils.ts`).

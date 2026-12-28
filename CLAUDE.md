@@ -89,7 +89,7 @@ test.
 
 [docs/DATA.md](docs/DATA.md): a city's network as its source of truth (edited directly, never
 regenerated), what the parser holds its track, stations and plans to, hidden lines and networks, the
-dates each city's test lists, and its outline. Read it before editing anything in `packages/data/cities/`.
+dates a line comes apart that the network's city tests list, and its outline. Read it before editing anything in `packages/data/cities/`.
 
 Before adding a city, auditing one, adding a plan, or acting on a report that a city's history is missing or wrong,
 invoke the `city-research` skill ([.claude/skills/city-research/](.claude/skills/city-research/SKILL.md)) and follow it:

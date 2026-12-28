@@ -2,7 +2,7 @@ import { engineOf } from '@raillineage/network/engine.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { FactsAt } from '@raillineage/network/moment.service';
 import type { TrainService } from '@raillineage/network/trains.service';
-import type { Network } from '@raillineage/parser/network.types';
+import type { Network, PlanId } from '@raillineage/parser/network.types';
 import type { NetworkSnapshot } from '../../src/layers/snapshot.types';
 import { buildNetworkSnapshot } from '../../src/layers/snapshot.utils';
 import type { RenderState } from '../../src/layers/style.types';
@@ -10,7 +10,7 @@ import { trainsAt } from '../../src/layers/trains.utils';
 import { playerOf } from '../../src/playback/player.utils';
 import type { StepDrawing } from '../../src/steps/animation.types';
 import { emptyDrawing } from '../../src/steps/animation.utils';
-import type { Playback, PlaybackOptions } from './playback.types';
+import type { Playback, PlaybackOptions, PlayedHistory } from './playback.types';
 
 /**
  * A network's facts, its index and timeline, and a player at today, 1 January 2026, wired as `TransitMap` wires them.
@@ -77,11 +77,76 @@ export const trainsOf = (playback: Playback, snapshot: NetworkSnapshot, service:
  * @param playback - The pieces from `playbackOf`.
  * @returns What the step drew, or `null` if none is playing.
  */
-export const drawnStep = (playback: Playback): StepDrawing | null => {
+const drawnStep = (playback: Playback): StepDrawing | null => {
   const { player } = playback;
   if (!player.active) return null;
   const state = renderStateOf(playback);
   const drawing = emptyDrawing();
   player.active.animation.draw({ state, snapshot: buildNetworkSnapshot(state), progress: player.progress, holdProgress: player.holdProgress }, drawing);
   return drawing;
+};
+
+/** A frame's length when a history is played out, seconds at 1×: 20 frames a second. */
+const FRAME_SECONDS = 1 / 20;
+
+/** How long a history may play at 1× before it is cut off as one that never ends, seconds: the longest kept plays under an hour. */
+const LONGEST_PLAY_SECONDS = 2 * 60 * 60;
+
+/**
+ * Plays a network at 1× from where its player stands until it ends, drawing every fifth frame of each
+ * step as the map would.
+ *
+ * @param playback - The pieces from `playbackOf`, its player placed where to start.
+ * @param skipped - Changes before the start, left out of the count.
+ * @returns How it went.
+ */
+const playOut = (playback: Playback, skipped: number): PlayedHistory => {
+  const { facts, player } = playback;
+  player.play();
+  let seconds = 0;
+  let started = 0;
+  let mostHighlighted = 0;
+  let frame = 0;
+  while (player.playing && seconds < LONGEST_PLAY_SECONDS) {
+    started += player.tick(FRAME_SECONDS).filter(event => event.type === 'stepStart').length;
+    seconds += FRAME_SECONDS;
+    frame += 1;
+    if (frame % 5 !== 0 || player.phase === 'pre') continue;
+    mostHighlighted = Math.max(mostHighlighted, drawnStep(playback)?.highlighted.size ?? 0);
+  }
+  const changes = facts.changes().slice(skipped);
+  return {
+    steps: changes.length,
+    started,
+    cursor: player.cursor - skipped,
+    ended: !player.playing,
+    mostHighlighted,
+    mostBrought: Math.max(0, ...changes.map(change => change.stations.length)),
+  };
+};
+
+/**
+ * Plays a network's whole history at 1×, from its first day, drawing frames as the map would.
+ *
+ * @param network - The network.
+ * @param options - What is played: a plan built on it, played after its history, and its lines hidden; without them, as the app opens it.
+ * @returns How it went.
+ */
+export const playWholeHistory = (network: Network, options: PlaybackOptions = {}): PlayedHistory => {
+  const playback = playbackOf(network, options);
+  playback.player.seek(playback.facts.playheads.on(playback.facts.range.start));
+  return playOut(playback, 0);
+};
+
+/**
+ * Plays a plan on its network from today, as "Play the plan" does: only the plan's sections.
+ *
+ * @param network - The network.
+ * @param options - The plan, and its lines hidden; without them, as the app opens it.
+ * @returns How it went, counting the changes from today alone.
+ */
+export const playPlan = (network: Network, options: PlaybackOptions & { plan: PlanId }): PlayedHistory => {
+  const playback = playbackOf(network, options);
+  // The player opens at today: whatever is dated after it plays first, as in the app.
+  return playOut(playback, playback.player.cursor);
 };

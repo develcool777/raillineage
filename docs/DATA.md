@@ -1,6 +1,6 @@
 # Data
 
-The rules a city's files keep, which the parser and each city's test hold them to. Read it before
+The rules a city's files keep, which the parser and the network's city tests hold them to. Read it before
 editing a city's network, plans or outline. [CONVENTIONS.md](CONVENTIONS.md) holds the code's conventions.
 
 `packages/data/cities/<country>/<city>/<city>.json` is the city's network and its source of truth: edit
@@ -72,9 +72,10 @@ city list counts the city's own. One older than the city gives its own `start`, 
 starts while one of its lines shows; the parser refuses a line opening before its timeline starts,
 which would never play.
 
-Each city's test lists every date a line comes apart (`lineSplits` in `test/support/history.utils.ts`),
-with a comment saying why: a works closure, a stretch that opened on its own. A wrong date looks just
-the same and fails the test: fix the date, or, if history really parted the line, add it with its reason.
+The network's city tests list every date a city's line comes apart (`SPLITS` in
+`packages/network/test/cities/cities.test.ts`), with a comment saying why: a works closure, a stretch that
+opened on its own. A wrong date looks just the same and fails the test: fix the date, or, if history really
+parted the line, add it with its reason.
 
 Each city has its outline beside its network, `<city>.boundary.json` (`CityBoundary`, from
 OpenStreetMap's administrative boundary, simplified): what the Coverage section measures within. It is

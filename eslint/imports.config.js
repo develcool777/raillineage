@@ -8,12 +8,10 @@ const ACROSS_PACKAGES = {
 };
 
 /**
- * What `@raillineage/network/engine.*` is for: the renderer's, never the app's or the data commands', and
- * `engineOf` is the only way to it from a network's facts. It covers their tests too, with one exception
- * it cannot see: the renderer's `@raillineage/renderer/testing/playback` hands the raw `index` and
- * `timeline` over, and `data`'s `london.test.ts` and `lineSplits` read them, for what no fact says: which
- * stretch a step opens, a segment's direction, a line's track holding together past a junction its
- * trains pass.
+ * What `@raillineage/network/engine.*` is for: the renderer's, never the app's, the data commands' or the
+ * video's, their tests' included, and `engineOf` is the only way to it from a network's facts. No package
+ * hands it on: what no fact says (which stretch a step opens, a segment's direction, a line's track holding
+ * together past a junction its trains pass) is checked inside the network, whose city tests read it from within.
  */
 const NETWORK_ENGINE = {
   group: ['@raillineage/network/engine.*'],
