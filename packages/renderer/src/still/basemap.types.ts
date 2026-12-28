@@ -1,5 +1,5 @@
 import type { Theme } from '@raillineage/engine/facts.types';
-import type { LngLat } from '@raillineage/utils/geometry.types';
+import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import type { CreateMap } from '../transitMap.types';
 
 /** What a `BasemapStill` is created with. */
@@ -19,11 +19,11 @@ export type StillTrack = { color: string; paths: LngLat[][]; dashed?: boolean };
  * pixels, any track to draw over it (bottom first), and its format: WebP unless asked otherwise.
  */
 export type StillRequest = {
-  /** The points to frame; at least one. */
-  points: LngLat[];
-  /** Room kept round them, CSS pixels. */
+  /** The box to frame: a network's, as its facts frame it (a sketch's `extent`). */
+  bounds: Bounds;
+  /** Room kept round it, CSS pixels. */
   padding: number;
-  /** The deepest it zooms, for points close together. */
+  /** The deepest it zooms, for a box that small. */
   maxZoom: number;
   width: number;
   height: number;

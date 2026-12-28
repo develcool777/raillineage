@@ -1,4 +1,3 @@
-import { engineOf } from '@raillineage/engine/engine.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { describe, expect, test } from 'vitest';
@@ -11,7 +10,6 @@ describe('PlayerUtils', () => {
   describe('playerOf', () => {
     test('draws each change at the pace of the view the props say as it starts, at the speed they say', () => {
       const facts = NetworkFacts.create(tinyNetwork());
-      const engine = engineOf(facts);
       const props: Pick<MapProps, 'speed' | 'viewMode'> = { speed: 2, viewMode: '3d' };
       const player = playerOf(facts, () => props);
       expect(player.speed).toBe(2);
@@ -20,10 +18,10 @@ describe('PlayerUtils', () => {
       const { step, animation } = player.active;
       expect(animation.change).toEqual(facts.changeOnMap(step.index));
       const change = facts.changeOnMap(step.index);
-      expect(animation.drawSeconds).toBe(new StepAnimation(change, { index: engine.index, view: '3d' }).drawSeconds);
+      expect(animation.drawSeconds).toBe(new StepAnimation(change, { geometry: facts, view: '3d' }).drawSeconds);
       props.viewMode = '2d';
       player.rebuild();
-      expect(player.active.animation.drawSeconds).toBe(new StepAnimation(change, { index: engine.index, view: '2d' }).drawSeconds);
+      expect(player.active.animation.drawSeconds).toBe(new StepAnimation(change, { geometry: facts, view: '2d' }).drawSeconds);
     });
   });
 

@@ -35,7 +35,7 @@ const stepAfter = (date: string) => {
   playback.player.seek(playback.facts.playheads.on(toTimestamp(date)));
   playback.player.skip();
   const fake = fakeMap();
-  const coordOf = (station: string) => playback.index.coordOf(stationId(station));
+  const coordOf = (station: string) => playback.facts.coordinateOf(stationId(station));
   // The props the camera reads: changed here as the app would change them.
   const settings: CameraSettings = { padding: PADDING, camera: 'follow', drift: false, viewMode: '2d', speed: 1 };
   const camera = new CameraDirector(fake.map, () => settings);

@@ -619,7 +619,7 @@ describe('TransitMap', () => {
     map.stop();
     frame();
     expect(named('time').at(-1)).toMatchObject({ playing: false });
-    expect(fake.moves.at(-1)).toMatchObject({ kind: 'fit', target: engineOf(facts).index.bounds, options: { duration: FIT_NETWORK_MS } });
+    expect(fake.moves.at(-1)).toMatchObject({ kind: 'fit', target: facts.extent, options: { duration: FIT_NETWORK_MS } });
   });
 
   test('comes down to a station at street level, tilted in 3D, and draws back from it to the whole network', () => {
@@ -628,7 +628,7 @@ describe('TransitMap', () => {
     map.closeUp(stationId('c'), 0);
     expect(fake.moves.at(-1)).toMatchObject({ kind: 'ease', target: [2 * 0.0144, 51.5], options: { zoom: CLOSE_UP_ZOOM, pitch: VIEW_3D_PITCH, duration: 0 } });
     map.fitNetwork(4000);
-    expect(fake.moves.at(-1)).toMatchObject({ kind: 'fit', target: engineOf(facts).index.bounds, options: { pitch: VIEW_3D_PITCH, duration: 4000 } });
+    expect(fake.moves.at(-1)).toMatchObject({ kind: 'fit', target: facts.extent, options: { pitch: VIEW_3D_PITCH, duration: 4000 } });
   });
 
   test('skips the change drawn in part to its end, then, between changes, starts the next at once', () => {
@@ -715,7 +715,7 @@ describe('TransitMap', () => {
     const captions = named('step').map(change => (change as { index: number } | null)?.index ?? null);
     expect(captions).toEqual([null, null, 8, null, 9, null, 10, null, null]);
     expect(named('end')).toHaveLength(1);
-    expect(fake.moves.at(-1)).toMatchObject({ kind: 'fit', target: engineOf(facts).index.bounds, options: { duration: END_OVERVIEW_MS } });
+    expect(fake.moves.at(-1)).toMatchObject({ kind: 'fit', target: facts.extent, options: { duration: END_OVERVIEW_MS } });
   });
 
   test('draws the network on a minimap, frames another network on it, colours it with the theme, and takes it down with the map', () => {

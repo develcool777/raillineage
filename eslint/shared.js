@@ -2,6 +2,7 @@ import { dirname } from 'node:path';
 import tseslint from 'typescript-eslint';
 import { ASSERTION_RULES } from '../packages/tooling/src/lint/assertionRules.utils.ts';
 import { CITY_RULES } from '../packages/tooling/src/lint/cityRules.utils.ts';
+import { FACTS_RULES } from '../packages/tooling/src/lint/factsRules.utils.ts';
 import { FILE_RULES } from '../packages/tooling/src/lint/fileRules.utils.ts';
 import { ID_RULES } from '../packages/tooling/src/lint/idRules.utils.ts';
 import { STORE_RULES } from '../packages/tooling/src/lint/storeRules.utils.ts';
@@ -38,8 +39,9 @@ export const TOOL_CONFIGS = ['**/*.config.{js,ts,mjs}', '**/nuxt.config.ts', '**
  * config keeps one setting per rule per file, the last block's, so a second `no-restricted-imports`
  * would silently replace the package fences; named apart, each holds alone, and its name says which
  * convention a report is about (as in dataroom-ui). And the rules about assertions and ids, which
- * read types, about stores, about a test and its file named for each other, and about the cities, which
- * the packages beneath the data never name (`packages/tooling/src/lint/`, tested there).
+ * read types, about what is asked of the facts, about stores, about a test and its file named for each
+ * other, and about the cities, which the packages beneath the data never name
+ * (`packages/tooling/src/lint/`, tested there).
  */
 export const house = {
   rules: {
@@ -48,6 +50,7 @@ export const house = {
     'test-helpers': tseslint.plugin.rules['no-restricted-imports'],
     ...ASSERTION_RULES,
     ...CITY_RULES,
+    ...FACTS_RULES,
     ...FILE_RULES,
     ...ID_RULES,
     ...STORE_RULES,

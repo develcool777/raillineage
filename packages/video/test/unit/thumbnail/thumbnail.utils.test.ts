@@ -1,6 +1,7 @@
+import { hiddenNetwork } from '@raillineage/engine/testing/hiddenNetwork';
 import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import type { LngLat } from '@raillineage/utils/geometry.types';
+import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import { describe, expect, test } from 'vitest';
 import { VIDEOS_FOLDER } from '../../../src/recorder/recorder.constants.ts';
 import { BARE_SOURCE_LAYERS, THUMBNAIL_YELLOW, WORDS_SIZES } from '../../../src/thumbnail/thumbnail.constants.ts';
@@ -9,7 +10,7 @@ import {
   bareStyleOf,
   fittingSizeOf,
   framingOf,
-  networkPointsOf,
+  networkExtentOf,
   pagePixelOf,
   thumbnailAddressOf,
   thumbnailOf,
@@ -24,11 +25,10 @@ const TYPED_IN = '/home/someone/raillineage';
 const PAGE: PageSize = { width: 512, height: 288 };
 const AREA: PictureArea = { left: 0.4, right: 0.95, top: 0.1, bottom: 0.9 };
 
-/** A city's track, wider than tall: about 25 km by 15 km. */
-const TRACK: LngLat[] = [
+/** A city's extent, wider than tall: about 25 km by 15 km. */
+const EXTENT: Bounds = [
   [30.35, 50.38],
   [30.7, 50.52],
-  [30.5, 50.45],
 ];
 
 describe('ThumbnailUtils', () => {
@@ -116,28 +116,37 @@ describe('ThumbnailUtils', () => {
     });
   });
 
-  describe('networkPointsOf', () => {
-    test("frames today's track, every segment's points", () => {
-      const network = tinyNetwork();
-      expect(networkPointsOf(network, null)).toEqual(network.segments.flatMap(segment => segment.coordinates));
+  describe('networkExtentOf', () => {
+    test('frames the box round the track the explorer opens on, without the lines it opens without', () => {
+      expect(networkExtentOf(tinyNetwork(), null)).toEqual([
+        [0, 51.5],
+        [0.0432, 51.5],
+      ]);
+      // Its grey line, hidden at first, runs on east to 0.0576.
+      expect(networkExtentOf(hiddenNetwork(), null)).toEqual([
+        [0, 51.5],
+        [0.0432, 51.5],
+      ]);
     });
 
-    test('frames a plan built on the network, its stations among the points', () => {
-      const points = networkPointsOf(planOnlyNetwork(), 'first');
-      expect(points).toEqual(expect.arrayContaining([[30, 50] as LngLat, [30.02, 50.01] as LngLat]));
+    test('frames a plan built on the network, its track as built', () => {
+      const [[west, south], [east, north]] = networkExtentOf(planOnlyNetwork(), 'first');
+      expect([west, east, north]).toEqual([30, 30.02, 50.01]);
+      // Its first station is at 50 north: the track built from it curves a little south of it.
+      expect(south).toBeCloseTo(50, 3);
     });
 
     test('says which plans there are for one it does not have, and to name a plan for a network never built', () => {
-      expect(() => networkPointsOf(planOnlyNetwork(), 'third')).toThrow('no plan third here: its plans are first, second');
-      expect(() => networkPointsOf({ ...tinyNetwork(), plans: {} }, 'any')).toThrow('no plan any here: it has none');
-      expect(() => networkPointsOf(planOnlyNetwork(), null)).toThrow('no track to frame');
+      expect(() => networkExtentOf(planOnlyNetwork(), 'third')).toThrow('no plan third here: its plans are first, second');
+      expect(() => networkExtentOf({ ...tinyNetwork(), plans: {} }, 'any')).toThrow('no plan any here: it has none');
+      expect(() => networkExtentOf(planOnlyNetwork(), null)).toThrow('no track to frame');
     });
   });
 
   describe('framingOf', () => {
-    test('fits the track whole in its part of the page, filling it one way, centred both ways', () => {
-      const framing = framingOf(TRACK, PAGE, AREA);
-      const pixels = TRACK.map(point => pagePixelOf(point, framing, PAGE));
+    test('fits the box whole in its part of the page, filling it one way, centred both ways', () => {
+      const framing = framingOf(EXTENT, PAGE, AREA);
+      const pixels = EXTENT.map(point => pagePixelOf(point, framing, PAGE));
       const across = pixels.map(([x]) => x);
       const down = pixels.map(([, y]) => y);
       const [left, right, top, bottom] = [Math.min(...across), Math.max(...across), Math.min(...down), Math.max(...down)];
@@ -145,14 +154,15 @@ describe('ThumbnailUtils', () => {
       expect(right).toBeLessThanOrEqual(AREA.right * PAGE.width + 0.01);
       expect(top).toBeGreaterThanOrEqual(AREA.top * PAGE.height - 0.01);
       expect(bottom).toBeLessThanOrEqual(AREA.bottom * PAGE.height + 0.01);
-      // Wider than tall, so it fills the area's width; the middle of its extent is the area's middle.
+      // Wider than tall, so it fills the area's width; its middle is the area's middle.
       expect(right - left).toBeCloseTo((AREA.right - AREA.left) * PAGE.width, 6);
       expect((left + right) / 2).toBeCloseTo(((AREA.left + AREA.right) / 2) * PAGE.width, 6);
       expect((top + bottom) / 2).toBeCloseTo(((AREA.top + AREA.bottom) / 2) * PAGE.height, 6);
     });
 
-    test('zooms no deeper than a street for one point', () => {
-      expect(framingOf([[30.5, 50.45]], PAGE, AREA).zoom).toBe(15);
+    test('zooms no deeper than a street for a box that is a point', () => {
+      const point: LngLat = [30.5, 50.45];
+      expect(framingOf([point, point], PAGE, AREA).zoom).toBe(15);
     });
   });
 

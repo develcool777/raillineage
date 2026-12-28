@@ -78,7 +78,7 @@ describe('LineStyleUtils', () => {
   describe('offsetFor', () => {
     test('puts lines side by side about the middle, in the direction of travel', () => {
       const playback = playbackOf(tinyNetwork());
-      const segment = playback.index.segments[0]!;
+      const segment = playback.facts.trackOf(0);
       const lines = ['red', 'blue', 'green'].map(lineId);
       const sideBySide = new Map([[segment.index, lines]]);
       expect(lines.map(line => offsetFor(sideBySide, segment, line))).toEqual([-1, 0, 1].map(slot => slot * segment.travel));

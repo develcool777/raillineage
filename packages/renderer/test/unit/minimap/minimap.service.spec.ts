@@ -75,7 +75,7 @@ const minimapOf = () => {
     clientWidth: { get: () => size.width },
     clientHeight: { get: () => size.height },
   });
-  const minimap = new Minimap({ container, main: main.map, createMap: () => fake.map, style: 'style.json', bounds: BOUNDS, palette: PALETTES.dark });
+  const minimap = new Minimap({ container, main: main.map, createMap: () => fake.map, style: 'style.json', extent: BOUNDS, palette: PALETTES.dark });
   const box = () => container.querySelector<HTMLElement>(`.${MINIMAP_VIEWPORT_CLASS}`);
   return { minimap, fake, main, container, size, watcher, box };
 };

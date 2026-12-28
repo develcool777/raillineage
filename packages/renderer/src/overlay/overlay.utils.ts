@@ -1,5 +1,5 @@
-import type { NetworkEngine } from '@raillineage/engine/engine.service';
 import type { CoverageCells, ReachInfo, RouteInfo, Theme } from '@raillineage/engine/facts.types';
+import type { NetworkGeometry } from '@raillineage/engine/geometry.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import { channelsOf } from '@raillineage/utils/color.utils';
@@ -26,43 +26,43 @@ import type { CoverageDrawing, CoverageMotion, GainSpread, RouteStopKind, RouteS
  * A route's track: each ride along its segments in its line's colour, each walk straight from one
  * station to the other.
  *
- * @param index - The network.
+ * @param geometry - Where the network's track and stations are.
  * @param route - The route, or `null`.
  * @param theme - The theme, for its lines' colours.
  * @returns Its stretches; none without a route.
  */
-export const routeTrack = (index: NetworkEngine['index'], route: RouteInfo | null, theme: Theme): RouteFeature[] =>
+export const routeTrack = (geometry: NetworkGeometry, route: RouteInfo | null, theme: Theme): RouteFeature[] =>
   (route?.legs ?? []).flatMap((leg, position): RouteFeature[] => {
     if (leg.kind === 'walk') {
       return [
         {
           type: 'Feature',
           properties: { color: '', walk: true },
-          geometry: { type: 'LineString', coordinates: [index.coordOf(leg.from), index.coordOf(leg.to)] },
+          geometry: { type: 'LineString', coordinates: [geometry.coordinateOf(leg.from), geometry.coordinateOf(leg.to)] },
         },
       ];
     }
     return (route?.segments[position] ?? []).map(segment => ({
       type: 'Feature',
       properties: { color: leg.line.color[theme], walk: false },
-      geometry: { type: 'LineString', coordinates: required(index.segments[segment], `segment ${segment}`).coordinates },
+      geometry: { type: 'LineString', coordinates: geometry.trackOf(segment).coordinates },
     }));
   });
 
 /**
  * A route's stops, marked where they are and named.
  *
- * @param index - The network.
+ * @param geometry - Where the network's stations are.
  * @param names - Each station's names at the moment drawn.
  * @param route - The route, or `null`.
  * @param theme - The theme, for its lines' colours.
  * @returns Its stops; none without a route.
  */
-export const routeStops = (index: NetworkEngine['index'], names: StationNamer, route: RouteInfo | null, theme: Theme): PointFeature<RouteStopProperties>[] =>
+export const routeStops = (geometry: NetworkGeometry, names: StationNamer, route: RouteInfo | null, theme: Theme): PointFeature<RouteStopProperties>[] =>
   route
     ? routeStopMarks(route, theme).map(mark => {
         const named = names(mark.station);
-        return pointFeature(index.coordOf(mark.station), { kind: mark.kind, color: mark.color, name: named.name, others: othersOf(named) });
+        return pointFeature(geometry.coordinateOf(mark.station), { kind: mark.kind, color: mark.color, name: named.name, others: othersOf(named) });
       })
     : [];
 
@@ -105,30 +105,30 @@ const bandColor = (reach: ReachInfo, band: number): string => required(reach.ban
 /**
  * The track a reach colours, each segment in its band's colour.
  *
- * @param index - The network.
+ * @param geometry - Where the network's track runs.
  * @param reach - The reach, or `null`.
  * @returns The track; none without a reach.
  */
-export const reachTrack = (index: NetworkEngine['index'], reach: ReachInfo | null): ReachTrackFeature[] => {
+export const reachTrack = (geometry: NetworkGeometry, reach: ReachInfo | null): ReachTrackFeature[] => {
   if (!reach) return [];
   return reach.track.map(({ segment, band }) => ({
     type: 'Feature',
     properties: { color: bandColor(reach, band) },
-    geometry: { type: 'LineString', coordinates: required(index.segments[segment], `segment ${segment}`).coordinates },
+    geometry: { type: 'LineString', coordinates: geometry.trackOf(segment).coordinates },
   }));
 };
 
 /**
  * The stations a reach gets to, each in its band's colour and named with its time, the start first.
  *
- * @param index - The network.
+ * @param geometry - Where the network's stations are.
  * @param names - Each station's names at the moment drawn.
  * @param reach - The reach, or `null`.
  * @param reached - A station named with its time, the app's words (`MapText.reached`).
  * @returns The stations; none without a reach.
  */
 export const reachStops = (
-  index: NetworkEngine['index'],
+  geometry: NetworkGeometry,
   names: StationNamer,
   reach: ReachInfo | null,
   reached: MapText['reached'],
@@ -136,10 +136,10 @@ export const reachStops = (
   if (!reach) return [];
   const from = names(reach.from);
   return [
-    pointFeature(index.coordOf(reach.from), { color: bandColor(reach, 0), label: from.name, others: othersOf(from), minutes: 0, origin: true }),
+    pointFeature(geometry.coordinateOf(reach.from), { color: bandColor(reach, 0), label: from.name, others: othersOf(from), minutes: 0, origin: true }),
     ...reach.stations.map(station => {
       const named = names(station.id);
-      return pointFeature(index.coordOf(station.id), {
+      return pointFeature(geometry.coordinateOf(station.id), {
         color: bandColor(reach, station.band),
         label: reached(named.name, station.minutes),
         others: othersOf(named),

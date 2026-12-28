@@ -1,10 +1,8 @@
+import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { isPlanIn } from '@raillineage/parser/ids.utils';
 import type { Network } from '@raillineage/parser/network.types';
-import { buildPlan } from '@raillineage/parser/plan.utils';
 import { keysOf } from '@raillineage/utils/collection.utils';
-import type { LngLat } from '@raillineage/utils/geometry.types';
-import { boundsOf } from '@raillineage/utils/geometry.utils';
-import { required } from '@raillineage/utils/required.utils';
+import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import { parseArgs } from 'node:util';
 import { fileIn, originOf } from '../recorder/recorder.utils.ts';
 import { RECORDING_DEFAULTS } from '../recorder/recording.constants.ts';
@@ -131,24 +129,23 @@ export const wordsLayerOf = (words: ThumbnailWords, page: PageSize): string => {
 };
 
 /**
- * The points a thumbnail frames: every segment's track of the network, with the plan built on it if one
- * is asked for.
+ * What a thumbnail frames: the network's extent as its facts frame the explorer's map (`NetworkFacts.extent`),
+ * with the plan built on it if one is asked for, and without the lines the explorer opens without.
  *
  * @param network - The city's network.
  * @param plan - One of its plans, by id; `null` for the network today.
- * @returns The track's points.
+ * @returns The box round its track.
  * @throws {Error} For a plan the city does not have, or a network with no track to frame.
  */
-export const networkPointsOf = (network: Network, plan: string | null): LngLat[] => {
+export const networkExtentOf = (network: Network, plan: string | null): Bounds => {
   if (plan !== null && !isPlanIn(network, plan)) {
     const plans = keysOf(network.plans ?? {});
     const which = plans.length > 0 ? `its plans are ${plans.join(', ')}` : 'it has none';
     throw new Error(`no plan ${plan} here: ${which}`);
   }
-  const built = plan === null ? network : buildPlan(network, plan).network;
-  const points = built.segments.flatMap(segment => segment.coordinates);
-  if (points.length === 0) throw new Error('no track to frame: a network never built shows only with one of its plans (--plan)');
-  return points;
+  const { extent } = NetworkFacts.create(network, plan === null ? {} : { plan });
+  if (!extent) throw new Error('no track to frame: a network never built shows only with one of its plans (--plan)');
+  return extent;
 };
 
 /**
@@ -174,23 +171,22 @@ const pointOf = ([x, y]: [number, number]): LngLat => [
 ];
 
 /**
- * Where the map looks so that the points fill a part of the page, whole: as deep as both their width and
- * their height fit it, and centred on it.
+ * Where the map looks so that a box fills a part of the page, whole: as deep as both its width and its
+ * height fit it, and centred on it.
  *
- * @param points - The points; at least one.
+ * @param extent - The box: the network's (`networkExtentOf`).
  * @param page - The page's size.
- * @param area - The part of it they fill.
+ * @param area - The part of it the box fills.
  * @returns The map's zoom and centre.
  */
-export const framingOf = (points: LngLat[], page: PageSize, area: PictureArea): MapFraming => {
-  const [[west, south], [east, north]] = required(boundsOf(points) ?? undefined, 'points to frame');
+export const framingOf = ([[west, south], [east, north]]: Bounds, page: PageSize, area: PictureArea): MapFraming => {
   const [left, top] = worldPixelOf([west, north]);
   const [right, bottom] = worldPixelOf([east, south]);
   const width = (area.right - area.left) * page.width;
   const height = (area.bottom - area.top) * page.height;
   const zoom = Math.min(Math.log2(Math.min(width / (right - left), height / (bottom - top))), MAX_THUMBNAIL_ZOOM);
   const scale = 2 ** zoom;
-  // The points' middle sits at the area's middle, which lies this far from the page's.
+  // The box's middle sits at the area's middle, which lies this far from the page's.
   const offsetX = ((area.left + area.right) / 2 - 0.5) * page.width;
   const offsetY = ((area.top + area.bottom) / 2 - 0.5) * page.height;
   return { zoom, center: pointOf([(left + right) / 2 - offsetX / scale, (top + bottom) / 2 - offsetY / scale]) };

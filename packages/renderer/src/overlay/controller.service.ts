@@ -1,4 +1,3 @@
-import { engineOf } from '@raillineage/engine/engine.utils';
 import type { FactsAt } from '@raillineage/engine/moment.service';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { StationId } from '@raillineage/parser/network.types';
@@ -62,15 +61,14 @@ export class OverlayController {
     const then = facts.asOf(moment);
     const drawing = this.workOut(request, boundary, then);
 
-    const { index } = engineOf(facts);
     const { text } = this.parts;
     const names = (station: StationId) => text().names(then.names(station));
     const { route, reach, coverage } = drawing;
-    const routeLine = routeTrack(index, route, theme);
-    const reachStations = reachStops(index, names, reach, text().reached);
+    const routeLine = routeTrack(facts, route, theme);
+    const reachStations = reachStops(facts, names, reach, text().reached);
     this.overNetwork = routeLine.length > 0 || reachStations.length > 0;
-    routeLayer.update(routeLine, routeStops(index, names, route, theme));
-    reachLayer.update(reachTrack(index, reach), reachStations);
+    routeLayer.update(routeLine, routeStops(facts, names, route, theme));
+    reachLayer.update(reachTrack(facts, reach), reachStations);
     this.shade(request, coverage, moment.cursor);
     this.frame(request, drawing, routeLine, reachStations);
     this.parts.report(this.resultOf(request, drawing, moment.cursor));

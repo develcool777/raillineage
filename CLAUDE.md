@@ -16,8 +16,9 @@ types, `validation/` the Zod shape and the checks between parts, `files/` where 
 kept and the only code that reads or writes one, checked in Node, trusted in the browser, `plan/` building a
 plan on a network),
 `packages/engine` (the facts: `NetworkFacts` for everyone, every answer about the network, its history
-and its plans, the scene the map draws at a moment among them, `facts.scene`, and each change as it plays,
-`facts.changeOnMap`; `NetworkEngine`, `engineOf(facts)`, the raw network the renderer plays its changes on),
+and its plans, the scene the map draws at a moment among them, `facts.scene`, each change as it plays,
+`facts.changeOnMap`, and where everything is, by id, `facts.coordinateOf`, `trackOf` and the network's extent,
+`facts.extent`; `NetworkEngine`, `engineOf(facts)`, the raw network the renderer plays its changes on),
 `packages/renderer` (drawing: the MapLibre engine, `TransitMap`, the facts' scene made features, its words the app's, `MapProps.text`),
 `packages/core` (what both apps are built on, nothing of Nuxt in it: so far the wording: which name leads,
 `namesLed`; each change said, of the engine's facts, `namedChangeOf`; the map's text, `mapTextOf`; counts, dates
@@ -29,8 +30,8 @@ on a clock only it moves, into an MP4 with ffmpeg, after a rehearsal that fetche
 camera will look at into Chrome's own cache; it knows a page by its handle alone, which starts it, says
 when it is over, and says a frame is drawn, the map answering: the tiles in view, never motion, which
 stands still with the clock; what a video shows stays in `web`; `pnpm video:thumbnail <city> [--plan <id>]`
-takes a video's thumbnail, the explorer map only at 4K with its words over it, the network framed from
-`data/`, through the parser, the one thing `video` knows of a city; `pnpm video:youtube-check <video>` makes a recording's copy as
+takes a video's thumbnail, the explorer map only at 4K with its words over it, the network framed by its
+facts' extent (`NetworkFacts.extent`, read from `data/` through the parser), the one thing `video` asks of a city; `pnpm video:youtube-check <video>` makes a recording's copy as
 YouTube streams it at 1080p and scores each frame against it, so a change to how a video looks is measured;
 `pnpm video:say "<sentence>"` says a sentence in the videos' voice, Kokoro run locally, as a recording says a page's
 sentences, each kept by its words in `.cache/voice/`) and `web` (the app: the Nuxt 4 + Nuxt UI

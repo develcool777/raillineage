@@ -11,7 +11,10 @@ import { NetworkFacts } from '@raillineage/engine/facts.service';
 const facts = NetworkFacts.create(network, { plan, hidden, today }); // a plan built on it, if one is asked for; lines hidden left out
 facts.range; // { start, end, today }: end is past today when a dated change is
 facts.summary(); // the city summed up, for a list of cities: its name and country, and what today().stats() counts
-facts.sketch(); // each line's track open today, for a picture
+facts.sketch(); // each line's track open today, and the box round it, for a picture
+facts.extent; // the network's extent: the box round its track as shown, a plan built on it included (null for none): what the map and a thumbnail frame the whole network at
+facts.coordinateOf(station); // where a station is, by its id
+facts.trackOf(segment); // where a segment's track runs, by the id an answer names it by, measured both ways: read from either end with utils' sliceFrom and pointFrom
 facts.plans(); // every plan, with what it would add to the map today
 facts.lines(); // every line, its colour in both themes
 facts.changes(); // every change in facts (what it did, to what, until and since when), planned ones last: `core` says it
@@ -43,7 +46,7 @@ facts.coverage(boundary).stationsHeld(); // the share of its stations the outlin
 
 Behind it is `NetworkEngine` (`engineOf(facts)`; `engine.service`, `engine.types`, `engine.utils`): the
 index, the timeline (each opening's growth, `growths`, kept inside: the facts give it as `changeOnMap`), the range. It is the raw network the renderer plays its
-changes on, and nothing else's: `web`, `tooling` and `video` cannot import it (ESLint), and that import is the only way to it.
+changes on (where things are, it asks of the facts, by id: `coordinateOf`, `trackOf`, `extent`, `house/facts-geometry`), and nothing else's: `web`, `tooling` and `video` cannot import it (ESLint), and that import is the only way to it.
 What no fact says (where a line's track holds together past a junction its trains pass) is tested here, from
 within: `test/cities/` holds each city kept, the one place a package beneath the data names a city, its own
 facts (its closures, its renames, its trains' real times) in a test of its own and what every city holds
@@ -82,6 +85,7 @@ line, with no change. The rule is `Timeline.drawnAs`; `Timeline.linesCallingAt` 
 src/
 ├── facts/                     the front door
 │   ├── facts.service.ts       NetworkFacts: the whole network's answers; facts.types.ts, the answers' types, which import nothing of `engine/`
+│   ├── geometry.types.ts      where things are, by id (`NetworkGeometry`: the extent, a station's coordinate, a segment's track, a `SegmentTrack`): an answer's shape, importing nothing of `engine/`
 │   ├── moment.service.ts      FactsAt: every question at a moment, as the map draws it then
 │   ├── changeOnMap.utils.ts   a change as the map plays it (`changeOnMapOf`, `NetworkFacts.changeOnMap`): a stretch's segments as its front runs them, the way a camera follows (`mainPathOf`), its stations and stops, the lines it brings or takes as drawn, whether its track is a plan's, the transfers it links; a station's lines once it opens, or whether another keeps it served as it closes; the track of lines taking their own colour; changeOnMap.types.ts, its shape, an answer's (importing nothing of `engine/`)
 │   ├── scene.utils.ts         the network as the map draws it at a moment (`sceneAt`, `NetworkFacts.scene`): each line's track and what it is, side by side; the stations, what each is, and the one rule of an interchange; those gone; the transfers linked; each stretch closed for a spell and each line away from a station, with where its mark goes; what a change does to it as it has its say (`sceneChangeOf`); scene.types.ts, the scene's shape, an answer's (importing nothing of `engine/`); sceneSource.types.ts, what working it out hands on
@@ -93,7 +97,7 @@ src/
 ├── engine/                    the network through time: what NetworkEngine holds
 │   ├── engine.service.ts      NetworkEngine: the index, the timeline, the range; engine.types.ts, the shapes the renderer sees
 │   ├── engine.utils.ts        `engineOf`: the fenced way from a network's facts to its `NetworkEngine`
-│   ├── index.service.ts       NetworkIndex: segments prepared, a LineSegment per (segment, line, period)
+│   ├── index.service.ts       NetworkIndex: segments prepared, a LineSegment per (segment, line, period); the network's extent, by the one rule that frames track (`extentOf`)
 │   ├── timeline.service.ts    Timeline: the history as ordered steps; the state at any cursor; what a line is drawn as, and where it calls
 │   ├── growth.service.ts      Growths: how each opening grows and each closure retracts, worked out once; growth.types.ts, a growth's shape, the engine's own
 │   ├── stationSteps.utils.ts  a day's stations opening and closing on existing track, a step each, for `Timeline` to number

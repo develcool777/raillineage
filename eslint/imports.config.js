@@ -1,5 +1,5 @@
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
-import { house } from './shared.js';
+import { house, TOOL_CONFIGS } from './shared.js';
 
 /** A package is reached through its door (`exports`), never by a path into its folders. */
 const ACROSS_PACKAGES = {
@@ -20,15 +20,14 @@ const NETWORK_ENGINE = {
 };
 
 /**
- * What the step animation takes of the engine: where the track runs (`NetworkEngine`'s index, a
- * `TrackSegment`), never how a change is worked out (its steps, their growth, the timeline): what a
- * change does on the map is the facts' (`NetworkFacts.changeOnMap`), and the animation times and draws it.
+ * What the step animation takes of the engine: nothing of its inside. What a change does on the map is
+ * the facts' (`NetworkFacts.changeOnMap`), and where its track runs (`NetworkGeometry`): the animation
+ * times and draws it.
  */
 const STEP_FACTS = {
   group: ['@raillineage/engine/engine.*'],
-  allowImportNames: ['NetworkEngine', 'TrackSegment'],
   message:
-    'Ask the facts what a change does on the map (`NetworkFacts.changeOnMap`, @raillineage/engine/changeOnMap.types): the step animation takes of the engine only where its track runs.',
+    'Ask the facts: what a change does on the map (`NetworkFacts.changeOnMap`, @raillineage/engine/changeOnMap.types), and where its track runs (`NetworkGeometry`, @raillineage/engine/geometry.types).',
 };
 
 /** The commands and the repo's tools run under Node's type stripping, which finds a file only by its whole name: a module's `.ts`, a JSON file's `.json`. */
@@ -161,6 +160,14 @@ export const importsConfig = [
   {
     files: ['packages/renderer/src/steps/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NO_VUE, STEP_FACTS] }] },
+  },
+  // Where things are is the facts' answer, by id (`NetworkGeometry`): the renderer, its tests included,
+  // reads none of it off the engine's index (`house/facts-geometry`).
+  {
+    files: ['packages/renderer/**/*.ts'],
+    ignores: TOOL_CONFIGS,
+    plugins: { house },
+    rules: { 'house/facts-geometry': 'error' },
   },
   {
     files: ['packages/core/**/*.ts'],

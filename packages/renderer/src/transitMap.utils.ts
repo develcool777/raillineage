@@ -93,7 +93,7 @@ const moveToChangeOf = (
  * @returns The seconds.
  */
 export const playbackSeconds = (facts: NetworkFacts, seen: Pick<MapProps, 'viewMode' | 'camera'>): number => {
-  const { index, timeline } = engineOf(facts);
+  const { timeline } = engineOf(facts);
   const player = playerOf(facts, () => ({ speed: 1, viewMode: seen.viewMode }));
   player.play(facts.playheads.start());
   let seconds = 0;
@@ -102,7 +102,7 @@ export const playbackSeconds = (facts: NetworkFacts, seen: Pick<MapProps, 'viewM
     const events = player.tick(MAX_FRAME_SECONDS);
     const active = player.active;
     if (active && events.some(event => event.type === 'stepStart')) {
-      const onMap = seen.camera === 'overview' ? [...timeline.stationsOnMap(player.cursor)].map(station => index.coordOf(station)) : [];
+      const onMap = seen.camera === 'overview' ? [...timeline.stationsOnMap(player.cursor)].map(facts.coordinateOf) : [];
       const move = moveToChangeOf(seen, active.animation, onMap, camera);
       camera = move.to;
       player.retimeLeadIn(leadInSeconds(move.ms, 1));

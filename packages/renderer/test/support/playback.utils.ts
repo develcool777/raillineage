@@ -45,6 +45,7 @@ export const networkNow = (playback: Playback): FactsAt => playback.facts.asOf(p
  * @returns The render state.
  */
 export const renderStateOf = (playback: Playback): RenderState => ({
+  geometry: playback.facts,
   index: playback.index,
   timeline: playback.timeline,
   cursor: playback.player.cursor,

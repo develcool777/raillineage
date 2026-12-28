@@ -399,7 +399,20 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     about. The renderer's step animation only times and draws it, and takes of `NetworkEngine` only where the track
     runs (lint); the player keeps the step it plays; the engine's `engine.changes` export goes. Every history and plan
     of every city, replayed frame by frame in both views, draws as it did. **Done.**
-13. Geometry by id and one extent; the thumbnail asks for them instead of building plans.
+13. Geometry by id and one extent; the thumbnail asks for them instead of building plans. Where a station is, where a
+    segment's track runs and what frames the network are the facts' answers, by id (`NetworkFacts.coordinateOf`,
+    `trackOf`, `extent`, `facts/geometry.types`): the renderer reads none of them off the engine's index (lint:
+    `house/facts-geometry`), and its step animation takes nothing of `NetworkEngine` (lint). One rule frames track
+    (`NetworkIndex.extentOf`): the network's extent is the box round its track as shown, a plan's built on it included,
+    where it was the stations' (the explorer opens, fits and draws its minimap round it: up to about 250 m wider in five
+    cities today, 300 m with a plan), and its centre, which a growth on an empty map starts nearest, the middle of it;
+    the landing pictures frame today's track by it (the sketch's `extent`: every picture as it was); the thumbnail asks
+    the facts for the extent, so it frames no line the explorer opens without (London's). A point along a polyline, one
+    way or either, is written once, in `utils` (`pointAt`, `pointFrom`, `sliceFrom`), the parser's copy and the
+    renderer's and engine's four gone. Every history and plan of every city, replayed frame by frame in both views,
+    draws as it did, but where a growth on an empty map, or a line's return whole, starts from the end nearer the new
+    centre: Dnipro's first line and its whole-line spells, Tyne and Wear's returns of 30 January 2022, and a new line of
+    a plan in Bratislava, Kraków and Glasgow. **Done.**
 14. The facts the site and the video work out move in: since when, the opening year, other lines at a stop, a line's
     status, what a plan adds, the insights (perhaps two pull requests).
 15. The parser normalises (dates, defaults, hidden lines) and gives segments their ids from their stations; the four

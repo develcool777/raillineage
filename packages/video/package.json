@@ -29,10 +29,10 @@
     "@huggingface/transformers": "^3.8.1",
     "@raillineage/utils": "workspace:*",
     "@raillineage/parser": "workspace:*",
+    "@raillineage/engine": "workspace:*",
     "kokoro-js": "^1.2.1"
   },
   "devDependencies": {
-    "@raillineage/engine": "workspace:*",
     "playwright-core": "^1.66.0",
     "vitest": "^5.1.2"
   }

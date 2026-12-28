@@ -91,8 +91,8 @@ export class FrameRenderer {
    * @returns The render state.
    */
   public renderState(): RenderState {
-    const { index, timeline, player, baseColor } = this.parts;
-    return { index, timeline, cursor: player.cursor, base: player.base, baseColor };
+    const { facts, index, timeline, player, baseColor } = this.parts;
+    return { geometry: facts, index, timeline, cursor: player.cursor, base: player.base, baseColor };
   }
 
   /**

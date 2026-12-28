@@ -32,9 +32,9 @@ const servedBy = (lines: string[], more: Partial<SceneStation> = {}): SceneStati
 describe('NetworkSnapshotUtils', () => {
   describe('buildNetworkSnapshot', () => {
     const playback = playbackOf(tinyNetwork());
-    const { index } = playback;
+    const { facts } = playback;
     const state = renderStateOf(playback);
-    const [aToB, bToC, cToD] = index.segments;
+    const [aToB, bToC, cToD] = [0, 1, 2].map(facts.trackOf);
     /**
      * A scene made features of, as a frame makes them.
      *
@@ -121,7 +121,7 @@ describe('NetworkSnapshotUtils', () => {
     test('puts a station gone for good where it stands, with the line that called there', () => {
       const snapshot = featuresOf({ gone: [{ station: stationId('d'), line: { id: lineId('red') } }] });
       expect(snapshot.goneStations.features.map(({ geometry, properties }) => [geometry.coordinates, properties])).toEqual([
-        [index.coordOf(stationId('d')), { id: 'd', line: 'red' }],
+        [facts.coordinateOf(stationId('d')), { id: 'd', line: 'red' }],
       ]);
     });
 
@@ -139,7 +139,7 @@ describe('NetworkSnapshotUtils', () => {
     test("links each of the scene's transfers, no line's, and its stations as linked", () => {
       const snapshot = featuresOf({ transfers: [[stationId('a'), stationId('d')]] });
       expect(snapshot.transfers.features.map(({ geometry, properties }) => [geometry.coordinates, properties.line])).toEqual([
-        [[index.coordOf(stationId('a')), index.coordOf(stationId('d'))], ''],
+        [[facts.coordinateOf(stationId('a')), facts.coordinateOf(stationId('d'))], ''],
       ]);
       expect([...snapshot.linked]).toEqual(['a', 'd']);
     });
@@ -157,7 +157,7 @@ describe('NetworkSnapshotUtils', () => {
       }).toEqual({
         paused: ['blue'],
         pills: ['closed until 1945-01-01'],
-        badges: [index.coordOf(stationId('b'))],
+        badges: [facts.coordinateOf(stationId('b'))],
         statuses: { b: 'Blue away until 1945-01-01' },
         interchanges: true,
       });

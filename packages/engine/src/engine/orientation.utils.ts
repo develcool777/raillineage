@@ -1,7 +1,9 @@
 import type { StationId } from '@raillineage/parser/network.types';
 import { pushTo } from '@raillineage/utils/collection.utils';
+import { pointFrom } from '@raillineage/utils/geometry.utils';
 import { required } from '@raillineage/utils/required.utils';
-import type { TrackSegment, Travel } from './engine.types';
+import type { Travel } from '../facts/geometry.types';
+import type { TrackSegment } from './engine.types';
 import type { Chain, ChainLink } from './orientation.types';
 
 /**
@@ -83,9 +85,9 @@ const buildChains = (segments: TrackSegment[], segmentsAt: Map<StationId, TrackS
 const headsEast = (chain: Chain): boolean => {
   const first = required(chain.segments[0], 'segment of a chain');
   const last = required(chain.segments.at(-1), 'segment of a chain');
-  const start = (first.travel === 1 ? first.segment.coordinates : first.segment.reversedCoordinates)[0];
-  const end = (last.travel === 1 ? last.segment.reversedCoordinates : last.segment.coordinates)[0];
-  return (end?.[0] ?? 0) >= (start?.[0] ?? 0);
+  const [startLongitude] = pointFrom(first.segment, first.travel === 1, 0);
+  const [endLongitude] = pointFrom(last.segment, last.travel === -1, 0);
+  return endLongitude >= startLongitude;
 };
 
 /**

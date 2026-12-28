@@ -56,10 +56,10 @@ describe('TransitMapUtils', () => {
      * @returns The seconds.
      */
     const changesSeconds = (facts: NetworkFacts, view: ViewMode) => {
-      const { index, timeline } = engineOf(facts);
+      const { timeline } = engineOf(facts);
       let seconds = 0;
       for (const step of timeline.steps) {
-        const animation = new StepAnimation(facts.changeOnMap(step.index), { index, view });
+        const animation = new StepAnimation(facts.changeOnMap(step.index), { geometry: facts, view });
         seconds += FREE_CAMERA_PRE_SECONDS + animation.drawSeconds + animation.holdSeconds;
       }
       return seconds;
@@ -91,8 +91,8 @@ describe('TransitMapUtils', () => {
      */
     const animationsOf = (view: ViewMode) => {
       const facts = asBuilt();
-      const { index, timeline } = engineOf(facts);
-      return timeline.steps.map(step => new StepAnimation(facts.changeOnMap(step.index), { index, view }));
+      const { timeline } = engineOf(facts);
+      return timeline.steps.map(step => new StepAnimation(facts.changeOnMap(step.index), { geometry: facts, view }));
     };
 
     test("following, each change waits for the camera to get there: flat, a framing at least the camera's beat", () => {

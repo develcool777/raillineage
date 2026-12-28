@@ -1,8 +1,7 @@
-import type { TrackSegment } from '@raillineage/engine/engine.types';
+import type { SegmentTrack } from '@raillineage/engine/geometry.types';
 import type { TrainLeg, TrainPlace } from '@raillineage/engine/trains.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
-import { sliceAlong } from '@raillineage/utils/geometry.utils';
-import { required } from '@raillineage/utils/required.utils';
+import { pointAt } from '@raillineage/utils/geometry.utils';
 import type { Mover } from '../motion/motion.types';
 import type { RenderState, SideBySide } from './style.types';
 import { offsetFor, resolveLine } from './style.utils';
@@ -16,10 +15,9 @@ import { TRAIN_LENGTH_KM } from './trains.constants';
  * @param toKm - Where it ends.
  * @returns The stretch's points.
  */
-export const stretchOf = ({ coordinates, distances }: TrackSegment, fromKm: number, toKm: number): LngLat[] => {
+export const stretchOf = ({ coordinates, distances }: Pick<SegmentTrack, 'coordinates' | 'distances'>, fromKm: number, toKm: number): LngLat[] => {
   const inside = coordinates.filter((_point, place) => (distances[place] ?? 0) > fromKm && (distances[place] ?? 0) < toKm);
-  const edge = (km: number): LngLat => required(sliceAlong(coordinates, distances, km).at(-1), 'a segment is never empty');
-  return [edge(fromKm), ...inside, edge(toKm)];
+  return [pointAt(coordinates, distances, fromKm), ...inside, pointAt(coordinates, distances, toKm)];
 };
 
 /**

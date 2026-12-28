@@ -1,6 +1,17 @@
 import { describe, expect, test } from 'vitest';
-import type { LngLat } from '../../src/geometry.types';
-import { boundsOf, cumulativeDistances, distanceKm, latitudeOf, mercatorY, offsetKm, sliceAlong, turnDegrees } from '../../src/geometry.utils';
+import type { LngLat, MeasuredPolyline } from '../../src/geometry.types';
+import {
+  boundsOf,
+  cumulativeDistances,
+  distanceKm,
+  latitudeOf,
+  mercatorY,
+  offsetKm,
+  pointFrom,
+  sliceAlong,
+  sliceFrom,
+  turnDegrees,
+} from '../../src/geometry.utils';
 
 /** Km in a degree of longitude on the equator, where these tracks run. */
 const KM_PER_DEGREE = 111.32;
@@ -19,6 +30,14 @@ const TRACK: LngLat[] = [
  * @returns Them rounded, `-0` as `0`.
  */
 const rounded = (points: LngLat[]): LngLat[] => points.map(([longitude, latitude]) => [Number(longitude.toFixed(6)) + 0, Number(latitude.toFixed(6)) + 0]);
+
+/** The track, measured both ways, as a segment's is. */
+const MEASURED: MeasuredPolyline = {
+  coordinates: TRACK,
+  distances: cumulativeDistances(TRACK),
+  reversedCoordinates: TRACK.toReversed(),
+  reversedDistances: cumulativeDistances(TRACK.toReversed()),
+};
 
 describe('GeometryUtils', () => {
   describe('turnDegrees', () => {
@@ -101,6 +120,35 @@ describe('GeometryUtils', () => {
         [0, 0],
         [0, 0.01],
       ]);
+    });
+  });
+
+  describe('sliceFrom', () => {
+    test('slices from its first point as `sliceAlong` does', () => {
+      expect(sliceFrom(MEASURED, true, 0.02 * KM_PER_DEGREE)).toEqual(sliceAlong(TRACK, MEASURED.distances, 0.02 * KM_PER_DEGREE));
+    });
+
+    test('slices from its last point back, its points in reverse', () => {
+      expect(rounded(sliceFrom(MEASURED, false, 0.025 * KM_PER_DEGREE))).toEqual([
+        [0.03, 0],
+        [0.01, 0],
+        [0.005, 0],
+      ]);
+      expect(sliceFrom(MEASURED, false, 100)).toEqual(TRACK.toReversed());
+    });
+  });
+
+  describe('pointFrom', () => {
+    test('finds the point as far along from either end', () => {
+      expect(rounded([pointFrom(MEASURED, true, 0.02 * KM_PER_DEGREE)])).toEqual([[0.02, 0]]);
+      expect(rounded([pointFrom(MEASURED, false, 0.02 * KM_PER_DEGREE)])).toEqual([[0.01, 0]]);
+    });
+
+    test('stays on the end it is taken from at 0 and before, and on the other at its length and past it', () => {
+      expect(pointFrom(MEASURED, true, 0)).toEqual([0, 0]);
+      expect(pointFrom(MEASURED, false, -1)).toEqual([0.03, 0]);
+      expect(pointFrom(MEASURED, true, MEASURED.distances.at(-1)!)).toEqual([0.03, 0]);
+      expect(pointFrom(MEASURED, false, 100)).toEqual([0, 0]);
     });
   });
 

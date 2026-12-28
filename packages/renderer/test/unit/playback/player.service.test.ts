@@ -96,11 +96,10 @@ describe('Player', () => {
 
   test('builds the change playing again as the map is now seen, as far through each phase as it was', () => {
     const facts = playbackOf(tinyNetwork()).facts;
-    const { index } = engineOf(facts);
     let view: ViewMode = '2d';
     const player = new Player(
       engineOf(facts),
-      step => new StepAnimation(facts.changeOnMap(step.index), { index, view }),
+      step => new StepAnimation(facts.changeOnMap(step.index), { geometry: facts, view }),
       () => ({ speed: 1 }),
     );
     player.seek(facts.playheads.on(toTimestamp('1905-01-01')));
@@ -208,12 +207,11 @@ describe('Player', () => {
 
   test('plays faster at a higher speed, read as it runs, and not at all while paused', () => {
     const { facts } = playbackOf(tinyNetwork());
-    const { index } = engineOf(facts);
     const settings = { speed: 1 };
     const playerAt = (date: string) => {
       const player = new Player(
         engineOf(facts),
-        step => new StepAnimation(facts.changeOnMap(step.index), { index, view: '2d' }),
+        step => new StepAnimation(facts.changeOnMap(step.index), { geometry: facts, view: '2d' }),
         () => settings,
       );
       player.seek(facts.playheads.on(toTimestamp(date)));

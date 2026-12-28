@@ -35,8 +35,8 @@ export class Minimap {
   private palette: Palette;
   /** The latest data for each source, until the style has loaded and the next update is due. */
   private readonly pending = new Map<string, object>();
-  /** What it frames: the network's bounds. */
-  private bounds: Bounds;
+  /** What it frames: the network's extent; `null` for nothing. */
+  private extent: Bounds | null;
   /** The frame that last sent what was waiting, ms. */
   private flushedAt = -Infinity;
   /** A change is on it, or on its way: an empty drawing then clears it. */
@@ -47,15 +47,14 @@ export class Minimap {
   private readonly main: MapLibreMap;
 
   public constructor(options: MinimapOptions) {
-    const { container, main, createMap, style, bounds, palette } = options;
+    const { container, main, createMap, style, extent, palette } = options;
     this.palette = palette;
-    this.bounds = bounds;
+    this.extent = extent;
     this.main = main;
     this.map = createMap({
       container,
       style,
-      bounds,
-      fitBoundsOptions: { padding: MINIMAP_PADDING },
+      ...(extent && { bounds: extent, fitBoundsOptions: { padding: MINIMAP_PADDING } }),
       interactive: false,
       attributionControl: false,
     });
@@ -71,7 +70,7 @@ export class Minimap {
     this.resizeObserver = new ResizeObserver(() => {
       if (container.clientWidth === 0 || container.clientHeight === 0) return;
       this.map.resize();
-      this.map.fitBounds(this.bounds, { padding: MINIMAP_PADDING, animate: false });
+      this.fit();
     });
     this.resizeObserver.observe(container);
     this.placeViewport();
@@ -85,11 +84,11 @@ export class Minimap {
   /**
    * Frames another network: the same city with a plan, or without.
    *
-   * @param bounds - Its bounds.
+   * @param extent - Its extent (`NetworkFacts.extent`); `null` for one with no track.
    */
-  public frame(bounds: Bounds): void {
-    this.bounds = bounds;
-    this.map.fitBounds(bounds, { padding: MINIMAP_PADDING, animate: false });
+  public frame(extent: Bounds | null): void {
+    this.extent = extent;
+    this.fit();
   }
 
   /**
@@ -143,6 +142,11 @@ export class Minimap {
     this.resizeObserver.disconnect();
     this.box.remove();
     this.map.remove();
+  }
+
+  /** Fits what it frames in view: a network with no track leaves it where it is. */
+  private fit(): void {
+    if (this.extent) this.map.fitBounds(this.extent, { padding: MINIMAP_PADDING, animate: false });
   }
 
   /** Puts the box over the main camera's view, as the minimap projects it. */

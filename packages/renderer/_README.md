@@ -224,8 +224,10 @@ play is a row of `CHANGE_PLAYS` (ridden or not, its times: one ridden takes its 
 What the change does is the facts' (`NetworkFacts.changeOnMap`, a `ChangeOnMap`): the stretch its front runs, its
 segments, the way a camera follows, its stations and stops, the lines it brings, the transfers it links; a station's
 lines, or whether it stays served; lines' track as they take their own colour. The player builds each animation from
-it (`playerOf`) and keeps the step it plays; the animation times it and draws it, taking of `NetworkEngine` only where
-the track runs (ESLint).
+it (`playerOf`) and keeps the step it plays; the animation times it and draws it, taking nothing of `NetworkEngine`
+(ESLint). Where things are, the renderer asks of the facts, by the ids every answer names them by (`NetworkGeometry`:
+`facts.coordinateOf`, `trackOf`, `extent`), never the engine's index (`house/facts-geometry`); a network with no track
+has nothing to frame, and the map, the minimap and a fit leave the camera where it is.
 
 ## Limits
 

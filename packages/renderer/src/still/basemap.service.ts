@@ -1,4 +1,3 @@
-import { boundsOf } from '@raillineage/utils/geometry.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { type GeoJSONSource, type LineLayerSpecification, Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl';
 import { recolorBasemap } from '../layers/basemap.utils';
@@ -112,10 +111,8 @@ export class BasemapStill {
     await this.loaded;
     Object.assign(this.container.style, { width: `${request.width}px`, height: `${request.height}px` });
     this.map.resize();
-    const { points, padding, maxZoom } = request;
-    this.map.jumpTo(
-      required(this.map.cameraForBounds(required(boundsOf(points) ?? undefined, 'points to frame'), { padding, maxZoom }), 'a view of the points'),
-    );
+    const { bounds, padding, maxZoom } = request;
+    this.map.jumpTo(required(this.map.cameraForBounds(bounds, { padding, maxZoom }), 'a view of the box'));
     this.drawTrack(request.track ?? []);
     await this.settled();
     return this.map.getCanvas().toDataURL(request.format ?? STILL_FORMAT, STILL_QUALITY);
