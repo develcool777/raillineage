@@ -108,15 +108,23 @@ export class FactsAt {
   }
 
   /**
-   * The lines to be had at each station on the map, as the map draws it (`linesAt`): those calling
-   * there and those away from it for a spell, then, while it is served, those at the served stations it
-   * has a transfer to, each once, as drawn; a line's diagram marks where it meets another.
+   * The network's heart at the moment: the station with the most lines to be had (`linesAt`: those
+   * calling there and those away from it for a spell, then, while it is served, those a transfer away),
+   * of those that tie the first the scene lists, as the track reaches them.
    *
-   * @returns Each station's lines.
+   * @returns The station; `null` for a moment with none on the map.
    */
-  public interchanges(): Map<StationId, NamedLine[]> {
+  public heart(): StationId | null {
     const { stations } = this.sceneAt({ cursor: this.moment.cursor, stepping: false });
-    return new Map([...stations.keys()].map(station => [station, linesAt(this.index, stations, station).map(line => this.index.namedLine(line))] as const));
+    let heart: StationId | null = null;
+    let most = 0;
+    for (const station of stations.keys()) {
+      const lines = linesAt(this.index, stations, station).length;
+      if (lines <= most) continue;
+      heart = station;
+      most = lines;
+    }
+    return heart;
   }
 
   /**
@@ -306,8 +314,8 @@ export class FactsAt {
   }
 
   /**
-   * The other lines to be had at a line's stops, by the one rule of an interchange (`linesAt`), as the
-   * moment's `interchanges` has them: a stop on the line alone left out.
+   * The other lines to be had at a line's stops, by the one rule of an interchange (`linesAt`), which the
+   * heart is found by too: a stop on the line alone left out.
    *
    * @param line - The line, as drawn.
    * @param stops - Its stops.

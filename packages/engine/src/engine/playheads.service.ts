@@ -88,6 +88,17 @@ export class Playheads {
   }
 
   /**
+   * Where a plan is laid on the network: every dated change done and what is closed with no return dated
+   * back (`Timeline.laidCount`), its own changes to come, the clock at the end of the range; with no plan,
+   * the end. What a plan adds is counted from here (`PlanFacts`).
+   *
+   * @returns The playhead.
+   */
+  public laid(): Playhead {
+    return this.hold({ cursor: this.timeline.laidCount, time: this.range.end, progress: 0 });
+  }
+
+  /**
    * How far a change has been drawn, in hundredths: the one place its progress is rounded.
    *
    * @param progress - How far, 0 to 1.

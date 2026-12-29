@@ -1,11 +1,12 @@
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
-import type { ChangeInfo, PlanInfo } from '@raillineage/engine/facts.types';
+import type { PlanInfo } from '@raillineage/engine/facts.types';
 import { AROUND_TINY } from '@raillineage/engine/testing/boundaries';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { PlanStatus } from '@raillineage/parser/network.types';
-import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
+import { lineId, planId } from '@raillineage/parser/testing/ids';
 import { playbackSeconds } from '@raillineage/renderer/transitMap.utils';
+import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { INSIGHTS_COLUMN_VW } from '~/features/video/insights/insights.constants';
 import {
@@ -24,7 +25,6 @@ import {
 import {
   historySpan,
   historySpeedOf,
-  openingStationOf,
   pageStateOf,
   sceneEnded,
   sceneMsOf,
@@ -43,14 +43,6 @@ import {
   videoSetupAddressOf,
 } from '~/features/video/video.utils';
 import { narrationOf, spokenSpanOf } from '~/features/video/voice/voice.utils';
-
-/**
- * A change on a date, or a planned one.
- *
- * @param date - Its date, or `null` for a planned change.
- * @returns The change.
- */
-const changeOn = (date: string | null) => ({ time: date === null ? null : Date.parse(date) }) as ChangeInfo;
 
 /**
  * A plan of a status, as the network gives it.
@@ -154,17 +146,6 @@ describe('VideoUtils', () => {
     });
   });
 
-  describe('openingStationOf', () => {
-    test('opens close in on the station most lines call at as the network ends, the first of those that tie', () => {
-      expect(openingStationOf(NetworkFacts.create(tinyNetwork(), { hidden: [lineId('pink')] }))).toBe(stationId('c'));
-      expect(openingStationOf(NetworkFacts.create(tinyNetwork()))).toBe(stationId('a'));
-    });
-
-    test('opens on none for a network with no station', () => {
-      expect(openingStationOf(NetworkFacts.create(tinyNetwork(), { hidden: [lineId('red'), lineId('pink'), lineId('green')] }))).toBeNull();
-    });
-  });
-
   describe('sceneEnded', () => {
     const silent = narrationOf([], {});
 
@@ -222,13 +203,15 @@ describe('VideoUtils', () => {
   });
 
   describe('historySpan', () => {
-    test("spans its first change's year to its last's, leaving planned changes out", () => {
-      expect(historySpan([changeOn('1960-11-06'), changeOn('1976-12-17'), changeOn('2023-01-01'), changeOn(null)])).toBe('1960 – 2023');
+    test("spans the year the network opened to its last change's, a plan built on it left out", () => {
+      expect(historySpan({ from: toTimestamp('1960-11-06'), to: toTimestamp('2023-01-01') })).toBe('1960 – 2023');
+      // The tiny network's first line opened in 1900, a year after its history starts; pink became a line of its own last.
+      expect(historySpan(NetworkFacts.create(tinyNetwork(), { plan: planId('extension') }).span())).toBe('1900 – 1990');
     });
 
-    test('names the one year of a history in one year, and nothing for none', () => {
-      expect(historySpan([changeOn('1960-11-06'), changeOn('1960-12-01')])).toBe('1960');
-      expect(historySpan([changeOn(null)])).toBe('');
+    test('names the one year of a history in one year, and nothing for a network never built', () => {
+      expect(historySpan({ from: toTimestamp('1960-11-06'), to: toTimestamp('1960-12-01') })).toBe('1960');
+      expect(historySpan(null)).toBe('');
     });
   });
 

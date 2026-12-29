@@ -150,20 +150,22 @@ describe('Every city', () => {
     expect(lineSplits(network)).toEqual(SPLITS[id] ?? []);
   });
 
-  test.each(PLANS)('$id builds its $plan plan, opening the stations its card counts', ({ network, plan }) => {
-    const built = factsOf(network, plan);
-    // From its own first change: before it, a plan brings back what is closed with no return dated.
-    const first = required(
-      built.changes().find(change => change.time === null && (change.kind === 'open' || change.kind === 'infill')),
-      "the plan's first change",
-    );
-    const added = built.asOf(built.playheads.end()).stats().stations - built.asOf(built.playheads.before(first.index)).stats().stations;
-    expect(
-      factsOf(network)
-        .plans()
-        .find(each => each.id === plan)?.facts.stations,
-    ).toBe(added);
-  });
+  test.each(PLANS)(
+    '$id builds its $plan plan, the map growing by what its card says it adds, from the plan laid on the network to built',
+    ({ network, plan }) => {
+      const built = factsOf(network, plan);
+      const laid = built.asOf(built.playheads.laid()).stats();
+      const rest = built.asOf(built.playheads.rest()).stats();
+      const card = required(
+        factsOf(network)
+          .plans()
+          .find(each => each.id === plan),
+        'its card',
+      ).facts;
+      expect(card.stations).toBe(rest.stations - laid.stations);
+      expect(card.km).toBeCloseTo(rest.km - laid.km, 6);
+    },
+  );
 
   test.each(SHOWN)(
     '$id $shown runs trains as a real line does: as far apart as signals keep them on shared track, never doubling back, and some in sight',

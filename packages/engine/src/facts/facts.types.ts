@@ -359,6 +359,9 @@ export type DecadeOpenings = { decade: number; stations: number };
 /** The network year by year, how many stations opened in each decade, and the decade most did; `null` for a network never built. Plans have no date and are not in it. */
 export type NetworkGrowth = { years: YearStats[]; decades: DecadeOpenings[]; busiest: DecadeOpenings | null };
 
+/** The days a network's history spans, as UTC timestamps: the day it opened, and its last dated change's. */
+export type HistorySpan = { from: number; to: number };
+
 /** The network's records on the date shown, each list longest or oldest first. */
 export type NetworkRecords = {
   /** The stations open longest, by the day each opened (`StationInfo.opened`), with its year. */
@@ -382,7 +385,10 @@ export type LineDirection = {
   next: StopToward | null;
 };
 
-/** What a plan would add to its network, for its card. */
+/**
+ * What a plan would add to its network, for its card: what the map grows by from the plan laid on the
+ * network (`Playheads.laid`: every dated change done, what is closed with no return dated back) to built.
+ */
 export type PlanFacts = {
   /** Its new stations. */
   stations: number;

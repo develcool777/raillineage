@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest';
 import { engineOf } from '../../../src/engine/engine.utils';
 import { NetworkFacts } from '../../../src/facts/facts.service';
 import { hiddenNetwork } from '../../support/factories/hiddenNetwork.utils';
-import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
+import { awayWithNoReturn, tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 import { factsOf } from '../../support/facts.utils';
 
 /** Today, as the tests' facts have it. */
@@ -106,6 +106,25 @@ describe('Playheads', () => {
     expect(history.isRest(history.on(toTimestamp('2025-06-01')))).toBe(false);
     expect([planned.isToday(planned.today()), planned.isRest(planned.today())]).toEqual([true, false]);
     expect(history.isToday({ ...history.today(), progress: 0.5 })).toBe(false);
+  });
+
+  test('lays a plan on the network with every dated change done and what has no return dated back, its own changes to come; with none, at the end', () => {
+    const facts = factsOf(awayWithNoReturn(), planId('extension'));
+    const { timeline } = engineOf(facts);
+    const laid = facts.playheads.laid();
+    expect(laid).toEqual({ cursor: timeline.laidCount, time: facts.range.end, progress: 0 });
+    // Red back on B – D, then the plan's own changes.
+    expect(
+      facts
+        .changes()
+        .slice(timeline.datedCount, laid.cursor)
+        .map(change => change.kind),
+    ).toEqual(['resume']);
+    expect(facts.changes()[laid.cursor]).toMatchObject({ kind: 'open', time: null });
+    const planned = factsOf(tinyNetwork(), planId('extension'));
+    expect(planned.playheads.laid().cursor).toBe(engineOf(planned).timeline.datedCount);
+    const history = factsOf(tinyNetwork()).playheads;
+    expect(history.laid()).toEqual(history.end());
   });
 
   test('is in a plan once a planned change is done, or being drawn, and never in a network without one', () => {

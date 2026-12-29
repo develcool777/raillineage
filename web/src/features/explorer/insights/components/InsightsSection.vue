@@ -2,7 +2,7 @@
   <div class="flex flex-col gap-6 px-4 pt-3 pb-6">
     <!-- A network never built has only plans: no years, no records worth reading. -->
     <UEmpty
-      v-if="!growth || !hasHistory"
+      v-if="!growth"
       icon="i-lucide-chart-no-axes-column"
       title="Never built"
       description="This metro exists only on paper, so it has no history to chart yet. See what was planned under Plans." />
@@ -69,10 +69,8 @@
   import type { StationNamer } from '~/utils/stationNames.types';
 
   const props = defineProps<{
-    /** The network year by year; `null` until the map is mounted. */
+    /** The network year by year; `null` for one never built, which has only its plans, and until the map is mounted. */
     growth: NetworkGrowth | null;
-    /** Whether some year has a station on the map: one never built has only its plans. */
-    hasHistory: boolean;
     /** Its records on the date shown. */
     records: NetworkRecords | null;
     /** How stations are named. */

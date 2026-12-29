@@ -16,7 +16,7 @@ import { instrumentOf, toneOf } from '~/features/video/sound/sound.utils';
 import { END_HOLD_MS, FINALE_RISE_MS, OPENING_REVEAL_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
 import { useVideoStore } from '~/features/video/video.store';
 import type { VideoSize } from '~/features/video/video.types';
-import { historySpeedOf, openingStationOf } from '~/features/video/video.utils';
+import { historySpeedOf } from '~/features/video/video.utils';
 import { NARRATION_GAPS, VOICE_ROUTE } from '~/features/video/voice/voice.constants';
 
 /** How long each scene that moves on by itself shows, ms. */
@@ -60,11 +60,23 @@ describe('VideoStore', () => {
     expect(store.pageState).toBe('ready');
     expect(store.boundary).toEqual(AROUND_TINY);
     expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '3d' });
-    const heart = store.facts && openingStationOf(store.facts);
-    expect(heart).not.toBeNull();
+    const end = required(store.facts?.playheads.end(), 'the network');
+    const heart = store.facts?.asOf(end).heart();
+    expect(heart).toBe('a');
+    expect(commands.filter(command => command.name !== 'update')).toEqual([
+      { name: 'seek', args: [end] },
+      { name: 'closeUp', args: [heart, 0] },
+    ]);
+  });
+
+  test('opens on the whole network, at once, where it ends with no station on the map', async () => {
+    const network = tinyNetwork();
+    // Every line closed by 1999.
+    for (const segment of network.segments) for (const line of Object.values(segment.lines)) line.close ??= '1999-01-01';
+    const { store, commands } = await readyVideo(network);
     expect(commands.filter(command => command.name !== 'update')).toEqual([
       { name: 'seek', args: [store.facts?.playheads.end()] },
-      { name: 'closeUp', args: [heart, 0] },
+      { name: 'fitNetwork', args: [0] },
     ]);
   });
 
@@ -76,7 +88,7 @@ describe('VideoStore', () => {
     expect(laid?.plan).toBe(named);
     expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '3d' });
     expect(commands.find(command => command.name === 'seek')).toEqual({ name: 'seek', args: [laid?.playheads.end()] });
-    expect(commands.at(-1)).toEqual({ name: 'closeUp', args: [laid && openingStationOf(laid), 0] });
+    expect(commands.at(-1)).toEqual({ name: 'closeUp', args: [laid?.asOf(laid.playheads.end()).heart(), 0] });
     store.START();
     expect(store.scene).toBe('title');
     expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '2d' });

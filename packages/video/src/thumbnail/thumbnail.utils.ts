@@ -59,20 +59,42 @@ export const thumbnailOf = (args: string[], cwd: string): Thumbnail => {
 const YEAR_IN_NAME = /\b(\d{4})\b/;
 
 /**
- * A thumbnail's words, the city's own where none was given: the network's name for the title, and for
- * the year the one in the plan's name, or, with no plan, the year the network opened.
+ * What a thumbnail shows: the city's network, with the plan asked for built on it, its facts what its
+ * words come from; and the box it frames, the network's extent as its facts frame the explorer's map
+ * (`NetworkFacts.extent`), without the lines the explorer opens without.
  *
  * @param network - The city's network.
- * @param plan - The plan shown, by id; `null` for the network today.
+ * @param plan - One of its plans, by id; `null` for the network today.
+ * @returns Its facts, and the box round its track.
+ * @throws {Error} For a plan the city does not have, or a network with no track to frame.
+ */
+export const thumbnailNetworkOf = (network: Network, plan: string | null): { facts: NetworkFacts; extent: Bounds } => {
+  if (plan !== null && !isPlanIn(network, plan)) {
+    const plans = keysOf(network.plans ?? {});
+    const which = plans.length > 0 ? `its plans are ${plans.join(', ')}` : 'it has none';
+    throw new Error(`no plan ${plan} here: ${which}`);
+  }
+  const facts = NetworkFacts.create(network, plan === null ? {} : { plan });
+  if (!facts.extent) throw new Error('no track to frame: a network never built shows only with one of its plans (--plan)');
+  return { facts, extent: facts.extent };
+};
+
+/**
+ * A thumbnail's words, the city's own where none was given, each its facts': the network's name for the
+ * title (`NetworkSummary`), and for the year the one in the plan's name, or, with no plan, the year the
+ * network opened.
+ *
+ * @param facts - The network shown, the plan built on it if there is one (`thumbnailNetworkOf`).
  * @param asked - The words given, each `null` for the city's own.
  * @returns The words: the title always, the year if there is one, the hook if one was given.
  */
-export const wordsOf = (network: Network, plan: string | null, asked: ThumbnailWords): ThumbnailWords => {
-  const [brand] = Object.values(network.networks);
-  const planName = plan !== null && isPlanIn(network, plan) ? network.plans?.[plan]?.name : undefined;
-  const ownYear = plan === null ? network.meta.start.slice(0, 4) : (YEAR_IN_NAME.exec(planName ?? '')?.[1] ?? null);
+export const wordsOf = (facts: NetworkFacts, asked: ThumbnailWords): ThumbnailWords => {
+  const { name, networks, openedYear } = facts.summary();
+  const plan = facts.plans().find(each => each.id === facts.plan);
+  const opened = openedYear === null ? null : String(openedYear);
+  const ownYear = plan ? (YEAR_IN_NAME.exec(plan.name)?.[1] ?? null) : opened;
   return {
-    title: (asked.title ?? brand?.name ?? `${network.meta.city} Metro`).toUpperCase(),
+    title: (asked.title ?? networks[0] ?? `${name} Metro`).toUpperCase(),
     year: asked.year ?? ownYear,
     hook: asked.hook,
   };
@@ -129,26 +151,6 @@ export const wordsLayerOf = (words: ThumbnailWords, page: PageSize): string => {
 };
 
 /**
- * What a thumbnail frames: the network's extent as its facts frame the explorer's map (`NetworkFacts.extent`),
- * with the plan built on it if one is asked for, and without the lines the explorer opens without.
- *
- * @param network - The city's network.
- * @param plan - One of its plans, by id; `null` for the network today.
- * @returns The box round its track.
- * @throws {Error} For a plan the city does not have, or a network with no track to frame.
- */
-export const networkExtentOf = (network: Network, plan: string | null): Bounds => {
-  if (plan !== null && !isPlanIn(network, plan)) {
-    const plans = keysOf(network.plans ?? {});
-    const which = plans.length > 0 ? `its plans are ${plans.join(', ')}` : 'it has none';
-    throw new Error(`no plan ${plan} here: ${which}`);
-  }
-  const { extent } = NetworkFacts.create(network, plan === null ? {} : { plan });
-  if (!extent) throw new Error('no track to frame: a network never built shows only with one of its plans (--plan)');
-  return extent;
-};
-
-/**
  * A point on MapLibre's world at zoom 0 (Web Mercator, `WORLD_SIZE` pixels across).
  *
  * @param point - The point.
@@ -174,7 +176,7 @@ const pointOf = ([x, y]: [number, number]): LngLat => [
  * Where the map looks so that a box fills a part of the page, whole: as deep as both its width and its
  * height fit it, and centred on it.
  *
- * @param extent - The box: the network's (`networkExtentOf`).
+ * @param extent - The box: the network's (`thumbnailNetworkOf`).
  * @param page - The page's size.
  * @param area - The part of it the box fills.
  * @returns The map's zoom and centre.

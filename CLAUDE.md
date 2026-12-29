@@ -31,7 +31,7 @@ camera will look at into Chrome's own cache; it knows a page by its handle alone
 when it is over, and says a frame is drawn, the map answering: the tiles in view, never motion, which
 stands still with the clock; what a video shows stays in `web`; `pnpm video:thumbnail <city> [--plan <id>]`
 takes a video's thumbnail, the explorer map only at 4K with its words over it, the network framed by its
-facts' extent (`NetworkFacts.extent`, read from `data/` through the parser), the one thing `video` asks of a city; `pnpm video:youtube-check <video>` makes a recording's copy as
+facts' extent (`NetworkFacts.extent`, read from `data/` through the parser), its words the facts' too (the network's name, the year it opened: `NetworkFacts.summary`), what `video` asks of a city; `pnpm video:youtube-check <video>` makes a recording's copy as
 YouTube streams it at 1080p and scores each frame against it, so a change to how a video looks is measured;
 `pnpm video:say "<sentence>"` says a sentence in the videos' voice, Kokoro run locally, as a recording says a page's
 sentences, each kept by its words in `.cache/voice/`) and `web` (the app: the Nuxt 4 + Nuxt UI

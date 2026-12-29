@@ -10,9 +10,9 @@ import {
   bareStyleOf,
   fittingSizeOf,
   framingOf,
-  networkExtentOf,
   pagePixelOf,
   thumbnailAddressOf,
+  thumbnailNetworkOf,
   thumbnailOf,
   wordsLayerOf,
   wordsOf,
@@ -79,13 +79,14 @@ describe('ThumbnailUtils', () => {
       const named = planOnlyNetwork();
       // Its first plan named with a year, as a city's long-range plan often is.
       Object.assign(Object.values(named.plans ?? {})[0] ?? {}, { name: 'Test 2070' });
-      expect(wordsOf(named, 'first', NONE)).toEqual({ title: 'METRO', year: '2070', hook: null });
-      expect(wordsOf(planOnlyNetwork(), 'second', NONE)).toEqual({ title: 'METRO', year: null, hook: null });
-      expect(wordsOf(tinyNetwork(), null, NONE)).toMatchObject({ year: tinyNetwork().meta.start.slice(0, 4) });
+      expect(wordsOf(thumbnailNetworkOf(named, 'first').facts, NONE)).toEqual({ title: 'METRO', year: '2070', hook: null });
+      expect(wordsOf(thumbnailNetworkOf(planOnlyNetwork(), 'second').facts, NONE)).toEqual({ title: 'METRO', year: null, hook: null });
+      // Its first line opened in 1900, the year after its history starts.
+      expect(wordsOf(thumbnailNetworkOf(tinyNetwork(), null).facts, NONE)).toMatchObject({ year: '1900' });
     });
 
     test('takes the words given over its own', () => {
-      expect(wordsOf(planOnlyNetwork(), 'first', { title: 'Test subway', year: '2099', hook: 'WHAT IF?' })).toEqual({
+      expect(wordsOf(thumbnailNetworkOf(planOnlyNetwork(), 'first').facts, { title: 'Test subway', year: '2099', hook: 'WHAT IF?' })).toEqual({
         title: 'TEST SUBWAY',
         year: '2099',
         hook: 'WHAT IF?',
@@ -116,30 +117,35 @@ describe('ThumbnailUtils', () => {
     });
   });
 
-  describe('networkExtentOf', () => {
+  describe('thumbnailNetworkOf', () => {
     test('frames the box round the track the explorer opens on, without the lines it opens without', () => {
-      expect(networkExtentOf(tinyNetwork(), null)).toEqual([
-        [0, 51.5],
-        [0.0432, 51.5],
-      ]);
+      expect(thumbnailNetworkOf(tinyNetwork(), null)).toMatchObject({
+        facts: { plan: null },
+        extent: [
+          [0, 51.5],
+          [0.0432, 51.5],
+        ],
+      });
       // Its grey line, hidden at first, runs on east to 0.0576.
-      expect(networkExtentOf(hiddenNetwork(), null)).toEqual([
+      expect(thumbnailNetworkOf(hiddenNetwork(), null).extent).toEqual([
         [0, 51.5],
         [0.0432, 51.5],
       ]);
     });
 
-    test('frames a plan built on the network, its track as built', () => {
-      const [[west, south], [east, north]] = networkExtentOf(planOnlyNetwork(), 'first');
+    test('builds the plan asked for on the network, and frames its track as built', () => {
+      const { facts, extent } = thumbnailNetworkOf(planOnlyNetwork(), 'first');
+      const [[west, south], [east, north]] = extent;
+      expect(facts.plan).toBe('first');
       expect([west, east, north]).toEqual([30, 30.02, 50.01]);
       // Its first station is at 50 north: the track built from it curves a little south of it.
       expect(south).toBeCloseTo(50, 3);
     });
 
     test('says which plans there are for one it does not have, and to name a plan for a network never built', () => {
-      expect(() => networkExtentOf(planOnlyNetwork(), 'third')).toThrow('no plan third here: its plans are first, second');
-      expect(() => networkExtentOf({ ...tinyNetwork(), plans: {} }, 'any')).toThrow('no plan any here: it has none');
-      expect(() => networkExtentOf(planOnlyNetwork(), null)).toThrow('no track to frame');
+      expect(() => thumbnailNetworkOf(planOnlyNetwork(), 'third')).toThrow('no plan third here: its plans are first, second');
+      expect(() => thumbnailNetworkOf({ ...tinyNetwork(), plans: {} }, 'any')).toThrow('no plan any here: it has none');
+      expect(() => thumbnailNetworkOf(planOnlyNetwork(), null)).toThrow('no track to frame');
     });
   });
 

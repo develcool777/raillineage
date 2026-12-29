@@ -172,6 +172,8 @@ describe('Timeline', () => {
     ]);
     expect(timeline.steps.slice(0, timeline.datedCount).every(step => !step.planned)).toBe(true);
     expect(timeline.cursorAt(toTimestamp('2999-01-01'))).toBe(timeline.datedCount);
+    // Nothing to bring back: the plan is laid where its own steps start.
+    expect(timeline.laidCount).toBe(timeline.datedCount);
   });
 
   test("brings back what has no return dated first in a plan, its track and its stations, then plays the plan's own", () => {
@@ -185,6 +187,8 @@ describe('Timeline', () => {
       ['open', true],
       ['infill', true],
     ]);
+    // Laid on the network once the returns are in, before its own.
+    expect(timeline.laidCount).toBe(datedCount + 2);
     const red = timeline.linesCallingAt(stationId('c'), steps.length);
     expect([timeline.linesCallingAt(stationId('c'), datedCount).includes(lineId('red')), red.includes(lineId('red'))]).toEqual([false, true]);
     expect(timeline.linesCallingAt(stationId('b'), steps.length)).toContain('pink');
@@ -422,8 +426,8 @@ describe('Timeline, what the map draws', () => {
   });
 
   test('gives a spell with no return dated its suspension alone: no step brings it back, and none is planned', () => {
-    const { steps, datedCount } = new Timeline(new NetworkIndex(awayWithNoReturn()));
+    const { steps, datedCount, laidCount } = new Timeline(new NetworkIndex(awayWithNoReturn()));
     expect(steps.at(-1)).toMatchObject({ kind: 'suspend', line: 'red', until: Infinity, brief: false, planned: false });
-    expect(datedCount).toBe(steps.length);
+    expect([datedCount, laidCount]).toEqual([steps.length, steps.length]);
   });
 });

@@ -1,7 +1,7 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { TINY_WITH_HOLE as CITY } from '@raillineage/engine/testing/boundaries';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { planId, stationId } from '@raillineage/parser/testing/ids';
+import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { OverlayController, overlaySubjectOf } from '../../../src/overlay/controller.service';
@@ -15,12 +15,16 @@ import { PLAIN_TEXT } from '../../support/text.constants';
 const FRAME_SECONDS = 1 / 60;
 
 /**
- * A controller drawing on a plan's network where it ends, what it paints of coverage written down.
+ * A controller drawing on a plan's network where it ends, what it paints of coverage written down: B
+ * closed since 2021 with no return dated, which comes back as the plan is laid on the network.
  *
  * @returns It, the network, and every picture and fade it painted, in order.
  */
 const controllerOf = () => {
-  const facts = NetworkFacts.create(tinyNetwork(), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
+  const network = tinyNetwork();
+  const spell = [{ from: '2021-01-01' }];
+  network.stations[stationId('b')] = { ...network.stations[stationId('b')]!, suspended: { [lineId('red')]: spell, [lineId('pink')]: spell } };
+  const facts = NetworkFacts.create(network, { plan: planId('extension'), today: toTimestamp('2026-01-01') });
   const pictures: Uint8ClampedArray[] = [];
   const fades: number[] = [];
   const controller = new OverlayController({
@@ -54,17 +58,19 @@ const controllerOf = () => {
 };
 
 describe('OverlayController', () => {
-  test("brings coverage asked for with its gain in on the map's clock: today's fading in, held, then the gain spreading to its full reach", () => {
+  test("brings coverage asked for with its gain in on the map's clock: the plan's laid on, fading in, held, then what the plan gains spreading to its full reach", () => {
     const { controller, facts, pictures, fades, playFor } = controllerOf();
     const request: OverlayRequest = { kind: 'coverage', metres: 800, gain: true };
-    const { before, gained } = facts.coverage(CITY).gain(facts.playheads.today().cursor, facts.playheads.end().cursor, 800);
+    const { before, gained } = facts.coverage(CITY).gain(facts.playheads.laid().cursor, facts.playheads.end().cursor, 800);
+    // B, back as the plan is laid on the network, is not the plan's to gain.
+    expect(before).not.toEqual(facts.coverage(CITY).cells(facts.playheads.today().cursor, 800));
     controller.draw(request, CITY);
     expect(fades).toEqual([0]);
     expect(pictures).toEqual([coverageImage(before)]);
 
     playFor(request, COVERAGE_FADE_SECONDS + GAIN_HOLD_SECONDS);
     expect(fades.at(-1)).toBe(1);
-    // Today's alone, as long as it is held.
+    // The coverage it is laid on alone, as long as it is held.
     expect(pictures).toHaveLength(1);
 
     playFor(request, GAIN_SPREAD_SECONDS + FRAME_SECONDS);

@@ -22,7 +22,6 @@ import {
   framedSeenOf,
   historySpan,
   historySpeedOf,
-  openingStationOf,
   pageStateOf,
   sceneEnded,
   sceneMsOf,
@@ -186,7 +185,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   /** Where the video is, as the page tells a recorder. */
   const pageState = computed(() => pageStateOf(scene.value, outlineSettled.value && voiceSettled.value));
   /** The years the city's history spans, for the title. */
-  const span = computed(() => (facts.value ? historySpan(facts.value.changes()) : ''));
+  const span = computed(() => historySpan(facts.value?.span() ?? null));
 
   // ---- Actions
   /**
@@ -240,8 +239,9 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     SHOW_BEAT();
     switch (scene.value) {
       case 'ready': {
-        const heart = shown.value && openingStationOf(shown.value);
-        if (shown.value) map.value?.seek(shown.value.playheads.end());
+        const end = shown.value?.playheads.end();
+        const heart = end && shown.value?.asOf(end).heart();
+        if (end) map.value?.seek(end);
         if (heart) map.value?.closeUp(heart, 0);
         else map.value?.fitNetwork(0);
         return;

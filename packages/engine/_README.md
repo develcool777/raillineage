@@ -12,23 +12,25 @@ const facts = NetworkFacts.create(network, { plan, hidden, today }); // a plan b
 facts.range; // { start, end, today }: end is past today when a dated change is
 facts.summary(); // the city summed up, for a list of cities: its name and country, the year it opened, and what today().stats() counts
 facts.opening(); // its first opening, in facts: when the network opened, and with what (null for one never built); the summary's year is its
+facts.span(); // the days its history spans: the day it opened to its last dated change's (null for one never built)
 facts.sketch(); // each line's track open today, and the box round it, for a picture
 facts.extent; // the network's extent: the box round its track as shown, a plan built on it included (null for none): what the map and a thumbnail frame the whole network at
 facts.coordinateOf(station); // where a station is, by its id
 facts.trackOf(segment); // where a segment's track runs, by the id an answer names it by, measured both ways: read from either end with utils' sliceFrom and pointFrom
-facts.plans(); // every plan, with what it would add to the map today
+facts.plans(); // every plan, with what it would add to the network it is laid on: what the map grows by from playheads.laid() to built
 facts.lines(); // every line, its colour in both themes
 facts.changes(); // every change in facts (what it did, to what, until and since when), planned ones last: `core` says it
 facts.changeOnMap(index); // a change as the map plays it (a ChangeOnMap): a stretch as its front runs it, where it stops, the lines it brings, the transfers it links; a station's lines, or whether it stays served; the track of lines taking their own colour; the card at each station: what the step animation times and draws
-facts.growth(); // the network year by year, and openings by decade, each station by the day it opened
+facts.growth(); // the network year by year, and openings by decade, each station by the day it opened; null for one never built
 facts.scene({ cursor, stepping }); // the network as the map draws it at a moment, the change at the cursor having its say if asked (a Scene): what the renderer makes features of
 facts.playheads.on(day); // a Playhead { cursor, time, progress }: the map's position in the history
 facts.playheads.after(cursor, progress); // after so many changes, the next drawn so far; .before(cursor), .today(), .start(), .rest(), .end()
+facts.playheads.laid(); // a plan laid on the network: every dated change done, what is closed with no return dated back, its own changes to come
 facts.playheads.hold(playhead); // its rules, in one place: the cursor to the timeline, the clock to its change's years; .dateOf(change), .isRest(), .isToday(), .inPlan()
 const then = facts.asOf(playhead); // the map's `time` (a TimeState is a playhead), or one of facts.playheads; or facts.today(), or facts.built(): the network as it stands (one never built, its first plan whole)
 then.stations(); // the stations on the map then, for a search: how many lines call at each, and their colours
 then.station(station); // its lines, when each first called there (the station opening on it later included, a plan's with the plan) and stopped; when it opened, the day the records and the decades count it by too; its former names, its transfers
-then.interchanges(); // the lines to be had at each station, there or a transfer away: where a line's diagram marks its interchanges
+then.heart(); // the station with the most lines to be had, there or a transfer away, the first the scene lists of those that tie
 then.line(line); // what it is then (LineStatus: open, closed for a spell, not open yet, gone for good), its stops in order, by branch, the other lines to be had at each, its km and its changes
 then.directions(station); // the stops either side, on each line
 then.routes(from, to); // up to three ways, fastest first: the fastest, the fewest changes, another way round; each ride timed as its line's trains run it
@@ -41,7 +43,7 @@ then.trains(); // the trains it runs then
 facts.coverage(boundary).info(cursor, 800); // how much of the city is within 800 m of a station (400, 800, 1200, 1600 or 2000)
 facts.coverage(boundary).cells(cursor, 800); // the same, cell by cell in its bands, for a picture
 facts.coverage(boundary).history(800); // the share within it, year by year
-facts.coverage(boundary).gain(today, end, 800); // today's cells, and each cell only the end reaches, with its distance then
+facts.coverage(boundary).gain(laid, end, 800); // the cells the plan is laid on, and each cell only the end reaches, with its distance then
 facts.coverage(boundary).stationsHeld(); // the share of its stations the outline holds
 ```
 

@@ -15,7 +15,7 @@ type InsightsCoverage = { info: CoverageInfo; years: CoverageYear[] };
 export type PlanGain = {
   /** What is measured. */
   label: string;
-  /** What it is today, as written. */
+  /** What it is as the plan is laid on the network, as written. */
   before: string;
   /** What it counts from and to, whole numbers in the units of the reels. */
   from: number;

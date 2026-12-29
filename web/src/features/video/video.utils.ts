@@ -1,7 +1,6 @@
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
-import type { ChangeInfo, PlanInfo } from '@raillineage/engine/facts.types';
-import type { StationId } from '@raillineage/parser/network.types';
+import type { HistorySpan, PlanInfo } from '@raillineage/engine/facts.types';
 import type { MapProps, ViewMode } from '@raillineage/renderer/transitMap.types';
 import { playbackSeconds } from '@raillineage/renderer/transitMap.utils';
 import { yearOf } from '@raillineage/utils/date.utils';
@@ -40,7 +39,7 @@ import { fadedIn } from '~/utils/motion.utils';
 
 /**
  * A video's script, every beat in order. It opens on where it ends, the network as the video leaves
- * it, its plan built if it plays one: close in at its heart (`openingStationOf`), seen as asked; then,
+ * it, its plan built if it plays one: close in at its heart (`FactsAt.heart`), seen as asked; then,
  * as the title shows, the camera rises to look down on the whole of it, flat, filling the frame; then
  * its history from the first change, the whole network flat, and its numbers round it, which its end
  * card comes in over. With a plan it goes on past them: the plan played from today, faster than the
@@ -123,24 +122,6 @@ export const wholeFitMsOf = (script: readonly VideoBeat[], place: number): numbe
 export const historySpeedOf = (cut: VideoCut, asked: Pick<VideoOpening, 'speed' | 'viewMode'>, facts: NetworkFacts): number => {
   if (cut === 'full') return asked.speed;
   return Math.max(VIDEO_SPEED, playbackSeconds(facts, framedSeenOf('timelapse', asked.viewMode)) / SHORT_HISTORY_SECONDS);
-};
-
-/**
- * Where a video opens, close in, before it rises to the whole network: its heart, the station most
- * lines call at as the network stands at its end (the first of those that tie).
- *
- * @param facts - The network the video opens on.
- * @returns The station, or `null` for a network with none.
- */
-export const openingStationOf = (facts: NetworkFacts): StationId | null => {
-  let heart: StationId | null = null;
-  let most = 0;
-  for (const [station, lines] of facts.asOf(facts.playheads.end()).interchanges()) {
-    if (lines.length <= most) continue;
-    heart = station;
-    most = lines.length;
-  }
-  return heart;
 };
 
 /**
@@ -325,16 +306,14 @@ export const videoLayersOf = (moment: VideoMoment): VideoLayers => {
 };
 
 /**
- * The years a history spans, for its title: from its first change's to its last's.
+ * The years a history spans, for its title: from the year it opened to its last change's.
  *
- * @param changes - Its changes, in order; a planned one, undated, is left out.
+ * @param span - The days it spans (`NetworkFacts.span`); `null` for a network never built.
  * @returns "1960 – 2023", the one year for a history of one, or nothing for none.
  */
-export const historySpan = (changes: ChangeInfo[]): string => {
-  const years = changes.flatMap(change => (change.time === null ? [] : [yearOf(change.time)]));
-  const first = years[0];
-  const last = years.at(-1);
-  if (first === undefined || last === undefined) return '';
+export const historySpan = (span: HistorySpan | null): string => {
+  if (span === null) return '';
+  const [first, last] = [yearOf(span.from), yearOf(span.to)];
   return first === last ? String(first) : `${first} – ${last}`;
 };
 

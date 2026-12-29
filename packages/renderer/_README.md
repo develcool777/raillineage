@@ -162,8 +162,8 @@ drawn as a lines' layer over the buildings, so none hides it, and touches none o
 
 Coverage comes in as it opens, on the map's own clock, so a recording has it as a browser does: it fades
 in (`COVERAGE_FADE_SECONDS`, a paint value each frame, `CoverageLayer.fade`), and asked for with its
-`gain`, today's alone is held a moment (`GAIN_HOLD_SECONDS`), then what the network gains on it by the
-date shown spreads over it, out from the stations that bring it to its full reach, slow in and slow out
+`gain`, the network's as its plan is laid on it (`playheads.laid()`, where the plan's card counts from)
+alone is held a moment (`GAIN_HOLD_SECONDS`), then what the plan gains on it by the date shown spreads over it, out from the stations that bring it to its full reach, slow in and slow out
 (`GAIN_SPREAD_SECONDS`), in a pale veil of its own (`GAIN_COLOR`, `GAIN_ALPHA`): each cell the network's `gain` says only the
 later moment reaches shows once the spread has got as far as its distance (`coverageMotionAt`,
 `coverageImage`). The same coverage asked for again (another distance, another date) does not come in

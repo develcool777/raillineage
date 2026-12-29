@@ -28,16 +28,15 @@ import { easedOut, fadedIn } from '~/utils/motion.utils';
 export const videoInsightsOf = (facts: NetworkFacts, boundary: CityBoundary | null): VideoInsights => {
   const rest = facts.playheads.rest();
   const end = facts.asOf(rest);
-  const { years, decades, busiest } = facts.growth();
-  const built = facts.hasHistory();
+  const growth = facts.growth();
   const measure = boundary && facts.coverage(boundary);
   return {
     stats: end.stats(),
-    stationYears: built ? growthSeries(years, 'stations') : [],
-    decades: built ? decades : [],
-    busiest: built ? busiest : null,
+    stationYears: growth ? growthSeries(growth.years, 'stations') : [],
+    decades: growth?.decades ?? [],
+    busiest: growth?.busiest ?? null,
     lines: end.records(INSIGHTS_LINES).longest.map(line => namesLed(line, VIDEO_NAME_LEAD)),
-    coverage: measure && { info: measure.info(rest.cursor, COVERAGE_DEFAULT_METRES), years: built ? measure.history(COVERAGE_DEFAULT_METRES) : [] },
+    coverage: measure && { info: measure.info(rest.cursor, COVERAGE_DEFAULT_METRES), years: growth ? measure.history(COVERAGE_DEFAULT_METRES) : [] },
   };
 };
 
@@ -58,18 +57,18 @@ export const coverageTitleOf = (info: CoverageInfo): string => `${info.name} wit
 export const linesTitleOf = ({ lines, stats }: Pick<VideoInsights, 'lines' | 'stats'>): string => (lines.length < stats.lines ? 'Longest lines' : 'Lines');
 
 /**
- * What a plan changes, each thing asked of its network by today and once it is built: its lines,
- * stations and track, and how much of the city it reaches, as its map shades them (`coverageShownIn`).
- * What it leaves as it is goes unsaid.
+ * What a plan changes, each thing asked of its network as the plan is laid on it (`Playheads.laid`, what
+ * its card counts from) and once it is built: its lines, stations and track, and how much of the city it
+ * reaches, as its map shades them (`coverageShownIn`). What it leaves as it is goes unsaid.
  *
  * @param planned - The network with the plan laid on it.
  * @param boundary - The city's outline; `null` for none, which leaves out what it reaches.
  * @returns What it changes.
  */
 export const planGainOf = (planned: NetworkFacts, boundary: CityBoundary | null): PlanGain[] => {
-  const today = planned.playheads.today();
+  const laid = planned.playheads.laid();
   const rest = planned.playheads.rest();
-  const before = planned.asOf(today).stats();
+  const before = planned.asOf(laid).stats();
   const after = planned.asOf(rest).stats();
   const km = Math.round(before.km);
   const gains: PlanGain[] = [
@@ -79,12 +78,12 @@ export const planGainOf = (planned: NetworkFacts, boundary: CityBoundary | null)
   ];
   if (boundary) {
     const measure = planned.coverage(boundary);
-    const reached = measure.info(today.cursor, COVERAGE_DEFAULT_METRES);
+    const reached = measure.info(laid.cursor, COVERAGE_DEFAULT_METRES);
     const { value, decimals } = shareNumberOf(measure.info(rest.cursor, COVERAGE_DEFAULT_METRES).share);
     gains.push({
       label: coverageTitleOf(reached),
       before: formatShare(reached.share),
-      // From today's as the card writes it, a whole number of the reels' units, so it rests on a digit, never between two.
+      // From the share before as the card writes it, a whole number of the reels' units, so it rests on a digit, never between two.
       from: Math.round(reached.share * 100 * 10 ** decimals),
       to: value,
       decimals,
@@ -95,9 +94,10 @@ export const planGainOf = (planned: NetworkFacts, boundary: CityBoundary | null)
 };
 
 /**
- * Where a plan's end card's figures are as they count, ms into its scene: rolling on from today's one
- * after another as its closing is said, each over its share of the words, from the first sentence's start
- * to the last one's end, so the card lands as the voice does; with nothing said, all together as it comes in.
+ * Where a plan's end card's figures are as they count, ms into its scene: rolling on from the network's
+ * as the plan is laid on it, one after another as its closing is said, each over its share of the words,
+ * from the first sentence's start to the last one's end, so the card lands as the voice does; with
+ * nothing said, all together as it comes in.
  *
  * @param gains - What it changes, in the card's order (`planGainOf`).
  * @param counted - How long its numbers have counted, ms.

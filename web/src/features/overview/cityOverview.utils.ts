@@ -60,7 +60,7 @@ export const cityOverviewOf = (city: string, network: Network, story: CityStory 
       .map(line => described.line(line.id))
       .filter(line => line.status.kind === 'open')
       .map(line => overviewLineOf(described, line)),
-    growth: facts.hasHistory() ? facts.growth() : null,
+    growth: facts.growth(),
     history: changesByDecade(changes.filter(change => change.time !== null)),
     plans: facts.plans(),
     story,

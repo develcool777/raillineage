@@ -18,16 +18,7 @@ import {
   WORDS_FONT_STYLESHEET,
 } from './thumbnail.constants.ts';
 import type { BasemapStyle, Thumbnail, ThumbnailOptions } from './thumbnail.types.ts';
-import { bareStyleOf, framingOf, networkExtentOf, thumbnailAddressOf, wordsLayerOf, wordsOf } from './thumbnail.utils.ts';
-
-/**
- * A city's network as the data keeps it, read and checked by the parser.
- *
- * @param city - The city's id.
- * @returns Its network.
- * @throws {Error} For no such city.
- */
-const storedNetworkOf = (city: string): Network => readNetwork(storedCity(city));
+import { bareStyleOf, framingOf, thumbnailAddressOf, thumbnailNetworkOf, wordsLayerOf, wordsOf } from './thumbnail.utils.ts';
 
 /**
  * Takes a video's thumbnail: a city's whole network, today's or with one of its plans built, in the app's
@@ -51,7 +42,7 @@ export class ThumbnailShooter {
   public constructor(options: ThumbnailOptions) {
     this.report = options.report;
     this.launch = options.launch ?? (() => chromium.launch({ channel: 'chrome' }));
-    this.networkOf = options.networkOf ?? storedNetworkOf;
+    this.networkOf = options.networkOf ?? (city => readNetwork(storedCity(city)));
   }
 
   /**
@@ -61,9 +52,9 @@ export class ThumbnailShooter {
    * @throws {Error} For no such city or plan, no app at the origin, or a page that never draws; Chrome is closed either way.
    */
   public async shoot(thumbnail: Thumbnail): Promise<void> {
-    const network = this.networkOf(thumbnail.city);
-    const framing = framingOf(networkExtentOf(network, thumbnail.plan), THUMBNAIL_PAGE, NETWORK_AREA);
-    const words = thumbnail.words && wordsLayerOf(wordsOf(network, thumbnail.plan, thumbnail.words), THUMBNAIL_PAGE);
+    const { facts, extent } = thumbnailNetworkOf(this.networkOf(thumbnail.city), thumbnail.plan);
+    const framing = framingOf(extent, THUMBNAIL_PAGE, NETWORK_AREA);
+    const words = thumbnail.words && wordsLayerOf(wordsOf(facts, thumbnail.words), THUMBNAIL_PAGE);
     await assertServed(thumbnail.origin);
     const browser = await this.launch();
     try {

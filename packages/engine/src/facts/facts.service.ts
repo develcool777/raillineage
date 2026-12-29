@@ -21,6 +21,7 @@ import { changeOnMapOf } from './changeOnMap.utils.ts';
 import { SCENES_KEPT } from './facts.constants.ts';
 import type {
   ChangeInfo,
+  HistorySpan,
   LineColor,
   LineInfo,
   Names,
@@ -212,13 +213,25 @@ export class NetworkFacts {
   }
 
   /**
-   * Every plan the city has, and what each would add to the network as built.
+   * The days its history spans: from the day it opened (`opening`) to its last dated change's, a plan's
+   * left out; `null` for a network never built.
+   *
+   * @returns The span, or `null`.
+   */
+  public span(): HistorySpan | null {
+    const from = this.opening()?.time ?? null;
+    return from === null ? null : { from, to: this.timeline.lastDate };
+  }
+
+  /**
+   * Every plan the city has, and what each would add to the network it is laid on (`Playheads.laid`):
+   * every dated change done, and what is closed with no return dated back.
    *
    * @returns The plans, in the network's order.
    */
   public plans(): PlanInfo[] {
     const { network } = this.shown;
-    const { cursor } = this.playheads.today();
+    const { cursor } = this.playheads.laid();
     const { stations } = networkAt(this.index, this.timeline, cursor);
     const has = (station: StationId): boolean => {
       if (stations.has(station)) return true;
@@ -346,24 +359,16 @@ export class NetworkFacts {
 
   /**
    * The network year by year up to this one, how many stations opened in each decade, each by the day
-   * it opened (`stationOpenings`), and the busiest.
+   * it opened (`stationOpenings`), and the busiest; none while no year has a station on the map, as for
+   * a network never built, which has only its plans.
    *
-   * @returns Its growth.
+   * @returns Its growth, or `null`.
    */
-  public growth(): NetworkGrowth {
-    const years = [...this.stationOpenings().values()].map(yearOf).filter(year => year <= this.thisYear);
-    const decades = openingsByDecade(years);
-    return { years: this.networkHistory(), decades, busiest: busiestDecade(decades) };
-  }
-
-  /**
-   * Whether the network has a history to show: some year with a station on the map. One never built
-   * has only its plans.
-   *
-   * @returns True if any year has a station.
-   */
-  public hasHistory(): boolean {
-    return this.growth().years.some(year => year.stations > 0);
+  public growth(): NetworkGrowth | null {
+    const years = this.networkHistory();
+    if (years.every(year => year.stations === 0)) return null;
+    const decades = openingsByDecade([...this.stationOpenings().values()].map(yearOf).filter(year => year <= this.thisYear));
+    return { years, decades, busiest: busiestDecade(decades) };
   }
 
   /**

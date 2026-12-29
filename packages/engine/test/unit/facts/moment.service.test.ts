@@ -10,7 +10,7 @@ import { loopNetwork } from '../../support/factories/loopNetwork.utils';
 import { planOnlyNetwork } from '../../support/factories/planOnlyNetwork.utils';
 import { routeNetwork } from '../../support/factories/routeNetwork.utils';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
-import { factsOf as plainFactsOf, questionsOn } from '../../support/facts.utils';
+import { factsHiding, factsOf as plainFactsOf, questionsOn } from '../../support/facts.utils';
 
 /**
  * The tiny network's facts, and its questions answered on a date.
@@ -212,7 +212,7 @@ describe('FactsAt', () => {
     const queries = questionsOn(facts, toTimestamp('1975-01-01'));
     expect(queries.station(stationId('e')).opened).toBe('1969-12-01');
     expect(queries.records(10).oldest.find(station => station.id === 'e')?.year).toBe(1969);
-    expect(facts.growth().decades.find(decade => decade.decade === 1960)?.stations).toBe(1);
+    expect(facts.growth()?.decades.find(decade => decade.decade === 1960)?.stations).toBe(1);
   });
 
   test('makes no transfer to a station no line calls at yet', () => {
@@ -220,30 +220,44 @@ describe('FactsAt', () => {
     expect(queries.station(stationId('a')).transfers).toEqual([]);
   });
 
-  test('tells the lines to be had at each station: those calling there, then those a transfer away, each once', () => {
-    const facts = NetworkFacts.create(routeNetwork(), { today: toTimestamp('2026-01-01') });
-    const interchanges = facts.today().interchanges();
-    // B and G are a walk apart: red calls at B, green at G.
-    expect(interchanges.get(stationId('b'))?.map(line => line.id)).toEqual(['red', 'green']);
-    expect(interchanges.get(stationId('g'))?.map(line => line.id)).toEqual(['green', 'red']);
-    expect(interchanges.get(stationId('e'))?.map(line => line.id)).toEqual(['blue', 'green', 'yellow']);
-    expect(interchanges.get(stationId('d'))).toEqual([{ id: 'red', name: 'red line', otherNames: [], color: { light: '#000000', dark: '#000000' } }]);
-    // A transfer to a station no line calls at yet adds nothing; a station no line calls at is not one.
-    const early = queriesOn('1935-01-01').queries.interchanges();
-    expect(early.get(stationId('d'))?.map(line => line.id)).toEqual(['red']);
+  test("finds the network's heart: the station with the most lines to be had, the first the scene lists of those that tie", () => {
+    // Blue, green and yellow call at E.
+    expect(
+      NetworkFacts.create(routeNetwork(), { today: toTimestamp('2026-01-01') })
+        .today()
+        .heart(),
+    ).toBe(stationId('e'));
+    // Pink hidden, red and green call at C, red alone at A and B; green passes D by.
+    expect(questionsOn(factsHiding(tinyNetwork(), [lineId('pink')]), 'end').heart()).toBe(stationId('c'));
+    // With pink, A, B and C have two each: A, the first the scene lists.
+    const facts = plainFactsOf(tinyNetwork());
+    const listed = [...facts.scene({ cursor: facts.playheads.end().cursor, stepping: false }).stations.keys()];
+    expect(listed.find(station => ['a', 'b', 'c'].includes(station))).toBe('a');
+    expect(questionsOn(facts, 'end').heart()).toBe(stationId('a'));
+    // Nothing is on the map before the first line opens.
+    expect(questionsOn(facts, toTimestamp('1899-06-01')).heart()).toBeNull();
   });
 
-  test("gives the other lines to be had at each of a line's stops, a transfer away too, as the moment's interchanges have them", () => {
+  test("gives the other lines to be had at each of a line's stops: those calling there, then those a transfer away, each once", () => {
     const today = NetworkFacts.create(routeNetwork(), { today: toTimestamp('2026-01-01') }).today();
-    const others = today.line(lineId('red')).interchanges;
+    const others = (line: string) => entriesOf(today.line(lineId(line)).interchanges).map(([stop, lines]) => [stop, lines.map(each => each.id)]);
     // Yellow at A, green a walk from B, blue at C; D is red's alone.
-    expect(entriesOf(others).map(([stop, lines]) => [stop, lines.map(line => line.id)])).toEqual([
+    expect(others('red')).toEqual([
       ['a', ['yellow']],
       ['b', ['green']],
       ['c', ['blue']],
     ]);
-    const interchanges = today.interchanges();
-    for (const [stop, lines] of entriesOf(others)) expect(lines).toEqual(interchanges.get(stop)?.filter(line => line.id !== 'red'));
+    // Red a walk from G; blue and yellow at E.
+    expect(others('green')).toEqual([
+      ['g', ['red']],
+      ['e', ['blue', 'yellow']],
+    ]);
+    expect(today.line(lineId('green')).interchanges[stationId('g')]).toEqual([
+      { id: 'red', name: 'red line', otherNames: [], color: { light: '#000000', dark: '#000000' } },
+    ]);
+    // A transfer to a station no line calls at adds nothing: green passes D by, and A has pink alone.
+    const tiny = questionsOn(plainFactsOf(tinyNetwork()), 'end');
+    expect(tiny.line(lineId('red')).interchanges[stationId('a')]?.map(line => line.id)).toEqual(['pink']);
   });
 
   test('lists the stations a line calls at for a search, with their colours', () => {
@@ -324,8 +338,8 @@ describe('FactsAt', () => {
 
   test('tells how the network grew, worked out once, and its records on the date', () => {
     const { queries, facts } = queriesOn('1935-01-01');
-    const growth = facts.growth();
-    expect(facts.growth().years).toBe(growth.years);
+    const growth = required(facts.growth() ?? undefined, 'its growth');
+    expect(facts.growth()?.years).toBe(growth.years);
     expect(growth.years.slice(0, 2)).toEqual([
       { year: 1899, stations: 0, km: 0, lines: 0 },
       { year: 1900, stations: 2, km: expect.closeTo(1, 1), lines: 1 },

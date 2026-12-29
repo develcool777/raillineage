@@ -426,8 +426,17 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     station (`StationSummary.lines`, where the search counted their colours, two lines of one colour as one). Every
     city's overview, Changes list, line views, search, records and decades, compared before and after, say the same but
     for that order, those statuses and those dates, and the records' oldest in the order they opened (Manchester's Bury
-    line before its Altrincham line, both of 1992). **Done.** The video's: the opening station, the years a history spans and the year it opened
-    (London's thumbnail says 1862, the site 1863), what a plan adds, the insights.
+    line before its Altrincham line, both of 1992). **Done.** The video's: where it opens, the network's heart
+    (`FactsAt.heart`: the station with the most lines to be had, by the interchanges' rule, the first the scene lists
+    of those that tie), the facts' `interchanges()` going with the video's count over it, every video opening where it
+    did; the years a history spans (`NetworkFacts.span`: the day it opened to its last dated change, every city's the
+    same) and the year a thumbnail says, the summary's (London's 1863, as the site says, where it read 1862 off the
+    data's start), the shooter asking one set of facts for its frame and its words (`thumbnailNetworkOf`); what a plan
+    adds, counted from the plan laid on the network (`Playheads.laid`, the timeline's `laidCount`: every dated change
+    done, what is closed with no return dated back), which the plan's card, the video's end card and the map's
+    coverage gain all count from: the end card says what the card does, where in 16 plans in Prague, Dnipro and Kyiv
+    it counted a station or track coming back that the plan does not build, and every plan of every city is checked
+    against its card; the insights' growth, `null` for a network never built (`hasHistory()` goes). **Done.**
 15. The parser normalises (dates, defaults, hidden lines) and gives segments their ids from their stations; the four
     Heathrow stretches get theirs in the data.
 16. One instance per city; the engine's fence closes (its internals private, its exports its answers); lint: the

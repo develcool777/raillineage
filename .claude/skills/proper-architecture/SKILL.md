@@ -33,6 +33,12 @@ Answer these, from the code, and say the answers in the reply in a line or two e
   fails a copy).
 - A condition added to an existing `if` at the line the report names, and nothing else.
 - A fact about the network worked out in `web`, a command or the renderer, rather than asked of `NetworkFacts`.
+- A function that only passes a call on: its whole body another owner's answer, one call or a chain of them, nothing
+  decided of its own (`openingStationOf = facts => facts.asOf(facts.playheads.end()).heart()`), or two calls joined
+  that its one caller could join. Call the owner where the answer is needed. A function earns its name with a rule of
+  its own: a check with its error, a transformation, wording, a choice more than one caller makes; a rename is none,
+  and a test of it only repeats the owner's. A package's door asking its own insides (`NetworkFacts.colorOf`) is the
+  fence, not a wrapper.
 - A rule for one city, line or station in a generic package (`parser`, `engine`, `renderer`, `core`), or a number tuned to one
   city: the rule is the network's, from the data.
 - The renderer taking UI, Vue or a `setX` method, or writing words of its own (they come from the app, `MapProps.text`);
