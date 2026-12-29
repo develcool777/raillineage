@@ -61,6 +61,7 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
     height: 600,
     cover: { top: 0, right: 0, bottom: 0, left: 0 },
     bearing: 0,
+    pitch: 0,
     moving: false,
     tilesLoaded: true,
     styleLoaded: true,
@@ -214,7 +215,7 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
     queryRenderedFeatures: () => rendered,
     getZoom: () => view.zoom,
     getBearing: () => view.bearing,
-    getPitch: () => 0,
+    getPitch: () => view.pitch,
     getPadding: () => view.cover,
     getContainer: () => ({ clientWidth: view.width, clientHeight: view.height }),
     project: ([lng, lat]: [number, number]) => {
@@ -242,15 +243,14 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
         ),
       );
     },
-    easeTo: (options: Record<string, unknown>) => {
-      moves.push({ kind: 'ease', target: options.center, options });
-    },
-    flyTo: (options: Record<string, unknown>) => {
-      moves.push({ kind: 'fly', target: options.center, options });
-    },
-    jumpTo: (options: Record<string, unknown>) => {
+    // A jump puts the camera where it is told, at once, and the panels over the map with it.
+    jumpTo: (options: { center?: [number, number]; zoom?: number; bearing?: number; pitch?: number; padding?: FakeMap['view']['cover'] }) => {
       moves.push({ kind: 'jump', target: options.center, options });
-      if (typeof options.bearing === 'number') view.bearing = options.bearing;
+      if (options.center) view.center = [options.center[0], options.center[1]];
+      if (options.zoom !== undefined) view.zoom = options.zoom;
+      if (options.bearing !== undefined) view.bearing = options.bearing;
+      if (options.pitch !== undefined) view.pitch = options.pitch;
+      if (options.padding) view.cover = options.padding;
     },
     isMoving: () => view.moving,
     areTilesLoaded: () => view.tilesLoaded,
@@ -289,8 +289,6 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
       return [view.center[0] + (x - view.width / 2) / scale, view.center[1] - (y - view.height / 2) / (scale * LATITUDE_STRETCH)];
     },
     setPadding: (padding: FakeMap['view']['cover']) => (view.cover = padding),
-    zoomIn: () => (view.zoom += 1),
-    zoomOut: () => (view.zoom -= 1),
     remove: () => {
       life.removed = true;
       for (const layer of custom.values()) layer.onRemove?.(map as unknown as MapLibreMap, context.context);

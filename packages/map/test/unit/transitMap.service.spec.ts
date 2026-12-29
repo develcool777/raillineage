@@ -11,12 +11,13 @@ import { LAYERS, SOURCES, UNFOCUSED_OPACITY } from '../../src/layers/ids.constan
 import type { LineFeature } from '../../src/layers/snapshot.types';
 import { DEFAULT_BASEMAP_CREDITS, OPENSTREETMAP_CREDIT, PALETTES } from '../../src/layers/theme.constants';
 import { MINIMAP_SOURCES, MINIMAP_UPDATE_MS, MINIMAP_VIEWPORT_CLASS, MINIMAP_VIEWPORT_COLOR } from '../../src/minimap/minimap.constants';
+import { CLOSE_UP_ZOOM, VIEW_3D_PITCH } from '../../src/planning/camera.constants';
+import { fitOf } from '../../src/planning/mercator.utils';
 import { FAST_YEARS_PER_SECOND } from '../../src/planning/schedule.constants';
-import { CLOSE_UP_ZOOM, VIEW_3D_PITCH } from '../../src/playback/camera.constants';
 import { END_OVERVIEW_MS, MAX_TILE_WAIT_SECONDS } from '../../src/playback/playback.constants';
-import { FIT_NETWORK_MS } from '../../src/transitMap.constants';
+import { DEFAULT_MAP_PROPS, NO_COVER } from '../../src/transitMap.constants';
 import { MapUnavailableError, TransitMap } from '../../src/transitMap.service';
-import type { MapProps, MapPropsUpdate, TransitMapListeners, TransitMapOptions } from '../../src/transitMap.types';
+import type { MapProps, MapPropsUpdate, MapView, TransitMapListeners, TransitMapOptions } from '../../src/transitMap.types';
 import { fakeMap } from '../support/factories/fakeMap.utils';
 import { PLAIN_TEXT } from '../support/text.constants';
 
@@ -29,7 +30,7 @@ import { PLAIN_TEXT } from '../support/text.constants';
  * @param setup.style - The basemap's layers.
  * @param setup.minimapContainer - Where to draw a minimap, on a stand-in of its own.
  * @param setup.options - Its other options: where it opens, its credits.
- * @returns The map, the stand-ins, what each was made with, a frame stepper, the events delivered, in order, its network, and where its playheads are.
+ * @returns The map, the stand-ins, what each was made with, a frame stepper and one that frames until it is settled, the events delivered, in order, its network, and where its playheads are.
  */
 const mapOf = ({
   props = {},
@@ -87,9 +88,28 @@ const mapOf = ({
     fake.fire('style.load');
     frame();
   };
+  // Frames until what the camera looks at is drawn and nothing moves on its own: a move of the camera's own over.
+  const settle = () => {
+    for (let count = 0; count < 1000 && !map.settled; count++) frame();
+  };
   const named = (name: string) => events.filter(event => event.name === name).map(event => event.payload);
-  return { map, fake, mini, made, frame, ready, events, named, pending, facts, playheads: facts.playheads };
+  return { map, fake, mini, made, frame, settle, ready, events, named, pending, facts, playheads: facts.playheads };
 };
+
+/**
+ * Where the camera frames a network whole on the stand-in's frame, in the room the map keeps unless
+ * told, facing a way: where `fitNetwork` takes it.
+ *
+ * @param facts - The network.
+ * @param bearing - The way the camera faces.
+ * @returns Its centre and zoom.
+ */
+const wholeOf = (facts: NetworkFacts, bearing = 0): MapView =>
+  required(
+    fitOf(required(facts.extent ?? undefined, 'its extent'), { width: 1000, height: 600, cover: NO_COVER }, DEFAULT_MAP_PROPS.padding, Infinity, bearing) ??
+      undefined,
+    'room for it',
+  );
 
 describe('TransitMap', () => {
   describe('lines in focus', () => {
@@ -190,15 +210,17 @@ describe('TransitMap', () => {
   });
 
   test('keeps props given before it is ready, and draws them all once its style loads', () => {
-    const { map, fake, ready } = mapOf({ props: { stationLabels: false } });
+    const { map, fake, ready, settle } = mapOf({ props: { stationLabels: false } });
     map.update({ selectedStation: stationId('b'), viewMode: '3d' });
     expect(map.status).toBe('loading');
-    expect(fake.moves.filter(move => move.kind === 'ease')).toEqual([]);
+    expect(fake.view.pitch).toBe(0);
     ready();
     expect(map.status).toBe('ready');
     expect(fake.layers.get(LAYERS.labels)?.layout.visibility).toBe('none');
     expect(fake.featuresIn(SOURCES.selection)).toHaveLength(1);
-    expect(fake.moves.some(move => move.kind === 'ease' && move.options.pitch === VIEW_3D_PITCH)).toBe(true);
+    // The camera comes to the station, tilting into 3D on the way.
+    settle();
+    expect([fake.view.center, fake.view.pitch]).toEqual([[0.0144, 51.5], VIEW_3D_PITCH]);
   });
 
   test('draws planned track bold as its prop says, from the start and as it changes', () => {
@@ -245,9 +267,10 @@ describe('TransitMap', () => {
   });
 
   test('flies to a station selected from the start, and no later prop moves the camera off it', () => {
-    const { fake, ready } = mapOf({ props: { selectedStation: stationId('c'), cover: { top: 0, right: 0, bottom: 0, left: 340 } } });
+    const { fake, ready, settle } = mapOf({ props: { selectedStation: stationId('c'), cover: { top: 0, right: 0, bottom: 0, left: 340 } } });
     ready();
-    expect(fake.moves.at(-1)).toMatchObject({ kind: 'ease', target: [2 * 0.0144, 51.5] });
+    settle();
+    expect(fake.view.center).toEqual([2 * 0.0144, 51.5]);
   });
 
   test('says nothing inside a call: what happens is delivered at the end of the frame, to listeners given at the start', () => {
@@ -377,19 +400,21 @@ describe('TransitMap', () => {
     ];
     const planned = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
     for (const overlay of overlays) {
-      const { map, fake, frame, ready, named } = mapOf({ props: { overlay, boundary: TINY_WITH_HOLE } });
+      const { map, fake, frame, settle, ready, named } = mapOf({ props: { overlay, boundary: TINY_WITH_HOLE } });
       ready();
-      frame();
-      const moves = fake.moves.filter(move => move.kind === 'fit').length;
-      expect(moves).toBe(1);
+      settle();
+      const framed = { center: fake.view.center, zoom: fake.view.zoom };
+      expect(framed).not.toEqual({ center: [0, 51.5], zoom: 10 });
       const reports = named('overlay').length;
       map.update({ facts: planned });
       frame();
-      expect(fake.moves.filter(move => move.kind === 'fit')).toHaveLength(moves);
+      settle();
+      expect({ center: fake.view.center, zoom: fake.view.zoom }).toEqual(framed);
       expect(named('overlay').length).toBeGreaterThan(reports);
       // Held across the network: a new subject on the new network frames as ever.
       map.update({ overlay: { kind: 'reach', from: stationId('a') } });
-      expect(fake.moves.filter(move => move.kind === 'fit')).toHaveLength(moves + 1);
+      settle();
+      expect({ center: fake.view.center, zoom: fake.view.zoom }).not.toEqual(framed);
     }
   });
 
@@ -611,23 +636,28 @@ describe('TransitMap', () => {
   });
 
   test('stops: pauses, and the camera goes back to the whole network', () => {
-    const { map, fake, frame, ready, named, facts } = mapOf();
+    const { map, fake, frame, settle, ready, named, facts } = mapOf();
     ready();
     map.play();
     frame();
     map.stop();
-    frame();
+    settle();
     expect(named('time').at(-1)).toMatchObject({ playing: false });
-    expect(fake.moves.at(-1)).toMatchObject({ kind: 'fit', target: facts.extent, options: { duration: FIT_NETWORK_MS } });
+    const whole = wholeOf(facts);
+    expect([fake.view.center, fake.view.zoom]).toEqual([whole.center, whole.zoom]);
   });
 
   test('comes down to a station at street level, tilted in 3D, and draws back from it to the whole network', () => {
-    const { map, fake, ready, facts } = mapOf({ props: { viewMode: '3d' } });
+    const { map, fake, settle, ready, facts } = mapOf({ props: { viewMode: '3d' } });
     ready();
+    settle();
+    const { bearing } = fake.view;
     map.closeUp(stationId('c'), 0);
-    expect(fake.moves.at(-1)).toMatchObject({ kind: 'ease', target: [2 * 0.0144, 51.5], options: { zoom: CLOSE_UP_ZOOM, pitch: VIEW_3D_PITCH, duration: 0 } });
+    expect([fake.view.center, fake.view.zoom, fake.view.pitch, fake.view.bearing]).toEqual([[2 * 0.0144, 51.5], CLOSE_UP_ZOOM, VIEW_3D_PITCH, bearing]);
     map.fitNetwork(4000);
-    expect(fake.moves.at(-1)).toMatchObject({ kind: 'fit', target: facts.extent, options: { pitch: VIEW_3D_PITCH, duration: 4000 } });
+    settle();
+    const whole = wholeOf(facts, bearing);
+    expect([fake.view.center, fake.view.zoom, fake.view.pitch]).toEqual([whole.center, whole.zoom, VIEW_3D_PITCH]);
   });
 
   test('skips the change drawn in part to its end; between changes, on to the next, framed and named before it draws, paused; then past it', () => {
@@ -673,24 +703,39 @@ describe('TransitMap', () => {
   });
 
   test('zooms a step in and out, and jumps to a view at once', () => {
-    const { map, fake, ready } = mapOf();
+    const { map, fake, settle, ready } = mapOf();
     ready();
     const zoom = fake.view.zoom;
     map.zoomIn();
+    settle();
     expect(fake.view.zoom).toBe(zoom + 1);
     map.zoomOut();
+    settle();
     expect(fake.view.zoom).toBe(zoom);
     map.jumpTo({ center: [0.01, 51.5], zoom: 13 });
     expect(fake.moves.at(-1)).toMatchObject({ kind: 'jump', target: [0.01, 51.5], options: { zoom: 13 } });
   });
 
-  test('tells the app where it looks once a move ends', () => {
-    const { fake, frame, ready, named } = mapOf();
+  test("tells the app where it looks once the camera comes to rest: from a hand's move, or from one of its own", () => {
+    const { map, fake, frame, settle, ready, named } = mapOf();
     ready();
+    settle();
+    const told = named('view').length;
+    // A hand's move ends carrying the hand's own event; the camera's own jumps carry none.
     Object.assign(fake.view, { center: [0.02, 51.4], zoom: 12 });
-    fake.fire('moveend');
+    fake.fire('moveend', {});
     frame();
-    expect(named('view')).toEqual([{ center: [0.02, 51.4], zoom: 12 }]);
+    expect(named('view')).toHaveLength(told);
+    fake.fire('moveend', { originalEvent: {} });
+    frame();
+    expect(named('view').slice(told)).toEqual([{ center: [0.02, 51.4], zoom: 12 }]);
+    map.zoomIn();
+    settle();
+    frame();
+    expect(named('view').slice(told)).toEqual([
+      { center: [0.02, 51.4], zoom: 12 },
+      { center: [0.02, 51.4], zoom: 13 },
+    ]);
   });
 
   test('reports the station clicked, or none for a click away from any, once ready; and points at a station under the cursor', () => {
@@ -712,7 +757,7 @@ describe('TransitMap', () => {
   });
 
   test('captions each change while it plays, clears it before the next, and at the end tells so and shows the whole network', () => {
-    const { map, fake, frame, ready, named, facts, playheads } = mapOf();
+    const { map, fake, frame, settle, ready, named, facts, playheads } = mapOf();
     ready();
     map.seek(playheads.before(8));
     map.play();
@@ -720,7 +765,13 @@ describe('TransitMap', () => {
     const captions = named('step').map(change => (change as { index: number } | null)?.index ?? null);
     expect(captions).toEqual([null, null, 8, null, 9, null, 10, null, null]);
     expect(named('end')).toHaveLength(1);
-    expect(fake.moves.at(-1)).toMatchObject({ kind: 'fit', target: facts.extent, options: { duration: END_OVERVIEW_MS } });
+    // The camera goes back to the whole network, over `END_OVERVIEW_MS`.
+    expect(map.settled).toBe(false);
+    for (let tick = 0; tick < END_OVERVIEW_MS / 16 - 2; tick++) frame();
+    expect(map.settled).toBe(false);
+    settle();
+    const whole = wholeOf(facts);
+    expect([fake.view.center, fake.view.zoom]).toEqual([whole.center, whole.zoom]);
   });
 
   test('draws the network on a minimap, frames another network on it, colours it with the theme, and takes it down with the map', () => {
@@ -796,16 +847,21 @@ describe('TransitMap', () => {
     expect(named('time').at(-1)).toMatchObject({ cursor: 2, playing: true });
   });
 
-  test('turned into 3D on its way to a change, flies to where the change starts', () => {
+  test('turned into 3D on its way to a change, tilts and goes on to it: down to where its stretch grows from, riding along it as it grows', () => {
     const { map, fake, frame, ready, named, playheads } = mapOf();
     ready();
     map.seek(playheads.before(1));
     map.play();
     for (let tick = 0; tick < 50 && (named('step').at(-1) ?? null) === null; tick++) frame();
-    const moves = fake.moves.length;
     map.update({ viewMode: '3d' });
-    // It tilts, then flies to the change.
-    expect(fake.moves.slice(moves).map(move => move.kind)).toEqual(expect.arrayContaining(['ease', 'fly']));
+    // Once it has joined its plan and the change draws, red opening B – C – D eastward, it rides east along it, tilted.
+    let tick = 0;
+    for (; tick < 80 || (tick < 1000 && named('stepProgress').length === 0); tick++) frame();
+    const riding = { lng: fake.view.center[0], pitch: fake.view.pitch };
+    for (let more = 0; more < 30; more++) frame();
+    expect([riding.pitch, fake.view.pitch]).toEqual([VIEW_3D_PITCH, VIEW_3D_PITCH]);
+    expect(fake.view.center[0]).toBeGreaterThan(riding.lng);
+    expect(riding.lng).toBeGreaterThan(0.0144 - 0.005);
   });
 
   test('a free camera starts each change after a beat, the camera left where it is', () => {

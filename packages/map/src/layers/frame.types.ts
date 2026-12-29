@@ -3,7 +3,6 @@ import type { LineId } from '@raillineage/parser/network.types';
 import type { Minimap } from '../minimap/minimap.service';
 import type { MotionLayer } from '../motion/motion.service';
 import type { Player } from '../playback/player.service';
-import type { ChaseTarget } from '../steps/animation.types';
 import type { MapText } from '../transitMap.types';
 import type { ActiveStepLayer, NetworkLayer } from './network.service';
 import type { PillLayer } from './pills.service';
@@ -38,8 +37,6 @@ export type FrameOutcome = {
   revealed: number | null;
   /** The selected station is not on the map this frame: gone, or not yet open. */
   selectionGone: boolean;
-  /** Where a camera following the playing step's line looks from, and which way; `null` when nothing grows. */
-  chase: ChaseTarget | null;
   /** The network on the map was built again: its lines may be drawn as others now. */
   refreshed: boolean;
 };

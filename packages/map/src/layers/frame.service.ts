@@ -4,7 +4,7 @@ import { DAY_MS } from '@raillineage/utils/date.utils';
 import { clamp } from '@raillineage/utils/number.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { UNTOUCHED_BASE } from '../steps/animation.constants';
-import type { BaseNetwork, ChaseTarget, StepDrawing } from '../steps/animation.types';
+import type { BaseNetwork, StepDrawing } from '../steps/animation.types';
 import { emptyDrawing, sameBase } from '../steps/animation.utils';
 import { NEW_LABEL_FADE_FRACTION } from '../transitMap.constants';
 import type { TimeState } from '../transitMap.types';
@@ -157,19 +157,8 @@ export class FrameRenderer {
     return {
       revealed,
       selectionGone: selected !== null && !snapshot.stations.has(selected) && !drawing.reached.has(selected),
-      chase: drawing.chase,
       refreshed,
     };
-  }
-
-  /**
-   * Where the change playing has grown to, and which way it goes on, for the camera to ride along it
-   * from there: as this frame draws it.
-   *
-   * @returns The target; `null` when nothing grows.
-   */
-  public growing(): ChaseTarget | null {
-    return this.snapshot ? this.drawActive(this.renderState(), this.snapshot).chase : null;
   }
 
   /**

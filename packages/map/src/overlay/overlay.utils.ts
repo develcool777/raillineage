@@ -8,7 +8,7 @@ import { required } from '@raillineage/utils/required.utils';
 import { othersOf } from '../layers/label.utils';
 import type { PointFeature, ReachStopProperties, ReachTrackFeature, RouteFeature, RouteStopProperties } from '../layers/snapshot.types';
 import { pointFeature } from '../layers/snapshot.utils';
-import { easeInOut } from '../support/drawing.utils';
+import { easeInOut } from '../planning/easing.utils';
 import type { MapText } from '../transitMap.types';
 import {
   COVERAGE_ALPHA,

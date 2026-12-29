@@ -3,22 +3,23 @@ import type { ChangeInfo, Playhead } from '@raillineage/engine/facts.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import { FrameRenderer } from '../layers/frame.service';
 import { OverlayController } from '../overlay/controller.service';
+import { CLOSE_UP_ZOOM } from '../planning/camera.constants';
+import { CameraPlan } from '../planning/camera.service';
 import { SELECTED_STATION_ZOOM, SELECT_FLY_MS } from '../transitMap.constants';
 import { arrivalPlayhead } from '../transitMap.utils';
-import { CLOSE_UP_ZOOM } from './camera.constants';
-import { overviewStationsOf } from './camera.utils';
 import { END_OVERVIEW_MS, MAX_TILE_WAIT_SECONDS } from './playback.constants';
 import type { NetworkParts, PlaybackOptions } from './playback.types';
 import { Player } from './player.service';
 import type { PlayerEvent } from './player.types';
-import { leadInSeconds } from './player.utils';
 
 /**
  * The history played on the map: each frame, the player's clock moved on (held while the map's tiles
- * load where a change arrives) and the moment drawn and reported; each change framed and captioned as
- * it starts; a jump drawn at once; the whole network in view at the end; another network taken up where
- * its `arrival` says, or the view changed, with the change playing carried across. The selected station's ring shows only
- * while the moment has the station. `TransitMap` runs it from its frame loop, commands and effects.
+ * load where a change arrives), the camera set where its plan has it then, and the moment drawn and
+ * reported; each change's camera planned as it starts, and the change captioned; a jump drawn at once,
+ * the camera left where it is; the whole network in view at the end; another network taken up where its
+ * `arrival` says, or the view or the panels over the map changed, with the change playing carried
+ * across. The selected station's ring shows only while the moment has the station. `TransitMap` runs it
+ * from its frame loop, commands and effects.
  */
 export class Playback {
   /** The map's parts and what it reports to. */
@@ -58,6 +59,11 @@ export class Playback {
   /** The clock and the step playing. */
   public get player(): Player {
     return this.parts.player;
+  }
+
+  /** Where the camera is as the network drawn now plays: what the camera is set from each frame. */
+  public get plan(): CameraPlan {
+    return this.parts.plan;
   }
 
   /**
@@ -137,7 +143,7 @@ export class Playback {
    * @param durationMs - How long the move takes.
    */
   public closeUp(station: StationId, durationMs: number): void {
-    this.options.camera.flyTo(this.partsNow().facts.coordinateOf(station), CLOSE_UP_ZOOM, durationMs);
+    this.options.camera.easeTo(this.partsNow().facts.coordinateOf(station), CLOSE_UP_ZOOM, durationMs);
   }
 
   /** The `facts` prop changed: draws the network it gives on the same map, where `arrival` says, the camera where it is, its overlay worked out on it. */
@@ -150,17 +156,25 @@ export class Playback {
 
   /**
    * The `viewMode` prop changed. Into 3D the buildings and the trains rise and the camera comes down to them; back, it
-   * lies flat and faces north. The change playing goes on as now seen, from as far as it had got: in 3D
-   * the camera rides along it from where it has grown to, or, still on its way there, flies to where it
-   * starts. (Back flat, it only lies flat: framing it then would cut the tilt short.)
+   * lies flat and faces north. The change playing goes on as now seen, from as far as it had got, its
+   * camera planned again from there (`CameraDirector.turn`): still on its way to it, the camera frames it
+   * as now seen, and the change waits for it; in 3D the camera rides along it from where it has grown to.
    */
   public showView(): void {
-    const { player, frames } = this.parts;
-    const { viewMode } = this.options.props();
-    this.options.layers.stand(viewMode === '3d');
+    const { player } = this.parts;
+    this.options.layers.stand(this.options.props().viewMode === '3d');
     player.rebuild();
-    this.options.camera.tilt(frames.growing());
-    if (viewMode === '3d' && player.phase === 'pre') this.focusActive();
+    this.retimed(this.options.camera.turn(player.step, player.seconds));
+  }
+
+  /**
+   * The `cover` prop changed: the panels over the map's edges moved, what is drawn staying where it is,
+   * and a camera following playback goes on from there, the change playing framed in the room they leave
+   * (`CameraDirector.cover`).
+   */
+  public showCover(): void {
+    const { player } = this.parts;
+    this.retimed(this.options.camera.cover(this.options.props().cover, player.step, player.seconds));
   }
 
   /**
@@ -194,7 +208,7 @@ export class Playback {
   public select(station: StationId | null): void {
     this.selectionAway = false;
     this.options.layers.stations.select(station);
-    if (station) this.options.camera.flyTo(this.parts.facts.coordinateOf(station), SELECTED_STATION_ZOOM, SELECT_FLY_MS);
+    if (station) this.options.camera.easeTo(this.parts.facts.coordinateOf(station), SELECTED_STATION_ZOOM, SELECT_FLY_MS);
   }
 
   /**
@@ -213,14 +227,16 @@ export class Playback {
   }
 
   /**
-   * What a network is drawn with: its player, where `arrival` says, and its frames, on the map's own layers.
+   * What a network is drawn with: its player, where `arrival` says; its camera's plan, each change
+   * planned as the player gets to it (`CameraDirector.plannerOf`); and its frames, on the map's own layers.
    *
    * @param facts - The network.
    * @returns Its parts.
    */
   private partsFor(facts: NetworkFacts): NetworkParts {
-    const { props, layers, minimap } = this.options;
-    const player = new Player(facts, props);
+    const { props, layers, minimap, camera } = this.options;
+    const plan = new CameraPlan(facts);
+    const player = new Player(facts, props, camera.plannerOf(plan));
     player.seek(arrivalPlayhead(facts.playheads, props().arrival));
     const frames = new FrameRenderer({
       facts,
@@ -235,7 +251,7 @@ export class Playback {
       baseColor: line => facts.colorOf(line)[props().theme],
       text: () => props().text,
     });
-    return { facts, player, frames };
+    return { facts, player, plan, frames };
   }
 
   /**
@@ -251,10 +267,14 @@ export class Playback {
     }
   }
 
-  /** Redraws at once after a jump in time, nothing pulsing; the caption is the change left drawn in part, if any. */
+  /**
+   * Redraws at once after a jump in time, nothing pulsing; the caption is the change left drawn in part,
+   * if any. The camera stays where it is, the plan let go, until the next change takes it.
+   */
   private jumped(): void {
-    const { player, frames } = this.parts;
+    const { player, plan, frames } = this.parts;
     const active = player.active;
+    plan.release();
     this.tileWait = 0;
     this.options.layers.stations.resetPulses();
     if (active) frames.stepStarted();
@@ -262,24 +282,19 @@ export class Playback {
     this.options.notify('step', active?.change ?? null);
   }
 
-  /** Frames the change playing, as the view and camera are set, and waits for the camera before it draws. */
-  private focusActive(): void {
-    const { player, facts } = this.parts;
-    const active = player.active;
-    if (!active) return;
-    const moveMs = this.options.camera.focusStep(
-      active.animation,
-      overviewStationsOf(facts, player.cursor),
-      facts.coordinateOf,
-      (active.preSeconds * 1000) / player.speed,
-    );
-    // At once, after a beat, where it stays.
-    player.retimeLeadIn(leadInSeconds(moveMs, player.speed));
+  /**
+   * The change playing has its camera planned again: it waits for the camera's move as now planned.
+   *
+   * @param leadIn - Its lead-in, from its start; `null` where it keeps its own.
+   */
+  private retimed(leadIn: number | null): void {
+    if (leadIn !== null) this.parts.player.retimeLeadIn(leadIn);
   }
 
   /**
-   * Frames a starting change and announces it: it starts drawing as the camera arrives. One the frame
-   * went past whole (a skip, a speed that fast) has nothing left to frame.
+   * Announces a starting change, its camera already planned as the player got to it: it starts drawing
+   * as the camera arrives. One the frame went past whole (a skip, a speed that fast) has nothing left to
+   * announce.
    *
    * @param change - The change that started.
    */
@@ -289,7 +304,6 @@ export class Playback {
     if (active?.change.index !== change.index) return;
     frames.stepStarted();
     this.tileWait = 0;
-    this.focusActive();
     this.options.notify('step', active.change);
   }
 
@@ -331,19 +345,20 @@ export class Playback {
   }
 
   /**
-   * Draws the frame; hides the ring of a selected station the moment took off the map, and says so;
-   * follows the date with the overlay; and reports the time.
+   * Sets the camera where its plan has it at the play's time and draws the frame; hides the ring of a
+   * selected station the moment took off the map, and says so; follows the date with the overlay; and
+   * reports the time.
    *
    * @param now - The frame time.
    * @param seconds - The time since the last frame.
    */
   private draw(now: number, seconds: number): void {
-    const { frames } = this.parts;
+    const { frames, player } = this.parts;
     const { selectedStation, overlay: shown, boundary } = this.options.props();
-    const { revealed, selectionGone, chase, refreshed } = frames.draw(now, selectedStation);
+    this.options.camera.show(player.seconds, now);
+    const { revealed, selectionGone, refreshed } = frames.draw(now, selectedStation);
     // Another moment may draw a line in focus as another.
     if (refreshed) this.applyBackdrop();
-    this.options.camera.follow(chase, seconds, this.parts.player.playing);
     if (revealed !== null) this.options.notify('stepProgress', revealed);
     if (selectedStation && selectionGone !== this.selectionAway) {
       this.selectionAway = selectionGone;

@@ -31,11 +31,13 @@ export type GrowthMove = {
 
 /**
  * A change's step as its schedule times it, and as its step animation draws it: ridden or not, how long
- * it draws and is held, and its front's run, as a train runs it, for one ridden.
+ * it draws and is held, which way its front runs, and its run, as a train runs it, for one ridden.
  */
 export type StepTiming = {
   /** It runs as a train does, so a camera can ride along it (`CHANGE_PLAYS`). */
   ridden: boolean;
+  /** Its front runs back from its stretch's far end to the network that stays: a closure's, for good or for a spell. */
+  retracts: boolean;
   /** Seconds at 1× it takes to draw. */
   drawSeconds: number;
   /** Seconds at 1× what changed stays marked afterwards. */

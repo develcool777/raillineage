@@ -40,9 +40,15 @@ const playbackOn = () => {
   );
   layers.install();
   const told: string[] = [];
-  const playback = new Playback({
+  // Its camera reads the plan of the network it plays, as the map's does.
+  const playback: Playback = new Playback({
     props: () => props,
-    camera: new CameraDirector(fake.map, () => props),
+    camera: new CameraDirector(
+      fake.map,
+      () => props,
+      () => {},
+      () => playback.plan,
+    ),
     layers,
     minimap: null,
     tilesLoaded: () => true,

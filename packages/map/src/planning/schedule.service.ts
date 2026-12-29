@@ -4,6 +4,7 @@ import { YEAR_MS } from '@raillineage/utils/date.utils';
 import { clamp } from '@raillineage/utils/number.utils';
 import { required } from '@raillineage/utils/required.utils';
 import type { ViewMode } from '../transitMap.types';
+import type { PlannedStep } from './camera.types';
 import { CAMERA_PRE_SECONDS } from './schedule.constants';
 import type { Crossing, PlayPoint, ScheduledFacts, StepTiming } from './schedule.types';
 import { clockSeconds, clockYears, stepTimingOf } from './schedule.utils';
@@ -17,8 +18,9 @@ type StepTimes = { start: number; drawStart: number; holdStart: number; end: num
  * clock's run from each date into the next, and on to the end (`clockSeconds`). Closed-form: where a
  * play is at a time is worked out at once, however it got there, as is where a playhead is on it. A
  * step's start and end are between two changes: at its start the clock is on its date, nothing of it
- * played; at its end it is done. A lead-in is the camera's: a beat until the camera says how long its
- * move takes (`setLeadIn`), every step after it moving on as much.
+ * played; at its end it is done. A lead-in is the camera's move to the change, planned as the play
+ * gets to its start (`CameraPlan.shoot`, `setLeadIn`): a beat until then, every step after it moving on
+ * as much, so once every move is planned the play's length is its whole.
  */
 export class Schedule {
   /** How the map is seen: a stretch grows more slowly followed up close in 3D. */
@@ -126,8 +128,30 @@ export class Schedule {
   }
 
   /**
+   * A change's step as the camera plans it: when it starts, its lead-in so far, and how it plays.
+   *
+   * @param index - The change's place in the history.
+   * @returns The step; `null` past the last.
+   */
+  public step(index: number): PlannedStep | null {
+    const start = this.starts[index];
+    if (start === undefined) return null;
+    return { index, start, leadIn: required(this.leadIns[index], `change ${index}'s lead-in`), timing: this.timing(index) };
+  }
+
+  /**
+   * The first change whose step starts at a time or after it.
+   *
+   * @param seconds - Seconds at 1× into the play.
+   * @returns Its place in the history; past the last, how many there are.
+   */
+  public firstFrom(seconds: number): number {
+    return countWhile(this.starts, start => start < seconds);
+  }
+
+  /**
    * Sets how long the camera gets before a change draws, once it has said how long its move to the
-   * change takes: every step after it moves on as much.
+   * change takes, from the step's start: every step after it moves on as much.
    *
    * @param index - The change's place in the history.
    * @param seconds - The lead-in, at 1×.

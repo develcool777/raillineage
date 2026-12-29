@@ -1,8 +1,8 @@
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { HistorySpan, PlanInfo } from '@raillineage/engine/facts.types';
-import type { MapProps, ViewMode } from '@raillineage/map/transitMap.types';
-import { playbackSeconds } from '@raillineage/map/transitMap.utils';
+import type { MapProps, PlaySeen, ViewMode } from '@raillineage/map/transitMap.types';
+import { playSecondsOf } from '@raillineage/map/transitMap.utils';
 import { yearOf } from '@raillineage/utils/date.utils';
 import { videoPagePathOf } from '@raillineage/video/recording.utils';
 import type { VideoPageState } from '@raillineage/video/videoPage.types';
@@ -80,16 +80,48 @@ export const videoCutOf = (size: VideoSize): VideoCut => (size.height > size.wid
 /**
  * How the map is seen in a beat, and how its camera follows what plays: as asked close in at the
  * network's heart and following what plays, flat for anything else, the whole network in view; the
- * camera going to every change, but in a timelapse, which holds the whole network as it plays.
+ * camera going to every change, but in a timelapse, which holds the whole network as it plays; never
+ * standing still, drifting round what it looks at while nothing else moves it; framing clear of what
+ * lies over the map (`videoPaddingOf`).
  *
  * @param framing - How the beat frames the map.
  * @param asked - How the video was asked to be seen.
- * @returns The view and the camera.
+ * @param size - The video's size.
+ * @returns The view, the camera, its drift and the room it keeps.
  */
-export const framedSeenOf = (framing: VideoFraming, asked: ViewMode): Pick<MapProps, 'viewMode' | 'camera'> => ({
+const framedSeenOf = (framing: VideoFraming, asked: ViewMode, size: VideoSize): Pick<MapProps, 'viewMode' | 'camera' | 'drift' | 'padding'> => ({
   viewMode: framing === 'playing' || framing === 'closeUp' ? asked : '2d',
   camera: framing === 'timelapse' ? 'free' : 'follow',
+  drift: true,
+  padding: videoPaddingOf(size, framing),
 });
+
+/**
+ * How the map sees a beat's play, for how long it lasts (`playSecondsOf`): as the beat frames it
+ * (`framedSeenOf`), from where the beat before it left the camera, framing the whole network that beat
+ * showed, with the video's plan laid on it or as built, as it framed it.
+ *
+ * @param script - The video's beats.
+ * @param place - The beat's place among them.
+ * @param networks - The network as built, and with the video's plan laid on it: `built` and `planned`, each `null` until made.
+ * @param asked - How the video was asked to be seen, and its size.
+ * @returns How the play is seen; `null` for the first beat, a place outside the script, or a network not made.
+ */
+export const playSeenOf = (
+  script: readonly VideoBeat[],
+  place: number,
+  networks: { built: NetworkFacts | null; planned: NetworkFacts | null },
+  asked: Pick<VideoOpening, 'viewMode' | 'size'>,
+): PlaySeen | null => {
+  const [before, beat] = [script[place - 1], script[place]];
+  const shown = before?.plan ? networks.planned : networks.built;
+  if (!before || !beat || !shown) return null;
+  return {
+    ...framedSeenOf(beat.framing, asked.viewMode, asked.size),
+    size: asked.size,
+    opening: { bounds: shown.extent, padding: videoPaddingOf(asked.size, before.framing) },
+  };
+};
 
 /**
  * How long the camera takes to frame the whole network as a beat starts, ms, or `null` where it stays: a
@@ -110,18 +142,19 @@ export const wholeFitMsOf = (script: readonly VideoBeat[], place: number): numbe
 };
 
 /**
- * How fast a video's history plays: as asked; in a Short, as fast as fits it in `SHORT_HISTORY_SECONDS`
- * (the map's length for it at 1×, seen as its `timelapse` beats see it: `playbackSeconds`), never
- * slower than a video's own.
+ * How fast a video's history plays: as asked; in a Short (`videoCutOf`), as fast as fits it in
+ * `SHORT_HISTORY_SECONDS` (the map's length for it at 1×, as its beat sees it: `playSeenOf`,
+ * `playSecondsOf`), never slower than a video's own.
  *
- * @param cut - The whole video, or a Short.
- * @param asked - The speed and the view its address asks.
+ * @param script - The video's beats.
+ * @param asked - The speed and the view its address asks, and the video's size.
  * @param facts - The network.
  * @returns The speed.
  */
-export const historySpeedOf = (cut: VideoCut, asked: Pick<VideoOpening, 'speed' | 'viewMode'>, facts: NetworkFacts): number => {
-  if (cut === 'full') return asked.speed;
-  return Math.max(VIDEO_SPEED, playbackSeconds(facts, framedSeenOf('timelapse', asked.viewMode)) / SHORT_HISTORY_SECONDS);
+export const historySpeedOf = (script: readonly VideoBeat[], asked: Pick<VideoOpening, 'speed' | 'viewMode' | 'size'>, facts: NetworkFacts): number => {
+  const history = script.findIndex(beat => beat.scene === 'history');
+  const seen = videoCutOf(asked.size) === 'short' ? playSeenOf(script, history, { built: facts, planned: null }, asked) : null;
+  return seen ? Math.max(VIDEO_SPEED, playSecondsOf(facts, seen) / SHORT_HISTORY_SECONDS) : asked.speed;
 };
 
 /**
@@ -411,10 +444,9 @@ const coverageShownIn = (framing: VideoFraming): MapProps['overlay'] => {
 
 /**
  * What the map shows in a video: the network, dark, at the beat's pace, without the basemap's street
- * names, each station by its own name in the city's language first, a plan's track bold wherever one is built, framing clear of what lies over it; seen as asked
- * close in at its heart and while it plays, otherwise flat, and with the panels round it, or after a plan, the city's
- * coverage drawn within its outline (`coverageShownIn`). The camera goes to every change as the explorer's does (`CHANGE_PLAYS`),
- * and it never stands still, drifting round what it looks at while nothing else moves it.
+ * names, each station by its own name in the city's language first, a plan's track bold wherever one is built; seen as the
+ * beat frames it (`framedSeenOf`), and with the panels round it, or after a plan, the city's
+ * coverage drawn within its outline (`coverageShownIn`). The camera goes to every change as the explorer's does (`CHANGE_PLAYS`).
  * In a Short's tall frame the camera is free: it holds the whole network as it plays.
  *
  * @param input - The network shown, the frame's size, how it was asked to be seen, the beat's framing, the outline.
@@ -424,14 +456,12 @@ export const videoMapPropsOf = (input: VideoMapInput): Pick<MapProps, 'facts' | 
   facts: input.facts,
   text: VIDEO_MAP_TEXT,
   theme: 'dark',
-  ...framedSeenOf(input.framing, input.viewMode),
+  ...framedSeenOf(input.framing, input.viewMode, input.size),
   overlay: input.boundary ? coverageShownIn(input.framing) : null,
   boundary: input.boundary,
   speed: input.speed,
-  drift: true,
   streetLabels: false,
   boldPlans: true,
-  padding: videoPaddingOf(input.size, input.framing),
 });
 
 /**

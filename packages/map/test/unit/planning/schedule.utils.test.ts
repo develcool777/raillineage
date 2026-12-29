@@ -85,6 +85,7 @@ describe('ScheduleUtils', () => {
       const pace = GROWTH_PACE['2d'];
       expect(stepTimingOf(extension, '2d')).toEqual({
         ridden: true,
+        retracts: false,
         drawSeconds: growthSeconds([totalKm], totalKm, pace),
         holdSeconds: CHANGE_PLAYS.open.holdSeconds,
         stops: [totalKm],
@@ -109,6 +110,7 @@ describe('ScheduleUtils', () => {
       const pace = GROWTH_PACE['2d'];
       expect(stepTimingOf(closure, '2d')).toEqual({
         ridden: true,
+        retracts: true,
         drawSeconds: growthSeconds([], stretchIn(closure).totalKm, pace),
         holdSeconds: CHANGE_PLAYS.close.holdSeconds,
         stops: [],
@@ -131,10 +133,11 @@ describe('ScheduleUtils', () => {
       // Blue's spell on B – C, 1940–1945: nothing between.
       expect(stepTimingOf(firstOf('suspend'), '2d')).toMatchObject({
         ridden: false,
+        retracts: true,
         drawSeconds: CHANGE_PLAYS.suspend.drawSeconds,
         holdSeconds: BRIEF_SPELL_HOLD_SECONDS,
       });
-      expect(stepTimingOf(firstOf('resume'), '2d')).toMatchObject(CHANGE_PLAYS.resume);
+      expect(stepTimingOf(firstOf('resume'), '2d')).toMatchObject({ ...CHANGE_PLAYS.resume, retracts: false });
       // B closed on both its lines 1915–1926: other changes come before it is back.
       const spell = [{ from: '1915-03-15', until: '1926-07-19' }];
       const network = tinyNetwork();
@@ -151,7 +154,13 @@ describe('ScheduleUtils', () => {
     test('plays any other change in place, as its kind says, at no pace of its own', () => {
       const inPlace = (['infill', 'rename', 'stationClose', 'identity'] as const).map(kind => stepTimingOf(firstOf(kind), '3d'));
       expect(inPlace).toEqual(
-        (['infill', 'rename', 'stationClose', 'identity'] as const).map(kind => ({ ...CHANGE_PLAYS[kind], stops: [], arrivals: [], pace: GROWTH_PACE['3d'] })),
+        (['infill', 'rename', 'stationClose', 'identity'] as const).map(kind => ({
+          ...CHANGE_PLAYS[kind],
+          retracts: false,
+          stops: [],
+          arrivals: [],
+          pace: GROWTH_PACE['3d'],
+        })),
       );
     });
   });

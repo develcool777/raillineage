@@ -1,6 +1,3 @@
-/** How wide a tile of the map is, pixels: a zoom's whole world is this many times two to its power wide. */
-export const MAP_TILE_PX = 512;
-
 /** How much of a standing mover's side stroke, as the camera sees it, overlaps the next up: enough that no gap shows between them. */
 export const SIDE_OVERLAP = 0.75;
 

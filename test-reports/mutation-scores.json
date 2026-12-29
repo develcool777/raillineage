@@ -95,6 +95,30 @@
       "survived": 32,
       "noCoverage": 1,
       "fresh": false
+    },
+    {
+      "date": "2026-12-29",
+      "score": 86.9,
+      "killed": 892,
+      "survived": 133,
+      "noCoverage": 2,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-29",
+      "score": 93.3,
+      "killed": 961,
+      "survived": 68,
+      "noCoverage": 1,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-29",
+      "score": 93.6,
+      "killed": 964,
+      "survived": 65,
+      "noCoverage": 1,
+      "fresh": false
     }
   ],
   "packages/map/src/playback": [

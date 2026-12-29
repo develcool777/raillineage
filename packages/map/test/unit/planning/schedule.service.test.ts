@@ -155,6 +155,34 @@ describe('Schedule', () => {
     expect(() => schedule.setLeadIn(99, 1)).toThrow("Missing change 99's lead-in");
   });
 
+  test('gives a change its step as the camera plans it, its lead-in as set so far, and none past the last', () => {
+    const facts = asBuilt();
+    const schedule = new Schedule(facts, '2d');
+    schedule.setLeadIn(2, 0.4);
+    const last = facts.changes().length - 1;
+    expect([1, 2, last].map(index => schedule.step(index))).toEqual(
+      [1, 2, last].map(index => ({
+        index,
+        start: schedule.timeOf(facts.playheads.before(index)),
+        leadIn: index === 2 ? 0.4 : CAMERA_PRE_SECONDS,
+        timing: schedule.timing(index),
+      })),
+    );
+    expect(schedule.step(last + 1)).toBeNull();
+  });
+
+  test('finds the first change whose step starts at a time or after it: from its start, that one; just past, the next', () => {
+    const facts = asBuilt();
+    const schedule = new Schedule(facts, '2d');
+    const { start } = required(schedule.step(3) ?? undefined, 'change 3');
+    expect([schedule.firstFrom(0), schedule.firstFrom(start), schedule.firstFrom(start + 0.001), schedule.firstFrom(schedule.length)]).toEqual([
+      0,
+      3,
+      4,
+      facts.changes().length,
+    ]);
+  });
+
   test('times the same play seen another way, each beat the camera said kept, a place on one as far through its phase or its run on the other', () => {
     const facts = asBuilt();
     const flat = new Schedule(facts, '2d');

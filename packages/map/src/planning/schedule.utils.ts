@@ -37,8 +37,9 @@ export const clockYears = (seconds: number): number => {
 /**
  * How a change's step plays, as the map is seen: its kind's play (`CHANGE_PLAYS`), a stretch opening or
  * closing for good taking its length's and stations' time at the view's pace (`GROWTH_PACE`), its front
- * stopping at each station it opens or takes off the map; a spell whose return is the very next change
- * held only for its caption to be read, the return following at once.
+ * stopping at each station it opens or takes off the map; a closure's front, for good or for a spell,
+ * running back from the stretch's far end; a spell whose return is the very next change held only for
+ * its caption to be read, the return following at once.
  *
  * @param change - The change, as the map plays it (`NetworkFacts.changeOnMap`).
  * @param view - How the map is seen: a stretch grows more slowly followed up close in 3D.
@@ -49,11 +50,11 @@ export const stepTimingOf = (change: ChangeOnMap, view: ViewMode): StepTiming =>
   const pace = GROWTH_PACE[view];
   const brief = (change.kind === 'suspend' || change.kind === 'stationSuspend') && change.brief;
   const holdSeconds = brief ? BRIEF_SPELL_HOLD_SECONDS : play.holdSeconds;
-  if (!play.ridden) return { ridden: false, drawSeconds: play.drawSeconds, holdSeconds, stops: [], arrivals: [], pace };
+  const retracts = change.kind === 'close' || change.kind === 'suspend';
+  if (!play.ridden) return { ridden: false, retracts, drawSeconds: play.drawSeconds, holdSeconds, stops: [], arrivals: [], pace };
   const stretch = 'stretch' in change ? change.stretch : null;
   const totalKm = stretch?.totalKm ?? 0;
-  // A closure's front runs back from the stretch's far end.
-  const stops = stretch ? stopsAlong(stretch, change.kind === 'close') : [];
+  const stops = stretch ? stopsAlong(stretch, retracts) : [];
   const drawSeconds = Math.max(MIN_DRAW_SECONDS, growthSeconds(stops, totalKm, pace));
-  return { ridden: true, drawSeconds, holdSeconds, stops, arrivals: arrivalSeconds(stops, totalKm, pace), pace };
+  return { ridden: true, retracts, drawSeconds, holdSeconds, stops, arrivals: arrivalSeconds(stops, totalKm, pace), pace };
 };

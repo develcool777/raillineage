@@ -7,14 +7,6 @@
  */
 export const toHundredth = (value: number): number => Math.round(value * 100) / 100;
 
-/**
- * Slow in, slow out.
- *
- * @param fraction - Linear progress, 0..1.
- * @returns Eased progress, 0..1.
- */
-export const easeInOut = (fraction: number): number => -(Math.cos(Math.PI * fraction) - 1) / 2;
-
 /** How far `easeOutBack` overshoots. */
 const OVERSHOOT = 1.70158;
 

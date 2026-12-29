@@ -5,7 +5,7 @@ import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { ChangeInfo } from '@raillineage/engine/facts.types';
 import type { TransitMap } from '@raillineage/map/transitMap.service';
 import type { Credit, TimeState, ViewMode } from '@raillineage/map/transitMap.types';
-import { playbackSeconds } from '@raillineage/map/transitMap.utils';
+import { playSecondsOf } from '@raillineage/map/transitMap.utils';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { LineId } from '@raillineage/parser/network.types';
 import { yearOf } from '@raillineage/utils/date.utils';
@@ -17,12 +17,12 @@ import { insightsMotionOf, planFiguresOf, planGainOf, videoInsightsOf } from '~/
 import type { VideoScore, VideoSound } from '~/features/video/sound/sound.types';
 import { emptyScore, heardIn, musicIn, saidIn, sceneMusicOf, sceneSoundsOf, stationsSound, stepSoundsOf } from '~/features/video/sound/sound.utils';
 import { OPENING_REVEAL_MS, VIDEO_NAME_LEAD, VIDEO_SPEED } from '~/features/video/video.constants';
-import type { VideoBeat, VideoCut, VideoOpening, VideoSize } from '~/features/video/video.types';
+import type { VideoBeat, VideoOpening, VideoSize } from '~/features/video/video.types';
 import {
-  framedSeenOf,
   historySpan,
   historySpeedOf,
   pageStateOf,
+  playSeenOf,
   sceneEnded,
   sceneMsOf,
   videoCutOf,
@@ -70,8 +70,6 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const outlineSettled = ref(false);
   /** The video's size, once its frame is laid out. */
   const size = ref<VideoSize>({ width: 0, height: 0 });
-  /** The whole video, or a Short, as its frame is wide or tall. */
-  const cut = ref<VideoCut>('full');
   /** In 3D, or flat, while it plays. */
   const viewMode = ref<ViewMode>('3d');
   /** How fast the history plays: as asked, or, in a Short, as fits it in. */
@@ -98,6 +96,8 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const stationsShown = ref(0);
 
   // ---- Getters
+  /** The whole video, or a Short, as its frame is wide or tall. */
+  const cut = computed(() => videoCutOf(size.value));
   /** The beat the video is at; `null` while its map loads. */
   const beat = computed(() => script.value[beatIndex.value] ?? null);
   /** The scene shown. */
@@ -135,13 +135,14 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   /** How long the scene shown shows, ms (`sceneMsOf`); `undefined` for one that ends with its playback. */
   const sceneMs = computed(() => sceneMsOf(scene.value, closing.value));
   /**
-   * How fast the beat plays, times the speed asked: its own pace; the plan's, slowed evenly if its
-   * narration would outlast it (`narratedPaceOf`), measured only for a plan that says something.
+   * How fast the beat plays, times the speed asked: its own pace; the plan's, slowed evenly if its narration
+   * would outlast it as the map plays it (`narratedPaceOf`, `playSeenOf`), measured only for a plan that says something.
    */
   const pace = computed(() => {
     const own = beat.value?.pace ?? 1;
-    if (scene.value !== 'plan' || narration.value.seconds === 0 || !planFacts.value || !beat.value) return own;
-    return narratedPaceOf(own, speed.value, playbackSeconds(planFacts.value, framedSeenOf(beat.value.framing, viewMode.value)), narration.value);
+    const seen = playSeenOf(script.value, beatIndex.value, { built: facts.value, planned: planFacts.value }, { viewMode: viewMode.value, size: size.value });
+    if (scene.value !== 'plan' || narration.value.seconds === 0 || !planFacts.value || !seen) return own;
+    return narratedPaceOf(own, speed.value, playSecondsOf(planFacts.value, seen), narration.value);
   });
   /** The network the map shows: with the beat's plan laid on it, or today's. */
   const shown = computed(() => planFacts.value ?? facts.value);
@@ -342,11 +343,10 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     network.value = markRaw(opening.network);
     facts.value = markRaw(NetworkFacts.create(opening.network));
     score.value = emptyScore(facts.value.lines().map(line => line.id));
-    cut.value = videoCutOf(opening.size);
-    script.value = videoScriptOf(videoPlanOf(facts.value.plans(), facts.value.planOnly, opening.plan), cut.value);
     size.value = opening.size;
+    script.value = videoScriptOf(videoPlanOf(facts.value.plans(), facts.value.planOnly, opening.plan), cut.value);
     viewMode.value = opening.viewMode;
-    speed.value = historySpeedOf(cut.value, opening, facts.value);
+    speed.value = historySpeedOf(script.value, opening, facts.value);
     void LOAD_BOUNDARY(opening.outline);
     void LOAD_VOICE(sentences.value);
   };
@@ -445,7 +445,6 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     outlineAsked,
     outlineSettled,
     size,
-    cut,
     viewMode,
     speed,
     now,
@@ -460,6 +459,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     score,
     stationsShown,
     // Getters
+    cut,
     beat,
     scene,
     playing,

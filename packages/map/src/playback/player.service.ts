@@ -2,12 +2,13 @@ import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { ChangeInfo, Playhead } from '@raillineage/engine/facts.types';
 import { YEAR_MS } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
+import type { PlannedStep } from '../planning/camera.types';
 import { Schedule } from '../planning/schedule.service';
 import type { Phase, PlayPoint } from '../planning/schedule.types';
 import { UNTOUCHED_BASE } from '../steps/animation.constants';
 import { StepAnimation } from '../steps/animation.service';
 import type { BaseNetwork } from '../steps/animation.types';
-import type { ActivePlayback, PlayerEvent, PlayerSettings, ShownAt } from './player.types';
+import type { ActivePlayback, PlayerEvent, PlayerSettings, ShownAt, StepPlanner } from './player.types';
 
 /**
  * Plays a network's history, its facts' changes (`NetworkFacts.changes`), as its schedule times it: the
@@ -15,8 +16,9 @@ import type { ActivePlayback, PlayerEvent, PlayerSettings, ShownAt } from './pla
  * step through its phases. A plan's changes have no date: once the clock reaches the end, they play one
  * after another while it stands there. It is a time along the schedule, seconds at 1×, and everything
  * it says is the schedule's at that time, however it got there: `tick` moves it on, at the speed the
- * props say, its commands move it anywhere. Knows nothing of the map, and reports what it went past as
- * events. Its state is read through getters, changed only by its commands.
+ * props say, its commands move it anywhere. As it gets to a change's start, its planner plans the
+ * camera's move to it, which the change waits for. Knows nothing of the map, and reports what it went
+ * past as events. Its state is read through getters, changed only by its commands.
  */
 export class Player {
   /** Where it is, seconds at 1× into the play. */
@@ -39,17 +41,21 @@ export class Player {
   private readonly changes: readonly ChangeInfo[];
   /** How it is set: the map's props, read each time, never kept. */
   private readonly settings: () => PlayerSettings;
+  /** Plans the camera's move to each change as the play gets to its start, saying how long the change waits for it. */
+  private readonly planner: StepPlanner;
 
   /**
    * @param facts - The network's facts.
    * @param settings - The map's props, read each time.
+   * @param planner - Plans each change's camera as it starts (`CameraPlan.shoot`).
    */
-  public constructor(facts: NetworkFacts, settings: () => PlayerSettings) {
+  public constructor(facts: NetworkFacts, settings: () => PlayerSettings, planner: StepPlanner) {
     this.facts = facts;
     this.changes = facts.changes();
     this.today = facts.range.today;
     this.end = facts.range.end;
     this.settings = settings;
+    this.planner = planner;
     this.schedule = new Schedule(facts, settings().viewMode);
     // Today, nothing drawn: between two changes, none playing.
     this.time = this.schedule.timeOf(facts.playheads.today());
@@ -69,6 +75,17 @@ export class Player {
   /** Whether the time moves on with `tick`. */
   public get playing(): boolean {
     return this.running;
+  }
+
+  /** Where it is, seconds at 1× into the play: what the camera's plan is read at. */
+  public get seconds(): number {
+    return this.time;
+  }
+
+  /** The step playing, as the camera plans it (`Schedule.step`); `null` between steps. */
+  public get step(): PlannedStep | null {
+    const { step } = this.point;
+    return step ? this.schedule.step(step.index) : null;
   }
 
   /** Playback speed multiplier. */
@@ -131,16 +148,15 @@ export class Player {
   }
 
   /**
-   * Waits, before the step playing draws, for the camera's move to it, once the camera has said how
-   * long the move takes: from now, when it sets off, however far into the step that is. Every change
-   * after it plays as much later.
+   * Waits, before the step playing draws, as long as its camera's move to it, planned again (the view
+   * turned on its way there), from the step's start: every change after it plays as much later.
    *
-   * @param seconds - The move, at 1×.
+   * @param seconds - The lead-in, at 1×, from the step's start.
    */
   public retimeLeadIn(seconds: number): void {
-    const { step, elapsed } = this.point;
+    const { step } = this.point;
     if (!step) return;
-    this.schedule.setLeadIn(step.index, elapsed + seconds);
+    this.schedule.setLeadIn(step.index, seconds);
     this.place();
   }
 
@@ -209,36 +225,47 @@ export class Player {
    * @returns What it went past.
    */
   public tick(seconds: number): PlayerEvent[] {
-    return this.running ? this.moveTo(this.time + seconds * this.speed) : [];
+    const to = this.time + seconds * this.speed;
+    return this.running ? this.moveTo(() => to) : [];
   }
 
   /**
-   * On to the next change, started, as it starts to draw, its camera's beat gone by and nothing of it
+   * On to the next change, started, as it starts to draw, its camera's move made and nothing of it
    * drawn: told as it starts, so the map frames and names it, paused or playing; or, from inside a
    * change, to its end, done.
    *
    * @returns What it went past.
    */
   public skip(): PlayerEvent[] {
-    const to = this.schedule.skipFrom(this.time);
-    return to === null ? [] : this.moveTo(to);
+    const from = this.time;
+    if (this.schedule.skipFrom(from) === null) return [];
+    // Where the next change starts to draw is where its camera's move ends, planned as the skip gets to its start.
+    return this.moveTo(() => this.schedule.skipFrom(from) ?? from);
   }
 
   /**
-   * Moves on to a later time, no further than the end, where, playing, it stops.
+   * Moves on to a later time, no further than the end, where, playing, it stops. Each change it gets to
+   * the start of on the way is planned first, in order (`StepPlanner`): its lead-in moves every later
+   * change on, and may move where it goes.
    *
-   * @param seconds - Where to, seconds at 1× into the play.
+   * @param target - Where to, seconds at 1× into the play, as the steps planned so far have it.
    * @returns Each step it went past the start or the end of, in order, and the end if it got there playing.
    */
-  private moveTo(seconds: number): PlayerEvent[] {
-    const { length } = this.schedule;
-    const to = Math.min(seconds, length);
+  private moveTo(target: () => number): PlayerEvent[] {
+    const from = this.time;
+    const reach = () => Math.min(target(), this.schedule.length);
+    let index = this.schedule.firstFrom(from);
+    for (let step = this.schedule.step(index); step && step.start < reach(); step = this.schedule.step(index)) {
+      this.schedule.setLeadIn(index, this.planner(step));
+      index += 1;
+    }
+    const to = reach();
     const events: PlayerEvent[] = this.schedule
-      .crossed(this.time, to)
-      .map(({ type, index }) => ({ type, change: required(this.changes[index], `change ${index}`) }));
+      .crossed(from, to)
+      .map(({ type, index: crossed }) => ({ type, change: required(this.changes[crossed], `change ${crossed}`) }));
     this.time = to;
     this.place();
-    if (this.running && to >= length) {
+    if (this.running && to >= this.schedule.length) {
       this.running = false;
       events.push({ type: 'end' });
     }

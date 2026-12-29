@@ -8,7 +8,10 @@ export const FAST_YEARS_PER_SECOND = 4;
 /** Years per second at the slowest, the last stretch before a change; the clock eases down to it from the fast speed. */
 export const SLOW_YEARS_PER_SECOND = 1.2;
 
-/** Seconds at 1× a change waits before it draws, until the camera says how long its move to it takes (`Schedule.setLeadIn`). */
+/**
+ * Seconds at 1× a change waits before it draws, until its camera's move to it is planned (`Schedule.setLeadIn`);
+ * and the least that move takes, at 1×, never a jolt (`MIN_MOVE_MS` at any speed).
+ */
 export const CAMERA_PRE_SECONDS = 1;
 
 /**

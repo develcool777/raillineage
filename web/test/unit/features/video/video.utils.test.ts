@@ -3,10 +3,11 @@ import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { PlanInfo } from '@raillineage/engine/facts.types';
 import { AROUND_TINY } from '@raillineage/engine/testing/boundaries';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { playbackSeconds } from '@raillineage/map/transitMap.utils';
+import { playSecondsOf } from '@raillineage/map/transitMap.utils';
 import type { PlanStatus } from '@raillineage/parser/network.types';
 import { asCity, lineId, planId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
+import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
 import { INSIGHTS_COLUMN_VW } from '~/features/video/insights/insights.constants';
 import {
@@ -26,6 +27,7 @@ import {
   historySpan,
   historySpeedOf,
   pageStateOf,
+  playSeenOf,
   sceneEnded,
   sceneMsOf,
   shownFor,
@@ -132,21 +134,64 @@ describe('VideoUtils', () => {
 
   describe('historySpeedOf', () => {
     const facts = NetworkFacts.create(asCity(tinyNetwork()));
+    const tall = { width: 1080, height: 1920 };
 
     test('plays the whole video at the speed asked', () => {
-      expect(historySpeedOf('full', { speed: 2, viewMode: '3d' }, facts)).toBe(2);
+      expect(historySpeedOf(videoScriptOf(null, 'full'), { speed: 2, viewMode: '3d', size: { width: 1920, height: 1080 } }, facts)).toBe(2);
     });
 
     test("plays a Short's history in its length, flat and its camera free whatever the view asked, never slower than a video's own", () => {
-      const seconds = playbackSeconds(facts, { viewMode: '2d', camera: 'free' });
-      expect(historySpeedOf('short', { speed: 2, viewMode: '3d' }, facts)).toBe(Math.max(VIDEO_SPEED, seconds / SHORT_HISTORY_SECONDS));
+      const short = videoScriptOf(null, 'short');
+      // A free camera never moves: its play lasts as long from wherever it opens, whatever room it keeps.
+      const room = { top: 0, right: 0, bottom: 0, left: 0 };
+      const seconds = playSecondsOf(facts, {
+        viewMode: '2d',
+        camera: 'free',
+        drift: false,
+        padding: room,
+        size: tall,
+        opening: { bounds: null, padding: room },
+      });
+      expect(historySpeedOf(short, { speed: 2, viewMode: '3d', size: tall }, facts)).toBe(Math.max(VIDEO_SPEED, seconds / SHORT_HISTORY_SECONDS));
       expect(
         historySpeedOf(
-          'short',
-          { speed: 2, viewMode: '3d' },
+          short,
+          { speed: 2, viewMode: '3d', size: tall },
           NetworkFacts.create(asCity(tinyNetwork()), { hidden: [lineId('red'), lineId('pink'), lineId('green')] }),
         ),
       ).toBe(VIDEO_SPEED);
+    });
+  });
+
+  describe('playSeenOf', () => {
+    const size = { width: 1920, height: 1080 };
+    const built = NetworkFacts.create(asCity(tinyNetwork()));
+    const planned = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension') });
+    const networks = { built, planned };
+    const script = videoScriptOf(required(built.plans()[0], 'a plan'), 'full');
+    const placeOf = (scene: string) => script.findIndex(beat => beat.scene === scene);
+
+    test("sees a beat's play as the beat frames it, from where the beat before left the camera: framing the network it showed, in its room", () => {
+      // The plan plays on from the panels, which show the network as built.
+      expect(playSeenOf(script, placeOf('plan'), networks, { viewMode: '3d', size })).toEqual({
+        viewMode: '3d',
+        camera: 'follow',
+        drift: true,
+        padding: videoPaddingOf(size, 'playing'),
+        size,
+        opening: { bounds: built.extent, padding: videoPaddingOf(size, 'insights') },
+      });
+      // The history plays on from the title, which shows the network as the video leaves it, its plan laid.
+      expect(playSeenOf(script, placeOf('history'), networks, { viewMode: '2d', size })).toMatchObject({
+        viewMode: '2d',
+        opening: { bounds: planned.extent, padding: videoPaddingOf(size, 'opening') },
+      });
+    });
+
+    test('sees nothing before the first beat, outside the script, or on a network not made', () => {
+      expect(playSeenOf(script, 0, networks, { viewMode: '3d', size })).toBeNull();
+      expect(playSeenOf(script, script.length, networks, { viewMode: '3d', size })).toBeNull();
+      expect(playSeenOf(script, placeOf('history'), { built, planned: null }, { viewMode: '3d', size })).toBeNull();
     });
   });
 

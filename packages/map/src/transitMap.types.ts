@@ -15,7 +15,7 @@ import type {
 } from '@raillineage/engine/facts.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
-import type { LngLat } from '@raillineage/utils/geometry.types';
+import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
 
 /** `follow` goes to each change and frames it, as close as it fits; `overview` the change plus the network so far; `free` leaves the camera alone. */
@@ -99,6 +99,20 @@ export type MapProps = {
   cover: Padding;
   /** The city's outline, which coverage is measured within; `null` for none (yet). */
   boundary: CityBoundary | null;
+};
+
+/**
+ * How a play is seen, for how long it lasts (`playSecondsOf`): as the map's props would have it, in a
+ * frame of a size, from where its camera stands as it opens.
+ */
+export type PlaySeen = Pick<MapProps, 'viewMode' | 'camera' | 'drift' | 'padding'> & {
+  /** The map's size, pixels. */
+  size: { width: number; height: number };
+  /**
+   * Where the camera stands as the play opens: lying flat, as close as frames a box with room round it,
+   * as `fitNetwork` frames a network's extent; `null` for no box, where the map itself opens.
+   */
+  opening: { bounds: Bounds | null; padding: Padding };
 };
 
 /** Makes a MapLibre map: MapLibre's own, or a test's stand-in. */

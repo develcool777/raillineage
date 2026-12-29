@@ -35,7 +35,7 @@ export const spokenSpanOf = (narration: Narration): { fromMs: number; toMs: numb
 /**
  * How fast a plan plays with its narration over it, times the speed asked: at its own pace, or slower,
  * the whole of it evenly, if its narration would outlast it; never faster. Its length is the map's as it
- * plays it, its camera flying to each change (`playbackSeconds`), so the words last as long as it does.
+ * plays it, its camera's every move planned ahead (`playSecondsOf`), so the words last as long as it does.
  *
  * @param pace - Its own pace (`VideoBeat.pace`).
  * @param speed - The speed asked.
