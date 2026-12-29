@@ -167,6 +167,11 @@ describe('Every city', () => {
     },
   );
 
+  test.each(PLANS)('$id plays its $plan plan on its own history, change for change: a cursor means the same with it or without', ({ network, plan }) => {
+    const history = factsOf(network).changes();
+    expect(factsOf(network, plan).changes().slice(0, history.length)).toEqual(history);
+  });
+
   test.each(SHOWN)(
     '$id $shown runs trains as a real line does: as far apart as signals keep them on shared track, never doubling back, and some in sight',
     ({ network, plan }) => {

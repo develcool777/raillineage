@@ -228,9 +228,11 @@ lists, numbers, colours, `required`, brands. A helper two packages need moves he
 
 The map, the apps and the tools ask it; none of them works anything out from the data.
 
-- **One instance per city** (`engineOf(city)`, cached), answering for any plan and any moment: a moment carries its
-  plan, the hidden networks it shows, and its day. So a video can cut between today and a plan on one timeline, and a
-  cursor means the same thing everywhere.
+- **One instance per city** (`CityEngine.for(city)`, which `NetworkFacts.create` asks, kept while the city is),
+  answering for any plan and any moment: what a moment shows (its plan, the hidden networks, its day) picks the facts
+  for it, each way of showing the city made once and shared, and a plan plays on the network's own history, change for
+  change. So a video can cut between today and a plan on one timeline, and a cursor means the same thing with a plan or
+  without (a line hidden or shown moves it: a moment, by its day, carries over).
 - **Its answers**, today's `NetworkFacts` made whole:
   - the history: the steps in order, each with what it opens, closes or changes (segment and station ids), its main
     path and its stops, what stays served, the transfers it makes;
@@ -456,7 +458,20 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     plan's sections), where it named one by its place in the list, which a plan's split moved on. Every city's answers,
     compared before and after, name the same segments. **Done.**
 16. One instance per city; the engine's fence closes (its internals private, its exports its answers); lint: the
-    dependencies against the table, imports by export only.
+    dependencies against the table, imports by export only; in four pull requests: the city's one engine, the fence,
+    the engine's tests on its answers, and the lint. The city's one engine (`CityEngine`, `facts/city.service`): a
+    city's facts are asked of it as a moment shows the city
+    (`NetworkFacts.create(city, { plan, hidden, today })`, which made a new engine each time), and
+    it makes each way of showing the city once and shares it, whoever asks: the city as its lines hidden show it, each
+    plan built on that, and the raw network of each, so `plans()` builds no plan of its own, and the network as built
+    of one never built is the same one, where each made another. The day is the asker's: the range and the playheads
+    are the facts', and `NetworkEngine` holds no today. A plan plays on the network's own history, change for change,
+    checked for every plan of every city, so a cursor means the same with a plan or without: the network's centre,
+    which its history plays out from (a line's stretches of one day nearest it first, one that meets nothing on the map
+    growing from its end nearest it), is the middle of its own track, where it was the middle of the extent, which
+    takes in a plan's track. So in 35 plans of 11 cities the history plays as it does without the
+    plan, and in 11 a plan's own stretches of one section play in the other order, or a new line grows from its other
+    end. **Done.**
 
 ### Time as a function
 

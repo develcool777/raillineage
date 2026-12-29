@@ -37,7 +37,13 @@ export class NetworkIndex {
    * included; `null` for a network with none, never built and no plan built on it.
    */
   public readonly extent: Bounds | null;
-  /** The middle of `extent`: where a network with nothing on the map yet grows from; one with no track grows nothing, and has the origin. */
+  /**
+   * The network's middle, which its history plays out from: a line's stretches opening or closing on one
+   * day play nearest it first, and one that meets nothing on the map grows from its end nearest it (or,
+   * closing, shrinks back to it). It is the middle of the box round the network's own track, a plan's
+   * left out, so a plan built on it plays the history as it is without it; for a network never built,
+   * the middle of its plan's. One with no track has the origin.
+   */
   public readonly centre: LngLat;
   /** The plan built on the network, section by section; none without one. */
   public readonly sections: BuiltSection[];
@@ -77,7 +83,9 @@ export class NetworkIndex {
     }
     for (const [segment, travel] of orientSegments(this.segments)) segment.travel = travel;
     this.extent = this.extentOf(this.segments);
-    const [[west, south], [east, north]] = this.extent ?? [
+    // A plan's new track has no line of the city's on it: its sections say where its lines run.
+    const ownExtent = this.extentOf(city.segments.filter(segment => keysOf(segment.lines).length > 0)) ?? this.extent;
+    const [[west, south], [east, north]] = ownExtent ?? [
       [0, 0],
       [0, 0],
     ];

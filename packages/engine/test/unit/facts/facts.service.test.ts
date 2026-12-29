@@ -90,6 +90,15 @@ describe('NetworkFacts', () => {
     expect(NetworkFacts.create(asCity(hiddenNetwork()), { today: TODAY, plan: planId('grey-on'), hidden: [] }).plan).toBe('grey-on');
   });
 
+  test('is asked of its city: shown one way, one network, made once, whatever day it is; shown another, another', () => {
+    const city = asCity(hiddenNetwork());
+    const segment = segmentId('a', 'b');
+    const track = NetworkFacts.create(city, { today: TODAY }).trackOf(segment);
+    expect(NetworkFacts.create(city, { today: toTimestamp('2030-01-01') }).trackOf(segment)).toBe(track);
+    expect(NetworkFacts.create(city, { plan: planId('extension'), today: TODAY }).trackOf(segment)).not.toBe(track);
+    expect(NetworkFacts.create(city, { hidden: [], today: TODAY }).trackOf(segment)).not.toBe(track);
+  });
+
   test('runs from its first date to today, or to its last dated change after it', () => {
     expect(factsOf().range).toEqual({ start: toTimestamp('1899-01-01'), end: TODAY, today: TODAY });
   });

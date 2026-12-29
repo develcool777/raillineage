@@ -1,5 +1,6 @@
 import type { NetworkEngine } from '@raillineage/engine/engine.service';
 import type { Step } from '@raillineage/engine/engine.types';
+import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { Playhead } from '@raillineage/engine/facts.types';
 import { YEAR_MS } from '@raillineage/utils/date.utils';
 import { clamp } from '@raillineage/utils/number.utils';
@@ -32,14 +33,19 @@ export class Player {
   /** The steps to play. */
   private readonly timeline: NetworkEngine['timeline'];
   /** Where in the history it can be, and the dates its changes play on. */
-  private readonly playheads: NetworkEngine['playheads'];
+  private readonly playheads: NetworkFacts['playheads'];
   /** Builds each step's animation as it starts. */
   private readonly createAnimation: AnimationFactory;
   /** How it is set: the map's props, read each time, never kept. */
   private readonly settings: () => PlayerSettings;
 
-  public constructor(engine: Pick<NetworkEngine, 'timeline' | 'range' | 'playheads'>, createAnimation: AnimationFactory, settings: () => PlayerSettings) {
-    const { timeline, range, playheads } = engine;
+  public constructor(
+    facts: Pick<NetworkFacts, 'range' | 'playheads'>,
+    timeline: NetworkEngine['timeline'],
+    createAnimation: AnimationFactory,
+    settings: () => PlayerSettings,
+  ) {
+    const { range, playheads } = facts;
     this.timeline = timeline;
     this.playheads = playheads;
     this.today = range.today;

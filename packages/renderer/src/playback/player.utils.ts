@@ -14,8 +14,12 @@ import { Player } from './player.service';
  * @returns The player, at today.
  */
 export const playerOf = (facts: NetworkFacts, props: () => Pick<MapProps, 'speed' | 'viewMode'>): Player => {
-  const engine = engineOf(facts);
-  return new Player(engine, step => new StepAnimation(facts.changeOnMap(step.index), { geometry: facts, view: props().viewMode }), props);
+  return new Player(
+    facts,
+    engineOf(facts).timeline,
+    step => new StepAnimation(facts.changeOnMap(step.index), { geometry: facts, view: props().viewMode }),
+    props,
+  );
 };
 
 /**
