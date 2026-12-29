@@ -4,7 +4,6 @@ import { keysOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';
-import { engineOf } from '../../../src/engine/engine.utils';
 import { NetworkFacts } from '../../../src/facts/facts.service';
 import { hiddenNetwork } from '../../support/factories/hiddenNetwork.utils';
 import { planOnlyNetwork } from '../../support/factories/planOnlyNetwork.utils';
@@ -393,7 +392,8 @@ describe('NetworkFacts', () => {
     expect(planned.plan).toBe('extension');
     expect(planned.changes().length).toBeGreaterThan(plain.changes().length);
     const changes = planned.changes();
-    expect(changes.map(change => change.index)).toEqual(engineOf(planned).timeline.steps.map(step => step.index));
+    // Each at its place in the history: the changes done before it.
+    expect(changes.map(change => change.index)).toEqual([...changes.keys()]);
     expect(changes[0]).toMatchObject({
       kind: 'open',
       time: toTimestamp('1900-01-01'),

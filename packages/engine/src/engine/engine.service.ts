@@ -11,10 +11,10 @@ import { Timeline } from './timeline.service.ts';
 
 /**
  * The raw network through time, of one way its city is shown (its lines hidden, a plan built on it or
- * none), as the renderer plays and draws it: its track and stations indexed (`index`) and its history
- * as steps (`timeline`, each opening's growth with them), whatever day it is asked about. The city's
- * engine makes one for each way it is shown, once (`CityEngine`), and `NetworkFacts` answers every
- * question from it; the app never touches it (ESLint).
+ * none): its track and stations indexed (`index`) and its history as steps (`timeline`, each opening's
+ * growth with them), whatever day it is asked about. The city's engine makes one for each way it is
+ * shown, once (`CityEngine`), and `NetworkFacts` answers every question from it, keeping it to itself:
+ * it is none of the engine's exports, and none of its answers.
  */
 export class NetworkEngine {
   /** The network, indexed: its plan built on it, if one is. */

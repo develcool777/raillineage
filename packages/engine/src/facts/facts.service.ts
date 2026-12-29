@@ -8,7 +8,6 @@ import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import { required } from '@raillineage/utils/required.utils';
 import { CoverageMeasure } from '../coverage/coverage.service.ts';
 import { changeOf } from '../engine/changes.utils.ts';
-import { ENGINE } from '../engine/engine.constants.ts';
 import type { NetworkEngine } from '../engine/engine.service';
 import type { Step } from '../engine/engine.types';
 import { busiestDecade, networkAt, networkHistory, openingsByDecade } from '../engine/history.utils.ts';
@@ -63,8 +62,6 @@ export class NetworkFacts {
   public readonly planOnly: boolean;
   /** The credit a map of the network owes for its data, as the city gives it. */
   public readonly attribution: string;
-  /** The raw network through time, which every answer comes from: the engine's own (`engineOf`), never one of its answers. */
-  public readonly [ENGINE]: NetworkEngine;
   /** The timeline's first date, its end (today, or a dated step after it) and today, as timestamps. A plan's changes play at `end`. */
   public readonly range: { start: number; end: number; today: number };
   /** Where in its history the map can be: on a day, after or before a change, today, at the end; and the rules of it, what the player seeks and runs its clock to. */
@@ -75,6 +72,8 @@ export class NetworkFacts {
    * built on it. What the map frames the whole network at, and a thumbnail of it.
    */
   public readonly extent: Bounds | null;
+  /** The raw network through time, which every answer comes from, kept to itself: none of its answers. */
+  private readonly engine: NetworkEngine;
   /** The network, indexed. */
   private readonly index: NetworkIndex;
   /** Its history as steps. */
@@ -114,7 +113,7 @@ export class NetworkFacts {
     this.plan = plan !== null && this.shown.city.plans[plan] ? plan : null;
     this.planOnly = isPlanOnly(this.shown.city);
     const engine = owner.engine(hidden, this.plan);
-    this[ENGINE] = engine;
+    this.engine = engine;
     this.index = engine.index;
     this.timeline = engine.timeline;
     this.range = { start: engine.timeline.start, end: Math.max(today, engine.timeline.lastDate), today };
@@ -460,8 +459,8 @@ export class NetworkFacts {
    */
   private asBuilt(): { engine: NetworkEngine; cursor: number } {
     const first = this.planOnly ? firstPlanOf(this.shown.city) : undefined;
-    if (first === undefined) return { engine: this[ENGINE], cursor: this.playheads.today().cursor };
-    const engine = first === this.plan ? this[ENGINE] : this.owner.engine(this.hidden, first);
+    if (first === undefined) return { engine: this.engine, cursor: this.playheads.today().cursor };
+    const engine = first === this.plan ? this.engine : this.owner.engine(this.hidden, first);
     return { engine, cursor: engine.timeline.steps.length };
   }
 

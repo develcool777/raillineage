@@ -8,7 +8,7 @@ import { describe, expect, test } from 'vitest';
 import { COVERAGE_BANDS, COVERAGE_DEFAULT_METRES } from '../../../src/coverage/coverage.constants';
 import { CoverageGrid, CoverageMeasure } from '../../../src/coverage/coverage.service';
 import { bandsWithin, cellBands, coverageHistory, coverageOf, gainedDistances, servedStations } from '../../../src/coverage/coverage.utils';
-import { engineOf } from '../../../src/engine/engine.utils';
+import { CityEngine } from '../../../src/facts/city.service';
 import { AROUND_TINY, KM_EAST, KM_NORTH, TINY_WITH_HOLE as CITY } from '../../support/factories/boundaries.utils';
 import { planOnlyNetwork } from '../../support/factories/planOnlyNetwork.utils';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
@@ -219,7 +219,7 @@ describe('CoverageMeasure', () => {
   });
 
   test("measures the city on the network at a cursor within a distance, named by its outline, as the grid's helpers do", () => {
-    const { index, timeline } = engineOf(factsOf(asCity(tinyNetwork())));
+    const { index, timeline } = CityEngine.for(asCity(tinyNetwork())).engine([], null);
     const measure = new CoverageMeasure(CITY, index, timeline, toTimestamp('1925-06-01'));
     const grid = new CoverageGrid(CITY);
     const cursor = timeline.cursorAt(toTimestamp('1915-01-01'));
@@ -234,7 +234,7 @@ describe('CoverageMeasure', () => {
   });
 
   test('counts only the bands within the distance asked for, the rest farther', () => {
-    const { index, timeline } = engineOf(factsOf(asCity(tinyNetwork())));
+    const { index, timeline } = CityEngine.for(asCity(tinyNetwork())).engine([], null);
     const measure = new CoverageMeasure(CITY, index, timeline, toTimestamp('1925-06-01'));
     const cursor = timeline.cursorAt(toTimestamp('1915-01-01'));
     const near = measure.info(cursor, 400);
@@ -247,11 +247,11 @@ describe('CoverageMeasure', () => {
   });
 
   test("draws what the coverage gains from one cursor to another: the first's cells, and the cells only the second reaches", () => {
-    const facts = factsOf(asCity(tinyNetwork()), planId('extension'));
-    const { index, timeline } = engineOf(facts);
-    const measure = facts.coverage(CITY);
-    const today = facts.playheads.today().cursor;
-    const end = facts.playheads.end().cursor;
+    const { index, timeline } = CityEngine.for(asCity(tinyNetwork())).engine([], planId('extension'));
+    const measure = new CoverageMeasure(CITY, index, timeline, toTimestamp('2026-01-01'));
+    // From the network today, every dated change done, to the plan built.
+    const today = timeline.datedCount;
+    const end = timeline.steps.length;
     const grid = new CoverageGrid(CITY);
     const distancesAt = (cursor: number) => grid.distances(servedStations(index, timeline, cursor), COVERAGE_DEFAULT_METRES);
     const gain = measure.gain(today, end, COVERAGE_DEFAULT_METRES);
@@ -267,7 +267,7 @@ describe('CoverageMeasure', () => {
   });
 
   test('works out the history within each distance from the timeline’s first year to today’s once, frames the city, and draws it cell by cell', () => {
-    const { index, timeline } = engineOf(factsOf(asCity(tinyNetwork())));
+    const { index, timeline } = CityEngine.for(asCity(tinyNetwork())).engine([], null);
     const measure = new CoverageMeasure(CITY, index, timeline, toTimestamp('1925-06-01'));
     const history = measure.history(COVERAGE_DEFAULT_METRES);
     const first = new Date(timeline.start).getUTCFullYear();

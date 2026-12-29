@@ -57,15 +57,18 @@ The city's one engine (`CityEngine`, `facts/city.service`) makes one for each wa
 lines hidden, a plan built on it or none), and each plan's build, the first time it is asked for, and
 keeps them while the city is: every `NetworkFacts.create` of the city shares them. It is what the answers
 come from, and no other package's: it is none of the package's exports, which are the facts, the types of what
-they say and the services they hand out (`FactsAt`, `CoverageMeasure`, `TrainService`); the renderer plays the
-facts' changes, draws their scenes and runs their trains, as the app shows them. What no fact says (where a line's
-track holds together past a junction its trains pass) is tested here, from within (`engineOf(facts)`, which only
-the engine's own code can import): `test/cities/` holds each city kept, the one place a package beneath the data names a city, its own
+they say and the services they hand out (`FactsAt`, `CoverageMeasure`, `TrainService`), nor any answer, the
+facts keeping theirs to themselves; the renderer plays the facts' changes, draws their scenes and runs their
+trains, as the app shows them. An answer is tested on the answers alone, what it should say written out or
+another answer's; what is inside is tested built: an index and a timeline by their constructors, the raw
+network of a city shown some way by the city's engine (`CityEngine.for(city).engine(hidden, plan)`). What no
+fact says (where a line's track holds together past a junction its trains pass) is tested the same way, from
+within: `test/cities/` holds each city kept, the one place a package beneath the data names a city, its own
 facts (its closures, its renames, its trains' real times) in a test of its own and what every city holds
 (each plan built, each line in one piece but where its history parts it) in `cities.test.ts`. Dates, geometry
 and `required` are `@raillineage/utils`'s. A line's colour is a `LineColor`,
-`{ light, dark }`: no question takes a theme. `testing/*` exports the networks and outlines the tests
-share.
+`{ light, dark }`: no question takes a theme. `testing/*` exports what the tests share: the networks and
+outlines, and a city's facts on the tests' day with how many of its changes are dated (`testing/facts`).
 
 It takes a city as the parser reads it (`City`, `@raillineage/parser/city.types`: `readCity` in Node,
 `fetchCity` in the browser, `asCity` in a test), its dates timestamps and its defaults given, and every date
@@ -120,8 +123,7 @@ src/
 │   ├── networks.utils.ts      a network with lines hidden (`withLinesHidden`), the lines to show or hide, a network never built
 │   └── aliases.utils.ts       the years a line was drawn as a line hidden: its gaps, and what they cut
 ├── engine/                    the network through time: what NetworkEngine holds
-│   ├── engine.service.ts      NetworkEngine: the index and the timeline of one way the city is shown; engine.types.ts, the shapes the renderer sees
-│   ├── engine.utils.ts        `engineOf`: the fenced way from a network's facts to its `NetworkEngine`
+│   ├── engine.service.ts      NetworkEngine: the index and the timeline of one way the city is shown; engine.types.ts, its history's shapes (a step of each kind, a line on a segment, a line's gaps)
 │   ├── index.service.ts       NetworkIndex: segments prepared, a LineSegment per (segment, line, period); the network's extent, by the one rule that frames track (`extentOf`)
 │   ├── timeline.service.ts    Timeline: the history as ordered steps; the state at any cursor; what a line is drawn as, and where it calls
 │   ├── growth.service.ts      Growths: how each opening grows and each closure retracts, worked out once; growth.types.ts, a growth's shape, the engine's own

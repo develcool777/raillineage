@@ -3,7 +3,6 @@ import { entriesOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
-import { engineOf } from '../../../src/engine/engine.utils';
 import { statsDrawn } from '../../../src/engine/history.utils';
 import { NetworkFacts } from '../../../src/facts/facts.service';
 import { loopNetwork } from '../../support/factories/loopNetwork.utils';
@@ -129,7 +128,8 @@ describe('FactsAt', () => {
     expect(queries.names(stationId('d'))).toEqual({ name: 'Old D', otherNames: ['Старий Д'] });
     expect(red).toMatchObject({ stations: 3, color: { light: '#ff0000', dark: '#ff0000' } });
     expect(red.km).toBeCloseTo(3, 1);
-    expect(red.changes.map(change => engineOf(facts).timeline.steps[change]?.kind)).toContain('open');
+    const changes = facts.changes();
+    expect(red.changes.map(change => changes[change]?.kind)).toContain('open');
     expect(() => queries.line(lineId('purple'))).toThrow('Missing line purple');
   });
 
@@ -411,17 +411,18 @@ describe('FactsAt', () => {
     const network = tinyNetwork();
     network.stations[stationId('b')]!.formerNames = [{ name: 'Old B', until: '1925-01-01' }];
     const facts = plainFactsOf(asCity(network));
-    const [first, second] = engineOf(facts).timeline.steps.filter(step => step.kind === 'rename');
-    const between = facts.asOf({ cursor: second!.index, time: first!.time, progress: 0 });
+    const [, second] = facts.changes().filter(change => change.kind === 'rename');
+    // Both on one day: the first done, the second not yet.
+    const between = facts.asOf(facts.playheads.before(second!.index));
     expect(between.names(stationId('d')).name).toBe('Old D');
     expect(between.station(stationId('d')).formerNames).toEqual([]);
-    const after = facts.asOf({ cursor: second!.index + 1, time: first!.time, progress: 0 });
+    const after = facts.asOf(facts.playheads.after(second!.index + 1));
     expect(after.station(stationId('d')).formerNames.map(former => former.name)).toEqual(['Old D']);
   });
 
   test("keeps a line's changes to its own", () => {
     const { queries, facts } = queriesOn('1935-01-01');
-    const blueOpens = engineOf(facts).timeline.steps.find(step => step.kind === 'open' && step.line === 'blue')!.index;
+    const blueOpens = facts.changes().find(change => change.kind === 'open' && change.line === 'blue')!.index;
     expect(queries.line(lineId('red')).changes).not.toContain(blueOpens);
     expect(queries.line(lineId('blue')).changes).toContain(blueOpens);
   });
@@ -480,11 +481,13 @@ describe('FactsAt', () => {
     test('takes in the changes of every line it draws', () => {
       const facts = plainFactsOf(asCity(partedNetwork()));
       const then = questionsOn(facts, toTimestamp('1935-01-01')).line(lineId('red'));
-      const kinds = then.changes.flatMap(change => {
-        const step = engineOf(facts).timeline.steps[change];
-        return step?.kind === 'identity' ? [step.text] : [];
+      const changes = facts.changes();
+      // A line redrawn as its own is told in the data's own words.
+      const redrawn = then.changes.flatMap(change => {
+        const subject = changes[change]?.subject;
+        return subject?.kind === 'words' ? [subject.text] : [];
       });
-      expect(kinds).toEqual(['Pink becomes its own line']);
+      expect(redrawn).toEqual(['Pink becomes its own line']);
     });
 
     test('gives the stops either side on a line as drawn', () => {

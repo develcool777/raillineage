@@ -2,10 +2,9 @@ import type { StationId } from '@raillineage/parser/network.types';
 import { asCity, lineId, segmentId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import type { LineSegment, TrackSegment } from '../../../src/engine/engine.types';
-import { engineOf } from '../../../src/engine/engine.utils';
 import { byStation, forkedParts, planGrowth } from '../../../src/engine/timeline.utils';
+import { CityEngine } from '../../../src/facts/city.service';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
-import { factsOf } from '../../support/facts.utils';
 
 /**
  * A segment of a made-up stretch, as long as given: growth reads only its ends and length.
@@ -50,7 +49,7 @@ describe('TimelineUtils', () => {
 
   describe('planGrowth', () => {
     test('grows out of stations already on the map, reaching new ones in order', () => {
-      const { index } = engineOf(factsOf(asCity(tinyNetwork())));
+      const { index } = CityEngine.for(asCity(tinyNetwork())).engine([], null);
       const growth = planGrowth(index.segments.slice(1), new Set([stationId('a'), stationId('b')]), station => index.coordOf(station), index.centre);
       expect(growth.reach.map(reached => [reached.station, reached.isNew])).toEqual([
         ['b', false],
@@ -134,7 +133,7 @@ describe('TimelineUtils', () => {
     });
 
     test('starts a stretch that touches nothing from its end nearest the centre', () => {
-      const { index } = engineOf(factsOf(asCity(tinyNetwork())));
+      const { index } = CityEngine.for(asCity(tinyNetwork())).engine([], null);
       const growth = planGrowth(index.segments, new Set(), station => index.coordOf(station), [0.05, 51.5]);
       expect(growth.reach[0]?.station).toBe('d');
     });

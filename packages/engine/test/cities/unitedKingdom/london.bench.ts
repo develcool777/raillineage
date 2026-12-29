@@ -3,7 +3,7 @@ import { stationId } from '@raillineage/parser/testing/ids';
 import { required } from '@raillineage/utils/required.utils';
 import { benchAgainstLastRun } from '@raillineage/utils/testing/bench';
 import { describe, expect, test } from 'vitest';
-import { engineOf } from '../../../src/engine/engine.utils';
+import { CityEngine } from '../../../src/facts/city.service';
 import { NetworkFacts } from '../../../src/facts/facts.service';
 import { sceneAt } from '../../../src/facts/scene.utils';
 import { cityNetwork } from '../../support/cities.utils';
@@ -21,7 +21,8 @@ describe('London', () => {
   test('opens: its facts made, the index, the timeline and its playheads', async ({ bench }) => {
     expect(NetworkFacts.create(LONDON).today().stats().stations).toBeGreaterThan(400);
     await benchAgainstLastRun(bench, 'London opens', () => {
-      NetworkFacts.create(LONDON);
+      // A copy each time, as a visitor's page reads the city afresh: a city's engine is made once, and kept while it is.
+      NetworkFacts.create({ ...LONDON });
     });
   });
 
@@ -51,7 +52,7 @@ describe('London', () => {
 
   test('works out the scene today, what the map draws: once each time the cursor moves', async ({ bench }) => {
     const facts = factsOf(LONDON);
-    const { index, timeline } = engineOf(facts);
+    const { index, timeline } = CityEngine.for(LONDON).engine(facts.hidden, null);
     const moment = { cursor: facts.playheads.today().cursor, stepping: false };
     expect(sceneAt(index, timeline, moment).stations.size).toBeGreaterThan(400);
     await benchAgainstLastRun(bench, 'London scene', () => {
