@@ -2,22 +2,25 @@
 
 The format of a city's files, and the door every file comes in and goes out by. What a network, an
 outline, a story and the list of cities are (`format/`), the checks that hold a file to them
-(`validation/`), where each is kept and its readers and writers (`files/`), and a plan built on a network
-(`plan/`). No map, no city named (`../../docs/CONVENTIONS.md`).
+(`validation/`), a network made the city everything past the parser reads (`normalise/`), where each is
+kept and its readers and writers (`files/`), and a plan built on a city (`plan/`). No map, no city named
+(`../../docs/CONVENTIONS.md`).
 
 ```text
 src/
-  format/       the types: network.types.ts (Network, its stations, lines, segments and plans, the ids'
-                brands), boundary.types.ts (CityBoundary), cities.types.ts (CityList: cities.json),
-                story.types.ts (CityStory)
+  format/       the types: network.types.ts (Network: the file as written, its stations, lines, segments
+                and plans, the ids' brands), city.types.ts (City: the network as everything past the
+                parser reads it), boundary.types.ts (CityBoundary), cities.types.ts (CityList:
+                cities.json), story.types.ts (CityStory)
   validation/   the Zod shape (shape.schema.ts) and the checks between its parts, each a problem in words
                 (checks.utils.ts: track ends on its stations, no turn sharper than its trains can;
                 plans.utils.ts: a plan's sections in order, its track unbroken); each file's check
                 (network, boundary, story, cities .schema.ts), which only files/ calls
+  normalise/    cityOf (city.utils.ts): a network made a City, once, the same in Node and the browser
   files/        where each file is kept (files.utils.ts: fileOf, a city's file at <country>/<city>/;
                 an outline's layout, a ring to a line; the folders a list names), and the door below:
                 stored.utils.ts in Node, served.utils.ts in the browser
-  plan/         PlanBuilder, buildPlan: a plan's sections laid on the network, built track split where
+  plan/         PlanBuilder, buildPlan: a plan's sections laid on a city, built track split where
                 a plan's station sits on it, new track curved through its stations (track.utils.ts)
 ```
 
@@ -28,16 +31,16 @@ a file or the folder (`house/data-files`), and a file becomes a typed value here
 (`house/served-files`, `house/checked-ids`):
 
 ```ts
-import { readNetwork, readBoundary, readStory, storedCity, storedCities, listedCities } from '@raillineage/parser/stored.utils';
+import { readCity, readBoundary, readStory, storedCity, storedCities, listedCities } from '@raillineage/parser/stored.utils';
 import { writeBoundary, writePicture } from '@raillineage/parser/stored.utils';
-import { servedAddressOf, fetchNetwork, fetchBoundary } from '@raillineage/parser/served.utils';
+import { servedAddressOf, fetchCity, fetchBoundary } from '@raillineage/parser/served.utils';
 import { isStationIn, isLineIn, isPlanIn } from '@raillineage/parser/ids.utils';
 
-readNetwork(storedCity(id)); // Node: read and checked whole, throws Zod's error with every problem listed
+readCity(storedCity(id)); // Node: read and checked whole, throws Zod's error with every problem listed; a City
 listedCities(); // Node: the cities the site lists, in the menu's order, each found where the list says
-writeBoundary(city, outline); // Node: checked, then written in its layout; false if it held this already
-fetchNetwork(`${baseURL}${servedAddressOf(id, 'network')}`); // the browser: trusted, as CI checked it
-isStationIn(network, 'north-square'); // a string from an address becomes a StationId only here
+writeBoundary(stored, outline); // Node: checked, then written in its layout; false if it held this already
+fetchCity(`${baseURL}${servedAddressOf(id, 'network')}`); // the browser: trusted, as CI checked it; a City
+isStationIn(city, 'north-square'); // a string from an address becomes a StationId only here
 ```
 
 In Node a city is a handle, `StoredCity`: its folder and the data's (`DATA_FOLDER`, or a test's own, made
@@ -46,8 +49,23 @@ by its id, its folder found in the list of cities the site is built with. The li
 writer. The site's build server cannot find the folder itself (Nitro rewrites `import.meta`): the Nuxt config
 passes `DATA_FOLDER` to it.
 
+## The city
+
+A network is read as a `City` (`format/city.types.ts`), never as its file is written: `cityOf` makes one of
+each file as it comes in, in Node after its check (`readCity`), in the browser as it is served (`fetchCity`),
+so whoever reads a city reads the same. Its parts are the file's, under the file's names, but a date is a
+timestamp, the day's UTC midnight (`toTimestamp`); a part the file may leave out is there, with its default
+(none of a list, a line's `darkColor` its `color`, `pseudo` and `hidden` false), or `null` where it has none
+(a line's `fullName` and `way`, a network's own `start`, a plan's `description`, a spell's `until`, a run's
+`close`); and hiding is resolved: each network lists the lines a person may show or hide (`lines`: the
+city's own, those only drawn as left out), and `hiddenAtFirst` the lines of the networks hidden when the city
+opens. The checks between parts and the plan builder work on it too, each rule written once, on the form
+everything reads; past the parser no source takes the file's form (`Network` and its parts), which ESLint
+refuses (`no-restricted-imports`).
+
 Tests name their ids and write networks with `@raillineage/parser/testing/ids` (`stationId('a')`,
-`asNetwork({…})`), which trust what they are given: source never imports them (`house/test-helpers`).
+`asNetwork({…})` for a network as its file is written, `asCity(…)` for it made a city, as the parser makes
+it), which trust what they are given: source never imports them (`house/test-helpers`).
 
 ## Where a rule goes
 

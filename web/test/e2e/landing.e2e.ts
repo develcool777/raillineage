@@ -1,8 +1,8 @@
-import { listedCities, readNetwork } from '@raillineage/parser/stored.utils';
+import { listedCities, readCity } from '@raillineage/parser/stored.utils';
 import { expect, test } from '../support/browser.utils';
 
 /** Every city the site lists, by its name, as its network gives it. */
-const CITY_NAMES = listedCities().map(city => readNetwork(city).meta.city);
+const CITY_NAMES = listedCities().map(city => readCity(city).meta.city);
 
 test.describe('Landing', () => {
   test('lists every city, each a card', async ({ page }) => {

@@ -1,5 +1,5 @@
 import type { Network, StationId } from '@raillineage/parser/network.types';
-import { lineId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, stationId } from '@raillineage/parser/testing/ids';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';
 import { NetworkIndex } from '../../../src/engine/index.service';
@@ -8,7 +8,7 @@ import { Timeline } from '../../../src/engine/timeline.service';
 import { loopNetwork } from '../../support/factories/loopNetwork.utils';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 
-const index = new NetworkIndex(tinyNetwork());
+const index = new NetworkIndex(asCity(tinyNetwork()));
 const timeline = new Timeline(index);
 /** The cursor on a day: every step on or before it has happened. */
 const on = (year: number) => timeline.cursorAt(Date.UTC(year, 6, 1));
@@ -46,7 +46,7 @@ const addRed = (network: Network, from: StationId, position: number, open: strin
 const redBranches = (change: (network: Network) => void, year: number): string[][] => {
   const network = tinyNetwork();
   change(network);
-  const changed = new NetworkIndex(network);
+  const changed = new NetworkIndex(asCity(network));
   const changedTimeline = new Timeline(changed);
   return lineBranches(changed, changedTimeline, lineId('red'), changedTimeline.cursorAt(Date.UTC(year, 6, 1)));
 };
@@ -111,7 +111,7 @@ describe('LineDetailsUtils', () => {
         ],
         lines: { [lineId('red')]: { open: '1900-01-01' } },
       });
-      const looped = new NetworkIndex(network);
+      const looped = new NetworkIndex(asCity(network));
       const loopedTimeline = new Timeline(looped);
       const runs = lineBranches(looped, loopedTimeline, 'red', loopedTimeline.cursorAt(Date.UTC(1930, 0, 1)));
       expect(runs).toHaveLength(1);
@@ -121,7 +121,7 @@ describe('LineDetailsUtils', () => {
   });
 
   describe('lineRuns', () => {
-    const loop = new NetworkIndex(loopNetwork());
+    const loop = new NetworkIndex(asCity(loopNetwork()));
     const history = new Timeline(loop);
     const today = history.steps.length;
 
@@ -148,7 +148,7 @@ describe('LineDetailsUtils', () => {
   });
 
   describe('lineHops', () => {
-    const loop = new NetworkIndex(loopNetwork());
+    const loop = new NetworkIndex(asCity(loopNetwork()));
     const history = new Timeline(loop);
     const today = history.steps.length;
 

@@ -1,6 +1,6 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { lineId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { screen } from '@testing-library/vue';
 import { describe, expect, test } from 'vitest';
@@ -17,7 +17,7 @@ import { stationNamerOf } from '~/utils/stationNames.utils';
  * @returns The view, rendered.
  */
 const renderLineOn = (line: string, date: string) => {
-  const facts = NetworkFacts.create(tinyNetwork(), { today: toTimestamp('2026-01-01') });
+  const facts = NetworkFacts.create(asCity(tinyNetwork()), { today: toTimestamp('2026-01-01') });
   const then = facts.asOf(facts.playheads.on(toTimestamp(date)));
   return renderInApp(LineView, { line: then.line(lineId(line)), names: stationNamerOf(then, PAGE_NAME_LEAD), changes: [] });
 };

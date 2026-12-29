@@ -1,3 +1,4 @@
+import { asCity } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { engineOf } from '../../../src/engine/engine.utils';
 import { busiestDecade, networkHistory, openingsByDecade, statsAt, statsDrawn } from '../../../src/engine/history.utils';
@@ -27,7 +28,7 @@ describe('HistoryUtils', () => {
 
   describe('networkHistory', () => {
     test('takes every year from the start, each as at its end', () => {
-      const { index, timeline } = engineOf(factsOf(tinyNetwork()));
+      const { index, timeline } = engineOf(factsOf(asCity(tinyNetwork())));
       const years = networkHistory(index, timeline, 2026);
       expect(years[0]?.year).toBe(1899);
       expect(years.at(-1)?.year).toBe(2026);

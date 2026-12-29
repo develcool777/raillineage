@@ -9,7 +9,7 @@ describe('NamesUtils', () => {
 
     test('leaves out another name that is the same as the English one, and has none for a name with no others', () => {
       expect(namesOf({ name: 'Arena', names: { uk: 'Арена', pl: 'Arena' } })).toEqual({ name: 'Arena', otherNames: ['Арена'] });
-      expect(namesOf({ name: 'C' })).toEqual({ name: 'C', otherNames: [] });
+      expect(namesOf({ name: 'C', names: {} })).toEqual({ name: 'C', otherNames: [] });
     });
   });
 });

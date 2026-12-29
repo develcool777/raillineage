@@ -1,5 +1,6 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
+import { asCity } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import type { LayerSpecification } from 'maplibre-gl';
 import { describe, expect, test } from 'vitest';
@@ -30,7 +31,7 @@ const BASEMAP: LayerSpecification[] = [
  */
 const playbackOn = () => {
   const fake = fakeMap(BASEMAP);
-  const props: MapProps = { facts: NetworkFacts.create(tinyNetwork(), { today: TODAY }), ...DEFAULT_MAP_PROPS, text: PLAIN_TEXT };
+  const props: MapProps = { facts: NetworkFacts.create(asCity(tinyNetwork()), { today: TODAY }), ...DEFAULT_MAP_PROPS, text: PLAIN_TEXT };
   const layers = new MapLayers(
     fake.map,
     () => props.facts,

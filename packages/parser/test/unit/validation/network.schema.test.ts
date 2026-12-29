@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, test } from 'vitest';
 import type { z } from 'zod';
 import type { Network } from '../../../src/format/network.types';
-import { parseNetwork } from '../../../src/validation/network.schema';
+import { parseCity } from '../../../src/validation/network.schema';
 import { networkShape } from '../../../src/validation/shape.schema';
 import { plannedNetwork } from '../../support/factories/plannedNetwork.utils';
 import type { WrittenNetwork } from '../../support/ids.utils';
@@ -14,7 +14,7 @@ import type { WrittenNetwork } from '../../support/ids.utils';
  */
 const problemsOf = (network: WrittenNetwork): string[] => {
   try {
-    parseNetwork(network);
+    parseCity(network);
     return [];
   } catch (error) {
     return (error as { issues: { message: string }[] }).issues.map(issue => issue.message);
@@ -108,7 +108,7 @@ describe('NetworkSchema', () => {
       network.plans!.extension!.status = status;
       expect(problemsOf(network)).toEqual([]);
     }
-    expect(parseNetwork(network).networks).toEqual({ metro: { name: 'Metro' } });
+    expect(parseCity(network).networks).toEqual({ metro: { name: 'Metro', names: {}, hidden: false, start: null, lines: ['red'] } });
   });
 
   test('refuses a part malformed at its ends: text around a date or a colour, a word for a language, an empty description, a network with no name', () => {

@@ -1,4 +1,3 @@
-import { engineOf } from '@raillineage/engine/engine.utils';
 import type { Playhead } from '@raillineage/engine/facts.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import { GPUInitializationError, Map as MapLibreMap, type MapMouseEvent, setWorkerUrl } from 'maplibre-gl';
@@ -107,8 +106,7 @@ export class TransitMap {
     this.props.update(given);
     const props = this.props.current;
 
-    const { network } = engineOf(props.facts).index;
-    const { extent } = props.facts;
+    const { extent, attribution } = props.facts;
     const createMap = sayingUnavailable(options.createMap ?? (mapOptions => new MapLibreMap(mapOptions)));
     this.map = createMap({
       container: options.container,
@@ -117,7 +115,7 @@ export class TransitMap {
       // or moves from a step's label to its own, shows in the frame it does, however the camera moves.
       fadeDuration: 0,
       ...openingOf(options.view, extent, props.padding, props.cover),
-      attributionControl: options.attributionControl === false ? false : { compact: true, customAttribution: network.meta.attribution },
+      attributionControl: options.attributionControl === false ? false : { compact: true, customAttribution: attribution },
     });
     this.camera = new CameraDirector(this.map, () => this.props.current);
     this.camera.open(options.view, props.cover);

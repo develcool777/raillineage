@@ -2,7 +2,8 @@ import { engineOf } from '@raillineage/engine/engine.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { FactsAt } from '@raillineage/engine/moment.service';
 import type { TrainService } from '@raillineage/engine/trains.service';
-import type { Network, PlanId } from '@raillineage/parser/network.types';
+import type { City } from '@raillineage/parser/city.types';
+import type { PlanId } from '@raillineage/parser/network.types';
 import type { NetworkSnapshot } from '../../src/layers/snapshot.types';
 import { buildNetworkSnapshot } from '../../src/layers/snapshot.utils';
 import type { RenderState } from '../../src/layers/style.types';
@@ -14,17 +15,17 @@ import type { Playback, PlaybackOptions, PlayedHistory } from './playback.types'
 import { PLAIN_TEXT } from './text.constants';
 
 /**
- * A network's facts, its index and timeline, and a player at today, 1 January 2026, wired as `TransitMap` wires them.
+ * A city's facts, its index and timeline, and a player at today, 1 January 2026, wired as `TransitMap` wires them.
  *
- * @param network - The network.
+ * @param city - The city.
  * @param options - What the playback is of.
  * @param options.plan - One of its plans to build on it, as `TransitMap`'s `plan` option does.
  * @param options.hidden - Its lines hidden, as the facts `TransitMap` is given are made: those hidden at first without them.
  * @param options.view - How the map is seen as the steps play: flat unless told.
  * @returns The pieces.
  */
-export const playbackOf = (network: Network, { plan, hidden, view = '2d' }: PlaybackOptions = {}): Playback => {
-  const facts = NetworkFacts.create(network, { ...(plan && { plan }), ...(hidden && { hidden }), today: Date.UTC(2026, 0, 1) });
+export const playbackOf = (city: City, { plan, hidden, view = '2d' }: PlaybackOptions = {}): Playback => {
+  const facts = NetworkFacts.create(city, { ...(plan && { plan }), ...(hidden && { hidden }), today: Date.UTC(2026, 0, 1) });
   const { index, timeline } = engineOf(facts);
   const player = playerOf(facts, () => ({ speed: 1, viewMode: view }));
   return { facts, index, timeline, player };
@@ -138,27 +139,27 @@ const playOut = (playback: Playback, skipped: number): PlayedHistory => {
 };
 
 /**
- * Plays a network's whole history at 1×, from its first day, drawing frames as the map would.
+ * Plays a city's whole history at 1×, from its first day, drawing frames as the map would.
  *
- * @param network - The network.
+ * @param city - The city.
  * @param options - What is played: a plan built on it, played after its history, and its lines hidden; without them, as the app opens it.
  * @returns How it went.
  */
-export const playWholeHistory = (network: Network, options: PlaybackOptions = {}): PlayedHistory => {
-  const playback = playbackOf(network, options);
+export const playWholeHistory = (city: City, options: PlaybackOptions = {}): PlayedHistory => {
+  const playback = playbackOf(city, options);
   playback.player.seek(playback.facts.playheads.on(playback.facts.range.start));
   return playOut(playback, 0);
 };
 
 /**
- * Plays a plan on its network from today, as "Play the plan" does: only the plan's sections.
+ * Plays a plan on its city from today, as "Play the plan" does: only the plan's sections.
  *
- * @param network - The network.
+ * @param city - The city.
  * @param options - The plan, and its lines hidden; without them, as the app opens it.
  * @returns How it went, counting the changes from today alone.
  */
-export const playPlan = (network: Network, options: PlaybackOptions & { plan: PlanId }): PlayedHistory => {
-  const playback = playbackOf(network, options);
+export const playPlan = (city: City, options: PlaybackOptions & { plan: PlanId }): PlayedHistory => {
+  const playback = playbackOf(city, options);
   // The player opens at today: whatever is dated after it plays first, as in the app.
   return playOut(playback, playback.player.cursor);
 };

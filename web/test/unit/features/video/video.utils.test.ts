@@ -4,7 +4,7 @@ import type { PlanInfo } from '@raillineage/engine/facts.types';
 import { AROUND_TINY } from '@raillineage/engine/testing/boundaries';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { PlanStatus } from '@raillineage/parser/network.types';
-import { lineId, planId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, planId } from '@raillineage/parser/testing/ids';
 import { playbackSeconds } from '@raillineage/renderer/transitMap.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
@@ -131,7 +131,7 @@ describe('VideoUtils', () => {
   });
 
   describe('historySpeedOf', () => {
-    const facts = NetworkFacts.create(tinyNetwork());
+    const facts = NetworkFacts.create(asCity(tinyNetwork()));
 
     test('plays the whole video at the speed asked', () => {
       expect(historySpeedOf('full', { speed: 2, viewMode: '3d' }, facts)).toBe(2);
@@ -141,7 +141,11 @@ describe('VideoUtils', () => {
       const seconds = playbackSeconds(facts, { viewMode: '2d', camera: 'free' });
       expect(historySpeedOf('short', { speed: 2, viewMode: '3d' }, facts)).toBe(Math.max(VIDEO_SPEED, seconds / SHORT_HISTORY_SECONDS));
       expect(
-        historySpeedOf('short', { speed: 2, viewMode: '3d' }, NetworkFacts.create(tinyNetwork(), { hidden: [lineId('red'), lineId('pink'), lineId('green')] })),
+        historySpeedOf(
+          'short',
+          { speed: 2, viewMode: '3d' },
+          NetworkFacts.create(asCity(tinyNetwork()), { hidden: [lineId('red'), lineId('pink'), lineId('green')] }),
+        ),
       ).toBe(VIDEO_SPEED);
     });
   });
@@ -206,7 +210,7 @@ describe('VideoUtils', () => {
     test("spans the year the network opened to its last change's, a plan built on it left out", () => {
       expect(historySpan({ from: toTimestamp('1960-11-06'), to: toTimestamp('2023-01-01') })).toBe('1960 – 2023');
       // The tiny network's first line opened in 1900, a year after its history starts; pink became a line of its own last.
-      expect(historySpan(NetworkFacts.create(tinyNetwork(), { plan: planId('extension') }).span())).toBe('1900 – 1990');
+      expect(historySpan(NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension') }).span())).toBe('1900 – 1990');
     });
 
     test('names the one year of a history in one year, and nothing for a network never built', () => {
@@ -342,7 +346,7 @@ describe('VideoUtils', () => {
   });
 
   describe('videoMapPropsOf', () => {
-    const facts = NetworkFacts.create(tinyNetwork());
+    const facts = NetworkFacts.create(asCity(tinyNetwork()));
     const size = { width: 1920, height: 1080 };
     const input = { facts, size, viewMode: '3d' as const, speed: VIDEO_SPEED, boundary: AROUND_TINY };
 

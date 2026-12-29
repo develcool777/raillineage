@@ -75,8 +75,8 @@ const goesItsWay = (index: NetworkIndex, stations: StationId[], way: LoopWay): b
  * @param run - The run's stations and the track between them.
  * @returns The run, turned round if it must be, and whether it is one way.
  */
-const runningItsWay = (index: NetworkIndex, way: LoopWay | undefined, run: Pick<LineRun, 'stations' | 'track'>): Omit<LineRun, 'stops'> => {
-  if (way === undefined || run.stations[0] !== run.stations.at(-1)) return { ...run, oneWay: false };
+const runningItsWay = (index: NetworkIndex, way: LoopWay | null, run: Pick<LineRun, 'stations' | 'track'>): Omit<LineRun, 'stops'> => {
+  if (way === null || run.stations[0] !== run.stations.at(-1)) return { ...run, oneWay: false };
   if (goesItsWay(index, run.stations, way)) return { ...run, oneWay: true };
   return { stations: run.stations.toReversed(), track: run.track.toReversed(), oneWay: true };
 };
@@ -119,7 +119,7 @@ const longestRun = (graph: LineGraph, start: StationId, used: Set<number>): { st
 const runsOf = (
   index: NetworkIndex,
   { graph, open }: { graph: LineGraph; open: LineSegment[] },
-  way: LoopWay | undefined,
+  way: LoopWay | null,
   calls: (station: StationId) => boolean,
 ): LineRun[] => {
   const used = new Set<number>();
@@ -165,9 +165,9 @@ const runsOf = (
  * @param lines - The line ids.
  * @returns Its way, if it says.
  */
-const wayOf = (index: NetworkIndex, lines: readonly LineId[]): LoopWay | undefined => {
+const wayOf = (index: NetworkIndex, lines: readonly LineId[]): LoopWay | null => {
   const [line, ...others] = lines;
-  return line && others.length === 0 ? index.lineOf(line).way : undefined;
+  return line && others.length === 0 ? index.lineOf(line).way : null;
 };
 
 /**

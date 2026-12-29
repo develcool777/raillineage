@@ -207,9 +207,9 @@ export class CoverageMeasure {
    * @returns 0..1; 0 for a network with no stations at all.
    */
   public stationsHeld(): number {
-    const { stations, plans } = this.index.network;
+    const { stations, plans } = this.index.city;
     const built = Object.values(stations);
-    const counted = built.length > 0 ? built : Object.values(plans ?? {}).flatMap(plan => Object.values(plan.stations ?? {}));
+    const counted = built.length > 0 ? built : Object.values(plans).flatMap(plan => Object.values(plan.stations));
     return counted.length > 0 ? counted.filter(station => holds(this.boundary, station.coordinate)).length / counted.length : 0;
   }
 

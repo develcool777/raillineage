@@ -1,7 +1,7 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { TINY_WITH_HOLE as CITY } from '@raillineage/engine/testing/boundaries';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { OverlayController, overlaySubjectOf } from '../../../src/overlay/controller.service';
@@ -24,7 +24,7 @@ const controllerOf = () => {
   const network = tinyNetwork();
   const spell = [{ from: '2021-01-01' }];
   network.stations[stationId('b')] = { ...network.stations[stationId('b')]!, suspended: { [lineId('red')]: spell, [lineId('pink')]: spell } };
-  const facts = NetworkFacts.create(network, { plan: planId('extension'), today: toTimestamp('2026-01-01') });
+  const facts = NetworkFacts.create(asCity(network), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
   const pictures: Uint8ClampedArray[] = [];
   const fades: number[] = [];
   const controller = new OverlayController({

@@ -1,18 +1,17 @@
-import type { Network } from '@raillineage/parser/network.types';
-import { readNetwork, storedCity } from '@raillineage/parser/stored.utils';
+import type { City } from '@raillineage/parser/city.types';
+import { readCity, storedCity } from '@raillineage/parser/stored.utils';
 import { toIsoDate, toTimestamp } from '@raillineage/utils/date.utils';
 import { engineOf } from '../../src/engine/engine.utils';
 import { NetworkFacts } from '../../src/facts/facts.service';
 import { factsHiding, factsOf } from './facts.utils';
 
 /**
- * A city's network, as the parser reads it: checked, so a city's test never plays a file the site would
- * refuse.
+ * A city, as the parser reads it: checked, so a city's test never plays a file the site would refuse.
  *
  * @param city - The city's id.
- * @returns The network.
+ * @returns The city.
  */
-export const cityNetwork = (city: string): Network => readNetwork(storedCity(city));
+export const cityNetwork = (city: string): City => readCity(storedCity(city));
 
 /** The stations either end of a stretch of a line's track. */
 type TrackStretch = { segment: { stationA: string; stationB: string } };
@@ -40,12 +39,12 @@ const piecesOf = (lineSegments: TrackStretch[]): number => {
  * from the engine's track, as no fact says it: a line's stops part where its track holds together
  * through a junction its trains pass.
  *
- * @param network - The network.
+ * @param city - The city.
  * @param hidden - Its lines hidden, by line or network; without them, as the app opens it.
  * @returns `<line> <date>: <n> pieces`, in date order.
  */
-export const lineSplits = (network: Network, hidden?: readonly string[]): string[] => {
-  const { index, timeline } = engineOf(hidden ? factsHiding(network, hidden) : factsOf(network));
+export const lineSplits = (city: City, hidden?: readonly string[]): string[] => {
+  const { index, timeline } = engineOf(hidden ? factsHiding(city, hidden) : factsOf(city));
   const dated = timeline.steps.slice(0, timeline.datedCount);
   const pieces = new Map<string, number>();
   const splits: string[] = [];
@@ -71,17 +70,17 @@ export const lineSplits = (network: Network, hidden?: readonly string[]): string
 /**
  * What is closed for a while on a day, each stretch by its line, its ends and its dates.
  *
- * @param network - The network.
+ * @param city - The city.
  * @param date - The day, as `2020-04-01`.
  * @returns `<line> <end> – <end> <first day closed> → <day back>`, `no date` for one nobody has dated, and `, whole line` where all of it is.
  */
-export const closuresOn = (network: Network, date: string): string[] => {
-  const facts = NetworkFacts.create(network, {});
+export const closuresOn = (city: City, date: string): string[] => {
+  const facts = NetworkFacts.create(city, {});
   const then = facts.asOf(facts.playheads.on(toTimestamp(date)));
   return then
     .closures()
     .map(
       ({ line, ends, since, until, wholeLine }) =>
-        `${line.id} ${ends.map(end => then.names(end).name).join(' – ')} ${since} → ${until ?? 'no date'}${wholeLine ? ', whole line' : ''}`,
+        `${line.id} ${ends.map(end => then.names(end).name).join(' – ')} ${toIsoDate(since)} → ${until === null ? 'no date' : toIsoDate(until)}${wholeLine ? ', whole line' : ''}`,
     );
 };

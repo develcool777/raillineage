@@ -1,7 +1,7 @@
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { PlanInfo } from '@raillineage/engine/facts.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
-import type { Network } from '@raillineage/parser/network.types';
+import type { City } from '@raillineage/parser/city.types';
 import type { ViewMode } from '@raillineage/renderer/transitMap.types';
 
 /**
@@ -70,7 +70,7 @@ export type VideoLayers = {
 
 /** What a video opens with: the city's network, the frame's size, how the map is seen, where its outline is served, and the plan its address names. */
 export type VideoOpening = {
-  network: Network;
+  network: City;
   size: VideoSize;
   viewMode: ViewMode;
   /** How fast the history plays, as the address asks (`videoSpeedOf`). */

@@ -1,4 +1,5 @@
 import { lineId, stationId } from '@raillineage/parser/testing/ids';
+import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { REACH_BANDS } from '../../../src/facts/facts.constants';
 import { bandOf, byOpening, linesAsDrawn, reachedSegments } from '../../../src/facts/facts.utils';
@@ -10,19 +11,19 @@ describe('FactsUtils', () => {
     test('makes lines drawn as one a single line, from the first of them to open', () => {
       expect(
         linesAsDrawn([
-          { drawn, opened: '1910-01-01', closed: undefined },
-          { drawn, opened: '1900-01-01', closed: '1950-01-01' },
+          { drawn, opened: toTimestamp('1910-01-01'), closed: undefined },
+          { drawn, opened: toTimestamp('1900-01-01'), closed: toTimestamp('1950-01-01') },
         ]),
-      ).toEqual([{ drawn, opened: '1900-01-01', closed: undefined }]);
+      ).toEqual([{ drawn, opened: toTimestamp('1900-01-01'), closed: undefined }]);
     });
 
     test('closes them when the last has closed', () => {
       expect(
         linesAsDrawn([
-          { drawn, opened: '1910-01-01', closed: '1960-01-01' },
-          { drawn, opened: '1900-01-01', closed: '1950-01-01' },
+          { drawn, opened: toTimestamp('1910-01-01'), closed: toTimestamp('1960-01-01') },
+          { drawn, opened: toTimestamp('1900-01-01'), closed: toTimestamp('1950-01-01') },
         ]),
-      ).toEqual([{ drawn, opened: '1900-01-01', closed: '1960-01-01' }]);
+      ).toEqual([{ drawn, opened: toTimestamp('1900-01-01'), closed: toTimestamp('1960-01-01') }]);
     });
 
     test('keeps a plan with no date undated only if none of them has one', () => {
@@ -30,24 +31,24 @@ describe('FactsUtils', () => {
       expect(
         linesAsDrawn([
           { drawn, opened: null, closed: undefined },
-          { drawn, opened: '1900-01-01', closed: undefined },
+          { drawn, opened: toTimestamp('1900-01-01'), closed: undefined },
         ]),
-      ).toEqual([{ drawn, opened: '1900-01-01', closed: undefined }]);
+      ).toEqual([{ drawn, opened: toTimestamp('1900-01-01'), closed: undefined }]);
     });
   });
 
   describe('byOpening', () => {
     test("orders a station's lines by when they opened there, a plan's undated ones last", () => {
-      const line = (opened: string | null) => ({
+      const line = (opened: number | null) => ({
         id: lineId('red'),
         name: 'Red',
         otherNames: [],
         color: { light: '', dark: '' },
-        opened: opened as never,
+        opened,
         calls: true,
       });
-      expect(byOpening(line('1900-01-01'), line('1910-01-01'))).toBeLessThan(0);
-      expect(byOpening(line(null), line('1910-01-01'))).toBeGreaterThan(0);
+      expect(byOpening(line(toTimestamp('1900-01-01')), line(toTimestamp('1910-01-01')))).toBeLessThan(0);
+      expect(byOpening(line(null), line(toTimestamp('1910-01-01')))).toBeGreaterThan(0);
     });
   });
 

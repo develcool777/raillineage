@@ -1,5 +1,5 @@
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { openExplorer } from '@test/support/factories/explorer.utils';
 import { parseExplorerQuery } from '~/features/explorer/address/address.utils';
@@ -81,7 +81,7 @@ describe('ToolsStore', () => {
     const tools = useToolsStore();
     const first = tools.LOAD_BOUNDARY();
     // Another city opens on the same stores, as the page does, before the first outline comes.
-    explorer.OPEN({ stored: tinyNetwork(), asked: parseExplorerQuery({}), outline: servedAt(JSON.stringify(outline('second'))) });
+    explorer.OPEN({ stored: asCity(tinyNetwork()), asked: parseExplorerQuery({}), outline: servedAt(JSON.stringify(outline('second'))) });
     await first;
     expect(tools.boundaryState).toBe('idle');
     expect(tools.boundary).toBeNull();

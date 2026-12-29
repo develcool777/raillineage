@@ -9,7 +9,7 @@ import {
   DATA_FOLDER,
   listedCities,
   readBoundary,
-  readNetwork,
+  readCity,
   readStory,
   storedCities,
   storedCity,
@@ -70,17 +70,17 @@ describe('StoredUtils', () => {
     });
   });
 
-  describe('readNetwork', () => {
+  describe('readCity', () => {
     test.each(STORED)("$country/$id reads, checked, in its country's folder", city => {
-      expect(countryFolderOf(readNetwork(city).meta.country)).toBe(city.country);
+      expect(countryFolderOf(readCity(city).meta.country)).toBe(city.country);
     });
 
     test("refuses a network kept in another country's folder, and one the parser refuses", () => {
-      expect(() => readNetwork(testCityIn('elsewhere'))).toThrow("elsewhere/test/test.json: its country, Testland, is not its folder's");
+      expect(() => readCity(testCityIn('elsewhere'))).toThrow("elsewhere/test/test.json: its country, Testland, is not its folder's");
       const city = testCityIn();
       const { meta: _meta, ...headless } = plannedNetwork();
       writeFileSync(join(city.root, fileOf(city, 'network')), JSON.stringify(headless));
-      expect(() => readNetwork(city)).toThrow(/meta/);
+      expect(() => readCity(city)).toThrow(/meta/);
     });
   });
 

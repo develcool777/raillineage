@@ -2,11 +2,11 @@ import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CityBoundary } from '../format/boundary.types';
-import type { Network } from '../format/network.types';
+import type { City } from '../format/city.types';
 import type { CityStory } from '../format/story.types';
 import { parseBoundary } from '../validation/boundary.schema.ts';
 import { parseCityList } from '../validation/cities.schema.ts';
-import { parseNetwork } from '../validation/network.schema.ts';
+import { parseCity } from '../validation/network.schema.ts';
 import { parseStory } from '../validation/story.schema.ts';
 import { CITY_LIST_FILE, FILE_ENDINGS } from './files.constants.ts';
 import type { CityFile, CityPicture, StoredCity } from './files.types';
@@ -70,18 +70,18 @@ const readIfKept = <Kept>(path: string, parse: (input: unknown) => Kept): Kept |
   existsSync(path) ? parse(JSON.parse(readFileSync(path, 'utf8'))) : null;
 
 /**
- * A city's network, read and checked.
+ * A city's network, read, checked and made a city (`City`): what everything past the parser reads of it.
  *
- * @param city - The city.
- * @returns Its network.
+ * @param city - The city kept.
+ * @returns It.
  * @throws Zod's error, if the parser refuses the file.
  * @throws {Error} If the city has no network, or its network names another country than its folder's.
  */
-export const readNetwork = (city: StoredCity): Network => {
-  const network = parseNetwork(JSON.parse(readFileSync(pathOf(city, 'network'), 'utf8')));
-  if (countryFolderOf(network.meta.country) !== city.country)
-    throw new Error(`${fileOf(city, 'network')}: its country, ${network.meta.country}, is not its folder's`);
-  return network;
+export const readCity = (city: StoredCity): City => {
+  const read = parseCity(JSON.parse(readFileSync(pathOf(city, 'network'), 'utf8')));
+  if (countryFolderOf(read.meta.country) !== city.country)
+    throw new Error(`${fileOf(city, 'network')}: its country, ${read.meta.country}, is not its folder's`);
+  return read;
 };
 
 /**

@@ -3,7 +3,7 @@ import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants'
 import { AROUND_TINY } from '@raillineage/engine/testing/boundaries';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { Network } from '@raillineage/parser/network.types';
-import { lineId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId } from '@raillineage/parser/testing/ids';
 import { playbackSeconds } from '@raillineage/renderer/transitMap.utils';
 import { keysOf } from '@raillineage/utils/collection.utils';
 import { required } from '@raillineage/utils/required.utils';
@@ -37,7 +37,7 @@ describe('VideoStore', () => {
   const readyIn = async (size: VideoSize, network: Network, plan: string | null) => {
     setActivePinia(createPinia());
     const store = useVideoStore();
-    store.OPEN({ network, size, viewMode: '3d', speed: 2, outline: OUTLINE, plan });
+    store.OPEN({ network: asCity(network), size, viewMode: '3d', speed: 2, outline: OUTLINE, plan });
     const { map, commands } = standInMap();
     store.ATTACH(map);
     store.MAP_READY();
@@ -166,7 +166,7 @@ describe('VideoStore', () => {
       { atMs: since(2000), tone: toneOf('station', 1, red), loudness: LOUDNESS[SOUND_VOICES.station.role] },
       { atMs: since(2500), tone: toneOf('station', 2, red), loudness: LOUDNESS[SOUND_VOICES.station.role] },
     ]);
-    store.OPEN({ network: tinyNetwork(), size: { width: 1920, height: 1080 }, viewMode: '3d', speed: 2, outline: OUTLINE, plan: null });
+    store.OPEN({ network: asCity(tinyNetwork()), size: { width: 1920, height: 1080 }, viewMode: '3d', speed: 2, outline: OUTLINE, plan: null });
     expect(store.score.cues).toEqual([]);
   });
 
@@ -272,7 +272,14 @@ describe('VideoStore', () => {
     setActivePinia(createPinia());
     const store = useVideoStore();
     // No outline, so no coverage to paint on a canvas this test has not got.
-    store.OPEN({ network, size: { width: 1920, height: 1080 }, viewMode: '2d', speed: VIDEO_SPEED, outline: 'http://127.0.0.1:9/outline.json', plan: named });
+    store.OPEN({
+      network: asCity(network),
+      size: { width: 1920, height: 1080 },
+      viewMode: '2d',
+      speed: VIDEO_SPEED,
+      outline: 'http://127.0.0.1:9/outline.json',
+      plan: named,
+    });
     const { map, frame, ready } = mapOnStandIn(required(store.mapProps ?? undefined, 'the props'), { time: time => store.SET_TIME(time) });
     store.ATTACH(map);
     ready();
@@ -303,7 +310,7 @@ describe('VideoStore', () => {
       });
     });
     const store = useVideoStore();
-    store.OPEN({ network, size: { width: 1920, height: 1080 }, viewMode: '3d', speed: 2, outline: OUTLINE, plan: named });
+    store.OPEN({ network: asCity(network), size: { width: 1920, height: 1080 }, viewMode: '3d', speed: 2, outline: OUTLINE, plan: named });
     const { map } = standInMap();
     store.ATTACH(map);
     store.MAP_READY();
@@ -349,7 +356,7 @@ describe('VideoStore', () => {
       return Promise.resolve({ seconds: { 'Red runs on.': 2, 'Red gains a station.': 6, 'It reaches more of the city.': 7 } });
     });
     const store = useVideoStore();
-    store.OPEN({ network, size: { width: 1920, height: 1080 }, viewMode: '2d', speed: VIDEO_SPEED, outline: OUTLINE, plan: named });
+    store.OPEN({ network: asCity(network), size: { width: 1920, height: 1080 }, viewMode: '2d', speed: VIDEO_SPEED, outline: OUTLINE, plan: named });
     const { map } = standInMap();
     store.ATTACH(map);
     store.MAP_READY();

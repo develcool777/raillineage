@@ -1,6 +1,7 @@
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
+import type { City } from '@raillineage/parser/city.types';
 import { isLineIn, isPlanIn, isStationIn } from '@raillineage/parser/ids.utils';
-import type { LineId, Network, PlanId, StationId } from '@raillineage/parser/network.types';
+import type { LineId, PlanId, StationId } from '@raillineage/parser/network.types';
 import { buildPlan } from '@raillineage/parser/plan.utils';
 import { entriesOf, keysOf } from '@raillineage/utils/collection.utils';
 import { todayTimestamp, yearOf } from '@raillineage/utils/date.utils';
@@ -38,8 +39,8 @@ import { lineInfoOf, planFacts, sketchOf } from './facts.utils.ts';
 import type { SegmentTrack } from './geometry.types';
 import { FactsAt } from './moment.service.ts';
 import type { MomentSource } from './moment.types';
-import type { ShownNetwork } from './networks.types';
-import { firstPlanOf, isPlanOnly, linesHiddenAtFirst, linesNamed, networkChoicesOf, withLinesHidden } from './networks.utils.ts';
+import type { ShownCity } from './networks.types';
+import { firstPlanOf, isPlanOnly, linesNamed, networkChoicesOf, withLinesHidden } from './networks.utils.ts';
 import type { Scene, SceneMoment } from './scene.types';
 import { sceneAt } from './scene.utils.ts';
 
@@ -56,6 +57,8 @@ export class NetworkFacts {
   public readonly hidden: LineId[];
   /** Whether the network was never built: it has only its plans. */
   public readonly planOnly: boolean;
+  /** The credit a map of the network owes for its data, as the city gives it. */
+  public readonly attribution: string;
   /** The raw network through time, which every answer comes from: what the renderer plays and draws, by the fenced `engineOf`. */
   public readonly [ENGINE]: NetworkEngine;
   /** The timeline's first date, its end (today, or a dated step after it) and today, as timestamps. A plan's changes play at `end`. */
@@ -84,19 +87,20 @@ export class NetworkFacts {
   private readonly coverages = new WeakMap<CityBoundary, CoverageMeasure>();
   /** The scenes last asked for, by moment, the oldest first (`SCENES_KEPT`). */
   private readonly scenes = new Map<string, Scene>();
-  /** The network as shown, its plans unbuilt, and the years its lines are out. */
-  private readonly shown: ShownNetwork;
-  /** The network as stored, every line in it. */
-  private readonly stored: Network;
+  /** The city as shown, its plans unbuilt, and the years its lines are out. */
+  private readonly shown: ShownCity;
+  /** The city as stored, every line in it. */
+  private readonly stored: City;
 
-  private constructor(stored: Network, hidden: LineId[], plan: PlanId | null, today: number) {
+  private constructor(stored: City, hidden: LineId[], plan: PlanId | null, today: number) {
     this.stored = stored;
+    this.attribution = stored.meta.attribution;
     this.hidden = hidden;
     this.shown = withLinesHidden(stored, hidden);
     // A plan building on a line hidden goes with it: the network is shown as built.
-    this.plan = plan !== null && this.shown.network.plans?.[plan] ? plan : null;
-    this.planOnly = isPlanOnly(this.shown.network);
-    const engine = new NetworkEngine(this.shown.network, this.plan, today, this.shown.gaps);
+    this.plan = plan !== null && this.shown.city.plans[plan] ? plan : null;
+    this.planOnly = isPlanOnly(this.shown.city);
+    const engine = new NetworkEngine(this.shown.city, this.plan, today, this.shown.gaps);
     this[ENGINE] = engine;
     this.index = engine.index;
     this.timeline = engine.timeline;
@@ -117,15 +121,15 @@ export class NetworkFacts {
   }
 
   /**
-   * A network's facts.
+   * A city's facts.
    *
-   * @param network - The network, as stored.
-   * @param options - A plan to build on it, its lines hidden, and today.
+   * @param city - The city, as the parser reads it.
+   * @param options - A plan to build on it, its lines hidden (those hidden at first, unless said), and today.
    * @returns Its facts.
    */
-  public static create(network: Network, options: NetworkFactsOptions = {}): NetworkFacts {
-    const hidden = options.hidden ? linesNamed(network, options.hidden) : linesHiddenAtFirst(network);
-    return new NetworkFacts(network, hidden, options.plan ?? null, options.today ?? todayTimestamp());
+  public static create(city: City, options: NetworkFactsOptions = {}): NetworkFacts {
+    const hidden = options.hidden ? linesNamed(city, options.hidden) : city.hiddenAtFirst;
+    return new NetworkFacts(city, hidden, options.plan ?? null, options.today ?? todayTimestamp());
   }
 
   /**
@@ -141,13 +145,13 @@ export class NetworkFacts {
    * The plan a city opens on, before its facts are made with it: the one asked for, if it has it;
    * else, for a network never built, its first.
    *
-   * @param network - The network, as stored.
+   * @param city - The city, as the parser reads it.
    * @param asked - The plan an address names, if any.
    * @returns The plan's id, or none.
    */
-  public static planToOpen(network: Network, asked: unknown): PlanId | undefined {
-    if (typeof asked === 'string' && isPlanIn(network, asked)) return asked;
-    return isPlanOnly(network) ? firstPlanOf(network) : undefined;
+  public static planToOpen(city: City, asked: unknown): PlanId | undefined {
+    if (typeof asked === 'string' && isPlanIn(city, asked)) return asked;
+    return isPlanOnly(city) ? firstPlanOf(city) : undefined;
   }
 
   /**
@@ -184,17 +188,17 @@ export class NetworkFacts {
    * @returns Its summary.
    */
   public summary(): NetworkSummary {
-    const { network } = this.shown;
+    const { city } = this.shown;
     const { engine, cursor } = this.asBuilt();
     const { lines, stations } = engine.statsAt(cursor);
     const opened = this.opening()?.time ?? null;
     return {
-      name: network.meta.city,
-      country: network.meta.country,
-      networks: Object.values(network.networks).map(brand => brand.name),
+      name: city.meta.city,
+      country: city.meta.country,
+      networks: Object.values(city.networks).map(brand => brand.name),
       openedYear: opened === null ? null : yearOf(opened),
       planOnly: this.planOnly,
-      plans: keysOf(network.plans ?? {}).length,
+      plans: keysOf(city.plans).length,
       lines,
       stations,
     };
@@ -230,22 +234,22 @@ export class NetworkFacts {
    * @returns The plans, in the network's order.
    */
   public plans(): PlanInfo[] {
-    const { network } = this.shown;
+    const { city } = this.shown;
     const { cursor } = this.playheads.laid();
     const { stations } = networkAt(this.index, this.timeline, cursor);
     const has = (station: StationId): boolean => {
       if (stations.has(station)) return true;
-      const status = isStationIn(this.index.network, station) ? stationStatusAt(this.index, this.timeline, station, cursor) : null;
+      const status = isStationIn(this.index.city, station) ? stationStatusAt(this.index, this.timeline, station, cursor) : null;
       return status?.kind === 'closed' || status?.kind === 'passing';
     };
-    return entriesOf(network.plans ?? {}).map(([id, plan]) => ({
+    return entriesOf(city.plans).map(([id, plan]) => ({
       id,
       ...namesOf(plan),
       status: plan.status,
-      ...(plan.description && { description: plan.description }),
-      narration: plan.narration ?? [],
-      closing: plan.closing ?? [],
-      facts: planFacts(plan, buildPlan(network, id), has),
+      ...(plan.description !== null && { description: plan.description }),
+      narration: plan.narration,
+      closing: plan.closing,
+      facts: planFacts(plan, buildPlan(city, id), has),
     }));
   }
 
@@ -256,7 +260,7 @@ export class NetworkFacts {
    * @returns The sounds, by name.
    */
   public pronunciations(): Readonly<Record<string, string>> {
-    return this.stored.pronunciations ?? {};
+    return this.stored.pronunciations;
   }
 
   /**
@@ -267,7 +271,7 @@ export class NetworkFacts {
    * @returns The line's id and name, or `null`.
    */
   public findLine(id: string): { id: LineId; name: string } | null {
-    return isLineIn(this.index.network, id) ? { id, name: this.index.lineOf(id).name } : null;
+    return isLineIn(this.index.city, id) ? { id, name: this.index.lineOf(id).name } : null;
   }
 
   /**
@@ -278,7 +282,7 @@ export class NetworkFacts {
    * @returns The station's id, or `null`.
    */
   public findStation(id: string): StationId | null {
-    return isStationIn(this.index.network, id) ? id : null;
+    return isStationIn(this.index.city, id) ? id : null;
   }
 
   /**
@@ -289,7 +293,7 @@ export class NetworkFacts {
    * @returns Its id, or `null`.
    */
   public stationOfCity(id: string): StationId | null {
-    return isStationIn(this.stored, id) || isStationIn(this.index.network, id) ? id : null;
+    return isStationIn(this.stored, id) || isStationIn(this.index.city, id) ? id : null;
   }
 
   /**
@@ -387,7 +391,7 @@ export class NetworkFacts {
    * @returns The questions, each answered for the network as built.
    */
   public built(): FactsAt {
-    const first = this.planOnly ? firstPlanOf(this.shown.network) : undefined;
+    const first = this.planOnly ? firstPlanOf(this.shown.city) : undefined;
     if (first === undefined) return this.today();
     if (first === this.plan) return this.asOf(this.playheads.end());
     return NetworkFacts.create(this.stored, { plan: first, hidden: this.hidden, today: this.range.today }).built();
@@ -441,9 +445,9 @@ export class NetworkFacts {
    * @returns The engine to ask, and the cursor to ask at.
    */
   private asBuilt(): { engine: NetworkEngine; cursor: number } {
-    const first = this.planOnly ? firstPlanOf(this.shown.network) : undefined;
+    const first = this.planOnly ? firstPlanOf(this.shown.city) : undefined;
     if (first === undefined) return { engine: this[ENGINE], cursor: this.playheads.today().cursor };
-    const engine = first === this.plan ? this[ENGINE] : new NetworkEngine(this.shown.network, first, this.range.today, this.shown.gaps);
+    const engine = first === this.plan ? this[ENGINE] : new NetworkEngine(this.shown.city, first, this.range.today, this.shown.gaps);
     return { engine, cursor: engine.timeline.steps.length };
   }
 

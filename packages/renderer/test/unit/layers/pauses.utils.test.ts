@@ -1,7 +1,7 @@
 import type { LineIdentity } from '@raillineage/engine/scene.types';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { LineId } from '@raillineage/parser/network.types';
-import { lineId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { describe, expect, test } from 'vitest';
@@ -17,7 +17,7 @@ import { PLAIN_TEXT } from '../../support/text.constants';
 const COLOURS: Partial<Record<LineId, string>> = { [lineId('red')]: '#e2231a', [lineId('pink')]: '#ffaacc' };
 
 /** The tiny network at its start, its lines in the test theme's colours. */
-const STATE: RenderState = { ...renderStateOf(playbackOf(tinyNetwork())), baseColor: line => COLOURS[line] ?? '#000000' };
+const STATE: RenderState = { ...renderStateOf(playbackOf(asCity(tinyNetwork()))), baseColor: line => COLOURS[line] ?? '#000000' };
 
 /** Where the scene puts what a test draws: between B and C. */
 const MIDWAY: LngLat = [0.0216, 51.5];

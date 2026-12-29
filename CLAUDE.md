@@ -12,9 +12,10 @@ of them the site shows, `cities/cities.json`, by hand; their licence, kind by ki
 `packages/utils` (helpers about nothing in
 rail, used by more than one package: dates, geometry, `required`; a helper is never copied, it moves
 here), `packages/parser` (the format and its door: `format/` its
-types, `validation/` the Zod shape and the checks between parts, `files/` where each of a city's files is
-kept and the only code that reads or writes one, checked in Node, trusted in the browser, `plan/` building a
-plan on a network),
+types, `validation/` the Zod shape and the checks between parts, `normalise/` a network made the `City` everything
+past the parser reads, once, the same in Node and the browser (dates as timestamps, defaults given, hiding
+resolved), `files/` where each of a city's files is kept and the only code that reads or writes one, checked
+in Node, trusted in the browser, `plan/` building a plan on a city),
 `packages/engine` (the facts: `NetworkFacts` for everyone, every answer about the network, its history
 and its plans, the scene the map draws at a moment among them, `facts.scene`, each change as it plays,
 `facts.changeOnMap`, and where everything is, by id, `facts.coordinateOf`, `trackOf` and the network's extent,

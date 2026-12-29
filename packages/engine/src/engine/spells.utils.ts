@@ -1,6 +1,5 @@
-import type { Suspension } from '@raillineage/parser/network.types';
+import type { CitySuspension } from '@raillineage/parser/city.types';
 import { pushTo } from '@raillineage/utils/collection.utils';
-import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import type { LineSegment, SpellStretch } from './engine.types';
 import type { NetworkIndex } from './index.service';
@@ -11,12 +10,12 @@ import { connectedStretches } from './timeline.utils.ts';
 // for good. The one place it is worked out, for the map to draw it and the facts at a moment to list it.
 
 /**
- * The day trains are back after a spell, as the network has it.
+ * The day trains are back after a spell, as the history plays it: one nobody has dated comes after every day.
  *
  * @param spell - The spell.
  * @returns The timestamp; `Infinity` while nobody has said.
  */
-export const returnDated = (spell: Suspension): number => (spell.until ? toTimestamp(spell.until) : Infinity);
+export const returnDated = (spell: CitySuspension): number => spell.until ?? Infinity;
 
 /**
  * Whether a line's period on a segment ends in a spell, its trains to come back: a period follows it.

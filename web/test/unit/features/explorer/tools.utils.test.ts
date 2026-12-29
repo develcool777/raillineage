@@ -2,7 +2,7 @@ import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { CoverageInfo } from '@raillineage/engine/facts.types';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { StationId } from '@raillineage/parser/network.types';
-import { stationId } from '@raillineage/parser/testing/ids';
+import { asCity, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import type { RouteEnds } from '~/features/explorer/tools.types';
 import {
@@ -97,7 +97,7 @@ describe('ToolsUtils', () => {
 
   describe('stationIn', () => {
     test('takes a station of the network shown, and nothing else', () => {
-      const facts = NetworkFacts.create(tinyNetwork());
+      const facts = NetworkFacts.create(asCity(tinyNetwork()));
       expect(stationIn(facts, 'a')).toBe('a');
       expect([stationIn(facts, 'e'), stationIn(facts, null), stationIn(facts, undefined), stationIn(null, 'a')]).toEqual([null, null, null, null]);
     });

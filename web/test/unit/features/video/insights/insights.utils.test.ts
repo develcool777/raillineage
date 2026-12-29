@@ -2,7 +2,7 @@ import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { AROUND_TINY } from '@raillineage/engine/testing/boundaries';
 import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
 import { awayWithNoReturn, tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { planId } from '@raillineage/parser/testing/ids';
+import { asCity, planId } from '@raillineage/parser/testing/ids';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
 import { INSIGHTS_DRAW_MS, INSIGHTS_STAGGER_MS, INSIGHTS_START_MS } from '~/features/video/insights/insights.constants';
@@ -24,7 +24,7 @@ const END_MS = SCENE_MS.end ?? 0;
 
 describe('InsightsUtils', () => {
   describe('videoInsightsOf', () => {
-    const facts = NetworkFacts.create(tinyNetwork());
+    const facts = NetworkFacts.create(asCity(tinyNetwork()));
 
     test('asks the network for its size, history, lines and coverage', () => {
       const insights = videoInsightsOf(facts, AROUND_TINY);
@@ -44,7 +44,7 @@ describe('InsightsUtils', () => {
     });
 
     test('has no history for a network never built', () => {
-      const insights = videoInsightsOf(NetworkFacts.create(planOnlyNetwork()), AROUND_TINY);
+      const insights = videoInsightsOf(NetworkFacts.create(asCity(planOnlyNetwork())), AROUND_TINY);
       expect(insights).toMatchObject({ stationYears: [], decades: [], busiest: null });
       expect(insights.coverage?.years).toEqual([]);
     });
@@ -52,21 +52,23 @@ describe('InsightsUtils', () => {
 
   describe('coverageTitleOf', () => {
     test('says what coverage measures, where, and how far', () => {
-      expect(coverageTitleOf(NetworkFacts.create(tinyNetwork()).coverage(AROUND_TINY).info(0, 800))).toBe(`${AROUND_TINY.name} within 800 m of a station`);
+      expect(coverageTitleOf(NetworkFacts.create(asCity(tinyNetwork())).coverage(AROUND_TINY).info(0, 800))).toBe(
+        `${AROUND_TINY.name} within 800 m of a station`,
+      );
     });
   });
 
   describe('linesTitleOf', () => {
     test('calls them the longest only where it leaves some out', () => {
-      const { stats, lines } = videoInsightsOf(NetworkFacts.create(tinyNetwork()), null);
+      const { stats, lines } = videoInsightsOf(NetworkFacts.create(asCity(tinyNetwork())), null);
       expect(linesTitleOf({ lines, stats })).toBe('Lines');
       expect(linesTitleOf({ lines, stats: { ...stats, lines: lines.length + 1 } })).toBe('Longest lines');
     });
   });
 
   describe('planGainOf', () => {
-    const today = NetworkFacts.create(tinyNetwork());
-    const planned = NetworkFacts.create(tinyNetwork(), { plan: planId('extension') });
+    const today = NetworkFacts.create(asCity(tinyNetwork()));
+    const planned = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension') });
     const before = today.asOf(today.playheads.rest()).stats();
     const after = planned.asOf(planned.playheads.rest()).stats();
 
@@ -79,7 +81,7 @@ describe('InsightsUtils', () => {
 
     test("counts from the network with what is closed with no return dated back, as the plan's card counts what it adds", () => {
       // Red away from B – D since 2020: back as the plan is laid on the network, it is not the plan's to add.
-      const away = NetworkFacts.create(awayWithNoReturn(), { plan: planId('extension') });
+      const away = NetworkFacts.create(asCity(awayWithNoReturn()), { plan: planId('extension') });
       const laid = away.asOf(away.playheads.laid()).stats();
       expect(laid.km).toBeGreaterThan(away.today().stats().km);
       const track = planGainOf(away, null).find(gain => gain.label === 'Track');
@@ -103,7 +105,7 @@ describe('InsightsUtils', () => {
   });
 
   describe('planFiguresOf', () => {
-    const gains = planGainOf(NetworkFacts.create(tinyNetwork(), { plan: planId('extension') }), AROUND_TINY);
+    const gains = planGainOf(NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension') }), AROUND_TINY);
     const closing = narrationOf(['It adds a station.', 'It reaches more of the city.'], { 'It adds a station.': 4, 'It reaches more of the city.': 5 });
     const span = required(spokenSpanOf(closing) ?? undefined, 'the words said');
     const each = (span.toMs - span.fromMs) / gains.length;

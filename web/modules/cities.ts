@@ -1,5 +1,5 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
-import { DATA_FOLDER, listedCities, readNetwork } from '@raillineage/parser/stored.utils';
+import { DATA_FOLDER, listedCities, readCity } from '@raillineage/parser/stored.utils';
 import { addTypeTemplate, addVitePlugin, defineNuxtModule } from 'nuxt/kit';
 import type { Plugin } from 'vite';
 import type { ListedCity } from '../src/constants/city.types';
@@ -16,7 +16,7 @@ const LIST_ID = `\0${LIST_MODULE}`;
  * @param root - The data's folder.
  * @returns The cities.
  */
-const listedNow = (root: string): ListedCity[] => listedCities(root).map(city => ({ id: city.id, ...NetworkFacts.create(readNetwork(city)).summary() }));
+const listedNow = (root: string): ListedCity[] => listedCities(root).map(city => ({ id: city.id, ...NetworkFacts.create(readCity(city)).summary() }));
 
 /**
  * The site's list of cities, worked out as it is built, never stored: the parser's list (`cities.json`), each city's

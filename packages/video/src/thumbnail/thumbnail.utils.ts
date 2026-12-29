@@ -1,6 +1,6 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { City } from '@raillineage/parser/city.types';
 import { isPlanIn } from '@raillineage/parser/ids.utils';
-import type { Network } from '@raillineage/parser/network.types';
 import { keysOf } from '@raillineage/utils/collection.utils';
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import { parseArgs } from 'node:util';
@@ -63,18 +63,18 @@ const YEAR_IN_NAME = /\b(\d{4})\b/;
  * words come from; and the box it frames, the network's extent as its facts frame the explorer's map
  * (`NetworkFacts.extent`), without the lines the explorer opens without.
  *
- * @param network - The city's network.
+ * @param city - The city, as the parser reads it.
  * @param plan - One of its plans, by id; `null` for the network today.
  * @returns Its facts, and the box round its track.
  * @throws {Error} For a plan the city does not have, or a network with no track to frame.
  */
-export const thumbnailNetworkOf = (network: Network, plan: string | null): { facts: NetworkFacts; extent: Bounds } => {
-  if (plan !== null && !isPlanIn(network, plan)) {
-    const plans = keysOf(network.plans ?? {});
+export const thumbnailNetworkOf = (city: City, plan: string | null): { facts: NetworkFacts; extent: Bounds } => {
+  if (plan !== null && !isPlanIn(city, plan)) {
+    const plans = keysOf(city.plans);
     const which = plans.length > 0 ? `its plans are ${plans.join(', ')}` : 'it has none';
     throw new Error(`no plan ${plan} here: ${which}`);
   }
-  const facts = NetworkFacts.create(network, plan === null ? {} : { plan });
+  const facts = NetworkFacts.create(city, plan === null ? {} : { plan });
   if (!facts.extent) throw new Error('no track to frame: a network never built shows only with one of its plans (--plan)');
   return { facts, extent: facts.extent };
 };

@@ -1,7 +1,7 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { awayWithNoReturn, tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { Network } from '@raillineage/parser/network.types';
-import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
@@ -18,7 +18,7 @@ import { changeAt } from '../../support/factories/change.utils';
  * @returns The change, said.
  */
 const changeAfter = (network: Network, date: string, lead: NameLead = 'english') => {
-  const facts = NetworkFacts.create(network);
+  const facts = NetworkFacts.create(asCity(network));
   const day = toTimestamp(date);
   return namedChangeOf(
     facts,
@@ -81,7 +81,7 @@ describe('ChangesUtils', () => {
     test('says nothing of how long what a plan brings back was closed, its return not dated', () => {
       const network = awayWithNoReturn();
       network.stations[stationId('b')] = { ...network.stations[stationId('b')]!, suspended: { [lineId('pink')]: [{ from: '2021-01-01' }] } };
-      const facts = NetworkFacts.create(network, { plan: planId('extension') });
+      const facts = NetworkFacts.create(asCity(network), { plan: planId('extension') });
       const back = facts
         .changes()
         .filter(change => change.time === null)

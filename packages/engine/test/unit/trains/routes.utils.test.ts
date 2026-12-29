@@ -1,5 +1,5 @@
 import type { Network } from '@raillineage/parser/network.types';
-import { lineId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, stationId } from '@raillineage/parser/testing/ids';
 import { required } from '@raillineage/utils/required.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';
@@ -17,7 +17,7 @@ import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
  * @returns The runs.
  */
 const runsIn = (year: number, network = tinyNetwork()) => {
-  const index = new NetworkIndex(network);
+  const index = new NetworkIndex(asCity(network));
   const timeline = new Timeline(index);
   return trainRunsAt(index, timeline, timeline.cursorAt(Date.UTC(year, 0, 1)));
 };

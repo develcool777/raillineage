@@ -1,5 +1,6 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
+import { asCity } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { FREE_CAMERA_PRE_SECONDS } from '../../../src/playback/player.constants';
 import { leadInSeconds, playerOf } from '../../../src/playback/player.utils';
@@ -9,7 +10,7 @@ import type { MapProps } from '../../../src/transitMap.types';
 describe('PlayerUtils', () => {
   describe('playerOf', () => {
     test('draws each change at the pace of the view the props say as it starts, at the speed they say', () => {
-      const facts = NetworkFacts.create(tinyNetwork());
+      const facts = NetworkFacts.create(asCity(tinyNetwork()));
       const props: Pick<MapProps, 'speed' | 'viewMode'> = { speed: 2, viewMode: '3d' };
       const player = playerOf(facts, () => props);
       expect(player.speed).toBe(2);

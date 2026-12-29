@@ -1,6 +1,6 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { stationId } from '@raillineage/parser/testing/ids';
+import { asCity, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { namedStation, namedSummaries, stationNamerOf } from '~/utils/stationNames.utils';
@@ -13,7 +13,7 @@ import { namedStation, namedSummaries, stationNamerOf } from '~/utils/stationNam
  * @returns The network then.
  */
 const factsOn = (date: string, network = tinyNetwork()) => {
-  const facts = NetworkFacts.create(network, { today: toTimestamp('2026-01-01') });
+  const facts = NetworkFacts.create(asCity(network), { today: toTimestamp('2026-01-01') });
   return facts.asOf(facts.playheads.on(toTimestamp(date)));
 };
 

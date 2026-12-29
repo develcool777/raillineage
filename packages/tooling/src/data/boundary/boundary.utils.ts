@@ -1,7 +1,7 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { StoredCity } from '@raillineage/parser/files.types';
-import { readBoundary, readNetwork, writeBoundary } from '@raillineage/parser/stored.utils';
+import { readBoundary, readCity, writeBoundary } from '@raillineage/parser/stored.utils';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { Report } from '../city.types.ts';
 import { citiesNamed } from '../city.utils.ts';
@@ -92,7 +92,7 @@ export const fetchBoundary = async (city: StoredCity, relationGiven: number | nu
   if (!place) throw new Error(`relation ${relation} not found on OpenStreetMap`);
   // A name chosen by hand (Greater London) stays while the relation does.
   const boundary = boundaryOf(place, kept && relationOf(kept) === relation ? kept.name : undefined);
-  const held = NetworkFacts.create(readNetwork(city)).coverage(boundary).stationsHeld();
+  const held = NetworkFacts.create(readCity(city)).coverage(boundary).stationsHeld();
   if (held <= MIN_STATIONS_HELD) throw new Error(`relation ${relation} holds ${Math.round(held * 100)}% of the city's stations: is it the city's own?`);
   const changed = writeBoundary(city, boundary);
   const points = boundary.polygons.flat(2 /* a polygon's rings, a ring's points */).length;

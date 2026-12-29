@@ -1,4 +1,5 @@
-import type { Network, PlanId } from '@raillineage/parser/network.types';
+import type { City } from '@raillineage/parser/city.types';
+import type { PlanId } from '@raillineage/parser/network.types';
 import { NetworkFacts } from '../../src/facts/facts.service';
 import type { FactsAt } from '../../src/facts/moment.service';
 
@@ -6,24 +7,24 @@ import type { FactsAt } from '../../src/facts/moment.service';
 const TEST_TODAY = Date.UTC(2026, 0, 1);
 
 /**
- * A network's facts, today 1 January 2026.
+ * A city's facts, today 1 January 2026.
  *
- * @param network - The network.
+ * @param city - The city.
  * @param plan - One of its plans to build on it.
  * @returns Its facts.
  */
-export const factsOf = (network: Network, plan?: PlanId): NetworkFacts => NetworkFacts.create(network, { ...(plan && { plan }), today: TEST_TODAY });
+export const factsOf = (city: City, plan?: PlanId): NetworkFacts => NetworkFacts.create(city, { ...(plan && { plan }), today: TEST_TODAY });
 
 /**
- * A network's facts with lines hidden other than those it hides at first, today 1 January 2026.
+ * A city's facts with lines hidden other than those it hides at first, today 1 January 2026.
  *
- * @param network - The network.
+ * @param city - The city.
  * @param hidden - Its lines hidden, by line or network: none for everything shown.
  * @param plan - One of its plans to build on it.
  * @returns Its facts.
  */
-export const factsHiding = (network: Network, hidden: readonly string[], plan?: PlanId): NetworkFacts =>
-  NetworkFacts.create(network, { ...(plan && { plan }), hidden, today: TEST_TODAY });
+export const factsHiding = (city: City, hidden: readonly string[], plan?: PlanId): NetworkFacts =>
+  NetworkFacts.create(city, { ...(plan && { plan }), hidden, today: TEST_TODAY });
 
 /**
  * The network's questions answered at the end of a day, or at its end (every change played, a plan's too).

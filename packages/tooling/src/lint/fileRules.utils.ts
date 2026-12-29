@@ -111,7 +111,7 @@ export const dataFiles = createRule({
     docs: { description: "A city's files are named and found by the parser alone." },
     messages: {
       named:
-        "A city's files are found by the parser: `storedCity`, `readNetwork`, `writePicture` (`@raillineage/parser/stored.utils`) in Node, `servedAddressOf`, `fetchNetwork` (`@raillineage/parser/served.utils`) in the browser.",
+        "A city's files are found by the parser: `storedCity`, `readCity`, `writePicture` (`@raillineage/parser/stored.utils`) in Node, `servedAddressOf`, `fetchCity` (`@raillineage/parser/served.utils`) in the browser.",
     },
     schema: [],
     defaultOptions: [],

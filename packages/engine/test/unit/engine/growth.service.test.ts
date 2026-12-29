@@ -1,4 +1,4 @@
-import { lineId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { NetworkIndex } from '../../../src/engine/index.service';
 import { Timeline } from '../../../src/engine/timeline.service';
@@ -6,7 +6,7 @@ import { planGrowth } from '../../../src/engine/timeline.utils';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 
 const timelineOf = (network = tinyNetwork()) => {
-  const index = new NetworkIndex(network);
+  const index = new NetworkIndex(asCity(network));
   return { index, timeline: new Timeline(index) };
 };
 

@@ -2,7 +2,7 @@ import type { CoverageCells, RouteInfo, RouteLegInfo } from '@raillineage/engine
 import { TINY_WITH_HOLE as CITY } from '@raillineage/engine/testing/boundaries';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { StationId } from '@raillineage/parser/network.types';
-import { lineId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, stationId } from '@raillineage/parser/testing/ids';
 import { channelsOf } from '@raillineage/utils/color.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
@@ -30,7 +30,7 @@ import { networkNow, playbackOf } from '../../support/playback.utils';
 import { PLAIN_TEXT } from '../../support/text.constants';
 /** How far one gets from A in 1955, when red runs A–B–C–D, the network it is found on, and its stations' names then. */
 const reachFromA = () => {
-  const playback = playbackOf(tinyNetwork());
+  const playback = playbackOf(asCity(tinyNetwork()));
   playback.player.seek(playback.facts.playheads.on(toTimestamp('1955-01-01')));
   const now = networkNow(playback);
   return { playback, reach: now.reach(stationId('a'))!, names: (station: StationId) => now.names(station) };
@@ -89,7 +89,7 @@ const routeOf = (legs: RouteLegInfo[], to: string): RouteInfo => ({
 describe('OverlayUtils', () => {
   /** A route from A to D in 1935, along red, the network it runs on, and its stations' names then. */
   const routeAtoD = () => {
-    const playback = playbackOf(tinyNetwork());
+    const playback = playbackOf(asCity(tinyNetwork()));
     playback.player.seek(playback.facts.playheads.on(toTimestamp('1935-01-01')));
     const now = networkNow(playback);
     return { facts: playback.facts, route: now.routes(stationId('a'), stationId('d'))[0]!, names: (station: StationId) => now.names(station) };
@@ -222,7 +222,7 @@ describe('OverlayUtils', () => {
 
   describe('coverageDrawing', () => {
     test("draws the city's picture where it lies, and every ring of the outline", () => {
-      const { facts, timeline } = playbackOf(tinyNetwork());
+      const { facts, timeline } = playbackOf(asCity(tinyNetwork()));
       const cells = facts.coverage(CITY).cells(timeline.cursorAt(toTimestamp('1915-01-01')), 1200);
       const drawing = coverageDrawing(cells, CITY);
       expect(drawing.image).toEqual({ width: cells.columns, height: cells.rows, pixels: coverageImage(cells) });

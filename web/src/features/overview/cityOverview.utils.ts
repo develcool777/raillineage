@@ -2,7 +2,7 @@ import { namedChangeOf } from '@raillineage/core/changes.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { LineDetails } from '@raillineage/engine/facts.types';
 import type { FactsAt } from '@raillineage/engine/moment.service';
-import type { Network } from '@raillineage/parser/network.types';
+import type { City } from '@raillineage/parser/city.types';
 import type { CityStory } from '@raillineage/parser/story.types';
 import type { CityOverview, OverviewLine } from '~/features/overview/overview.types';
 import { changesByDecade } from '~/utils/changes.utils';
@@ -45,7 +45,7 @@ const overviewLineOf = (described: FactsAt, line: LineDetails): OverviewLine => 
  * @param story - Its story, or `null` where it has none.
  * @returns The overview.
  */
-export const cityOverviewOf = (city: string, network: Network, story: CityStory | null): CityOverview => {
+export const cityOverviewOf = (city: string, network: City, story: CityStory | null): CityOverview => {
   const plan = NetworkFacts.planToOpen(network, undefined);
   const facts = NetworkFacts.create(network, { ...(plan && { plan }) });
   const described = facts.built();

@@ -41,7 +41,7 @@
     <section v-if="station.formerNames.length > 0">
       <h3 class="eyebrow text-muted pb-1">Former names</h3>
       <p v-for="former in station.formerNames" :key="former.until" class="text-default flex items-baseline gap-2 py-1 text-sm">
-        <NameLabel :names="former" /> <span class="text-muted flex-none text-xs">until {{ yearOf(toTimestamp(former.until)) }}</span>
+        <NameLabel :names="former" /> <span class="text-muted flex-none text-xs">until {{ yearOf(former.until) }}</span>
       </p>
     </section>
   </div>
@@ -50,7 +50,7 @@
 <script setup lang="ts">
   import type { LineDirection, StationInfo } from '@raillineage/engine/facts.types';
   import type { LineId, StationId } from '@raillineage/parser/network.types';
-  import { toTimestamp, yearOf } from '@raillineage/utils/date.utils';
+  import { yearOf } from '@raillineage/utils/date.utils';
   import { stripAround } from '~/features/explorer/stations/station.utils';
   import { lineColor } from '~/utils/format.utils';
   import type { StationNamer } from '~/utils/stationNames.types';

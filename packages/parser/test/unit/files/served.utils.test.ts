@@ -4,10 +4,11 @@ import { describe, expect, test, vi } from 'vitest';
 import { SERVED_FOLDER } from '../../../src/files/files.constants';
 import type { CityFile } from '../../../src/files/files.types';
 import { fileOf } from '../../../src/files/files.utils';
-import { fetchBoundary, fetchNetwork, servedAddressOf } from '../../../src/files/served.utils';
+import { fetchBoundary, fetchCity, servedAddressOf } from '../../../src/files/served.utils';
 import { DATA_FOLDER, listedCities } from '../../../src/files/stored.utils';
 import { plannedNetwork } from '../../support/factories/plannedNetwork.utils';
 import { islandOutline } from '../../support/factories/storedFiles.utils';
+import { asCity } from '../../support/ids.utils';
 
 /** Every city the site lists, where it is kept: as the parser reads the list in Node, checked. */
 const LISTED = listedCities();
@@ -40,14 +41,14 @@ describe('ServedUtils', () => {
     });
   });
 
-  describe('fetchNetwork', () => {
-    test('takes the network served', async () => {
-      await expect(fetchNetwork(servedAsData(plannedNetwork()))).resolves.toEqual(plannedNetwork());
+  describe('fetchCity', () => {
+    test('takes the network served, made a city as Node makes it', async () => {
+      await expect(fetchCity(servedAsData(plannedNetwork()))).resolves.toEqual(asCity(plannedNetwork()));
     });
 
     test('refuses an address that serves none, saying where', async () => {
       vi.stubGlobal('fetch', async () => new Response('', { status: 404 }));
-      await expect(fetchNetwork('https://example.org/data/network.json')).rejects.toThrow('no network at https://example.org/data/network.json: 404');
+      await expect(fetchCity('https://example.org/data/network.json')).rejects.toThrow('no network at https://example.org/data/network.json: 404');
     });
   });
 

@@ -1,6 +1,6 @@
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { LineId } from '@raillineage/parser/network.types';
-import { lineId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { atZoom, byZoom, colorsAsDrawn, highlightedOpacity, highlightedWidth, offsetFor, resolveLine, sideBySideOffset } from '../../../src/layers/style.utils';
@@ -44,7 +44,7 @@ describe('LayerStyleUtils', () => {
 describe('LineStyleUtils', () => {
   describe('resolveLine', () => {
     test('draws a line as the line it is shown as, and blends the colours while it becomes its own', () => {
-      const playback = playbackOf(tinyNetwork());
+      const playback = playbackOf(asCity(tinyNetwork()));
       playback.player.seek(playback.facts.playheads.on(toTimestamp('1950-06-01')));
       expect(resolveLine(renderStateOf(playback), lineId('pink'))).toEqual({ id: 'red', color: '#ff0000' });
       playback.player.seek(playback.facts.playheads.on(toTimestamp('2000-01-01')));
@@ -59,7 +59,7 @@ describe('LineStyleUtils', () => {
 
   describe('colorsAsDrawn', () => {
     test("colours a line by who it is, blending as resolveLine does, each line's colour worked out once a frame", () => {
-      const playback = playbackOf(tinyNetwork());
+      const playback = playbackOf(asCity(tinyNetwork()));
       const asked: LineId[] = [];
       const state = { ...renderStateOf(playback), base: { stepping: true, blend: 0.5 } };
       const colorOf = colorsAsDrawn({
@@ -77,7 +77,7 @@ describe('LineStyleUtils', () => {
 
   describe('offsetFor', () => {
     test('puts lines side by side about the middle, in the direction of travel', () => {
-      const playback = playbackOf(tinyNetwork());
+      const playback = playbackOf(asCity(tinyNetwork()));
       const segment = playback.facts.trackOf(0);
       const lines = ['red', 'blue', 'green'].map(lineId);
       const sideBySide = new Map([[segment.index, lines]]);

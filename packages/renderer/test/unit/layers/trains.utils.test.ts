@@ -3,7 +3,7 @@ import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { SegmentTrack } from '@raillineage/engine/geometry.types';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { TrainRun } from '@raillineage/engine/trains.types';
-import { lineId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { buildNetworkSnapshot } from '../../../src/layers/snapshot.utils';
 import type { RenderState } from '../../../src/layers/style.types';
@@ -49,7 +49,7 @@ describe('TrainUtils', () => {
   });
 
   describe('trainsAt', () => {
-    const facts = NetworkFacts.create(tinyNetwork());
+    const facts = NetworkFacts.create(asCity(tinyNetwork()));
     const { index, timeline } = engineOf(facts);
     const cursor = timeline.cursorAt(Date.UTC(1935, 0, 1));
     const state: RenderState = { geometry: facts, index, timeline, cursor, base: UNTOUCHED_BASE, baseColor: line => facts.colorOf(line).dark };

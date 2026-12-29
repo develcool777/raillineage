@@ -1,6 +1,5 @@
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { keysOf } from '@raillineage/utils/collection.utils';
-import { toTimestamp } from '@raillineage/utils/date.utils';
 import type { AwayLine, StationStatus } from '../facts/facts.types';
 import type { NetworkIndex } from './index.service';
 import { inLineSpell, returnOf } from './spells.utils.ts';
@@ -32,16 +31,13 @@ export const callDatesAt = (index: NetworkIndex, timeline: Timeline, station: St
     dates.allClosed &&= lineSegment.closes !== null;
     byLine.set(lineSegment.line, dates);
   }
-  const closedOn = index.stationOf(station).closed ?? {};
+  const closedOn = index.stationOf(station).closed;
   return new Map(
     [...byLine].map(([line, { opened, lastClosed, allClosed }]) => {
       // The station closed on it while it ran on, or its track there did.
       const stationClosed = closedOn[line];
       const trackClosed = allClosed ? lastClosed : null;
-      return [
-        line,
-        { opened: Math.max(opened, timeline.servesFrom(station, line)), closed: stationClosed === undefined ? trackClosed : toTimestamp(stationClosed) },
-      ];
+      return [line, { opened: Math.max(opened, timeline.servesFrom(station, line)), closed: stationClosed ?? trackClosed }];
     }),
   );
 };
@@ -56,7 +52,7 @@ export const callDatesAt = (index: NetworkIndex, timeline: Timeline, station: St
  */
 export const stationOpenings = (index: NetworkIndex, timeline: Timeline): Map<StationId, number> => {
   const openings = new Map<StationId, number>();
-  for (const station of keysOf(index.network.stations)) {
+  for (const station of keysOf(index.city.stations)) {
     const opened = Math.min(...[...callDatesAt(index, timeline, station).values()].map(dates => dates.opened));
     if (Number.isFinite(opened)) openings.set(station, opened);
   }

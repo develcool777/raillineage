@@ -437,8 +437,19 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     coverage gain all count from: the end card says what the card does, where in 16 plans in Prague, Dnipro and Kyiv
     it counted a station or track coming back that the plan does not build, and every plan of every city is checked
     against its card; the insights' growth, `null` for a network never built (`hasHistory()` goes). **Done.**
-15. The parser normalises (dates, defaults, hidden lines) and gives segments their ids from their stations; the four
-    Heathrow stretches get theirs in the data.
+15. The parser normalises, and gives segments their ids, in two pull requests. The city: a network is read as a
+    `City` (`@raillineage/parser/city.types`), its file normalised once, by one function (`cityOf`), in Node after its
+    check (`readCity`) and in the browser as it is served (`fetchCity`), the same whoever reads it: its dates
+    timestamps, the parts a file leaves out there with their defaults (none of a list, a line's `darkColor` its
+    `color`) or `null` where they have none, and hiding resolved, each network's lines listed, where three functions
+    worked them out from the lines, and the lines hidden at first named (`hiddenAtFirst`). The parser's checks and the
+    plan builder work on it; the engine reads it without turning a date round or filling in a default, its answers'
+    dates timestamps too, which the site turned back (`StationInfo.opened`, a former name's `until`, a closure's days),
+    and the map's credit is a fact (`NetworkFacts.attribution`), where the renderer read it off the engine's network.
+    Past the parser no source takes the file's form (`Network` and its parts, `no-restricted-imports`) nor asserts a
+    city (`house/served-files`); a test writes a network as its file is and makes it a city by `asCity`. What every
+    city's overview, facts, changes, scenes and plans say, compared before and after, is the same. **Done.** The
+    segments' ids, from their stations; the four Heathrow stretches get theirs in the data.
 16. One instance per city; the engine's fence closes (its internals private, its exports its answers); lint: the
     dependencies against the table, imports by export only.
 

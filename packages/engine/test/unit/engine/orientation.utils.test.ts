@@ -1,5 +1,5 @@
 import type { StationId } from '@raillineage/parser/network.types';
-import { stationId } from '@raillineage/parser/testing/ids';
+import { asCity, stationId } from '@raillineage/parser/testing/ids';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { describe, expect, test } from 'vitest';
 import type { TrackSegment } from '../../../src/engine/engine.types';
@@ -55,7 +55,7 @@ const ends = (segment: TrackSegment, travel: Travel | undefined): [string, strin
 
 describe('OrientationUtils', () => {
   test('runs a line through each station: one segment ends where the next starts', () => {
-    const index = new NetworkIndex(tinyNetwork());
+    const index = new NetworkIndex(asCity(tinyNetwork()));
     const [first, second, third] = index.segments;
     const endOf = (segment = first!) => (segment.travel === 1 ? segment.stationB : segment.stationA);
     const startOf = (segment = first!) => (segment.travel === 1 ? segment.stationA : segment.stationB);

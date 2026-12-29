@@ -3,7 +3,7 @@ import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { TINY_WITH_HOLE } from '@raillineage/engine/testing/boundaries';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { LineId, Network } from '@raillineage/parser/network.types';
-import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp, YEAR_MS } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { GPUInitializationError, type LayerSpecification } from 'maplibre-gl';
@@ -59,7 +59,7 @@ const mapOf = ({
       },
     ]),
   );
-  const facts = props.facts ?? NetworkFacts.create(tinyNetwork(), { today: toTimestamp('2026-01-01') });
+  const facts = props.facts ?? NetworkFacts.create(asCity(tinyNetwork()), { today: toTimestamp('2026-01-01') });
   const map = new TransitMap({
     container: {} as HTMLElement,
     props: { ...props, facts, text: props.text ?? PLAIN_TEXT },
@@ -113,7 +113,7 @@ describe('TransitMap', () => {
      * @returns The map, what it is drawn on, and how it moves.
      */
     const focusedThen = (focusedLines: LineId[]) => {
-      const opened = mapOf({ props: { facts: NetworkFacts.create(networkWithAlias(), { today: toTimestamp('2026-01-01') }), focusedLines } });
+      const opened = mapOf({ props: { facts: NetworkFacts.create(asCity(networkWithAlias()), { today: toTimestamp('2026-01-01') }), focusedLines } });
       opened.ready();
       opened.map.seek(opened.playheads.on(toTimestamp('1985-01-01')));
       opened.frame();
@@ -169,7 +169,7 @@ describe('TransitMap', () => {
   });
 
   test('says a browser that cannot draw a map in its own words, and lets any other failure through as it is', () => {
-    const facts = NetworkFacts.create(tinyNetwork(), { today: toTimestamp('2026-01-01') });
+    const facts = NetworkFacts.create(asCity(tinyNetwork()), { today: toTimestamp('2026-01-01') });
     const failing = (error: Error) => () =>
       new TransitMap({
         container: {} as HTMLElement,
@@ -299,7 +299,7 @@ describe('TransitMap', () => {
     map.seek(playheads.on(toTimestamp('1905-01-01')));
     frame();
     const moves = fake.moves.length;
-    const planned = NetworkFacts.create(tinyNetwork(), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
+    const planned = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
     map.update({ facts: planned });
     frame();
     expect(fake.moves).toHaveLength(moves);
@@ -310,7 +310,7 @@ describe('TransitMap', () => {
   test('stands on another network where its arrival says, in one update, whatever order it is given in', () => {
     const { map, fake, frame, ready, named } = mapOf();
     ready();
-    const planned = NetworkFacts.create(tinyNetwork(), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
+    const planned = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
     map.update({ arrival: { day: toTimestamp('1905-01-01') }, facts: planned });
     frame();
     expect(named('time').at(-1)).toMatchObject({ ...planned.playheads.on(toTimestamp('1905-01-01')), atRest: false, inPlan: false });
@@ -328,7 +328,7 @@ describe('TransitMap', () => {
   });
 
   test('opens where its arrival says, a change left drawn in part captioned', () => {
-    const facts = NetworkFacts.create(tinyNetwork(), { today: toTimestamp('2026-01-01') });
+    const facts = NetworkFacts.create(asCity(tinyNetwork()), { today: toTimestamp('2026-01-01') });
     const moment = facts.playheads.moment(facts.playheads.after(3, 0.5));
     const { frame, ready, named } = mapOf({ props: { facts, arrival: moment } });
     ready();
@@ -338,7 +338,7 @@ describe('TransitMap', () => {
   });
 
   test('opens a network with a plan on the plan built, as a page with no moment asked does', () => {
-    const facts = NetworkFacts.create(tinyNetwork(), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
+    const facts = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
     const { fake, ready, named } = mapOf({ props: { facts } });
     ready();
     expect(named('time')[0]).toMatchObject({ ...facts.playheads.end(), atRest: true });
@@ -347,7 +347,7 @@ describe('TransitMap', () => {
 
   test('keeps a move made on a network given before it is ready, not only where its arrival says', () => {
     const { map, ready, named } = mapOf();
-    const next = NetworkFacts.create(tinyNetwork(), { today: toTimestamp('2026-01-01'), plan: planId('extension') });
+    const next = NetworkFacts.create(asCity(tinyNetwork()), { today: toTimestamp('2026-01-01'), plan: planId('extension') });
     map.update({ facts: next, arrival: null });
     const wanted = next.playheads.on(toTimestamp('1935-01-01'));
     map.seek(wanted);
@@ -357,7 +357,7 @@ describe('TransitMap', () => {
 
   test('takes up a network given before it is ready where its arrival says, a plan picked as the style loads built', () => {
     const { map, fake, ready, named } = mapOf();
-    const planned = NetworkFacts.create(tinyNetwork(), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
+    const planned = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
     map.update({ facts: planned, arrival: null });
     expect(map.status).toBe('loading');
     ready();
@@ -376,7 +376,7 @@ describe('TransitMap', () => {
       { kind: 'reach', from: stationId('b') },
       { kind: 'coverage', metres: 800 },
     ];
-    const planned = NetworkFacts.create(tinyNetwork(), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
+    const planned = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
     for (const overlay of overlays) {
       const { map, fake, frame, ready, named } = mapOf({ props: { overlay, boundary: TINY_WITH_HOLE } });
       ready();
@@ -400,7 +400,7 @@ describe('TransitMap', () => {
     frame();
     fake.paint();
     expect(fake.webgl.draws.length).toBeGreaterThan(0);
-    map.update({ facts: NetworkFacts.create(tinyNetwork(), { plan: planId('extension'), today: toTimestamp('2026-01-01') }), trains: false });
+    map.update({ facts: NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') }), trains: false });
     frame();
     fake.webgl.draws.length = 0;
     fake.paint();
@@ -416,7 +416,7 @@ describe('TransitMap', () => {
     frame();
     frame();
     expect(mini.featuresIn(MINIMAP_SOURCES.active).length).toBeGreaterThan(0);
-    map.update({ facts: NetworkFacts.create(tinyNetwork(), { plan: planId('extension'), today: toTimestamp('2026-01-01') }) });
+    map.update({ facts: NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') }) });
     frame();
     frame();
     frame();
@@ -426,7 +426,7 @@ describe('TransitMap', () => {
   test('plays another network at the speed set, as the props have it', () => {
     const { map, frame, ready, named } = mapOf({ props: { speed: 3 } });
     ready();
-    const another = NetworkFacts.create(tinyNetwork(), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
+    const another = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
     map.update({ facts: another });
     // Nine quiet years before green opens in 1970: the clock runs at its fastest.
     map.seek(another.playheads.on(toTimestamp('1961-01-01')));
@@ -725,7 +725,7 @@ describe('TransitMap', () => {
     mini.fire('style.load');
     expect(mini.featuresIn(MINIMAP_SOURCES.lines).length).toBeGreaterThan(0);
     const fits = mini.moves.length;
-    map.update({ facts: NetworkFacts.create(tinyNetwork(), { plan: planId('extension'), today: toTimestamp('2026-01-01') }) });
+    map.update({ facts: NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') }) });
     expect(mini.moves.slice(fits)).toEqual([expect.objectContaining({ kind: 'fit' })]);
     map.update({ theme: 'light' });
     const box = container.querySelector<HTMLElement>(`.${MINIMAP_VIEWPORT_CLASS}`);

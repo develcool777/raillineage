@@ -1,6 +1,5 @@
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { entriesOf, keysOf, pushTo } from '@raillineage/utils/collection.utils';
-import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import type { LineIdentity } from '../facts/scene.types';
 import { collectDays, markLinesAfterClosure } from './days.utils.ts';
@@ -81,7 +80,7 @@ export class Timeline {
 
   /** Where the timeline starts, as a timestamp. */
   public get start(): number {
-    return toTimestamp(this.index.network.meta.start);
+    return this.index.city.meta.start;
   }
 
   /** The last dated step's date, or the start without one. */
@@ -244,7 +243,7 @@ export class Timeline {
    * @returns Their ids, in the network's order.
    */
   public linesDrawnAs(line: LineId, cursor: number): LineId[] {
-    return keysOf(this.index.network.lines).filter(other => this.drawnAs(other, cursor) === line);
+    return keysOf(this.index.city.lines).filter(other => this.drawnAs(other, cursor) === line);
   }
 
   /**
@@ -297,10 +296,7 @@ export class Timeline {
    * @returns The id of the line it is drawn as.
    */
   private identityOn(line: LineId, time: number): LineId {
-    for (const alias of this.index.lineOf(line).aliases ?? []) {
-      const until = toTimestamp(alias.until);
-      if (time < until || (time === until && this.index.goesOutAt(line, time))) return alias.as;
-    }
+    for (const { until, as } of this.index.lineOf(line).aliases) if (time < until || (time === until && this.index.goesOutAt(line, time))) return as;
     return line;
   }
 
@@ -463,9 +459,9 @@ export class Timeline {
    * line goes out (a gap), the first step after that day's, the line drawn as its alias until it is out.
    */
   private indexAliasEnds(): void {
-    for (const [line, info] of entriesOf(this.index.network.lines)) {
-      const ends = (info.aliases ?? []).map(alias => {
-        const time = toTimestamp(alias.until);
+    for (const [line, info] of entriesOf(this.index.city.lines)) {
+      const ends = info.aliases.map(alias => {
+        const time = alias.until;
         if (!this.index.goesOutAt(line, time))
           return { as: alias.as, step: this.steps.findIndex(step => step.kind === 'identity' && step.time === time && step.lines.includes(line)) };
         const after = this.steps.findIndex(step => step.time > time);

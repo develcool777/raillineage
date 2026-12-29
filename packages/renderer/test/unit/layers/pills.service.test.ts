@@ -1,5 +1,5 @@
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { lineId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { CARD_IMAGE, LAYERS, SOURCES } from '../../../src/layers/ids.constants';
@@ -25,7 +25,7 @@ const installed = () => {
 describe('PillLayer', () => {
   test("writes when a spell's stretch is back on a box as a station's card stands, edged in its line's colour", () => {
     const { fake, layer } = installed();
-    const playback = playbackOf(tinyNetwork());
+    const playback = playbackOf(asCity(tinyNetwork()));
     playback.player.seek(playback.facts.playheads.on(toTimestamp('1942-01-01')));
     const snapshot = snapshotOf(playback);
     layer.update(snapshot);

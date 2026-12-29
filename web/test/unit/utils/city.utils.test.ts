@@ -1,5 +1,5 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
-import { listedCities, readNetwork } from '@raillineage/parser/stored.utils';
+import { listedCities, readCity } from '@raillineage/parser/stored.utils';
 import { describe, expect, test } from 'vitest';
 import { CITIES } from '~/constants/city.constants';
 import { citiesByCountry, cityMenu, cityNameOf, citySummaryOf, fetchAskedBoundary, isCity, overviewPathOf } from '~/utils/city.utils';
@@ -47,7 +47,7 @@ describe('CityUtils', () => {
     test("sums up each city the site lists as its network does today, never as stored: the parser's list, in its order", () => {
       const listed = listedCities();
       expect(CITIES.map(city => city.value)).toEqual(listed.map(city => city.id));
-      expect(listed.map(city => citySummaryOf(city.id))).toEqual(listed.map(city => ({ id: city.id, ...NetworkFacts.create(readNetwork(city)).summary() })));
+      expect(listed.map(city => citySummaryOf(city.id))).toEqual(listed.map(city => ({ id: city.id, ...NetworkFacts.create(readCity(city)).summary() })));
     });
 
     test('refuses a city not in the list', () => {

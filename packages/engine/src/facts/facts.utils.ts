@@ -1,10 +1,10 @@
-import type { LineId, Plan, StationId } from '@raillineage/parser/network.types';
+import type { CityPlan } from '@raillineage/parser/city.types';
+import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { BuiltPlan } from '@raillineage/parser/plan.types';
 import { firstDifference, pushTo } from '@raillineage/utils/collection.utils';
 import { yearOf } from '@raillineage/utils/date.utils';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { required } from '@raillineage/utils/required.utils';
-import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { networkAt } from '../engine/history.utils.ts';
 import type { NetworkIndex } from '../engine/index.service';
 import { lineColorOf } from '../engine/lineColor.utils.ts';
@@ -23,13 +23,13 @@ import type { DatedLine, RecordsSource } from './moment.types';
  * @param has - Whether the network has a station today: a line calls there, or will again after a spell closed.
  * @returns The stations its sections reach that it does not have, the track it lays, and the lines it builds on.
  */
-export const planFacts = (plan: Plan, built: BuiltPlan, has: (station: StationId) => boolean): PlanFacts => {
+export const planFacts = (plan: CityPlan, built: BuiltPlan, has: (station: StationId) => boolean): PlanFacts => {
   const reached = new Set(plan.sections.flatMap(section => section.stations));
   return {
     stations: [...reached].filter(station => !has(station)).length,
     km: built.laidKm,
     lines: [...new Set(built.sections.map(section => section.line))].map(id => {
-      const line = required(built.network.lines[id], `line ${id}`);
+      const line = required(built.city.lines[id], `line ${id}`);
       return { id, ...namesOf(line), color: lineColorOf(line) };
     }),
   };
@@ -49,7 +49,7 @@ export const lineInfoOf = (index: NetworkIndex, id: LineId): LineInfo => {
     id,
     ...namesOf(line),
     network: line.network,
-    networkName: required(index.network.networks[line.network], `network ${line.network}`).name,
+    networkName: required(index.city.networks[line.network], `network ${line.network}`).name,
     color: index.colorOf(id),
     opened: Number.isFinite(opens) ? opens : null,
   };
@@ -163,11 +163,12 @@ export const linesAsDrawn = (dated: DatedLine[]): DatedLine[] => {
   const byLine = new Map<LineId, DatedLine[]>();
   for (const line of dated) pushTo(byLine, line.drawn, line);
   return [...byLine].map(([drawn, lines]) => {
-    const closings = lines.flatMap(line => line.closed ?? []).toSorted(byCodeUnits);
+    const closings = lines.flatMap(line => line.closed ?? []);
+    const openings = lines.flatMap(line => line.opened ?? []);
     return {
       drawn,
-      opened: lines.flatMap(line => line.opened ?? []).toSorted(byCodeUnits)[0] ?? null,
-      closed: closings.length === lines.length ? closings.at(-1) : undefined,
+      opened: openings.length > 0 ? Math.min(...openings) : null,
+      closed: closings.length === lines.length ? Math.max(...closings) : undefined,
     };
   });
 };
@@ -180,4 +181,4 @@ export const linesAsDrawn = (dated: DatedLine[]): DatedLine[] => {
  * @returns Negative if the first comes first.
  */
 export const byOpening = (first: StationLineInfo, second: StationLineInfo): number =>
-  firstDifference((first.opened === null ? 1 : 0) - (second.opened === null ? 1 : 0), (first.opened ?? '').localeCompare(second.opened ?? ''));
+  firstDifference((first.opened === null ? 1 : 0) - (second.opened === null ? 1 : 0), (first.opened ?? 0) - (second.opened ?? 0));

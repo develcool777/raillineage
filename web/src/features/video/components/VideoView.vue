@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { Network } from '@raillineage/parser/network.types';
+  import type { City } from '@raillineage/parser/city.types';
   import { servedAddressOf } from '@raillineage/parser/served.utils';
   import type { RecordedWindow } from '@raillineage/video/videoPage.types';
   import { computed, useTemplateRef, watch } from 'vue';
@@ -56,7 +56,7 @@
 
   const props = defineProps<{
     /** The city's network. */
-    network: Network;
+    network: City;
     /** The city, by its id. */
     city: string;
   }>();

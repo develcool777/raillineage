@@ -1,9 +1,10 @@
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { describe, expect, test } from 'vitest';
-import type { Network, PlanTrack } from '../../../src/format/network.types';
+import type { City } from '../../../src/format/city.types';
+import type { PlanTrack } from '../../../src/format/network.types';
 import { PlanBuilder } from '../../../src/plan/builder.service';
 import { plannedNetwork } from '../../support/factories/plannedNetwork.utils';
-import { asNetwork, lineId, planId, stationId } from '../../support/ids.utils';
+import { asCity, lineId, planId, stationId } from '../../support/ids.utils';
 
 /** The red line's first section: a new station, B, between A and C on its track. */
 const INFILL = { line: lineId('red'), stations: [stationId('a'), stationId('b'), stationId('c')] };
@@ -14,20 +15,20 @@ const EXTENSION = { line: lineId('red'), stations: [stationId('c'), stationId('d
 /**
  * The planned network with its plan's stations, as a builder starts on it.
  *
- * @returns The network.
+ * @returns The city.
  */
-const startOf = (): Network => {
-  const { plans, ...network } = asNetwork(plannedNetwork());
-  return { ...network, stations: { ...network.stations, ...plans?.[planId('extension')]?.stations } };
+const startOf = (): City => {
+  const city = asCity(plannedNetwork());
+  return { ...city, stations: { ...city.stations, ...city.plans[planId('extension')]?.stations }, plans: {} };
 };
 
 /**
- * The segments of a network, by their stations.
+ * The segments of a city, by their stations.
  *
  * @param builder - The builder.
  * @returns Each segment's ends.
  */
-const segmentsOf = ({ network }: PlanBuilder): string[] => network.segments.map(({ stationA, stationB }) => `${stationA}-${stationB}`);
+const segmentsOf = ({ city }: PlanBuilder): string[] => city.segments.map(({ stationA, stationB }) => `${stationA}-${stationB}`);
 
 describe('PlanBuilder', () => {
   test('stands a new station on the track its line runs over, splitting it there: an infill, laying nothing', () => {

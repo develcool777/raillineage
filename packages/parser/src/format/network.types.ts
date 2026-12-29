@@ -3,15 +3,16 @@ import type { IsoDate } from '@raillineage/utils/date.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 
 /**
- * The network format: what a city's file holds, curated by hand, and everything else reads.
+ * The network format: what a city's file holds, curated by hand, as it is written. The parser alone reads
+ * it so: everything past it reads the city it makes of it, normalised (`City`, `city.types.ts`).
  *
  * Dates are ISO `YYYY-MM-DD` strings. Coordinates are `[longitude, latitude]`.
  */
 
-/** A station's id, its key in `stations`: only a string checked to be one is (`parseNetwork`, a station looked up). */
+/** A station's id, its key in `stations`: only a string checked to be one is (`parseCity`, a station looked up). */
 export type StationId = Brand<string, 'StationId'>;
 
-/** A line's id, its key in `lines`: only a string checked to be one is (`parseNetwork`, a line looked up). */
+/** A line's id, its key in `lines`: only a string checked to be one is (`parseCity`, a line looked up). */
 export type LineId = Brand<string, 'LineId'>;
 
 /** A network's id, its key in `networks`: a family of lines run as one brand. */
