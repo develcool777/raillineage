@@ -29,6 +29,8 @@ export type SectionTopInput = {
   /** How many lines are hidden. */
   hidden: number;
   changes: NamedChange[];
+  /** When the network shown opened: the day of its first opening (`NetworkFacts.opening`); `null` for one never built. */
+  opened: number | null;
   /** The change the map is at, if any. */
   currentChange: number | null;
   time: TimeState | null;

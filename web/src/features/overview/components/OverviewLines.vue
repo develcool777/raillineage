@@ -54,7 +54,8 @@
 </template>
 
 <script setup lang="ts">
-  import type { LineId, StationId } from '@raillineage/parser/network.types';
+  import type { NamedLine } from '@raillineage/engine/facts.types';
+  import type { StationId } from '@raillineage/parser/network.types';
   import { computed } from 'vue';
   import type { OverviewLine } from '~/features/overview/overview.types';
   import { lineFactsOf, linesByNetwork, mapLinkOf, unfoldedLinesOf } from '~/features/overview/overview.utils';
@@ -65,20 +66,17 @@
     city: string;
     /** Its lines. */
     lines: OverviewLine[];
-    /** Where more than one line is to be had: the lines there, by their ids. */
-    interchanges: Partial<Record<StationId, LineId[]>>;
   }>();
 
   const groups = computed(() => linesByNetwork(props.lines));
   const unfolded = computed(() => unfoldedLinesOf(props.lines));
 
   /**
-   * The other lines to be had at a stop of a line, there or a transfer away: those to change for.
+   * The other lines to be had at a stop of a line, there or a transfer away (`OverviewLine.interchanges`): those to change for.
    *
    * @param station - The stop.
    * @param line - The line it is on.
-   * @returns The others, in the network's order.
+   * @returns The others: those at the stop first, then those a transfer away.
    */
-  const othersAt = (station: StationId, line: OverviewLine): OverviewLine[] =>
-    props.lines.filter(other => other.id !== line.id && (props.interchanges[station] ?? []).includes(other.id));
+  const othersAt = (station: StationId, line: OverviewLine): NamedLine[] => line.interchanges[station] ?? [];
 </script>

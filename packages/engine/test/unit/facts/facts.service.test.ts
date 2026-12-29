@@ -298,6 +298,13 @@ describe('NetworkFacts', () => {
     expect(factsOf().summary()).toMatchObject({ stations, lines });
   });
 
+  test('tells the change it opened with, its year the summary gives, and none for a network never built', () => {
+    // Red's first stretch, A – B, in 1900, grown from B, nearer the network's centre; pink's beside it plays after.
+    expect(factsOf().opening()).toMatchObject({ index: 0, kind: 'open', time: toTimestamp('1900-01-01'), line: 'red', stations: ['b', 'a'] });
+    // A plan's opening has no date: it is not when the network opened.
+    expect(NetworkFacts.create(planOnlyNetwork(), { today: TODAY, plan: planId('first') }).opening()).toBeNull();
+  });
+
   test('sums up a network never built by its first plan, whichever is built', () => {
     const summary = { openedYear: null, planOnly: true, plans: 2, lines: 1, stations: 3 };
     expect(NetworkFacts.create(planOnlyNetwork(), { today: TODAY }).summary()).toMatchObject(summary);

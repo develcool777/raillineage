@@ -43,6 +43,7 @@ const line = (id: string, networkName: string): OverviewLine => ({
       { id: stationId('b'), name: 'B', otherNames: [] },
     ],
   ],
+  interchanges: {},
 });
 
 describe('OverviewUtils', () => {

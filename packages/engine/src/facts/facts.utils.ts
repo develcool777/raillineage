@@ -1,6 +1,7 @@
 import type { LineId, Plan, StationId } from '@raillineage/parser/network.types';
 import type { BuiltPlan } from '@raillineage/parser/plan.types';
 import { firstDifference, pushTo } from '@raillineage/utils/collection.utils';
+import { yearOf } from '@raillineage/utils/date.utils';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { required } from '@raillineage/utils/required.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
@@ -123,15 +124,16 @@ export const reachedSegments = (
  * @returns The records.
  */
 export const recordsOf = (source: RecordsSource, count: number, moment: Playhead): NetworkRecords => {
-  const { index, timeline, firstYears } = source;
+  const { index, timeline, openings } = source;
   const { stations, lines: drawn } = networkAt(index, timeline, moment.cursor);
   const oldest = [...stations.keys()]
     .flatMap(station => {
-      const year = firstYears.get(station);
-      return year === undefined ? [] : [{ id: station, year }];
+      const opened = openings.get(station);
+      return opened === undefined ? [] : [{ id: station, opened }];
     })
-    .toSorted((first, second) => firstDifference(first.year - second.year, first.id.localeCompare(second.id)))
-    .slice(0, count);
+    .toSorted((first, second) => firstDifference(first.opened - second.opened, first.id.localeCompare(second.id)))
+    .slice(0, count)
+    .map(({ id, opened }) => ({ id, year: yearOf(opened) }));
   const busiest = [...stations]
     .map(([station, lines]) => ({
       id: station,

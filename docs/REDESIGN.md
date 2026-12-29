@@ -413,8 +413,21 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     draws as it did, but where a growth on an empty map, or a line's return whole, starts from the end nearer the new
     centre: Dnipro's first line and its whole-line spells, Tyne and Wear's returns of 30 January 2022, and a new line of
     a plan in Bratislava, Kraków and Glasgow. **Done.**
-14. The facts the site and the video work out move in: since when, the opening year, other lines at a stop, a line's
-    status, what a plan adds, the insights (perhaps two pull requests).
+14. The facts the site and the video work out move in, in two pull requests. The site's: when a station opened, one day
+    whoever asks (`StationInfo.opened`: its first line's first call there, the station opening on it later included, a
+    plan's with the plan, which the records' oldest and the decades the network grew in count by too, where they took
+    the first year's end it was on the map; Glasgow's stations opened in 1896, not 1897, and a plan's station on track
+    already open is planned, where its panel gave the track's year); when the network did (`NetworkFacts.opening`,
+    which the summary's year, the overview's opening and the Changes list's "since" all read); the other lines to be had at each of a line's stops (`LineDetails.interchanges`,
+    which the explorer's line view and the overview's lines both read, the overview's now in the explorer's order: those
+    at the stop, then those a walk away); what a line is at a moment (`LineDetails.status`: open, closed for a spell,
+    not open yet, gone for good, said by `core`'s `lineStatusSaid`, where its view said "Not open yet" of a line closed
+    whole for a spell or gone, as London's Northern City and East London lines are); and how many lines call at a
+    station (`StationSummary.lines`, where the search counted their colours, two lines of one colour as one). Every
+    city's overview, Changes list, line views, search, records and decades, compared before and after, say the same but
+    for that order, those statuses and those dates, and the records' oldest in the order they opened (Manchester's Bury
+    line before its Altrincham line, both of 1992). **Done.** The video's: the opening station, the years a history spans and the year it opened
+    (London's thumbnail says 1862, the site 1863), what a plan adds, the insights.
 15. The parser normalises (dates, defaults, hidden lines) and gives segments their ids from their stations; the four
     Heathrow stretches get theirs in the data.
 16. One instance per city; the engine's fence closes (its internals private, its exports its answers); lint: the

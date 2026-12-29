@@ -24,6 +24,7 @@
 </template>
 
 <script setup lang="ts">
+  import { counted } from '@raillineage/core/counts.utils';
   import type { LineInfo } from '@raillineage/engine/facts.types';
   import type { LineId, StationId } from '@raillineage/parser/network.types';
   import { computed, ref } from 'vue';
@@ -55,7 +56,7 @@
             label: station.name,
             otherNames: station.otherNames,
             colors: station.colors.map(lineColor),
-            meta: station.colors.length === 1 ? '1 line' : `${station.colors.length} lines`,
+            meta: counted(station.lines, 'line'),
             onSelect: () => emit('station', station.id),
           }))
         : [],

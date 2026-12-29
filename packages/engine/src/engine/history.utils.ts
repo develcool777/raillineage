@@ -1,7 +1,7 @@
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { decadeOf, endOfYear, yearOf } from '@raillineage/utils/date.utils';
 import type { DecadeOpenings, YearStats, NetworkStats } from '../facts/facts.types';
-import type { NetworkHistory, OpenNetwork } from './history.types';
+import type { OpenNetwork } from './history.types';
 import type { NetworkIndex } from './index.service';
 import type { Timeline } from './timeline.service';
 
@@ -60,38 +60,30 @@ export const statsDrawn = (done: NetworkStats, after: NetworkStats, progress: nu
 };
 
 /**
- * The network at the end of each year, from the year of its start to `untilYear`, and the year each
- * station was first on the map. Plans have no date, so they are not in it.
+ * The network at the end of each year, from the year of its start to `untilYear`. Plans have no date,
+ * so they are not in it.
  *
  * @param index - The network.
  * @param timeline - When each line opened, closed and called where.
  * @param untilYear - The last year to take: this year, for a history up to today.
- * @returns The years, and each station's first.
+ * @returns The years.
  */
-export const networkHistory = (index: NetworkIndex, timeline: Timeline, untilYear: number): NetworkHistory => {
+export const networkHistory = (index: NetworkIndex, timeline: Timeline, untilYear: number): YearStats[] => {
   const years: YearStats[] = [];
-  const firstYears = new Map<StationId, number>();
-  const startYear = yearOf(timeline.start);
-  for (let year = startYear; year <= untilYear; year++) {
-    const cursor = timeline.cursorAt(endOfYear(year));
-    const { stations, segments, lines } = networkAt(index, timeline, cursor);
-    for (const station of stations.keys()) if (!firstYears.has(station)) firstYears.set(station, year);
-    const km = [...segments].reduce((total, segment) => total + (index.segments[segment]?.lengthKm ?? 0), 0);
-    years.push({ year, stations: stations.size, km, lines: lines.size });
-  }
-  return { years, firstYears };
+  for (let year = yearOf(timeline.start); year <= untilYear; year++) years.push({ year, ...statsAt(index, timeline, timeline.cursorAt(endOfYear(year))) });
+  return years;
 };
 
 /**
  * How many stations first opened in each decade, every decade from the first opening to the last
  * kept, one with none too.
  *
- * @param firstYears - The year each station was first on the map.
+ * @param years - The year each station opened.
  * @returns The decades, earliest first.
  */
-export const openingsByDecade = (firstYears: ReadonlyMap<StationId, number>): DecadeOpenings[] => {
+export const openingsByDecade = (years: Iterable<number>): DecadeOpenings[] => {
   const counts = new Map<number, number>();
-  for (const year of firstYears.values()) {
+  for (const year of years) {
     const decade = decadeOf(year);
     counts.set(decade, (counts.get(decade) ?? 0) + 1);
   }

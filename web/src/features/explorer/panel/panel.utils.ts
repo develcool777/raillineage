@@ -2,7 +2,6 @@ import { counted } from '@raillineage/core/counts.utils';
 import { formatDay } from '@raillineage/core/dates.utils';
 import type { LineDetails, Names, PlanInfo, StationInfo } from '@raillineage/engine/facts.types';
 import { toTimestamp, yearOf } from '@raillineage/utils/date.utils';
-import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { PLAN_STATUSES } from '~/constants/plan.constants';
 import { SECTIONS } from '~/features/explorer/explorer.constants';
 import type { Section, SectionEntry } from '~/features/explorer/explorer.types';
@@ -18,19 +17,16 @@ import { formatPlanFacts, lineColor } from '~/utils/format.utils';
  * @param backLabel - What the view was opened over.
  * @returns The panel's top.
  */
-export const stationTop = (station: StationInfo, names: Names, backLabel: string): PanelTopContent => {
-  const opened = station.lines.flatMap(line => (line.opened ? [line.opened] : [])).toSorted(byCodeUnits)[0];
-  return {
-    title: names,
-    context: opened ? `opened ${yearOf(toTimestamp(opened))}` : 'planned',
-    dots: station.lines.map(line => lineColor(line.color)),
-    backLabel,
-  };
-};
+export const stationTop = (station: StationInfo, names: Names, backLabel: string): PanelTopContent => ({
+  title: names,
+  context: station.opened ? `opened ${yearOf(toTimestamp(station.opened))}` : 'planned',
+  dots: station.lines.map(line => lineColor(line.color)),
+  backLabel,
+});
 
 /**
- * The top of a line's view: its names; under them, the year it opened and, while open, its size on
- * the date shown.
+ * The top of a line's view: its names; under them, the year it opened and, while open on the date
+ * shown (`LineDetails.status`), its size then.
  *
  * @param line - The line, on the date shown.
  * @param backLabel - What the view was opened over.
@@ -38,7 +34,7 @@ export const stationTop = (station: StationInfo, names: Names, backLabel: string
  */
 export const lineTop = (line: LineDetails, backLabel: string): PanelTopContent => {
   const opened = line.opened === null ? 'planned' : `opened ${yearOf(line.opened)}`;
-  const size = line.branches.length > 0 ? ` · ${line.stations} stations · ${Math.round(line.km)} km` : '';
+  const size = line.status.kind === 'open' ? ` · ${line.stations} stations · ${Math.round(line.km)} km` : '';
   return { title: { name: line.name, otherNames: line.otherNames }, context: `${opened}${size}`, dots: [lineColor(line.color)], backLabel };
 };
 
@@ -63,20 +59,19 @@ const linesTop = (input: SectionTopInput): PanelTopContent => {
 
 /**
  * The top of the Changes list: while it plays, what is playing and the change it is at; else its
- * name, how many changes and the year of the first.
+ * name, how many changes and the year the network opened.
  *
  * @param input - The section, and what its counts are read from.
  * @returns The panel's top.
  */
 const changesTop = (input: SectionTopInput): PanelTopContent => {
-  const { playing, time, changes, currentChange } = input;
+  const { playing, time, changes, opened, currentChange } = input;
   const playingTitle = input.hasPlan ? 'Playing the plan' : 'Playing history';
   const title = sectionTitle(playing ? playingTitle : input.label);
   if (playing && currentChange !== null && time)
     return { title, context: `${currentChange + 1} of ${changes.length} · ${time.inPlan ? 'Plan' : formatDay(time.time)}` };
-  const first = changes.find(change => change.time !== null)?.time;
   const count = counted(changes.length, 'change');
-  return { title, context: first === undefined || first === null ? count : `${count} since ${yearOf(first)}` };
+  return { title, context: opened === null ? count : `${count} since ${yearOf(opened)}` };
 };
 
 /**

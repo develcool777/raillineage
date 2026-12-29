@@ -1,10 +1,11 @@
 import type { LineId, LoopWay, StationId } from '@raillineage/parser/network.types';
 import { pushTo } from '@raillineage/utils/collection.utils';
 import { required } from '@raillineage/utils/required.utils';
-import type { LineDirection, StopToward } from '../facts/facts.types';
+import type { LineDirection, LineStatus, StopToward } from '../facts/facts.types';
 import type { LineSegment, Step } from './engine.types';
 import type { NetworkIndex } from './index.service';
 import type { LineHop, LineRun } from './lineDetails.types';
+import { inLineSpell, returnOf } from './spells.utils.ts';
 import type { Timeline } from './timeline.service';
 
 /** A line's track at a cursor, as a graph: each station's neighbours on it, with the km between. */
@@ -192,6 +193,27 @@ export const lineRuns = (index: NetworkIndex, timeline: Timeline, lines: readonl
  */
 export const lineLengthKm = (index: NetworkIndex, timeline: Timeline, lines: readonly LineId[], cursor: number): number =>
   lineGraph(index, timeline, lines, cursor).open.reduce((total, { segment }) => total + segment.lengthKm, 0);
+
+/**
+ * What a line is at a cursor (`LineStatus`): open where any of its track is; else closed for a spell
+ * where some of it is away to come back (`inLineSpell`), until the first of it is; else not open yet
+ * while some of it is still to open; else gone for good, since the last of it closed.
+ *
+ * @param index - The network.
+ * @param timeline - Its timeline.
+ * @param lines - The line ids: one line, or those the map draws as one.
+ * @param cursor - The cursor.
+ * @returns Its status.
+ */
+export const lineStatusAt = (index: NetworkIndex, timeline: Timeline, lines: readonly LineId[], cursor: number): LineStatus => {
+  const track = lines.flatMap(line => index.lineSegmentsOf(line));
+  if (track.some(lineSegment => timeline.isOpen(lineSegment, cursor))) return { kind: 'open' };
+  const away = track.filter(lineSegment => inLineSpell(timeline, lineSegment, cursor));
+  if (away.length > 0) return { kind: 'closed', until: Math.min(...away.map(returnOf)) };
+  if (track.some(lineSegment => !timeline.hasClosed(lineSegment, cursor))) return { kind: 'notYet' };
+  // Timestamps before 1970 are negative: the last close starts below any of them.
+  return { kind: 'gone', since: Math.max(...track.map(lineSegment => lineSegment.closes ?? -Infinity)) };
+};
 
 /**
  * The rides from a stop on a graph to the stops next along it, through any station its trains pass.

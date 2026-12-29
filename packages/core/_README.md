@@ -21,9 +21,9 @@ new TransitMap({ container, props: { facts, text: mapTextOf('english') } }); // 
 The engine answers in names (`Names`: the English `name`, then the others by language code), and decides
 nothing by them; which leads is said here, for the lead each page gives (`NameLead`): English on the site's
 pages, the city's own in a video. It answers a change in facts (`ChangeInfo`: what it did, to what, an
-extension or not, the whole line or not, until and since when, its other lines), and a station's own
-change and status too (`StationChange`, `StationStatus`); each is said here, once, for a list, a panel, a
-caption and the map alike. A map's text is made once for a page and kept (`EXPLORER_MAP_TEXT`,
+extension or not, the whole line or not, until and since when, its other lines), a station's own
+change and status too (`StationChange`, `StationStatus`), and a line's status (`LineStatus`); each is said
+here, once, for a list, a panel, a caption and the map alike. A map's text is made once for a page and kept (`EXPLORER_MAP_TEXT`,
 `VIDEO_MAP_TEXT`), as the map says every label and sentence again when it is given a new one.
 
 ```text
@@ -32,6 +32,7 @@ src/
     ├── names.utils.ts     namesLed: which of a station's, a line's or a plan's names leads; names.types.ts, NameLead
     ├── changes.utils.ts   namedChangeOf: a change said, what happened (its kicker), how long and on which lines (its detail), its line, what it happened to (its title) and its stations, each by the name leading; its heading, subject, a caption's kicker and when it was; changes.types.ts, NamedChange
     ├── stations.utils.ts  a station on the map, said: what it is (closed until when, its lines away, gone), what its change does on its card, a closed stretch's pill, a reach's stop and its time
+    ├── lines.utils.ts     a line, said: what it is where its view would list its stops (lineStatusSaid: "Closed until August 2006", "Closed in 1975", "Not open yet")
     ├── mapText.utils.ts   mapTextOf: the words a map draws, for the lead a page gives (MapProps.text)
     ├── durations.utils.ts how long, from the exact days (durationSaid: "9 weeks", "2½ years"), and a time in minutes ("1 h 52 min")
     ├── dates.utils.ts     a day, a span of days, a day's month (formatDay, formatDays, monthYearOf); dates.constants.ts, the months' names

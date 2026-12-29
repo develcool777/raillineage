@@ -176,6 +176,19 @@ export class Timeline {
   }
 
   /**
+   * When a station became a stop on a line already running there: the day it opened on it (`infill`),
+   * `Infinity` for one a plan opens; `-Infinity` where it was one from the line's first day there.
+   *
+   * @param station - The station id.
+   * @param line - The line id.
+   * @returns A timestamp.
+   */
+  public servesFrom(station: StationId, line: LineId): number {
+    const opens = this.stops.opensAt(station, line);
+    return opens < 0 ? -Infinity : required(this.steps[opens], `the step ${station} opens on ${line} at`).time;
+  }
+
+  /**
    * Whether a line ever called at a station on its track: not if the station opened after the line
    * had left (`infill` later than the line's last day there), nor where the line passes (`passes`).
    *

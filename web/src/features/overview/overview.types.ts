@@ -1,5 +1,5 @@
 import type { NamedChange } from '@raillineage/core/changes.types';
-import type { LineColor, Names, NetworkGrowth, NetworkStats, PlanInfo } from '@raillineage/engine/facts.types';
+import type { LineColor, NamedLine, Names, NetworkGrowth, NetworkStats, PlanInfo } from '@raillineage/engine/facts.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { CityStory } from '@raillineage/parser/story.types';
 import type { ChangeGroup } from '~/utils/changes.types';
@@ -19,6 +19,8 @@ export type OverviewLine = Names & {
   km: number;
   /** Its stops in the order it runs, as runs of track: the longest first, then each branch, from the station it leaves. */
   runs: NamedStation[][];
+  /** The other lines to be had at each of its stops, there or a transfer away (`LineDetails.interchanges`): those to change for. */
+  interchanges: Partial<Record<StationId, NamedLine[]>>;
 };
 
 /**
@@ -33,10 +35,8 @@ export type CityOverview = {
   opening: NamedChange | null;
   /** Its stations, track and lines. */
   stats: NetworkStats;
-  /** Its lines, in the network's order: those that run on it. */
+  /** Its lines, in the network's order: those open on it. */
   lines: OverviewLine[];
-  /** Where more than one line is to be had, at the station or a transfer away: the lines there, by their ids. */
-  interchanges: Partial<Record<StationId, LineId[]>>;
   /** How it grew, year by year and by decade; `null` for a network never built. */
   growth: NetworkGrowth | null;
   /** Every dated change, under its decade. */

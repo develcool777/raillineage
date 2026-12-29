@@ -48,7 +48,7 @@
               </OverviewSection>
 
               <OverviewSection v-if="sections.lines" key="lines" :section="sections.lines">
-                <OverviewLines :city :lines="overview.lines" :interchanges="overview.interchanges" />
+                <OverviewLines :city :lines="overview.lines" />
               </OverviewSection>
 
               <OverviewSection v-if="sections.growth && overview.growth" key="growth" :section="sections.growth">

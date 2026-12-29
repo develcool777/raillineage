@@ -10,7 +10,8 @@ import { NetworkFacts } from '@raillineage/engine/facts.service';
 
 const facts = NetworkFacts.create(network, { plan, hidden, today }); // a plan built on it, if one is asked for; lines hidden left out
 facts.range; // { start, end, today }: end is past today when a dated change is
-facts.summary(); // the city summed up, for a list of cities: its name and country, and what today().stats() counts
+facts.summary(); // the city summed up, for a list of cities: its name and country, the year it opened, and what today().stats() counts
+facts.opening(); // its first opening, in facts: when the network opened, and with what (null for one never built); the summary's year is its
 facts.sketch(); // each line's track open today, and the box round it, for a picture
 facts.extent; // the network's extent: the box round its track as shown, a plan built on it included (null for none): what the map and a thumbnail frame the whole network at
 facts.coordinateOf(station); // where a station is, by its id
@@ -19,20 +20,20 @@ facts.plans(); // every plan, with what it would add to the map today
 facts.lines(); // every line, its colour in both themes
 facts.changes(); // every change in facts (what it did, to what, until and since when), planned ones last: `core` says it
 facts.changeOnMap(index); // a change as the map plays it (a ChangeOnMap): a stretch as its front runs it, where it stops, the lines it brings, the transfers it links; a station's lines, or whether it stays served; the track of lines taking their own colour; the card at each station: what the step animation times and draws
-facts.growth(); // the network year by year, and openings by decade
+facts.growth(); // the network year by year, and openings by decade, each station by the day it opened
 facts.scene({ cursor, stepping }); // the network as the map draws it at a moment, the change at the cursor having its say if asked (a Scene): what the renderer makes features of
 facts.playheads.on(day); // a Playhead { cursor, time, progress }: the map's position in the history
 facts.playheads.after(cursor, progress); // after so many changes, the next drawn so far; .before(cursor), .today(), .start(), .rest(), .end()
 facts.playheads.hold(playhead); // its rules, in one place: the cursor to the timeline, the clock to its change's years; .dateOf(change), .isRest(), .isToday(), .inPlan()
 const then = facts.asOf(playhead); // the map's `time` (a TimeState is a playhead), or one of facts.playheads; or facts.today(), or facts.built(): the network as it stands (one never built, its first plan whole)
-then.stations(); // the stations on the map then, for a search
-then.station(station); // its lines, when each opened and closed there, its former names, its transfers
+then.stations(); // the stations on the map then, for a search: how many lines call at each, and their colours
+then.station(station); // its lines, when each first called there (the station opening on it later included, a plan's with the plan) and stopped; when it opened, the day the records and the decades count it by too; its former names, its transfers
 then.interchanges(); // the lines to be had at each station, there or a transfer away: where a line's diagram marks its interchanges
-then.line(line); // its stops in order, by branch, its km and its changes
+then.line(line); // what it is then (LineStatus: open, closed for a spell, not open yet, gone for good), its stops in order, by branch, the other lines to be had at each, its km and its changes
 then.directions(station); // the stops either side, on each line
 then.routes(from, to); // up to three ways, fastest first: the fastest, the fewest changes, another way round; each ride timed as its line's trains run it
 then.reach(from);
-then.records(5);
+then.records(5); // the stations open longest, by the day each opened; those most lines call at; the longest lines
 then.stats(); // how many stations, km and lines: a change partway counted as far as it is drawn
 then.linesOpened(); // the lines opened as themselves by then
 then.closures(); // what is closed for a while then, to come back: each stretch as far as it returns on one day, each station passed without a call
@@ -107,7 +108,7 @@ src/
 │   ├── playheads.service.ts   Playheads: where in its history the map can be, and the rules of it
 │   ├── stops.service.ts       StationStops: when each line calls at each station, through its spells closed
 │   ├── spells.utils.ts        a line away from a segment for a spell at a cursor, or back, or gone for good, as a change playing takes it too, and its track away in stretches back on one day: the one rule, for the scene and the closures
-│   ├── stationStatus.utils.ts what a station is at a cursor, where not simply served: closed or passed for a spell until when, some of its lines away, or gone since; and each line's dates there: for the scene and the facts
+│   ├── stationStatus.utils.ts what a station is at a cursor, where not simply served: closed or passed for a spell until when, some of its lines away, or gone since; each line's dates there, from its first call, the station opening on it later included; and the day each station opened: for the scene and the facts
 │   ├── gaps.utils.ts          a run cut at the years its line is left out
 │   ├── changes.utils.ts       a change in facts (`changeOf`): what it did, to what, an extension or not, the whole line or not, until and since when, its other lines, its line by name, by its code for a badge, and in its colour; and what it does to each station it is about (`stationChangesOf`), for the map to say at it (`ChangeOnMap.stationChanges`)
 │   ├── orientation.utils.ts   a consistent direction of travel per segment

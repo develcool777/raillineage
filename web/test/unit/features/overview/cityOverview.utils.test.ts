@@ -1,5 +1,6 @@
 import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
+import { entriesOf, fromEntriesOf } from '@raillineage/utils/collection.utils';
 import { describe, expect, test } from 'vitest';
 import { cityOverviewOf } from '~/features/overview/cityOverview.utils';
 
@@ -13,6 +14,12 @@ describe('CityOverviewUtils', () => {
       expect(overview.lines.map(entry => entry.name)).toEqual(['Red', 'Pink', 'Green']);
       expect(overview.lines[0]).toMatchObject({ networkName: 'Metro', opened: Date.UTC(1900, 0, 1) });
       expect(overview.lines[0]!.runs[0]?.map(stop => stop.name)).toEqual(expect.arrayContaining(['A', 'B', 'C']));
+      // Red's stops with the lines to change for: pink beside it at A and B, green at C.
+      expect(fromEntriesOf(entriesOf(overview.lines[0]!.interchanges).map(([stop, lines]) => [stop, lines.map(line => line.id)] as const))).toEqual({
+        a: ['pink'],
+        b: ['pink'],
+        c: ['green'],
+      });
       expect(overview.stats.lines).toBe(overview.lines.length);
       expect(overview.growth?.years.at(-1)?.stations).toBe(overview.stats.stations);
       expect(overview.history.map(group => group.decade)).toContain('1900s');

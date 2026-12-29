@@ -1,4 +1,5 @@
 import { lineId, networkId, planId, stationId } from '@raillineage/parser/testing/ids';
+import { entriesOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
@@ -6,6 +7,7 @@ import { engineOf } from '../../../src/engine/engine.utils';
 import { statsDrawn } from '../../../src/engine/history.utils';
 import { NetworkFacts } from '../../../src/facts/facts.service';
 import { loopNetwork } from '../../support/factories/loopNetwork.utils';
+import { planOnlyNetwork } from '../../support/factories/planOnlyNetwork.utils';
 import { routeNetwork } from '../../support/factories/routeNetwork.utils';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 import { factsOf as plainFactsOf, questionsOn } from '../../support/facts.utils';
@@ -131,11 +133,25 @@ describe('FactsAt', () => {
     expect(() => queries.line(lineId('purple'))).toThrow('Missing line purple');
   });
 
+  test('says what a line is at the moment: open, closed for a spell, gone for good, or not open yet', () => {
+    const statusOn = (date: string, line: string) => queriesOn(date).queries.line(lineId(line)).status;
+    expect(statusOn('1935-01-01', 'blue')).toEqual({ kind: 'open' });
+    // Blue's one stretch, B – C, is away 1940–1945: the whole line is closed until it is back.
+    expect(statusOn('1942-01-01', 'blue')).toEqual({ kind: 'closed', until: toTimestamp('1945-01-01') });
+    expect(statusOn('1955-01-01', 'blue')).toEqual({ kind: 'gone', since: toTimestamp('1950-01-01') });
+    expect(statusOn('1965-01-01', 'green')).toEqual({ kind: 'notYet' });
+    // A line only a plan builds is not open until the plan plays.
+    const planned = NetworkFacts.create(planOnlyNetwork(), { plan: planId('first'), today: toTimestamp('2026-01-01') });
+    expect(planned.today().line(lineId('red')).status).toEqual({ kind: 'notYet' });
+    expect(planned.asOf(planned.playheads.end()).line(lineId('red')).status).toEqual({ kind: 'open' });
+  });
+
   test("tells a station's lines with their dates, the names it had, and where it changes to", () => {
     const { queries } = queriesOn('1935-01-01');
     // Green reaches D only after D closed: it passes D by, and is not one of its lines.
     expect(queries.station(stationId('d'))).toEqual({
       id: 'd',
+      opened: '1910-01-01',
       lines: [
         {
           id: 'red',
@@ -168,6 +184,37 @@ describe('FactsAt', () => {
     ]);
   });
 
+  test('dates a station from the day its first line called there, and none for one a plan opens, on track already open too', () => {
+    // C opened on red as an infill station in 1920, long before green came.
+    expect(queriesOn('1975-01-01').queries.station(stationId('c')).opened).toBe('1920-06-01');
+    const network = tinyNetwork();
+    // F is the plan's, between B and C on red's track, open since 1910: red alone runs there.
+    network.segments[1]!.lines = { [lineId('red')]: { open: '1910-01-01' } };
+    const planned = questionsOn(plainFactsOf(network, planId('extension')), 'end');
+    expect(planned.station(stationId('e')).opened).toBeNull();
+    expect(planned.station(stationId('f'))).toMatchObject({ opened: null, lines: [{ id: 'red', opened: null }] });
+  });
+
+  test('dates a station by its first call in every answer, the station, the records and the decades, one closed by the end of its first year too', () => {
+    const network = tinyNetwork();
+    network.stations[stationId('e')] = { name: 'E', coordinate: [0.0576, 51.5] };
+    // Green reaches E late in 1969, and is away from it over the new year.
+    network.segments.push({
+      stationA: stationId('d'),
+      stationB: stationId('e'),
+      lines: { [lineId('green')]: { open: '1969-12-01', suspended: [{ from: '1969-12-15', until: '1970-03-01' }] } },
+      coordinates: [
+        [0.0432, 51.5],
+        [0.0576, 51.5],
+      ],
+    });
+    const facts = plainFactsOf(network);
+    const queries = questionsOn(facts, toTimestamp('1975-01-01'));
+    expect(queries.station(stationId('e')).opened).toBe('1969-12-01');
+    expect(queries.records(10).oldest.find(station => station.id === 'e')?.year).toBe(1969);
+    expect(facts.growth().decades.find(decade => decade.decade === 1960)?.stations).toBe(1);
+  });
+
   test('makes no transfer to a station no line calls at yet', () => {
     const { queries } = queriesOn('1905-01-01');
     expect(queries.station(stationId('a')).transfers).toEqual([]);
@@ -184,6 +231,19 @@ describe('FactsAt', () => {
     // A transfer to a station no line calls at yet adds nothing; a station no line calls at is not one.
     const early = queriesOn('1935-01-01').queries.interchanges();
     expect(early.get(stationId('d'))?.map(line => line.id)).toEqual(['red']);
+  });
+
+  test("gives the other lines to be had at each of a line's stops, a transfer away too, as the moment's interchanges have them", () => {
+    const today = NetworkFacts.create(routeNetwork(), { today: toTimestamp('2026-01-01') }).today();
+    const others = today.line(lineId('red')).interchanges;
+    // Yellow at A, green a walk from B, blue at C; D is red's alone.
+    expect(entriesOf(others).map(([stop, lines]) => [stop, lines.map(line => line.id)])).toEqual([
+      ['a', ['yellow']],
+      ['b', ['green']],
+      ['c', ['blue']],
+    ]);
+    const interchanges = today.interchanges();
+    for (const [stop, lines] of entriesOf(others)) expect(lines).toEqual(interchanges.get(stop)?.filter(line => line.id !== 'red'));
   });
 
   test('lists the stations a line calls at for a search, with their colours', () => {
@@ -207,6 +267,16 @@ describe('FactsAt', () => {
     // In 1915 the line passes C by: not one to look for.
     const early = queriesOn('1915-01-01');
     expect(early.queries.stations().map(station => station.id)).toEqual(['a', 'b', 'd']);
+  });
+
+  test('counts the lines calling at a station for a search, two of one colour showing it once', () => {
+    const network = tinyNetwork();
+    network.lines[lineId('blue')]!.color = '#ff0000';
+    const stations = questionsOn(plainFactsOf(network), toTimestamp('1935-01-01')).stations();
+    // Red and blue call at B, both red: two lines, one colour.
+    expect(stations.find(station => station.id === 'b')).toEqual({ id: 'b', lines: 2, colors: [{ light: '#ff0000', dark: '#ff0000' }] });
+    // Pink is drawn as red at A: one line.
+    expect(stations.find(station => station.id === 'a')?.lines).toBe(1);
   });
 
   test('finds a route between two stations, and none where nothing runs', () => {
@@ -320,7 +390,7 @@ describe('FactsAt', () => {
     expect(queries.line(lineId('blue')).changes).toContain(blueOpens);
   });
 
-  test('ranks the records: oldest by year then name, busiest by lines, longest by km, lines with no track left out', () => {
+  test('ranks the records: oldest by the day each opened then name, busiest by lines, longest by km, lines with no track left out', () => {
     const { queries } = queriesOn('1935-01-01');
     const records = queries.records(10);
     expect(records.oldest.map(station => [station.id, station.year])).toEqual([

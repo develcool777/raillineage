@@ -1,12 +1,4 @@
 import type { LineId, StationId } from '@raillineage/parser/network.types';
-import type { YearStats } from '../facts/facts.types';
-
-/** The network year by year, and the year each station first opened. */
-export type NetworkHistory = {
-  years: YearStats[];
-  /** The year each station was first on the map, by id. */
-  firstYears: Map<StationId, number>;
-};
 
 /** What is open at a cursor. */
 export type OpenNetwork = {

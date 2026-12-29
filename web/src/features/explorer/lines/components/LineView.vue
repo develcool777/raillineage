@@ -4,7 +4,11 @@
     <UTabs v-if="changes.length > 0" v-model="shown" :items="TABS" :content="false" class="w-full" :ui="{ trigger: 'grow' }" aria-label="Show" />
 
     <template v-if="shown === 'stops'">
-      <UEmpty v-if="line.branches.length === 0" icon="i-lucide-calendar-x" title="Not open yet" description="The line is not open on the date shown." />
+      <UEmpty
+        v-if="line.status.kind !== 'open'"
+        icon="i-lucide-calendar-x"
+        :title="lineStatusSaid(line.status)"
+        description="The line is not open on the date shown." />
       <!-- Its stops as its diagram draws them, each row opening its station. -->
       <LineDiagram v-else :runs :color="lineColor(line.color)" :isInterchange="station => otherLines(station).length > 0" :label="`${line.name} stops`">
         <template #stop="{ stop, terminus, rejoins }">
@@ -29,6 +33,7 @@
 
 <script setup lang="ts">
   import type { NamedChange } from '@raillineage/core/changes.types';
+  import { lineStatusSaid } from '@raillineage/core/lines.utils';
   import type { LineDetails, NamedLine } from '@raillineage/engine/facts.types';
   import type { StationId } from '@raillineage/parser/network.types';
   import { computed, ref } from 'vue';
@@ -37,14 +42,12 @@
   import { namedStation } from '~/utils/stationNames.utils';
 
   const props = defineProps<{
-    /** The line: its name, colour and stops. */
+    /** The line: its name, colour, what it is on the date shown, its stops and the lines to change for at each. */
     line: LineDetails;
     /** How stations are named. */
     names: StationNamer;
     /** The changes that made the line. */
     changes: NamedChange[];
-    /** The lines to be had at each station on the map, there or a transfer away, to mark the interchanges. */
-    interchanges: Map<StationId, NamedLine[]>;
   }>();
   const emit = defineEmits<{ station: [station: StationId]; pickChange: [index: number] }>();
 
@@ -58,10 +61,10 @@
   ];
 
   /**
-   * The other lines to be had at a stop, there or a transfer away: none for a stop on this line alone.
+   * The other lines to be had at a stop, there or a transfer away (`LineDetails.interchanges`): none for a stop on this line alone.
    *
    * @param station - The stop.
    * @returns The others.
    */
-  const otherLines = (station: StationId): NamedLine[] => (props.interchanges.get(station) ?? []).filter(other => other.id !== props.line.id);
+  const otherLines = (station: StationId): NamedLine[] => props.line.interchanges[station] ?? [];
 </script>

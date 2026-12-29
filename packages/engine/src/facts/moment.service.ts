@@ -1,8 +1,9 @@
 import type { LineId, StationId } from '@raillineage/parser/network.types';
+import { fromEntriesOf } from '@raillineage/utils/collection.utils';
 import { toIsoDate, toTimestamp } from '@raillineage/utils/date.utils';
 import { statsDrawn } from '../engine/history.utils.ts';
 import type { NetworkIndex } from '../engine/index.service';
-import { directionsAt, lineLengthKm, lineRuns, stepChangesLine } from '../engine/lineDetails.utils.ts';
+import { directionsAt, lineLengthKm, lineRuns, lineStatusAt, stepChangesLine } from '../engine/lineDetails.utils.ts';
 import { namesOf } from '../engine/names.utils.ts';
 import { callDatesAt } from '../engine/stationStatus.utils.ts';
 import type { Timeline } from '../engine/timeline.service';
@@ -50,8 +51,8 @@ export class FactsAt {
   private readonly sizeAt: MomentSource['statsAt'];
   /** The trains the network runs at a cursor. */
   private readonly trainsAt: MomentSource['trains'];
-  /** The year each station was first on the map, worked out the first time it is asked for. */
-  private readonly firstYears: MomentSource['firstYears'];
+  /** The day each station opened, worked out the first time it is asked for. */
+  private readonly openings: MomentSource['openings'];
   /** The network as the map draws it at a moment. */
   private readonly sceneAt: MomentSource['scene'];
   /** The moment asked about. */
@@ -68,13 +69,13 @@ export class FactsAt {
     this.finder = source.finder;
     this.sizeAt = source.statsAt;
     this.trainsAt = source.trains;
-    this.firstYears = source.firstYears;
+    this.openings = source.openings;
     this.sceneAt = source.scene;
     this.moment = moment;
   }
 
   /**
-   * The stations on the map, for a search: each with its lines' colours.
+   * The stations on the map, for a search: each with how many lines call there, and their colours.
    *
    * @returns The stations a line calls at.
    */
@@ -88,6 +89,7 @@ export class FactsAt {
       return [
         {
           id: station,
+          lines: lines.length,
           // Lines sharing a colour show it once.
           colors: [...new Map(colors.map(color => [`${color.light} ${color.dark}`, color])).values()],
         },
@@ -118,9 +120,9 @@ export class FactsAt {
   }
 
   /**
-   * A station's lines as they are drawn, with when each opened there and, if it has, closed: its track,
-   * or its calls there while the track stays, and whether it calls there at the moment; its former
-   * names by the moment, and its transfers then.
+   * A station's lines as they are drawn, with when each first called there and, if it has, stopped: its
+   * track, or its calls there while the track stays (`callDatesAt`), and whether it calls there at the
+   * moment; when it opened (`stationOpenings`); its former names by the moment, and its transfers then.
    *
    * @param id - The station id.
    * @returns The station's details.
@@ -131,8 +133,8 @@ export class FactsAt {
     const calling = new Set(this.timeline.linesCallingAt(id, cursor));
     const dated = [...callDatesAt(this.index, this.timeline, id)].map(([line, dates]) => ({
       drawn: this.timeline.drawnAs(line, cursor),
-      // A plan's line has no date: Infinity, from its undated line segments.
-      opened: info.infill?.[line] ?? (dates.opened === Infinity ? null : toIsoDate(dates.opened)),
+      // A plan's has no date: Infinity.
+      opened: dates.opened === Infinity ? null : toIsoDate(dates.opened),
       // The line stopped calling here, or its track here closed.
       closed: dates.closed === null ? undefined : toIsoDate(dates.closed),
     }));
@@ -143,8 +145,10 @@ export class FactsAt {
       calls: calling.has(drawn),
     }));
     const named = this.timeline.names.namedOn(id, cursor, time);
+    const opened = this.openings().get(id);
     return {
       id,
+      opened: opened === undefined ? null : toIsoDate(opened),
       lines: lines.toSorted(byOpening),
       // Only the names it had dropped by the moment.
       formerNames: (info.formerNames ?? []).filter(former => toTimestamp(former.until) <= named).map(former => ({ ...namesOf(former), until: former.until })),
@@ -153,7 +157,8 @@ export class FactsAt {
   }
 
   /**
-   * A line as it is drawn: its stops in order, by branch, how long it is, and the changes that made it.
+   * A line as it is drawn: what it is at the moment (`lineStatusAt`), its stops in order, by branch, the
+   * other lines to be had at each, how long it is, and the changes that made it.
    *
    * @param id - The line id: one drawn as another then is that line.
    * @returns The line's details.
@@ -166,9 +171,11 @@ export class FactsAt {
     const info: LineInfo = lineInfoOf(this.index, drawn);
     return {
       ...info,
+      status: lineStatusAt(this.index, this.timeline, lines, cursor),
       stations: new Set(branches.flatMap((run, position) => (position === 0 ? run : run.slice(1)))).size,
       km: lineLengthKm(this.index, this.timeline, lines, cursor),
       branches,
+      interchanges: this.othersAt(drawn, branches.flat()),
       changes: this.timeline.steps.filter(step => lines.some(line => stepChangesLine(step, line))).map(step => step.index),
     };
   }
@@ -195,7 +202,7 @@ export class FactsAt {
    * @returns The records.
    */
   public records(count: number): NetworkRecords {
-    return recordsOf({ index: this.index, timeline: this.timeline, firstYears: this.firstYears() }, count, this.moment);
+    return recordsOf({ index: this.index, timeline: this.timeline, openings: this.openings() }, count, this.moment);
   }
 
   /**
@@ -296,6 +303,24 @@ export class FactsAt {
   public stats(): NetworkStats {
     const { cursor, progress } = this.moment;
     return progress === 0 ? this.sizeAt(cursor) : statsDrawn(this.sizeAt(cursor), this.sizeAt(cursor + 1), progress);
+  }
+
+  /**
+   * The other lines to be had at a line's stops, by the one rule of an interchange (`linesAt`), as the
+   * moment's `interchanges` has them: a stop on the line alone left out.
+   *
+   * @param line - The line, as drawn.
+   * @param stops - Its stops.
+   * @returns The others at each stop that has some.
+   */
+  private othersAt(line: LineId, stops: readonly StationId[]): Partial<Record<StationId, NamedLine[]>> {
+    const { stations } = this.sceneAt({ cursor: this.moment.cursor, stepping: false });
+    return fromEntriesOf(
+      [...new Set(stops)].flatMap(stop => {
+        const others = linesAt(this.index, stations, stop).filter(other => other !== line);
+        return others.length === 0 ? [] : [[stop, others.map(other => this.index.namedLine(other))] as const];
+      }),
+    );
   }
 
   /**

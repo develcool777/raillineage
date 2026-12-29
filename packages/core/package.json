@@ -16,6 +16,7 @@
     "./dates.constants": "./src/wording/dates.constants.ts",
     "./dates.utils": "./src/wording/dates.utils.ts",
     "./durations.utils": "./src/wording/durations.utils.ts",
+    "./lines.utils": "./src/wording/lines.utils.ts",
     "./mapText.utils": "./src/wording/mapText.utils.ts",
     "./names.types": "./src/wording/names.types.ts",
     "./names.utils": "./src/wording/names.utils.ts",

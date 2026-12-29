@@ -10,11 +10,10 @@ import { CoverageMeasure } from '../coverage/coverage.service.ts';
 import { changeOf } from '../engine/changes.utils.ts';
 import { ENGINE } from '../engine/engine.constants.ts';
 import { NetworkEngine } from '../engine/engine.service.ts';
-import type { NetworkHistory } from '../engine/history.types';
 import { busiestDecade, networkAt, networkHistory, openingsByDecade } from '../engine/history.utils.ts';
 import type { NetworkIndex } from '../engine/index.service';
 import { namesOf } from '../engine/names.utils.ts';
-import { stationStatusAt } from '../engine/stationStatus.utils.ts';
+import { stationOpenings, stationStatusAt } from '../engine/stationStatus.utils.ts';
 import type { Timeline } from '../engine/timeline.service';
 import { RouteFinder } from '../route/finder.service.ts';
 import type { ChangeOnMap } from './changeOnMap.types';
@@ -32,6 +31,7 @@ import type {
   NetworkSketch,
   NetworkSummary,
   PlanInfo,
+  YearStats,
 } from './facts.types';
 import { lineInfoOf, planFacts, sketchOf } from './facts.utils.ts';
 import type { SegmentTrack } from './geometry.types';
@@ -76,7 +76,9 @@ export class NetworkFacts {
   /** The year the history runs to. */
   private readonly thisYear: number;
   /** The network year by year, worked out the first time it is asked for: it does not change. */
-  private history: NetworkHistory | null = null;
+  private history: YearStats[] | null = null;
+  /** The day each station opened, worked out the first time it is asked for: it does not change. */
+  private openings: Map<StationId, number> | null = null;
   /** Each outline's coverage, measured the first time it is asked for. */
   private readonly coverages = new WeakMap<CityBoundary, CoverageMeasure>();
   /** The scenes last asked for, by moment, the oldest first (`SCENES_KEPT`). */
@@ -107,7 +109,7 @@ export class NetworkFacts {
       finder: new RouteFinder(this.index, this.timeline),
       statsAt: cursor => engine.statsAt(cursor),
       trains: cursor => engine.trainService(cursor),
-      firstYears: () => this.networkHistory().firstYears,
+      openings: () => this.stationOpenings(),
       scene: moment => this.scene(moment),
     };
     this.thisYear = yearOf(today);
@@ -184,17 +186,29 @@ export class NetworkFacts {
     const { network } = this.shown;
     const { engine, cursor } = this.asBuilt();
     const { lines, stations } = engine.statsAt(cursor);
-    const opening = this.timeline.steps.find(step => step.kind === 'open' && !step.planned);
+    const opened = this.opening()?.time ?? null;
     return {
       name: network.meta.city,
       country: network.meta.country,
       networks: Object.values(network.networks).map(brand => brand.name),
-      openedYear: opening ? yearOf(opening.time) : null,
+      openedYear: opened === null ? null : yearOf(opened),
       planOnly: this.planOnly,
       plans: keysOf(network.plans ?? {}).length,
       lines,
       stations,
     };
+  }
+
+  /**
+   * The network's first opening, in facts: the first change on a date that opens a line's track, the
+   * day it opened and the stations it opened with; `null` for a network never built. When the network
+   * opened, wherever it is said: the summary's year is its.
+   *
+   * @returns The change, or `null`.
+   */
+  public opening(): ChangeInfo | null {
+    const step = this.timeline.steps.find(candidate => candidate.kind === 'open' && !candidate.planned);
+    return step ? this.change(step.index) : null;
   }
 
   /**
@@ -331,14 +345,15 @@ export class NetworkFacts {
   }
 
   /**
-   * The network year by year up to this one, how many stations opened in each decade, and the busiest.
+   * The network year by year up to this one, how many stations opened in each decade, each by the day
+   * it opened (`stationOpenings`), and the busiest.
    *
    * @returns Its growth.
    */
   public growth(): NetworkGrowth {
-    const { years, firstYears } = this.networkHistory();
-    const decades = openingsByDecade(firstYears);
-    return { years, decades, busiest: busiestDecade(decades) };
+    const years = [...this.stationOpenings().values()].map(yearOf).filter(year => year <= this.thisYear);
+    const decades = openingsByDecade(years);
+    return { years: this.networkHistory(), decades, busiest: busiestDecade(decades) };
   }
 
   /**
@@ -432,8 +447,18 @@ export class NetworkFacts {
    *
    * @returns Its history up to this year.
    */
-  private networkHistory(): NetworkHistory {
+  private networkHistory(): YearStats[] {
     this.history ??= networkHistory(this.index, this.timeline, this.thisYear);
     return this.history;
+  }
+
+  /**
+   * The day each station opened, worked out once.
+   *
+   * @returns Each station's, by id; one only a plan opens is not in it.
+   */
+  private stationOpenings(): ReadonlyMap<StationId, number> {
+    this.openings ??= stationOpenings(this.index, this.timeline);
+    return this.openings;
   }
 }
