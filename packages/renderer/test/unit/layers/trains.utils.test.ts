@@ -1,4 +1,3 @@
-import { engineOf } from '@raillineage/engine/engine.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { SegmentTrack } from '@raillineage/engine/geometry.types';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
@@ -50,23 +49,32 @@ describe('TrainUtils', () => {
 
   describe('trainsAt', () => {
     const facts = NetworkFacts.create(asCity(tinyNetwork()));
-    const { index, timeline } = engineOf(facts);
-    const cursor = timeline.cursorAt(Date.UTC(1935, 0, 1));
-    const state: RenderState = { geometry: facts, index, timeline, cursor, base: UNTOUCHED_BASE, baseColor: line => facts.colorOf(line).dark };
-    const snapshot = buildNetworkSnapshot(state, facts.scene({ cursor, stepping: false }), PLAIN_TEXT);
-    const places = engineOf(facts).trainService(cursor).placesAt(3);
+    const moment = facts.playheads.on(Date.UTC(1935, 0, 1));
+    const { cursor } = moment;
+    const state: RenderState = {
+      geometry: facts,
+      scene: shown => facts.scene(shown),
+      lineName: line => facts.line(line).name,
+      cursor,
+      base: UNTOUCHED_BASE,
+      baseColor: line => facts.colorOf(line).dark,
+    };
+    const scene = facts.scene({ cursor, stepping: false });
+    const snapshot = buildNetworkSnapshot(state, scene, PLAIN_TEXT);
+    const places = facts.asOf(moment).trains().placesAt(3);
 
     test('draws each train on track of its line', () => {
       const trains = trainsAt(places, state, snapshot.sideBySide);
       expect(trains.length).toBeGreaterThanOrEqual(places.length);
       expect(trains.map(train => train.path.flat().length)).toEqual(trains.map(train => train.path.length * 2));
-      expect(new Set(trains.map(train => train.group))).toEqual(new Set(places.map(({ run }) => timeline.drawnAs(run.line, cursor))));
+      expect(new Set(trains.map(train => train.group))).toEqual(new Set(places.map(({ run }) => scene.identities.get(run.line)?.id)));
     });
 
     test('says the line as drawn: one drawn as another is that line, as focus reads it', () => {
-      const pinkAsRed = timeline.cursorAt(Date.UTC(1985, 0, 1));
+      const then = facts.playheads.on(Date.UTC(1985, 0, 1));
+      const pinkAsRed = then.cursor;
       const stateThen: RenderState = { ...state, cursor: pinkAsRed };
-      const placesThen = engineOf(facts).trainService(pinkAsRed).placesAt(3);
+      const placesThen = facts.asOf(then).trains().placesAt(3);
       expect(placesThen.map(({ run }) => run.line)).toContain('pink');
       const trains = trainsAt(placesThen, stateThen, facts.scene({ cursor: pinkAsRed, stepping: false }).sideBySide);
       expect(trains.map(train => train.group)).not.toContain('pink');

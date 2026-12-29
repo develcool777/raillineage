@@ -1,7 +1,7 @@
-import type { CityPlan } from '@raillineage/parser/city.types';
+import type { City, CityPlan } from '@raillineage/parser/city.types';
 import type { LineId, SegmentId, StationId } from '@raillineage/parser/network.types';
 import type { BuiltPlan } from '@raillineage/parser/plan.types';
-import { firstDifference, pushTo } from '@raillineage/utils/collection.utils';
+import { firstDifference, keysOf, pushTo } from '@raillineage/utils/collection.utils';
 import { yearOf } from '@raillineage/utils/date.utils';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { required } from '@raillineage/utils/required.utils';
@@ -13,7 +13,17 @@ import { lineLengthKm } from '../engine/lineDetails.utils.ts';
 import { namesOf } from '../engine/names.utils.ts';
 import type { Timeline } from '../engine/timeline.service';
 import { REACH_BANDS } from './facts.constants.ts';
-import type { LineInfo, NetworkRecords, NetworkSketch, Playhead, PlanFacts, ReachedSegment, StationLineInfo } from './facts.types';
+import type {
+  LineInfo,
+  NetworkRecords,
+  NetworkSketch,
+  NetworkStats,
+  NetworkSummary,
+  Playhead,
+  PlanFacts,
+  ReachedSegment,
+  StationLineInfo,
+} from './facts.types';
 import type { DatedLine, RecordsSource } from './moment.types';
 
 /**
@@ -35,6 +45,26 @@ export const planFacts = (plan: CityPlan, built: BuiltPlan, has: (station: Stati
     }),
   };
 };
+
+/**
+ * How a network sums up, for a list of cities: its city, the year it opened, and its size as built.
+ *
+ * @param city - The city, as shown.
+ * @param size - The network as built: its lines and its stations, as the map counts them.
+ * @param opened - The day it opened; `null` for one never built.
+ * @param planOnly - Whether it was never built: its size its first plan's.
+ * @returns Its summary.
+ */
+export const summaryOf = (city: City, size: NetworkStats, opened: number | null, planOnly: boolean): NetworkSummary => ({
+  name: city.meta.city,
+  country: city.meta.country,
+  networks: Object.values(city.networks).map(brand => brand.name),
+  openedYear: opened === null ? null : yearOf(opened),
+  planOnly,
+  plans: keysOf(city.plans).length,
+  lines: size.lines,
+  stations: size.stations,
+});
 
 /**
  * A line as a list shows it, whatever it is drawn as.

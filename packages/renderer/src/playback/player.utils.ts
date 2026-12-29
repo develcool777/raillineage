@@ -1,4 +1,3 @@
-import { engineOf } from '@raillineage/engine/engine.utils';
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import { StepAnimation } from '../steps/animation.service';
 import type { MapProps } from '../transitMap.types';
@@ -14,12 +13,7 @@ import { Player } from './player.service';
  * @returns The player, at today.
  */
 export const playerOf = (facts: NetworkFacts, props: () => Pick<MapProps, 'speed' | 'viewMode'>): Player => {
-  return new Player(
-    facts,
-    engineOf(facts).timeline,
-    step => new StepAnimation(facts.changeOnMap(step.index), { geometry: facts, view: props().viewMode }),
-    props,
-  );
+  return new Player(facts, change => new StepAnimation(facts.changeOnMap(change.index), { geometry: facts, view: props().viewMode }), props);
 };
 
 /**

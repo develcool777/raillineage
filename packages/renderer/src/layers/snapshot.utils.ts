@@ -73,7 +73,7 @@ const stationsOf = (
  * @returns The snapshot.
  */
 export const buildNetworkSnapshot = (state: RenderState, scene: Scene, text: MapText): NetworkSnapshot => {
-  const { geometry, index } = state;
+  const { geometry, lineName } = state;
   const colorOf = colorsAsDrawn(state);
   const track: Record<TrackState, LineFeature[]> = { open: [], planned: [], paused: [], gone: [] };
   for (const each of scene.track) track[each.state].push(trackFeature(state, scene, colorOf, each));
@@ -89,9 +89,7 @@ export const buildNetworkSnapshot = (state: RenderState, scene: Scene, text: Map
     },
     // A station closed with its stretch says nothing of it: the stretch's pill says it, once.
     statuses: new Map(
-      [...scene.statuses]
-        .filter(([, status]) => status.kind !== 'closed')
-        .map(([station, status]) => [station, text.status(status, line => index.lineOf(line).name)]),
+      [...scene.statuses].filter(([, status]) => status.kind !== 'closed').map(([station, status]) => [station, text.status(status, lineName)]),
     ),
     paused: { type: 'FeatureCollection', features: track.paused },
     interchangePauses: { type: 'FeatureCollection', features: interchangePauseFeatures(scene.badges, colorOf) },

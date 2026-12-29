@@ -91,8 +91,15 @@ export class FrameRenderer {
    * @returns The render state.
    */
   public renderState(): RenderState {
-    const { facts, index, timeline, player, baseColor } = this.parts;
-    return { geometry: facts, index, timeline, cursor: player.cursor, base: player.base, baseColor };
+    const { facts, player, baseColor } = this.parts;
+    return {
+      geometry: facts,
+      scene: moment => facts.scene(moment),
+      lineName: line => facts.line(line).name,
+      cursor: player.cursor,
+      base: player.base,
+      baseColor,
+    };
   }
 
   /**
@@ -260,12 +267,12 @@ export class FrameRenderer {
    * @param snapshot - The network on the map.
    */
   private drawTrains(now: number, state: RenderState, snapshot: NetworkSnapshot): void {
-    const { motion, trainService, showTrains } = this.parts;
+    const { motion, facts, player, showTrains } = this.parts;
     if (!showTrains()) {
       motion.show('trains', []);
       return;
     }
-    this.service ??= trainService(state.cursor);
+    this.service ??= facts.asOf(player.playhead).trains();
     motion.show('trains', trainsAt(this.service.placesAt((now / 1000) * TRAIN_TIME_LAPSE), state, snapshot.sideBySide));
   }
 }

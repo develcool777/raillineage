@@ -1,7 +1,5 @@
-import type { NetworkEngine } from '@raillineage/engine/engine.service';
-import type { Step } from '@raillineage/engine/engine.types';
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
-import type { Playhead } from '@raillineage/engine/facts.types';
+import type { ChangeInfo, Playhead } from '@raillineage/engine/facts.types';
 import { YEAR_MS } from '@raillineage/utils/date.utils';
 import { clamp } from '@raillineage/utils/number.utils';
 import { required } from '@raillineage/utils/required.utils';
@@ -11,11 +9,11 @@ import { CAMERA_PRE_SECONDS, FAST_YEARS_PER_SECOND, SLOW_YEARS_PER_SECOND } from
 import type { ActivePlayback, AnimationFactory, PlayerEvent, PlayerSettings, ShownAt } from './player.types';
 
 /**
- * Plays the timeline: the clock runs between dates, stops on a date, and plays that date's steps one
- * by one, each through its phases. Planned steps have no date: once the clock reaches the end, they
- * play one after another while it stands there. Knows nothing of the map: it moves by its commands
- * and `tick`, and reports what happened as events. Its state is read through getters, changed only
- * by its commands.
+ * Plays a network's history, its facts' changes (`NetworkFacts.changes`): the clock runs between dates,
+ * stops on a date, and plays that date's changes one by one, each a step through its phases. A plan's
+ * changes have no date: once the clock reaches the end, they play one after another while it stands
+ * there. Knows nothing of the map: it moves by its commands and `tick`, and reports what happened as
+ * events. Its state is read through getters, changed only by its commands.
  */
 export class Player {
   /** The clock, as a UTC timestamp. */
@@ -30,8 +28,8 @@ export class Player {
   public readonly today: number;
   /** Where the clock ends: today, or a dated step after it. Planned steps play here. */
   public readonly end: number;
-  /** The steps to play. */
-  private readonly timeline: NetworkEngine['timeline'];
+  /** The changes to play, in the order they play. */
+  private readonly changes: readonly ChangeInfo[];
   /** Where in the history it can be, and the dates its changes play on. */
   private readonly playheads: NetworkFacts['playheads'];
   /** Builds each step's animation as it starts. */
@@ -39,14 +37,14 @@ export class Player {
   /** How it is set: the map's props, read each time, never kept. */
   private readonly settings: () => PlayerSettings;
 
-  public constructor(
-    facts: Pick<NetworkFacts, 'range' | 'playheads'>,
-    timeline: NetworkEngine['timeline'],
-    createAnimation: AnimationFactory,
-    settings: () => PlayerSettings,
-  ) {
+  /**
+   * @param facts - The network's facts: its range, where in its history the map can be, and its changes.
+   * @param createAnimation - Builds each change's animation as it starts.
+   * @param settings - The map's props, read each time.
+   */
+  public constructor(facts: Pick<NetworkFacts, 'range' | 'playheads' | 'changes'>, createAnimation: AnimationFactory, settings: () => PlayerSettings) {
     const { range, playheads } = facts;
-    this.timeline = timeline;
+    this.changes = facts.changes();
     this.playheads = playheads;
     this.today = range.today;
     this.end = range.end;
@@ -82,6 +80,11 @@ export class Player {
     return this.current;
   }
 
+  /** The change after those done: the one playing, if one is, else the one it plays next; `null` once every one has played. */
+  public get next(): ChangeInfo | null {
+    return this.changes[this.stepsDone] ?? null;
+  }
+
   /** Where it is: the changes done, the clock, and how far the next change has been drawn. */
   public get playhead(): Playhead {
     return { cursor: this.stepsDone, time: this.time, progress: this.progress };
@@ -102,7 +105,7 @@ export class Player {
    * a planned change about to draw, which no playhead tells.
    */
   public get inPlan(): boolean {
-    return this.playheads.inPlan(this.playhead) || this.current?.step.planned === true;
+    return this.playheads.inPlan(this.playhead) || this.current?.change.time === null;
   }
 
   /** The active step's phase, or `null` between steps. */
@@ -148,7 +151,7 @@ export class Player {
     const active = this.current;
     if (!active) return;
     const [phase, fraction] = [this.phase ?? 'pre', this.phaseProgress];
-    const animation = this.createAnimation(active.step);
+    const animation = this.createAnimation(active.change);
     this.current = { ...active, animation, elapsed: this.elapsedAt(animation, active.preSeconds, phase, fraction) };
   }
 
@@ -160,7 +163,7 @@ export class Player {
    */
   public play(from?: Playhead): void {
     if (from) this.seek(from);
-    else if (this.stepsDone >= this.timeline.steps.length && this.time >= this.end) this.seek(this.playheads.start());
+    else if (this.next === null && this.time >= this.end) this.seek(this.playheads.start());
     this.running = true;
   }
 
@@ -172,7 +175,7 @@ export class Player {
   /**
    * Moves to a playhead, as a video player's seek does: playing, it plays on from there; paused, it
    * stays paused (at the end, where everything has played, playing ends on the next frame). The cursor
-   * is held to the timeline and the clock to its change's years: from the last change done's date
+   * is held to the history and the clock to its change's years: from the last change done's date
    * (history's start for none) to the next one's (the end for a plan's). A change drawn in part stands
    * on its date, drawn so far, as playing left it.
    *
@@ -183,15 +186,15 @@ export class Player {
     this.stepsDone = cursor;
     this.time = time;
     this.current = null;
-    const next = this.timeline.steps[cursor];
+    const { next } = this;
     if (!next || progress === 0) return;
     const animation = this.createAnimation(next);
     // Past the camera's beat, as far through drawing as it was: a step drawn whole holds.
-    this.current = { step: next, animation, elapsed: this.elapsedAt(animation, CAMERA_PRE_SECONDS, 'draw', progress), preSeconds: CAMERA_PRE_SECONDS };
+    this.current = { change: next, animation, elapsed: this.elapsedAt(animation, CAMERA_PRE_SECONDS, 'draw', progress), preSeconds: CAMERA_PRE_SECONDS };
   }
 
   /**
-   * A year back or on, within the timeline.
+   * A year back or on, within the history.
    *
    * @param direction - Back (-1) or on (1).
    */
@@ -201,7 +204,7 @@ export class Player {
 
   /** To just before the change before the one playing (or last played): it plays again if playing. */
   public previousChange(): void {
-    const current = this.current?.step.index ?? this.stepsDone - 1;
+    const current = this.current?.change.index ?? this.stepsDone - 1;
     this.seek(this.playheads.before(Math.max(current - 1, 0)));
   }
 
@@ -231,7 +234,7 @@ export class Player {
    */
   public skip(): PlayerEvent[] {
     const events: PlayerEvent[] = [];
-    const next = this.timeline.steps[this.stepsDone];
+    const { next } = this;
     if (this.current) this.finishStep(events);
     else if (next) {
       this.time = this.playheads.dateOf(next.index);
@@ -248,7 +251,7 @@ export class Player {
    * @param events - Filled with what happened.
    */
   private advanceClock(seconds: number, events: PlayerEvent[]): void {
-    const next = this.timeline.steps[this.stepsDone];
+    const { next } = this;
     const target = next ? this.playheads.dateOf(next.index) : this.end;
     // As many years a second as are left, between the two speeds: it slows steadily into the date, never with a jolt.
     const yearsPerSecond = clamp((target - this.time) / YEAR_MS, SLOW_YEARS_PER_SECOND, FAST_YEARS_PER_SECOND);
@@ -286,13 +289,13 @@ export class Player {
   }
 
   /**
-   * Starts a step.
+   * Starts the step of a change.
    *
-   * @param step - The step at the cursor.
+   * @param change - The change at the cursor.
    * @param events - Filled with what happened.
    */
-  private startStep(step: Step, events: PlayerEvent[]): void {
-    this.current = { step, animation: this.createAnimation(step), elapsed: 0, preSeconds: CAMERA_PRE_SECONDS };
+  private startStep(change: ChangeInfo, events: PlayerEvent[]): void {
+    this.current = { change, animation: this.createAnimation(change), elapsed: 0, preSeconds: CAMERA_PRE_SECONDS };
     events.push({ type: 'stepStart', playback: this.current });
   }
 
@@ -302,9 +305,9 @@ export class Player {
    * @param events - Filled with what happened.
    */
   private finishStep(events: PlayerEvent[]): void {
-    const { step } = required(this.current ?? undefined, 'the step finishing');
+    const { change } = required(this.current ?? undefined, 'the step finishing');
     this.current = null;
-    this.stepsDone = step.index + 1;
-    events.push({ type: 'stepEnd', step });
+    this.stepsDone = change.index + 1;
+    events.push({ type: 'stepEnd', change });
   }
 }

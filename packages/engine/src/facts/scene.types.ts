@@ -100,6 +100,12 @@ export type Scene = {
    * the rest make room for.
    */
   sideBySide: ReadonlyMap<SegmentId, readonly LineId[]>;
+  /**
+   * Who each line the network names is at the moment, those only drawn as (`pseudo`) among them: the
+   * one rule its track, its stations and whatever else of it is drawn go by, the line it is drawn as,
+   * and, while the change playing draws lines as their own, the one it was.
+   */
+  identities: ReadonlyMap<LineId, LineIdentity>;
   /** Each line's track on each segment, in the network's order, and track gone after. */
   track: readonly SceneTrack[];
   /** The stations on the map: those served, in the order the network's track reaches them, then those out of service. */

@@ -136,14 +136,14 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   `utils`, `parser`, `engine`, `tooling` and `video`) a runtime import names its file, `.ts` included (ESLint).
 - **A package through its door**: another package is imported by its `exports` (`@raillineage/<package>/…`),
   never by a path into its folders (ESLint); what its tests share, from `@raillineage/<package>/testing/…`.
-  `@raillineage/engine/engine.*` is the renderer's alone, `core`'s, `web`'s, `tooling`'s and `video`'s code and tests kept out
-  (ESLint): `engineOf(facts)` is the one way from a network's facts to `NetworkEngine`, and no package hands it on. What
-  no fact says (a segment's direction, a line's track holding together past a junction its trains pass) is checked
-  inside the engine, whose city tests read `NetworkEngine` from within. Of it, the renderer's step animation takes
-  nothing: what a change does on the map is the facts' (`NetworkFacts.changeOnMap`), and it times and draws it
-  (ESLint). Where things are is the facts' answer too, by the ids every answer names them by (`NetworkGeometry`:
-  `facts.coordinateOf(station)`, `facts.trackOf(segment)`, `facts.extent`): the renderer, its tests included, reads
-  none of it off the engine's index (`house/facts-geometry`).
+  The engine's exports are its answers (`NetworkFacts`, the types of what it says, the services it hands out:
+  `FactsAt`, `CoverageMeasure`, `TrainService`); what they answer from, `NetworkEngine` and its index and timeline,
+  is none of them, so no other package can import it (the type-check and the bundler refuse it). What no fact says
+  (a segment's direction, a line's track holding together past a junction its trains pass) is checked inside the
+  engine, whose city tests read `NetworkEngine` from within. The renderer, its tests included, plays what the facts
+  say: each change as it plays on the map (`NetworkFacts.changeOnMap`), which its step animation times and draws,
+  and where things are, by the ids every answer names them by (`NetworkGeometry`: `facts.coordinateOf(station)`,
+  `facts.trackOf(segment)`, `facts.extent`).
   No package takes Vue (its stores, Nuxt), and `utils`, `parser` and `engine` take no map either: the
   renderer is the one that draws (ESLint). `core`, what both apps are built on, takes no MapLibre and nothing of
   Nuxt (`#imports`, its modules): each of its modules imports what it uses, so it runs under Nuxt and plain

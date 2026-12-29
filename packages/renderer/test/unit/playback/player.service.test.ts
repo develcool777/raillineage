@@ -1,4 +1,3 @@
-import { engineOf } from '@raillineage/engine/engine.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
@@ -15,34 +14,42 @@ import type { ViewMode } from '../../../src/transitMap.types';
 import type { PlaybackOptions } from '../../support/playback.types';
 import { playbackOf, playPlan, playWholeHistory } from '../../support/playback.utils';
 
+/**
+ * How many of a network's changes have a date: all but a plan's.
+ *
+ * @param facts - The network.
+ * @returns The count.
+ */
+const datedCount = (facts: NetworkFacts): number => facts.changes().filter(change => change.time !== null).length;
+
 describe('Player', () => {
   test('stops on each step and plays it through its phases to the end', () => {
-    const { facts, timeline, player } = playbackOf(asCity(tinyNetwork()));
+    const { facts, player } = playbackOf(asCity(tinyNetwork()));
     player.seek(facts.playheads.on(toTimestamp('1899-06-01')));
     player.play();
     const events: string[] = [];
     for (let frame = 0; frame < 20_000 && player.playing; frame++) events.push(...player.tick(1 / 30).map(event => event.type));
-    expect(events.filter(type => type === 'stepStart')).toHaveLength(timeline.steps.length);
+    expect(events.filter(type => type === 'stepStart')).toHaveLength(facts.changes().length);
     expect(events.at(-1)).toBe('end');
-    expect(player.cursor).toBe(timeline.steps.length);
+    expect(player.cursor).toBe(facts.changes().length);
   });
 
   test("opens at today; plays a plan's steps after every dated one, the clock standing at the end", () => {
-    const { timeline, player } = playbackOf(asCity(tinyNetwork()), { plan: planId('extension') });
+    const { facts, player } = playbackOf(asCity(tinyNetwork()), { plan: planId('extension') });
     expect(player.clock).toBe(player.today);
-    expect(player.cursor).toBe(timeline.datedCount);
+    expect(player.cursor).toBe(datedCount(facts));
     expect(player.inPlan).toBe(false);
     player.play();
     const started: boolean[] = [];
     const inPlanWhileDrawing: boolean[] = [];
     for (let frame = 0; frame < 2000 && player.playing; frame++) {
-      for (const event of player.tick(1 / 30)) if (event.type === 'stepStart') started.push(event.playback.step.planned);
+      for (const event of player.tick(1 / 30)) if (event.type === 'stepStart') started.push(event.playback.change.time === null);
       if (player.active) inPlanWhileDrawing.push(player.inPlan);
       expect(player.clock).toBe(player.end);
     }
     expect(started).toEqual([true, true]);
     expect(inPlanWhileDrawing).not.toContain(false);
-    expect(player.cursor).toBe(timeline.steps.length);
+    expect(player.cursor).toBe(facts.changes().length);
   });
 
   test('tells where it is as a playhead: the changes done, the clock, and how far the next one has been drawn', () => {
@@ -81,8 +88,8 @@ describe('Player', () => {
   });
 
   test("holds the clock to the change's years: from the last done's date to the next one's, history's start before any", () => {
-    const { facts, timeline, player } = playbackOf(asCity(tinyNetwork()));
-    const [first, second] = timeline.steps;
+    const { facts, player } = playbackOf(asCity(tinyNetwork()));
+    const [first, second] = facts.changes();
     player.seek({ cursor: 1, time: toTimestamp('1850-01-01'), progress: 0 });
     expect(player.clock).toBe(first!.time);
     player.seek({ cursor: 1, time: toTimestamp('1990-01-01'), progress: 0 });
@@ -90,8 +97,8 @@ describe('Player', () => {
     player.seek({ cursor: 0, time: toTimestamp('1990-01-01'), progress: 0 });
     expect([player.cursor, player.clock]).toEqual([0, first!.time]);
     player.seek({ cursor: -2, time: toTimestamp('1800-01-01'), progress: 0 });
-    expect([player.cursor, player.clock]).toEqual([0, timeline.start]);
-    expect(facts.playheads.after(0).time).toBe(timeline.start);
+    expect([player.cursor, player.clock]).toEqual([0, facts.range.start]);
+    expect(facts.playheads.after(0).time).toBe(facts.range.start);
   });
 
   test('builds the change playing again as the map is now seen, as far through each phase as it was', () => {
@@ -99,8 +106,7 @@ describe('Player', () => {
     let view: ViewMode = '2d';
     const player = new Player(
       facts,
-      engineOf(facts).timeline,
-      step => new StepAnimation(facts.changeOnMap(step.index), { geometry: facts, view }),
+      change => new StepAnimation(facts.changeOnMap(change.index), { geometry: facts, view }),
       () => ({ speed: 1 }),
     );
     player.seek(facts.playheads.on(toTimestamp('1905-01-01')));
@@ -123,9 +129,9 @@ describe('Player', () => {
   });
 
   test('jumps to the end, the plan built', () => {
-    const { facts, timeline, player } = playbackOf(asCity(tinyNetwork()), { plan: planId('extension') });
+    const { facts, player } = playbackOf(asCity(tinyNetwork()), { plan: planId('extension') });
     player.seek(facts.playheads.end());
-    expect(player.cursor).toBe(timeline.steps.length);
+    expect(player.cursor).toBe(facts.changes().length);
     expect(player.inPlan).toBe(true);
     player.seek(facts.playheads.on(toTimestamp('1950-01-01')));
     expect(player.inPlan).toBe(false);
@@ -139,9 +145,25 @@ describe('Player', () => {
     expect(player.cursor).toBe(1);
   });
 
+  test('tells the change after those done: the one playing, or the one it plays next; none once every one has played', () => {
+    const { facts, player } = playbackOf(asCity(tinyNetwork()), { plan: planId('extension') });
+    const changes = facts.changes();
+    player.seek(facts.playheads.after(1));
+    expect(player.next).toEqual(changes[1]);
+    player.skip();
+    expect([player.active?.change, player.next]).toEqual([changes[1], changes[1]]);
+    expect(player.skip()).toEqual([{ type: 'stepEnd', change: changes[1] }]);
+    expect(player.next).toEqual(changes[2]);
+    // A plan's own, undated, after the rest.
+    player.seek(facts.playheads.after(datedCount(facts)));
+    expect(player.next?.time).toBeNull();
+    player.seek(facts.playheads.end());
+    expect(player.next).toBeNull();
+  });
+
   test('jumps to just before a step, so playing starts it, or just past it, on its date', () => {
-    const { facts, timeline, player } = playbackOf(asCity(tinyNetwork()), { plan: planId('extension') });
-    const dated = timeline.steps[2]!;
+    const { facts, player } = playbackOf(asCity(tinyNetwork()), { plan: planId('extension') });
+    const dated = facts.changes()[2]!;
     player.seek(facts.playheads.after(3));
     expect(player.cursor).toBe(3);
     expect(player.clock).toBe(dated.time);
@@ -149,15 +171,15 @@ describe('Player', () => {
     expect(player.cursor).toBe(2);
     player.play();
     expect(player.tick(1 / 30).map(event => event.type)).toEqual(['stepStart']);
-    expect(player.active?.step).toBe(dated);
+    expect(player.active?.change).toEqual(dated);
     // A planned step stands at the end, in the plan.
-    player.seek(facts.playheads.after(timeline.datedCount + 1));
+    player.seek(facts.playheads.after(datedCount(facts) + 1));
     expect(player.clock).toBe(player.end);
     expect(player.inPlan).toBe(true);
   });
 
   test('runs the clock fast through quiet years and slows steadily into the next change, never with a jolt', () => {
-    const { facts, timeline, player } = playbackOf(asCity(tinyNetwork()));
+    const { facts, player } = playbackOf(asCity(tinyNetwork()));
     // Five years before red reaches C, D in 1910.
     player.seek(facts.playheads.on(toTimestamp('1905-01-01')));
     player.play();
@@ -169,7 +191,7 @@ describe('Player', () => {
       if (player.active) break;
       speeds.push((player.clock - before) / YEAR_MS / frame);
     }
-    expect(player.active?.step).toBe(timeline.steps[1]);
+    expect(player.active?.change).toEqual(facts.changes()[1]);
     expect(speeds[0]).toBeCloseTo(FAST_YEARS_PER_SECOND);
     expect(speeds.at(-1)).toBeCloseTo(SLOW_YEARS_PER_SECOND);
     // Frame to frame, the speed changes by a few per cent at most.
@@ -212,8 +234,7 @@ describe('Player', () => {
     const playerAt = (date: string) => {
       const player = new Player(
         facts,
-        engineOf(facts).timeline,
-        step => new StepAnimation(facts.changeOnMap(step.index), { geometry: facts, view: '2d' }),
+        change => new StepAnimation(facts.changeOnMap(change.index), { geometry: facts, view: '2d' }),
         () => settings,
       );
       player.seek(facts.playheads.on(toTimestamp(date)));
@@ -239,13 +260,13 @@ describe('Player', () => {
   test('ends at today, or at a change dated after it, with the clock there', () => {
     const later = tinyNetwork();
     later.segments[2]!.lines[lineId('green')]!.open = '2030-01-01';
-    const { player, timeline } = playbackOf(asCity(later));
+    const { facts, player } = playbackOf(asCity(later));
     expect(player.end).toBe(toTimestamp('2030-01-01'));
     expect(playbackOf(asCity(tinyNetwork())).player.end).toBe(player.today);
-    expect(timeline.lastDate).toBe(player.end);
+    expect(facts.changes().at(-1)?.time).toBe(player.end);
     // From past the last change, the clock runs on to the end before playback stops.
     const fresh = playbackOf(asCity(tinyNetwork()));
-    fresh.player.seek(fresh.facts.playheads.after(fresh.timeline.steps.length));
+    fresh.player.seek(fresh.facts.playheads.after(fresh.facts.changes().length));
     fresh.player.play();
     const events: string[] = [];
     const ticked: { clock: number; playing: boolean }[] = [];
@@ -263,11 +284,11 @@ describe('Player', () => {
   });
 
   test('skips nothing past the last step, and seeks to the first or last step for a place outside them', () => {
-    const { facts, timeline, player } = playbackOf(asCity(tinyNetwork()));
+    const { facts, player } = playbackOf(asCity(tinyNetwork()));
     player.seek(facts.playheads.end());
     expect(player.skip()).toEqual([]);
     player.seek(facts.playheads.before(999));
-    expect(player.cursor).toBe(timeline.steps.length - 1);
+    expect(player.cursor).toBe(facts.changes().length - 1);
     player.seek(facts.playheads.before(-5));
     expect(player.cursor).toBe(0);
   });
@@ -281,7 +302,7 @@ describe('Player', () => {
       const plan = playbackOf(asCity(tinyNetwork()), { plan: planId('extension') });
       plan.player.seek(plan.facts.playheads.end());
       plan.player.play();
-      expect([plan.player.clock, plan.player.cursor]).toEqual([plan.player.today, plan.timeline.datedCount]);
+      expect([plan.player.clock, plan.player.cursor]).toEqual([plan.player.today, datedCount(plan.facts)]);
       const planOnly = playbackOf(asCity(planOnlyNetwork()), { plan: planId('first') });
       planOnly.player.seek(planOnly.facts.playheads.end());
       planOnly.player.play();
@@ -289,13 +310,13 @@ describe('Player', () => {
     });
 
     test('plays on from here, but from the start again once at the end', () => {
-      const { facts, player, timeline } = playbackOf(asCity(tinyNetwork()));
+      const { facts, player } = playbackOf(asCity(tinyNetwork()));
       player.seek(facts.playheads.on(toTimestamp('1935-01-01')));
       player.play();
       expect(player.clock).toBe(toTimestamp('1935-01-01'));
       player.seek(facts.playheads.end());
       player.play();
-      expect(player.clock).toBe(timeline.start);
+      expect(player.clock).toBe(facts.range.start);
     });
 
     test('plays from just before a change, so it plays again', () => {
@@ -305,27 +326,27 @@ describe('Player', () => {
     });
 
     test('keeps playing or paused as it seeks; at the end, where all has played, playing ends on the next frame', () => {
-      const { facts, player, timeline } = playbackOf(asCity(tinyNetwork()));
+      const { facts, player } = playbackOf(asCity(tinyNetwork()));
       player.play();
       player.seek(facts.playheads.on(toTimestamp('1935-01-01')));
       expect(player.playing).toBe(true);
       player.seek(facts.playheads.after(3));
       expect([player.cursor, player.playing]).toEqual([3, true]);
       player.seek(facts.playheads.end());
-      expect([player.cursor, player.playing]).toEqual([timeline.steps.length, true]);
+      expect([player.cursor, player.playing]).toEqual([facts.changes().length, true]);
       expect(player.tick(1 / 30).map(event => event.type)).toEqual(['end']);
       player.seek(facts.playheads.today());
       expect([player.clock, player.playing]).toEqual([player.today, false]);
     });
 
-    test('steps a year at a time, within the timeline', () => {
-      const { facts, player, timeline } = playbackOf(asCity(tinyNetwork()));
+    test('steps a year at a time, within the history', () => {
+      const { facts, player } = playbackOf(asCity(tinyNetwork()));
       player.seek(facts.playheads.on(toTimestamp('1935-06-01')));
       player.stepYear(-1);
       expect(player.clock).toBe(toTimestamp('1935-06-01') - YEAR_MS);
-      player.seek(facts.playheads.on(timeline.start));
+      player.seek(facts.playheads.on(facts.range.start));
       player.stepYear(-1);
-      expect(player.clock).toBe(timeline.start);
+      expect(player.clock).toBe(facts.range.start);
       player.seek(facts.playheads.today());
       player.stepYear(1);
       expect(player.clock).toBe(player.end);
@@ -338,7 +359,7 @@ describe('Player', () => {
       expect(player.cursor).toBe(3);
       player.play(facts.playheads.before(4));
       player.skip();
-      expect(player.active?.step.index).toBe(4);
+      expect(player.active?.change.index).toBe(4);
       player.previousChange();
       expect([player.cursor, player.active]).toEqual([3, null]);
     });

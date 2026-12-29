@@ -1,4 +1,5 @@
 import type { LineId, SegmentId, StationId } from '@raillineage/parser/network.types';
+import { keysOf } from '@raillineage/utils/collection.utils';
 import { required } from '@raillineage/utils/required.utils';
 import type { LineSegment, Step } from '../engine/engine.types';
 import type { NetworkIndex } from '../engine/index.service';
@@ -373,9 +374,9 @@ const badgesOf = (source: SceneSource, statuses: ReadonlyMap<StationId, StationS
 
 /**
  * The network as the map draws it at a moment, the change at the cursor having its say if the moment
- * says so: each line's track and what it is, side by side; the stations on the map, out of service and
- * gone, and what each is; the transfers linked; and each stretch and station closed for a spell, with
- * where its marks go.
+ * says so: who each line is; each line's track and what it is, side by side; the stations on the map,
+ * out of service and gone, and what each is; the transfers linked; and each stretch and station closed
+ * for a spell, with where its marks go.
  *
  * @param index - The network, indexed.
  * @param timeline - Its history.
@@ -385,7 +386,8 @@ const badgesOf = (source: SceneSource, statuses: ReadonlyMap<StationId, StationS
 export const sceneAt = (index: NetworkIndex, timeline: Timeline, moment: SceneMoment): Scene => {
   const step = moment.stepping ? timeline.steps[moment.cursor] : undefined;
   const change = step ? sceneChangeOf(step) : UNCHANGED;
-  const identities = new Map(index.lineIds.map(line => [line, timeline.identityOf(line, moment.cursor, change.redraws)]));
+  // Every line the network names, those only drawn as among them.
+  const identities = new Map(keysOf(index.city.lines).map(line => [line, timeline.identityOf(line, moment.cursor, change.redraws)]));
   const source: SceneSource = { index, timeline, cursor: moment.cursor, change, identities };
   const walked = walkTrack(source);
   const gone = goneOf(source, walked);
@@ -396,6 +398,7 @@ export const sceneAt = (index: NetworkIndex, timeline: Timeline, moment: SceneMo
   );
   return {
     sideBySide: sideBySideOf(source),
+    identities,
     track: [...walked.track, ...gone.track],
     stations,
     gone: gone.stations,

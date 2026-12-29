@@ -1,6 +1,9 @@
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
+import { asCity, lineId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { CHASE_FLIGHT_MAX_MS, CHASE_FLIGHT_MS_PER_KM, DRIFT_DEGREES_PER_SECOND, MIN_MOVE_MS } from '../../../src/playback/camera.constants';
-import { chaseFlightMsOf, chaseStartOf, driftOf, followOf, framingMsOf, openingOf, ridesAlong } from '../../../src/playback/camera.utils';
+import { chaseFlightMsOf, chaseStartOf, driftOf, followOf, framingMsOf, openingOf, overviewStationsOf, ridesAlong } from '../../../src/playback/camera.utils';
 import { OPENING_MAX_ZOOM, OPENING_SIDE_PADDING } from '../../../src/transitMap.constants';
 
 /**
@@ -82,6 +85,20 @@ describe('CameraUtils', () => {
       expect(ridesAlong({ viewMode: '2d', camera: 'follow' }, { ridden: true })).toBe(false);
       expect(ridesAlong({ viewMode: '3d', camera: 'overview' }, { ridden: true })).toBe(false);
       expect(ridesAlong({ viewMode: '3d', camera: 'follow' }, { ridden: false })).toBe(false);
+    });
+  });
+
+  describe('overviewStationsOf', () => {
+    test('frames a change with the stations on the map before it has its say: one closed for a spell among them, not one it opens', () => {
+      const network = tinyNetwork();
+      network.stations[stationId('b')] = {
+        ...network.stations[stationId('b')]!,
+        suspended: { [lineId('red')]: [{ from: '1915-03-15', until: '1926-07-19' }] },
+      };
+      const facts = NetworkFacts.create(asCity(network));
+      // C opens on red in 1920, while B is closed for its spell.
+      const infill = facts.changes().find(change => change.kind === 'infill')!;
+      expect([...overviewStationsOf(facts, infill.index)]).toEqual(['a', 'b', 'd']);
     });
   });
 

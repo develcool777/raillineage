@@ -43,7 +43,7 @@ moves what it settles into this file; until a step lands, this file describes th
   and card, a closed stretch's pill, a reach's times); and how counts, dates and durations are written
   (`counted`, `formatDay`, `durationSaid`, `formatMinutes`). The rest of the wording, the clock and the Vue
   both apps share come to it step by step (`docs/REDESIGN.md`). Each of its modules imports what it uses, so it runs under Nuxt
-  and plain Vite alike: ESLint keeps out Nuxt (`#imports`, its modules), MapLibre and `NetworkEngine`.
+  and plain Vite alike: ESLint keeps out Nuxt (`#imports`, its modules) and MapLibre.
 - **`video` records, and knows nothing of what it records.** It takes a page of the app by its address,
   on a clock it moves a frame at a time; what a video shows is the app's, in `web`. The two meet on
   the page's `window`, in one contract `video` defines (`@raillineage/video/videoPage.types`): the
@@ -90,12 +90,14 @@ facts.findStation(id); // a string from outside as a station's id, or null
 facts.findLine(id); // a string from outside (an address) as an id: { id, name }, or null
 facts.stationOfCity(id); // the same among what the city has, whatever is hidden now: what a link is kept by
 facts.lines();
-facts.changes();
-facts.change(index);
+facts.line(id); // one of them, as the list tells of it: its names, its network, its colours, the day it opened
+facts.colorOf(line); // its colours alone, as the map draws it every frame
+facts.compareLines(first, second); // the network's order of lines: the order they lie side by side in, a station's colour its first's
+facts.changes(); // every change in facts, planned ones last, each at its place in the history (`ChangeInfo.index`): what the map plays
 facts.changeOnMap(index); // the same change as the map plays it: a stretch's segments as its front runs them, the way a camera follows, its stations and where it stops, the lines it brings or takes as drawn, whether its track is a plan's, the transfers it links; a station's lines once it opens, or whether another keeps it served as it closes; lines taking their own colour, their track on the map; and the card at each station it is about
 facts.namesAt(station, playhead); // a station's names then (a playhead, or its changes done and clock alone): what a caption's stations and the map's labels are named by
 facts.growth(); // the network year by year, and how many stations opened in each decade, each by the day it opened (`StationInfo.opened`); null for one never built
-facts.scene({ cursor, stepping }); // the network as the map draws it at a moment, the change at the cursor having its say if asked: each line's track and what it is, side by side; the stations, what each is, and whether an interchange; those gone; the transfers linked; each stretch closed for a spell and each line away from a station, where their marks go (the last few kept)
+facts.scene({ cursor, stepping }); // the network as the map draws it at a moment, the change at the cursor having its say if asked: who each line is; each line's track and what it is, side by side; the stations, what each is, and whether an interchange; those gone; the transfers linked; each stretch closed for a spell and each line away from a station, where their marks go (the last few kept)
 facts.today(); // the questions below, for today
 facts.built(); // the same, for the network as it stands: today, or one never built, its first plan whole
 const then = facts.asOf(time); // a FactsAt; time: a Playhead { cursor, time, progress }, as the map's `time` event gives it
@@ -161,16 +163,18 @@ something re-runs. No answer depends on the theme: a line's colour comes in both
 `{ light, dark }`), and what shows it picks one (the renderer by its `theme` prop, the app by CSS
 `light-dark()`, `lineColor`).
 
-The package has two doors, an object behind each. `NetworkFacts` (`facts.service`, `facts.types`) is
-for everyone. `NetworkEngine` (`engine.service`, `engine.types`), which `NetworkFacts` builds on and
-hands over only through `engineOf(facts)` (`engine.utils`), is the raw network the renderer plays its
-changes on: the timeline (its steps), the trains, the dates it runs between, and the index for what no answer
-says yet (its lines' order and names); where a station is, where a segment's track runs and what frames the
-network are the facts' answers, by id (`coordinateOf`, `trackOf`, `extent`), which the renderer reads none of off
-the index (`house/facts-geometry`). ESLint keeps `web`, `tooling` and `video`, their tests too, from importing it, and that import
-is the only way to it; no package hands it on. What no fact says (where a line's track holds together past a
+The package has one door, its answers: `NetworkFacts` (`facts.service`, `facts.types`), for everyone, the
+renderer as much as the app. What it answers from, `NetworkEngine` (the raw network through time: its index,
+its timeline, the trains), is not among the package's exports, so no other package can import it. The
+renderer plays the facts' changes (`facts.changes()`), each as it plays on the map (`facts.changeOnMap`), the
+range and the playheads theirs too; it draws the network at a moment as the facts' scene has it, who each
+line is among the rest (`Scene.identities`), the lines in the facts' order (`facts.compareLines`), named as
+they name them (`facts.line`), and the trains they run at a moment (`facts.asOf(moment).trains()`); where a
+station is, where a segment's track runs and what frames the network are the facts' answers, by id
+(`coordinateOf`, `trackOf`, `extent`). What no fact says (where a line's track holds together past a
 junction its trains pass) is checked inside the engine: its city tests
-(`test/cities/`, the one place a package beneath the data names a city) read `NetworkEngine` from within, each
+(`test/cities/`, the one place a package beneath the data names a city) read `NetworkEngine` from within (`engineOf`, which
+only the engine's own code can import), each
 city's own facts, and over every city that each plan builds. What the renderer draws comes as answers, as the app's do: the network at a moment (`facts.scene`,
 which its snapshot only makes features of: what is open, planned, away for a spell or gone, each station's lines, status
 and ring, the closed stretches and where their marks go), each change as it plays (`facts.changeOnMap`: the
@@ -299,8 +303,8 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 
 - **A fact is `engine`'s.** A count, a length, a station's neighbours, a route, a change: a method
   on `NetworkFacts` (or the `FactsAt` its `asOf` gives, `facts/moment.service.ts`), tested in `packages/engine`; `web` and the data's
-  commands ask it, never work it out, and never import its `engine.*` (`NetworkEngine`, `engineOf`, ESLint), which is the
-  renderer's: the engine's own tests read the raw network from within, its city tests among them.
+  commands ask it, never work it out, and so does the renderer: what the facts answer from (`NetworkEngine`) is not
+  among the engine's exports, and the engine's own tests read it from within, its city tests among them.
   Every answer at a moment says what the map draws then: a line drawn as another (`LineAlias`) is that line, in a
   station, a route (with no change between them), a line and the records (`Timeline.drawnAs`). No
   answer takes a theme: a line's colour is a `LineColor` in both, and what shows it picks one. No answer
@@ -329,7 +333,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   (`steps/animation.service.ts`): one class for every kind, its pure parts in `animation.utils.ts`. What it
   does to the scene under it as it has its say is the engine's (`sceneChangeOf`, `facts/scene.utils.ts`), and so
   is what it does on the map as it plays (`changeOnMapOf`, `facts/changeOnMap.utils.ts`): the animation times it
-  and draws it, and takes nothing of `NetworkEngine`: where the track runs is the facts' too (`trackOf`, ESLint).
+  and draws it: where the track runs is the facts' too (`trackOf`).
 - **A new group of map layers** is a `MapLayer` subclass installed by `MapLayers` (`layers/stack.service.ts`).
 - **Something that moves every frame** (the trains, and whatever comes to move) is a kind of mover: a
   `MoverKind` with its `MoverStyle`, its movers given each frame to `MotionLayer.show`
@@ -354,7 +358,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   each end of a line every train coming in takes the next one out, whichever route, first in first out, standing at
   its platform until then, never out of sight; so how many trains run comes out of the timetable, never aimed at. A
   loop has no terminus: trains go on round, each way its own, or the one way a line's `way` says, where a circle's two
-  directions are two lines. `TrainService` (`engine.trainService`) says where each train is, from the clock
+  directions are two lines. `TrainService` (`facts.asOf(moment).trains()`) says where each train is, from the clock
   alone, so a recorder can step them. The clock is real time: how
   much faster to show it is the map's (`TRAIN_TIME_LAPSE`). The renderer only draws them: each a stretch of its
   line's track, not a point, so it sits where its line is drawn on shared track, a mover of `MotionLayer`'s. The map's `trains` prop turns

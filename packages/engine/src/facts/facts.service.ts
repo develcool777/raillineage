@@ -2,7 +2,7 @@ import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { City } from '@raillineage/parser/city.types';
 import { isLineIn, isPlanIn, isStationIn } from '@raillineage/parser/ids.utils';
 import type { LineId, PlanId, SegmentId, StationId } from '@raillineage/parser/network.types';
-import { entriesOf, keysOf } from '@raillineage/utils/collection.utils';
+import { entriesOf } from '@raillineage/utils/collection.utils';
 import { todayTimestamp, yearOf } from '@raillineage/utils/date.utils';
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import { required } from '@raillineage/utils/required.utils';
@@ -10,6 +10,7 @@ import { CoverageMeasure } from '../coverage/coverage.service.ts';
 import { changeOf } from '../engine/changes.utils.ts';
 import { ENGINE } from '../engine/engine.constants.ts';
 import type { NetworkEngine } from '../engine/engine.service';
+import type { Step } from '../engine/engine.types';
 import { busiestDecade, networkAt, networkHistory, openingsByDecade } from '../engine/history.utils.ts';
 import type { NetworkIndex } from '../engine/index.service';
 import { namesOf } from '../engine/names.utils.ts';
@@ -36,7 +37,7 @@ import type {
   PlanInfo,
   YearStats,
 } from './facts.types';
-import { lineInfoOf, planFacts, sketchOf } from './facts.utils.ts';
+import { lineInfoOf, planFacts, sketchOf, summaryOf } from './facts.utils.ts';
 import type { SegmentTrack } from './geometry.types';
 import { FactsAt } from './moment.service.ts';
 import type { MomentSource } from './moment.types';
@@ -62,7 +63,7 @@ export class NetworkFacts {
   public readonly planOnly: boolean;
   /** The credit a map of the network owes for its data, as the city gives it. */
   public readonly attribution: string;
-  /** The raw network through time, which every answer comes from: what the renderer plays and draws, by the fenced `engineOf`. */
+  /** The raw network through time, which every answer comes from: the engine's own (`engineOf`), never one of its answers. */
   public readonly [ENGINE]: NetworkEngine;
   /** The timeline's first date, its end (today, or a dated step after it) and today, as timestamps. A plan's changes play at `end`. */
   public readonly range: { start: number; end: number; today: number };
@@ -202,20 +203,8 @@ export class NetworkFacts {
    * @returns Its summary.
    */
   public summary(): NetworkSummary {
-    const { city } = this.shown;
     const { engine, cursor } = this.asBuilt();
-    const { lines, stations } = engine.statsAt(cursor);
-    const opened = this.opening()?.time ?? null;
-    return {
-      name: city.meta.city,
-      country: city.meta.country,
-      networks: Object.values(city.networks).map(brand => brand.name),
-      openedYear: opened === null ? null : yearOf(opened),
-      planOnly: this.planOnly,
-      plans: keysOf(city.plans).length,
-      lines,
-      stations,
-    };
+    return summaryOf(this.shown.city, engine.statsAt(cursor), this.opening()?.time ?? null, this.planOnly);
   }
 
   /**
@@ -227,7 +216,7 @@ export class NetworkFacts {
    */
   public opening(): ChangeInfo | null {
     const step = this.timeline.steps.find(candidate => candidate.kind === 'open' && !candidate.planned);
-    return step ? this.change(step.index) : null;
+    return step ? this.changeInfoOf(step) : null;
   }
 
   /**
@@ -326,7 +315,29 @@ export class NetworkFacts {
    * @returns The lines, in the network's order.
    */
   public lines(): LineInfo[] {
-    return this.index.lineIds.map(id => lineInfoOf(this.index, id));
+    return this.index.lineIds.map(id => this.line(id));
+  }
+
+  /**
+   * One line, as `lines()` lists it: its names, its network, its colours and when it opened.
+   *
+   * @param id - The line id.
+   * @returns The line.
+   */
+  public line(id: LineId): LineInfo {
+    return lineInfoOf(this.index, id);
+  }
+
+  /**
+   * Which of two lines comes first in the network's order: the order they lie side by side in, and a
+   * station takes its first line's colour by.
+   *
+   * @param first - A line id.
+   * @param second - Another line id.
+   * @returns Negative if `first` comes first, positive if `second` does, 0 for the same place.
+   */
+  public compareLines(first: LineId, second: LineId): number {
+    return this.index.compareLines(first, second);
   }
 
   /**
@@ -335,18 +346,7 @@ export class NetworkFacts {
    * @returns The changes, in the order they play.
    */
   public changes(): ChangeInfo[] {
-    return this.timeline.steps.map(step => this.change(step.index));
-  }
-
-  /**
-   * One change, in facts, for whoever shows it to say (`core`'s `namedChangeOf`).
-   *
-   * @param index - Its place in the history (`ChangeInfo.index`).
-   * @returns The change.
-   */
-  public change(index: number): ChangeInfo {
-    const step = required(this.timeline.steps[index], `change ${index}`);
-    return { index, ...changeOf(step, { index: this.index, timeline: this.timeline }) };
+    return this.timeline.steps.map(step => this.changeInfoOf(step));
   }
 
   /**
@@ -463,6 +463,17 @@ export class NetworkFacts {
     if (first === undefined) return { engine: this[ENGINE], cursor: this.playheads.today().cursor };
     const engine = first === this.plan ? this[ENGINE] : this.owner.engine(this.hidden, first);
     return { engine, cursor: engine.timeline.steps.length };
+  }
+
+  /**
+   * A change of the history, in facts, at its place in it (`ChangeInfo.index`), for whoever shows it to
+   * say (`core`'s `namedChangeOf`).
+   *
+   * @param step - The change.
+   * @returns Its facts.
+   */
+  private changeInfoOf(step: Step): ChangeInfo {
+    return { index: step.index, ...changeOf(step, { index: this.index, timeline: this.timeline }) };
   }
 
   /**

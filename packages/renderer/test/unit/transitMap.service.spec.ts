@@ -1,4 +1,3 @@
-import { engineOf } from '@raillineage/engine/engine.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { TINY_WITH_HOLE } from '@raillineage/engine/testing/boundaries';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
@@ -334,7 +333,7 @@ describe('TransitMap', () => {
     ready();
     frame();
     expect(named('time')[0]).toMatchObject(facts.playheads.after(3, 0.5));
-    expect(named('step').at(-1)).toEqual(facts.change(3));
+    expect(named('step').at(-1)).toEqual(facts.changes()[3]);
   });
 
   test('opens a network with a plan on the plan built, as a page with no moment asked does', () => {
@@ -442,7 +441,7 @@ describe('TransitMap', () => {
     const { map, fake, mini, frame, ready, facts } = mapOf({ minimapContainer: document.createElement('div') });
     ready();
     mini.fire('style.load');
-    const identity = engineOf(facts).timeline.steps.find(step => step.kind === 'identity')!;
+    const identity = facts.changes().find(change => change.kind === 'identity')!;
     map.seek(facts.playheads.after(identity.index, 0.05));
     map.play();
     frame();

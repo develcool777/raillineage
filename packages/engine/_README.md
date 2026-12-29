@@ -20,10 +20,12 @@ facts.coordinateOf(station); // where a station is, by its id
 facts.trackOf(segment); // where a segment's track runs, by the id an answer names it by, measured both ways: read from either end with utils' sliceFrom and pointFrom
 facts.plans(); // every plan, with what it would add to the network it is laid on: what the map grows by from playheads.laid() to built
 facts.lines(); // every line, its colour in both themes
+facts.line(line); // one of them, as the list tells of it: its names, its network, its colours, the day it opened
+facts.compareLines(first, second); // which of two lines comes first in the network's order: the order they lie side by side in, a station's colour its first's
 facts.changes(); // every change in facts (what it did, to what, until and since when), planned ones last: `core` says it
 facts.changeOnMap(index); // a change as the map plays it (a ChangeOnMap): a stretch as its front runs it, where it stops, the lines it brings, the transfers it links; a station's lines, or whether it stays served; the track of lines taking their own colour; the card at each station: what the step animation times and draws
 facts.growth(); // the network year by year, and openings by decade, each station by the day it opened; null for one never built
-facts.scene({ cursor, stepping }); // the network as the map draws it at a moment, the change at the cursor having its say if asked (a Scene): what the renderer makes features of
+facts.scene({ cursor, stepping }); // the network as the map draws it at a moment, the change at the cursor having its say if asked (a Scene): who each line is, its track, its stations, what is closed for a spell; what the renderer makes features of
 facts.playheads.on(day); // a Playhead { cursor, time, progress }: the map's position in the history
 facts.playheads.after(cursor, progress); // after so many changes, the next drawn so far; .before(cursor), .today(), .start(), .rest(), .end()
 facts.playheads.laid(); // a plan laid on the network: every dated change done, what is closed with no return dated back, its own changes to come
@@ -48,15 +50,17 @@ facts.coverage(boundary).gain(laid, end, 800); // the cells the plan is laid on,
 facts.coverage(boundary).stationsHeld(); // the share of its stations the outline holds
 ```
 
-Behind it is `NetworkEngine` (`engineOf(facts)`; `engine.service`, `engine.types`, `engine.utils`): the
-index and the timeline (each opening's growth, `growths`, kept inside: the facts give it as `changeOnMap`),
-whatever day it is asked about; the range and the playheads, which are where today stands, are the facts'.
+Behind it is `NetworkEngine` (`engine.service`, `engine.types`): the index and the timeline (each opening's
+growth, `growths`, kept inside: the facts give it as `changeOnMap`), whatever day it is asked about; the range
+and the playheads, which are where today stands, are the facts'.
 The city's one engine (`CityEngine`, `facts/city.service`) makes one for each way the city is shown (its
 lines hidden, a plan built on it or none), and each plan's build, the first time it is asked for, and
-keeps them while the city is: every `NetworkFacts.create` of the city shares them. It is the raw network the renderer plays its
-changes on (where things are, it asks of the facts, by id: `coordinateOf`, `trackOf`, `extent`, `house/facts-geometry`), and nothing else's: `web`, `tooling` and `video` cannot import it (ESLint), and that import is the only way to it.
-What no fact says (where a line's track holds together past a junction its trains pass) is tested here, from
-within: `test/cities/` holds each city kept, the one place a package beneath the data names a city, its own
+keeps them while the city is: every `NetworkFacts.create` of the city shares them. It is what the answers
+come from, and no other package's: it is none of the package's exports, which are the facts, the types of what
+they say and the services they hand out (`FactsAt`, `CoverageMeasure`, `TrainService`); the renderer plays the
+facts' changes, draws their scenes and runs their trains, as the app shows them. What no fact says (where a line's
+track holds together past a junction its trains pass) is tested here, from within (`engineOf(facts)`, which only
+the engine's own code can import): `test/cities/` holds each city kept, the one place a package beneath the data names a city, its own
 facts (its closures, its renames, its trains' real times) in a test of its own and what every city holds
 (each plan built, each line in one piece but where its history parts it) in `cities.test.ts`. Dates, geometry
 and `required` are `@raillineage/utils`'s. A line's colour is a `LineColor`,

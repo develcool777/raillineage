@@ -11,7 +11,17 @@ import { playbackOf, renderStateOf, snapshotOf } from '../../support/playback.ut
 import { PLAIN_TEXT } from '../../support/text.constants';
 
 /** A scene with nothing in it, for a test to fill. */
-const NOTHING: Scene = { sideBySide: new Map(), track: [], stations: new Map(), gone: [], statuses: new Map(), transfers: [], closures: [], badges: [] };
+const NOTHING: Scene = {
+  sideBySide: new Map(),
+  identities: new Map(),
+  track: [],
+  stations: new Map(),
+  gone: [],
+  statuses: new Map(),
+  transfers: [],
+  closures: [],
+  badges: [],
+};
 
 /**
  * A station in a scene, served by some lines.

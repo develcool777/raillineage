@@ -1,5 +1,5 @@
 import type { Network, SegmentId, SegmentLine } from '@raillineage/parser/network.types';
-import { asCity, asNetwork, lineId, planId, segmentId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, asNetwork, lineId, networkId, planId, segmentId, stationId } from '@raillineage/parser/testing/ids';
 import { fromEntriesOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
@@ -103,6 +103,30 @@ describe('scene.utils', () => {
     // Pink is drawn as red: one line on A – B.
     expect([trackOn(scene, segmentId('a', 'b')), trackOn(scene, segmentId('b', 'c'))]).toEqual([['red open'], ['red open', 'blue open']]);
     expect(scene.stations.get(stationId('b'))?.lines).toEqual([{ id: 'red' }, { id: 'blue' }]);
+  });
+
+  test('says who each line is, one identity for every piece of it: one drawn as another that line, its own as its change has its say, from what it was', () => {
+    const facts = factsOf(asCity(tinyNetwork()));
+    const { before, playing } = aroundChange(facts, 'identity', 'pink');
+    expect([before.identities.get(lineId('pink')), playing.identities.get(lineId('pink'))]).toEqual([{ id: 'red' }, { id: 'pink', previousId: 'red' }]);
+    expect(sceneOn(facts, '2000-01-01').identities.get(lineId('pink'))).toEqual({ id: 'pink' });
+    const pink = playing.identities.get(lineId('pink'));
+    const pieces = [...playing.track.map(track => track.line), ...[...playing.stations.values()].flatMap(station => station.lines)].filter(
+      line => line.id === 'pink',
+    );
+    expect(pieces.length).toBeGreaterThan(0);
+    expect(pieces.every(line => line === pink)).toBe(true);
+  });
+
+  test('says who a line only drawn as is, too: itself', () => {
+    const network = tinyNetwork();
+    network.lines[lineId('old')] = { name: 'Old', network: networkId('metro'), mode: 'metro', color: '#888888', pseudo: true };
+    network.lines[lineId('pink')] = {
+      ...network.lines[lineId('pink')]!,
+      aliases: [{ until: '1990-01-01', as: lineId('old'), text: 'Pink becomes its own line' }],
+    };
+    const scene = sceneOn(factsOf(asCity(network)), '1950-01-01');
+    expect([scene.identities.get(lineId('old')), scene.identities.get(lineId('pink'))]).toEqual([{ id: 'old' }, { id: 'old' }]);
   });
 
   test('has the track on the map make room for a line an opening brings, once it has its say, before it is open', () => {

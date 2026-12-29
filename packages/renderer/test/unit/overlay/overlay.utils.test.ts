@@ -222,8 +222,8 @@ describe('OverlayUtils', () => {
 
   describe('coverageDrawing', () => {
     test("draws the city's picture where it lies, and every ring of the outline", () => {
-      const { facts, timeline } = playbackOf(asCity(tinyNetwork()));
-      const cells = facts.coverage(CITY).cells(timeline.cursorAt(toTimestamp('1915-01-01')), 1200);
+      const { facts } = playbackOf(asCity(tinyNetwork()));
+      const cells = facts.coverage(CITY).cells(facts.playheads.on(toTimestamp('1915-01-01')).cursor, 1200);
       const drawing = coverageDrawing(cells, CITY);
       expect(drawing.image).toEqual({ width: cells.columns, height: cells.rows, pixels: coverageImage(cells) });
       expect(drawing.corners).toEqual(cells.corners);

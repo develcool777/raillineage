@@ -471,7 +471,19 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     growing from its end nearest it), is the middle of its own track, where it was the middle of the extent, which
     takes in a plan's track. So in 35 plans of 11 cities the history plays as it does without the
     plan, and in 11 a plan's own stretches of one section play in the other order, or a new line grows from its other
-    end. **Done.**
+    end. **Done.** The fence: the engine's exports are its answers, `NetworkEngine` none of them (`engine.service`,
+    `engine.types` and `engine.utils` leave them, `engineOf` the engine's own tests' until the next part), and the
+    renderer asks the facts what it read off it: the player plays the facts' changes (`NetworkFacts.changes`); who each
+    line is at a moment is the scene's (`Scene.identities`, every line the network names, one only drawn as among them);
+    the lines' order and names are the facts' (`compareLines`, `line`), and the trains a moment's (`asOf(moment).trains()`);
+    an overview camera frames a change with the stations the scene has before it has its say, where it took those the
+    timeline counted on the map, which left out a station closed for a spell and took in one opening later between two
+    on it: up to 13.6 km short of the track drawn (263 changes more than a kilometre short, 155 of them London's), and
+    none at all as a whole network came back from a closure (24 times in six cities, Kyiv's after 2014, 2020 and 2022
+    among them). The lint that kept `engine.*` from the app, the tools and the video, and the
+    index from the renderer, goes with what it guarded. Every city's history, played on the stand-in map change by
+    change (each animation's timings, camera points and bases, nine frames' drawings and snapshots, every line as
+    drawn, the trains), is the same before and after. **Done.**
 
 ### Time as a function
 

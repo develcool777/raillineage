@@ -79,7 +79,7 @@ export type StepInfo = {
 
 /** One change in the timeline, for a list of changes: its facts and where it plays. */
 export type ChangeInfo = StepInfo & {
-  /** Its position in the timeline: what `showChange` and `playFrom` take. */
+  /** Its place in the history, the changes done before it: what the playheads (`before`, `after`) and `changeOnMap` take. */
   index: number;
 };
 

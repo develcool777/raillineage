@@ -103,12 +103,33 @@ describe('NetworkFacts', () => {
     expect(factsOf().range).toEqual({ start: toTimestamp('1899-01-01'), end: TODAY, today: TODAY });
   });
 
+  test('tells of a line on its own as its list does: its names, its network, its colours and the day it opened', () => {
+    const facts = factsOf();
+    expect(facts.lines().map(line => facts.line(line.id))).toEqual(facts.lines());
+    expect(facts.line(lineId('red'))).toMatchObject({
+      id: 'red',
+      name: 'Red',
+      otherNames: ['Червона лінія'],
+      network: 'metro',
+      color: { light: '#ff0000', dark: '#ff6666' },
+      opened: toTimestamp('1900-01-01'),
+    });
+  });
+
+  test("orders lines as the network does: the order they lie side by side in, a station's colour its first's", () => {
+    const facts = factsOf();
+    const order = facts.lines().map(line => line.id);
+    expect(order.toReversed().toSorted((first, second) => facts.compareLines(first, second))).toEqual(order);
+    expect(order).toEqual(['red', 'blue', 'pink', 'green']);
+    expect(facts.compareLines(lineId('blue'), lineId('blue'))).toBe(0);
+  });
+
   test('colours a line in both themes: its dark colour, if it has one, else its own', () => {
     const facts = factsOf();
     expect(facts.colorOf(lineId('red'))).toEqual({ light: '#ff0000', dark: '#ff6666' });
     expect(facts.colorOf(lineId('blue'))).toEqual({ light: '#0000ff', dark: '#0000ff' });
     expect(facts.lines().find(line => line.id === 'red')?.color).toEqual({ light: '#ff0000', dark: '#ff6666' });
-    expect(facts.change(0).color).toEqual({ light: '#ff0000', dark: '#ff6666' });
+    expect(facts.changes()[0]?.color).toEqual({ light: '#ff0000', dark: '#ff6666' });
   });
 
   test('opens a city on the plan asked for, if it has it; a network never built on its first', () => {

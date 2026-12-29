@@ -1,4 +1,3 @@
-import { engineOf } from '@raillineage/engine/engine.utils';
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { LineId } from '@raillineage/parser/network.types';
 import type { Map as MapLibreMap } from 'maplibre-gl';
@@ -61,7 +60,7 @@ export class MapLayers {
       map,
       station => facts().coordinateOf(station),
       (station, moment = shown()) => text().names(facts().namesAt(station, moment)),
-      (first, second) => engineOf(facts()).index.compareLines(first, second),
+      (first, second) => facts().compareLines(first, second),
     );
   }
 
