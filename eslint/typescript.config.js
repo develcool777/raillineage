@@ -34,7 +34,7 @@ export const typescriptConfig = [
       '@typescript-eslint/switch-exhaustiveness-check': ['error', { considerDefaultExhaustiveForUnions: true }],
       // The `as` left are the language's own gaps, each said where it is made: `Object.keys` typed by
       // its object, a page's own globals (`window as RecordedWindow`), JSON our own commands wrote.
-      // (It found one hole, MapLibre's GeoJSON types unread, `any` unseen: the renderer loads them now.)
+      // (It found one hole, MapLibre's GeoJSON types unread, `any` unseen: `map` loads them now.)
       '@typescript-eslint/no-unsafe-type-assertion': 'off',
       // A number in a message or a URL is how one is written.
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],

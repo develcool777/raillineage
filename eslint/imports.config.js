@@ -5,18 +5,18 @@ import { house, ROOT } from './shared.js';
 
 /**
  * The packages, each by its folder, and those it takes of the others: ARCHITECTURE.md's table of packages,
- * its last column. One way, `utils ← parser ← engine ← renderer ← core ← web`, the video and the repo's
+ * its last column. One way, `utils ← parser ← engine ← map ← core ← web`, the video and the repo's
  * tools beside them; none takes the tools, which the lint itself loads.
  */
 const PACKAGES = {
   'packages/utils': [],
   'packages/parser': ['packages/utils'],
   'packages/engine': ['packages/utils', 'packages/parser'],
-  'packages/renderer': ['packages/utils', 'packages/parser', 'packages/engine'],
-  'packages/core': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/renderer'],
+  'packages/map': ['packages/utils', 'packages/parser', 'packages/engine'],
+  'packages/core': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map'],
   'packages/video': ['packages/utils', 'packages/parser', 'packages/engine'],
-  'packages/tooling': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/renderer'],
-  web: ['packages/utils', 'packages/parser', 'packages/engine', 'packages/renderer', 'packages/core', 'packages/video'],
+  'packages/tooling': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map'],
+  web: ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map', 'packages/core', 'packages/video'],
 };
 
 /** The workspace's packages, by folder, as pnpm-workspace.yaml has them: each of `packages/` with its package.json, and the app. */
@@ -78,13 +78,13 @@ const NAMED_FILE = {
 /** The packages draw and answer for any page: Vue, its stores and Nuxt are the app's. */
 const NO_VUE = {
   group: ['vue', 'pinia', '#imports', '@vueuse/*'],
-  message: 'The packages know no Vue: the renderer takes props, commands and listeners, and the app (web) ties them to its stores.',
+  message: 'The packages know no Vue: the map takes props, commands and listeners, and the app (web) ties them to its stores.',
 };
 
-/** Only the renderer takes a map: what it is built from runs anywhere, and what is built on it draws through it. */
-const NO_MAP = {
+/** Only the map takes MapLibre: what it is built from runs anywhere, and what is built on it draws through it. */
+const NO_MAPLIBRE = {
   group: ['maplibre-gl', 'maplibre-gl/*'],
-  message: 'Only the renderer takes a map: utils, parser and engine run and are tested anywhere, and core mounts the renderer, never MapLibre itself.',
+  message: 'Only the map package takes MapLibre: utils, parser and engine run and are tested anywhere, and core mounts the map, never MapLibre itself.',
 };
 
 /** What both apps are built on takes nothing of Nuxt: each module imports what it uses, so it runs under Nuxt and plain Vite alike. */
@@ -190,28 +190,28 @@ export const importsConfig = [
       'house/package-doors': ['error', { root: ROOT, packages: Object.keys(PACKAGES) }],
     },
   },
-  // Vue only in the app, a map only in the renderer and the commands that drive it; nothing of Nuxt in
+  // Vue only in the app, MapLibre only in the map and the commands that drive it; nothing of Nuxt in
   // core; past the parser, a city's network as the parser reads it, never as its file is written; and in
   // the code Node runs as it is (the commands, the repo's tools), each file by its whole name.
   {
     files: ['packages/{utils,parser}/src/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [NAMED_FILE, NO_VUE, NO_MAP] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [NAMED_FILE, NO_VUE, NO_MAPLIBRE] }] },
   },
   {
     files: ['packages/engine/src/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [NAMED_FILE, NO_VUE, NO_MAP, WRITTEN_FORMAT] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [NAMED_FILE, NO_VUE, NO_MAPLIBRE, WRITTEN_FORMAT] }] },
   },
   {
-    files: ['packages/renderer/src/**/*.ts'],
+    files: ['packages/map/src/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [NO_VUE, WRITTEN_FORMAT] }] },
   },
   {
     files: ['packages/core/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [NO_MAP, NO_NUXT] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [NO_MAPLIBRE, NO_NUXT] }] },
   },
   {
     files: ['packages/core/src/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [NO_MAP, NO_NUXT, WRITTEN_FORMAT] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [NO_MAPLIBRE, NO_NUXT, WRITTEN_FORMAT] }] },
   },
   {
     files: ['web/{src,server,modules}/**/*.{ts,vue}'],

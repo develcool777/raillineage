@@ -22,27 +22,27 @@ Answer these, from the code, and say the answers in the reply in a line or two e
 3. **Every occurrence.** Search (`grep`, not memory) for the concept's siblings, not the line's: every reader and writer
    of the data, every copy of the pattern, in every package and in `web`. A change to what stored data means (a city
    file's shape, a unit, who writes it) lists every reader before any code is written: the parser, the engine, the
-   renderer, `web`, the data's commands (`tooling`), `video`. Fix them in the same change.
+   map, `web`, the data's commands (`tooling`), `video`. Fix them in the same change.
 4. **The reach.** Does the change make one layer act on another by side effect: a composable holding state, the app
    driving the player's clock, a store reading one that reads it back? Dependencies go one way; a lower package never
-   reaches up (`utils` ← `parser` ← `engine` ← `renderer` ← `core` ← `web`).
+   reaches up (`utils` ← `parser` ← `engine` ← `map` ← `core` ← `web`).
 
 ## Patch signs: stop and redesign
 
 - The same guard, condition or helper copied into a second place (a helper two packages need moves to `utils`; jscpd
   fails a copy).
 - A condition added to an existing `if` at the line the report names, and nothing else.
-- A fact about the network worked out in `web`, a command or the renderer, rather than asked of `NetworkFacts`.
+- A fact about the network worked out in `web`, a command or the map, rather than asked of `NetworkFacts`.
 - A function that only passes a call on: its whole body another owner's answer, one call or a chain of them, nothing
   decided of its own (`openingStationOf = facts => facts.asOf(facts.playheads.end()).heart()`), or two calls joined
   that its one caller could join. Call the owner where the answer is needed. A function earns its name with a rule of
   its own: a check with its error, a transformation, wording, a choice more than one caller makes; a rename is none,
   and a test of it only repeats the owner's. A package's door asking its own insides (`NetworkFacts.colorOf`) is the
   fence, not a wrapper.
-- A rule for one city, line or station in a generic package (`parser`, `engine`, `renderer`, `core`), or a number tuned to one
+- A rule for one city, line or station in a generic package (`parser`, `engine`, `map`, `core`), or a number tuned to one
   city: the rule is the network's, from the data.
-- The renderer taking UI, Vue or a `setX` method, or writing words of its own (they come from the app, `MapProps.text`);
-  the app reaching into the renderer's engine.
+- The map taking UI, Vue or a `setX` method, or writing words of its own (they come from the app, `MapProps.text`);
+  the app reaching into the map's MapLibre.
 - A composable holding a `ref`, `computed` or `reactive`; one store synced into another by a watcher; correctness that
   depends on the order watchers run, `nextTick` or a timer.
 - A comment explaining "otherwise X happens".
@@ -51,12 +51,12 @@ Answer these, from the code, and say the answers in the reply in a line or two e
 
 ## Where things belong here
 
-- [ARCHITECTURE.md](../../../ARCHITECTURE.md) is the map: each package's one job, the renderer's contract, where a change
+- [ARCHITECTURE.md](../../../ARCHITECTURE.md) is the map: each package's one job, the map's contract, where a change
   goes, the stores and effects, who owns what. Read the section the change touches.
-- A fact is `engine`'s, the scene the map draws at a moment among them (`NetworkFacts.scene`: the renderer only makes
+- A fact is `engine`'s, the scene the map draws at a moment among them (`NetworkFacts.scene`: the map only makes
   features of it), what each change does on it as it plays (`NetworkFacts.changeOnMap`: the step animation only
   times and draws it), and where everything is, by id (`coordinateOf`, `trackOf`, the network's `extent`, one rule
-  for framing track); drawing is the renderer's; the wording both apps share is `core`'s (so far, which name
+  for framing track); drawing is the map's; the wording both apps share is `core`'s (so far, which name
   leads, each change said, the map's sentences, counts, dates and durations): the engine gives a change in
   facts and says none; presentation is `web`'s; a city's data is `data/`'s, edited by hand
   ([docs/DATA.md](../../../docs/DATA.md)).

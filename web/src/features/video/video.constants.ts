@@ -1,6 +1,6 @@
 import { mapTextOf } from '@raillineage/core/mapText.utils';
 import type { NameLead } from '@raillineage/core/names.types';
-import type { MapText } from '@raillineage/renderer/transitMap.types';
+import type { MapText } from '@raillineage/map/transitMap.types';
 import { INSIGHTS_CLEAR_VW } from '~/features/video/insights/insights.constants';
 import type { VideoCut, VideoFraming, VideoPadding, VideoScene } from '~/features/video/video.types';
 

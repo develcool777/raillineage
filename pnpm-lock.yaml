@@ -99,12 +99,12 @@ importers:
       '@raillineage/engine':
         specifier: workspace:*
         version: link:../engine
+      '@raillineage/map':
+        specifier: workspace:*
+        version: link:../map
       '@raillineage/parser':
         specifier: workspace:*
         version: link:../parser
-      '@raillineage/renderer':
-        specifier: workspace:*
-        version: link:../renderer
       '@raillineage/utils':
         specifier: workspace:*
         version: link:../utils
@@ -126,20 +126,7 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/parser:
-    dependencies:
-      '@raillineage/utils':
-        specifier: workspace:*
-        version: link:../utils
-      zod:
-        specifier: ^4.1.0
-        version: 4.6.7
-    devDependencies:
-      vitest:
-        specifier: ^5.1.2
-        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-
-  packages/renderer:
+  packages/map:
     dependencies:
       '@raillineage/engine':
         specifier: workspace:*
@@ -167,17 +154,30 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
+  packages/parser:
+    dependencies:
+      '@raillineage/utils':
+        specifier: workspace:*
+        version: link:../utils
+      zod:
+        specifier: ^4.1.0
+        version: 4.6.7
+    devDependencies:
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
   packages/tooling:
     devDependencies:
       '@raillineage/engine':
         specifier: workspace:*
         version: link:../engine
+      '@raillineage/map':
+        specifier: workspace:*
+        version: link:../map
       '@raillineage/parser':
         specifier: workspace:*
         version: link:../parser
-      '@raillineage/renderer':
-        specifier: workspace:*
-        version: link:../renderer
       '@raillineage/utils':
         specifier: workspace:*
         version: link:../utils
@@ -263,12 +263,12 @@ importers:
       '@raillineage/engine':
         specifier: workspace:*
         version: link:../packages/engine
+      '@raillineage/map':
+        specifier: workspace:*
+        version: link:../packages/map
       '@raillineage/parser':
         specifier: workspace:*
         version: link:../packages/parser
-      '@raillineage/renderer':
-        specifier: workspace:*
-        version: link:../packages/renderer
       '@raillineage/utils':
         specifier: workspace:*
         version: link:../packages/utils

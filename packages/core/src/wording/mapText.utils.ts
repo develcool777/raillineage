@@ -1,5 +1,5 @@
 import type { Names } from '@raillineage/engine/facts.types';
-import type { MapText } from '@raillineage/renderer/transitMap.types';
+import type { MapText } from '@raillineage/map/transitMap.types';
 import type { NameLead } from './names.types';
 import { namesLed } from './names.utils';
 import { closedSaid, reachedSaid, stationChangeSaid, stationStatusSaid } from './stations.utils';

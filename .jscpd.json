@@ -3,7 +3,7 @@
     "packages/utils/src",
     "packages/parser/src",
     "packages/engine/src",
-    "packages/renderer/src",
+    "packages/map/src",
     "packages/core/src",
     "packages/tooling/src",
     "packages/video/src",

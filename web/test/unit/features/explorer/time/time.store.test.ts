@@ -1,5 +1,5 @@
 import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
-import { arrivalTimeOf } from '@raillineage/renderer/transitMap.utils';
+import { arrivalTimeOf } from '@raillineage/map/transitMap.utils';
 import { describe, expect, test } from 'vitest';
 import { openExplorer } from '@test/support/factories/explorer.utils';
 import { timeAt } from '@test/support/factories/timeState.utils';

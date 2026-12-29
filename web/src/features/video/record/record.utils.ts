@@ -1,4 +1,4 @@
-import type { ViewMode } from '@raillineage/renderer/transitMap.types';
+import type { ViewMode } from '@raillineage/map/transitMap.types';
 import type { RecordingStatus } from '@raillineage/video/recorder.types';
 import type { VideoCut } from '~/features/video/video.types';
 

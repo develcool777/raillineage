@@ -1,6 +1,6 @@
 import type { NamedChange } from '@raillineage/core/changes.types';
 import { changeHeadingOf, changeSubjectOf } from '@raillineage/core/changes.utils';
-import type { TimeState } from '@raillineage/renderer/transitMap.types';
+import type { TimeState } from '@raillineage/map/transitMap.types';
 import { yearOf } from '@raillineage/utils/date.utils';
 import type { ChangeRow, ChangeState } from '~/features/explorer/changes/changes.types';
 import { foldName } from '~/features/explorer/stations/station.utils';

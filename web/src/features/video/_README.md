@@ -14,13 +14,13 @@ plan's end card (`FINALE_RISE_MS`), and stays there to the end, framing it no mo
 As it rises, the map shades how much of the city is within a walk of a station as the plan is laid on the
 network (`playheads.laid()`: every dated change done, what is closed with no return dated back), and what the
 plan gains on it spreads over it, out from the stations that bring it, in a colour of its own
-(`coverageShownIn`, the renderer's coverage with `gain`): the end card's figures are the same measures', the
+(`coverageShownIn`, the map's coverage with `gain`): the end card's figures are the same measures', the
 plan's network as it is laid on and once built (`planGainOf`), so what it says is what the map shows, and
 what the plan's card says it adds.
 After the end card it ends on its outro, ten seconds of the whole network alone, flat and dimmed
 (`OUTRO_DIM`), nothing over it: where YouTube lays its end screen, which shows over a video's last 5 to
 20 seconds. The camera goes to every change as the explorer's does,
-each played as the renderer's `CHANGE_PLAYS` says; and it never stands still, drifting round what it
+each played as the map's `CHANGE_PLAYS` says; and it never stands still, drifting round what it
 looks at while nothing else moves it (`drift`); the far city fades into a haze at the top of the frame. Planned track is bold
 wherever the video shows it.
 

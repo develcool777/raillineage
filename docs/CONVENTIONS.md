@@ -57,7 +57,7 @@ parts, is [ARCHITECTURE.md](../ARCHITECTURE.md); how a test is written, [TESTING
   (`switch-exhaustiveness-check`): a new kind of step or overlay cannot slip past one. The compiler
   refuses what is never read or never returned (`tsconfig.base.json`: `noUnusedLocals`,
   `noUnusedParameters`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noImplicitOverride`; web's
-  too). A global type a library leans on is loaded where it is used (the renderer's `geojson`): left
+  too). A global type a library leans on is loaded where it is used (`map`'s `geojson`): left
   out, `skipLibCheck` turns it to `any` and says nothing.
 - **A condition is a boolean** (`strict-boolean-expressions`), or a value whose truth cannot mislead:
   an object, a string, or one that may be missing (an id, a date, a name, a flag; never `''`). A
@@ -146,15 +146,15 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   `FactsAt`, `CoverageMeasure`, `TrainService`); what they answer from, `NetworkEngine` and its index and timeline,
   is none of them, so no other package can import it (the type-check and the bundler refuse it). What no fact says
   (a segment's direction, a line's track holding together past a junction its trains pass) is checked inside the
-  engine, whose city tests read `NetworkEngine` from within. The renderer, its tests included, plays what the facts
+  engine, whose city tests read `NetworkEngine` from within. `map`, its tests included, plays what the facts
   say: each change as it plays on the map (`NetworkFacts.changeOnMap`), which its step animation times and draws,
   and where things are, by the ids every answer names them by (`NetworkGeometry`: `facts.coordinateOf(station)`,
   `facts.trackOf(segment)`, `facts.extent`).
-  No package takes Vue (its stores, Nuxt), and `utils`, `parser` and `engine` take no map either: the
-  renderer is the one that draws (ESLint). `core`, what both apps are built on, takes no MapLibre and nothing of
+  No package takes Vue (its stores, Nuxt), and `utils`, `parser` and `engine` take no MapLibre either:
+  `map` is the one that draws (ESLint). `core`, what both apps are built on, takes no MapLibre and nothing of
   Nuxt (`#imports`, its modules): each of its modules imports what it uses, so it runs under Nuxt and plain
   Vite alike (ESLint).
-- **The packages beneath the data know no city**: `utils`, `parser`, `engine`, the renderer and `core` draw,
+- **The packages beneath the data know no city**: `utils`, `parser`, `engine`, `map` and `core` draw,
   play, word and answer for any network, and name none, by its id or its name, in their code, comments or tests
   (`house/unnamed-cities`, every city kept, by its id and its network's name): a rule for one city is the network's, read from the data.
   The one place a city is named is the engine's `test/cities/`, each city's own facts

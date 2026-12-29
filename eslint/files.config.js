@@ -111,7 +111,7 @@ export const filesConfig = [
   // any network, in their code, comments and tests. The engine's city tests are the one place a city is named:
   // each city's own facts, read from inside the engine.
   {
-    files: ['packages/{utils,parser,engine,renderer,core}/**/*.ts'],
+    files: ['packages/{utils,parser,engine,map,core}/**/*.ts'],
     ignores: ['packages/engine/test/cities/**'],
     plugins: { house },
     rules: { 'house/unnamed-cities': ['error', { names: CITY_NAMES }] },

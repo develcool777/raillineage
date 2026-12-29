@@ -4,9 +4,9 @@ import type { FakeGl } from './fakeGl.types';
 /** A layer on the stand-in map, as added, with every paint and layout property set on it since. */
 export type FakeLayer = LayerSpecification & { paint: Record<string, unknown>; layout: Record<string, unknown>; filter?: unknown };
 
-/** A stand-in for a MapLibre map in node, which has no WebGL: it keeps what the renderer sends it. */
+/** A stand-in for a MapLibre map in node, which has no WebGL: it keeps what the package sends it. */
 export type FakeMap = {
-  /** The stand-in, typed as the map the renderer takes. */
+  /** The stand-in, typed as the map the package takes. */
   map: MapLibreMap;
   /** Each source's data, as last set. */
   data: Map<string, unknown>;

@@ -107,7 +107,7 @@ describe('ExplorerStore', () => {
   const shownFacts = () => required(useNetworkStore().facts ?? undefined, 'the facts');
 
   /**
-   * The explorer opened, its stores told by the renderer's own map on a stand-in.
+   * The explorer opened, its stores told by `TransitMap` on a stand-in.
    *
    * @param query - The address's query.
    * @returns The explorer, and the map: `show` gives it the props as the effect does.

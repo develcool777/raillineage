@@ -1,8 +1,8 @@
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
 import type { CoverageDistance } from '@raillineage/engine/facts.types';
+import type { OverlayResult } from '@raillineage/map/transitMap.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { StationId } from '@raillineage/parser/network.types';
-import type { OverlayResult } from '@raillineage/renderer/transitMap.types';
 import { defineStore } from 'pinia';
 import { computed, markRaw, ref, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';

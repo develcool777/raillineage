@@ -1,4 +1,4 @@
-import { MapUnavailableError, TransitMap } from '@raillineage/renderer/transitMap.service';
+import { MapUnavailableError, TransitMap } from '@raillineage/map/transitMap.service';
 import { required } from '@raillineage/utils/required.utils';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { onBeforeUnmount, onMounted, watch } from 'vue';

@@ -1,8 +1,8 @@
 import { counted } from '@raillineage/core/counts.utils';
 import type { NetworkSummary } from '@raillineage/engine/facts.types';
+import { STILL_PIXEL_RATIO } from '@raillineage/map/basemapStill.constants';
 import { SOCIAL_CARD_SIZE } from '@raillineage/parser/files.constants';
 import { servedAddressOf } from '@raillineage/parser/served.utils';
-import { STILL_PIXEL_RATIO } from '@raillineage/renderer/basemapStill.constants';
 import { cityNameOf } from '~/utils/city.utils';
 import type { PageSeo } from './seo.types';
 

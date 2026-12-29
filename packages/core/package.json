@@ -24,8 +24,8 @@
   },
   "dependencies": {
     "@raillineage/engine": "workspace:*",
+    "@raillineage/map": "workspace:*",
     "@raillineage/parser": "workspace:*",
-    "@raillineage/renderer": "workspace:*",
     "@raillineage/utils": "workspace:*"
   },
   "devDependencies": {

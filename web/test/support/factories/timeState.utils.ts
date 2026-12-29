@@ -1,4 +1,4 @@
-import type { TimeState } from '@raillineage/renderer/transitMap.types';
+import type { TimeState } from '@raillineage/map/transitMap.types';
 
 /**
  * Where the map is: by default today, where it rests, paused, after the fourth change.

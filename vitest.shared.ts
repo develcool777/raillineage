@@ -20,7 +20,7 @@ export const SHARED_TEST_OPTIONS = {
  * A package's benchmarks (`pnpm test-bench`): the work a visitor waits on, timed in node, where it runs.
  * Vite's module runner reads each export through a getter, which a hot loop pays for: every run pays
  * it alike, so a run set beside the last is fair, though each time reads a little high. (Node's own
- * `import` cannot run the renderer, whose imports leave off `.ts`.)
+ * `import` cannot run `map`, whose imports leave off `.ts`.)
  *
  * @param folder - Where they are, from the package's folder.
  * @returns Its benchmarks, for its project's `benchmark`.

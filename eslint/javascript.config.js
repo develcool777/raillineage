@@ -124,7 +124,7 @@ export const javascriptConfig = [
       'unicorn/import-style': 'off',
       // Iterator helpers (`map.values().toArray()`) are newer than some browsers the site serves (Safari before 18.4).
       'unicorn/prefer-iterator-to-array': 'off',
-      // The renderer's `EventEmitter` is typed; an `EventTarget`'s events are not.
+      // The map's `EventEmitter` is typed; an `EventTarget`'s events are not.
       'unicorn/prefer-event-target': 'off',
       // What runs in a page (a component, a recorder's `page.evaluate`) says `window`, typed as one.
       'unicorn/prefer-global-this': 'off',

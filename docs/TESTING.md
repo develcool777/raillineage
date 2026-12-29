@@ -22,7 +22,7 @@ packages/engine/
                             its lines come apart, what is closed on a day)
 packages/parser/
   test/unit/                mirrors src/, as engine's; files/stored.utils.test.ts reads every city's files, checked
-packages/renderer/
+packages/map/
   test/unit/                mirrors src/, as engine's; transitMap.service.spec.ts tests the contract whole;
                             playback/player.service.test.ts plays every city's history and plans to their end
   test/support/             fakeMap, playback.utils.ts (a player wired as the map wires it, and what the map draws)
@@ -42,10 +42,10 @@ web/test/unit/              mirrors web/src/ for its helpers (*.utils.ts), store
 web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, a file per surface: landing, explorer, overview)
 ```
 
-- `utils`, `parser`, `engine`, the renderer and `core` know no city: their tests use made-up networks (`tinyNetwork`),
+- `utils`, `parser`, `engine`, `map` and `core` know no city: their tests use made-up networks (`tinyNetwork`),
   and none names one, in its code, comments or tests: ESLint fails any kept city's id or name, its network's
   (`house/unnamed-cities`). A check every city keeps runs over each, naming none (the parser's, that each reads;
-  the engine's, that each plan builds; the renderer's, that each history and plan plays). The one place a city is
+  the engine's, that each plan builds; the map's, that each history and plan plays). The one place a city is
   named is the engine's `test/cities/`: a check of a city's own history (the Victoria line's three stages,
   London's size today) goes in `packages/engine/test/cities/<country>/<city>.test.ts`, which reads `NetworkEngine` from
   inside the package, as no other package can.
@@ -113,7 +113,7 @@ web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, 
 - Benchmarks, by hand: `pnpm test-bench` times the work a visitor waits on, on the largest network: opening
   London, a route, a reach, coverage's history, its trains and its scene today worked out (the engine's, with its city tests,
   `test/cities/unitedKingdom/london.bench.ts`), and a frame's trains and its snapshot's features of the largest city kept (the
-  renderer's, `test/bench/`, which names none: the scene and its features together are what a frame rebuilds). Each is set beside its last run on this machine
+  map's, `test/bench/`, which names none: the scene and its features together are what a frame rebuilds). Each is set beside its last run on this machine
   (`@raillineage/utils/testing/bench`, kept in the package's `test-reports/bench/`, never committed): run it on
   main, then on a branch, to see what the branch changed; a few per cent either way is noise. Each first
   checks its work does its job, so a slip cannot pass for speed. Work a visitor waits on gets one. Lint

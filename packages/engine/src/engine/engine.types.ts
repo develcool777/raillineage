@@ -1,7 +1,7 @@
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { SegmentTrack } from '../facts/geometry.types';
 
-// The raw network as the renderer sees it (`NetworkEngine`): the lines over its track, and the steps
+// The raw network the facts answer from (`NetworkEngine`): the lines over its track, and the steps
 // its history plays. What a step does on the map is the facts' (`NetworkFacts.changeOnMap`), and where
 // its track runs too (`NetworkFacts.trackOf`).
 

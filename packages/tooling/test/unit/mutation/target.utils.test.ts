@@ -4,8 +4,8 @@ import { entryOf, optionsOf, sourceDirOf, targetOf, testDirOf } from '../../../s
 describe('TargetUtils', () => {
   describe('optionsOf', () => {
     test('takes folders and flags in any order, six test runners unless told', () => {
-      expect(optionsOf(['packages/parser', '--fresh', 'packages/renderer/src/core', '--disable-bail', '--concurrency=8'])).toEqual({
-        paths: ['packages/parser', 'packages/renderer/src/core'],
+      expect(optionsOf(['packages/parser', '--fresh', 'packages/map/src/steps', '--disable-bail', '--concurrency=8'])).toEqual({
+        paths: ['packages/parser', 'packages/map/src/steps'],
         fresh: true,
         disableBail: true,
         concurrency: 8,
@@ -26,7 +26,7 @@ describe('TargetUtils', () => {
   describe('sourceDirOf', () => {
     test("takes a package as its src/, and a folder in a package's or the web app's src/ as it is", () => {
       expect(sourceDirOf('packages/parser')).toBe('packages/parser/src');
-      expect(sourceDirOf('./packages/renderer/src/route/')).toBe('packages/renderer/src/route');
+      expect(sourceDirOf('./packages/map/src/steps/')).toBe('packages/map/src/steps');
       expect(sourceDirOf('packages/parser/src')).toBe('packages/parser/src');
       expect(sourceDirOf('web/src/utils')).toBe('web/src/utils');
     });
@@ -42,7 +42,7 @@ describe('TargetUtils', () => {
 
   describe('testDirOf', () => {
     test('mirrors src/ under test/unit/, the top of it too', () => {
-      expect(testDirOf('packages/renderer/src/route')).toBe('packages/renderer/test/unit/route');
+      expect(testDirOf('packages/map/src/steps')).toBe('packages/map/test/unit/steps');
       expect(testDirOf('packages/parser/src')).toBe('packages/parser/test/unit');
       expect(testDirOf('web/src/utils')).toBe('web/test/unit/utils');
     });

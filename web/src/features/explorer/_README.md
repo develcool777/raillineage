@@ -117,7 +117,7 @@ map rests: today, or the plan built. Anything else opens at rest (`Playheads.mom
   part's `*.utils.ts`, tested in `web/test/unit/features/explorer/<part>/`, used by a store's getter
   or action. A value goes in the one store that owns it; a composable holds none.
 - **A fact** (a count, a station's neighbours, what a plan adds): `@raillineage/engine`, never here.
-- **Something the map shows**: a field in the explorer store's `mapPropsOf` (and in the renderer's `MapProps`).
+- **Something the map shows**: a field in the explorer store's `mapPropsOf` (and in the map's `MapProps`).
 - **A setting a link carries**: a line in `ADDRESS_SETTINGS` (its parameter, its values, its default),
   in `ExplorerSettings`, and in `parseSettings` (`address.utils.ts`).
 - **A key**: a line in `SHORTCUTS` (`shortcuts.constants.ts`), and its action in `shortcuts.composable.ts`, the one the button calls; the help lists it.

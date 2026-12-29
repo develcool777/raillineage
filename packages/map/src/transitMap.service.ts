@@ -22,7 +22,7 @@ const BROWSER_FRAMES: FrameScheduler = {
 /**
  * The browser cannot draw a map: it has no WebGL2, or has turned it off (its graphics acceleration
  * switched off, or given up after its graphics crashed, until it restarts). `TransitMap`'s constructor
- * throws it, in the renderer's words rather than MapLibre's, for the app to say so where the map would be.
+ * throws it, in the map's words rather than MapLibre's, for the app to say so where the map would be.
  */
 export class MapUnavailableError extends Error {
   /**
@@ -38,7 +38,7 @@ export class MapUnavailableError extends Error {
  * Makes maps as `make` does, but says a browser that cannot draw one as `MapUnavailableError`.
  *
  * @param make - Makes a MapLibre map.
- * @returns The same, saying so in the renderer's words.
+ * @returns The same, saying so in the map's words.
  */
 const sayingUnavailable =
   (make: CreateMap): CreateMap =>
@@ -52,7 +52,7 @@ const sayingUnavailable =
   };
 
 /**
- * An interactive transit map with a history player: the renderer's one view (`ARCHITECTURE.md`).
+ * An interactive transit map with a history player: the package's one view (`ARCHITECTURE.md`).
  *
  * It draws a network's `NetworkFacts` at the player's moment, as its props say. Three channels, and
  * no other: props (`update`: how the map is set, the app's), commands (moving through time, camera

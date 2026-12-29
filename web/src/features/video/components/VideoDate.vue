@@ -13,7 +13,7 @@
 <script setup lang="ts">
   import { pluralOf } from '@raillineage/core/counts.utils';
   import type { PlanInfo } from '@raillineage/engine/facts.types';
-  import type { TimeState } from '@raillineage/renderer/transitMap.types';
+  import type { TimeState } from '@raillineage/map/transitMap.types';
   import { PLAN_STATUSES } from '~/constants/plan.constants';
 
   defineProps<{

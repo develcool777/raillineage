@@ -26,7 +26,7 @@ export const optionsOf = (args: string[]): MutationOptions => {
 /**
  * The code folder a path names: a package's `src/` or a folder in it, or `web/src/`'s.
  *
- * @param path - From the repo root: `packages/parser`, `packages/renderer/src/route`, `web/src/utils`.
+ * @param path - From the repo root: `packages/parser`, `packages/map/src/steps`, `web/src/utils`.
  * @returns The folder, a package taken as its `src/`, without a leading `./` or a trailing `/`.
  * @throws If it is not in a package's or the web app's code.
  */
@@ -37,7 +37,7 @@ export const sourceDirOf = (path: string): string => {
     .join('/');
   if (/^packages\/[a-z-]+$/.test(dir)) return `${dir}/src`;
   if (/^(packages\/[a-z-]+|web)\/src(\/|$)/.test(dir)) return dir;
-  throw new Error(`No code in ${dir}: give a package or a folder in its src/, from the repo root, e.g. packages/renderer/src/route.`);
+  throw new Error(`No code in ${dir}: give a package or a folder in its src/, from the repo root, e.g. packages/map/src/steps.`);
 };
 
 /**
