@@ -134,8 +134,14 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
 - **Erasable TypeScript only** (`erasableSyntaxOnly`): scripts run directly under Node's type
   stripping, so no enums or constructor parameter properties; and in the code they run (the `src/` of
   `utils`, `parser`, `engine`, `tooling` and `video`) a runtime import names its file, `.ts` included (ESLint).
-- **A package through its door**: another package is imported by its `exports` (`@raillineage/<package>/…`),
-  never by a path into its folders (ESLint); what its tests share, from `@raillineage/<package>/testing/…`.
+- **A package through its door, one way**: a package takes only those its row of ARCHITECTURE.md's table of
+  packages names, judged by the folder an import leads to, whatever it is written as, its types too
+  (`import-x/no-restricted-paths`, the rows in `eslint/imports.config.js`, which name every package or the
+  lint does not start), and lists in its `package.json`
+  what it imports and nothing else (knip's unlisted and unused dependencies), so a dependency outside its row
+  fails either way. Another package is imported by its `exports` (`@raillineage/<package>/…`), never by a path
+  into its folder (`house/package-doors`; a name past its exports the type-check refuses); what its tests
+  share, from `@raillineage/<package>/testing/…`.
   The engine's exports are its answers (`NetworkFacts`, the types of what it says, the services it hands out:
   `FactsAt`, `CoverageMeasure`, `TrainService`); what they answer from, `NetworkEngine` and its index and timeline,
   is none of them, so no other package can import it (the type-check and the bundler refuse it). What no fact says

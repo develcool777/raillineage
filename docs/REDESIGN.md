@@ -490,6 +490,14 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     raw network of a city shown some way by the city's engine (`CityEngine.for(city).engine(hidden, plan)`), the city
     tests among them; and London's opening is timed whole again, the city read afresh each time, where since the
     city's one engine the benchmark timed only a new set of facts (0.002 ms, where opening takes 21.7). **Done.**
+    The lint: each package takes only those its row of ARCHITECTURE.md's table of packages names, judged by the
+    folder an import leads to, whatever it is written as, its types too (`import-x/no-restricted-paths`, its zones
+    made from the table's rows, which name every package of the workspace, by its folder, or the lint does not
+    start); another is imported only by its exports, never by a path into its folder
+    (`house/package-doors`, which knows each package by its folder, so `data/` and the root's shared settings are
+    none's), where a pattern of seven packages' names caught a path into their `src/` or `test/` and let one into
+    `web`, or into a package named later, through; and a package lists in its `package.json` what it imports and
+    nothing else (knip), so its dependencies keep to the table too. **Done.**
 
 ### Time as a function
 
@@ -500,7 +508,9 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     schedule's length includes every move, and `playbackSeconds` and `moveToChangeOf` go.
 20. Everything else from t: station pop-ins and pulses, the coverage's spread, the buildings, the captions' life.
 21. The map draws the time it is given: the clock moves to `core`; seeking is exact; ARCHITECTURE.md's "time is the
-    renderer's" becomes "the app's".
+    renderer's" becomes "the app's"; the explorer's time bar takes where it stands as the playheads name a moment
+    (`Playheads.moment`, `atMoment`: a day, or how far through a plan's changes), where it works out a plan's place
+    itself, from the cursor and its own count of the dated changes (`web`'s `timeline.utils`).
 
 ### What both apps share, and the studio
 

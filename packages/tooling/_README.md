@@ -10,18 +10,19 @@ The conventions in `../../docs/CONVENTIONS.md` that no plugin's rule can check, 
 (`@typescript-eslint/utils`), tested with its own cases in `test/unit/lint/`. `eslint/shared.js` gathers
 them under the `house` plugin, and each `eslint/*.config.js` turns on its own:
 
-| rule                        | file                      | holds                                                            |
-| --------------------------- | ------------------------- | ---------------------------------------------------------------- |
-| `house/bounded-assertion`   | `assertionRules.utils.ts` | a `!` only on an index a loop's head bounds, with its comment    |
-| `house/checked-ids`         | `idRules.utils.ts`        | a string made an id only where it is checked                     |
-| `house/branded-spread-key`  | `idRules.utils.ts`        | no id key beside a spread, which TypeScript checks nothing under |
-| `house/branded-record-keys` | `idRules.utils.ts`        | a record keyed by ids walked with `keysOf`/`entriesOf`           |
-| `house/served-files`        | `idRules.utils.ts`        | a city's file typed only at its door (`@raillineage/parser`)     |
-| `house/store-returns-state` | `storeRules.utils.ts`     | a setup store returns all its state                              |
-| `house/store-shape`         | `storeRules.utils.ts`     | a store's headings, their order, its actions' capitals           |
-| `house/mirrored-tests`      | `fileRules.utils.ts`      | a test and its source file named for each other, both ways       |
-| `house/data-files`          | `fileRules.utils.ts`      | a city's files named and found by the parser alone               |
-| `house/unnamed-cities`      | `cityRules.utils.ts`      | no city named beneath the data, but in the engine's city tests   |
+| rule                        | file                      | holds                                                                    |
+| --------------------------- | ------------------------- | ------------------------------------------------------------------------ |
+| `house/bounded-assertion`   | `assertionRules.utils.ts` | a `!` only on an index a loop's head bounds, with its comment            |
+| `house/checked-ids`         | `idRules.utils.ts`        | a string made an id only where it is checked                             |
+| `house/branded-spread-key`  | `idRules.utils.ts`        | no id key beside a spread, which TypeScript checks nothing under         |
+| `house/branded-record-keys` | `idRules.utils.ts`        | a record keyed by ids walked with `keysOf`/`entriesOf`                   |
+| `house/served-files`        | `idRules.utils.ts`        | a city's file typed only at its door (`@raillineage/parser`)             |
+| `house/store-returns-state` | `storeRules.utils.ts`     | a setup store returns all its state                                      |
+| `house/store-shape`         | `storeRules.utils.ts`     | a store's headings, their order, its actions' capitals                   |
+| `house/mirrored-tests`      | `fileRules.utils.ts`      | a test and its source file named for each other, both ways               |
+| `house/data-files`          | `fileRules.utils.ts`      | a city's files named and found by the parser alone                       |
+| `house/package-doors`       | `fileRules.utils.ts`      | another package imported by its exports, never by a path into its folder |
+| `house/unnamed-cities`      | `cityRules.utils.ts`      | no city named beneath the data, but in the engine's city tests           |
 
 Three more, `house/browser-imports`, `house/pure-utils` and `house/test-helpers`, are `no-restricted-imports`
 under a name of their own (`eslint/shared.js`). A rule's link in a report points at its convention in
