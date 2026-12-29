@@ -261,12 +261,8 @@ export class FactsAt {
     // The search reaches stations soonest first, so they come in that order.
     const stations = [...minutes].filter(([station]) => station !== from).map(([id, time]) => ({ id, minutes: time, band: bandOf(time) }));
     // Each open segment once, though several lines run on it.
-    const open = new Map(
-      this.index.lineSegments
-        .filter(lineSegment => this.timeline.isOpen(lineSegment, cursor))
-        .map(lineSegment => [lineSegment.segment.index, lineSegment.segment]),
-    );
-    const track = reachedSegments(minutes, open.values()).map(reached => ({ segment: reached.segment, band: bandOf(reached.minutes) }));
+    const open = new Set(this.index.lineSegments.filter(lineSegment => this.timeline.isOpen(lineSegment, cursor)).map(lineSegment => lineSegment.segment));
+    const track = reachedSegments(minutes, open).map(reached => ({ segment: reached.segment, band: bandOf(reached.minutes) }));
     return { from, stations, bands: REACH_BANDS, track };
   }
 

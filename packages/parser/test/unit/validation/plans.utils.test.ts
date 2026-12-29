@@ -19,6 +19,20 @@ const problemsOf = (network: WrittenNetwork): string[] => {
 };
 
 describe('PlansUtils', () => {
+  test('refuses a plan that would join two stations twice once built: a station it stands on track beside one it joined already', () => {
+    const network = plannedNetwork();
+    const plan = network.plans!.extension!;
+    plan.lines = { blue: { name: 'Blue', network: 'metro', mode: 'metro', color: '#0000ff' } };
+    // Blue lays C – B; red then stands B on its track A – C, splitting off a second B – C.
+    plan.sections = [
+      { line: 'blue', stations: ['c', 'b'] },
+      { line: 'red', stations: ['a', 'b', 'c'] },
+    ];
+    expect(problemsOf(network)).toEqual(['plan extension: segment b – c: joined twice once built: a plan joins two stations once']);
+    plan.sections = plan.sections.toReversed();
+    expect(problemsOf(network)).toEqual([]);
+  });
+
   test("refuses a plan's line the network already has", () => {
     const network = plannedNetwork();
     network.plans!.extension!.lines = { red: { name: 'Red again', network: 'metro', mode: 'metro', color: '#ff0000' } };

@@ -1,4 +1,4 @@
-import type { LineId, StationId } from '@raillineage/parser/network.types';
+import type { LineId, SegmentId, StationId } from '@raillineage/parser/network.types';
 import { stationChangesOf } from '../engine/changes.utils.ts';
 import type { Step, StretchStep } from '../engine/engine.types';
 import type { Growth, SegmentPlan } from '../engine/growth.types';
@@ -95,17 +95,17 @@ const transfersOf = (index: NetworkIndex, timeline: Timeline, stations: readonly
  */
 const stretchOf = (index: NetworkIndex, timeline: Timeline, step: StretchStep, growth: Growth): ChangeStretch => {
   const cursor = step.index;
-  const onSegment = new Map<number, LineId[]>();
+  const onSegment = new Map<SegmentId, LineId[]>();
   const calling = new Map<StationId, LineId[]>();
   for (const { segment, line } of step.lineSegments) {
     const drawn = timeline.drawnAs(line, cursor);
-    addOnce(onSegment, segment.index, drawn);
+    addOnce(onSegment, segment.id, drawn);
     for (const station of [segment.stationA, segment.stationB]) if (timeline.servesStation(station, line, cursor)) addOnce(calling, station, drawn);
   }
   const segments = new Map<SegmentPlan, StretchSegment>(
     growth.plans.map(plan => [
       plan,
-      { segment: plan.segment.index, fromStationA: plan.fromStationA, startKm: plan.startKm, lines: onSegment.get(plan.segment.index) ?? [] },
+      { segment: plan.segment.id, fromStationA: plan.fromStationA, startKm: plan.startKm, lines: onSegment.get(plan.segment.id) ?? [] },
     ]),
   );
   const stations = growth.reach.map(({ station, km, isNew }) => ({ station, km, stop: isNew, lines: calling.get(station) ?? [] }));
@@ -158,9 +158,9 @@ const staysServedAt = (index: NetworkIndex, timeline: Timeline, station: Station
  * @param cursor - The cursor it plays at.
  * @returns Its segments' ids, each once.
  */
-const trackOnMap = (index: NetworkIndex, timeline: Timeline, lines: readonly LineId[], cursor: number): number[] => [
+const trackOnMap = (index: NetworkIndex, timeline: Timeline, lines: readonly LineId[], cursor: number): SegmentId[] => [
   ...new Set(
-    index.lineSegments.filter(lineSegment => lines.includes(lineSegment.line) && timeline.isOpen(lineSegment, cursor)).map(({ segment }) => segment.index),
+    index.lineSegments.filter(lineSegment => lines.includes(lineSegment.line) && timeline.isOpen(lineSegment, cursor)).map(({ segment }) => segment.id),
   ),
 ];
 

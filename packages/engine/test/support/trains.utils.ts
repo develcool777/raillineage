@@ -14,7 +14,7 @@ export const tightestHeadway = (service: TrainService): number => {
   const onTrack = new Map<string, number[]>();
   for (const { ride, departures } of service.routes)
     for (const { segment, forward, startKm } of ride.run.legs) {
-      const track = `${segment.index} ${segment.tracks.findIndex(lines => lines.includes(ride.run.line))}`;
+      const track = `${segment.id} ${segment.tracks.findIndex(lines => lines.includes(ride.run.line))}`;
       const into = (departure: number, seconds: number) => (((departure + seconds) % CYCLE_SECONDS) + CYCLE_SECONDS) % CYCLE_SECONDS;
       for (const departure of departures.out) pushTo(onTrack, `${track} ${forward}`, into(departure, passSeconds(ride, startKm, 1)));
       for (const departure of departures.back) pushTo(onTrack, `${track} ${!forward}`, into(departure, passSeconds(ride, startKm + segment.lengthKm, -1)));

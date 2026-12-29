@@ -136,10 +136,13 @@ names a city's file or the folder they are kept in (`house/data-files`), and a p
 A city's network comes through either door as a `City` (`@raillineage/parser/city.types`), its file
 (`Network`) normalised once, by one function, `cityOf`, in Node after its check and in the browser as it is
 served, so the site, the build and the commands read the same city. Its parts are the file's, under the file's
-names, with three differences: a date is a timestamp, the day's UTC midnight; a part the file may leave out is
+names, with four differences: a date is a timestamp, the day's UTC midnight; a part the file may leave out is
 there, with its default (none of a list, a line's `darkColor` its `color`), or `null` where it has none (a line's
-`fullName` and `way`, a plan's `description`, a spell's return, a run's close); and hiding is resolved: each
-network lists the lines a person may show or hide, and `hiddenAtFirst` the lines hidden when the city opens. The
+`fullName` and `way`, a plan's `description`, a spell's return, a run's close); hiding is resolved: each network
+lists the lines a person may show or hide, and `hiddenAtFirst` the lines hidden when the city opens; and each
+segment has its id (`CitySegment.id`), its two stations' or, where two stations are joined twice, the file's
+own, which every answer names track by (`facts.trackOf(id)`), never its place in the list, which a plan's split
+moves on. A plan's built track is named by its stations too, so a segment a plan leaves alone keeps its id. The
 parser's checks between parts run on it too, each rule written once, on the form everything reads. Past the
 parser no source takes the file's form (`Network` and its parts: `no-restricted-imports`), nor asserts a
 `City` (`house/served-files`); a test writes a network as its file is and makes it a city by `asCity`.

@@ -1,7 +1,7 @@
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { City } from '@raillineage/parser/city.types';
 import { isLineIn, isPlanIn, isStationIn } from '@raillineage/parser/ids.utils';
-import type { LineId, PlanId, StationId } from '@raillineage/parser/network.types';
+import type { LineId, PlanId, SegmentId, StationId } from '@raillineage/parser/network.types';
 import { buildPlan } from '@raillineage/parser/plan.utils';
 import { entriesOf, keysOf } from '@raillineage/utils/collection.utils';
 import { todayTimestamp, yearOf } from '@raillineage/utils/date.utils';
@@ -168,7 +168,7 @@ export class NetworkFacts {
    * @param segment - The segment's id.
    * @returns Its track.
    */
-  public readonly trackOf = (segment: number): SegmentTrack => required(this.index.segments[segment], `segment ${segment}`);
+  public readonly trackOf = (segment: SegmentId): SegmentTrack => this.index.segmentOf(segment);
 
   /**
    * The network at a glance, for a picture of it: each line's track today, or a network never

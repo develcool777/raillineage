@@ -1,4 +1,4 @@
-import type { LineId, StationId } from '@raillineage/parser/network.types';
+import type { LineId, SegmentId, StationId } from '@raillineage/parser/network.types';
 import { pushTo } from '@raillineage/utils/collection.utils';
 import { required } from '@raillineage/utils/required.utils';
 import type { NetworkIndex } from '../engine/index.service';
@@ -141,7 +141,7 @@ export class RouteFinder {
     // The penalty already holds it to a change saved for so many minutes more.
     keep(this.best(from, to, { cursor, rides, penalty: FEWER_CHANGES_PENALTY, weights: new Map() }), Infinity);
     const slowest = fastest.minutes * ALTERNATIVE_SLOWER + ALTERNATIVE_EXTRA_MINUTES;
-    const weights = new Map<number, number>();
+    const weights = new Map<SegmentId, number>();
     for (let search = 0; search < ALTERNATIVE_SEARCHES && found.length < ROUTE_OPTIONS; search++) {
       for (const segment of found.flatMap(route => route.legs.flatMap(leg => (leg.kind === 'ride' ? leg.segments : []))))
         weights.set(segment, (weights.get(segment) ?? 1) * SEGMENT_PENALTY_FACTOR);

@@ -1,4 +1,4 @@
-import type { LineId, StationId } from '@raillineage/parser/network.types';
+import type { LineId, SegmentId, StationId } from '@raillineage/parser/network.types';
 import type { LineHop } from '../engine/lineDetails.types';
 
 /** A stretch of a route on one line, as the map draws it, from where it is boarded to where it is left. */
@@ -7,8 +7,8 @@ export type RideLeg = {
   line: LineId;
   /** Its stops, from the one boarded at to the one left at. */
   stops: StationId[];
-  /** The track it rides, by `TrackSegment.index`. */
-  segments: number[];
+  /** The track it rides, by id. */
+  segments: SegmentId[];
   km: number;
   minutes: number;
 };
@@ -50,10 +50,9 @@ export type Edge = { to: Place; minutes: number; move: Move };
 
 /**
  * What one search is of: the network at a cursor and its rides, what a change counts for on top of its
- * minutes, and how many times its minutes a ride over a segment costs, by `TrackSegment.index` (once,
- * without one).
+ * minutes, and how many times its minutes a ride over a segment costs, by its id (once, without one).
  */
-export type SearchTerms = { cursor: number; rides: Rides; penalty: number; weights: ReadonlyMap<number, number> };
+export type SearchTerms = { cursor: number; rides: Rides; penalty: number; weights: ReadonlyMap<SegmentId, number> };
 
 /** How a place was reached: the place before it, and the move from there. */
 export type Arrival = { from: Place; move: Move };

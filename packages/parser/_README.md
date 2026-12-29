@@ -13,15 +13,18 @@ src/
                 parser reads it), boundary.types.ts (CityBoundary), cities.types.ts (CityList:
                 cities.json), story.types.ts (CityStory)
   validation/   the Zod shape (shape.schema.ts) and the checks between its parts, each a problem in words
-                (checks.utils.ts: track ends on its stations, no turn sharper than its trains can;
-                plans.utils.ts: a plan's sections in order, its track unbroken); each file's check
+                (checks.utils.ts: track ends on its stations, no turn sharper than its trains can, an
+                id where two stations are joined twice; plans.utils.ts: a plan's sections in order, its
+                track unbroken, two stations joined once); each file's check
                 (network, boundary, story, cities .schema.ts), which only files/ calls
-  normalise/    cityOf (city.utils.ts): a network made a City, once, the same in Node and the browser
+  normalise/    cityOf (city.utils.ts): a network made a City, once, the same in Node and the browser;
+                segmentIdOf (segmentIds.utils.ts): a segment's id, made of its stations'
   files/        where each file is kept (files.utils.ts: fileOf, a city's file at <country>/<city>/;
                 an outline's layout, a ring to a line; the folders a list names), and the door below:
                 stored.utils.ts in Node, served.utils.ts in the browser
   plan/         PlanBuilder, buildPlan: a plan's sections laid on a city, built track split where
-                a plan's station sits on it, new track curved through its stations (track.utils.ts)
+                a plan's station sits on it, new track curved through its stations (track.utils.ts),
+                each piece of it named by its stations
 ```
 
 ## The door
@@ -63,9 +66,18 @@ opens. The checks between parts and the plan builder work on it too, each rule w
 everything reads; past the parser no source takes the file's form (`Network` and its parts), which ESLint
 refuses (`no-restricted-imports`).
 
+Each segment has its id (`CitySegment.id`, a `SegmentId`), which everything past the parser names it by,
+never its place in the list, which a plan's split moves on: its two stations' (`segmentIdOf`: in code-unit
+order, the same either way round, joined by a `~`), or the file's own where two stations are joined by more
+than one stretch (`Segment.id`: lower-case words joined by hyphens, so never one its stations make). The
+file's ids are checked (`checkSegmentIds`): each stretch of two stations joined twice has one, no other has
+one, none is given twice. A plan's track, laid or split, is named by its stations as it is built, and a plan
+that would join two stations twice is refused, as its track has no id to tell them apart.
+
 Tests name their ids and write networks with `@raillineage/parser/testing/ids` (`stationId('a')`,
-`asNetwork({…})` for a network as its file is written, `asCity(…)` for it made a city, as the parser makes
-it), which trust what they are given: source never imports them (`house/test-helpers`).
+`segmentId('a', 'b')` for the segment between two stations, `asNetwork({…})` for a network as its file is
+written, `asCity(…)` for it made a city, as the parser makes it), which trust what they are given: source
+never imports them (`house/test-helpers`).
 
 ## Where a rule goes
 

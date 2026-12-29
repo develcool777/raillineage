@@ -22,6 +22,12 @@ export type NetworkId = Brand<string, 'NetworkId'>;
 export type PlanId = Brand<string, 'PlanId'>;
 
 /**
+ * A segment's id, what everything past the parser names a stretch of track by: its two stations'
+ * (`segmentIdOf`), or its own where two stations are joined by more than one (`Segment.id`).
+ */
+export type SegmentId = Brand<string, 'SegmentId'>;
+
+/**
  * Names in languages other than English, by BCP 47 language code (`uk`, `pt-BR`). The English name
  * is the thing's `name`; a language without an entry falls back to it.
  */
@@ -124,6 +130,11 @@ export type SegmentLine = {
  * tracks of their own beside each other (`tracks`). Either way drawn as one, its lines side by side.
  */
 export type Segment = {
+  /**
+   * Its id, only where another stretch joins the same two stations (a line's tunnels of its own), which
+   * do not tell them apart; every other is known by its stations.
+   */
+  id?: SegmentId;
   stationA: StationId;
   stationB: StationId;
   /** From station A to station B. */

@@ -1,4 +1,5 @@
 import { pairsOf, entriesOf, keysOf } from '@raillineage/utils/collection.utils';
+import { required } from '@raillineage/utils/required.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
 import type { City, CityPlan } from '../format/city.types';
 import type { PlanTrack } from '../format/network.types';
@@ -100,12 +101,12 @@ const planCurveProblems = (built: BuiltPlan): string[] => {
   const problems = new Set<string>();
   const leaving = datedTracksOut(city);
   const planned = new Set<TrackOut>();
+  const segments = new Map(city.segments.map(segment => [segment.id, segment]));
   for (const section of built.sections) {
     const mode = city.lines[section.line]?.mode;
     if (!mode) continue;
-    for (const position of section.segments) {
-      // Within bounds: a built section's segments are the network's.
-      const segment = city.segments[position]!;
+    for (const id of section.segments) {
+      const segment = required(segments.get(id), "a built section's segment");
       const turn = segmentTurnProblem(segment, [mode]);
       if (turn) problems.add(turn);
       for (const { station, ...out } of tracksOut(segment, null)) {
@@ -117,6 +118,25 @@ const planCurveProblems = (built: BuiltPlan): string[] => {
   // Only where a plan's track leaves: the network's own turns are its own problems.
   for (const message of throughStationProblems(city, leaving, out => planned.has(out))) problems.add(message);
   return [...problems];
+};
+
+/**
+ * Two stations a plan's track would join twice once built, which only an id tells apart and a plan's track
+ * gives none: a station it stands on a line's track, beside one it is joined to already. Two the network
+ * joins twice are its own (`checkSegmentIds`).
+ *
+ * @param city - The city.
+ * @param built - One of its plans, built on it.
+ * @returns A problem for each.
+ */
+const planJoinProblems = (city: City, built: BuiltPlan): string[] => {
+  const network = new Set(city.segments);
+  return [...Map.groupBy(built.city.segments, segment => segment.id).values()].flatMap(stretches => {
+    const { stationA, stationB } = required(stretches[0], 'a stretch with an id');
+    return stretches.length > 1 && stretches.some(stretch => !network.has(stretch))
+      ? [`segment ${stationA} – ${stationB}: joined twice once built: a plan joins two stations once`]
+      : [];
+  });
 };
 
 /**
@@ -135,7 +155,8 @@ export const checkPlans = (city: City, problem: (message: string) => void): void
     // Built only once its ids are sound: building needs every station's place.
     if (references.length > 0) continue;
     const built = buildPlan(city, planId);
-    for (const message of [...planStationOrderProblems(built), ...planCurveProblems(built)]) problem(`plan ${planId}: ${message}`);
+    for (const message of [...planStationOrderProblems(built), ...planJoinProblems(city, built), ...planCurveProblems(built)])
+      problem(`plan ${planId}: ${message}`);
     checkCity(built.city, message => {
       if (!known.has(message)) problem(`plan ${planId}: ${message}`);
     });

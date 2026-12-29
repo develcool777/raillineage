@@ -73,6 +73,7 @@ describe('CityUtils', () => {
       expect(city.lines[lineId('red')]).toEqual(red);
       expect(city.stations[stationId('a')]).toEqual({ name: 'A', coordinate: [0, 51.5], ...BARE_STATION });
       expect(city.segments[0]).toEqual({
+        id: 'a~c',
         stationA: 'a',
         stationB: 'c',
         coordinates: [
@@ -95,6 +96,14 @@ describe('CityUtils', () => {
       expect(city.plans[planId('extension')]?.stations[stationId('b')]).toEqual({ name: 'B', coordinate: [0.01, 51.501], ...BARE_STATION });
       const { plans: _plans, ...withoutPlans } = plannedNetwork();
       expect(cityFrom(withoutPlans).plans).toEqual({});
+    });
+
+    test('names each segment by its two stations, the same either way round, or by the id the file gives it', () => {
+      const network = plannedNetwork();
+      const [stretch] = network.segments;
+      network.stations.e = { name: 'E', coordinate: [0.03, 51.5] };
+      network.segments.push({ ...stretch!, stationA: 'e', stationB: 'c' }, { ...stretch!, id: 'a-c-blue' });
+      expect(cityFrom(network).segments.map(segment => segment.id)).toEqual(['a~c', 'c~e', 'a-c-blue']);
     });
 
     test('keeps what the file gives where it gives it', () => {

@@ -64,11 +64,12 @@ parts, is [ARCHITECTURE.md](../ARCHITECTURE.md); how a test is written, [TESTING
   number is compared, never taken for true: `0` is a count, an option, and the timestamp of
   1 January 1970 (`closes !== null`, `option > 0`). A sort's tie-breaks are `firstDifference(a - b,
 nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare`.
-- **An id is its kind's** (`StationId`, `LineId`, `NetworkId`, `PlanId`: `Brand<string, …>`, in
+- **An id is its kind's** (`StationId`, `LineId`, `NetworkId`, `PlanId`, `SegmentId`: `Brand<string, …>`, in
   `parser`'s format): a line's id where a station's goes does not compile, and a map or set of them
   says which (`Map<StationId, number>`). A string becomes an id only where it is checked: the parser's
-  `readCity` for a city's file, `isStationIn`/`isLineIn`/`isPlanIn` (`facts.findStation`, `findLine`, `planToOpen`)
-  for an address; never by `as` elsewhere, a template's expressions included (`house/checked-ids`). A
+  `readCity` for a city's file (a segment's id made there of its stations', `segmentIdOf`),
+  `isStationIn`/`isLineIn`/`isPlanIn` (`facts.findStation`, `findLine`, `planToOpen`) for an address; never by
+  `as` elsewhere, a template's expressions included (`house/checked-ids`). A
   city's file becomes a `City` (its network, normalised), a `CityBoundary`, a `CityStory` or the `CityList` at
   the parser's door, which alone knows where each is kept: in Node `readCity`/`readBoundary`/`readStory`/`listedCities`
   (`@raillineage/parser/stored.utils`), which check it, and in the browser `fetchCity`/`fetchBoundary`
@@ -85,8 +86,9 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   `keysOf`/`entriesOf` and made with `fromEntriesOf` (`@raillineage/utils/collection.utils`), which keep the
   key's kind, where `Object.keys` makes it `string` (`house/branded-record-keys`). An id key beside a
   spread, `{ ...plans, [id]: plan }`, is one TypeScript checks nothing under: copy, then set it by key
-  (`house/branded-spread-key`). A test names its ids with `stationId('a')`, `lineId('red')`, writes a
-  network as its file is, `asNetwork({…})`, and makes it a city as the parser reads it, `asCity(…)`
+  (`house/branded-spread-key`). A test names its ids with `stationId('a')`, `lineId('red')`, a segment's by its
+  stations, `segmentId('a', 'b')`, writes a network as its file is, `asNetwork({…})`, and makes it a city as the
+  parser reads it, `asCity(…)`
   (`@raillineage/parser/testing/ids`), helpers that trust what they are given, which source never imports
   (`house/test-helpers`). The house's rules read types, and
   live, tested, in `packages/tooling/src/lint/`.

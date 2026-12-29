@@ -2,6 +2,7 @@ import type { LngLat } from '@raillineage/utils/geometry.types';
 import { required } from '@raillineage/utils/required.utils';
 import type { City, CitySegment, CityStation } from '../format/city.types';
 import type { LineId, PlanSection, PlanTrack, StationId } from '../format/network.types';
+import { segmentIdOf } from '../normalise/segmentIds.utils.ts';
 import type { Heading, SectionWorks } from './build.types';
 import { curveBetween, headingOf, samePair, splitTrack } from './track.utils.ts';
 
@@ -37,8 +38,8 @@ export class PlanBuilder {
     this.sections.push(works);
     for (const [index, station] of section.stations.entries()) {
       const [before, after] = [section.stations[index - 1], section.stations[index + 1]];
-      if (before === undefined || after === undefined || this.between(before, station)) continue;
-      const through = this.between(before, after);
+      if (before === undefined || after === undefined || this.between(before, station, section.line)) continue;
+      const through = this.between(before, after, section.line);
       if (!through || !this.runsOver(through, section.line)) continue;
       this.split(through, station);
       works.infills.push(station);
@@ -46,20 +47,23 @@ export class PlanBuilder {
     for (const [index, stationB] of section.stations.entries()) {
       const stationA = section.stations[index - 1];
       if (stationA === undefined) continue;
-      const segment = this.between(stationA, stationB) ?? this.lay(stationA, stationB);
+      const segment = this.between(stationA, stationB, section.line) ?? this.lay(stationA, stationB);
       if (!this.runsOver(segment, section.line)) works.segments.push(segment);
     }
   }
 
   /**
-   * The segment between two stations.
+   * The segment between two stations: where more than one joins them (`Segment.id`), the one a line runs
+   * over, if it runs over one.
    *
    * @param stationA - One end.
    * @param stationB - The other.
+   * @param line - The line.
    * @returns It, if there is one.
    */
-  private between(stationA: StationId, stationB: StationId): CitySegment | undefined {
-    return this.city.segments.find(segment => samePair(segment, { stationA, stationB }));
+  private between(stationA: StationId, stationB: StationId, line: LineId): CitySegment | undefined {
+    const joining = this.city.segments.filter(segment => samePair(segment, { stationA, stationB }));
+    return joining.find(segment => this.runsOver(segment, line)) ?? joining[0];
   }
 
   /**
@@ -94,7 +98,7 @@ export class PlanBuilder {
     const given = this.track.find(track => samePair(track, { stationA, stationB }));
     let coordinates: LngLat[] = [this.stationOf(stationA).coordinate, this.stationOf(stationB).coordinate];
     if (given) coordinates = given.stationA === stationA ? [...given.coordinates] : given.coordinates.toReversed();
-    const segment: CitySegment = { stationA, stationB, coordinates, lines: {}, tracks: [] };
+    const segment: CitySegment = { id: segmentIdOf(stationA, stationB), stationA, stationB, coordinates, lines: {}, tracks: [] };
     this.city.segments.push(segment);
     this.laid.add(segment);
     if (!given) this.unsaid.add(segment);
@@ -103,7 +107,8 @@ export class PlanBuilder {
 
   /**
    * Splits a segment at the point on it nearest a station, the track brought to the station there:
-   * two segments in its place, each with its lines, its dated ones and the sections' alike.
+   * two segments in its place, each with its lines, its dated ones and the sections' alike, and the id
+   * of its stations.
    *
    * @param segment - The segment.
    * @param station - The station to stand on it.
@@ -113,8 +118,8 @@ export class PlanBuilder {
     const [first, second] = splitTrack(segment.coordinates, place);
     // The halves meet at the station itself, not beside it on the track.
     const halves: CitySegment[] = [
-      { ...segment, stationB: station, coordinates: [...first.slice(0, -1), place] },
-      { ...segment, stationA: station, coordinates: [place, ...second.slice(1)] },
+      { ...segment, id: segmentIdOf(segment.stationA, station), stationB: station, coordinates: [...first.slice(0, -1), place] },
+      { ...segment, id: segmentIdOf(station, segment.stationB), stationA: station, coordinates: [place, ...second.slice(1)] },
     ];
     this.city.segments.splice(this.city.segments.indexOf(segment), 1, ...halves);
     for (const section of this.sections) section.segments = section.segments.flatMap(item => (item === segment ? halves : [item]));

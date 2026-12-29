@@ -1,11 +1,12 @@
 import type { City, CityLine, CitySegment, CitySegmentLine, CityStation } from '@raillineage/parser/city.types';
-import type { LineId, StationId } from '@raillineage/parser/network.types';
+import type { LineId, SegmentId, StationId } from '@raillineage/parser/network.types';
 import type { BuiltSection } from '@raillineage/parser/plan.types';
 import { entriesOf, keysOf, pushTo } from '@raillineage/utils/collection.utils';
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import { boundsOf, cumulativeDistances } from '@raillineage/utils/geometry.utils';
 import { required } from '@raillineage/utils/required.utils';
 import type { LineColor, NamedLine, Names } from '../facts/facts.types';
+import type { SegmentTrack } from '../facts/geometry.types';
 import type { LineGap, LineSegment, TrackSegment } from './engine.types';
 import { outsideGaps } from './gaps.utils.ts';
 import { lineColorOf } from './lineColor.utils.ts';
@@ -25,6 +26,8 @@ export class NetworkIndex {
   public readonly city: City;
   /** Every track segment, in the network's order. */
   public readonly segments: TrackSegment[];
+  /** Each track segment, by its id. */
+  private readonly segmentsById: Map<SegmentId, TrackSegment>;
   /** Every line on every segment, one entry per period. */
   public readonly lineSegments: LineSegment[] = [];
   /** Lines a user can see and toggle: every line but pseudo lines (alias targets). */
@@ -66,15 +69,14 @@ export class NetworkIndex {
     this.lineIds = entriesOf(city.lines)
       .filter(([, line]) => !line.pseudo)
       .map(([id]) => id);
-    this.segments = city.segments.map((segment, index) => this.indexSegment(segment, index));
+    this.segments = city.segments.map(segment => this.indexSegment(segment));
+    this.segmentsById = new Map(this.segments.map(segment => [segment.id, segment]));
     for (const [position, section] of sections.entries()) {
-      for (const segmentIndex of section.segments) {
-        const segment = required(this.segments[segmentIndex], `segment ${segmentIndex}`);
-        this.addLineSegment({ segment, line: section.line, opens: Infinity, closes: null, section: position, previous: null, next: null });
-      }
+      for (const id of section.segments)
+        this.addLineSegment({ segment: this.segmentOf(id), line: section.line, opens: Infinity, closes: null, section: position, previous: null, next: null });
     }
     for (const [segment, travel] of orientSegments(this.segments)) segment.travel = travel;
-    this.extent = this.extentOf(this.segments.map(segment => segment.index));
+    this.extent = this.extentOf(this.segments);
     const [[west, south], [east, north]] = this.extent ?? [
       [0, 0],
       [0, 0],
@@ -109,11 +111,21 @@ export class NetworkIndex {
    * The box round some of the network's track, every point of it: the one rule for what frames track,
    * the network's extent all of it (`extent`), a picture of the network today the track it draws.
    *
-   * @param segments - The segments, by id.
+   * @param segments - The segments.
    * @returns The box, or `null` for none.
    */
-  public extentOf(segments: Iterable<number>): Bounds | null {
-    return boundsOf([...segments].flatMap(segment => required(this.segments[segment], `segment ${segment}`).coordinates));
+  public extentOf(segments: Iterable<Pick<SegmentTrack, 'coordinates'>>): Bounds | null {
+    return boundsOf([...segments].flatMap(segment => segment.coordinates));
+  }
+
+  /**
+   * A segment, by its id.
+   *
+   * @param segment - Its id.
+   * @returns The segment.
+   */
+  public segmentOf(segment: SegmentId): TrackSegment {
+    return required(this.segmentsById.get(segment), `segment ${segment}`);
   }
 
   /**
@@ -252,14 +264,13 @@ export class NetworkIndex {
    * Prepares one segment for drawing and indexes the lines running over it.
    *
    * @param segment - The segment as the city has it.
-   * @param index - Its position in the city's.
    * @returns The prepared segment; its `travel` is set afterwards, once all segments exist.
    */
-  private indexSegment(segment: CitySegment, index: number): TrackSegment {
+  private indexSegment(segment: CitySegment): TrackSegment {
     const reversedCoordinates = segment.coordinates.toReversed();
     const distances = cumulativeDistances(segment.coordinates);
     const trackSegment: TrackSegment = {
-      index,
+      id: segment.id,
       stationA: segment.stationA,
       stationB: segment.stationB,
       coordinates: segment.coordinates,

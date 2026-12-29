@@ -4,7 +4,8 @@ import type { LngLat } from '@raillineage/utils/geometry.types';
 import { cumulativeDistances, distanceKm, pointAt, turnDegrees } from '@raillineage/utils/geometry.utils';
 import { required } from '@raillineage/utils/required.utils';
 import type { City, CityLine, CitySegment, CitySegmentLine, CityStation, CitySuspension } from '../format/city.types';
-import type { LineId, Mode, StationId } from '../format/network.types';
+import type { LineId, Mode, Network, StationId } from '../format/network.types';
+import { segmentIdOf } from '../normalise/segmentIds.utils.ts';
 import { CURVE_SPAN_METRES, MAX_TURN_DEGREES, MIN_CURVE_RADIUS_METRES, STATION_GAP_METRES } from './checks.constants.ts';
 import type { TrackOut } from './checks.types';
 
@@ -413,6 +414,26 @@ const checkLine = (city: City, lineId: LineId, line: CityLine, problem: (message
   if (!city.networks[line.network]) problem(`line ${lineId}: unknown network ${line.network}`);
   for (const alias of line.aliases) if (!city.lines[alias.as]) problem(`line ${lineId}: alias to unknown line ${alias.as}`);
   if (outOfOrder(line.aliases.map(alias => alias.until))) problem(`line ${lineId}: aliases out of order`);
+};
+
+/**
+ * Checks the ids a city's file gives its segments: where two stations are joined by more than one stretch (a
+ * line's tunnels of its own), each has one, its stations not telling it apart; no other has one, being known
+ * by its stations (`segmentIdOf`); and none is given twice.
+ *
+ * @param network - The network, as written: its shape sound.
+ * @param problem - Reports one problem.
+ */
+export const checkSegmentIds = (network: Network, problem: (message: string) => void): void => {
+  for (const stretches of Map.groupBy(network.segments, segment => segmentIdOf(segment.stationA, segment.stationB)).values()) {
+    const { stationA, stationB, id } = required(stretches[0], 'a stretch between two stations');
+    const name = `segment ${stationA} – ${stationB}`;
+    if (stretches.length > 1 && stretches.some(stretch => stretch.id === undefined))
+      problem(`${name}: ${stretches.length} stretches join these stations: each needs an id of its own`);
+    if (stretches.length === 1 && id !== undefined) problem(`${name}: an id, ${id}, where no other stretch joins these stations: it is known by them`);
+  }
+  const given = network.segments.flatMap(segment => segment.id ?? []);
+  for (const [id, times] of Map.groupBy(given, segmentId => segmentId)) if (times.length > 1) problem(`segment id ${id}: given to ${times.length} stretches`);
 };
 
 /**

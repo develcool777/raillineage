@@ -1,6 +1,7 @@
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { decadeOf, endOfYear, yearOf } from '@raillineage/utils/date.utils';
 import type { DecadeOpenings, YearStats, NetworkStats } from '../facts/facts.types';
+import type { TrackSegment } from './engine.types';
 import type { OpenNetwork } from './history.types';
 import type { NetworkIndex } from './index.service';
 import type { Timeline } from './timeline.service';
@@ -16,11 +17,11 @@ import type { Timeline } from './timeline.service';
  */
 export const networkAt = (index: NetworkIndex, timeline: Timeline, cursor: number): OpenNetwork => {
   const stations = new Map<StationId, Set<LineId>>();
-  const segments = new Set<number>();
+  const segments = new Set<TrackSegment>();
   const lines = new Set<LineId>();
   for (const lineSegment of index.lineSegments) {
     if (!timeline.isOpen(lineSegment, cursor)) continue;
-    segments.add(lineSegment.segment.index);
+    segments.add(lineSegment.segment);
     const drawnAs = timeline.drawnAs(lineSegment.line, cursor);
     lines.add(drawnAs);
     for (const station of [lineSegment.segment.stationA, lineSegment.segment.stationB]) {
@@ -41,7 +42,7 @@ export const networkAt = (index: NetworkIndex, timeline: Timeline, cursor: numbe
  */
 export const statsAt = (index: NetworkIndex, timeline: Timeline, cursor: number): NetworkStats => {
   const { stations, segments, lines } = networkAt(index, timeline, cursor);
-  const km = [...segments].reduce((total, segment) => total + (index.segments[segment]?.lengthKm ?? 0), 0);
+  const km = [...segments].reduce((total, segment) => total + segment.lengthKm, 0);
   return { stations: stations.size, km, lines: lines.size };
 };
 

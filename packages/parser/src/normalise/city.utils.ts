@@ -3,6 +3,7 @@ import type { IsoDate } from '@raillineage/utils/date.types';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import type { City, CityLine, CityNetworkInfo, CityPlan, CitySegment, CityStation, CitySuspension } from '../format/city.types';
 import type { Line, LineId, Network, NetworkId, NetworkInfo, Plan, Segment, Station, Suspension } from '../format/network.types';
+import { segmentIdOf } from './segmentIds.utils.ts';
 
 /**
  * A record with each of its values made another, under the same keys.
@@ -68,12 +69,13 @@ const stationOf = (station: Station): CityStation => ({
 });
 
 /**
- * A segment, its lines' dates as timestamps.
+ * A segment, its id given and its lines' dates as timestamps.
  *
  * @param segment - The segment, as written.
  * @returns It.
  */
 const segmentOf = (segment: Segment): CitySegment => ({
+  id: segment.id ?? segmentIdOf(segment.stationA, segment.stationB),
   stationA: segment.stationA,
   stationB: segment.stationB,
   coordinates: segment.coordinates,
@@ -121,9 +123,9 @@ const networkOf = (info: NetworkInfo, id: NetworkId, lines: Record<LineId, CityL
 
 /**
  * A city's network as everything past the parser reads it (`City`): its dates as timestamps, every part it
- * leaves out given its default, each network's lines listed and the lines hidden at first named. Whatever
- * reads a file reads it so, once: in Node once it is checked (`readCity`), in the browser as it is served
- * (`fetchCity`).
+ * leaves out given its default, each network's lines listed, the lines hidden at first named and each segment
+ * given its id. Whatever reads a file reads it so, once: in Node once it is checked (`readCity`), in the
+ * browser as it is served (`fetchCity`).
  *
  * @param network - The network, as written: its shape sound; a reference to nothing names nothing here.
  * @returns The city.

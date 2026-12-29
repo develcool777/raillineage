@@ -1,6 +1,6 @@
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { LineId } from '@raillineage/parser/network.types';
-import { asCity, lineId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, segmentId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { atZoom, byZoom, colorsAsDrawn, highlightedOpacity, highlightedWidth, offsetFor, resolveLine, sideBySideOffset } from '../../../src/layers/style.utils';
@@ -78,9 +78,9 @@ describe('LineStyleUtils', () => {
   describe('offsetFor', () => {
     test('puts lines side by side about the middle, in the direction of travel', () => {
       const playback = playbackOf(asCity(tinyNetwork()));
-      const segment = playback.facts.trackOf(0);
+      const segment = playback.facts.trackOf(segmentId('a', 'b'));
       const lines = ['red', 'blue', 'green'].map(lineId);
-      const sideBySide = new Map([[segment.index, lines]]);
+      const sideBySide = new Map([[segment.id, lines]]);
       expect(lines.map(line => offsetFor(sideBySide, segment, line))).toEqual([-1, 0, 1].map(slot => slot * segment.travel));
       expect(offsetFor(new Map(), segment, lineId('red'))).toBe(0);
     });

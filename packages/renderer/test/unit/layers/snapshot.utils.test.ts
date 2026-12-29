@@ -1,6 +1,6 @@
 import type { Scene, SceneStation } from '@raillineage/engine/scene.types';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { asCity, lineId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, segmentId, stationId } from '@raillineage/parser/testing/ids';
 import { fromEntriesOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
@@ -34,7 +34,7 @@ describe('NetworkSnapshotUtils', () => {
     const playback = playbackOf(asCity(tinyNetwork()));
     const { facts } = playback;
     const state = renderStateOf(playback);
-    const [aToB, bToC, cToD] = [0, 1, 2].map(facts.trackOf);
+    const [aToB, bToC, cToD] = [segmentId('a', 'b'), segmentId('b', 'c'), segmentId('c', 'd')].map(facts.trackOf);
     /**
      * A scene made features of, as a frame makes them.
      *
@@ -47,11 +47,11 @@ describe('NetworkSnapshotUtils', () => {
 
     test('draws each line on its segment in its colour, tagged with its line, side by side where the scene puts lines together', () => {
       const snapshot = featuresOf({
-        sideBySide: new Map([[bToC!.index, [lineId('red'), lineId('blue')]]]),
+        sideBySide: new Map([[bToC!.id, [lineId('red'), lineId('blue')]]]),
         track: [
-          { segment: aToB!.index, line: { id: lineId('red') }, state: 'open' },
-          { segment: bToC!.index, line: { id: lineId('red') }, state: 'open' },
-          { segment: bToC!.index, line: { id: lineId('blue') }, state: 'open' },
+          { segment: aToB!.id, line: { id: lineId('red') }, state: 'open' },
+          { segment: bToC!.id, line: { id: lineId('red') }, state: 'open' },
+          { segment: bToC!.id, line: { id: lineId('blue') }, state: 'open' },
         ],
       });
       expect(snapshot.lines.features.map(({ geometry, properties }) => [geometry.coordinates, properties.line, properties.color, properties.offset])).toEqual([
@@ -59,16 +59,16 @@ describe('NetworkSnapshotUtils', () => {
         [bToC!.coordinates, 'red', '#ff0000', -bToC!.travel / 2],
         [bToC!.coordinates, 'blue', '#0000ff', bToC!.travel / 2],
       ]);
-      expect(snapshot.sideBySide.get(bToC!.index)).toEqual(['red', 'blue']);
+      expect(snapshot.sideBySide.get(bToC!.id)).toEqual(['red', 'blue']);
     });
 
     test("draws a plan's track dashed apart from built track, track away for a spell in its place, and track gone grey, alone on its segment", () => {
       const snapshot = featuresOf({
-        sideBySide: new Map([[bToC!.index, [lineId('red'), lineId('blue')]]]),
+        sideBySide: new Map([[bToC!.id, [lineId('red'), lineId('blue')]]]),
         track: [
-          { segment: aToB!.index, line: { id: lineId('red') }, state: 'planned' },
-          { segment: bToC!.index, line: { id: lineId('blue') }, state: 'paused' },
-          { segment: cToD!.index, line: { id: lineId('green') }, state: 'gone' },
+          { segment: aToB!.id, line: { id: lineId('red') }, state: 'planned' },
+          { segment: bToC!.id, line: { id: lineId('blue') }, state: 'paused' },
+          { segment: cToD!.id, line: { id: lineId('green') }, state: 'gone' },
         ],
       });
       const drawn = (features: typeof snapshot.lines.features) =>
@@ -84,7 +84,7 @@ describe('NetworkSnapshotUtils', () => {
     test('blends a line becoming its own from the colour it was drawn in, as far as the change has got, its track and its stations alike', () => {
       const pink = { id: lineId('pink'), previousId: lineId('red') };
       const scene = {
-        track: [{ segment: aToB!.index, line: pink, state: 'open' as const }],
+        track: [{ segment: aToB!.id, line: pink, state: 'open' as const }],
         stations: new Map([[stationId('a'), { ...servedBy([]), lines: [pink] }]]),
       };
       const colours = (blend: number | null) => {

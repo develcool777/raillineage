@@ -53,7 +53,7 @@ export class Growths {
   public retreatOf(step: CloseStep | SuspendStep): Growth {
     const known = this.known.get(step);
     if (known) return known;
-    const segments = [...new Map(step.lineSegments.map(({ segment }) => [segment.index, segment])).values()];
+    const segments = [...new Set(step.lineSegments.map(({ segment }) => segment))];
     const planned = this.planned(step, segments, step.index + 1);
     // While its closing step plays, a line still calls where it called.
     const growth = this.calledAtOnly(planned, step.lineSegments, step.index);

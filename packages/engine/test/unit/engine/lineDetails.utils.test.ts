@@ -161,8 +161,8 @@ describe('LineDetailsUtils', () => {
       const hops = lineHops(index, timeline, lineId('red'), on(1915));
       expect(hops.has(stationId('c'))).toBe(false);
       expect(hops.get(stationId('b'))?.map(({ to, segments }) => [to, segments])).toEqual([
-        ['a', [0]],
-        ['d', [1, 2]],
+        ['a', ['a~b']],
+        ['d', ['b~c', 'c~d']],
       ]);
       expect(hops.get(stationId('b'))?.[1]?.km).toBeCloseTo(2, 1);
     });

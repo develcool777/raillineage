@@ -1,5 +1,5 @@
 import type { StationId } from '@raillineage/parser/network.types';
-import { asCity, lineId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, segmentId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import type { LineSegment, TrackSegment } from '../../../src/engine/engine.types';
 import { engineOf } from '../../../src/engine/engine.utils';
@@ -10,14 +10,13 @@ import { factsOf } from '../../support/facts.utils';
 /**
  * A segment of a made-up stretch, as long as given: growth reads only its ends and length.
  *
- * @param index - Its id.
  * @param stationA - One end.
  * @param stationB - The other.
  * @param lengthKm - Its length.
  * @returns The segment.
  */
-const track = (index: number, stationA: StationId, stationB: StationId, lengthKm: number): TrackSegment => ({
-  index,
+const track = (stationA: StationId, stationB: StationId, lengthKm: number): TrackSegment => ({
+  id: segmentId(stationA, stationB),
   stationA,
   stationB,
   coordinates: [],
@@ -63,7 +62,7 @@ describe('TimelineUtils', () => {
 
     test('grows an extension out of its own line, though its other end meets another line nearer the centre', () => {
       // West on the line extended, East on another line only; the centre by East.
-      const segments = [track(0, stationId('west'), stationId('middle'), 1), track(1, stationId('middle'), stationId('east'), 1)];
+      const segments = [track(stationId('west'), stationId('middle'), 1), track(stationId('middle'), stationId('east'), 1)];
       const placeOf = (station: string): [number, number] => [{ west: 0, middle: 1, east: 2 }[station] ?? 0, 0];
       const growth = planGrowth(segments, new Set([stationId('west'), stationId('east')]), placeOf, [2, 0], new Set([stationId('west')]));
       expect(growth.reach.map(reached => reached.station)).toEqual(['west', 'middle', 'east']);
@@ -71,7 +70,7 @@ describe('TimelineUtils', () => {
 
     test('grows one way between two stations already on the map, from the one nearer the centre', () => {
       // A gap filled: West and East on the map, Middle new between them; the centre by East.
-      const segments = [track(0, stationId('west'), stationId('middle'), 1), track(1, stationId('middle'), stationId('east'), 1)];
+      const segments = [track(stationId('west'), stationId('middle'), 1), track(stationId('middle'), stationId('east'), 1)];
       const placeOf = (station: string): [number, number] => [{ west: 0, middle: 1, east: 2 }[station] ?? 0, 0];
       const growth = planGrowth(segments, new Set([stationId('west'), stationId('east')]), placeOf, [2, 0]);
       expect(growth.reach.map(reached => reached.station)).toEqual(['east', 'middle', 'west']);
@@ -83,7 +82,7 @@ describe('TimelineUtils', () => {
     });
 
     test('grows a new line crossing the network from its end nearer the centre, through the station they share, not out of it', () => {
-      const segments = [track(0, stationId('north'), stationId('cross'), 1), track(1, stationId('cross'), stationId('south'), 1)];
+      const segments = [track(stationId('north'), stationId('cross'), 1), track(stationId('cross'), stationId('south'), 1)];
       const placeOf = (station: string): [number, number] => [0, { north: 2, cross: 1, south: 0 }[station] ?? 0];
       const growth = planGrowth(segments, new Set([stationId('cross')]), placeOf, [0, 0]);
       expect(growth.reach.map(reached => [reached.station, reached.isNew])).toEqual([
@@ -96,9 +95,9 @@ describe('TimelineUtils', () => {
     test('grows a fork from its one start, its branches side by side, each segment from its nearer end', () => {
       // Out of O, on the map: Near 1 km, then Far 1 km on and Beyond 3 km on, each listed from its far end.
       const segments = [
-        track(0, stationId('o'), stationId('near'), 1),
-        track(1, stationId('far'), stationId('near'), 1),
-        track(2, stationId('beyond'), stationId('near'), 3),
+        track(stationId('o'), stationId('near'), 1),
+        track(stationId('far'), stationId('near'), 1),
+        track(stationId('beyond'), stationId('near'), 3),
       ];
       const growth = planGrowth(segments, new Set([stationId('o')]), () => [0, 0], [0, 0]);
       expect(growth.reach).toEqual([
@@ -117,7 +116,7 @@ describe('TimelineUtils', () => {
 
     test('grows a loop out of its own line, though another line meets it nearer the centre', () => {
       // O on the loop's own line; P on another, at the centre.
-      const segments = [track(0, stationId('o'), stationId('p'), 1), track(1, stationId('p'), stationId('q'), 2), track(2, stationId('q'), stationId('o'), 2)];
+      const segments = [track(stationId('o'), stationId('p'), 1), track(stationId('p'), stationId('q'), 2), track(stationId('q'), stationId('o'), 2)];
       const placeOf = (station: string): [number, number] => [{ p: 0, o: 1, q: 2 }[station] ?? 0, 0];
       const growth = planGrowth(segments, new Set([stationId('o'), stationId('p')]), placeOf, [0, 0], new Set([stationId('o')]));
       expect(growth.reach.map(reached => reached.station)).toEqual(['o', 'p', 'q']);
@@ -125,7 +124,7 @@ describe('TimelineUtils', () => {
 
     test('grows a loop, which has no end, from its station on the map, each way round by the shorter', () => {
       // O on the map; P 1 km one way, Q 2 km the other, P–Q 2 km.
-      const segments = [track(0, stationId('o'), stationId('p'), 1), track(1, stationId('p'), stationId('q'), 2), track(2, stationId('q'), stationId('o'), 2)];
+      const segments = [track(stationId('o'), stationId('p'), 1), track(stationId('p'), stationId('q'), 2), track(stationId('q'), stationId('o'), 2)];
       const growth = planGrowth(segments, new Set([stationId('o')]), () => [0, 0], [0, 0]);
       expect(growth.reach.map(reached => [reached.station, reached.km])).toEqual([
         ['o', 0],
@@ -145,9 +144,9 @@ describe('TimelineUtils', () => {
     test('opens a fork as the longest way from its start, then each branch from where it leaves', () => {
       // Out of O, on the map: Near 1 km, then Far 1 km on and Beyond 3 km on.
       const fork = [
-        track(0, stationId('o'), stationId('near'), 1),
-        track(1, stationId('far'), stationId('near'), 1),
-        track(2, stationId('beyond'), stationId('near'), 3),
+        track(stationId('o'), stationId('near'), 1),
+        track(stationId('far'), stationId('near'), 1),
+        track(stationId('beyond'), stationId('near'), 3),
       ].map(onLine);
       const parts = forkedParts(fork, new Set([stationId('o')]), () => [0, 0], [0, 0]);
       expect(parts).toEqual([[fork[0], fork[2]], [fork[1]]]);
@@ -156,21 +155,19 @@ describe('TimelineUtils', () => {
     test('opens two branches leaving the way at one station apart, each grown from it', () => {
       // Out of O, on the map, through Hub, 1 km on, to Far, 5 km on; at Hub, 2 km one way to Left, 3 km the other to Right.
       const cross = [
-        track(0, stationId('o'), stationId('hub'), 1),
-        track(1, stationId('hub'), stationId('far'), 5),
-        track(2, stationId('hub'), stationId('left'), 2),
-        track(3, stationId('hub'), stationId('right'), 3),
+        track(stationId('o'), stationId('hub'), 1),
+        track(stationId('hub'), stationId('far'), 5),
+        track(stationId('hub'), stationId('left'), 2),
+        track(stationId('hub'), stationId('right'), 3),
       ].map(onLine);
       const parts = forkedParts(cross, new Set([stationId('o')]), () => [0, 0], [0, 0]);
       expect(parts).toEqual([[cross[0], cross[1]], [cross[2]], [cross[3]]]);
     });
 
     test('keeps a stretch with no fork, and a loop, which joins its way twice, in one part', () => {
-      const line = [track(0, stationId('o'), stationId('p'), 1), track(1, stationId('p'), stationId('q'), 1)].map(onLine);
+      const line = [track(stationId('o'), stationId('p'), 1), track(stationId('p'), stationId('q'), 1)].map(onLine);
       expect(forkedParts(line, new Set([stationId('o')]), () => [0, 0], [0, 0])).toEqual([line]);
-      const loop = [track(0, stationId('o'), stationId('p'), 1), track(1, stationId('p'), stationId('q'), 2), track(2, stationId('q'), stationId('o'), 2)].map(
-        onLine,
-      );
+      const loop = [track(stationId('o'), stationId('p'), 1), track(stationId('p'), stationId('q'), 2), track(stationId('q'), stationId('o'), 2)].map(onLine);
       expect(forkedParts(loop, new Set([stationId('o')]), () => [0, 0], [0, 0])).toHaveLength(1);
     });
   });

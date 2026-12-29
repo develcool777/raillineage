@@ -57,8 +57,8 @@ describe('changeOnMap.utils', () => {
       stationChanges: [],
       stretch: {
         segments: [
-          { segment: 1, fromStationA: true, startKm: 0, lines: ['red'] },
-          { segment: 2, fromStationA: true, startKm: expect.closeTo(1, 1), lines: ['red'] },
+          { segment: 'b~c', fromStationA: true, startKm: 0, lines: ['red'] },
+          { segment: 'c~d', fromStationA: true, startKm: expect.closeTo(1, 1), lines: ['red'] },
         ],
         totalKm: expect.closeTo(2, 1),
         // C opens on red only in 1920: the front runs through it.
@@ -67,7 +67,7 @@ describe('changeOnMap.utils', () => {
           { station: 'c', km: expect.closeTo(1, 1), stop: false, lines: [] },
           { station: 'd', km: expect.closeTo(2, 1), stop: true, lines: ['red'] },
         ],
-        path: [{ segment: 1 }, { segment: 2 }],
+        path: [{ segment: 'b~c' }, { segment: 'c~d' }],
         planned: false,
         // D changes to A, on the map since 1900.
         transfers: [['d', 'a']],
@@ -78,7 +78,7 @@ describe('changeOnMap.utils', () => {
   test('names the lines as drawn, each once: a line drawn as another adds none of its own', () => {
     // Pink opens A – B with red, drawn as red until 1990.
     expect(changeOn(factsOf(asCity(tinyNetwork())), '1900-01-01', 'open')).toMatchObject({
-      stretch: { segments: [{ segment: 0, lines: ['red'] }], stations: [{ lines: ['red'] }, { lines: ['red'] }] },
+      stretch: { segments: [{ segment: 'a~b', lines: ['red'] }], stations: [{ lines: ['red'] }, { lines: ['red'] }] },
     });
   });
 
@@ -96,7 +96,7 @@ describe('changeOnMap.utils', () => {
       ],
     });
     expect(changeOn(factsOf(asCity(network)), '1910-01-01', 'open')).toMatchObject({
-      stretch: { segments: [{ segment: 1 }, { segment: 2 }, { segment: 3 }], path: [{ segment: 1 }, { segment: 2 }] },
+      stretch: { segments: [{ segment: 'b~c' }, { segment: 'c~d' }, { segment: 'b~d' }], path: [{ segment: 'b~c' }, { segment: 'c~d' }] },
     });
   });
 
@@ -113,12 +113,12 @@ describe('changeOnMap.utils', () => {
     expect(changeOn(factsOf(asCity(withBlueToE())), '1951-01-01', 'close')).toMatchObject({
       kind: 'close',
       stretch: {
-        segments: [{ segment: 3, fromStationA: true, startKm: 0, lines: ['blue'] }],
+        segments: [{ segment: 'd~e', fromStationA: true, startKm: 0, lines: ['blue'] }],
         stations: [
           { station: 'd', km: 0, stop: false, lines: ['blue'] },
           { station: 'e', km: expect.closeTo(1, 1), stop: true, lines: ['blue'] },
         ],
-        path: [{ segment: 3 }],
+        path: [{ segment: 'd~e' }],
         transfers: [],
       },
     });
@@ -175,6 +175,6 @@ describe('changeOnMap.utils', () => {
     // Pink reaches C – D only in 2000, after it took its own colour.
     const network = tinyNetwork();
     network.segments[2]!.lines[lineId('pink')] = { open: '2000-01-01' };
-    expect(changeOn(factsOf(asCity(network)), '1990-01-01', 'identity')).toMatchObject({ kind: 'identity', track: [0] });
+    expect(changeOn(factsOf(asCity(network)), '1990-01-01', 'identity')).toMatchObject({ kind: 'identity', track: ['a~b'] });
   });
 });

@@ -2,7 +2,7 @@ import type { ChangeOnMap } from '@raillineage/engine/changeOnMap.types';
 import type { StationChange } from '@raillineage/engine/facts.types';
 import { awayWithNoReturn, tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { Network, StationId } from '@raillineage/parser/network.types';
-import { asCity, lineId, planId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, planId, segmentId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';
@@ -153,7 +153,10 @@ describe('StepAnimation, opening a stretch', () => {
     expect([drawn.lines.features.length, drawn.growing.features]).toEqual([2, []]);
     expect(drawn.heads.features).toEqual([]);
     expect(drawn.highlight).toBe(0.75);
-    expect(animation.cameraPoints()).toEqual([...playback.facts.trackOf(1).coordinates, ...playback.facts.trackOf(2).coordinates]);
+    expect(animation.cameraPoints()).toEqual([
+      ...playback.facts.trackOf(segmentId('b', 'c')).coordinates,
+      ...playback.facts.trackOf(segmentId('c', 'd')).coordinates,
+    ]);
   });
 
   test('runs through a station that opens later at full pace, and waits at the one it opens, the camera there with it', () => {
@@ -454,13 +457,13 @@ describe('StepAnimation, lines taking their own colour', () => {
     network.segments[2]!.lines[lineId('pink')] = { open: '2000-01-01' };
     const { animation, playback } = stepAfter(network, '1989-01-01');
     expect(animation.change.kind).toBe('identity');
-    expect(animation.cameraPoints()).toEqual(playback.facts.trackOf(0).coordinates);
+    expect(animation.cameraPoints()).toEqual(playback.facts.trackOf(segmentId('a', 'b')).coordinates);
   });
 
   test('frames the line taking its own identity, and draws nothing of its own: the blend is in the network under it', () => {
     const { animation, draw, playback } = stepAfter(tinyNetwork(), '1989-01-01');
     expect(animation.change.kind).toBe('identity');
-    expect(animation.cameraPoints()).toEqual(playback.facts.trackOf(0).coordinates);
+    expect(animation.cameraPoints()).toEqual(playback.facts.trackOf(segmentId('a', 'b')).coordinates);
     const drawing = draw(0.5);
     expect([
       drawing.lines.features,

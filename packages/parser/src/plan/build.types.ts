@@ -1,11 +1,11 @@
 import type { City, CitySegment } from '../format/city.types';
-import type { LineId, StationId } from '../format/network.types';
+import type { LineId, SegmentId, StationId } from '../format/network.types';
 
 /** What one section of a plan builds. */
 export type BuiltSection = {
   line: LineId;
-  /** The segments the line runs over from this section on, by position in the built city's `segments`. */
-  segments: number[];
+  /** The segments the line runs over from this section on, by id (`CitySegment.id`). */
+  segments: SegmentId[];
   /** New stations it stands on track the line already ran over: they open on the line with it. */
   infills: StationId[];
 };

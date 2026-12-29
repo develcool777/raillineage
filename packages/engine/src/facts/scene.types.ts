@@ -1,4 +1,4 @@
-import type { LineId, StationId } from '@raillineage/parser/network.types';
+import type { LineId, SegmentId, StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { StationStatus } from './facts.types';
 
@@ -35,7 +35,7 @@ export type TrackState = 'open' | 'planned' | 'paused' | 'gone';
  */
 export type SceneTrack = {
   /** The segment's id. */
-  segment: number;
+  segment: SegmentId;
   /** The line, as drawn; for track gone, the first line gone from it. */
   line: LineIdentity;
   state: TrackState;
@@ -99,7 +99,7 @@ export type Scene = {
    * those away for a spell, whose track keeps its place, and those the change playing brings, which
    * the rest make room for.
    */
-  sideBySide: ReadonlyMap<number, readonly LineId[]>;
+  sideBySide: ReadonlyMap<SegmentId, readonly LineId[]>;
   /** Each line's track on each segment, in the network's order, and track gone after. */
   track: readonly SceneTrack[];
   /** The stations on the map: those served, in the order the network's track reaches them, then those out of service. */

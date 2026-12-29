@@ -1,4 +1,4 @@
-import { lineId, stationId } from '@raillineage/parser/testing/ids';
+import { lineId, segmentId, stationId } from '@raillineage/parser/testing/ids';
 import type { TrackSegment } from '../../../src/engine/engine.types';
 import type { TrainRun } from '../../../src/trains/trains.types';
 
@@ -6,15 +6,15 @@ import type { TrainRun } from '../../../src/trains/trains.types';
 const ONE_TRACK: TrackSegment['tracks'] = [];
 
 /**
- * A stretch of track, as trains run on it.
+ * A stretch of track, as trains run on it: from station `s<place>` to the next, its id theirs.
  *
- * @param index - Its place among the network's.
+ * @param place - Which of the network's it is.
  * @param lengthKm - How long it is.
  * @param tracks - Its lines on each track, where they do not share one.
  * @returns The stretch.
  */
-export const trackOf = (index: number, lengthKm: number, tracks: TrackSegment['tracks'] = ONE_TRACK): TrackSegment =>
-  ({ index, lengthKm, tracks }) as TrackSegment;
+export const trackOf = (place: number, lengthKm: number, tracks: TrackSegment['tracks'] = ONE_TRACK): TrackSegment =>
+  ({ id: segmentId(`s${place}`, `s${place + 1}`), lengthKm, tracks }) as TrackSegment;
 
 /**
  * A metro route along stretches of track, each way along them, stopping at each end.

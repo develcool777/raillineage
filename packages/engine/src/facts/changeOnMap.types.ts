@@ -1,4 +1,4 @@
-import type { LineId, StationId } from '@raillineage/parser/network.types';
+import type { LineId, SegmentId, StationId } from '@raillineage/parser/network.types';
 import type { StationChange } from './facts.types';
 
 // A change as the map plays it, in facts: what it opens, closes or changes, by id, and how its front runs
@@ -7,7 +7,7 @@ import type { StationChange } from './facts.types';
 /** One segment of a stretch as its front runs it: from which of its ends, how far the front has run as it gets there, and the lines on it. */
 export type StretchSegment = {
   /** The segment's id. */
-  segment: number;
+  segment: SegmentId;
   /** The front runs it from its station A to its station B; else from B to A. */
   fromStationA: boolean;
   /** How far the front has run when it gets to the segment, km. */
@@ -76,5 +76,5 @@ export type ChangeOnMap = ChangeOnMapBase &
     | { kind: 'infill' | 'stationResume'; station: StationId; lines: readonly LineId[] }
     | { kind: 'stationClose' | 'stationSuspend'; station: StationId; staysServed: boolean }
     | { kind: 'rename'; station: StationId }
-    | { kind: 'identity'; track: readonly number[] }
+    | { kind: 'identity'; track: readonly SegmentId[] }
   );
