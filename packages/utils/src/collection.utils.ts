@@ -25,6 +25,26 @@ export const pairsOf = <Item>(list: readonly Item[]): [Item, Item][] => {
 };
 
 /**
+ * How many of a list's items, from its first, a condition holds for: the list so ordered that it holds
+ * for a first run of them and for none after, which is found by halves, never item by item.
+ *
+ * @param list - The list, so ordered.
+ * @param holds - The condition.
+ * @returns How many it holds for.
+ */
+export const countWhile = <Item>(list: readonly Item[], holds: (item: Item) => boolean): number => {
+  let low = 0;
+  let high = list.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    // Within bounds: low <= middle < high <= list.length.
+    if (holds(list[middle]!)) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+};
+
+/**
  * A sort's comparisons, in order of weight: the first that tells two apart decides, as `a - b || …`
  * would, but with each a number compared, never one taken for true or false.
  *

@@ -101,6 +101,21 @@ const IMPURE = {
 };
 
 /**
+ * What the map's planning takes, which runs and is tested anywhere: nothing of MapLibre, its types
+ * neither; and at run time only its own modules and the packages beneath the map, never the drawing.
+ * The map's types are erased, so it may take those.
+ */
+const PLANNING_ALONE = [
+  { group: ['maplibre-gl', 'maplibre-gl/*'], message: "The map's planning runs anywhere: nothing of MapLibre, its types neither." },
+  {
+    regex: String.raw`^\.\./`,
+    allowTypeImports: true,
+    message:
+      "The map's planning runs anywhere: at run time it takes only its own modules and the packages beneath the map, never the map's drawing; its types it may.",
+  },
+];
+
+/**
  * The video package's modules the video page runs as well as the recorder: they take nothing of Node's,
  * which the browser has none of (Vite leaves a stub there that throws the moment the page starts).
  */
@@ -226,6 +241,12 @@ export const importsConfig = [
     files: ['packages/*/src/**/*.utils.ts', 'web/src/**/*.utils.ts'],
     plugins: { house },
     rules: { 'house/pure-utils': ['error', { patterns: [IMPURE] }] },
+  },
+  // The map's planning, its schedule and its growth, works out a play before anything draws it, so it runs and is tested anywhere.
+  {
+    files: ['packages/map/src/planning/**/*.ts'],
+    plugins: { house },
+    rules: { 'house/planning-imports': ['error', { patterns: PLANNING_ALONE }] },
   },
   // The pages run in the browser: what they take of the video package and the parser at run time, and
   // what that takes, takes nothing of Node's.

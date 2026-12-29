@@ -1,71 +1,72 @@
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { ChangeInfo, Playhead } from '@raillineage/engine/facts.types';
 import { YEAR_MS } from '@raillineage/utils/date.utils';
-import { clamp } from '@raillineage/utils/number.utils';
 import { required } from '@raillineage/utils/required.utils';
+import { Schedule } from '../planning/schedule.service';
+import type { Phase, PlayPoint } from '../planning/schedule.types';
 import { UNTOUCHED_BASE } from '../steps/animation.constants';
-import type { BaseNetwork, Phase } from '../steps/animation.types';
-import { CAMERA_PRE_SECONDS, FAST_YEARS_PER_SECOND, SLOW_YEARS_PER_SECOND } from './player.constants';
-import type { ActivePlayback, AnimationFactory, PlayerEvent, PlayerSettings, ShownAt } from './player.types';
+import { StepAnimation } from '../steps/animation.service';
+import type { BaseNetwork } from '../steps/animation.types';
+import type { ActivePlayback, PlayerEvent, PlayerSettings, ShownAt } from './player.types';
 
 /**
- * Plays a network's history, its facts' changes (`NetworkFacts.changes`): the clock runs between dates,
- * stops on a date, and plays that date's changes one by one, each a step through its phases. A plan's
- * changes have no date: once the clock reaches the end, they play one after another while it stands
- * there. Knows nothing of the map: it moves by its commands and `tick`, and reports what happened as
+ * Plays a network's history, its facts' changes (`NetworkFacts.changes`), as its schedule times it: the
+ * clock runs between dates, stops on a date, and plays that date's changes one after another, each a
+ * step through its phases. A plan's changes have no date: once the clock reaches the end, they play one
+ * after another while it stands there. It is a time along the schedule, seconds at 1×, and everything
+ * it says is the schedule's at that time, however it got there: `tick` moves it on, at the speed the
+ * props say, its commands move it anywhere. Knows nothing of the map, and reports what it went past as
  * events. Its state is read through getters, changed only by its commands.
  */
 export class Player {
-  /** The clock, as a UTC timestamp. */
+  /** Where it is, seconds at 1× into the play. */
   private time: number;
-  /** Steps that have happened. */
-  private stepsDone: number;
-  /** Whether the clock and steps advance on `tick`. */
+  /** Whether the time moves on with `tick`. */
   private running = false;
-  /** The step playing now, if any. */
+  /** When each change plays, as the map is seen. */
+  private schedule: Schedule;
+  /** What is at the time: the changes done, the clock, the change playing. */
+  private point: PlayPoint;
+  /** The step playing now, if any, its animation made once as it starts. */
   private current: ActivePlayback | null = null;
   /** Today: where a player starts, until it is told otherwise. */
   public readonly today: number;
   /** Where the clock ends: today, or a dated step after it. Planned steps play here. */
   public readonly end: number;
+  /** The network: where in its history it can be, its changes, each as it plays on the map, and where everything is. */
+  private readonly facts: NetworkFacts;
   /** The changes to play, in the order they play. */
   private readonly changes: readonly ChangeInfo[];
-  /** Where in the history it can be, and the dates its changes play on. */
-  private readonly playheads: NetworkFacts['playheads'];
-  /** Builds each step's animation as it starts. */
-  private readonly createAnimation: AnimationFactory;
   /** How it is set: the map's props, read each time, never kept. */
   private readonly settings: () => PlayerSettings;
 
   /**
-   * @param facts - The network's facts: its range, where in its history the map can be, and its changes.
-   * @param createAnimation - Builds each change's animation as it starts.
+   * @param facts - The network's facts.
    * @param settings - The map's props, read each time.
    */
-  public constructor(facts: Pick<NetworkFacts, 'range' | 'playheads' | 'changes'>, createAnimation: AnimationFactory, settings: () => PlayerSettings) {
-    const { range, playheads } = facts;
+  public constructor(facts: NetworkFacts, settings: () => PlayerSettings) {
+    this.facts = facts;
     this.changes = facts.changes();
-    this.playheads = playheads;
-    this.today = range.today;
-    this.end = range.end;
-    this.createAnimation = createAnimation;
+    this.today = facts.range.today;
+    this.end = facts.range.end;
     this.settings = settings;
-    const opening = playheads.today();
-    this.time = opening.time;
-    this.stepsDone = opening.cursor;
+    this.schedule = new Schedule(facts, settings().viewMode);
+    // Today, nothing drawn: between two changes, none playing.
+    this.time = this.schedule.timeOf(facts.playheads.today());
+    this.point = this.schedule.pointAt(this.time);
   }
 
   /** The clock, as a UTC timestamp. */
   public get clock(): number {
-    return this.time;
+    return this.point.clock;
   }
 
   /** Steps that have happened. */
   public get cursor(): number {
-    return this.stepsDone;
+    return this.point.cursor;
   }
 
-  /** Whether the clock and steps advance on `tick`. */
+  /** Whether the time moves on with `tick`. */
   public get playing(): boolean {
     return this.running;
   }
@@ -82,22 +83,22 @@ export class Player {
 
   /** The change after those done: the one playing, if one is, else the one it plays next; `null` once every one has played. */
   public get next(): ChangeInfo | null {
-    return this.changes[this.stepsDone] ?? null;
+    return this.changes[this.point.cursor] ?? null;
   }
 
   /** Where it is: the changes done, the clock, and how far the next change has been drawn. */
   public get playhead(): Playhead {
-    return { cursor: this.stepsDone, time: this.time, progress: this.progress };
+    return { cursor: this.point.cursor, time: this.point.clock, progress: this.progress };
   }
 
   /** Whether the step playing is on the map: once the camera has got there, it draws, then holds. */
   public get drawing(): boolean {
-    return this.current !== null && this.phase !== 'pre';
+    return this.phase === 'draw' || this.phase === 'hold';
   }
 
   /** Where the map is, as its stations are named: the steps done, and the one playing once it is on the map (`drawing`), and the clock. */
   public get shownAt(): ShownAt {
-    return { cursor: this.drawing ? this.stepsDone + 1 : this.stepsDone, time: this.time };
+    return { cursor: this.drawing ? this.cursor + 1 : this.cursor, time: this.clock };
   }
 
   /**
@@ -105,54 +106,54 @@ export class Player {
    * a planned change about to draw, which no playhead tells.
    */
   public get inPlan(): boolean {
-    return this.playheads.inPlan(this.playhead) || this.current?.change.time === null;
+    return this.facts.playheads.inPlan(this.playhead) || this.current?.change.time === null;
   }
 
   /** The active step's phase, or `null` between steps. */
   public get phase(): Phase | null {
-    const active = this.current;
-    if (!active) return null;
-    if (active.elapsed < active.preSeconds) return 'pre';
-    return active.elapsed < active.preSeconds + active.animation.drawSeconds ? 'draw' : 'hold';
+    return this.point.step?.phase ?? null;
   }
 
   /** How far through its drawing time the active change is, linear: 0 during `pre`, 1 during `hold`. Each kind of step eases it as it draws. */
   public get progress(): number {
-    const active = this.current;
-    return active ? clamp((active.elapsed - active.preSeconds) / active.animation.drawSeconds, 0, 1) : 0;
+    return this.point.step?.progress ?? 0;
   }
 
   /** How far the active step's highlight has faded: 0 → 1 over `hold`. */
   public get holdProgress(): number {
-    const active = this.current;
-    return active ? clamp((active.elapsed - active.preSeconds - active.animation.drawSeconds) / active.animation.holdSeconds, 0, 1) : 0;
+    return this.point.step?.holdProgress ?? 0;
   }
 
   /** What the change playing asks of the network under it, at the phase it is in; between changes, nothing. */
   public get base(): BaseNetwork {
-    const active = this.current;
-    return active ? active.animation.baseAt(this.phase ?? 'pre', this.progress) : UNTOUCHED_BASE;
+    const { step } = this.point;
+    return this.current && step ? this.current.animation.baseAt(step.phase, step.progress) : UNTOUCHED_BASE;
   }
 
   /**
-   * Sets how long the step playing waits before it draws, once the camera has said how long its move takes.
+   * Waits, before the step playing draws, for the camera's move to it, once the camera has said how
+   * long the move takes: from now, when it sets off, however far into the step that is. Every change
+   * after it plays as much later.
    *
-   * @param seconds - The wait, at 1×.
+   * @param seconds - The move, at 1×.
    */
   public retimeLeadIn(seconds: number): void {
-    if (this.current) this.current.preSeconds = seconds;
+    const { step, elapsed } = this.point;
+    if (!step) return;
+    this.schedule.setLeadIn(step.index, elapsed + seconds);
+    this.place();
   }
 
   /**
-   * Builds the change playing again, as the map is now seen (another view draws it at another pace), as
-   * far through each phase as it was: the playhead stays where it is.
+   * Times the play again as the map is now seen (another view grows a stretch at another pace), as far
+   * through the change playing's phase, or the clock's run, as it was: the playhead stays where it is.
    */
   public rebuild(): void {
-    const active = this.current;
-    if (!active) return;
-    const [phase, fraction] = [this.phase ?? 'pre', this.phaseProgress];
-    const animation = this.createAnimation(active.change);
-    this.current = { ...active, animation, elapsed: this.elapsedAt(animation, active.preSeconds, phase, fraction) };
+    const { viewMode } = this.settings();
+    if (viewMode === this.schedule.view) return;
+    this.schedule = this.schedule.seen(viewMode);
+    this.time = this.schedule.timeAt(this.point);
+    this.place();
   }
 
   /**
@@ -163,7 +164,7 @@ export class Player {
    */
   public play(from?: Playhead): void {
     if (from) this.seek(from);
-    else if (this.next === null && this.time >= this.end) this.seek(this.playheads.start());
+    else if (this.time >= this.schedule.length) this.seek(this.facts.playheads.start());
     this.running = true;
   }
 
@@ -177,20 +178,13 @@ export class Player {
    * stays paused (at the end, where everything has played, playing ends on the next frame). The cursor
    * is held to the history and the clock to its change's years: from the last change done's date
    * (history's start for none) to the next one's (the end for a plan's). A change drawn in part stands
-   * on its date, drawn so far, as playing left it.
+   * on its date, past the camera's lead-in, drawn so far, as playing left it.
    *
    * @param to - Where to.
    */
   public seek(to: Playhead): void {
-    const { cursor, time, progress } = this.playheads.hold(to);
-    this.stepsDone = cursor;
-    this.time = time;
-    this.current = null;
-    const { next } = this;
-    if (!next || progress === 0) return;
-    const animation = this.createAnimation(next);
-    // Past the camera's beat, as far through drawing as it was: a step drawn whole holds.
-    this.current = { change: next, animation, elapsed: this.elapsedAt(animation, CAMERA_PRE_SECONDS, 'draw', progress), preSeconds: CAMERA_PRE_SECONDS };
+    this.time = this.schedule.timeOf(to);
+    this.place();
   }
 
   /**
@@ -199,115 +193,73 @@ export class Player {
    * @param direction - Back (-1) or on (1).
    */
   public stepYear(direction: -1 | 1): void {
-    this.seek(this.playheads.on(this.time + direction * YEAR_MS));
+    this.seek(this.facts.playheads.on(this.clock + direction * YEAR_MS));
   }
 
   /** To just before the change before the one playing (or last played): it plays again if playing. */
   public previousChange(): void {
-    const current = this.current?.change.index ?? this.stepsDone - 1;
-    this.seek(this.playheads.before(Math.max(current - 1, 0)));
+    const current = this.current?.change.index ?? this.cursor - 1;
+    this.seek(this.facts.playheads.before(Math.max(current - 1, 0)));
   }
 
   /**
-   * Advances playback.
+   * Moves on while playing, at the speed the props say.
    *
    * @param seconds - Real seconds since the last tick.
-   * @returns What happened.
+   * @returns What it went past.
    */
   public tick(seconds: number): PlayerEvent[] {
-    if (!this.running) return [];
-    const events: PlayerEvent[] = [];
-    if (this.current) {
-      this.current.elapsed += seconds * this.speed;
-      const { preSeconds, animation } = this.current;
-      if (this.current.elapsed >= preSeconds + animation.drawSeconds + animation.holdSeconds) this.finishStep(events);
-      return events;
-    }
-    this.advanceClock(seconds, events);
-    return events;
+    return this.running ? this.moveTo(this.time + seconds * this.speed) : [];
   }
 
   /**
-   * Finishes the playing step now, or jumps the clock to the next one: the next change.
+   * On to the next change, started, as it starts to draw, its camera's beat gone by and nothing of it
+   * drawn: told as it starts, so the map frames and names it, paused or playing; or, from inside a
+   * change, to its end, done.
    *
-   * @returns What happened.
+   * @returns What it went past.
    */
   public skip(): PlayerEvent[] {
-    const events: PlayerEvent[] = [];
-    const { next } = this;
-    if (this.current) this.finishStep(events);
-    else if (next) {
-      this.time = this.playheads.dateOf(next.index);
-      this.startStep(next, events);
-    }
-    return events;
+    const to = this.schedule.skipFrom(this.time);
+    return to === null ? [] : this.moveTo(to);
   }
 
   /**
-   * Runs the clock towards the next step, fast through quiet years and slowing as it nears, and starts it on its date; a
-   * planned step starts once the clock reaches the end.
+   * Moves on to a later time, no further than the end, where, playing, it stops.
    *
-   * @param seconds - Real seconds since the last tick.
-   * @param events - Filled with what happened.
+   * @param seconds - Where to, seconds at 1× into the play.
+   * @returns Each step it went past the start or the end of, in order, and the end if it got there playing.
    */
-  private advanceClock(seconds: number, events: PlayerEvent[]): void {
-    const { next } = this;
-    const target = next ? this.playheads.dateOf(next.index) : this.end;
-    // As many years a second as are left, between the two speeds: it slows steadily into the date, never with a jolt.
-    const yearsPerSecond = clamp((target - this.time) / YEAR_MS, SLOW_YEARS_PER_SECOND, FAST_YEARS_PER_SECOND);
-    this.time = Math.min(target, this.time + yearsPerSecond * this.speed * seconds * YEAR_MS);
-    if (next && this.time >= target) {
-      this.startStep(next, events);
-    } else if (!next && this.time >= this.end) {
-      this.time = this.end;
+  private moveTo(seconds: number): PlayerEvent[] {
+    const { length } = this.schedule;
+    const to = Math.min(seconds, length);
+    const events: PlayerEvent[] = this.schedule
+      .crossed(this.time, to)
+      .map(({ type, index }) => ({ type, change: required(this.changes[index], `change ${index}`) }));
+    this.time = to;
+    this.place();
+    if (this.running && to >= length) {
       this.running = false;
       events.push({ type: 'end' });
     }
+    return events;
   }
 
-  /** How far through its phase the change playing is, 0 to 1: the camera's beat, drawing, or held. */
-  private get phaseProgress(): number {
-    const active = this.current;
-    if (!active) return 0;
-    if (this.phase === 'pre') return active.preSeconds > 0 ? active.elapsed / active.preSeconds : 0;
-    return this.phase === 'draw' ? this.progress : this.holdProgress;
-  }
-
-  /**
-   * Seconds into a change, at 1×, at a point in one of its phases.
-   *
-   * @param animation - The change's animation: how long it draws and is held.
-   * @param preSeconds - The camera's beat before it draws.
-   * @param phase - The phase.
-   * @param fraction - How far through that phase, 0 to 1.
-   * @returns The seconds.
-   */
-  private elapsedAt(animation: ActivePlayback['animation'], preSeconds: number, phase: Phase, fraction: number): number {
-    if (phase === 'pre') return fraction * preSeconds;
-    if (phase === 'draw') return preSeconds + fraction * animation.drawSeconds;
-    return preSeconds + animation.drawSeconds + fraction * animation.holdSeconds;
-  }
-
-  /**
-   * Starts the step of a change.
-   *
-   * @param change - The change at the cursor.
-   * @param events - Filled with what happened.
-   */
-  private startStep(change: ChangeInfo, events: PlayerEvent[]): void {
-    this.current = { change, animation: this.createAnimation(change), elapsed: 0, preSeconds: CAMERA_PRE_SECONDS };
-    events.push({ type: 'stepStart', playback: this.current });
-  }
-
-  /**
-   * Ends the playing step and moves the cursor past it.
-   *
-   * @param events - Filled with what happened.
-   */
-  private finishStep(events: PlayerEvent[]): void {
-    const { change } = required(this.current ?? undefined, 'the step finishing');
-    this.current = null;
-    this.stepsDone = change.index + 1;
-    events.push({ type: 'stepEnd', change });
+  /** Reads the schedule at the time: where it is, and the step playing, its animation made as it starts and kept while it plays. */
+  private place(): void {
+    this.point = this.schedule.pointAt(this.time);
+    const { step, elapsed } = this.point;
+    if (!step) {
+      this.current = null;
+      return;
+    }
+    const timing = this.schedule.timing(step.index);
+    const kept = this.current?.change.index === step.index && this.current.animation.timing === timing ? this.current.animation : null;
+    this.current = {
+      change: required(this.changes[step.index], `change ${step.index}`),
+      animation: kept ?? new StepAnimation(this.facts.changeOnMap(step.index), timing, this.facts),
+      elapsed,
+      preSeconds: step.leadIn,
+    };
   }
 }

@@ -235,7 +235,7 @@ seek(playhead); // a Playhead { cursor, time, progress }, from facts.playheads o
 play(playhead?); // on from here, or from a playhead; at the end, again from history's start (a plan's: today)
 pause();
 stop(); // stop: pause, the camera back to the whole network
-skip();
+skip(); // on to the next change, framed and named, about to draw; from inside one, past it
 previousChange();
 stepYear(-1 | 1);
 zoomIn();
@@ -288,7 +288,8 @@ TransitMap            facade: owns MapLibre, the frame loop and the event queue;
 ├─ PropsReconciler    the props, and one effect per prop, run in the props' order
 ├─ Playback           the history on the map: each frame, each command through time, another network or view
 │  ├─ NetworkParts       what one network is drawn with, made again for another (`facts`):
-│  │  ├─ Player             the clock and each step's phases, moved only by its commands; reads `speed` from the props
+│  │  ├─ Player             a time along the play's `Schedule`: the clock and each step's phases its answers there;
+│  │  │                     moved only by its commands and its frames, at the props' `speed`
 │  │  └─ FrameRenderer      each frame on the layers; nothing sent when nothing changed
 │  └─ OverlayController  a route, a reach or coverage at the moment shown: drawn, framed when new, reported;
 │                         coverage brought in on the map's clock, a plan's gain spreading over what it is laid on
@@ -329,17 +330,19 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   `web`; the map takes props, commands and listeners (`transitMap.types.ts`, `ARCHITECTURE.md`)
   and never imports Vue. A setting it shows is a prop, never a `setX` method, and the names and sentences it
   draws are the app's text (`MapProps.text`).
-- **Pure first.** All of `packages/engine`, the map's player, `steps/` and every `*.utils.ts`
-  take no map: keep new logic there and test it (docs/TESTING.md). A layer
+- **Pure first.** All of `packages/engine`, the map's player, `planning/`, `steps/` and every `*.utils.ts`
+  take no map: keep new logic there and test it (docs/TESTING.md). `planning/`, the play's schedule, worked
+  out before anything draws, takes nothing of MapLibre nor, at run time, of the drawing
+  (`house/planning-imports`), so it runs and is tested anywhere. A layer
   group is tested on the stand-in map (`test/support/factories/fakeMap.utils.ts`), which refuses what
   MapLibre would: a layer the style spec does not allow, data that is not GeoJSON features, and a
   layer reading (`['get', name]`) a property no feature of its source has.
-- **A new kind of step** is its row in `CHANGE_PLAYS` (ridden or not, its times) and a case in `StepAnimation`'s `cameraPoints`,
+- **A new kind of step** is its row in `CHANGE_PLAYS` (`planning/schedule.constants.ts`: ridden or not, its times) and a case in `StepAnimation`'s `cameraPoints`,
   `baseAt` (from which phase it has its say over the scene, and how far its lines have blended) and `draw`
   (`steps/animation.service.ts`): one class for every kind, its pure parts in `animation.utils.ts`. What it
   does to the scene under it as it has its say is the engine's (`sceneChangeOf`, `facts/scene.utils.ts`), and so
-  is what it does on the map as it plays (`changeOnMapOf`, `facts/changeOnMap.utils.ts`): the animation times it
-  and draws it: where the track runs is the facts' too (`trackOf`).
+  is what it does on the map as it plays (`changeOnMapOf`, `facts/changeOnMap.utils.ts`): the schedule times it
+  (`stepTimingOf`) and the animation draws it: where the track runs is the facts' too (`trackOf`).
 - **A new group of map layers** is a `MapLayer` subclass installed by `MapLayers` (`layers/stack.service.ts`).
 - **Something that moves every frame** (the trains, and whatever comes to move) is a kind of mover: a
   `MoverKind` with its `MoverStyle`, its movers given each frame to `MotionLayer.show`
@@ -417,7 +420,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 | ------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------ |
 | The network, its plans, its history, every answer                                     | `NetworkFacts` (`engine`)                         | —                                    |
 | Which of a name leads; a change, a station and the map said; counts, dates, durations | `core` (`namesLed`, `namedChangeOf`, `mapTextOf`) | each page: its lead                  |
-| The clock, the cursor, playing, the step playing                                      | `Player` (`map`)                                  | time's store: a copy, `time`, `step` |
+| The clock, the cursor, playing, the step playing                                      | `Player` (`map`), on its `Schedule`               | time's store: a copy, `time`, `step` |
 | How the map is set (`MapProps`)                                                       | the explorer's store (`web`)                      | `TransitMap`: the props last applied |
 | The camera between commands                                                           | MapLibre, and the user's hand                     | the map store: a copy, `view`        |
 | What is open: tabs, panels, dialogs, the time card                                    | the explorer's and time's                         | the address                          |

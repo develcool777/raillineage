@@ -24,7 +24,7 @@ them under the `house` plugin, and each `eslint/*.config.js` turns on its own:
 | `house/package-doors`       | `fileRules.utils.ts`      | another package imported by its exports, never by a path into its folder |
 | `house/unnamed-cities`      | `cityRules.utils.ts`      | no city named beneath the data, but in the engine's city tests           |
 
-Three more, `house/browser-imports`, `house/pure-utils` and `house/test-helpers`, are `no-restricted-imports`
+Four more, `house/browser-imports`, `house/planning-imports`, `house/pure-utils` and `house/test-helpers`, are `no-restricted-imports`
 under a name of their own (`eslint/shared.js`). A rule's link in a report points at its convention in
 docs/CONVENTIONS.md (`rule.utils.ts`).
 

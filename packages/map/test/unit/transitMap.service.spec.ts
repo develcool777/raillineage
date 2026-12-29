@@ -11,9 +11,9 @@ import { LAYERS, SOURCES, UNFOCUSED_OPACITY } from '../../src/layers/ids.constan
 import type { LineFeature } from '../../src/layers/snapshot.types';
 import { DEFAULT_BASEMAP_CREDITS, OPENSTREETMAP_CREDIT, PALETTES } from '../../src/layers/theme.constants';
 import { MINIMAP_SOURCES, MINIMAP_UPDATE_MS, MINIMAP_VIEWPORT_CLASS, MINIMAP_VIEWPORT_COLOR } from '../../src/minimap/minimap.constants';
+import { FAST_YEARS_PER_SECOND } from '../../src/planning/schedule.constants';
 import { CLOSE_UP_ZOOM, VIEW_3D_PITCH } from '../../src/playback/camera.constants';
 import { END_OVERVIEW_MS, MAX_TILE_WAIT_SECONDS } from '../../src/playback/playback.constants';
-import { FAST_YEARS_PER_SECOND } from '../../src/playback/player.constants';
 import { FIT_NETWORK_MS } from '../../src/transitMap.constants';
 import { MapUnavailableError, TransitMap } from '../../src/transitMap.service';
 import type { MapProps, MapPropsUpdate, TransitMapListeners, TransitMapOptions } from '../../src/transitMap.types';
@@ -630,16 +630,22 @@ describe('TransitMap', () => {
     expect(fake.moves.at(-1)).toMatchObject({ kind: 'fit', target: facts.extent, options: { pitch: VIEW_3D_PITCH, duration: 4000 } });
   });
 
-  test('skips the change drawn in part to its end, then, between changes, starts the next at once', () => {
-    const { map, frame, ready, named, playheads } = mapOf();
+  test('skips the change drawn in part to its end; between changes, on to the next, framed and named before it draws, paused; then past it', () => {
+    const { map, fake, frame, ready, named, playheads } = mapOf();
     ready();
     map.seek(playheads.after(1, 0.5));
     map.skip();
     frame();
     expect(named('time').at(-1)).toMatchObject({ cursor: 2, progress: 0 });
+    const moves = fake.moves.length;
     map.skip();
     frame();
+    expect(named('time').at(-1)).toMatchObject({ cursor: 2, time: playheads.dateOf(2), progress: 0, playing: false });
     expect(named('step').at(-1)).toMatchObject({ index: 2 });
+    expect(fake.moves.length).toBeGreaterThan(moves);
+    map.skip();
+    frame();
+    expect(named('time').at(-1)).toMatchObject({ cursor: 3, progress: 0 });
   });
 
   test('moves a year on or back from the date shown, with every change in between done or undone', () => {

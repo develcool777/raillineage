@@ -9,9 +9,9 @@ import { CLOSE_UP_ZOOM } from './camera.constants';
 import { overviewStationsOf } from './camera.utils';
 import { END_OVERVIEW_MS, MAX_TILE_WAIT_SECONDS } from './playback.constants';
 import type { NetworkParts, PlaybackOptions } from './playback.types';
-import type { Player } from './player.service';
+import { Player } from './player.service';
 import type { PlayerEvent } from './player.types';
-import { leadInSeconds, playerOf } from './player.utils';
+import { leadInSeconds } from './player.utils';
 
 /**
  * The history played on the map: each frame, the player's clock moved on (held while the map's tiles
@@ -220,7 +220,7 @@ export class Playback {
    */
   private partsFor(facts: NetworkFacts): NetworkParts {
     const { props, layers, minimap } = this.options;
-    const player = playerOf(facts, props);
+    const player = new Player(facts, props);
     player.seek(arrivalPlayhead(facts.playheads, props().arrival));
     const frames = new FrameRenderer({
       facts,
@@ -245,7 +245,7 @@ export class Playback {
    */
   private handle(events: PlayerEvent[]): void {
     for (const event of events) {
-      if (event.type === 'stepStart') this.onStepStart();
+      if (event.type === 'stepStart') this.onStepStart(event.change);
       else if (event.type === 'stepEnd') this.onStepEnd(event.change);
       else this.onPlaybackEnd();
     }
@@ -277,11 +277,16 @@ export class Playback {
     player.retimeLeadIn(leadInSeconds(moveMs, player.speed));
   }
 
-  /** Frames a starting change and announces it: it starts drawing as the camera arrives. */
-  private onStepStart(): void {
+  /**
+   * Frames a starting change and announces it: it starts drawing as the camera arrives. One the frame
+   * went past whole (a skip, a speed that fast) has nothing left to frame.
+   *
+   * @param change - The change that started.
+   */
+  private onStepStart(change: ChangeInfo): void {
     const { player, frames } = this.parts;
     const active = player.active;
-    if (!active) return;
+    if (active?.change.index !== change.index) return;
     frames.stepStarted();
     this.tileWait = 0;
     this.focusActive();

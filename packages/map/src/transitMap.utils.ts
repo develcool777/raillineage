@@ -2,9 +2,10 @@ import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { Playhead } from '@raillineage/engine/facts.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { boundsOf, distanceKm } from '@raillineage/utils/geometry.utils';
+import { CAMERA_PRE_SECONDS } from './planning/schedule.constants';
 import { chaseFlightMsOf, framingMsOf, overviewStationsOf, ridesAlong } from './playback/camera.utils';
-import { CAMERA_PRE_SECONDS } from './playback/player.constants';
-import { leadInSeconds, playerOf } from './playback/player.utils';
+import { Player } from './playback/player.service';
+import { leadInSeconds } from './playback/player.utils';
 import type { StepAnimation } from './steps/animation.service';
 import { MAX_FRAME_SECONDS } from './transitMap.constants';
 import type { MapProps, TimeState } from './transitMap.types';
@@ -75,14 +76,14 @@ const moveToChangeOf = (
   if (!bounds) return { ms: 0, to: from };
   const [[west, south], [east, north]] = bounds;
   const middle: LngLat = [(west + east) / 2, (south + north) / 2];
-  if (!ridesAlong(seen, animation)) return { ms: framingMsOf(leastMs), to: middle };
+  if (!ridesAlong(seen, animation.timing)) return { ms: framingMsOf(leastMs), to: middle };
   const start = animation.startPoint() ?? middle;
   return { ms: chaseFlightMsOf(from ? distanceKm(from, start) : Infinity, 1, leastMs), to: animation.endPoint() ?? start };
 };
 
 /**
  * How long a map takes to play a network through, from its history's start to where it ends, at 1×,
- * seen as asked: the map's own player (`playerOf`), ticked as the map ticks, each change waiting for its
+ * seen as asked: the map's own player (`Player`), ticked as the map ticks, each change waiting for its
  * camera's move to it (`leadInSeconds`), a free camera's a beat, a following one's its flight there
  * (`moveToChangeOf`). Its speed scales all of it but the shortest moves (`MIN_MOVE_MS`, at any speed), so
  * an app that plays a history in a length of its own, at up to 1/0.7×, plays it at this over that length.
@@ -92,7 +93,7 @@ const moveToChangeOf = (
  * @returns The seconds.
  */
 export const playbackSeconds = (facts: NetworkFacts, seen: Pick<MapProps, 'viewMode' | 'camera'>): number => {
-  const player = playerOf(facts, () => ({ speed: 1, viewMode: seen.viewMode }));
+  const player = new Player(facts, () => ({ speed: 1, viewMode: seen.viewMode }));
   player.play(facts.playheads.start());
   let seconds = 0;
   let camera: LngLat | null = null;

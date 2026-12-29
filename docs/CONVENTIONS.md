@@ -108,7 +108,10 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   constants merge into the merged file's. No `types/` folders, no barrels (`check-file`). No source file
   passes 500 lines, comments counted (`max-lines`; a test may): a subject that big splits by job, never by role.
   A page's script bundled for the browser is a `*.entry.ts` (`preview/page.entry.ts`), typed as any other. A `*.utils.ts` is pure: it takes no store,
-  composable, Vue or map at run time (`house/pure-utils`), only their types.
+  composable, Vue or map at run time (`house/pure-utils`), only their types. The map's planning
+  (`packages/map/src/planning/`, a play's schedule, worked out before anything draws) takes nothing of
+  MapLibre, its types neither, and at run time only its own modules and the packages beneath the map,
+  never the drawing (`house/planning-imports`), so it runs and is tested anywhere.
   A page takes of `@raillineage/video` at run time only the modules it shares with the recorder
   (`recording.*`, `jobs.utils`, `marks.utils`), and of the parser's door only its browser side
   (`served.utils`, never `stored.utils`), which take nothing of Node's, nor any module that does: the

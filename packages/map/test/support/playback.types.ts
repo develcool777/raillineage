@@ -9,7 +9,7 @@ export type Playback = { facts: NetworkFacts; player: Player };
 /** What a playback is of: a plan built on the network and its lines hidden, as `TransitMap` is given them, and how the map is seen. */
 export type PlaybackOptions = Pick<NetworkFactsOptions, 'plan' | 'hidden'> & { view?: ViewMode };
 
-/** What playing a network at 1×, frame by frame as the map would, did. */
+/** What playing a network at 1× did, and what the map drew of each change. */
 export type PlayedHistory = {
   /** The changes it had to play. */
   steps: number;
@@ -17,9 +17,9 @@ export type PlayedHistory = {
   started: number;
   /** The changes done when it stopped. */
   cursor: number;
-  /** Whether it stopped on its own, at its end, rather than being cut off. */
+  /** Whether it stopped on its own, at its end. */
   ended: boolean;
-  /** The most stations one of its frames drew highlighted. */
+  /** The most stations it drew highlighted for one change, as the change is held. */
   mostHighlighted: number;
   /** The most stations one of its changes brings, as the facts say. */
   mostBrought: number;

@@ -503,7 +503,14 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
 
 17. `renderer` renamed `map`. **Done.**
 18. The schedule of a play (each step's draw and hold, the growth, the stations reached, the years), closed-form, in the
-    map's planning folder; its player takes its times from it; the lead-ins stay as they are until 19.
+    map's planning folder (`planning/`, `Schedule`: each change's step on its date, as long as its kind plays,
+    `stepTimingOf`, the growth and its stops moved there, `growth.utils`; the clock's run between dates the exact
+    solution of its speed, `clockSeconds`, where the player stepped it frame by frame; nothing of MapLibre in it, nor
+    at run time of the drawing, `house/planning-imports`); its player takes its times from it: a time along the
+    schedule, all it says the schedule's at that time, however it got there (any frame rate, one tick, a seek), none
+    lost where a phase ends mid-frame; a step starts as the clock leaves its date, so `skip` goes on to the next
+    change as it starts to draw (`Schedule.skipFrom`), told as it starts, which the map frames and names, then past
+    it; the lead-ins stay the camera's until 19, each its move from when it sets off. **Done.**
 19. The camera plan, from a pure Mercator fit; each frame's camera set from it; the explorer plans move by move; the
     schedule's length includes every move, and `playbackSeconds` and `moveToChangeOf` go.
 20. Everything else from t: station pop-ins and pulses, the coverage's spread, the buildings, the captions' life.

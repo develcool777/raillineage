@@ -20,7 +20,7 @@ import { STATION_CARD_ROOM } from '../../../src/steps/animation.constants';
 import type { StepAnimation } from '../../../src/steps/animation.service';
 import type { ViewMode } from '../../../src/transitMap.types';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
-import { playbackOf } from '../../support/playback.utils';
+import { playbackOf, startNext } from '../../support/playback.utils';
 
 const PADDING = { top: 10, right: 20, bottom: 30, left: 40 };
 
@@ -33,7 +33,7 @@ const PADDING = { top: 10, right: 20, bottom: 30, left: 40 };
 const stepAfter = (date: string) => {
   const playback = playbackOf(asCity(tinyNetwork()));
   playback.player.seek(playback.facts.playheads.on(toTimestamp(date)));
-  playback.player.skip();
+  const { animation } = startNext(playback);
   const fake = fakeMap();
   const coordOf = (station: string) => playback.facts.coordinateOf(stationId(station));
   // The props the camera reads: changed here as the app would change them.
@@ -43,7 +43,7 @@ const stepAfter = (date: string) => {
     settings.viewMode = mode;
     camera.tilt();
   };
-  return { fake, camera, settings, view, animation: playback.player.active!.animation, coordOf };
+  return { fake, camera, settings, view, animation, coordOf };
 };
 
 /**

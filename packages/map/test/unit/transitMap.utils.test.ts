@@ -3,8 +3,10 @@ import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { asCity, planId } from '@raillineage/parser/testing/ids';
 import { toTimestamp, YEAR_MS } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
+import { CAMERA_PRE_SECONDS, FAST_YEARS_PER_SECOND, SLOW_YEARS_PER_SECOND } from '../../src/planning/schedule.constants';
+import { stepTimingOf } from '../../src/planning/schedule.utils';
 import { CHASE_FLIGHT_MAX_MS } from '../../src/playback/camera.constants';
-import { CAMERA_PRE_SECONDS, FAST_YEARS_PER_SECOND, FREE_CAMERA_PRE_SECONDS, SLOW_YEARS_PER_SECOND } from '../../src/playback/player.constants';
+import { FREE_CAMERA_PRE_SECONDS } from '../../src/playback/player.constants';
 import { StepAnimation } from '../../src/steps/animation.service';
 import { MAX_FRAME_SECONDS } from '../../src/transitMap.constants';
 import type { ViewMode } from '../../src/transitMap.types';
@@ -57,8 +59,8 @@ describe('TransitMapUtils', () => {
     const changesSeconds = (facts: NetworkFacts, view: ViewMode) => {
       let seconds = 0;
       for (const change of facts.changes()) {
-        const animation = new StepAnimation(facts.changeOnMap(change.index), { geometry: facts, view });
-        seconds += FREE_CAMERA_PRE_SECONDS + animation.drawSeconds + animation.holdSeconds;
+        const timing = stepTimingOf(facts.changeOnMap(change.index), view);
+        seconds += FREE_CAMERA_PRE_SECONDS + timing.drawSeconds + timing.holdSeconds;
       }
       return seconds;
     };
@@ -67,11 +69,10 @@ describe('TransitMapUtils', () => {
       const facts = asBuilt();
       const years = (facts.playheads.end().time - facts.playheads.start().time) / YEAR_MS;
       const changes = changesSeconds(facts, '2d');
-      // A tick that starts or ends a change, or the playback, counts whole.
-      const ticks = (2 * facts.changes().length + 1) * MAX_FRAME_SECONDS;
+      // The last tick counts whole: none before it loses any of its time to a change's start or end.
       const seconds = playbackSeconds(facts, { viewMode: '2d', camera: 'free' });
       expect(seconds).toBeGreaterThanOrEqual(changes + years / FAST_YEARS_PER_SECOND);
-      expect(seconds).toBeLessThanOrEqual(changes + years / SLOW_YEARS_PER_SECOND + ticks);
+      expect(seconds).toBeLessThan(changes + years / SLOW_YEARS_PER_SECOND + MAX_FRAME_SECONDS);
     });
 
     test('lasts longer in 3D, where a stretch grows more slowly', () => {
@@ -89,28 +90,32 @@ describe('TransitMapUtils', () => {
      */
     const animationsOf = (view: ViewMode) => {
       const facts = asBuilt();
-      return facts.changes().map(change => new StepAnimation(facts.changeOnMap(change.index), { geometry: facts, view }));
+      return facts.changes().map(({ index }) => {
+        const change = facts.changeOnMap(index);
+        return new StepAnimation(change, stepTimingOf(change, view), facts);
+      });
     };
 
     test("following, each change waits for the camera to get there: flat, a framing at least the camera's beat", () => {
       const facts = asBuilt();
       const framed = animationsOf('2d').filter(animation => animation.cameraPoints().length > 0).length;
       const waited = playbackSeconds(facts, { viewMode: '2d', camera: 'follow' }) - playbackSeconds(facts, { viewMode: '2d', camera: 'free' });
-      expect(Math.abs(waited - framed * (CAMERA_PRE_SECONDS - FREE_CAMERA_PRE_SECONDS))).toBeLessThanOrEqual(framed * MAX_FRAME_SECONDS);
+      // Each count's last tick counts whole, and no other.
+      expect(Math.abs(waited - framed * (CAMERA_PRE_SECONDS - FREE_CAMERA_PRE_SECONDS))).toBeLessThan(MAX_FRAME_SECONDS);
     });
 
     test('in 3D, a stretch ridden waits for the flight to where it starts, the longest from nowhere, and the others a framing', () => {
       const facts = asBuilt();
       const animations = animationsOf('3d');
-      const ridden = animations.filter(animation => animation.ridden).length;
-      const framed = animations.filter(animation => !animation.ridden && animation.cameraPoints().length > 0).length;
+      const ridden = animations.filter(animation => animation.timing.ridden).length;
+      const framed = animations.filter(animation => !animation.timing.ridden && animation.cameraPoints().length > 0).length;
       const beat = CAMERA_PRE_SECONDS - FREE_CAMERA_PRE_SECONDS;
       const longest = CHASE_FLIGHT_MAX_MS / 1000 - FREE_CAMERA_PRE_SECONDS;
       const waited = playbackSeconds(facts, { viewMode: '3d', camera: 'follow' }) - playbackSeconds(facts, { viewMode: '3d', camera: 'free' });
-      const ticks = animations.length * MAX_FRAME_SECONDS;
       expect(ridden).toBeGreaterThan(1);
-      expect(waited).toBeGreaterThanOrEqual(longest + (ridden - 1 + framed) * beat - ticks);
-      expect(waited).toBeLessThanOrEqual(ridden * longest + framed * beat + ticks);
+      // Each count's last tick counts whole, and no other.
+      expect(waited).toBeGreaterThan(longest + (ridden - 1 + framed) * beat - MAX_FRAME_SECONDS);
+      expect(waited).toBeLessThan(ridden * longest + framed * beat + MAX_FRAME_SECONDS);
     });
   });
 });
