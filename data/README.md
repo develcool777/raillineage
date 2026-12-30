@@ -38,7 +38,7 @@ a list naming a city twice, or one with no network in that country's folder.
 
 Nothing in it can be worked out. What the landing page and the menu show of each city (its name and country,
 as its network's `meta` gives them; its brands, when it opened, how many lines, stations and plans) is summed up
-by `@raillineage/engine` as the site is built (`apps/site/modules/cities.ts`), so it says what the network does on the
+by `@raillineage/engine` as the site is built (`@raillineage/core`'s `citiesPlugin`), so it says what the network does on the
 build's day and never goes stale.
 
 ## The pictures

@@ -43,6 +43,8 @@
 </template>
 
 <script setup lang="ts">
+  import { SITE_URL } from '@raillineage/core/brand.constants';
+  import { cityNameOf, citySummaryOf } from '@raillineage/core/listed.utils';
   import { useTransitMap } from '@raillineage/core/map.composable';
   import type { City } from '@raillineage/parser/city.types';
   import { servedAddressOf } from '@raillineage/parser/served.utils';
@@ -53,7 +55,6 @@
   import { END_CLEAR_VW, MINIMAP_HEIGHT_VMIN, MINIMAP_TOP_VMIN, OUTRO_DIM } from '~/features/video/video.constants';
   import { useVideoStore } from '~/features/video/video.store';
   import { spokenAddress, videoAskedOf } from '~/features/video/video.utils';
-  import { cityNameOf, citySummaryOf } from '~/utils/city.utils';
 
   const props = defineProps<{
     /** The city's network. */
@@ -109,5 +110,5 @@
 
   const cityName = computed(() => cityNameOf(props.city));
   const summary = computed(() => citySummaryOf(props.city));
-  const address = spokenAddress(useRuntimeConfig().public.publishedUrl);
+  const address = spokenAddress(SITE_URL);
 </script>

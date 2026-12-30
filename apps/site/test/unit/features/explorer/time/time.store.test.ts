@@ -1,9 +1,9 @@
 import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
+import { standInMap } from '@raillineage/map/testing/standInMap';
 import { YEAR_MS } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
 import { openExplorer } from '@test/support/factories/explorer.utils';
-import { standInMap } from '@test/support/factories/transitMap.utils';
 import { useMapStore } from '~/features/explorer/map/map.store';
 import { useNetworkStore } from '~/features/explorer/network.store';
 import { END_OVERVIEW_MS } from '~/features/explorer/time/time.constants';

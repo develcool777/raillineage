@@ -9,16 +9,16 @@ moves what it settles into this file; until a step lands, this file describes th
 
 ## The packages: one job each
 
-| Package   | Job                                                                                                                                                                                                  | Depends on                                    |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `utils`   | **Helpers about nothing in rail**: dates, geometry, `required`, lists                                                                                                                                | —                                             |
-| `parser`  | **The format and its door**: the files' types, their checks, where each is kept                                                                                                                      | utils                                         |
-| `engine`  | **The facts**: the network through time, and every number and answer about it                                                                                                                        | utils, parser                                 |
-| `map`     | **Drawing**: a network on a map at the time it is given, and the schedule its history plays on                                                                                                       | utils, engine, parser, MapLibre               |
-| `core`    | **What both apps are built on**: the Vue they share (its components, the map mounted, the theme), the wording (which name leads, a line's names, the changes, sizes, dates, durations) and the clock | utils, parser, engine, map, Vue, Nuxt UI      |
-| `site`    | **The website** (`apps/site`): what is open, the layout, how its pages present the facts                                                                                                             | all but tooling                               |
-| `video`   | **Videos of the app**: a page of it recorded frame by frame, as an MP4                                                                                                                               | utils, parser, engine (a thumbnail's framing) |
-| `tooling` | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                                                                                      | utils, parser, engine, map (its commands)     |
+| Package   | Job                                                                                                                                                                                                                                            | Depends on                                    |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `utils`   | **Helpers about nothing in rail**: dates, geometry, `required`, lists                                                                                                                                                                          | —                                             |
+| `parser`  | **The format and its door**: the files' types, their checks, where each is kept                                                                                                                                                                | utils                                         |
+| `engine`  | **The facts**: the network through time, and every number and answer about it                                                                                                                                                                  | utils, parser                                 |
+| `map`     | **Drawing**: a network on a map at the time it is given, and the schedule its history plays on                                                                                                                                                 | utils, engine, parser, MapLibre               |
+| `core`    | **What both apps are built on**: the Vue they share (its components, the map mounted, the theme), the wording (which name leads, a line's names, the changes, sizes, dates, durations), the clock, and the list of cities as each app is built | utils, parser, engine, map, Vue, Nuxt UI      |
+| `site`    | **The website** (`apps/site`): what is open, the layout, how its pages present the facts                                                                                                                                                       | all but tooling                               |
+| `video`   | **Videos of the app**: a page of it recorded frame by frame, as an MP4                                                                                                                                                                         | utils, parser, engine (a thumbnail's framing) |
+| `tooling` | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                                                                                                                                | utils, parser, engine, map (its commands)     |
 
 Each takes only those its row names, one way, and another only by its exports. ESLint judges an import by the
 folder it leads to, whatever it is written as (`import-x/no-restricted-paths`, the rows in
@@ -420,12 +420,12 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   it answers is published but in the pages. What it asks is in `cityOverview.utils.ts`, apart from the
   page's helpers, as a server knows no browser. The list of cities every page has (the menu, the landing's
   cards) is worked out as the site is built too, each city listed summed up by `engine` on the build's day
-  (`apps/site/modules/cities.ts`, the pages' `virtual:cities`), and bundled with them: what is prerendered says the
+  (`core`'s `LISTED_CITIES`, which its `citiesPlugin` makes in the site's build), and bundled with them: what is prerendered says the
   build's day; the explorer, which works out its own facts in the browser, the visitor's.
 - **Stores are the one source of truth.** Every value lives in exactly one store, with all that is
   worked out from it (its getters), and changes only by that store's actions; their rules are pure
   functions in `*.utils.ts`, tested, and each store is tested (`test/unit/…/<name>.store.test.ts`, on a
-  stand-in map that plays the map's own schedule, `@test/support/factories/transitMap.utils`). Stores read one another one way only,
+  stand-in map that plays the map's own schedule, `@raillineage/map/testing/standInMap`). Stores read one another one way only,
   never in a circle. The explorer's: `network.store.ts` (the network shown, its facts, the plan and
   the lines hidden), `map/map.store.ts` (the map, its credits, where it looks, its camera's commands)
   and `layout.store.ts` (how the page fits the screen: a phone's or not, the panel's width, the sheet)
@@ -454,15 +454,16 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 
 ## Ownership
 
-| Fact                                                                                  | Owner                                             | Others                               |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------ |
-| The network, its plans, its history, every answer                                     | `NetworkFacts` (`engine`)                         | —                                    |
-| Which of a name leads; a change, a station and the map said; counts, dates, durations | `core` (`namesLed`, `namedChangeOf`, `mapTextOf`) | each page: its lead                  |
-| The clock, the cursor, playing, the step playing                                      | the app's clock (`core`), on the map's `Schedule` | the map: the time last given         |
-| The look both apps share: the theme, the components both show                         | `core` (`theme.css`, `THEME`, its `components/`)  | each app: its own pages' looks       |
-| How the map is set (`MapProps`)                                                       | the explorer's store (`site`)                     | `TransitMap`: the props last applied |
-| Where the camera is                                                                   | `CameraPlan` (`map`), until a hand or a command   | the map store: a copy, `view`        |
-| What is open: tabs, panels, dialogs, the time card                                    | the explorer's and time's                         | the address                          |
+| Fact                                                                                  | Owner                                                        | Others                               |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------ |
+| The network, its plans, its history, every answer                                     | `NetworkFacts` (`engine`)                                    | —                                    |
+| Which of a name leads; a change, a station and the map said; counts, dates, durations | `core` (`namesLed`, `namedChangeOf`, `mapTextOf`)            | each page: its lead                  |
+| The clock, the cursor, playing, the step playing                                      | the app's clock (`core`), on the map's `Schedule`            | the map: the time last given         |
+| The look both apps share: the theme, the components both show                         | `core` (`theme.css`, `THEME`, its `components/`)             | each app: its own pages' looks       |
+| The cities listed, each summed up as the app is built; where the site is published    | `core` (`LISTED_CITIES`, made by `citiesPlugin`; `SITE_URL`) | each app's build: the plugin         |
+| How the map is set (`MapProps`)                                                       | the explorer's store (`site`)                                | `TransitMap`: the props last applied |
+| Where the camera is                                                                   | `CameraPlan` (`map`), until a hand or a command              | the map store: a copy, `view`        |
+| What is open: tabs, panels, dialogs, the time card                                    | the explorer's and time's                                    | the address                          |
 
 ## Adding a feature
 

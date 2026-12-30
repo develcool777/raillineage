@@ -132,18 +132,22 @@ const VIDEO_IN_PAGE = {
   message: "A page runs in the browser: take of @raillineage/video at run time only what takes nothing of Node's (`recording.*`, `jobs.utils`, `marks.utils`).",
 };
 
-/** What the app's pages take of the parser at run time: its browser door, never the one that reads the disk. Its types are erased, so any. */
+/** What runs in the browser takes of the parser at run time, a page or core's own: its browser door, never the one that reads the disk. Its types are erased, so any. */
 const STORED_IN_PAGE = {
   regex: String.raw`^@raillineage/parser/stored\.utils$`,
   allowTypeImports: true,
   message:
-    "A page runs in the browser: it reads a city's files through `@raillineage/parser/served.utils` (`servedAddressOf`, `fetchCity`), as `stored.utils` reads the disk, in Node.",
+    "This runs in the browser: it reads a city's files through `@raillineage/parser/served.utils` (`servedAddressOf`, `fetchCity`), as `stored.utils` reads the disk, in Node.",
 };
 
-/** Where core's code is, for an app's build, in Node (`SOURCE_FOLDER`): what runs in the browser, a page or core's own, never takes it. */
-const SOURCES_IN_BROWSER = {
-  regex: String.raw`(^@raillineage/core/|/)sources\.constants(\.ts)?$`,
-  message: "This runs in the browser: where core's code is (`SOURCE_FOLDER`) is for an app's build, in Node (`apps/site/modules/core.ts`).",
+/** Core's modules for an app's build, in Node: where its code is (`SOURCE_FOLDER`), and the list of cities it makes (`citiesPlugin`). */
+const CORE_FOR_BUILD = ['packages/core/src/theme/sources.constants.ts', 'packages/core/src/cities/citiesPlugin.utils.ts'];
+
+/** What runs in the browser, a page or core's own, never takes core's modules for an app's build. */
+const BUILD_IN_BROWSER = {
+  regex: String.raw`(^@raillineage/core/|/)(sources\.constants|citiesPlugin\.utils)(\.ts)?$`,
+  message:
+    "This runs in the browser: where core's code is (`SOURCE_FOLDER`) and the list of cities it makes (`citiesPlugin`) are for an app's build, in Node (its Nuxt or Vite config).",
 };
 
 /** What the modules shared with the page take at run time: one another only. */
@@ -265,18 +269,18 @@ export const importsConfig = [
     plugins: { house },
     rules: { 'house/planning-imports': ['error', { patterns: PLANNING_ALONE }] },
   },
-  // The pages run in the browser: what they take of the video package and the parser at run time, and
-  // what that takes, takes nothing of Node's.
+  // The pages run in the browser: what they take of the video package, the parser and core at run time, and
+  // what that takes, takes nothing of Node's; and so does core's own code, but its modules for an app's build.
   {
     files: ['apps/*/src/**/*.{ts,vue}'],
     plugins: { house },
-    rules: { 'house/browser-imports': ['error', { patterns: [VIDEO_IN_PAGE, STORED_IN_PAGE, SOURCES_IN_BROWSER] }] },
+    rules: { 'house/browser-imports': ['error', { patterns: [VIDEO_IN_PAGE, STORED_IN_PAGE, BUILD_IN_BROWSER] }] },
   },
   {
     files: ['packages/core/src/**/*.{ts,vue}'],
-    ignores: ['packages/core/src/theme/sources.constants.ts'],
+    ignores: CORE_FOR_BUILD,
     plugins: { house },
-    rules: { 'house/browser-imports': ['error', { patterns: [SOURCES_IN_BROWSER] }] },
+    rules: { 'house/browser-imports': ['error', { patterns: [STORED_IN_PAGE, BUILD_IN_BROWSER] }] },
   },
   {
     files: ['packages/video/src/{recorder,jobs,voice}/{recording,jobs,marks}.{constants,utils}.ts'],

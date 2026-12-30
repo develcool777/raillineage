@@ -25,10 +25,10 @@
 
 <script setup lang="ts">
   import { counted } from '@raillineage/core/counts.utils';
+  import { LISTED_CITIES } from '@raillineage/core/listed.constants';
   import { lineColor } from '@raillineage/core/theme.utils';
   import type { LineInfo } from '@raillineage/engine/facts.types';
   import type { LineId, StationId } from '@raillineage/parser/network.types';
-  import { LISTED_CITIES } from 'virtual:cities';
   import { computed, ref } from 'vue';
   import type { NamedSummary } from '~/utils/stationNames.types';
 

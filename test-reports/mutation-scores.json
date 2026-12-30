@@ -77,6 +77,22 @@
       "survived": 0,
       "noCoverage": 0,
       "fresh": true
+    },
+    {
+      "date": "2026-12-30",
+      "score": 95.8,
+      "killed": 69,
+      "survived": 2,
+      "noCoverage": 1,
+      "fresh": true
+    },
+    {
+      "date": "2026-12-30",
+      "score": 98.6,
+      "killed": 71,
+      "survived": 1,
+      "noCoverage": 0,
+      "fresh": true
     }
   ],
   "packages/core/src/clock": [

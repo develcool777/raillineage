@@ -198,8 +198,8 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
                           map writes them), a change's caption (ChangeCaption, sized by where it is
                           shown, `CAPTION_PX`, its status sample a ChangeGlyph), and what the map owes
                           (MapCredits, the site's link to its About page after them)
-  constants/  utils/      what more than one surface needs: the cities, each as the site was built
-                          (`virtual:cities`, city.utils: a city by its id, its outline fetched),
+  constants/  utils/      what more than one surface needs: a city's overview's address (city.utils;
+                          the list of cities is core's, `LISTED_CITIES`, and a city by its id),
                           plans' statuses' badge colours, the changes by decade,
                           a line's diagram, the page's station names; how anything is written is core's
   features/<name>/        one product surface each: explorer (a city's map), landing (the city list),

@@ -1,9 +1,9 @@
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
-import { fakeMap } from '@raillineage/map/testing/fakeMap';
-import { scheduleOf } from '@raillineage/map/testing/schedule';
-import { TransitMap } from '@raillineage/map/transitMap.service';
-import type { MapProps, PlaySchedule, TransitMapListeners, TransitMapOptions, ViewMode } from '@raillineage/map/transitMap.types';
 import { required } from '@raillineage/utils/required.utils';
+import { TransitMap } from '../../../src/transitMap.service';
+import type { MapProps, PlaySchedule, TransitMapListeners, TransitMapOptions, ViewMode } from '../../../src/transitMap.types';
+import { scheduleOf } from '../schedule.utils';
+import { fakeMap } from './fakeMap.utils';
 
 /** A command a stand-in map was given: its name and what it was given. */
 export type MapCommand = { name: string; args: unknown[] };
@@ -15,9 +15,10 @@ type PlayedProps = Pick<MapProps, 'facts'> & Partial<Pick<MapProps, 'viewMode'>>
 const COMMANDS = ['update', 'zoomIn', 'zoomOut', 'fitNetwork', 'closeUp'] as const;
 
 /**
- * A stand-in for the map, as the stores use it: it owes one credit, and records each command it is
- * given, in order, doing nothing else; its schedule is the map's own for the props it is to have (one a
- * network and a view, as the map keeps one), and its tiles are in until a test says not.
+ * A stand-in for the map, as an app's stores use it, for their tests (`@raillineage/map/testing/standInMap`):
+ * it owes one credit, and records each command it is given, in order, doing nothing else; its schedule is the
+ * map's own for the props it is to have (one a network and a view, as the map keeps one), and its tiles are in
+ * until a test says not.
  *
  * @param props - The props it is to have, as the store gives them; none for a map no clock plays.
  * @returns The map, the commands it has been given, and whether its tiles are in.

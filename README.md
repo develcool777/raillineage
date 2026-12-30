@@ -75,7 +75,7 @@ raillineage/
 │   │                and its words the app's
 │   ├── core/        what both apps are built on: the wording (which name leads, each change said, the
 │   │                map's sentences, counts, dates and durations), the Vue they share, the map mounted
-│   │                (useTransitMap) and the theme
+│   │                (useTransitMap), the theme, and the list of cities as each app is built
 │   ├── tooling/     the repo's own tools: the house's lint rules, pnpm test-mutation, and the data's
 │   │                commands (pnpm data:boundary, data:previews)
 │   └── video/       videos of the app: pnpm video:record, a page recorded frame by frame into an MP4;

@@ -31,7 +31,7 @@
 
 <script setup lang="ts">
   import { counted } from '@raillineage/core/counts.utils';
-  import { LISTED_CITIES } from 'virtual:cities';
+  import { LISTED_CITIES } from '@raillineage/core/listed.constants';
   import { ABOUT_FEATURES } from '~/features/about/about.constants';
   import { usePageSeo } from '~/features/seo/pageSeo.composable';
   import { aboutSeo } from '~/features/seo/seo.utils';

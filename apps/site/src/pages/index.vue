@@ -42,14 +42,14 @@
 <script setup lang="ts">
   import { citiesByCountry } from '@raillineage/core/cities.utils';
   import { counted } from '@raillineage/core/counts.utils';
-  import { LISTED_CITIES } from 'virtual:cities';
+  import { LISTED_CITIES } from '@raillineage/core/listed.constants';
+  import { isCity } from '@raillineage/core/listed.utils';
   import { computed, ref } from 'vue';
   import { navigateTo, useRoute } from '#imports';
   import type { CityFilter } from '~/features/landing/cityFilter.types';
   import { NO_FILTER, matchesFilter } from '~/features/landing/cityFilter.utils';
   import { usePageSeo } from '~/features/seo/pageSeo.composable';
   import { landingSeo } from '~/features/seo/seo.utils';
-  import { isCity } from '~/utils/city.utils';
 
   usePageSeo(landingSeo(LISTED_CITIES.length));
 

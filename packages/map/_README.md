@@ -261,7 +261,9 @@ stand-in map (`test/support/factories/fakeMap.utils.ts`, given as their `createM
 by hand; what adds elements of its own (the minimap, `BasemapStill`) in happy-dom, as `*.spec.ts`. Every
 city kept plays, naming none: its whole history and each plan, to its end, drawing every station a change
 brings, each popped in and rung by the time its step ends, a clock playing it through its schedule as an app's does (`test/unit/playback/position.service.test.ts`); and a frame of the largest is timed, its trains and its snapshot's
-features (`test/bench/`, `pnpm test-bench`; the scene they are made of, in the engine's).
+features (`test/bench/`, `pnpm test-bench`; the scene they are made of, in the engine's). The apps' tests take the map's
+own stand-ins: its schedule without a map (`@raillineage/map/testing/schedule`), and the map as their stores drive it,
+recording each command and playing that schedule (`@raillineage/map/testing/standInMap`).
 
 ```text
 src/

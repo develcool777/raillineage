@@ -27,7 +27,9 @@ packages/map/
                             playback/position.service.test.ts plays every city's history and plans to their end
   test/support/             fakeMap, playback.utils.ts (the play wired as the map wires it, a clock playing it
                             through its schedule as an app's does, and what the map draws), schedule.utils.ts (a
-                            network's schedule, `scheduleOf`: core's and the site's tests' too, `@raillineage/map/testing/schedule`)
+                            network's schedule, `scheduleOf`: core's and the site's tests' too, `@raillineage/map/testing/schedule`),
+                            factories/standInMap.utils.ts (the map as an app's stores drive it, `standInMap`: the
+                            site's store tests', `@raillineage/map/testing/standInMap`)
   test/bench/               a frame of the largest city kept, timed (`pnpm test-bench`)
 packages/core/
   test/unit/                mirrors src/, as engine's: wording/changes.utils.test.ts says each kind of change of

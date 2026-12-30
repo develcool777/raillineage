@@ -21,13 +21,13 @@
 </template>
 
 <script setup lang="ts">
+  import { LISTED_CITIES } from '@raillineage/core/listed.constants';
+  import { cityNameOf, citySummaryOf, isCity } from '@raillineage/core/listed.utils';
   import { NetworkFacts } from '@raillineage/engine/facts.service';
-  import { LISTED_CITIES } from 'virtual:cities';
   import { computed, ref } from 'vue';
   import { definePageMeta, navigateTo, useRoute } from '#imports';
   import { videoAskedOf, videoSetupAddressOf } from '~/features/video/video.utils';
   import { useCityNetwork } from '~/utils/city.composable';
-  import { cityNameOf, citySummaryOf, isCity } from '~/utils/city.utils';
 
   // Only cities with a dataset have a video, each a page mounted afresh.
   definePageMeta({ validate: route => isCity(route.params.city), key: route => String(route.params.city) });

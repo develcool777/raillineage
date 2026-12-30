@@ -21,7 +21,8 @@
     "./basemapStill.service": "./src/still/basemap.service.ts",
     "./basemapStill.types": "./src/still/basemap.types.ts",
     "./testing/fakeMap": "./test/support/factories/fakeMap.utils.ts",
-    "./testing/schedule": "./test/support/schedule.utils.ts"
+    "./testing/schedule": "./test/support/schedule.utils.ts",
+    "./testing/standInMap": "./test/support/factories/standInMap.utils.ts"
   },
   "dependencies": {
     "@raillineage/utils": "workspace:*",

@@ -1,6 +1,7 @@
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
 import { AROUND_TINY } from '@raillineage/engine/testing/boundaries';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
+import { mapOnStandIn, standInMap } from '@raillineage/map/testing/standInMap';
 import { playSecondsOf } from '@raillineage/map/transitMap.utils';
 import type { Network } from '@raillineage/parser/network.types';
 import { asCity, lineId } from '@raillineage/parser/testing/ids';
@@ -8,7 +9,6 @@ import { keysOf } from '@raillineage/utils/collection.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, test, vi } from 'vitest';
-import { mapOnStandIn, standInMap } from '@test/support/factories/transitMap.utils';
 import { LOUDNESS, MUSIC_LEVELS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import { instrumentOf, toneOf } from '~/features/video/sound/sound.utils';
 import { END_HOLD_MS, FINALE_RISE_MS, OPENING_REVEAL_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';

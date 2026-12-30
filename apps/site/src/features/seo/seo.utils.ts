@@ -1,9 +1,9 @@
 import { counted } from '@raillineage/core/counts.utils';
+import { cityNameOf } from '@raillineage/core/listed.utils';
 import type { NetworkSummary } from '@raillineage/engine/facts.types';
 import { STILL_PIXEL_RATIO } from '@raillineage/map/basemapStill.constants';
 import { SOCIAL_CARD_SIZE } from '@raillineage/parser/files.constants';
 import { servedAddressOf } from '@raillineage/parser/served.utils';
-import { cityNameOf } from '~/utils/city.utils';
 import type { PageSeo } from './seo.types';
 
 /** The site's name, as titles end with it. */

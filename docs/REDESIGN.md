@@ -602,7 +602,15 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     added. **Done.**
 24. The video moves out: `features/video`, its pages, the recorder module and `packages/video` leave for `apps/studio`
     (Vue + Vite, on `core` and the map), so there is never a second copy of it; the recorder records the studio, and a
-    video recorded before and after is compared frame by frame (the YouTube check's scoring).
+    video recorded before and after is compared frame by frame (the YouTube check's scoring). In three pull requests:
+    what both apps take from below them, the studio with the video's pages, and the video package as the studio's Node
+    side. What both apps take from below them: the list of cities is `core`'s (`LISTED_CITIES`, declared there, its
+    code written by `citiesPlugin` as each app is built, where it was the site's `virtual:cities`, its Nuxt module's),
+    and so are a city by its id (`isCity`, `cityNameOf`, `citySummaryOf`), a city's outline fetched for whoever still
+    asks (`fetchAskedBoundary`, the explorer's and the video's) and where the site is published (`SITE_URL`, which the
+    video read through the site's runtime config); the stand-in map an app's stores drive is the map's
+    (`@raillineage/map/testing/standInMap`); lint: no code that runs in the browser takes core's modules for an app's
+    build, nor the parser's door to the disk. **Done.**
 25. The studio's timeline, scrubbed frame by frame, and its sound in the browser, from the same cues as the MP4's mix.
 26. The composition: tracks and clips from a video's project; the scene names' branches go.
 27. The videos' projects: narration, closing and pronunciations leave the networks for `data/videos/<city>/`, with the
