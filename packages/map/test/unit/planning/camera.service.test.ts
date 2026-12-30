@@ -25,6 +25,7 @@ import { bearingBetween, chaseOf } from '../../../src/planning/ride.utils';
 import { CAMERA_PRE_SECONDS } from '../../../src/planning/schedule.constants';
 import { Schedule } from '../../../src/planning/schedule.service';
 import type { ViewMode } from '../../../src/transitMap.types';
+import { asScheduled } from '../../support/playback.utils';
 
 /** A frame with no panel over it. */
 const FRAME = { width: 1000, height: 600, cover: { top: 0, right: 0, bottom: 0, left: 0 } };
@@ -58,7 +59,7 @@ const setupOf = (setup: Partial<CameraSetup> = {}): CameraSetup => ({
  */
 const changeAfter = (date: string, view: ViewMode = '2d') => {
   const facts = NetworkFacts.create(asCity(tinyNetwork()), { today: toTimestamp('2026-01-01') });
-  const schedule = new Schedule(facts, view);
+  const schedule = new Schedule(facts, view, asScheduled);
   const step = required(schedule.step(facts.playheads.on(toTimestamp(date)).cursor) ?? undefined, 'the change');
   return { facts, step, plan: new CameraPlan(facts) };
 };

@@ -1,7 +1,7 @@
-import type { TimeState } from '@raillineage/map/transitMap.types';
+import type { TimeState } from '@raillineage/core/clock.types';
 
 /**
- * Where the map is: by default today, where it rests, paused, after the fourth change.
+ * Where the clock stands: by default today, where it rests, after the fourth change.
  *
  * @param overrides - What differs from that.
  * @returns The time state.
@@ -13,7 +13,7 @@ export const timeAt = (overrides: Partial<TimeState>): TimeState => ({
   atToday: true,
   atRest: true,
   inPlan: false,
-  playing: false,
+  moment: { day: Date.UTC(2026, 0, 1) },
   stats: { stations: 0, km: 0, lines: 0 },
   ...overrides,
 });

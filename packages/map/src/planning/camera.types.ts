@@ -61,6 +61,15 @@ export type CameraFacts = Pick<NetworkFacts, 'changeOnMap' | 'coordinateOf' | 't
 export type PlannedStep = { index: number; start: number; leadIn: number; timing: StepTiming };
 
 /**
+ * Plans the camera's move to a change as the play gets to its start (`CameraPlan.shoot`): what a
+ * schedule asks as it is played through (`Schedule.reach`).
+ *
+ * @param step - The change's step, as its schedule has it.
+ * @returns How long the change waits for the camera, seconds at 1× from its start.
+ */
+export type StepPlanner = (step: PlannedStep) => number;
+
+/**
  * The camera from a time on, as planned: its move first, if it has one, then its ride along a stretch
  * as it is drawn, if it rides one; then still where it rests, or drifting round what it looks at.
  */

@@ -26,12 +26,12 @@ import {
   routeStops,
   routeTrack,
 } from '../../../src/overlay/overlay.utils';
-import { networkNow, playbackOf } from '../../support/playback.utils';
+import { networkNow, playbackOf, standAt } from '../../support/playback.utils';
 import { PLAIN_TEXT } from '../../support/text.constants';
 /** How far one gets from A in 1955, when red runs A–B–C–D, the network it is found on, and its stations' names then. */
 const reachFromA = () => {
   const playback = playbackOf(asCity(tinyNetwork()));
-  playback.player.seek(playback.facts.playheads.on(toTimestamp('1955-01-01')));
+  standAt(playback, playback.facts.playheads.on(toTimestamp('1955-01-01')));
   const now = networkNow(playback);
   return { playback, reach: now.reach(stationId('a'))!, names: (station: StationId) => now.names(station) };
 };
@@ -90,7 +90,7 @@ describe('OverlayUtils', () => {
   /** A route from A to D in 1935, along red, the network it runs on, and its stations' names then. */
   const routeAtoD = () => {
     const playback = playbackOf(asCity(tinyNetwork()));
-    playback.player.seek(playback.facts.playheads.on(toTimestamp('1935-01-01')));
+    standAt(playback, playback.facts.playheads.on(toTimestamp('1935-01-01')));
     const now = networkNow(playback);
     return { facts: playback.facts, route: now.routes(stationId('a'), stationId('d'))[0]!, names: (station: StationId) => now.names(station) };
   };

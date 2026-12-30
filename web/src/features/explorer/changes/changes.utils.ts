@@ -1,6 +1,6 @@
 import type { NamedChange } from '@raillineage/core/changes.types';
 import { changeHeadingOf, changeSubjectOf } from '@raillineage/core/changes.utils';
-import type { TimeState } from '@raillineage/map/transitMap.types';
+import type { PlayClock } from '@raillineage/core/clock.types';
 import { yearOf } from '@raillineage/utils/date.utils';
 import type { ChangeRow, ChangeState } from '~/features/explorer/changes/changes.types';
 import { foldName } from '~/features/explorer/stations/station.utils';
@@ -23,18 +23,18 @@ export const findChanges = (changes: NamedChange[], query: string): NamedChange[
 };
 
 /**
- * The change the map is at: while playing, the one playing (or the last played between two);
+ * The change the map is at: while the clock plays, the one playing (or the last played between two);
  * otherwise the last of the year shown, if that year had one.
  *
  * @param changes - The timeline's changes, in order.
- * @param time - Where the map is.
- * @param stepPlaying - A change's step is playing now.
+ * @param clock - The clock the map is drawn at; `null` with no network open.
  * @returns Its position in the timeline, or `null` for none.
  */
-export const currentChangeIndex = (changes: NamedChange[], time: TimeState | null, stepPlaying: boolean): number | null => {
-  if (!time) return null;
-  if (time.playing || stepPlaying) {
-    const index = stepPlaying ? time.cursor : time.cursor - 1;
+export const currentChangeIndex = (changes: NamedChange[], clock: PlayClock | null): number | null => {
+  if (!clock) return null;
+  const { time } = clock;
+  if (clock.playing) {
+    const index = clock.step ?? time.cursor - 1;
     return index >= 0 && index < changes.length ? index : null;
   }
   if (time.inPlan) return null;

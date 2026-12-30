@@ -11,13 +11,13 @@ import { reachStops, reachTrack } from '../../../src/overlay/overlay.utils';
 import { ReachLayer } from '../../../src/overlay/reach.service';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { labelSections, mapColor, sectionLooks } from '../../support/label.utils';
-import { networkNow, playbackOf } from '../../support/playback.utils';
+import { networkNow, playbackOf, standAt } from '../../support/playback.utils';
 import { PLAIN_TEXT } from '../../support/text.constants';
 
 /** How far one gets from A in 1955, when red runs A–B–C–D, the network it is found on, and its stations' names then. */
 const reachFromA = () => {
   const playback = playbackOf(asCity(tinyNetwork()));
-  playback.player.seek(playback.facts.playheads.on(toTimestamp('1955-01-01')));
+  standAt(playback, playback.facts.playheads.on(toTimestamp('1955-01-01')));
   const now = networkNow(playback);
   return { playback, reach: now.reach(stationId('a'))!, names: (station: StationId) => now.names(station) };
 };

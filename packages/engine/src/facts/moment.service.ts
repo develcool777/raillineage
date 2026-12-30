@@ -59,7 +59,7 @@ export class FactsAt {
 
   /**
    * @param source - The network and what its answers draw on.
-   * @param moment - The moment: the map's `time`.
+   * @param moment - The moment: where the app's clock stands.
    */
   public constructor(source: MomentSource, moment: Playhead) {
     this.index = source.index;
@@ -298,7 +298,7 @@ export class FactsAt {
 
   /**
    * How many stations, km of track and lines there are at the moment, a change partway counted as far
-   * as it has been drawn (`statsDrawn`): the one count, what the map's `time` says of a playhead too.
+   * as it has been drawn (`statsDrawn`): the one count, what the app's clock says of a playhead too.
    *
    * @returns The stats.
    */

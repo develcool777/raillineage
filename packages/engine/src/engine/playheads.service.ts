@@ -1,4 +1,4 @@
-import { DAY_MS } from '@raillineage/utils/date.utils';
+import { dayOf } from '@raillineage/utils/date.utils';
 import { clamp } from '@raillineage/utils/number.utils';
 import { required } from '@raillineage/utils/required.utils';
 import type { Moment, Playhead } from '../facts/facts.types';
@@ -7,10 +7,11 @@ import type { Timeline } from './timeline.service';
 
 /**
  * Where in its history the map can be, as a `Playhead`, and the one place its rules are: the date each
- * change plays on, the years the clock may stand in after one, where playing starts. The player seeks
- * through `hold` and runs its clock to `dateOf`; the app asks for one on a day, after or before a change,
- * today or at the end (`NetworkFacts.playheads`). A cursor means something only to the facts it came
- * from: what outlives them, as an address does, holds a `Moment` (`moment`, `atMoment`).
+ * change plays on, the years the clock may stand in after one, where playing starts. A play's schedule
+ * runs its clock to `dateOf` and places a playhead through `hold`; the app asks for one on a day, after
+ * or before a change, today or at the end (`NetworkFacts.playheads`), and its clock gives it the map.
+ * A cursor means something only to the facts it came from: what outlives them, as an address does,
+ * holds a `Moment` (`moment`, `atMoment`).
  */
 export class Playheads {
   /** The network's history as steps. */
@@ -129,7 +130,7 @@ export class Playheads {
    */
   public moment(playhead: Playhead): Moment {
     const held = this.hold(playhead);
-    const day = this.inPlan(held) ? null : Math.floor(held.time / DAY_MS) * DAY_MS;
+    const day = this.inPlan(held) ? null : dayOf(held.time);
     const { first, last } = this.changesOf(day);
     return held.cursor < last ? { day, partway: { done: held.cursor - first, progress: held.progress } } : { day };
   }
@@ -241,6 +242,6 @@ export class Playheads {
    * @returns True if they are.
    */
   private samePlace(first: Playhead, second: Playhead): boolean {
-    return first.cursor === second.cursor && first.progress === second.progress && Math.floor(first.time / DAY_MS) === Math.floor(second.time / DAY_MS);
+    return first.cursor === second.cursor && first.progress === second.progress && dayOf(first.time) === dayOf(second.time);
   }
 }

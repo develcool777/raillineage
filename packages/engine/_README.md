@@ -30,7 +30,7 @@ facts.playheads.on(day); // a Playhead { cursor, time, progress }: the map's pos
 facts.playheads.after(cursor, progress); // after so many changes, the next drawn so far; .before(cursor), .today(), .start(), .rest(), .end()
 facts.playheads.laid(); // a plan laid on the network: every dated change done, what is closed with no return dated back, its own changes to come
 facts.playheads.hold(playhead); // its rules, in one place: the cursor to the timeline, the clock to its change's years; .dateOf(change), .isRest(), .isToday(), .inPlan()
-const then = facts.asOf(playhead); // the map's `time` (a TimeState is a playhead), or one of facts.playheads; or facts.today(), or facts.built(): the network as it stands (one never built, its first plan whole)
+const then = facts.asOf(playhead); // where the app's clock stands (its TimeState is a playhead), or one of facts.playheads; or facts.today(), or facts.built(): the network as it stands (one never built, its first plan whole)
 then.stations(); // the stations on the map then, for a search: how many lines call at each, and their colours
 then.station(station); // its lines, when each first called there (the station opening on it later included, a plan's with the plan) and stopped; when it opened, the day the records and the decades count it by too; its former names, its transfers
 then.heart(); // the station with the most lines to be had, there or a transfer away, the first the scene lists of those that tie
@@ -90,9 +90,9 @@ plays (`StationChange.formerAt`).
 
 **Plans.** `NetworkFacts.create(city, { plan })` builds one of the city's `plans` on it
 (`buildPlan` in `@raillineage/parser`), once for the city, whoever asks. A plan is undated: the timeline puts its sections after every
-dated step, as `planned` steps at time `Infinity`, and the player plays them one by one once the
+dated step, as `planned` steps at time `Infinity`, and a play plays them one by one once the
 clock reaches its end, the clock standing there. Their track is drawn dashed in its line's colour, growing too, a
-station only they reach is a ring, their `StepInfo.time` is `null`, and `TimeState.inPlan` is true
+station only they reach is a ring, their `StepInfo.time` is `null`, and `Playheads.inPlan` is true
 while one plays or once one has. A different plan is another `NetworkFacts` of the same city; `plans()` and `summary()`
 are of the network shown, its lines hidden left out, whichever plan is built. A plan plays on the
 network's own history, change for change, so a cursor means the same with it or without (`cities.test.ts`

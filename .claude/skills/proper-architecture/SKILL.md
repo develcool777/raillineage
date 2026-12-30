@@ -23,8 +23,8 @@ Answer these, from the code, and say the answers in the reply in a line or two e
    of the data, every copy of the pattern, in every package and in `web`. A change to what stored data means (a city
    file's shape, a unit, who writes it) lists every reader before any code is written: the parser, the engine, the
    map, `web`, the data's commands (`tooling`), `video`. Fix them in the same change.
-4. **The reach.** Does the change make one layer act on another by side effect: a composable holding state, the app
-   driving the player's clock, a store reading one that reads it back? Dependencies go one way; a lower package never
+4. **The reach.** Does the change make one layer act on another by side effect: a composable holding state, the map
+   moving the time the app gives it, a store reading one that reads it back? Dependencies go one way; a lower package never
    reaches up (`utils` ← `parser` ← `engine` ← `map` ← `core` ← `web`).
 
 ## Patch signs: stop and redesign

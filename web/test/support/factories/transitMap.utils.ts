@@ -1,21 +1,31 @@
+import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import { fakeMap } from '@raillineage/map/testing/fakeMap';
+import { scheduleOf } from '@raillineage/map/testing/schedule';
 import { TransitMap } from '@raillineage/map/transitMap.service';
-import type { TransitMapListeners, TransitMapOptions } from '@raillineage/map/transitMap.types';
+import type { MapProps, PlaySchedule, TransitMapListeners, TransitMapOptions, ViewMode } from '@raillineage/map/transitMap.types';
+import { required } from '@raillineage/utils/required.utils';
 
 /** A command a stand-in map was given: its name and what it was given. */
 export type MapCommand = { name: string; args: unknown[] };
 
+/** The props a stand-in map plays by: the network it draws and how it is seen, flat unless said. */
+type PlayedProps = Pick<MapProps, 'facts'> & Partial<Pick<MapProps, 'viewMode'>>;
+
 /** What the stores call on the map: its commands, and `update`, where a store gives it props itself. */
-const COMMANDS = ['update', 'seek', 'play', 'pause', 'stop', 'skip', 'previousChange', 'stepYear', 'zoomIn', 'zoomOut', 'fitNetwork', 'closeUp'] as const;
+const COMMANDS = ['update', 'zoomIn', 'zoomOut', 'fitNetwork', 'closeUp'] as const;
 
 /**
- * A stand-in for the map, as the stores use it: it owes one credit, and records each call it is given,
- * in order, doing nothing else.
+ * A stand-in for the map, as the stores use it: it owes one credit, and records each command it is
+ * given, in order, doing nothing else; its schedule is the map's own for the props it is to have (one a
+ * network and a view, as the map keeps one), and its tiles are in until a test says not.
  *
- * @returns The map, and the commands it has been given.
+ * @param props - The props it is to have, as the store gives them; none for a map no clock plays.
+ * @returns The map, the commands it has been given, and whether its tiles are in.
  */
-export const standInMap = (): { map: TransitMap; commands: MapCommand[] } => {
+export const standInMap = (props?: () => PlayedProps | null): { map: TransitMap; commands: MapCommand[]; tiles: { loaded: boolean } } => {
   const commands: MapCommand[] = [];
+  const tiles = { loaded: true };
+  const schedules = new WeakMap<NetworkFacts, Partial<Record<ViewMode, PlaySchedule>>>();
   const record = Object.fromEntries(
     COMMANDS.map(name => [
       name,
@@ -24,7 +34,18 @@ export const standInMap = (): { map: TransitMap; commands: MapCommand[] } => {
       },
     ]),
   );
-  return { map: { ...record, credits: [{ text: 'Tiles' }] } as unknown as TransitMap, commands };
+  const scheduleNow = (): PlaySchedule => {
+    const { facts, viewMode = '2d' } = required(props?.() ?? undefined, 'the props the map plays by');
+    const seen = schedules.get(facts) ?? {};
+    const schedule = seen[viewMode] ?? scheduleOf(facts, viewMode);
+    schedules.set(facts, { ...seen, [viewMode]: schedule });
+    return schedule;
+  };
+  const map = Object.defineProperties(
+    { ...record, credits: [{ text: 'Tiles' }] },
+    { schedule: { get: scheduleNow }, tilesLoaded: { get: () => tiles.loaded } },
+  );
+  return { map: map as unknown as TransitMap, commands, tiles };
 };
 
 /**

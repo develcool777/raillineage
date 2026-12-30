@@ -26,14 +26,19 @@ export const toTimestamp = (date: IsoDate): number => {
 export const toIsoDate = (timestamp: number): IsoDate => new Date(timestamp).toISOString().slice(0, 10);
 
 /**
+ * The day a timestamp falls on, as its UTC midnight: what two times on the same day share.
+ *
+ * @param timestamp - Milliseconds since the epoch.
+ * @returns The UTC midnight that starts its day.
+ */
+export const dayOf = (timestamp: number): number => Math.floor(timestamp / DAY_MS) * DAY_MS;
+
+/**
  * Today's UTC midnight.
  *
  * @returns Its timestamp.
  */
-export const todayTimestamp = (): number => {
-  const now = new Date();
-  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-};
+export const todayTimestamp = (): number => dayOf(Date.now());
 
 /**
  * The year of a timestamp, in UTC.

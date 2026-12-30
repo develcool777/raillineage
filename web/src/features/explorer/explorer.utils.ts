@@ -125,7 +125,8 @@ type MapPropsInput = {
   /** Whether trains are turned on. */
   trains: boolean;
   streetNames: boolean;
-  arrival: MapProps['arrival'];
+  /** Where the clock stands, which the map draws. */
+  time: MapProps['time'];
   timeMode: TimeMode;
   openStation: StationId | null;
   openLine: LineId | null;
@@ -147,7 +148,7 @@ type MapPropsInput = {
 export const mapPropsOf = (input: MapPropsInput): MapProps => ({
   facts: input.facts,
   text: EXPLORER_MAP_TEXT,
-  arrival: input.arrival,
+  time: input.time,
   theme: input.theme,
   viewMode: input.viewMode,
   stationLabels: input.stationNames,

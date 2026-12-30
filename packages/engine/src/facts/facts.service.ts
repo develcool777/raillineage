@@ -64,7 +64,7 @@ export class NetworkFacts {
   public readonly attribution: string;
   /** The timeline's first date, its end (today, or a dated step after it) and today, as timestamps. A plan's changes play at `end`. */
   public readonly range: { start: number; end: number; today: number };
-  /** Where in its history the map can be: on a day, after or before a change, today, at the end; and the rules of it, what the player seeks and runs its clock to. */
+  /** Where in its history the map can be: on a day, after or before a change, today, at the end; and the rules of it, what a play's schedule places a time by and runs its clock to. */
   public readonly playheads: Playheads;
   /**
    * The network's extent: the box round its track as shown, its plan's included, by the rule all
@@ -413,7 +413,7 @@ export class NetworkFacts {
   /**
    * The network at a moment, for the questions about it then.
    *
-   * @param moment - The moment: the map's `time`.
+   * @param moment - The moment: where the app's clock stands.
    * @returns The questions, each answered for that moment.
    */
   public asOf(moment: Playhead): FactsAt {

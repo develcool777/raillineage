@@ -143,7 +143,7 @@ describe('ExplorerUtils', () => {
         stationNames: true,
         trains: false,
         streetNames: true,
-        arrival: null,
+        time: 0,
         timeMode: 'timeline',
         openStation: null,
         openLine: null,

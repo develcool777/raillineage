@@ -40,11 +40,11 @@ const TRAIN: Mover = {
  */
 const installed = () => {
   const fake = fakeMap(BASEMAP);
-  const { facts, player } = playbackOf(asCity(tinyNetwork()));
+  const { facts, position } = playbackOf(asCity(tinyNetwork()));
   const layers = new MapLayers(
     fake.map,
     () => facts,
-    () => player.shownAt,
+    () => position.shownAt,
     () => PLAIN_TEXT,
   );
   layers.install();

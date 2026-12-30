@@ -9,7 +9,7 @@ import { byZoom, highlightedOpacity, highlightedWidth, marksOpacity } from '../.
 import { PALETTES } from '../../../src/layers/theme.constants';
 import { emptyDrawing } from '../../../src/steps/animation.utils';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
-import { playbackOf, snapshotOf } from '../../support/playback.utils';
+import { playbackOf, snapshotOf, standAt } from '../../support/playback.utils';
 
 /** The pause badges' layers beside stations: their discs, and their bars. */
 const PAUSE_BADGE_LAYERS = [LAYERS.interchangePauseBadges, LAYERS.interchangePauseBars];
@@ -20,7 +20,7 @@ describe('NetworkLayer', () => {
     const layer = new NetworkLayer(fake.map);
     layer.install();
     const playback = playbackOf(asCity(tinyNetwork()));
-    playback.player.seek(playback.facts.playheads.on(toTimestamp('1955-01-01')));
+    standAt(playback, playback.facts.playheads.on(toTimestamp('1955-01-01')));
     const snapshot = snapshotOf(playback);
     layer.update(snapshot);
     expect(fake.data.get(SOURCES.lines)).toBe(snapshot.lines);

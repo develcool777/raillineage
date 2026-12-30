@@ -5,7 +5,7 @@ import { MotionLayer } from '../motion/motion.service';
 import { CoverageLayer } from '../overlay/coverage.service';
 import { ReachLayer } from '../overlay/reach.service';
 import { RouteLayer } from '../overlay/route.service';
-import type { ShownAt } from '../playback/player.types';
+import type { ShownAt } from '../playback/position.types';
 import type { MapText } from '../transitMap.types';
 import { basemapFont, recolorBasemap, showBasemapLabels } from './basemap.utils';
 import { BuildingsLayer } from './buildings.service';

@@ -76,9 +76,9 @@ export class Minimap {
     this.placeViewport();
   }
 
-  /** Whether the inset is drawn: its style, what was last sent to it and its tiles loaded. */
+  /** Whether the inset is drawn: its style and all that was last sent to it loaded and painted (`loaded`), and its tiles loaded. */
   public get drawn(): boolean {
-    return this.map.isStyleLoaded() === true && this.map.areTilesLoaded();
+    return this.map.loaded() && this.map.areTilesLoaded();
   }
 
   /**

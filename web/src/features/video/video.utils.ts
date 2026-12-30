@@ -1,3 +1,5 @@
+import type { PlayClock } from '@raillineage/core/clock.types';
+import { clockAt } from '@raillineage/core/clock.utils';
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { HistorySpan, PlanInfo } from '@raillineage/engine/facts.types';
@@ -160,7 +162,7 @@ export const historySpeedOf = (script: readonly VideoBeat[], asked: Pick<VideoOp
 /**
  * How long a scene that moves on by itself shows, ms (`SCENE_MS`): a plan's end card until its closing's
  * last word and a hold after it (`END_HOLD_MS`), if that is longer than its own. The history and the plan
- * have none: they end when their playback does, which the map says (`end`), not the time.
+ * have none: they end when their play does, as the clock plays it to its end, not the time.
  *
  * @param scene - The scene.
  * @param closing - What the video says over its end card: nothing, unless it ends on a plan with a closing.
@@ -170,6 +172,21 @@ export const sceneMsOf = (scene: VideoScene, closing: Narration): number | undef
   const own = SCENE_MS[scene];
   const said = scene === 'end' ? spokenSpanOf(closing) : null;
   return said && own !== undefined ? Math.max(own, said.toMs + END_HOLD_MS) : own;
+};
+
+/**
+ * Where a scene stands the video's clock as it starts, on the network it shows: ready, at that network's
+ * end, which the title rises over; the history and a plan played from their start. Any other scene shows
+ * the network of the one before it, and leaves the clock where that one left it: a play at its end.
+ *
+ * @param scene - The scene starting.
+ * @param shown - The network it shows.
+ * @returns The clock; `null` for where it is.
+ */
+export const sceneClockOf = (scene: VideoScene, shown: NetworkFacts): PlayClock | null => {
+  if (scene === 'ready') return clockAt(shown, shown.playheads.end());
+  if (scene === 'history' || scene === 'plan') return clockAt(shown, shown.playheads.start(), true);
+  return null;
 };
 
 /**
@@ -452,9 +469,10 @@ const coverageShownIn = (framing: VideoFraming): MapProps['overlay'] => {
  * @param input - The network shown, the frame's size, how it was asked to be seen, the beat's framing, the outline.
  * @returns The map's props.
  */
-export const videoMapPropsOf = (input: VideoMapInput): Pick<MapProps, 'facts' | 'text'> & Partial<MapProps> => ({
+export const videoMapPropsOf = (input: VideoMapInput): Pick<MapProps, 'facts' | 'text' | 'time'> & Partial<MapProps> => ({
   facts: input.facts,
   text: VIDEO_MAP_TEXT,
+  time: input.time,
   theme: 'dark',
   ...framedSeenOf(input.framing, input.viewMode, input.size),
   overlay: input.boundary ? coverageShownIn(input.framing) : null,

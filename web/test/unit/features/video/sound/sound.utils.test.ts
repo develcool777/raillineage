@@ -1,3 +1,5 @@
+import { changeAt } from '@raillineage/core/testing/change';
+import type { Playhead } from '@raillineage/engine/facts.types';
 import { lineId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { INSIGHTS_START_MS, INSIGHTS_STAGGER_MS } from '~/features/video/insights/insights.constants';
@@ -7,6 +9,7 @@ import {
   heardIn,
   instrumentOf,
   musicIn,
+  playedSoundsOf,
   saidIn,
   sceneMusicOf,
   sceneSoundsOf,
@@ -40,6 +43,35 @@ describe('SoundUtils', () => {
         ['renameFrom@0', `renameTo@${SECOND_NOTE_MS}`],
         ['changes@0'],
       ]);
+    });
+  });
+
+  describe('playedSoundsOf', () => {
+    /**
+     * A place in the history.
+     *
+     * @param time - Its clock.
+     * @param cursor - The changes done.
+     * @param progress - How far the change playing is drawn.
+     * @returns The playhead.
+     */
+    const place = (time: number, cursor = 0, progress = 0): Playhead => ({ time, cursor, progress });
+    const day = Date.UTC(1961, 0, 1);
+
+    test('ticks a year as it goes by, not as the clock moves within it', () => {
+      expect(playedSoundsOf(place(Date.UTC(1960, 5, 1)), place(Date.UTC(1960, 8, 1)), null)).toEqual([]);
+      expect(playedSoundsOf(place(Date.UTC(1960, 8, 1)), place(day), null)).toEqual([{ sound: 'year', afterMs: 0, line: null }]);
+    });
+
+    test('sounds a change on its line once, as it starts to draw, not as the camera sets off for it', () => {
+      const closing = changeAt(1, 1961, { kind: 'close', line: lineId('blue') });
+      const sounds = stepSoundsOf('close').map(timed => ({ ...timed, line: lineId('blue') }));
+      expect(playedSoundsOf(place(day, 1), place(day, 1), closing)).toEqual([]);
+      expect(playedSoundsOf(place(day, 1), place(day, 1, 0.01), closing)).toEqual(sounds);
+      expect(playedSoundsOf(place(day, 1, 0.01), place(day, 1, 0.02), closing)).toEqual([]);
+      // The next, drawn straight on from the last held whole: as it starts too.
+      expect(playedSoundsOf(place(day, 0, 1), place(day, 1, 0.01), closing)).toEqual(sounds);
+      expect(playedSoundsOf(place(day, 1), place(day, 1, 0.01), null)).toEqual([]);
     });
   });
 

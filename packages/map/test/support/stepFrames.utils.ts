@@ -3,8 +3,9 @@ import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { Network } from '@raillineage/parser/network.types';
 import { asCity, lineId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
+import { required } from '@raillineage/utils/required.utils';
 import { emptyDrawing } from '../../src/steps/animation.utils';
-import { playbackOf, renderStateOf, snapshotIn, startNext } from './playback.utils';
+import { playbackOf, renderStateOf, snapshotIn, standAt, startNext } from './playback.utils';
 import { ONE_KM } from './stepFrames.constants';
 import type { FrameOptions, StartedStep } from './stepFrames.types';
 
@@ -30,7 +31,7 @@ export const withBranch = (): Network => {
 };
 
 /**
- * The first step after a date, started as the player starts it, and its frames drawn as the map
+ * The first step after a date, started as playing starts it, and its frames drawn as the map
  * draws them.
  *
  * @param network - The network.
@@ -39,8 +40,9 @@ export const withBranch = (): Network => {
  */
 export const stepAfter = (network: Network, date: string): StartedStep => {
   const playback = playbackOf(asCity(network));
-  playback.player.seek(playback.facts.playheads.on(toTimestamp(date)));
-  const { animation } = startNext(playback);
+  standAt(playback, playback.facts.playheads.on(toTimestamp(date)));
+  startNext(playback);
+  const animation = required(playback.position.animation ?? undefined, 'the step started');
   const state = renderStateOf(playback);
   const draw = (progress: number, { holdProgress = 0 }: FrameOptions = {}) => {
     const drawing = emptyDrawing();

@@ -7,7 +7,7 @@ import { describe, expect, test } from 'vitest';
 import { buildNetworkSnapshot } from '../../../src/layers/snapshot.utils';
 import { UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
 import type { BaseNetwork } from '../../../src/steps/animation.types';
-import { playbackOf, renderStateOf, snapshotOf } from '../../support/playback.utils';
+import { playbackOf, renderStateOf, snapshotOf, standAt } from '../../support/playback.utils';
 import { PLAIN_TEXT } from '../../support/text.constants';
 
 /** A scene with nothing in it, for a test to fill. */
@@ -156,7 +156,7 @@ describe('NetworkSnapshotUtils', () => {
 
     test("makes the facts' scene at the player's moment its features, as a frame does: a spell's track paused, its pill, its badge and its station's words", () => {
       const at1942 = playbackOf(asCity(tinyNetwork()));
-      at1942.player.seek(at1942.facts.playheads.on(toTimestamp('1942-01-01')));
+      standAt(at1942, at1942.facts.playheads.on(toTimestamp('1942-01-01')));
       const snapshot = snapshotOf(at1942);
       expect({
         paused: snapshot.paused.features.map(({ properties }) => properties.line),

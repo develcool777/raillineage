@@ -49,8 +49,8 @@ export type FakeMap = {
     moving: boolean;
     /** Whether every tile in view has loaded, as `areTilesLoaded` answers. */
     tilesLoaded: boolean;
-    /** Whether the style and what was last sent to its sources have loaded, as `isStyleLoaded` answers. */
-    styleLoaded: boolean;
+    /** Whether the style and all that was last sent to it have loaded and been painted, as `loaded` answers: not while a change waits for the next paint. */
+    loaded: boolean;
   };
   /** The map's one canvas: the cursor set on its style, and the picture `toDataURL` gives (its format and quality). Replace `toDataURL` to fail it. */
   canvas: { style: Record<string, string>; toDataURL: (format?: string, quality?: number) => string };

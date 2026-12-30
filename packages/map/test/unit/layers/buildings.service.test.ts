@@ -1,5 +1,5 @@
 import type { LayerSpecification } from 'maplibre-gl';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { BASEMAP_BUILDINGS, BUILDINGS_FADE_MS, BUILDINGS_LIGHT_POSITION, BUILDINGS_OPACITY } from '../../../src/layers/buildings.constants';
 import { BuildingsLayer } from '../../../src/layers/buildings.service';
 import { LAYERS } from '../../../src/layers/ids.constants';
@@ -68,6 +68,20 @@ describe('BuildingsLayer', () => {
     layer.draw(9000);
     layer.draw(9000 + BUILDINGS_FADE_MS);
     expect([fake.layers.get(LAYERS.buildings)?.layout.visibility, shown(), layer.fading]).toEqual(['visible', 0, false]);
+  });
+
+  test('sets their opacity only as it changes: a frame drawn again at its time asks MapLibre, which takes any value set as a change to paint, for none', () => {
+    const fake = fakeMap(WITH_BUILDINGS);
+    const layer = new BuildingsLayer(fake.map);
+    layer.install(['Font']);
+    const painted = vi.spyOn(fake.map, 'setPaintProperty');
+    layer.show(true);
+    for (const now of [1000, 1000, 1000 + BUILDINGS_FADE_MS / 2, 1000 + BUILDINGS_FADE_MS / 2, 1000 + BUILDINGS_FADE_MS, 1000 + BUILDINGS_FADE_MS])
+      layer.draw(now);
+    expect(painted.mock.calls).toEqual([
+      [LAYERS.buildings, 'fill-extrusion-opacity', BUILDINGS_OPACITY * easedAt(0.5)],
+      [LAYERS.buildings, 'fill-extrusion-opacity', BUILDINGS_OPACITY],
+    ]);
   });
 
   test('has none on a basemap without buildings, and asks nothing of it, a frame neither', () => {

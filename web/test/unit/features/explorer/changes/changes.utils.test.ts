@@ -1,4 +1,5 @@
 import type { NamedChange } from '@raillineage/core/changes.types';
+import type { PlayClock, TimeState } from '@raillineage/core/clock.types';
 import { changeAt } from '@raillineage/core/testing/change';
 import { describe, expect, test } from 'vitest';
 import { timeAt } from '@test/support/factories/timeState.utils';
@@ -8,6 +9,22 @@ import { changesByDecade } from '~/utils/changes.utils';
 const change = (index: number, year: number | null): NamedChange => changeAt(index, year);
 
 const CHANGES = [change(0, 1863), change(1, 1868), change(2, 1933), change(3, 1933), change(4, null)];
+
+/**
+ * A clock standing where a time state says.
+ *
+ * @param time - What differs from today's.
+ * @param playing - It plays.
+ * @param step - The change playing; none unless given.
+ * @returns The clock.
+ */
+const clockOf = (time: Partial<TimeState>, playing = false, step: number | null = null): PlayClock => ({
+  at: 0,
+  playing,
+  time: timeAt(time),
+  step,
+  waited: null,
+});
 
 describe('ChangesUtils', () => {
   describe('findChanges', () => {
@@ -28,18 +45,19 @@ describe('ChangesUtils', () => {
 
   describe('currentChangeIndex', () => {
     test('is the change playing, or the last played between two', () => {
-      expect(currentChangeIndex(CHANGES, timeAt({ cursor: 2, playing: true }), true)).toBe(2);
-      expect(currentChangeIndex(CHANGES, timeAt({ cursor: 2, playing: true }), false)).toBe(1);
+      expect(currentChangeIndex(CHANGES, clockOf({ cursor: 2 }, true, 2))).toBe(2);
+      expect(currentChangeIndex(CHANGES, clockOf({ cursor: 2 }, true))).toBe(1);
+      expect(currentChangeIndex(CHANGES, null)).toBeNull();
     });
 
     test('is the last change of the year shown, once it has happened', () => {
-      expect(currentChangeIndex(CHANGES, timeAt({ time: Date.UTC(1933, 11, 31), cursor: 4 }), false)).toBe(3);
-      expect(currentChangeIndex(CHANGES, timeAt({ time: Date.UTC(1933, 0, 1), cursor: 2 }), false)).toBeNull();
-      expect(currentChangeIndex(CHANGES, timeAt({ time: Date.UTC(1950, 0, 1), cursor: 4 }), false)).toBeNull();
+      expect(currentChangeIndex(CHANGES, clockOf({ time: Date.UTC(1933, 11, 31), cursor: 4 }))).toBe(3);
+      expect(currentChangeIndex(CHANGES, clockOf({ time: Date.UTC(1933, 0, 1), cursor: 2 }))).toBeNull();
+      expect(currentChangeIndex(CHANGES, clockOf({ time: Date.UTC(1950, 0, 1), cursor: 4 }))).toBeNull();
     });
 
     test('is none in a plan', () => {
-      expect(currentChangeIndex(CHANGES, timeAt({ inPlan: true, cursor: 5 }), false)).toBeNull();
+      expect(currentChangeIndex(CHANGES, clockOf({ inPlan: true, cursor: 5 }))).toBeNull();
     });
   });
 

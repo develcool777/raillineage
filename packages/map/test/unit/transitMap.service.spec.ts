@@ -3,7 +3,7 @@ import { TINY_WITH_HOLE } from '@raillineage/engine/testing/boundaries';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { LineId, Network } from '@raillineage/parser/network.types';
 import { asCity, lineId, planId, stationId } from '@raillineage/parser/testing/ids';
-import { toTimestamp, YEAR_MS } from '@raillineage/utils/date.utils';
+import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { GPUInitializationError, type LayerSpecification, type StyleSpecification } from 'maplibre-gl';
 import { describe, expect, test } from 'vitest';
@@ -15,16 +15,15 @@ import { MINIMAP_SOURCES, MINIMAP_UPDATE_MS, MINIMAP_VIEWPORT_CLASS, MINIMAP_VIE
 import { COVERAGE_FADE_SECONDS } from '../../src/overlay/overlay.constants';
 import { CLOSE_UP_ZOOM, VIEW_3D_PITCH } from '../../src/planning/camera.constants';
 import { fitOf } from '../../src/planning/mercator.utils';
-import { FAST_YEARS_PER_SECOND } from '../../src/planning/schedule.constants';
-import { END_OVERVIEW_MS, MAX_TILE_WAIT_SECONDS } from '../../src/playback/playback.constants';
 import { DEFAULT_MAP_PROPS, NO_COVER } from '../../src/transitMap.constants';
 import { MapUnavailableError, TransitMap } from '../../src/transitMap.service';
-import type { MapProps, MapPropsUpdate, MapView, TransitMapListeners, TransitMapOptions } from '../../src/transitMap.types';
+import type { MapProps, MapPropsUpdate, MapView, PlayTime, TransitMapListeners, TransitMapOptions, ViewMode } from '../../src/transitMap.types';
 import { fakeMap } from '../support/factories/fakeMap.utils';
 import { PLAIN_TEXT } from '../support/text.constants';
 
 /**
- * The tiny network's map on a stand-in, with frames stepped by hand, and every event it delivers.
+ * The tiny network's map on a stand-in, with frames stepped by hand, and every event it delivers; and
+ * a stand-in for the app's clock, which gives the map its time: where it stands, whether it plays, at 1×.
  *
  * @param setup - Its props and the rest of it: none of each without.
  * @param setup.props - Its props at first.
@@ -32,7 +31,7 @@ import { PLAIN_TEXT } from '../support/text.constants';
  * @param setup.style - The basemap's layers.
  * @param setup.minimapContainer - Where to draw a minimap, on a stand-in of its own.
  * @param setup.options - Its other options: where it opens, its credits.
- * @returns The map, the stand-ins, what each was made with, a frame stepper and one that frames until it is settled, the events delivered, in order, its network, and where its playheads are.
+ * @returns The map, the stand-ins, what each was made with, a frame stepper and one that frames until it is settled, the events delivered, in order, its network, where its playheads are, and the clock: where it stands, what moves it, and where that is on the map's schedule.
  */
 const mapOf = ({
   props = {},
@@ -53,7 +52,7 @@ const mapOf = ({
   const pending: ((now: number) => void)[] = [];
   const events: { name: string; payload: unknown }[] = [];
   const recordAll = Object.fromEntries(
-    ['status', 'time', 'step', 'stepProgress', 'end', 'stationClick', 'selectionGone', 'overlay', 'view'].map(name => [
+    ['status', 'stepProgress', 'stationClick', 'selectionGone', 'overlay', 'view'].map(name => [
       name,
       (payload: unknown) => {
         events.push({ name, payload });
@@ -62,9 +61,10 @@ const mapOf = ({
     ]),
   );
   const facts = props.facts ?? NetworkFacts.create(asCity(tinyNetwork()), { today: toTimestamp('2026-01-01') });
+  const clock: { time: PlayTime; playing: boolean } = { time: props.time ?? facts.playheads.rest(), playing: false };
   const map = new TransitMap({
     container: {} as HTMLElement,
-    props: { ...props, facts, text: props.text ?? PLAIN_TEXT },
+    props: { ...props, facts, time: clock.time, text: props.text ?? PLAIN_TEXT },
     on: recordAll,
     ...options,
     ...(minimapContainer && { minimapContainer }),
@@ -82,10 +82,33 @@ const mapOf = ({
     },
   });
   let now = 0;
+  // The clock's time given to the map: a playhead, a jump; seconds, played on or skipped to.
+  const stand = (time: PlayTime) => {
+    clock.time = time;
+    map.update({ time });
+  };
+  // Where the clock has the play, seconds into the map's schedule.
+  const secondsNow = () => map.schedule.timeOf(clock.time);
+  // A frame: the clock on by it while it plays, each change's camera planned as it gets there (`Schedule.reach`); then the map's own.
   const frame = () => {
     now += 16;
+    if (clock.playing) stand(map.schedule.reach(secondsNow(), secondsNow() + 0.016));
     pending.shift()?.(now);
   };
+  // On to where the next change draws, or a change's end, as the clock skips (`Schedule.skipFrom`).
+  const skip = () => {
+    const to = map.schedule.skipFrom(secondsNow());
+    if (to !== null) stand(to);
+  };
+  // The map seen another way: seconds given where the same place is on the schedule seen so (`Schedule.timeAt`), a playhead as it is.
+  const see = (viewMode: ViewMode) => {
+    const { schedule } = map;
+    if (typeof clock.time === 'number') clock.time = schedule.seen(viewMode).timeAt(schedule.pointAt(clock.time));
+    map.update({ viewMode, time: clock.time });
+  };
+  // Where the clock has the play on the map's schedule: in the history, and the change playing.
+  const playheadNow = () => map.schedule.playheadAt(secondsNow());
+  const stepNow = () => map.schedule.pointAt(secondsNow()).step;
   const ready = () => {
     fake.fire('style.load');
     frame();
@@ -95,7 +118,36 @@ const mapOf = ({
     for (let count = 0; count < 1000 && !map.settled; count++) frame();
   };
   const named = (name: string) => events.filter(event => event.name === name).map(event => event.payload);
-  return { map, fake, mini, made, frame, settle, ready, events, named, pending, facts, playheads: facts.playheads };
+  return {
+    map,
+    fake,
+    mini,
+    made,
+    frame,
+    settle,
+    ready,
+    events,
+    named,
+    pending,
+    facts,
+    playheads: facts.playheads,
+    clock,
+    stand,
+    skip,
+    see,
+    playheadNow,
+    stepNow,
+  };
+};
+
+/**
+ * The tiny network with its plan built on it, and the time a page gives with it, the plan built: another network for the map.
+ *
+ * @returns Its props.
+ */
+const withPlan = () => {
+  const facts = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
+  return { facts, time: facts.playheads.end() };
 };
 
 /**
@@ -136,7 +188,7 @@ describe('TransitMap', () => {
     const focusedThen = (focusedLines: LineId[]) => {
       const opened = mapOf({ props: { facts: NetworkFacts.create(asCity(networkWithAlias()), { today: toTimestamp('2026-01-01') }), focusedLines } });
       opened.ready();
-      opened.map.seek(opened.playheads.on(toTimestamp('1985-01-01')));
+      opened.stand(opened.playheads.on(toTimestamp('1985-01-01')));
       opened.frame();
       return opened;
     };
@@ -168,8 +220,8 @@ describe('TransitMap', () => {
     });
 
     test('follows the moment: a line comes forward as itself once it has parted', () => {
-      const { map, fake, frame, playheads } = focusedThen([lineId('green')]);
-      map.seek(playheads.on(toTimestamp('2005-01-01')));
+      const { fake, frame, playheads, stand } = focusedThen([lineId('green')]);
+      stand(playheads.on(toTimestamp('2005-01-01')));
       frame();
       expect(linesDrawn(fake)).toContain('green');
       expect(fake.layers.get(LAYERS.lines)?.paint['line-opacity']).toEqual(focusOn('green'));
@@ -194,7 +246,7 @@ describe('TransitMap', () => {
     const failing = (error: Error) => () =>
       new TransitMap({
         container: {} as HTMLElement,
-        props: { facts, text: PLAIN_TEXT },
+        props: { facts, time: facts.playheads.today(), text: PLAIN_TEXT },
         createMap: () => {
           throw error;
         },
@@ -243,10 +295,10 @@ describe('TransitMap', () => {
   });
 
   test("names each station as its text says, the others under it, a reach's too, as the text changes", () => {
-    const { map, fake, frame, ready, playheads } = mapOf({ props: { overlay: { kind: 'reach', from: stationId('d') } } });
+    const { map, fake, frame, ready, playheads, stand } = mapOf({ props: { overlay: { kind: 'reach', from: stationId('d') } } });
     ready();
     // D, named in Ukrainian too, open.
-    map.seek(playheads.on(toTimestamp('1930-01-01')));
+    stand(playheads.on(toTimestamp('1930-01-01')));
     frame();
     const named = () => [
       fake.featuresIn(SOURCES.stations).find(station => station.properties.id === 'd')?.properties,
@@ -287,10 +339,10 @@ describe('TransitMap', () => {
   test('says nothing inside a call: what happens is delivered at the end of the frame, to listeners given at the start', () => {
     const { map, fake, frame, events, playheads } = mapOf({ props: { overlay: { kind: 'reach', from: stationId('b') } } });
     fake.fire('style.load');
-    map.seek(playheads.after(1, 0.5));
+    map.update({ time: playheads.after(1, 0.5) });
     expect(events).toEqual([]);
     frame();
-    expect(events.map(event => event.name)).toEqual(expect.arrayContaining(['status', 'overlay', 'step', 'time']));
+    expect(events.map(event => event.name)).toEqual(expect.arrayContaining(['status', 'overlay']));
   });
 
   test('a listener may call the map: it runs after the call it heard of is done', () => {
@@ -306,15 +358,6 @@ describe('TransitMap', () => {
     expect(calls).toEqual(['status while ready']);
   });
 
-  test('tells the time once ready, with the network at that moment, never zeros', () => {
-    const { frame, ready, named } = mapOf();
-    frame();
-    expect(named('time')).toEqual([]);
-    ready();
-    const [time] = named('time') as { stats: { stations: number } }[];
-    expect(time?.stats.stations).toBeGreaterThan(0);
-  });
-
   test('acts on what changed, and on nothing for the same props again', () => {
     const { map, fake, ready } = mapOf();
     ready();
@@ -326,81 +369,52 @@ describe('TransitMap', () => {
     expect(JSON.stringify([...fake.sends])).toBe(sends);
   });
 
-  test("draws another network on the same map: the camera where it was, the clock where it rests, a plan's track built", () => {
-    const { map, fake, frame, ready, named, playheads } = mapOf();
+  test("draws another network on the same map at the time given with it: the camera where it was, a plan's track built", () => {
+    const { map, fake, frame, ready, playheads, stand } = mapOf();
     ready();
-    map.seek(playheads.on(toTimestamp('1905-01-01')));
+    stand(playheads.on(toTimestamp('1905-01-01')));
     frame();
     const moves = fake.moves.length;
-    const planned = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
-    map.update({ facts: planned });
+    map.update(withPlan());
     frame();
     expect(fake.moves).toHaveLength(moves);
-    expect(named('time').at(-1)).toMatchObject({ ...planned.playheads.end(), atRest: true, inPlan: true });
     expect(fake.featuresIn(SOURCES.planned).length).toBeGreaterThan(0);
   });
 
-  test('stands on another network where its arrival says, in one update, whatever order it is given in', () => {
-    const { map, fake, frame, ready, named } = mapOf();
+  test('stands on another network at the time given with it, in one update, whatever order it is given in', () => {
+    const { map, fake, frame, ready } = mapOf();
     ready();
-    const planned = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
-    map.update({ arrival: { day: toTimestamp('1905-01-01') }, facts: planned });
+    const { facts: planned } = withPlan();
+    map.update({ time: planned.playheads.on(toTimestamp('1905-01-01')), facts: planned });
     frame();
-    expect(named('time').at(-1)).toMatchObject({ ...planned.playheads.on(toTimestamp('1905-01-01')), atRest: false, inPlan: false });
     expect(fake.featuresIn(SOURCES.planned)).toHaveLength(0);
+    expect(fake.featuresIn(SOURCES.stations).map(station => station.properties.id)).not.toContain('d');
   });
 
-  test('moves nothing for an arrival alone: it is read as a network comes', () => {
-    const { map, frame, ready, named, playheads } = mapOf();
-    ready();
-    const told = named('time').length;
-    map.update({ arrival: { day: toTimestamp('1905-01-01') } });
-    frame();
-    expect(named('time')).toHaveLength(told);
-    expect(named('time').at(-1)).toMatchObject(playheads.today());
-  });
-
-  test('opens where its arrival says, a change left drawn in part captioned', () => {
+  test('opens at the time it is given: a change drawn in part as far as it is through, or a plan built', () => {
     const facts = NetworkFacts.create(asCity(tinyNetwork()), { today: toTimestamp('2026-01-01') });
-    const moment = facts.playheads.moment(facts.playheads.after(3, 0.5));
-    const { frame, ready, named } = mapOf({ props: { facts, arrival: moment } });
-    ready();
-    frame();
-    expect(named('time')[0]).toMatchObject(facts.playheads.after(3, 0.5));
-    expect(named('step').at(-1)).toEqual(facts.changes()[3]);
+    const halfway = mapOf({ props: { facts, time: facts.playheads.after(1, 0.5) } });
+    halfway.ready();
+    halfway.frame();
+    expect(halfway.fake.featuresIn(SOURCES.growing).length).toBeGreaterThan(0);
+    const built = mapOf({ props: withPlan() });
+    built.ready();
+    expect(built.fake.featuresIn(SOURCES.planned).length).toBeGreaterThan(0);
   });
 
-  test('opens a network with a plan on the plan built, as a page with no moment asked does', () => {
-    const facts = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
-    const { fake, ready, named } = mapOf({ props: { facts } });
-    ready();
-    expect(named('time')[0]).toMatchObject({ ...facts.playheads.end(), atRest: true });
-    expect(fake.featuresIn(SOURCES.planned).length).toBeGreaterThan(0);
-  });
-
-  test('keeps a move made on a network given before it is ready, not only where its arrival says', () => {
-    const { map, ready, named } = mapOf();
-    const next = NetworkFacts.create(asCity(tinyNetwork()), { today: toTimestamp('2026-01-01'), plan: planId('extension') });
-    map.update({ facts: next, arrival: null });
-    const wanted = next.playheads.on(toTimestamp('1935-01-01'));
-    map.seek(wanted);
-    ready();
-    expect(named('time').at(-1)).toMatchObject({ cursor: wanted.cursor, time: wanted.time });
-  });
-
-  test('takes up a network given before it is ready where its arrival says, a plan picked as the style loads built', () => {
-    const { map, fake, ready, named } = mapOf();
-    const planned = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
-    map.update({ facts: planned, arrival: null });
+  test('takes up a network given before it is ready at the time given last: its plan built, or a day before it', () => {
+    const { map, fake, ready } = mapOf();
+    const planned = withPlan();
+    map.update(planned);
     expect(map.status).toBe('loading');
     ready();
-    expect(named('time')[0]).toMatchObject({ ...planned.playheads.end(), atRest: true, inPlan: true });
     expect(fake.featuresIn(SOURCES.planned).length).toBeGreaterThan(0);
 
     const dated = mapOf();
-    dated.map.update({ facts: planned, arrival: { day: toTimestamp('1905-01-01') } });
+    dated.map.update(planned);
+    dated.map.update({ time: planned.facts.playheads.on(toTimestamp('1935-01-01')) });
     dated.ready();
-    expect(dated.named('time')[0]).toMatchObject(planned.playheads.on(toTimestamp('1905-01-01')));
+    expect(dated.fake.featuresIn(SOURCES.planned)).toHaveLength(0);
   });
 
   test('leaves the camera where it is as another network comes with an overlay open, the same overlay worked out on it', () => {
@@ -409,7 +423,7 @@ describe('TransitMap', () => {
       { kind: 'reach', from: stationId('b') },
       { kind: 'coverage', metres: 800 },
     ];
-    const planned = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
+    const planned = withPlan();
     for (const overlay of overlays) {
       const { map, fake, frame, settle, ready, named } = mapOf({ props: { overlay, boundary: TINY_WITH_HOLE } });
       ready();
@@ -417,7 +431,7 @@ describe('TransitMap', () => {
       const framed = { center: fake.view.center, zoom: fake.view.zoom };
       expect(framed).not.toEqual({ center: [0, 51.5], zoom: 10 });
       const reports = named('overlay').length;
-      map.update({ facts: planned });
+      map.update(planned);
       frame();
       settle();
       expect({ center: fake.view.center, zoom: fake.view.zoom }).toEqual(framed);
@@ -435,7 +449,7 @@ describe('TransitMap', () => {
     frame();
     fake.paint();
     expect(fake.webgl.draws.length).toBeGreaterThan(0);
-    map.update({ facts: NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') }), trains: false });
+    map.update({ ...withPlan(), trains: false });
     frame();
     fake.webgl.draws.length = 0;
     fake.paint();
@@ -443,43 +457,28 @@ describe('TransitMap', () => {
   });
 
   test('takes a change off the minimap as another network comes, however it was left drawn', () => {
-    const { map, mini, frame, ready, playheads } = mapOf({ minimapContainer: document.createElement('div') });
+    const { map, mini, frame, ready, playheads, stand } = mapOf({ minimapContainer: document.createElement('div') });
     ready();
     mini.fire('style.load');
-    map.seek(playheads.after(1, 0.8));
+    stand(playheads.after(1, 0.8));
     frame();
     frame();
     frame();
     expect(mini.featuresIn(MINIMAP_SOURCES.active).length).toBeGreaterThan(0);
-    map.update({ facts: NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') }) });
+    map.update(withPlan());
     frame();
     frame();
     frame();
     expect(mini.featuresIn(MINIMAP_SOURCES.active)).toEqual([]);
   });
 
-  test('plays another network at the speed set, as the props have it', () => {
-    const { map, frame, ready, named } = mapOf({ props: { speed: 3 } });
-    ready();
-    const another = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
-    map.update({ facts: another });
-    // Nine quiet years before green opens in 1970: the clock runs at its fastest.
-    map.seek(another.playheads.on(toTimestamp('1961-01-01')));
-    frame();
-    map.play();
-    frame();
-    frame();
-    const [before, after] = (named('time') as { time: number }[]).slice(-2);
-    expect(((after?.time ?? 0) - (before?.time ?? 0)) / YEAR_MS).toBeCloseTo(3 * FAST_YEARS_PER_SECOND * 0.016, 3);
-  });
-
   test('sends lines blending to the minimap no oftener than it takes them, by the clock of the frames', () => {
-    const { map, fake, mini, frame, ready, facts } = mapOf({ minimapContainer: document.createElement('div') });
+    const { fake, mini, frame, ready, facts, clock, stand } = mapOf({ minimapContainer: document.createElement('div') });
     ready();
     mini.fire('style.load');
     const identity = facts.changes().find(change => change.kind === 'identity')!;
-    map.seek(facts.playheads.after(identity.index, 0.05));
-    map.play();
+    stand(facts.playheads.after(identity.index, 0.05));
+    clock.playing = true;
     frame();
     const [lines, inset] = [fake.sends.get(SOURCES.lines) ?? 0, mini.sends.get(MINIMAP_SOURCES.lines) ?? 0];
     const frames = 30;
@@ -491,14 +490,14 @@ describe('TransitMap', () => {
   });
 
   test('is settled once what the camera looks at is drawn and nothing moves on its own', () => {
-    const { map, fake, frame, ready, named, playheads } = mapOf();
+    const { map, fake, frame, ready, named, playheads, clock, stand } = mapOf();
     expect(map.settled).toBe(false);
     ready();
     frame();
     expect(map.settled).toBe(true);
     for (const [setting, unsettled] of [
       ['tilesLoaded', false],
-      ['styleLoaded', false],
+      ['loaded', false],
       ['moving', true],
     ] as const) {
       Object.assign(fake.view, { [setting]: unsettled });
@@ -506,11 +505,11 @@ describe('TransitMap', () => {
       Object.assign(fake.view, { [setting]: !unsettled });
       expect(map.settled).toBe(true);
     }
-    // A history moves as its time does, nothing of it on its own: paused as a change rings its new station, it is settled.
-    map.seek(playheads.before(1));
-    map.play();
+    // A history moves as its time does, nothing of it on its own: the clock paused as a change rings its new station, it is settled.
+    stand(playheads.before(1));
+    clock.playing = true;
     for (let tick = 0; tick < 1000 && named('stepProgress').length === 0; tick++) frame();
-    map.pause();
+    clock.playing = false;
     frame();
     expect(map.settled).toBe(true);
     map.destroy();
@@ -552,7 +551,7 @@ describe('TransitMap', () => {
     expect(settling()).toBeGreaterThan((COVERAGE_FADE_SECONDS * 1000) / 2);
   });
 
-  test('is drawn once its own tiles are, moving or pulsing, the minimap with it: what a held frame can wait for', () => {
+  test('is drawn once all it was given is painted and its own tiles are in, moving or pulsing, the minimap with it: what a held frame can wait for', () => {
     const { map, fake, mini, frame, ready } = mapOf({ minimapContainer: document.createElement('div') });
     expect(map.drawn).toBe(false);
     ready();
@@ -563,7 +562,8 @@ describe('TransitMap', () => {
     expect([map.drawn, map.settled]).toEqual([true, false]);
     Object.assign(fake.view, { moving: false });
     for (const part of [fake, mini])
-      for (const setting of ['tilesLoaded', 'styleLoaded']) {
+      // A change MapLibre is yet to paint (the time the clock moved to, stood at), or tiles still coming: not drawn.
+      for (const setting of ['tilesLoaded', 'loaded']) {
         Object.assign(part.view, { [setting]: false });
         expect(map.drawn).toBe(false);
         Object.assign(part.view, { [setting]: true });
@@ -574,69 +574,71 @@ describe('TransitMap', () => {
   });
 
   test("hides the ring of a station the moment took off the map, says so, and rings it again when it is back: the prop is the app's", () => {
-    const { map, fake, frame, ready, named, playheads } = mapOf({ props: { selectedStation: stationId('c') } });
+    const { fake, frame, ready, named, playheads, stand } = mapOf({ props: { selectedStation: stationId('c') } });
     ready();
     expect(fake.featuresIn(SOURCES.selection)).toHaveLength(1);
-    map.seek(playheads.on(toTimestamp('1905-01-01')));
+    stand(playheads.on(toTimestamp('1905-01-01')));
     frame();
     expect(named('selectionGone')).toEqual(['c']);
     expect(fake.featuresIn(SOURCES.selection)).toHaveLength(0);
-    map.seek(playheads.today());
+    stand(playheads.today());
     frame();
     expect(fake.featuresIn(SOURCES.selection)).toHaveLength(1);
     expect(named('selectionGone')).toEqual(['c']);
   });
 
-  test('stands on a change drawn in part as a seek leaves it: told as the playhead, captioned with the change', () => {
-    const { map, frame, ready, named, playheads } = mapOf();
+  test("gives the schedule its props play, the app's clock's to play the map through: their network's, seen as they see it", () => {
+    const { map, ready, see } = mapOf();
     ready();
-    const halfway = playheads.after(1, 0.5);
-    map.seek(halfway);
-    frame();
-    expect(named('time').at(-1)).toMatchObject({ ...halfway, progress: expect.closeTo(0.5) });
-    expect(named('step').at(-1)).toMatchObject({ index: 1 });
-    map.seek(playheads.after(2));
-    frame();
-    expect(named('step').at(-1)).toBeNull();
+    const flat = map.schedule;
+    see('3d');
+    expect([flat.view, map.schedule.view]).toEqual(['2d', '3d']);
+    map.update(withPlan());
+    expect(map.schedule.length).toBeGreaterThan(flat.length);
   });
 
-  test('names no change where one ends and the next on its date starts, nothing of it drawn, as going to the first, done, leaves it; playing on, the next', () => {
-    const facts = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
-    const { map, frame, ready, named } = mapOf({ props: { facts } });
+  test('turned into 3D while a change plays, goes on drawing it as now seen, from as far as it had got: the time given where the same place is on its schedule seen so', () => {
+    const { map, fake, frame, ready, playheads, clock, stand, see, playheadNow } = mapOf();
     ready();
-    // A plan's changes play back to back: the first's end is the second's start.
-    const [first, second] = facts.changes().filter(change => change.time === null);
-    map.seek(facts.playheads.after(first!.index, 0.5));
+    stand(playheads.after(1, 0.4));
+    clock.playing = true;
     frame();
-    expect(named('step').at(-1)).toEqual(first);
-    map.seek(facts.playheads.after(first!.index + 1));
+    const before = playheadNow();
+    see('3d');
     frame();
-    expect(named('step').at(-1)).toBeNull();
-    map.play();
-    frame();
-    expect(named('step').at(-1)).toEqual(second);
-  });
-
-  test('turned into 3D while a change plays, goes on drawing it as now seen, from as far as it had got', () => {
-    const { map, frame, ready, named, playheads } = mapOf();
-    ready();
-    map.seek(playheads.after(1, 0.4));
-    map.play();
-    frame();
-    const before = named('time').at(-1) as { cursor: number; progress: number };
-    map.update({ viewMode: '3d' });
-    frame();
-    const after = named('time').at(-1) as { cursor: number; progress: number };
+    const after = playheadNow();
     // The same change, drawn on from where it was, at 3D's slower pace: a frame on, a little further.
+    expect(map.schedule.view).toBe('3d');
     expect(after.cursor).toBe(before.cursor);
     expect(after.progress).toBeGreaterThanOrEqual(before.progress);
     expect(after.progress - before.progress).toBeLessThan(0.05);
+    expect(fake.featuresIn(SOURCES.growing).length).toBeGreaterThan(0);
+  });
+
+  test("leaves the camera where it is as the time jumps, a playhead given, until the next change takes it; seconds, the clock playing on, keep it on its plan's move", () => {
+    const { fake, frame, ready, playheads, clock, stand, stepNow } = mapOf();
+    ready();
+    stand(playheads.before(1));
+    clock.playing = true;
+    for (let tick = 0; tick < 10; tick++) frame();
+    // On its way to change 1, a frame on: the camera moved again.
+    const moving = fake.moves.length;
+    frame();
+    expect(fake.moves.length).toBeGreaterThan(moving);
+    // Jumped into change 1, it plays on from there to its end with the camera where it is, until change 2 takes it.
+    stand(playheads.after(1, 0.5));
+    const jumped = fake.moves.length;
+    for (let tick = 0; tick < 2000 && stepNow()?.index === 1; tick++) frame();
+    expect(fake.moves).toHaveLength(jumped);
+    for (let tick = 0; tick < 2000 && stepNow()?.index !== 2; tick++) frame();
+    frame();
+    expect(fake.moves.length).toBeGreaterThan(jumped);
   });
 
   test('works the overlay out again as the date moves on, and reports it', () => {
-    const { map, frame, ready, named, playheads } = mapOf({ props: { overlay: { kind: 'route', from: stationId('a'), to: stationId('c'), option: 0 } } });
+    const { frame, ready, named, playheads, stand } = mapOf({ props: { overlay: { kind: 'route', from: stationId('a'), to: stationId('c'), option: 0 } } });
     ready();
-    map.seek(playheads.on(toTimestamp('1905-01-01')));
+    stand(playheads.on(toTimestamp('1905-01-01')));
     frame();
     const results = named('overlay') as { kind: string; routes: unknown[]; shown: number | null }[];
     expect(results.at(0)).toMatchObject({ kind: 'route', shown: 0 });
@@ -654,58 +656,16 @@ describe('TransitMap', () => {
     expect(fake.featuresIn(SOURCES.route).length).toBeGreaterThan(0);
   });
 
-  test('holds a step as its camera arrives until the map there is drawn, but never longer than it may', () => {
-    /**
-     * Frames from the first change's start until its line first grows, the map's tiles loading when told.
-     *
-     * @param loadedAfter - The frame, from the step's start, the tiles are all loaded on.
-     * @returns The frames.
-     */
-    const framesToGrow = (loadedAfter: number) => {
-      const { map, fake, frame, ready, named } = mapOf();
-      ready();
-      map.play();
-      for (let tick = 0; tick < 400 && named('step').length === 0; tick++) frame();
-      let frames = 0;
-      for (; frames < 400 && named('stepProgress').length === 0; frames++) {
-        fake.view.tilesLoaded = frames >= loadedAfter;
-        frame();
-      }
-      return frames;
-    };
-    const drawn = framesToGrow(0);
-    // Never loaded: it waits its longest, 1.5 s at 16 ms a frame, then grows anyway.
-    expect(framesToGrow(Infinity) - drawn).toBeCloseTo((MAX_TILE_WAIT_SECONDS * 1000) / 16, -1);
-    // Loaded half a second late: it waits about that, then grows at once.
-    const late = framesToGrow(drawn + 30) - drawn;
-    expect(late).toBeGreaterThan(0);
-    expect(late).toBeLessThanOrEqual(31);
-  });
-
-  test('pauses where it is: the clock stands still until played again', () => {
-    const { map, frame, ready, named, playheads } = mapOf();
+  test("says whether the tiles in view are loaded, what an app's clock may hold a change for: none before it is ready, or once it is gone", () => {
+    const { map, fake, ready } = mapOf();
+    expect(map.tilesLoaded).toBe(false);
     ready();
-    map.seek(playheads.on(toTimestamp('1901-01-01')));
-    map.play();
-    for (let tick = 0; tick < 5; tick++) frame();
-    map.pause();
-    frame();
-    const paused = named('time').at(-1) as { time: number; playing: boolean };
-    for (let tick = 0; tick < 5; tick++) frame();
-    expect(paused.playing).toBe(false);
-    expect(named('time').at(-1)).toEqual(paused);
-  });
-
-  test('stops: pauses, and the camera goes back to the whole network', () => {
-    const { map, fake, frame, settle, ready, named, facts } = mapOf();
-    ready();
-    map.play();
-    frame();
-    map.stop();
-    settle();
-    expect(named('time').at(-1)).toMatchObject({ playing: false });
-    const whole = wholeOf(facts);
-    expect([fake.view.center, fake.view.zoom]).toEqual([whole.center, whole.zoom]);
+    expect(map.tilesLoaded).toBe(true);
+    fake.view.tilesLoaded = false;
+    expect(map.tilesLoaded).toBe(false);
+    fake.view.tilesLoaded = true;
+    map.destroy();
+    expect(map.tilesLoaded).toBe(false);
   });
 
   test('comes down to a station at street level, tilted in 3D, and draws back from it to the whole network', () => {
@@ -721,48 +681,22 @@ describe('TransitMap', () => {
     expect([fake.view.center, fake.view.zoom, fake.view.pitch]).toEqual([whole.center, whole.zoom, VIEW_3D_PITCH]);
   });
 
-  test('skips the change drawn in part to its end; between changes, on to the next, framed and named before it draws, paused; then past it', () => {
-    const { map, fake, frame, ready, named, playheads } = mapOf();
+  test('skipped on through its schedule (`Schedule.skipFrom`): the change drawn in part to its end; between changes, on to where the next draws, framed before it; then past it', () => {
+    const { fake, frame, ready, playheads, skip, stand, playheadNow, stepNow } = mapOf();
     ready();
-    map.seek(playheads.after(1, 0.5));
-    map.skip();
+    stand(playheads.after(1, 0.5));
+    skip();
     frame();
-    expect(named('time').at(-1)).toMatchObject({ cursor: 2, progress: 0 });
+    expect(playheadNow()).toMatchObject({ cursor: 2, progress: 0 });
     const moves = fake.moves.length;
-    map.skip();
+    skip();
     frame();
-    expect(named('time').at(-1)).toMatchObject({ cursor: 2, time: playheads.dateOf(2), progress: 0, playing: false });
-    expect(named('step').at(-1)).toMatchObject({ index: 2 });
+    expect(playheadNow()).toMatchObject({ cursor: 2, time: playheads.dateOf(2), progress: 0 });
+    expect(stepNow()).toMatchObject({ index: 2, phase: 'draw' });
     expect(fake.moves.length).toBeGreaterThan(moves);
-    map.skip();
+    skip();
     frame();
-    expect(named('time').at(-1)).toMatchObject({ cursor: 3, progress: 0 });
-  });
-
-  test('moves a year on or back from the date shown, with every change in between done or undone', () => {
-    const { map, frame, ready, named, playheads } = mapOf();
-    ready();
-    map.seek(playheads.on(toTimestamp('1919-08-01')));
-    map.stepYear(1);
-    frame();
-    expect(named('time').at(-1)).toMatchObject({ cursor: 3 });
-    map.stepYear(-1);
-    frame();
-    expect(named('time').at(-1)).toMatchObject({ cursor: 2 });
-  });
-
-  test('goes back to just before the change before the last played, and plays it again if playing', () => {
-    const { map, frame, ready, named, playheads } = mapOf();
-    ready();
-    map.seek(playheads.after(4));
-    map.previousChange();
-    frame();
-    expect(named('time').at(-1)).toMatchObject(playheads.before(2));
-    // Just before it, nothing of it played: none named, until it plays.
-    expect(named('step')).toEqual([]);
-    map.play();
-    for (let tick = 0; tick < 5 && named('step').length === 0; tick++) frame();
-    expect(named('step')).toEqual([expect.objectContaining({ index: 2 })]);
+    expect(playheadNow()).toMatchObject({ cursor: 3, progress: 0 });
   });
 
   test('zooms a step in and out, and jumps to a view at once', () => {
@@ -819,24 +753,6 @@ describe('TransitMap', () => {
     expect(fake.canvas.style.cursor).toBe('');
   });
 
-  test('captions each change while it plays, clears it before the next, and at the end tells so and shows the whole network', () => {
-    const { map, fake, frame, settle, ready, named, facts, playheads } = mapOf();
-    ready();
-    map.seek(playheads.before(8));
-    map.play();
-    for (let tick = 0; tick < 5000 && named('end').length === 0; tick++) frame();
-    const captions = named('step').map(change => (change as { index: number } | null)?.index ?? null);
-    expect(captions).toEqual([8, null, 9, null, 10, null]);
-    expect(named('end')).toHaveLength(1);
-    // The camera goes back to the whole network, over `END_OVERVIEW_MS`.
-    expect(map.settled).toBe(false);
-    for (let tick = 0; tick < END_OVERVIEW_MS / 16 - 2; tick++) frame();
-    expect(map.settled).toBe(false);
-    settle();
-    const whole = wholeOf(facts);
-    expect([fake.view.center, fake.view.zoom]).toEqual([whole.center, whole.zoom]);
-  });
-
   test('draws the network on a minimap, frames another network on it, colours it with the theme, and takes it down with the map', () => {
     const container = document.createElement('div');
     const { map, mini, ready } = mapOf({ minimapContainer: container });
@@ -844,7 +760,7 @@ describe('TransitMap', () => {
     mini.fire('style.load');
     expect(mini.featuresIn(MINIMAP_SOURCES.lines).length).toBeGreaterThan(0);
     const fits = mini.moves.length;
-    map.update({ facts: NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') }) });
+    map.update(withPlan());
     expect(mini.moves.slice(fits)).toEqual([expect.objectContaining({ kind: 'fit' })]);
     map.update({ theme: 'light' });
     const box = container.querySelector<HTMLElement>(`.${MINIMAP_VIEWPORT_CLASS}`);
@@ -859,14 +775,7 @@ describe('TransitMap', () => {
     const delivered = events.length;
     map.destroy();
     expect([map.status, fake.isRemoved(), pending.length]).toEqual(['destroyed', true, 0]);
-    map.update({ viewMode: '3d' });
-    map.seek(playheads.end());
-    map.play(playheads.start());
-    map.pause();
-    map.stop();
-    map.skip();
-    map.stepYear(1);
-    map.previousChange();
+    map.update({ viewMode: '3d', time: playheads.end() });
     map.zoomIn();
     map.zoomOut();
     map.fitNetwork();
@@ -901,22 +810,13 @@ describe('TransitMap', () => {
     expect(fitted.fake.moves).toEqual([expect.objectContaining({ kind: 'jump', options: expect.objectContaining({ padding: cover }) })]);
   });
 
-  test('plays from a playhead given, captioning the change it starts in', () => {
-    const { map, frame, ready, named, playheads } = mapOf();
-    ready();
-    map.play(playheads.after(2, 0.3));
-    frame();
-    expect(named('step').at(-1)).toMatchObject({ index: 2 });
-    expect(named('time').at(-1)).toMatchObject({ cursor: 2, playing: true });
-  });
-
   test('turned into 3D on its way to a change, tilts and goes on to it: down to where its stretch grows from, riding along it as it grows', () => {
-    const { map, fake, frame, ready, named, playheads } = mapOf();
+    const { fake, frame, ready, named, playheads, clock, stand, see, stepNow } = mapOf();
     ready();
-    map.seek(playheads.before(1));
-    map.play();
-    for (let tick = 0; tick < 50 && (named('step').at(-1) ?? null) === null; tick++) frame();
-    map.update({ viewMode: '3d' });
+    stand(playheads.before(1));
+    clock.playing = true;
+    for (let tick = 0; tick < 50 && stepNow() === null; tick++) frame();
+    see('3d');
     // Once it has joined its plan and the change draws, red opening B – C – D eastward, it rides east along it, tilted.
     let tick = 0;
     for (; tick < 80 || (tick < 1000 && named('stepProgress').length === 0); tick++) frame();
@@ -935,11 +835,11 @@ describe('TransitMap', () => {
      * @returns The frames, and whether the camera moved meanwhile.
      */
     const framesToGrow = (camera: MapProps['camera']) => {
-      const { map, fake, frame, ready, named, playheads } = mapOf({ props: { camera } });
+      const { fake, frame, ready, named, playheads, clock, stand } = mapOf({ props: { camera } });
       ready();
-      map.seek(playheads.before(1));
+      stand(playheads.before(1));
       const moves = fake.moves.length;
-      map.play();
+      clock.playing = true;
       let frames = 0;
       for (; frames < 1000 && named('stepProgress').length === 0; frames++) frame();
       return { frames, moved: fake.moves.length > moves };

@@ -1,4 +1,3 @@
-import type { Playhead } from '@raillineage/engine/facts.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import { GPUInitializationError, Map as MapLibreMap, type MapMouseEvent, setWorkerUrl } from 'maplibre-gl';
 import { basemapOptions } from './layers/basemap.utils';
@@ -11,8 +10,18 @@ import { openingOf } from './playback/camera.utils';
 import { Playback } from './playback/playback.service';
 import { EventEmitter } from './support/eventEmitter.service';
 import { PropsReconciler } from './support/reconciler.service';
-import { DEFAULT_MAP_PROPS, FIT_NETWORK_MS, MAX_FRAME_SECONDS } from './transitMap.constants';
-import type { CreateMap, Credit, FrameScheduler, MapProps, MapPropsUpdate, MapView, TransitMapEvents, TransitMapOptions } from './transitMap.types';
+import { DEFAULT_MAP_PROPS, FIT_NETWORK_MS } from './transitMap.constants';
+import type {
+  CreateMap,
+  Credit,
+  FrameScheduler,
+  MapProps,
+  MapPropsUpdate,
+  MapView,
+  PlaySchedule,
+  TransitMapEvents,
+  TransitMapOptions,
+} from './transitMap.types';
 
 /** Frames from the browser, unless a test steps them by hand. */
 const BROWSER_FRAMES: FrameScheduler = {
@@ -53,14 +62,15 @@ const sayingUnavailable =
   };
 
 /**
- * An interactive transit map with a history player: the package's one view (`ARCHITECTURE.md`).
+ * An interactive transit map that plays a network's history: the package's one view (`ARCHITECTURE.md`).
  *
- * It draws a network's `NetworkFacts` at the player's moment, as its props say. Three channels, and
- * no other: props (`update`: how the map is set, the app's), commands (moving through time, camera
- * moves), and events (what happened, delivered between frames, never inside a call). A fact is asked
- * of the `NetworkFacts` it draws, never of the map. The network is a prop too: another (a plan shown,
- * or none) is drawn on the same map, with no new basemap, where the `arrival` given with it says. Made
- * with its props and listeners; `destroy` takes it all down. A browser that cannot draw it (no WebGL2)
+ * It draws a network's `NetworkFacts` at the time it is given, as its props say. Three channels, and
+ * no other: props (`update`: how the map is set, the app's, its time among them), commands (the
+ * camera's own moves), and events (what happened, delivered between frames, never inside a call). No
+ * command moves time: the clock is the app's, which plays the map through its `schedule`. A fact is
+ * asked of the `NetworkFacts` it draws, never of the map. The network is a prop too: another (a plan
+ * shown, or none) is drawn on the same map, with no new basemap, at the time given with it. Made with
+ * its props and listeners; `destroy` takes it all down. A browser that cannot draw it (no WebGL2)
  * makes the constructor throw `MapUnavailableError`.
  *
  * Only a facade: it owns MapLibre, the frame loop and the event queue, and hands each call on to the
@@ -87,8 +97,6 @@ export class TransitMap {
   private life: 'loading' | 'ready' | 'destroyed' = 'loading';
   /** The pending frame. */
   private frameRequest = 0;
-  /** When the last frame ran. */
-  private lastFrameAt: number | null = null;
 
   /**
    * @param options - Where it draws, its props and listeners, and the rest (`TransitMapOptions`).
@@ -99,11 +107,12 @@ export class TransitMap {
     if (options.workerUrl) setWorkerUrl(options.workerUrl);
     for (const [event, listener] of Object.entries(options.on ?? {})) this.events.on(event as keyof TransitMapEvents, listener as never);
     this.scheduler = options.scheduler ?? BROWSER_FRAMES;
-    // The network first: a prop's effect runs in the props' order, and every other draws on it. Its words
-    // last: a new text names every label again, and draws the overlay again where the others have framed it.
-    const { facts, text, ...given } = options.props;
+    // The network first, and its time: a prop's effect runs in the props' order, and every other draws on
+    // them. Its words last: a new text names every label again, and draws the overlay again where the
+    // others have framed it.
+    const { facts, time, text, ...given } = options.props;
     // The defaults, then what is given as `update` takes it: a prop given as `undefined` keeps its default.
-    this.props = new PropsReconciler({ facts, ...DEFAULT_MAP_PROPS, text }, this.effects);
+    this.props = new PropsReconciler({ facts, time, ...DEFAULT_MAP_PROPS, text }, this.effects);
     this.props.update(given);
     const props = this.props.current;
 
@@ -125,7 +134,7 @@ export class TransitMap {
     this.layers = new MapLayers(
       this.map,
       () => this.playback.facts,
-      () => this.playback.player.shownAt,
+      () => this.playback.position.shownAt,
       () => this.props.current.text,
     );
     const { minimapContainer } = options;
@@ -135,7 +144,6 @@ export class TransitMap {
       camera: this.camera,
       layers: this.layers,
       minimap: this.minimap,
-      tilesLoaded: () => this.map.areTilesLoaded(),
       notify: (event, payload) => this.events.later(event, payload),
     });
 
@@ -161,13 +169,33 @@ export class TransitMap {
   }
 
   /**
-   * Whether what the camera looks at now is drawn: the style, what was last sent to it, and the tiles in
-   * view are loaded, the minimap's too. It says nothing of motion: a frame held mid-move is drawn once
-   * its own tiles are, so a recorder whose clock stands still can wait for it.
+   * When each change of the network the props name plays, seen as they see it, seconds at 1×: what the
+   * app's clock plays the map through, each change's camera planned as it plays to its start
+   * (`Schedule.reach`), so the time it gives (`MapProps.time`) is where the map draws it. Taken up there
+   * and then, before the map is ready too.
+   */
+  public get schedule(): PlaySchedule {
+    return this.playback.schedule;
+  }
+
+  /**
+   * Whether every tile in view has loaded, as the camera stands now: for a clock that holds a change
+   * where its camera arrives until the streets there are drawn (the explorer's).
+   */
+  public get tilesLoaded(): boolean {
+    return this.life === 'ready' && this.map.areTilesLoaded();
+  }
+
+  /**
+   * Whether what the camera looks at now is drawn: the style and all that was last sent to it loaded and
+   * painted, no change waiting for MapLibre's next paint (`loaded`), and the tiles in view loaded, the
+   * minimap's too. It says nothing of motion: a frame held mid-move is drawn once its own tiles are, so a
+   * recorder whose clock stands still can wait for it, and takes the time its clock moved to, which the
+   * map's frame stands at and MapLibre's then paints.
    */
   public get drawn(): boolean {
     if (this.life !== 'ready') return false;
-    return this.map.isStyleLoaded() === true && this.map.areTilesLoaded() && (this.minimap?.drawn ?? true);
+    return this.map.loaded() && this.map.areTilesLoaded() && (this.minimap?.drawn ?? true);
   }
 
   /**
@@ -189,58 +217,6 @@ export class TransitMap {
    */
   public update(props: MapPropsUpdate): void {
     if (this.alive()) this.props.update(props);
-  }
-
-  /**
-   * Moves to a playhead, as a video player's seek does: playing, it plays on from there; paused, it
-   * stays paused. `NetworkFacts.playheads` gives one for a day, a change, today or the end; the `time`
-   * event's `TimeState` is one too.
-   *
-   * @param to - Where to.
-   */
-  public seek(to: Playhead): void {
-    if (this.alive()) this.playback.seek(to);
-  }
-
-  /**
-   * Plays: on from here (from the start again once at the end: history's first date, or for a network
-   * with a plan, today, where its plan starts), or from a playhead.
-   *
-   * @param from - Where from: here, unless given.
-   */
-  public play(from?: Playhead): void {
-    if (this.alive()) this.playback.play(from);
-  }
-
-  /** Pauses where it is. */
-  public pause(): void {
-    this.playback.pause();
-  }
-
-  /** Pauses, and the camera goes back to the whole network. */
-  public stop(): void {
-    if (!this.alive()) return;
-    this.playback.pause();
-    this.fitNetwork();
-  }
-
-  /** Finishes the change playing now, or goes to the next one. */
-  public skip(): void {
-    if (this.alive()) this.playback.skip();
-  }
-
-  /**
-   * A year back or on.
-   *
-   * @param direction - Back (-1) or on (1).
-   */
-  public stepYear(direction: -1 | 1): void {
-    if (this.alive()) this.playback.stepYear(direction);
-  }
-
-  /** To just before the change before the one playing, or the last played: playing, it plays again. */
-  public previousChange(): void {
-    if (this.alive()) this.playback.previousChange();
   }
 
   /** Zooms in a step, about the centre. */
@@ -301,8 +277,8 @@ export class TransitMap {
         this.playback.redraw();
         this.playback.drawOverlay();
       },
-      // Read as `facts` changes.
-      arrival: () => {},
+      // Each frame stands the play where it says (`Playback.frame`): a playhead, a jump, lets the camera go.
+      time: () => this.playback.showTime(),
       theme: () => {
         const { theme, streetLabels } = this.props.current;
         this.minimap?.setPalette(PALETTES[theme]);
@@ -321,8 +297,7 @@ export class TransitMap {
       selectedStation: () => this.playback.select(this.props.current.selectedStation),
       overlay: () => this.playback.drawOverlay(),
       boundary: () => this.playback.drawOverlay(),
-      // The player reads it each time its clock moves, and the camera's plan as each change starts: its
-      // moves, turns and drift take real time.
+      // The camera's plan reads it as each change starts: its moves, turns and drift take real time.
       speed: () => {},
       // The camera's plan reads them as each change starts (`CameraPlan.shoot`): a change waits as long as
       // the camera's move to it takes, a free camera's a beat; a fit reads the padding as it is asked.
@@ -361,15 +336,13 @@ export class TransitMap {
   }
 
   /**
-   * One frame: playback moved on and, once ready, drawn and reported; then the frame's events delivered.
+   * One frame: the play stood at the time the props give and, once ready, drawn; then the frame's events delivered.
    *
    * @param now - The frame time.
    */
   private readonly renderFrame = (now: number): void => {
     if (!this.alive()) return;
-    const seconds = Math.min(MAX_FRAME_SECONDS, (now - (this.lastFrameAt ?? now)) / 1000);
-    this.lastFrameAt = now;
-    this.playback.frame(now, seconds, this.life === 'ready');
+    this.playback.frame(now, this.life === 'ready');
     this.events.flush();
     // A listener may have destroyed it.
     if (this.alive()) this.frameRequest = this.scheduler.request(this.renderFrame);

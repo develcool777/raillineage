@@ -2,7 +2,7 @@ import type { Names } from '@raillineage/engine/facts.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { ExpressionSpecification, Map as MapLibreMap, PointLike, SymbolLayerSpecification } from 'maplibre-gl';
-import type { ShownAt } from '../playback/player.types';
+import type { ShownAt } from '../playback/position.types';
 import { cardImage } from './card.utils';
 import {
   BACKDROP_STATION_OPACITY,

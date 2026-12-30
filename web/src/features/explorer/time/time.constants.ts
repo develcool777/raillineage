@@ -18,6 +18,9 @@ export const CAMERA_OPTIONS: { label: string; value: CameraMode; description: st
   { label: 'Free', value: 'free', description: 'Stays where you leave it' },
 ];
 
+/** How long the camera takes back to the whole network once a play has played to its end, ms. */
+export const END_OVERVIEW_MS = 2000;
+
 /** The share of the timeline a plan's changes take, at its right end. */
 export const PLAN_SHARE = 0.16;
 

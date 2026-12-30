@@ -19,11 +19,13 @@ import { fitOf } from '../../../src/planning/mercator.utils';
 import { Schedule } from '../../../src/planning/schedule.service';
 import { CameraDirector } from '../../../src/playback/camera.service';
 import type { CameraSettings } from '../../../src/playback/camera.types';
-import { Player } from '../../../src/playback/player.service';
+import { PlayPosition } from '../../../src/playback/position.service';
 import { NO_COVER } from '../../../src/transitMap.constants';
 import type { MapView } from '../../../src/transitMap.types';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import type { FakeMap } from '../../support/fakeMap.types';
+import type { Playback } from '../../support/playback.types';
+import { asScheduled, playOn, seeAs, standAt } from '../../support/playback.utils';
 
 /** Room the app keeps round what is framed. */
 const PADDING = { top: 10, right: 20, bottom: 30, left: 40 };
@@ -44,11 +46,12 @@ const BOX: Bounds = [
 const poseOf = (fake: FakeMap): CameraPose => ({ center: fake.view.center, zoom: fake.view.zoom, bearing: fake.view.bearing, pitch: fake.view.pitch });
 
 /**
- * The camera on a stand-in map and the tiny network's player, each change's camera planned by it on the
- * play's plan, as `Playback` wires them; the player paused just before red opens B – C – D in 1910, change 1.
+ * The camera on a stand-in map and where the tiny network's play stands, each change's camera planned by
+ * it on the play's plan, as `Playback` wires them; the play just before red opens B – C – D in 1910,
+ * change 1, and the app's clock paused there.
  *
  * @param settings - The props otherwise: following on the flat map at 1×, unless told.
- * @returns The camera, the map, the player, the play's plan, the props, the views it said the map rests at, and the frames.
+ * @returns The camera, the map, the play, the app's clock, the play's plan, the props, the views it said the map rests at, and the frames.
  */
 const directed = (settings: Partial<CameraSettings> = {}) => {
   const facts = NetworkFacts.create(asCity(tinyNetwork()), { today: toTimestamp('2026-01-01') });
@@ -65,38 +68,38 @@ const directed = (settings: Partial<CameraSettings> = {}) => {
     },
     () => played,
   );
-  const player = new Player(facts, () => props, camera.plannerOf(played));
-  player.seek(facts.playheads.before(1));
-  const clock = { now: 0 };
-  // A frame as the map's loop runs one: the play's clock on, then the camera set for it.
+  const position = new PlayPosition(facts, camera.plannerOf(played), { time: facts.playheads.before(1), viewMode: props.viewMode });
+  const playback: Playback = { facts, position, view: props.viewMode };
+  const clock = { now: 0, playing: false };
+  // A frame as the app's clock and the map's loop run one: the play on at the props' speed while the clock plays, then the camera set for it.
   const frame = () => {
-    player.tick(FRAME_SECONDS);
+    if (clock.playing) playOn(playback, FRAME_SECONDS * props.speed);
     clock.now += FRAME_SECONDS * 1000;
-    camera.show(player.seconds, clock.now);
+    camera.show(position.seconds, clock.now);
   };
   const frames = (seconds: number) => {
     for (let count = Math.round(seconds / FRAME_SECONDS); count > 0; count--) frame();
   };
   // Where a plan of its own, shot from a pose as a change starts, has the camera: what the camera is set at.
   const planned = (index: number, from: CameraPose) => {
-    const step = required(new Schedule(facts, props.viewMode).step(index) ?? undefined, `change ${index}`);
+    const step = required(new Schedule(facts, props.viewMode, asScheduled).step(index) ?? undefined, `change ${index}`);
     const setup: CameraSetup = { ...props, frame: { width: fake.view.width, height: fake.view.height, cover: NO_COVER } };
     const plan = new CameraPlan(facts);
     return { plan, leadIn: plan.shoot(step, step.start, from, setup) };
   };
-  return { facts, fake, props, views, camera, player, played, frame, frames, planned };
+  return { facts, fake, props, views, camera, playback, clock, played, frame, frames, planned };
 };
 
 describe('CameraDirector', () => {
   test("sets the camera each frame where its plan has it at the play's time, at once: each change's move planned from where the camera was as it started", () => {
-    const { fake, views, player, frame, frames, planned } = directed();
+    const { fake, views, playback, clock, frame, frames, planned } = directed();
     const { plan, leadIn } = planned(1, poseOf(fake));
-    player.play();
+    clock.playing = true;
     for (let count = 0; count < 90; count++) {
       frame();
-      expect(poseOf(fake)).toEqual(plan.poseAt(player.seconds));
+      expect(poseOf(fake)).toEqual(plan.poseAt(playback.position.seconds));
     }
-    expect(player.active?.preSeconds).toBe(leadIn);
+    expect(playback.position.step?.leadIn).toBe(leadIn);
     expect(fake.moves.every(move => move.kind === 'jump')).toBe(true);
     // At rest, framing the change, it sets nothing more, and says once where the map looks.
     const jumps = fake.moves.length;
@@ -106,23 +109,23 @@ describe('CameraDirector', () => {
   });
 
   test('holds the camera where it is while the play is paused, its move going on as it plays again', () => {
-    const { fake, views, player, frame, frames, planned } = directed();
+    const { fake, views, playback, clock, frame, frames, planned } = directed();
     const { plan } = planned(1, poseOf(fake));
-    player.play();
+    clock.playing = true;
     frames(0.4);
-    player.pause();
+    clock.playing = false;
     const jumps = fake.moves.length;
     frames(1);
     expect(fake.moves).toHaveLength(jumps);
     expect(views).toEqual([{ center: fake.view.center, zoom: fake.view.zoom }]);
-    player.play();
+    clock.playing = true;
     frame();
-    expect(poseOf(fake)).toEqual(plan.poseAt(player.seconds));
+    expect(poseOf(fake)).toEqual(plan.poseAt(playback.position.seconds));
   });
 
   test("lets a hand on the map have the camera, never fought, until a change takes it from where the hand left it; the hand's own move says where it rests", () => {
-    const { facts, fake, views, player, frames, planned } = directed();
-    player.play();
+    const { facts, fake, views, playback, clock, frames, planned } = directed();
+    clock.playing = true;
     frames(0.4);
     // A hand takes the map on the camera's way to the change, and leaves it elsewhere.
     fake.view.moving = true;
@@ -138,31 +141,31 @@ describe('CameraDirector', () => {
     expect(views).toEqual([{ center: [0.2, 51.6], zoom: 12 }]);
     // The next change takes the camera from there.
     const handLeft = poseOf(fake);
-    player.seek(facts.playheads.before(2));
+    standAt(playback, facts.playheads.before(2));
     const { plan } = planned(2, handLeft);
     frames(0.2);
     expect(fake.moves.length).toBeGreaterThan(jumps);
-    expect(poseOf(fake)).toEqual(plan.poseAt(player.seconds));
+    expect(poseOf(fake)).toEqual(plan.poseAt(playback.position.seconds));
   });
 
   test('stays where it is once its plan is let go, as the play jumps, until the next change takes it', () => {
-    const { facts, fake, player, played, frames } = directed();
-    player.play();
+    const { facts, fake, playback, clock, played, frames } = directed();
+    clock.playing = true;
     frames(0.4);
     played.release();
     const jumps = fake.moves.length;
     frames(3);
     expect(fake.moves).toHaveLength(jumps);
-    player.seek(facts.playheads.before(2));
+    standAt(playback, facts.playheads.before(2));
     frames(0.2);
     expect(fake.moves.length).toBeGreaterThan(jumps);
   });
 
   test('leaves the camera be when free: each change waits a beat for nothing', () => {
-    const { fake, player, frames } = directed({ camera: 'free' });
-    player.play();
+    const { fake, playback, clock, frames } = directed({ camera: 'free' });
+    clock.playing = true;
     frames(0.1);
-    expect(player.active?.preSeconds).toBeCloseTo(FREE_CAMERA_PRE_SECONDS, 9);
+    expect(playback.position.step?.leadIn).toBeCloseTo(FREE_CAMERA_PRE_SECONDS, 9);
     frames(3);
     expect(fake.moves).toEqual([]);
   });
@@ -202,16 +205,16 @@ describe('CameraDirector', () => {
   });
 
   test('takes the camera from the plan for a move of its own, which stops where it has got to once a change takes the camera', () => {
-    const { facts, fake, camera, player, frames, planned } = directed();
+    const { facts, fake, camera, playback, clock, frames, planned } = directed();
     camera.fit(BOX, 13, 800);
     frames(0.3);
     const partWay = poseOf(fake);
-    player.seek(facts.playheads.before(1));
-    player.play();
+    standAt(playback, facts.playheads.before(1));
+    clock.playing = true;
     const { plan } = planned(1, partWay);
     frames(FRAME_SECONDS);
     expect(camera.moving).toBe(false);
-    expect(poseOf(fake)).toEqual(plan.poseAt(player.seconds));
+    expect(poseOf(fake)).toEqual(plan.poseAt(playback.position.seconds));
   });
 
   test('steps in and out about the centre, jumps to a view at once, and comes to a point at least so close', () => {
@@ -245,29 +248,31 @@ describe('CameraDirector', () => {
   });
 
   test('turned on its way to a change, plans it again as now seen and joins the plan as it tilts: the change waits for it', () => {
-    const { fake, props, camera, player, frames } = directed();
-    player.play();
+    const { fake, props, camera, playback, clock, frames } = directed();
+    const { position } = playback;
+    const elapsed = () => position.seconds - required(position.step ?? undefined, 'the change playing').start;
+    clock.playing = true;
     frames(0.3);
     props.viewMode = '3d';
-    player.rebuild();
-    const leadIn = required(camera.turn(player.step, player.seconds) ?? undefined, 'a lead-in');
-    player.retimeLeadIn(leadIn);
-    expect(leadIn).toBeGreaterThan(player.active!.elapsed);
+    seeAs(playback, '3d');
+    const leadIn = required(camera.turn(position.step, position.seconds) ?? undefined, 'a lead-in');
+    position.retimeLeadIn(leadIn);
+    expect(leadIn).toBeGreaterThan(elapsed());
     expect(camera.moving).toBe(true);
     frames(VIEW_TILT_MS / 1000 + 0.05);
     expect([camera.moving, fake.view.pitch]).toEqual([false, VIEW_3D_PITCH]);
-    expect(player.phase).toBe(player.active!.elapsed < leadIn ? 'pre' : 'draw');
+    expect(position.phase).toBe(elapsed() < leadIn ? 'pre' : 'draw');
   });
 
   test("covers the map's edges with what is drawn staying where it is, and a camera following playback goes on in the room they leave", () => {
-    const { fake, camera, player, frames } = directed();
+    const { fake, camera, playback, clock, frames } = directed();
     const cover = { top: 0, right: 300, bottom: 0, left: 0 };
     const middle = fake.map.unproject([350, 300]);
     expect(camera.cover(cover, null, 0)).toBeNull();
     expect([fake.view.center, fake.view.cover]).toEqual([middle, cover]);
-    player.play();
+    clock.playing = true;
     frames(0.3);
-    const leadIn = camera.cover({ top: 0, right: 0, bottom: 0, left: 0 }, player.step, player.seconds);
+    const leadIn = camera.cover({ top: 0, right: 0, bottom: 0, left: 0 }, playback.position.step, playback.position.seconds);
     expect(leadIn).toBeGreaterThan(0);
   });
 

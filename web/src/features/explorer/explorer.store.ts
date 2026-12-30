@@ -92,12 +92,12 @@ export const useExplorerStore = defineStore(STORE_IDS.EXPLORER, () => {
     }),
   );
   const panelCover = computed(() => panelCoverOf({ phone: layout.phone, mapOnly: mapOnly.value, panelOpen: panelOpen.value, panelWidth: layout.panelWidth }));
-  /** Everything the map shows; none before the network is open. */
+  /** Everything the map shows, at the time the clock stands at; none before the network is open. */
   const mapProps = computed(() =>
-    network.facts
+    network.facts && timeStore.clock
       ? mapPropsOf({
           facts: network.facts,
-          arrival: timeStore.arrival,
+          time: timeStore.clock.at,
           theme: theme.value,
           viewMode: viewMode.value,
           stationNames: stationNames.value,
@@ -332,11 +332,13 @@ export const useExplorerStore = defineStore(STORE_IDS.EXPLORER, () => {
     if (shown) dialog.value = null;
   };
   /**
-   * Sees the map in 3D, or flat.
+   * Sees the map in 3D, or flat: the clock where it stands as now seen, a change playing going on from
+   * as far as it had got.
    *
    * @param mode - 3D or flat.
    */
   const SET_VIEW_MODE = (mode: ViewMode) => {
+    timeStore.SEE(mode);
     viewMode.value = mode;
   };
   /**

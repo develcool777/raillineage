@@ -24,12 +24,14 @@ packages/parser/
   test/unit/                mirrors src/, as engine's; files/stored.utils.test.ts reads every city's files, checked
 packages/map/
   test/unit/                mirrors src/, as engine's; transitMap.service.spec.ts tests the contract whole;
-                            playback/player.service.test.ts plays every city's history and plans to their end
-  test/support/             fakeMap, playback.utils.ts (a player wired as the map wires it, and what the map draws)
+                            playback/position.service.test.ts plays every city's history and plans to their end
+  test/support/             fakeMap, playback.utils.ts (the play wired as the map wires it, a clock playing it
+                            through its schedule as an app's does, and what the map draws), schedule.utils.ts (a
+                            network's schedule, `scheduleOf`: core's and web's tests' too, `@raillineage/map/testing/schedule`)
   test/bench/               a frame of the largest city kept, timed (`pnpm test-bench`)
 packages/core/
   test/unit/                mirrors src/, as engine's: wording/changes.utils.test.ts says each kind of change of
-                            the tiny network's facts
+                            the tiny network's facts; clock/clock.utils.test.ts plays the clock on the map's own schedule
   test/support/             factories/change.utils.ts, a change said (`changeAt`), web's tests' too
                             (`@raillineage/core/testing/change`)
 packages/tooling/

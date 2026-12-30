@@ -15,8 +15,7 @@ export const WORLD_VIEW: MapView = { center: [0, 0], zoom: 0 };
  * camera keeps first, then how it looks, then what it frames (the station selected, the overlay), so
  * no later prop cancels the camera's move to it.
  */
-export const DEFAULT_MAP_PROPS: Omit<MapProps, 'facts' | 'text'> = {
-  arrival: null,
+export const DEFAULT_MAP_PROPS: Omit<MapProps, 'facts' | 'text' | 'time'> = {
   padding: DEFAULT_PADDING,
   cover: NO_COVER,
   theme: 'dark',
@@ -39,9 +38,6 @@ export const OPENING_SIDE_PADDING = 40;
 
 /** The closest the map opens on a whole network: a short line keeps some city around it. */
 export const OPENING_MAX_ZOOM = 12.5;
-
-/** Longest frame step, seconds: after a background tab, playback resumes instead of jumping ahead. */
-export const MAX_FRAME_SECONDS = 0.05;
 
 /** Labels of a step's new stations fade over the last part of its hold. */
 export const NEW_LABEL_FADE_FRACTION = 0.3;

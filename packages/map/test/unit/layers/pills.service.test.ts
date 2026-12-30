@@ -7,7 +7,7 @@ import { PillLayer } from '../../../src/layers/pills.service';
 import { marksOpacity } from '../../../src/layers/style.utils';
 import { PALETTES } from '../../../src/layers/theme.constants';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
-import { playbackOf, snapshotOf } from '../../support/playback.utils';
+import { playbackOf, snapshotOf, standAt } from '../../support/playback.utils';
 
 /**
  * A pill layer installed on a stand-in map, in the dark theme.
@@ -26,7 +26,7 @@ describe('PillLayer', () => {
   test("writes when a spell's stretch is back on a box as a station's card stands, edged in its line's colour", () => {
     const { fake, layer } = installed();
     const playback = playbackOf(asCity(tinyNetwork()));
-    playback.player.seek(playback.facts.playheads.on(toTimestamp('1942-01-01')));
+    standAt(playback, playback.facts.playheads.on(toTimestamp('1942-01-01')));
     const snapshot = snapshotOf(playback);
     layer.update(snapshot);
     expect(fake.data.get(SOURCES.pills)).toBe(snapshot.pills);

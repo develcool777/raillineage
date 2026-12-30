@@ -7,8 +7,9 @@ import { DEFAULT_MAP_PROPS } from '../../../src/transitMap.constants';
 import type { MapProps } from '../../../src/transitMap.types';
 import { PLAIN_TEXT } from '../../support/text.constants';
 
-/** The defaults, on the tiny network: the network first and its words last, as the map orders them. */
-const PROPS: MapProps = { facts: NetworkFacts.create(asCity(tinyNetwork())), ...DEFAULT_MAP_PROPS, text: PLAIN_TEXT };
+/** The defaults, on the tiny network today: the network and its time first and its words last, as the map orders them. */
+const FACTS = NetworkFacts.create(asCity(tinyNetwork()));
+const PROPS: MapProps = { facts: FACTS, time: FACTS.playheads.today(), ...DEFAULT_MAP_PROPS, text: PLAIN_TEXT };
 
 /**
  * A reconciler whose effects say which props they ran for.

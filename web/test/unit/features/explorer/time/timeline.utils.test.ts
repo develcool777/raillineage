@@ -2,12 +2,12 @@ import type { NamedChange } from '@raillineage/core/changes.types';
 import { changeAt } from '@raillineage/core/testing/change';
 import { describe, expect, test } from 'vitest';
 import type { TimelineScale } from '~/features/explorer/time/timeline.types';
-import { positionOf, targetAt, thumbPosition, timelineLabels, timelineTicks } from '~/features/explorer/time/timeline.utils';
+import { datedShare, momentAt, positionOf, thumbPosition, timelineLabels, timelineTicks } from '~/features/explorer/time/timeline.utils';
 
 const START = Date.UTC(1900, 0, 1);
 const END = Date.UTC(2000, 0, 1);
 /** A hundred years, then a plan of four changes. */
-const PLANNED: TimelineScale = { start: START, end: END, datedCount: 3, plannedCount: 4 };
+const PLANNED: TimelineScale = { start: START, end: END, plannedCount: 4 };
 const DATED: TimelineScale = { ...PLANNED, plannedCount: 0 };
 
 const change = (index: number, time: number | null, kind: NamedChange['kind'] = 'open'): NamedChange =>
@@ -23,11 +23,13 @@ describe('TimelineUtils', () => {
   });
 
   describe('thumbPosition', () => {
-    test("stands on the date, or in the plan zone past the plan's changes built", () => {
-      expect(thumbPosition(PLANNED, START, 0, false)).toBe(0);
-      expect(thumbPosition(PLANNED, END, 3, true)).toBeCloseTo(0.84);
-      expect(thumbPosition(PLANNED, END, 5, true)).toBeCloseTo(0.92);
-      expect(thumbPosition(PLANNED, END, 7, true)).toBeCloseTo(1);
+    test("stands on the day, or in the plan zone as far through the plan's changes as it is, at its end the plan built", () => {
+      expect(thumbPosition(PLANNED, { day: START })).toBe(0);
+      expect(thumbPosition(PLANNED, { day: END })).toBeCloseTo(0.84);
+      expect(thumbPosition(PLANNED, { day: null, partway: { done: 2, progress: 0 } })).toBeCloseTo(0.92);
+      expect(thumbPosition(PLANNED, { day: null, partway: { done: 1, progress: 0.5 } })).toBeCloseTo(0.9);
+      expect(thumbPosition(PLANNED, { day: null })).toBeCloseTo(1);
+      expect(thumbPosition(DATED, { day: null })).toBe(1);
     });
   });
 
@@ -66,13 +68,17 @@ describe('TimelineUtils', () => {
     });
   });
 
-  describe('targetAt', () => {
-    test('is a date, or in the plan zone the plan built to its nearest change, all of it at the end', () => {
-      expect(targetAt(DATED, 0.5)).toEqual({ kind: 'date', time: Date.UTC(1950, 0, 1) });
-      expect(targetAt(PLANNED, 0.84 + 0.04)).toEqual({ kind: 'change', index: 3 });
-      expect(targetAt(PLANNED, 0.84 + 0.12)).toEqual({ kind: 'change', index: 5 });
-      expect(targetAt(PLANNED, 1)).toEqual({ kind: 'planBuilt' });
-      expect(targetAt(PLANNED, 0.845)).toEqual({ kind: 'date', time: END });
+  describe('momentAt', () => {
+    test('is a day, or in the plan zone the plan built to its nearest change, all of it at the end; past either end of the bar, that end', () => {
+      expect(momentAt(DATED, 0.5)).toEqual({ day: Date.UTC(1950, 0, 1) });
+      expect(momentAt(DATED, 0.5 + 0.2 / 36_524)).toEqual({ day: Date.UTC(1950, 0, 1) });
+      expect(momentAt(PLANNED, datedShare(PLANNED) / 2)).toEqual({ day: Date.UTC(1950, 0, 1) });
+      expect(momentAt(PLANNED, 0.84 + 0.04)).toEqual({ day: null, partway: { done: 1, progress: 0 } });
+      expect(momentAt(PLANNED, 0.84 + 0.12)).toEqual({ day: null, partway: { done: 3, progress: 0 } });
+      expect(momentAt(PLANNED, 1)).toEqual({ day: null });
+      expect(momentAt(PLANNED, 0.845)).toEqual({ day: END });
+      // A pointer dragged past the bar's ends.
+      expect([momentAt(DATED, -0.2), momentAt(DATED, 1.2), momentAt(PLANNED, 1.2)]).toEqual([{ day: START }, { day: END }, { day: null }]);
     });
   });
 });

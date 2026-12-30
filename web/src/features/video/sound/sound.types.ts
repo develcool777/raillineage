@@ -50,6 +50,9 @@ export type LineInstrument = { partials: TonePartial[]; releaseMs: number; octav
 /** A sound a moment of the video makes, and how long after the moment, ms. */
 export type TimedSound = { sound: VideoSound; afterMs: number };
 
+/** A sound a moment of the video makes, how long after it, ms, and the line it is for (a change's), which plays it if it is a station's; `null` for none. */
+export type LineSound = TimedSound & { line: LineId | null };
+
 /**
  * What the video has played, all its sound is worked out from: the cues asked of the recorder so far
  * (`VideoPageHandle.sounds`), when each sound was last heard, ms since the start, how many notes of the

@@ -11,6 +11,8 @@
   },
   "exports": {
     "./changes.types": "./src/wording/changes.types.ts",
+    "./clock.types": "./src/clock/clock.types.ts",
+    "./clock.utils": "./src/clock/clock.utils.ts",
     "./changes.utils": "./src/wording/changes.utils.ts",
     "./counts.utils": "./src/wording/counts.utils.ts",
     "./dates.constants": "./src/wording/dates.constants.ts",

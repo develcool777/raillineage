@@ -1,8 +1,9 @@
 import type { ChangeOnMap } from '@raillineage/engine/changeOnMap.types';
+import type { Playhead } from '@raillineage/engine/facts.types';
 import type { ViewMode } from '../transitMap.types';
 import { growthSeconds, stopsAlong } from './growth.utils';
 import { BRIEF_SPELL_HOLD_SECONDS, CHANGE_PLAYS, FAST_YEARS_PER_SECOND, GROWTH_PACE, MIN_DRAW_SECONDS, SLOW_YEARS_PER_SECOND } from './schedule.constants';
-import type { ChangePlay, StepTiming } from './schedule.types';
+import type { ChangePlay, PlayPoint, StepTiming } from './schedule.types';
 
 /** Seconds at 1× the clock eases over from its fastest to its slowest, as many years a second as are left. */
 const EASING_SECONDS = Math.log(FAST_YEARS_PER_SECOND / SLOW_YEARS_PER_SECOND);
@@ -33,6 +34,15 @@ export const clockYears = (seconds: number): number => {
   if (seconds <= 1 + EASING_SECONDS) return SLOW_YEARS_PER_SECOND * Math.exp(seconds - 1);
   return FAST_YEARS_PER_SECOND * (seconds - EASING_SECONDS);
 };
+
+/**
+ * Where in the history a place on a play is: the changes done, the clock, and how far the change playing
+ * has been drawn (none while the camera gets there, all of it as it holds).
+ *
+ * @param point - The place.
+ * @returns Its playhead.
+ */
+export const playheadOf = (point: PlayPoint): Playhead => ({ cursor: point.cursor, time: point.clock, progress: point.step?.progress ?? 0 });
 
 /**
  * How a change's step plays, as the map is seen: its kind's play (`CHANGE_PLAYS`), a stretch opening or

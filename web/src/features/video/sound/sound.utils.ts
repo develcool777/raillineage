@@ -1,9 +1,11 @@
-import type { StepKind } from '@raillineage/engine/facts.types';
+import type { NamedChange } from '@raillineage/core/changes.types';
+import type { Playhead, StepKind } from '@raillineage/engine/facts.types';
 import type { LineId } from '@raillineage/parser/network.types';
+import { yearOf } from '@raillineage/utils/date.utils';
 import type { Tone } from '@raillineage/video/videoPage.types';
 import { INSIGHTS_PLACES, INSIGHTS_START_MS, INSIGHTS_STAGGER_MS } from '~/features/video/insights/insights.constants';
 import { LINE_INSTRUMENTS, LOUDNESS, MELODY, MUSIC_LEVELS, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
-import type { LineInstrument, TimedSound, VideoScore, VideoSound } from '~/features/video/sound/sound.types';
+import type { LineInstrument, LineSound, TimedSound, VideoScore, VideoSound } from '~/features/video/sound/sound.types';
 import type { VideoScene } from '~/features/video/video.types';
 import type { Narration } from '~/features/video/voice/voice.types';
 import { spokenSpanOf } from '~/features/video/voice/voice.utils';
@@ -50,6 +52,21 @@ export const stepSoundsOf = (kind: StepKind): TimedSound[] => {
       return [{ sound: 'changes', afterMs: 0 }];
     }
   }
+};
+
+/**
+ * The sounds a play makes as its clock moves on: a year going by ticks; a change sounds as it starts to
+ * draw (`stepSoundsOf`), on its line, not as the camera sets off for it.
+ *
+ * @param before - Where the clock stood.
+ * @param after - Where it stands now.
+ * @param change - The change playing, as captioned; `null` for none.
+ * @returns Its sounds, each with how long after now and the line it is for.
+ */
+export const playedSoundsOf = (before: Playhead, after: Playhead, change: NamedChange | null): LineSound[] => {
+  const year: LineSound[] = yearOf(after.time) === yearOf(before.time) ? [] : [{ sound: 'year', afterMs: 0, line: null }];
+  const drawing = after.progress > 0 && (before.progress === 0 || before.cursor !== after.cursor);
+  return drawing && change ? [...year, ...stepSoundsOf(change.kind).map(timed => ({ ...timed, line: change.line }))] : year;
 };
 
 /**
