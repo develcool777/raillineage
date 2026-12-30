@@ -4,6 +4,7 @@ import type { StationId } from '@raillineage/parser/network.types';
 import { boundsOf } from '@raillineage/utils/geometry.utils';
 import type { PointFeature, ReachStopProperties, RouteFeature } from '../layers/snapshot.types';
 import { toHundredth } from '../support/drawing.utils';
+import { FrameSpan } from '../support/frameSpan.service';
 import { OPENING_MAX_ZOOM, ROUTE_NAME_ROOM, SELECTED_STATION_ZOOM, SELECT_FLY_MS } from '../transitMap.constants';
 import type { OverlayRequest, OverlayResult } from '../transitMap.types';
 import type { CoverageShading, OverlayDrawing, OverlayParts } from './controller.types';
@@ -13,8 +14,9 @@ import { coverageDrawing, coverageMotionAt, coverageSettled, reachStops, reachTr
  * What is drawn over the network: a route, a reach or the city's coverage, as the props ask. Works it
  * out at the moment shown, draws it (clearing the others), frames it when it is of something new, and
  * reports what it came to; again whenever the moment moves on, the theme, the outline or the network
- * changes. Coverage comes in as it opens, on the map's own clock (`coverageMotionAt`): it fades in, and
- * what it gains, asked for, spreads over it after a moment. There is one for the map's life, as there is one camera: what it last framed outlasts a
+ * changes. Coverage comes in as it opens, on the frames' clock, as long since the frame that first drew
+ * it (`coverageMotionAt`), paused or playing: it fades in, and what it gains, asked for, spreads over it
+ * after a moment. There is one for the map's life, as there is one camera: what it last framed outlasts a
  * network, and the same overlay on another is left where it is.
  */
 export class OverlayController {
@@ -30,7 +32,9 @@ export class OverlayController {
   private overNetwork = false;
   /** The coverage drawn, as worked out at the moment shown; `null` for none. */
   private shading: CoverageShading | null = null;
-  /** How long since the coverage drawn opened, seconds. */
+  /** How long the coverage drawn has been open, on the frames' clock, from the first frame that drew it. */
+  private opened = new FrameSpan();
+  /** How long it had been open at the last frame, seconds: as far as it has come in. */
   private coverageSeconds = 0;
   /** How far what it gains had spread when it was last painted; -1 for not yet painted. */
   private paintedSpread = -1;
@@ -42,6 +46,11 @@ export class OverlayController {
   /** Whether the network is a backdrop behind the overlay: a route or a reach is drawn. */
   public get backdrop(): boolean {
     return this.overNetwork;
+  }
+
+  /** Whether the coverage drawn is still coming in, so the next frame paints it otherwise. */
+  public get comingIn(): boolean {
+    return this.shading !== null && !coverageSettled(this.coverageSeconds, this.shading.gained !== null);
   }
 
   /**
@@ -76,15 +85,15 @@ export class OverlayController {
 
   /**
    * Draws the overlay again if the moment moved on since it was drawn, or the coverage drawn as far as it
-   * has come in: called each frame.
+   * has come in at a frame: called each frame.
    *
    * @param request - What the props ask for.
    * @param boundary - The city's outline.
-   * @param seconds - The time since the last frame.
+   * @param now - The frame's time, ms on the frames' clock.
    */
-  public follow(request: OverlayRequest | null, boundary: CityBoundary | null, seconds: number): void {
-    const coming = this.shading !== null && !coverageSettled(this.coverageSeconds, this.shading.gained !== null);
-    this.coverageSeconds += seconds;
+  public follow(request: OverlayRequest | null, boundary: CityBoundary | null, now: number): void {
+    const coming = this.comingIn;
+    if (this.shading) this.coverageSeconds = this.opened.elapsed(now) / 1000;
     if (request && this.parts.moment().cursor !== this.drawnAt) this.draw(request, boundary);
     else if (coming) this.paintCoverage();
   }
@@ -98,7 +107,10 @@ export class OverlayController {
    */
   private shade(request: OverlayRequest | null, coverage: OverlayDrawing['coverage'], cursor: number): void {
     const subject = overlaySubjectOf(request);
-    if (coverage && this.shading?.subject !== subject) this.coverageSeconds = 0;
+    if (coverage && this.shading?.subject !== subject) {
+      this.opened = new FrameSpan();
+      this.coverageSeconds = 0;
+    }
     this.shading = coverage && { subject, metres: coverage.metres, boundary: coverage.measure.boundary, ...this.cellsOf(coverage, cursor) };
     this.paintedSpread = -1;
     this.paintCoverage();

@@ -26,8 +26,5 @@ export type ActivePlayback = {
  */
 export type StepPlanner = (step: PlannedStep) => number;
 
-/** What happened as the player moved on: a change's step started or ended, or the play reached its end. */
-export type PlayerEvent = { type: 'stepStart' | 'stepEnd'; change: ChangeInfo } | { type: 'end' };
-
 /** Where the map is, as its stations are named: the steps it shows made, the one playing included, and the clock. */
 export type ShownAt = { cursor: number; time: number };

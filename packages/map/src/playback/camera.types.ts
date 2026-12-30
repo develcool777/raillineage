@@ -1,4 +1,5 @@
 import type { CameraMove, CameraPose } from '../planning/camera.types';
+import type { FrameSpan } from '../support/frameSpan.service';
 import type { MapProps } from '../transitMap.types';
 
 /** What the camera reads from the map's props: the room to keep clear, how it follows playback, whether it drifts in 3D, the view, and the playback's speed. */
@@ -18,6 +19,6 @@ export type Transition = {
   move: CameraMove | null;
   /** How long it takes, ms. */
   ms: number;
-  /** When it set off, on the frames' clock, ms; `null` until its first frame. */
-  startedAt: number | null;
+  /** How long since it set off, on the frames' clock, from its first frame. */
+  span: FrameSpan;
 };

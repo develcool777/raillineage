@@ -2,7 +2,7 @@ import type { ChangeStretch } from '@raillineage/engine/changeOnMap.types';
 import { lineId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { easeInOut } from '../../../src/planning/easing.utils';
-import { arrivalSeconds, frontKmAt, growthSeconds, stopsAlong } from '../../../src/planning/growth.utils';
+import { frontKmAt, frontSecondsAt, growthSeconds, stopsAlong } from '../../../src/planning/growth.utils';
 import type { GrowthPace, StepTiming } from '../../../src/planning/schedule.types';
 import { riddenTiming } from '../../support/timing.utils';
 
@@ -23,7 +23,7 @@ const riddenFront = (stops: readonly number[], totalKm: number, pace: GrowthPace
   frontKmAt(seconds, riddenTiming(stops, totalKm, pace), totalKm);
 
 /** A stretch not ridden, swept in two seconds. */
-const SWEPT: StepTiming = { ridden: false, retracts: false, drawSeconds: 2, holdSeconds: 1, stops: [], arrivals: [], pace: PACE };
+const SWEPT: StepTiming = { ridden: false, retracts: false, drawSeconds: 2, holdSeconds: 1, stops: [], pace: PACE };
 
 /** A stretch of 10 km from a station on the map, opening a station 4 km along and one at its end. */
 const TEN_KM: ChangeStretch = {
@@ -62,14 +62,6 @@ describe('GrowthUtils', () => {
       expect(growthSeconds([2], 2, BRISK)).toBeCloseTo(1.5 + BRISK.stationSeconds);
       // Half a km, short of the pace: a quarter speeding up, a quarter braking, √½ s.
       expect(growthSeconds([0.5], 0.5, BRISK)).toBeCloseTo(Math.SQRT1_2 + BRISK.stationSeconds);
-    });
-  });
-
-  describe('arrivalSeconds', () => {
-    test('gets to each stop after the runs and the waits before it', () => {
-      // 6 km in 4 s; a second there; 6 km more in 4 s.
-      expect(arrivalSeconds([6, 12], 12, PACE)).toEqual([4, 9]);
-      expect(arrivalSeconds([], 12, PACE)).toEqual([]);
     });
   });
 
@@ -126,6 +118,42 @@ describe('GrowthUtils', () => {
       expect(frontKmAt(0, swept, 10)).toBe(10);
       expect(frontKmAt(0.5, swept, 10)).toBeCloseTo(10 - 10 * easeInOut(0.25));
       expect(frontKmAt(2, swept, 10)).toBe(0);
+    });
+  });
+
+  describe('frontSecondsAt', () => {
+    test('gets to each point as the ridden front does: speeding up, at the pace, braking, a station as it arrives', () => {
+      const timing = riddenTiming([6], 12, PACE);
+      const reached = (km: number) => frontSecondsAt(km, timing, 12);
+      expect([reached(0), reached(0.25), reached(1), reached(3), reached(6 - 0.25)]).toEqual([0, 0.5, 1, 2, 3.5].map(seconds => expect.closeTo(seconds)));
+      // At the station as it arrives, before its second there; past it, the run on to the end after that second.
+      expect(reached(6)).toBeCloseTo(4);
+      expect(reached(9)).toBeCloseTo(4 + PACE.stationSeconds + 2);
+      expect(reached(12)).toBeCloseTo(timing.drawSeconds);
+      for (const km of [0.1, 2.5, 5.9, 7, 11.5]) expect(frontKmAt(reached(km), timing, 12)).toBeCloseTo(km);
+      // A stop at the end too: there after the runs and the waits before it, before its own second there.
+      expect(frontSecondsAt(12, riddenTiming([6, 12], 12, PACE), 12)).toBeCloseTo(9);
+    });
+
+    test('gets to two stations at one point as the front first does, and brakes from half-way on a run too short for the pace', () => {
+      expect(frontSecondsAt(6, riddenTiming([6, 6, 12], 12, PACE), 12)).toBeCloseTo(4);
+      expect(frontSecondsAt(9, riddenTiming([6, 6, 12], 12, PACE), 12)).toBeCloseTo(4 + 2 * PACE.stationSeconds + 2);
+      const short = riddenTiming([0.5], 0.5, BRISK);
+      expect(frontSecondsAt(0.5 - 2 * (Math.SQRT1_2 - 0.4) ** 2, short, 0.5)).toBeCloseTo(0.4);
+      expect(frontSecondsAt(0.125, riddenTiming([2], 2, BRISK), 2)).toBeCloseTo(0.25);
+    });
+
+    test('gets to each point of a sweep as far through it, and to the points of a closure back from its far end', () => {
+      expect([frontSecondsAt(0, SWEPT, 10), frontSecondsAt(5, SWEPT, 10), frontSecondsAt(10, SWEPT, 10)]).toEqual(
+        [0, 1, 2].map(seconds => expect.closeTo(seconds)),
+      );
+      expect(frontSecondsAt(10 * easeInOut(0.25), SWEPT, 10)).toBeCloseTo(0.5);
+      expect(frontSecondsAt(3, SWEPT, 0)).toBe(0);
+      const ridden = { ...riddenTiming([0, 6], 6, PACE), retracts: true };
+      expect(frontSecondsAt(6, ridden, 6)).toBe(0);
+      expect(frontSecondsAt(6 - 0.25, ridden, 6)).toBeCloseTo(1.5);
+      expect(frontSecondsAt(0, ridden, 6)).toBeCloseTo(ridden.drawSeconds - PACE.stationSeconds);
+      expect(frontSecondsAt(10 - 10 * easeInOut(0.25), { ...SWEPT, retracts: true }, 10)).toBeCloseTo(0.5);
     });
   });
 

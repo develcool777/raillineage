@@ -1,4 +1,5 @@
 import { expression, latest } from '@maplibre/maplibre-gl-style-spec';
+import type { StationId } from '@raillineage/parser/network.types';
 import { lineId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import {
@@ -8,8 +9,9 @@ import {
   LAYERS,
   NAME_SIDES,
   OUT_OF_SERVICE_NAME_DIM,
-  POP_IN_MS,
-  PULSE_MS,
+  POP_IN_SECONDS,
+  PULSE_GROWTH,
+  PULSE_SECONDS,
   SOURCES,
 } from '../../../src/layers/ids.constants';
 import type { GoneLabelProperties, PointFeature, PulseLook, PulseProperties, StationLook, StationProperties } from '../../../src/layers/snapshot.types';
@@ -38,11 +40,12 @@ const installed = () => {
 };
 
 const frameOf = (overrides: Partial<StationFrame>): StationFrame => ({
-  now: 0,
   stations: new Map(),
   interchanges: new Set(),
   planned: new Set(),
   highlighted: new Set(),
+  appearing: new Set(),
+  since: new Map(),
   fading: new Map(),
   outOfService: new Map(),
   suspending: new Set(),
@@ -51,10 +54,17 @@ const frameOf = (overrides: Partial<StationFrame>): StationFrame => ({
   changed: new Map(),
   cards: new Map(),
   newLabelOpacity: 1,
-  instant: false,
-  stepPlaying: false,
   ...overrides,
 });
+
+/**
+ * Seconds at 1× since the step got to a station, as a frame gives it (`StationFrame.since`).
+ *
+ * @param seconds - How long.
+ * @param stations - The stations, each got to that long ago: "a" unless told.
+ * @returns The map.
+ */
+const sinceOf = (seconds: number, stations: string[] = ['a']): Map<StationId, number> => new Map(stations.map(station => [stationId(station), seconds]));
 
 /**
  * The features a source holds, each with how it looks: its properties and its feature state, as MapLibre draws it.
@@ -129,7 +139,7 @@ describe('StationLayer', () => {
       [stationId('dddd'), new Map([[lineId('red'), '#f00']])],
       [stationId('gone'), new Map()],
     ]);
-    layer.update(frameOf({ stations, interchanges: new Set([stationId('bb'), stationId('ccc')]), planned: new Set([stationId('a')]), instant: true }));
+    layer.update(frameOf({ stations, interchanges: new Set([stationId('bb'), stationId('ccc')]), planned: new Set([stationId('a')]) }));
     expect(
       dots(fake).map(dot => [
         dot.properties.id,
@@ -146,73 +156,86 @@ describe('StationLayer', () => {
       [stationId('dddd'), 'DDDD', '', '#f00', false, false],
     ]);
     expect(dots(fake)[1]?.geometry.coordinates).toEqual([2, 0]);
-    // Shown at once: settled, nothing more to draw.
+    // On the map before the step: whole, nothing popping in.
     expect(dots(fake).every(dot => dot.properties.scale === 1 && dot.properties.opacity === 1)).toBe(true);
-    expect(layer.animating).toBe(false);
   });
 
-  test('pops a new station in, animating until it has settled', () => {
+  test('pops a station the step brings onto the map in, as long since the step got there; one on the map before stands whole', () => {
     const { fake, layer } = installed();
     const stations = new Map([[stationId('a'), new Map([[lineId('red'), '#f00']])]]);
-    layer.update(frameOf({ stations, now: 1000 }));
+    const appearing = new Set([stationId('a')]);
+    layer.update(frameOf({ stations, appearing, since: sinceOf(0) }));
     expect(dots(fake)[0]?.properties.scale).toBeCloseTo(0);
     expect(dots(fake)[0]?.properties.opacity).toBe(0);
-    expect(layer.animating).toBe(true);
-    layer.update(frameOf({ stations, now: 1000 + POP_IN_MS / 2 }));
-    expect(dots(fake)[0]?.properties.scale).toBeGreaterThan(1);
-    layer.update(frameOf({ stations, now: 1000 + POP_IN_MS }));
+    layer.update(frameOf({ stations, appearing, since: sinceOf(POP_IN_SECONDS / 2) }));
+    const halfway = dots(fake)[0]?.properties;
+    expect(halfway?.scale).toBeGreaterThan(1);
+    layer.update(frameOf({ stations, appearing, since: sinceOf(POP_IN_SECONDS) }));
     expect(dots(fake)[0]?.properties).toMatchObject({ scale: 1, opacity: 1 });
-    expect(layer.animating).toBe(false);
+    // Its time's look, however the play got there: back half-way, as it was half-way; before the step gets there, not yet in.
+    layer.update(frameOf({ stations, appearing, since: sinceOf(POP_IN_SECONDS / 2) }));
+    expect(dots(fake)[0]?.properties).toEqual(halfway);
+    layer.update(frameOf({ stations, appearing, since: sinceOf(-0.1) }));
+    expect(dots(fake)[0]?.properties).toMatchObject({ scale: expect.closeTo(0), opacity: 0 });
+    layer.update(frameOf({ stations, since: sinceOf(0) }));
+    expect(dots(fake)[0]?.properties).toMatchObject({ scale: 1, opacity: 1 });
   });
 
-  test("pulses a step's new station once, fades its label with the step, and forgets the pulse once the step is over", () => {
+  test("rings a step's new station once, as long since the step got there, and fades its label with the step", () => {
     const { fake, layer } = installed();
     const stations = new Map([[stationId('a'), new Map([[lineId('red'), '#f00']])]]);
     const highlighted = new Set([stationId('a')]);
-    layer.update(frameOf({ stations, highlighted, stepPlaying: true, now: 0, newLabelOpacity: 0.5 }));
+    const frameAt = (seconds: number) => frameOf({ stations, highlighted, appearing: highlighted, since: sinceOf(seconds), newLabelOpacity: 0.5 });
+    layer.update(frameAt(0));
     expect(dots(fake)[0]?.properties).toMatchObject({ highlighted: true, labelOpacity: 0, markOpacity: 0 });
     expect(pulses(fake)).toHaveLength(1);
-    layer.update(frameOf({ stations, highlighted, stepPlaying: true, now: PULSE_MS / 2, newLabelOpacity: 0.5 }));
-    expect(pulses(fake)[0]?.properties).toMatchObject({ color: '#f00', opacity: 0.5 });
+    layer.update(frameAt(PULSE_SECONDS / 2));
+    expect(pulses(fake)[0]?.properties).toMatchObject({ color: '#f00', opacity: expect.closeTo(0.5), radius: expect.closeTo(1 + PULSE_GROWTH / 2) });
     // Where it stays named once the step ends, as its dot; where only the step names it, fading with the step.
     expect(dots(fake)[0]?.properties).toMatchObject({ labelOpacity: 1, markOpacity: 0.5 });
-    // Run out, but the step plays on: kept, so it does not pulse again; and nothing moves on its own, paused or not.
-    layer.update(frameOf({ stations, highlighted, stepPlaying: true, now: PULSE_MS * 2 }));
-    layer.update(frameOf({ stations, highlighted, stepPlaying: true, now: PULSE_MS * 2 + 1 }));
+    // Run out, it is gone; back half-way, the ring is as it was; before the step gets there, none.
+    layer.update(frameAt(PULSE_SECONDS));
     expect(pulses(fake)).toEqual([]);
-    expect(layer.animating).toBe(false);
-    // The step over, it is forgotten: another may pulse it.
-    layer.update(frameOf({ stations, now: PULSE_MS * 3 }));
-    layer.update(frameOf({ stations, highlighted, stepPlaying: true, now: PULSE_MS * 4 }));
-    expect(pulses(fake)).toHaveLength(1);
+    layer.update(frameAt(PULSE_SECONDS / 2));
+    expect(pulses(fake)[0]?.properties).toMatchObject({ opacity: expect.closeTo(0.5) });
+    layer.update(frameAt(-0.1));
+    expect(pulses(fake)).toEqual([]);
   });
 
-  test('fades a closing station, and pops a station back in that left and returned', () => {
+  test('rings only what its frame has the step ringing: none once the step is over, whatever rang before', () => {
     const { fake, layer } = installed();
     const stations = new Map([[stationId('a'), new Map([[lineId('red'), '#f00']])]]);
-    layer.update(frameOf({ stations, instant: true }));
-    layer.update(frameOf({ stations, fading: new Map([[stationId('a'), 0.25]]), now: 10 }));
+    layer.update(frameOf({ stations, highlighted: new Set([stationId('a')]), since: sinceOf(0.2) }));
+    expect(pulses(fake)).toHaveLength(1);
+    layer.update(frameOf({ stations, since: sinceOf(0.3) }));
+    expect(pulses(fake)).toEqual([]);
+  });
+
+  test('fades a closing station as far as its step has it, and takes it off once gone', () => {
+    const { fake, layer } = installed();
+    const stations = new Map([[stationId('a'), new Map([[lineId('red'), '#f00']])]]);
+    layer.update(frameOf({ stations }));
+    layer.update(frameOf({ stations, fading: new Map([[stationId('a'), 0.25]]) }));
     expect(dots(fake)[0]?.properties.opacity).toBe(0.25);
-    layer.update(frameOf({ now: 20 }));
+    layer.update(frameOf({}));
     expect(dots(fake)).toEqual([]);
-    layer.update(frameOf({ stations, now: 30 }));
-    expect(dots(fake)[0]?.properties.scale).toBeCloseTo(0);
   });
 
   test('keeps a station out of service for a spell: its dot emptying to a ring, a ring closing in as it goes, its names dimmed but up', () => {
     const { fake, layer } = installed();
     layer.fade(false);
     const stations = new Map([[stationId('a'), new Map([[lineId('red'), '#f00']])]]);
-    layer.update(frameOf({ stations, instant: true }));
-    const going = { stations, outOfService: new Map([[stationId('a'), 0.5]]), suspending: new Set([stationId('a')]), stepPlaying: true, newLabelOpacity: 0.5 };
-    layer.update(frameOf({ ...going, now: 0 }));
-    expect(pulses(fake)).toHaveLength(1);
+    layer.update(frameOf({ stations }));
+    const going = { stations, outOfService: new Map([[stationId('a'), 0.5]]), suspending: new Set([stationId('a')]), since: sinceOf(0), newLabelOpacity: 0.5 };
+    layer.update(frameOf(going));
+    // Its ring closes in on it as it goes.
+    expect(pulses(fake).map(pulse => pulse.properties)).toMatchObject([{ id: 'closing|a', radius: 1 + PULSE_GROWTH, opacity: 1 }]);
     expect(dots(fake)[0]?.properties).toMatchObject({ closing: true, opacity: 1, out: 0.5 });
     // Its name stays, dimmed as far as it is out of service; zoomed out, it goes with the step.
     expect(dots(fake)[0]?.properties.labelOpacity).toBeCloseTo(1 - OUT_OF_SERVICE_NAME_DIM / 2);
     expect(dots(fake)[0]?.properties.markOpacity).toBeCloseTo((1 - OUT_OF_SERVICE_NAME_DIM / 2) / 2);
     // Out of service, the step over: a ring, as a planned station is, its name dimmed for good.
-    layer.update(frameOf({ stations, outOfService: new Map([[stationId('a'), 1]]), now: PULSE_MS * 2 }));
+    layer.update(frameOf({ stations, outOfService: new Map([[stationId('a'), 1]]) }));
     const [out] = dots(fake);
     expect(out?.properties).toMatchObject({ closing: false, out: 1, labelOpacity: 1 - OUT_OF_SERVICE_NAME_DIM });
     const fill = expression.createPropertyExpression(
@@ -248,7 +271,7 @@ describe('StationLayer', () => {
       [stationId('bb'), new Map([[lineId('red'), '#f00']])],
       [stationId('ccc'), new Map([[lineId('red'), '#f00']])],
     ]);
-    layer.update(frameOf({ stations, instant: true }));
+    layer.update(frameOf({ stations }));
     const step = {
       stations,
       highlighted: new Set([stationId('a')]),
@@ -262,11 +285,10 @@ describe('StationLayer', () => {
         [stationId('ccc'), 'closes'],
       ]),
       fading: new Map([[stationId('bb'), 0]]),
-      stepPlaying: true,
+      since: sinceOf(PULSE_SECONDS / 4, ['a', 'bb', 'ccc']),
       newLabelOpacity: 0.5,
     };
-    layer.update(frameOf({ ...step, now: 0 }));
-    layer.update(frameOf({ ...step, now: PULSE_MS / 4 }));
+    layer.update(frameOf(step));
     const [renamed, closing, closingHere] = dots(fake);
     expect(renamed?.properties).toMatchObject({
       change: 'renamed',
@@ -440,23 +462,14 @@ describe('StationLayer', () => {
   test('sends MapLibre nothing for a frame whose stations look as the last: a growing line changes none most frames', () => {
     const { fake, layer } = installed();
     const stations = new Map([[stationId('a'), new Map([[lineId('red'), '#f00']])]]);
-    layer.update(frameOf({ stations, instant: true, stepPlaying: true, now: 0 }));
+    layer.update(frameOf({ stations }));
     const sends = fake.sends.get(SOURCES.stations);
-    layer.update(frameOf({ stations, stepPlaying: true, now: 16 }));
-    layer.update(frameOf({ stations, stepPlaying: true, now: 32 }));
+    layer.update(frameOf({ stations, since: sinceOf(0.1) }));
+    layer.update(frameOf({ stations, since: sinceOf(0.2) }));
     expect(fake.sends.get(SOURCES.stations)).toBe(sends);
     // A station reached: sent.
-    layer.update(frameOf({ stations: new Map([...stations, [stationId('bb'), new Map([[lineId('red'), '#f00']])]]), stepPlaying: true, now: 48 }));
+    layer.update(frameOf({ stations: new Map([...stations, [stationId('bb'), new Map([[lineId('red'), '#f00']])]]) }));
     expect(fake.sends.get(SOURCES.stations)).toBe(sends! + 1);
-  });
-
-  test('a jump in time forgets running pulses', () => {
-    const { fake, layer } = installed();
-    const stations = new Map([[stationId('a'), new Map([[lineId('red'), '#f00']])]]);
-    layer.update(frameOf({ stations, highlighted: new Set([stationId('a')]), stepPlaying: true }));
-    layer.resetPulses();
-    layer.update(frameOf({ stations, instant: true }));
-    expect(pulses(fake)).toEqual([]);
   });
 
   test('rings the selected station, names stations or not, and fades them behind a route', () => {
@@ -485,8 +498,22 @@ describe('StationLayer', () => {
     fake.rendered.push({ properties: { id: 'a' } });
     // Only a dot it drew is a station: an id it never gave is none.
     expect(layer.stationAt([0, 0])).toBeNull();
-    layer.update(frameOf({ stations: new Map([[stationId('a'), new Map([[lineId('red'), '#f00']])]]), instant: true }));
+    layer.update(frameOf({ stations: new Map([[stationId('a'), new Map([[lineId('red'), '#f00']])]]) }));
     expect(layer.stationAt([0, 0])).toBe('a');
+    // The one under the point, of all those drawn.
+    layer.update(
+      frameOf({
+        stations: new Map([
+          [stationId('a'), new Map([[lineId('red'), '#f00']])],
+          [stationId('bb'), new Map([[lineId('red'), '#f00']])],
+        ]),
+      }),
+    );
+    fake.rendered[0] = { properties: { id: 'bb' } };
+    expect(layer.stationAt([0, 0])).toBe('bb');
+    // Among those drawn last: one off the map is none.
+    layer.update(frameOf({}));
+    expect(layer.stationAt([0, 0])).toBeNull();
   });
 
   test('writes what a station is under its name, and names those gone for good in grey, under every other name', () => {
@@ -496,7 +523,7 @@ describe('StationLayer', () => {
       [stationId('a'), 'closed until August 2006'],
       [stationId('bb'), 'closed 1973'],
     ]);
-    layer.update(frameOf({ stations, statuses, gone: [stationId('bb')], instant: true }));
+    layer.update(frameOf({ stations, statuses, gone: [stationId('bb')] }));
     expect(dots(fake).map(dot => dot.properties.status)).toEqual(['closed until August 2006']);
     expect(fake.featuresIn<PointFeature<GoneLabelProperties>>(SOURCES.goneLabels).map(feature => feature.properties)).toEqual([
       { id: 'bb', name: 'BB', others: 'Бб\nBé', status: 'closed 1973' },

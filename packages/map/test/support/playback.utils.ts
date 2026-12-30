@@ -115,23 +115,24 @@ export const trainsOf = (playback: Playback, snapshot: NetworkSnapshot, service:
   trainsAt(service.placesAt(seconds), renderStateOf(playback), snapshot.sideBySide);
 
 /**
- * Draws the step playing, at the player's progress through it, as the map would.
+ * Draws the step playing, at the player's progress through it, as the map would, or further through its hold.
  *
  * @param playback - The pieces from `playbackOf`.
+ * @param holdProgress - How far through its hold: the player's, unless given.
  * @returns What the step drew, or `null` if none is playing.
  */
-const drawnStep = (playback: Playback): StepDrawing | null => {
+const drawnStep = (playback: Playback, holdProgress = playback.player.holdProgress): StepDrawing | null => {
   const { player } = playback;
   if (!player.active) return null;
   const state = renderStateOf(playback);
   const drawing = emptyDrawing();
-  player.active.animation.draw({ state, snapshot: snapshotIn(playback, state), progress: player.progress, holdProgress: player.holdProgress }, drawing);
+  player.active.animation.draw({ state, snapshot: snapshotIn(playback, state), progress: player.progress, holdProgress }, drawing);
   return drawing;
 };
 
 /**
  * Plays a network at 1× from where its player stands to its end, in one go, as its schedule times it;
- * then draws each change as its hold starts, drawn whole, as the map would.
+ * then draws each change as its hold starts, drawn whole, and as it ends, as the map would.
  *
  * @param playback - The pieces from `playbackOf`, its player placed where to start.
  * @param skipped - Changes before the start, left out of the count.
@@ -140,21 +141,20 @@ const drawnStep = (playback: Playback): StepDrawing | null => {
 const playOut = (playback: Playback, skipped: number): PlayedHistory => {
   const { facts, player } = playback;
   player.play();
-  const events = player.tick(Infinity);
-  const ended = !player.playing;
+  const ended = player.tick(Infinity);
   const cursor = player.cursor - skipped;
   const changes = facts.changes().slice(skipped);
-  const highlighted = changes.map(change => {
+  const held = changes.map(change => {
     player.seek({ cursor: change.index, time: 0, progress: 1 });
-    return drawnStep(playback)?.highlighted.size ?? 0;
+    return { highlighted: drawnStep(playback)?.highlighted.size ?? 0, since: Math.min(...(drawnStep(playback, 1)?.since.values() ?? [])) };
   });
   return {
     steps: changes.length,
-    started: events.filter(event => event.type === 'stepStart').length,
     cursor,
     ended,
-    mostHighlighted: Math.max(0, ...highlighted),
+    mostHighlighted: Math.max(0, ...held.map(({ highlighted }) => highlighted)),
     mostBrought: Math.max(0, ...changes.map(change => change.stations.length)),
+    leastSinceAtEnd: Math.min(Infinity, ...held.map(({ since }) => since)),
   };
 };
 

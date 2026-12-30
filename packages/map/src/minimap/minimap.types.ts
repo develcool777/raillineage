@@ -11,8 +11,6 @@ export type MinimapOptions = {
   main: MapLibreMap;
   /** Makes its own map. */
   createMap: CreateMap;
-  /** The basemap's style. */
-  style: string;
   /** What it frames: the network's extent (`NetworkFacts.extent`); `null` for one with no track, nothing to frame. */
   extent: Bounds | null;
   /** The theme's colours. */

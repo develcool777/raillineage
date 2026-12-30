@@ -3,11 +3,12 @@ import type { NetworkGeometry } from '@raillineage/engine/geometry.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { sliceFrom } from '@raillineage/utils/geometry.utils';
 import { clamp } from '@raillineage/utils/number.utils';
+import { required } from '@raillineage/utils/required.utils';
 import { lineFeature, pointFeature } from '../layers/snapshot.utils';
 import { offsetFor } from '../layers/style.utils';
 import type { StretchTrack } from '../planning/camera.types';
 import { easeInOut } from '../planning/easing.utils';
-import { frontKmAt } from '../planning/growth.utils';
+import { frontKmAt, frontSecondsAt } from '../planning/growth.utils';
 import { withTrack } from '../planning/ride.utils';
 import type { Phase, StepTiming } from '../planning/schedule.types';
 import { PAUSE_MARKS_FADE, STEPPING_BASE, UNTOUCHED_BASE } from './animation.constants';
@@ -20,8 +21,11 @@ import type { BaseNetwork, StepDrawing, StepFrame } from './animation.types';
  * closing retracts the same way, back to the network that stays; a stretch suspended for a spell drains
  * to its faded colour in one sweep, its marks showing as it holds, and lights up along it again as it
  * comes back; a station appears, fades, or pulses under a new name; lines blend into their own colours.
- * What the change does is the facts' (`NetworkFacts.changeOnMap`), when it does it the schedule's, and
- * where the camera is the camera plan's (`CameraPlan`): this only draws it.
+ * Each station it is about it times from when it gets there (`StepDrawing.since`): one its front gets to
+ * as the front does (`frontSecondsAt`), any other from its drawing's start, so how a station pops in or
+ * rings is the play's at its time, however it got there. What the change does is the facts'
+ * (`NetworkFacts.changeOnMap`), when it does it the schedule's, and where the camera is the camera
+ * plan's (`CameraPlan`): this only draws it.
  */
 export class StepAnimation {
   /** The change being played, as the map plays it (`NetworkFacts.changeOnMap`). */
@@ -34,6 +38,8 @@ export class StepAnimation {
   private readonly stretch: ChangeStretch | null;
   /** The stretch's segments, with their track. */
   private readonly segments: StretchTrack[];
+  /** When its front gets to each of its stretch's stations, seconds at 1× into its drawing. */
+  private readonly reachedAt: ReadonlyMap<StationId, number>;
 
   /**
    * @param change - The change, as the map plays it.
@@ -46,6 +52,8 @@ export class StepAnimation {
     this.geometry = geometry;
     this.stretch = 'stretch' in change ? change.stretch : null;
     this.segments = withTrack(this.stretch?.segments ?? [], geometry);
+    const { stretch } = this;
+    this.reachedAt = new Map(stretch?.stations.map(({ station, km }) => [station, frontSecondsAt(km, timing, stretch.totalKm)]));
   }
 
   /**
@@ -133,8 +141,8 @@ export class StepAnimation {
       }
       case 'infill':
       case 'stationResume': {
-        // The lines that call there once it has played.
-        for (const line of change.lines) this.reach(frame, drawing, change.station, line);
+        // The lines that call there once it has played, from its drawing's start.
+        for (const line of change.lines) this.reach(frame, drawing, change.station, line, this.sinceAt(frame, 0));
         if (drawing.reached.has(change.station)) drawing.highlighted.add(change.station);
         return;
       }
@@ -145,7 +153,9 @@ export class StepAnimation {
       }
       case 'rename': {
         // It pulses as it takes its name on the step's date; its label says the one it had, struck through.
-        if (frame.snapshot.stations.has(change.station)) drawing.highlighted.add(change.station);
+        if (!frame.snapshot.stations.has(change.station)) return;
+        drawing.highlighted.add(change.station);
+        drawing.since.set(change.station, this.sinceAt(frame, 0));
         return;
       }
       case 'identity': {
@@ -168,7 +178,8 @@ export class StepAnimation {
     for (const part of this.segments) this.drawSegment(frame, drawing, part, frontKm);
     for (const reached of stretch.stations) {
       if (reached.km > frontKm + 1e-9) break;
-      for (const line of reached.lines) this.reach(frame, drawing, reached.station, line);
+      const since = this.sinceAt(frame, this.reachedAtOf(reached.station));
+      for (const line of reached.lines) this.reach(frame, drawing, reached.station, line, since);
       if (reached.stop && drawing.reached.has(reached.station)) drawing.highlighted.add(reached.station);
     }
     this.linkTransfers(stretch, frame, drawing);
@@ -230,35 +241,38 @@ export class StepAnimation {
    * @param drawing - Filled in place.
    */
   private drawClosing(stretch: ChangeStretch, frame: StepFrame, drawing: StepDrawing): void {
-    const { ridden, drawSeconds, arrivals, pace } = this.timing;
+    const { ridden, drawSeconds, pace } = this.timing;
     const elapsed = frame.progress * drawSeconds;
     const frontKm = frontKmAt(elapsed, this.timing, stretch.totalKm);
     for (const part of this.segments) this.drawSegment(frame, drawing, part, frontKm);
     const { closingOnly } = frame.snapshot;
-    if (ridden) {
-      // The stations it takes off the map, in the order the front gets to them: the stops, each with when the front gets there.
-      const leaving = stretch.stations.filter(station => station.stop).toReversed();
-      for (const [order, { station }] of leaving.entries()) {
-        const arrived = arrivals[order];
-        if (arrived !== undefined && closingOnly.has(station)) drawing.fading.set(station, 1 - clamp((elapsed - arrived) / pace.stationSeconds, 0, 1));
-      }
+    // Ridden, each station it takes off the map goes as the front gets there, where it stops.
+    for (const { station, stop } of ridden ? stretch.stations : []) {
+      if (!stop || !closingOnly.has(station)) continue;
+      const arrived = this.reachedAtOf(station);
+      drawing.fading.set(station, 1 - clamp((elapsed - arrived) / pace.stationSeconds, 0, 1));
+      drawing.since.set(station, this.sinceAt(frame, arrived));
     }
-    this.leaveStations(closingOnly, frame.progress, drawing);
+    this.leaveStations(closingOnly, frame, drawing);
   }
 
   /**
-   * The stations a stretch takes off the map, those the front has not timed already, as the step plays:
-   * closed for good, fading; suspended, going out of service, hollow, for the line to come back to.
+   * The stations a stretch takes off the map, those the front has not timed already, as the step plays,
+   * from its drawing's start: closed for good, fading; suspended, going out of service, hollow, for the
+   * line to come back to.
    *
    * @param closingOnly - The stations it leaves with no line.
-   * @param progress - How far through its drawing time it is.
+   * @param frame - The frame.
    * @param drawing - Filled in place.
    */
-  private leaveStations(closingOnly: ReadonlySet<StationId>, progress: number, drawing: StepDrawing): void {
-    const gone = easeInOut(progress);
+  private leaveStations(closingOnly: ReadonlySet<StationId>, frame: StepFrame, drawing: StepDrawing): void {
+    const gone = easeInOut(frame.progress);
     const suspended = this.change.kind === 'suspend';
-    for (const station of closingOnly)
-      if (!drawing.fading.has(station)) (suspended ? drawing.outOfService : drawing.fading).set(station, suspended ? gone : 1 - gone);
+    for (const station of closingOnly) {
+      if (drawing.fading.has(station)) continue;
+      (suspended ? drawing.outOfService : drawing.fading).set(station, suspended ? gone : 1 - gone);
+      drawing.since.set(station, this.sinceAt(frame, 0));
+    }
   }
 
   /**
@@ -276,19 +290,43 @@ export class StepAnimation {
     // For a spell it stays, out of service, for its lines to call at again.
     if (change.kind === 'stationSuspend') drawing.outOfService.set(station, gone);
     else drawing.fading.set(station, 1 - gone);
+    drawing.since.set(station, this.sinceAt(frame, 0));
   }
 
   /**
-   * Marks a station as reached this frame by a line calling there, in its colour.
+   * When the front gets to one of its stretch's stations.
+   *
+   * @param station - The station.
+   * @returns Seconds at 1× into its drawing.
+   */
+  private reachedAtOf(station: StationId): number {
+    return required(this.reachedAt.get(station), `when the front gets to ${station}`);
+  }
+
+  /**
+   * How long since a moment of the step's drawing, in the play's time: its drawing so far, its hold too.
+   *
+   * @param frame - The frame.
+   * @param start - The moment, seconds at 1× into its drawing.
+   * @returns Seconds at 1× since then; negative before it.
+   */
+  private sinceAt(frame: StepFrame, start: number): number {
+    return frame.progress * this.timing.drawSeconds + frame.holdProgress * this.timing.holdSeconds - start;
+  }
+
+  /**
+   * Marks a station as reached this frame by a line calling there, in its colour, and since when.
    *
    * @param frame - The frame.
    * @param drawing - The drawing to mark it in.
    * @param station - The station id.
    * @param line - The line reaching it, as drawn.
+   * @param since - Seconds at 1× since the step got to it.
    */
-  private reach(frame: StepFrame, drawing: StepDrawing, station: StationId, line: LineId): void {
+  private reach(frame: StepFrame, drawing: StepDrawing, station: StationId, line: LineId, since: number): void {
     const served = drawing.reached.get(station) ?? new Map<LineId, string>();
     served.set(line, frame.state.baseColor(line));
     drawing.reached.set(station, served);
+    drawing.since.set(station, since);
   }
 }

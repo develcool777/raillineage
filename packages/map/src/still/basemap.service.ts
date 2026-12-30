@@ -1,8 +1,8 @@
 import { required } from '@raillineage/utils/required.utils';
 import { type GeoJSONSource, type LineLayerSpecification, Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl';
-import { recolorBasemap } from '../layers/basemap.utils';
+import { basemapOptions, recolorBasemap } from '../layers/basemap.utils';
 import { LINE_LAYOUT } from '../layers/ids.constants';
-import { DEFAULT_BASEMAP, PALETTES } from '../layers/theme.constants';
+import { PALETTES } from '../layers/theme.constants';
 import { STILL_FORMAT, STILL_LINE_WIDTH, STILL_PIXEL_RATIO, STILL_QUALITY, STILL_TIMEOUT_MS, STILL_TRACK } from './basemap.constants';
 import type { BasemapStillOptions, StillRequest, StillTrack } from './basemap.types';
 
@@ -32,10 +32,9 @@ export class BasemapStill {
     const createMap = options.createMap ?? (mapOptions => new MapLibreMap(mapOptions));
     this.map = createMap({
       container: this.container,
-      style: DEFAULT_BASEMAP,
+      ...basemapOptions(),
       interactive: false,
       attributionControl: false,
-      fadeDuration: 0,
       pixelRatio: STILL_PIXEL_RATIO,
       canvasContextAttributes: { preserveDrawingBuffer: true },
     });

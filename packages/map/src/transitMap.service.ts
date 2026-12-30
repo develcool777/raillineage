@@ -1,9 +1,10 @@
 import type { Playhead } from '@raillineage/engine/facts.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import { GPUInitializationError, Map as MapLibreMap, type MapMouseEvent, setWorkerUrl } from 'maplibre-gl';
+import { basemapOptions } from './layers/basemap.utils';
 import { LAYERS } from './layers/ids.constants';
 import { MapLayers } from './layers/stack.service';
-import { DEFAULT_BASEMAP, DEFAULT_BASEMAP_CREDITS, OPENSTREETMAP_CREDIT, PALETTES } from './layers/theme.constants';
+import { DEFAULT_BASEMAP_CREDITS, OPENSTREETMAP_CREDIT, PALETTES } from './layers/theme.constants';
 import { Minimap } from './minimap/minimap.service';
 import { CameraDirector } from './playback/camera.service';
 import { openingOf } from './playback/camera.utils';
@@ -110,10 +111,7 @@ export class TransitMap {
     const createMap = sayingUnavailable(options.createMap ?? (mapOptions => new MapLibreMap(mapOptions)));
     this.map = createMap({
       container: options.container,
-      style: DEFAULT_BASEMAP,
-      // Every frame places its labels anew, so what it shows is that frame's alone: a name that changes,
-      // or moves from a step's label to its own, shows in the frame it does, however the camera moves.
-      fadeDuration: 0,
+      ...basemapOptions(),
       ...openingOf(options.view, extent, props.padding, props.cover),
       attributionControl: options.attributionControl === false ? false : { compact: true, customAttribution: attribution },
     });
@@ -131,9 +129,7 @@ export class TransitMap {
       () => this.props.current.text,
     );
     const { minimapContainer } = options;
-    this.minimap = minimapContainer
-      ? new Minimap({ container: minimapContainer, main: this.map, createMap, style: DEFAULT_BASEMAP, extent, palette: PALETTES[props.theme] })
-      : null;
+    this.minimap = minimapContainer ? new Minimap({ container: minimapContainer, main: this.map, createMap, extent, palette: PALETTES[props.theme] }) : null;
     this.playback = new Playback({
       props: () => this.props.current,
       camera: this.camera,
@@ -175,13 +171,13 @@ export class TransitMap {
   }
 
   /**
-   * Whether what the camera looks at is drawn and stays so: `drawn`, the camera not moving (a hand's move,
-   * or one of its own: a command's, a turn of the view), and no station popping in or pulsing. A history
-   * playing can be settled: its clock, and its camera's plan with it, is the app's to run, not something
-   * the map does on its own.
+   * Whether what the camera looks at is drawn and stays so: `drawn`, and nothing moving on the frames'
+   * clock: the camera (a hand's move, or one of its own: a command's, a turn of the view), the buildings
+   * fading, the coverage coming in. A history playing can be settled: what it draws is its time's, and
+   * moves only as its time does, never on its own.
    */
   public get settled(): boolean {
-    return this.drawn && !this.map.isMoving() && !this.camera.moving && !this.layers.stations.animating;
+    return this.drawn && !this.map.isMoving() && !this.camera.moving && !this.layers.buildings.fading && !this.playback.overlay.comingIn;
   }
 
   /**
@@ -352,7 +348,6 @@ export class TransitMap {
     this.layers.install();
     this.life = 'ready';
     this.props.start();
-    this.playback.redraw(true);
     this.events.later('status', 'ready');
   }
 

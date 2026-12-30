@@ -5,33 +5,39 @@ import { FrameRenderer } from '../layers/frame.service';
 import { OverlayController } from '../overlay/controller.service';
 import { CLOSE_UP_ZOOM } from '../planning/camera.constants';
 import { CameraPlan } from '../planning/camera.service';
+import type { StepAnimation } from '../steps/animation.service';
 import { SELECTED_STATION_ZOOM, SELECT_FLY_MS } from '../transitMap.constants';
 import { arrivalPlayhead } from '../transitMap.utils';
 import { END_OVERVIEW_MS, MAX_TILE_WAIT_SECONDS } from './playback.constants';
 import type { NetworkParts, PlaybackOptions } from './playback.types';
 import { Player } from './player.service';
-import type { PlayerEvent } from './player.types';
 
 /**
  * The history played on the map: each frame, the player's clock moved on (held while the map's tiles
- * load where a change arrives), the camera set where its plan has it then, and the moment drawn and
- * reported; each change's camera planned as it starts, and the change captioned; a jump drawn at once,
- * the camera left where it is; the whole network in view at the end; another network taken up where its
- * `arrival` says, or the view or the panels over the map changed, with the change playing carried
- * across. The selected station's ring shows only while the moment has the station. `TransitMap` runs it
- * from its frame loop, commands and effects.
+ * load where a change arrives), the change whose step plays told once another does, or none
+ * (`Player.active`), the camera set where its plan has it then, and the moment drawn and reported, as
+ * the play's time has it, however the play got there; each change's camera planned as it starts; after
+ * a jump, the camera left where it is; the whole network in view at the end; another network taken up
+ * where its `arrival` says, or the view or the panels over the map changed, with the change playing
+ * carried across. The selected station's ring shows only while the moment has the station.
+ * `TransitMap` runs it from its frame loop, commands and effects.
  */
 export class Playback {
   /** The map's parts and what it reports to. */
   private readonly options: PlaybackOptions;
   /** The network drawn now, with its player and frames: made again for another. */
   private parts: NetworkParts;
-  /** A route, a reach or coverage over the network, whichever network it is. */
-  private readonly overlay: OverlayController;
+  /** A route, a reach or coverage over the network, whichever network it is: one for the map's life. */
+  public readonly overlay: OverlayController;
   /** The selected station is off the map at the moment shown: its ring hidden until it is back. */
   private selectionAway = false;
-  /** Real seconds the playing change has waited, at the end of its camera move, for the map's tiles. */
-  private tileWait = 0;
+  /** The change the app was last told plays: told again once another does, or none. */
+  private told: ChangeInfo | null = null;
+  /**
+   * Real seconds the playing change has waited, at the end of its camera move, for the map's tiles, as
+   * it plays now (its `StepAnimation`, made as it starts): each change waits afresh as it starts.
+   */
+  private tileWait: { animation: StepAnimation; seconds: number } | null = null;
 
   public constructor(options: PlaybackOptions) {
     const { props, layers, camera, notify } = options;
@@ -48,7 +54,6 @@ export class Playback {
       text: () => props().text,
       report: result => notify('overlay', result),
     });
-    this.jumped();
   }
 
   /** The network drawn now. */
@@ -67,7 +72,8 @@ export class Playback {
   }
 
   /**
-   * One frame: the clock moved on, then, once the map is ready, the moment drawn and reported.
+   * One frame: the clock moved on and what it came to told, then, once the map is ready, the moment
+   * drawn and reported.
    *
    * @param now - The frame time.
    * @param seconds - The time since the last frame.
@@ -75,8 +81,8 @@ export class Playback {
    */
   public frame(now: number, seconds: number, ready: boolean): void {
     const { player } = this.parts;
-    this.handle(player.tick(ready && this.waitsForTiles(seconds) ? 0 : seconds));
-    if (ready) this.draw(now, seconds);
+    this.announce(player.tick(ready && this.waitsForTiles(seconds) ? 0 : seconds));
+    if (ready) this.draw(now);
   }
 
   /**
@@ -106,7 +112,7 @@ export class Playback {
 
   /** Finishes the change playing now, or goes to the next one. */
   public skip(): void {
-    this.handle(this.partsNow().player.skip());
+    this.announce(this.partsNow().player.skip());
   }
 
   /**
@@ -177,13 +183,9 @@ export class Playback {
     this.retimed(this.options.camera.cover(this.options.props().cover, player.step, player.seconds));
   }
 
-  /**
-   * Draws the network again next frame.
-   *
-   * @param instant - Show the stations at once, with no pop-in.
-   */
-  public redraw(instant = false): void {
-    this.parts.frames.redraw(instant);
+  /** Draws the network again next frame: the theme or the words changed. */
+  public redraw(): void {
+    this.parts.frames.redraw();
   }
 
   /** Draws the overlay the props ask for, and the network behind it. */
@@ -255,31 +257,29 @@ export class Playback {
   }
 
   /**
-   * Reacts to what the player did.
+   * Tells the app what the play has come to: the change whose step plays at its time, once another
+   * does, or none (`Player.active`), then its end, if it got there playing, with the whole network in view.
    *
-   * @param events - The player's events.
+   * @param ended - It got to its end, playing.
    */
-  private handle(events: PlayerEvent[]): void {
-    for (const event of events) {
-      if (event.type === 'stepStart') this.onStepStart(event.change);
-      else if (event.type === 'stepEnd') this.onStepEnd(event.change);
-      else this.onPlaybackEnd();
+  private announce(ended: boolean): void {
+    const playing = this.parts.player.active?.change ?? null;
+    if (playing !== this.told) {
+      this.told = playing;
+      this.options.notify('step', playing);
     }
+    if (!ended) return;
+    this.options.notify('end', undefined);
+    this.fitNetwork(END_OVERVIEW_MS);
   }
 
   /**
-   * Redraws at once after a jump in time, nothing pulsing; the caption is the change left drawn in part,
-   * if any. The camera stays where it is, the plan let go, until the next change takes it.
+   * A jump in time: the camera stays where it is, the plan let go, until the next change takes it; the
+   * change it lands in waits for the tiles afresh. What it shows is the time's, drawn next frame.
    */
   private jumped(): void {
-    const { player, plan, frames } = this.parts;
-    const active = player.active;
-    plan.release();
-    this.tileWait = 0;
-    this.options.layers.stations.resetPulses();
-    if (active) frames.stepStarted();
-    frames.redraw(true);
-    this.options.notify('step', active?.change ?? null);
+    this.parts.plan.release();
+    this.tileWait = null;
   }
 
   /**
@@ -289,40 +289,6 @@ export class Playback {
    */
   private retimed(leadIn: number | null): void {
     if (leadIn !== null) this.parts.player.retimeLeadIn(leadIn);
-  }
-
-  /**
-   * Announces a starting change, its camera already planned as the player got to it: it starts drawing
-   * as the camera arrives. One the frame went past whole (a skip, a speed that fast) has nothing left to
-   * announce.
-   *
-   * @param change - The change that started.
-   */
-  private onStepStart(change: ChangeInfo): void {
-    const { player, frames } = this.parts;
-    const active = player.active;
-    if (active?.change.index !== change.index) return;
-    frames.stepStarted();
-    this.tileWait = 0;
-    this.options.notify('step', active.change);
-  }
-
-  /**
-   * Clears the caption when the next change is on another date.
-   *
-   * @param change - The change that ended.
-   */
-  private onStepEnd(change: ChangeInfo): void {
-    const { frames, player } = this.parts;
-    frames.redraw();
-    if (player.next?.time !== change.time) this.options.notify('step', null);
-  }
-
-  /** Playback reached its end: the whole network in view. */
-  private onPlaybackEnd(): void {
-    this.options.notify('step', null);
-    this.options.notify('end', undefined);
-    this.fitNetwork(END_OVERVIEW_MS);
   }
 
   /**
@@ -339,23 +305,24 @@ export class Playback {
     const active = player.active;
     if (!active || !player.playing) return false;
     const arriving = active.elapsed < active.preSeconds && active.elapsed + seconds * player.speed >= active.preSeconds;
-    if (!arriving || this.tileWait >= MAX_TILE_WAIT_SECONDS || this.options.tilesLoaded()) return false;
-    this.tileWait += seconds;
+    const waited = this.tileWait?.animation === active.animation ? this.tileWait.seconds : 0;
+    if (!arriving || waited >= MAX_TILE_WAIT_SECONDS || this.options.tilesLoaded()) return false;
+    this.tileWait = { animation: active.animation, seconds: waited + seconds };
     return true;
   }
 
   /**
-   * Sets the camera where its plan has it at the play's time and draws the frame; hides the ring of a
-   * selected station the moment took off the map, and says so; follows the date with the overlay; and
-   * reports the time.
+   * Sets the camera where its plan has it at the play's time and draws the frame, the buildings as far
+   * through a fade as the frames' clock has them; hides the ring of a selected station the moment took
+   * off the map, and says so; follows the date with the overlay; and reports the time.
    *
    * @param now - The frame time.
-   * @param seconds - The time since the last frame.
    */
-  private draw(now: number, seconds: number): void {
+  private draw(now: number): void {
     const { frames, player } = this.parts;
     const { selectedStation, overlay: shown, boundary } = this.options.props();
     this.options.camera.show(player.seconds, now);
+    this.options.layers.buildings.draw(now);
     const { revealed, selectionGone, refreshed } = frames.draw(now, selectedStation);
     // Another moment may draw a line in focus as another.
     if (refreshed) this.applyBackdrop();
@@ -366,7 +333,7 @@ export class Playback {
       if (selectionGone) this.options.notify('selectionGone', selectedStation);
     }
     // The overlay first, so the app hears of the new date with what the overlay came to on it.
-    this.overlay.follow(shown, boundary, seconds);
+    this.overlay.follow(shown, boundary, now);
     const time = frames.timeState();
     if (time) this.options.notify('time', time);
   }

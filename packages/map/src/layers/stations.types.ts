@@ -2,10 +2,8 @@ import type { StationChange } from '@raillineage/engine/facts.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import type { StationLines } from './snapshot.types';
 
-/** Everything the station layer needs for one frame. */
+/** Everything the station layer needs for one frame: the moment shown, and the step playing at the play's time. */
 export type StationFrame = {
-  /** Frame time, from `requestAnimationFrame`. */
-  now: number;
   /** Stations on the map this frame and the lines serving them. */
   stations: Map<StationId, StationLines>;
   /** Stations drawn as interchanges: more than one line to be had there (`SceneStation.interchange`). */
@@ -14,6 +12,10 @@ export type StationFrame = {
   planned: Set<StationId>;
   /** Stations opening in the playing step. */
   highlighted: Set<StationId>;
+  /** Stations the step playing brings onto the map: each pops in, as long since it got there (`since`). One on the map under the step, out of service too, is not among them. */
+  appearing: ReadonlySet<StationId>;
+  /** Station → seconds at 1× since the step playing got to it (`StepDrawing.since`): its ring, new or closing, is timed by it. */
+  since: ReadonlyMap<StationId, number>;
   /** Station → opacity while it closes. */
   fading: Map<StationId, number>;
   /** Station → how far out of service for a spell it is, 0..1: its dot hollow and its names dimmed as far. */
@@ -30,8 +32,4 @@ export type StationFrame = {
   cards: ReadonlyMap<StationId, string>;
   /** Opacity of new stations' labels: fades out at the end of their step. */
   newLabelOpacity: number;
-  /** Show every station at once, with no pop-in (after a jump in time, a toggle or a theme change). */
-  instant: boolean;
-  /** A step is playing: a station pulses at most once per step. */
-  stepPlaying: boolean;
 };

@@ -14,6 +14,7 @@ export const emptyDrawing = (): StepDrawing => ({
   heads: emptyCollection(),
   reached: new Map(),
   highlighted: new Set(),
+  since: new Map(),
   fading: new Map(),
   outOfService: new Map(),
   changed: new Map(),

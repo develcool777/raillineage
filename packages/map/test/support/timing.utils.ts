@@ -1,4 +1,4 @@
-import { arrivalSeconds, growthSeconds } from '../../src/planning/growth.utils';
+import { growthSeconds } from '../../src/planning/growth.utils';
 import type { GrowthPace, StepTiming } from '../../src/planning/schedule.types';
 
 /**
@@ -16,6 +16,5 @@ export const riddenTiming = (stops: readonly number[], totalKm: number, pace: Gr
   drawSeconds: growthSeconds(stops, totalKm, pace),
   holdSeconds: 1,
   stops,
-  arrivals: arrivalSeconds(stops, totalKm, pace),
   pace,
 });

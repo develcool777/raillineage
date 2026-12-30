@@ -6,7 +6,7 @@ import { required } from '@raillineage/utils/required.utils';
 import type { ViewMode } from '../transitMap.types';
 import type { PlannedStep } from './camera.types';
 import { CAMERA_PRE_SECONDS } from './schedule.constants';
-import type { Crossing, PlayPoint, ScheduledFacts, StepTiming } from './schedule.types';
+import type { PlayPoint, ScheduledFacts, StepTiming } from './schedule.types';
 import { clockSeconds, clockYears, stepTimingOf } from './schedule.utils';
 
 /** When a change's step starts, starts drawing, is drawn whole and held, and ends, seconds at 1× into its play. */
@@ -160,27 +160,6 @@ export class Schedule {
     required(this.leadIns[index], `change ${index}'s lead-in`);
     this.leadIns[index] = seconds;
     this.retime(index);
-  }
-
-  /**
-   * The steps a play starts and ends, going on from one time to a later one, in the order it gets to
-   * them: one starting as it leaves the step's date, one ending as it gets to its end.
-   *
-   * @param from - Where it was, seconds at 1× into the play.
-   * @param to - Where it goes.
-   * @returns Each start and end it goes past.
-   */
-  public crossed(from: number, to: number): Crossing[] {
-    const crossings: Crossing[] = [];
-    // The step playing at `from`, if one is, and those after it.
-    for (let index = Math.max(0, countWhile(this.starts, start => start < from) - 1); index < this.starts.length; index++) {
-      // Within bounds: index < starts.length, which ends matches.
-      const [start, end] = [this.starts[index]!, this.ends[index]!];
-      if (start >= to) break;
-      if (start >= from) crossings.push({ type: 'stepStart', index });
-      if (end > from && end <= to) crossings.push({ type: 'stepEnd', index });
-    }
-    return crossings;
   }
 
   /**

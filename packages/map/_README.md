@@ -44,8 +44,8 @@ anywhere, and all it says (the changes done, the clock, the step playing, its ph
 is the schedule's at that time, however it got there: frame by frame, in one go or by a seek, nothing
 lost where a phase ends mid-frame. A step starts as the clock leaves its date and is done as its hold
 ends, so a playhead just before a change (`playheads.before`) is on its date with nothing of it played,
-and playing starts it on the next frame; a frame tells each step it starts and ends, in order, a plan's
-changes back to back in one. `skip` goes on from between two changes, or a change's date, to the next
+and playing starts it on the next frame; the change it names (the map's `step`) is the one playing, inside
+its step: none on its date before it starts, nor where the one before it on that date ends. `skip` goes on from between two changes, or a change's date, to the next
 change as it starts to draw (`Schedule.skipFrom`), told as it starts, so the map frames and names it
 before any of it is drawn, paused or playing; from inside a change, past it. The camera's lead-in is its
 plan's: as the play gets to a change's start, the camera's move to it is planned, and the change waits as
@@ -54,6 +54,19 @@ step moving on as much, so a change draws as the camera gets there; a skip plans
 it gets to its start, and lands where its move ends. The view turned on the way plans it again from there
 (`Player.retimeLeadIn`), and another view times the changes again, each lead-in kept, the play as far
 through its phase as it was (`Schedule.seen`, `timeAt`).
+
+Everything else a frame shows of the play is its time's too, so a frame is the same however the play got
+there, and a seek lands on it exactly. A station a step brings pops in, and one it marks rings, as long
+after the step got to it as the play's time says (`StepDrawing.since`, seconds at 1×: on a stretch, from
+when its front gets there, `frontSecondsAt`, the far end first for a closure ridden back; for a station's
+own change, from its drawing's start), the pop-in (`POP_IN_SECONDS`) and the ring (`PULSE_SECONDS`) pure
+functions of it (`layers/stations.utils.ts`: `popInAt`, `ringAt`), each over before its step ends, in
+either view. What answers the view rather than the play runs on the frames' clock from the first frame
+that draws it (`FrameSpan`), paused or playing, as the camera's own moves do: the buildings rising into 3D and lying
+down again (`BUILDINGS_FADE_MS`, eased as the tilt is), and coverage coming in (below). MapLibre eases
+nothing on a clock of its own (`basemapOptions`: no paint `transition`, no label `fadeDuration`), so a
+value set is the one drawn. The map is `settled` once what the camera looks at is drawn and nothing moves
+on the frames' clock.
 
 ## The camera, planned
 
@@ -164,7 +177,7 @@ change their line's, which its caption tells: while it plays they are named at a
 named while its dot fades and a ring closes in on it, in the look every label has (`rt-new-labels`), so
 when the step ends, close in, the name stays as the label it becomes; farther out, where no label
 shows, it fades with the step (`markOpacity`). Every frame places its labels anew (MapLibre's
-`fadeDuration` 0): a label new to MapLibre, a name changed or moved from a step's label to the
+`fadeDuration` 0, `basemapOptions`): a label new to MapLibre, a name changed or moved from a step's label to the
 station's own, shows in the frame it changes in. Left to fade, MapLibre places labels only so often
 while the camera moves, and such a name would be missing until then, as a video's drift has it.
 
@@ -177,7 +190,7 @@ from the start, an identity step gives a blend as it draws.
 
 A frame draws only what changed (`FrameRenderer`): the snapshot is built again when the cursor or the theme moved or
 when the step's answer differs (`sameBase`: a blend only as its value changes), and the step drawn again only once it
-moved. With nothing playing, or paused in a change, nothing popping in and the same snapshot, it sends MapLibre
+moved, or another view plays it. With nothing playing, or paused in a change, and the same snapshot, it sends MapLibre
 nothing, so an idle map costs no script time and panning stays smooth.
 
 Every `setData` has MapLibre cut that source's tiles again, in a worker, for every tile in view: at
@@ -207,7 +220,8 @@ drawn as a lines' layer over the buildings, so none hides it, and touches none o
 
 ## Coverage coming in
 
-Coverage comes in as it opens, on the map's own clock, so a recording has it as a browser does: it fades
+Coverage comes in as it opens, on the frames' clock from the first frame that draws it, paused or playing, so
+a recording has it as a browser does: it fades
 in (`COVERAGE_FADE_SECONDS`, a paint value each frame, `CoverageLayer.fade`), and asked for with its
 `gain`, the network's as its plan is laid on it (`playheads.laid()`, where the plan's card counts from)
 alone is held a moment (`GAIN_HOLD_SECONDS`), then what the plan gains on it by the date shown spreads over it, out from the stations that bring it to its full reach, slow in and slow out
@@ -230,7 +244,7 @@ runs in the unit tests as it is; the layers, the minimap, `BasemapStill` and `Tr
 stand-in map (`test/support/factories/fakeMap.utils.ts`, given as their `createMap`) with frames stepped
 by hand; what adds elements of its own (the minimap, `BasemapStill`) in happy-dom, as `*.spec.ts`. Every
 city kept plays, naming none: its whole history and each plan, to its end, drawing every station a change
-brings (`test/unit/playback/player.service.test.ts`); and a frame of the largest is timed, its trains and its snapshot's
+brings, each popped in and rung by the time its step ends (`test/unit/playback/player.service.test.ts`); and a frame of the largest is timed, its trains and its snapshot's
 features (`test/bench/`, `pnpm test-bench`; the scene they are made of, in the engine's).
 
 ```text
@@ -244,7 +258,7 @@ src/
 │                              (`minimap.utils.ts` places it)
 ├── playback/
 │   ├── playback.service.ts    Playback: the history played on the map, each frame, each command and each jump: the
-│   │                          clock moved on (held for the tiles), each change framed and captioned, the moment drawn,
+│   │                          clock moved on (held for the tiles), each change framed and named as it plays, the moment drawn,
 │   │                          reported; another network or view taken up; it holds what one network is drawn with,
 │   │                          its camera's plan among it
 │   ├── player.service.ts      Player: a time along the play's schedule, moved on each frame and by its commands, the
@@ -265,7 +279,8 @@ src/
 ├── steps/                     StepAnimation, one class for every kind of step: when it has its say over the network
 │                              under it and what it draws, at the times its schedule gives it
 ├── layers/                    MapLayers (`stack.service.ts`): the groups in their order, installed and themed together;
-│                              MapLayer; the network's layers and the active step, the stations, a spell's pills, the buildings;
+│                              MapLayer; the network's layers and the active step, the stations (their looks at the play's
+│                              time, `stations.utils.ts`), a spell's pills, the buildings;
 │                              FrameRenderer, the snapshot (the facts' scene made features, `snapshot.utils.ts`), the line
 │                              styles, the basemap; a spell's marks and the images MapLibre colours (`pauses.utils.ts`,
 │                              `sdf.utils.ts`, `card.utils.ts`)
@@ -273,7 +288,7 @@ src/
 │                              in `motion.constants.ts`); the strokes, their order and their vertices (`motion.utils.ts`)
 ├── overlay/                   OverlayController, and what it draws over the network: RouteLayer, ReachLayer,
 │                              CoverageLayer, and their drawing (`overlay.utils.ts`)
-├── support/                   EventEmitter (the map's listeners, held private), PropsReconciler (the props and the effect of each, in order), a pop-in's ease and a layer's values to a hundredth (`drawing.utils.ts`)
+├── support/                   EventEmitter (the map's listeners, held private), PropsReconciler (the props and the effect of each, in order), FrameSpan (a span on the frames' clock, from the first frame that draws it), a pop-in's ease and a layer's values to a hundredth (`drawing.utils.ts`)
 └── still/basemap.service.ts   BasemapStill: pictures of the basemap with a track over it, for previews
 ```
 

@@ -1,4 +1,6 @@
 import type { ExpressionSpecification, Map as MapLibreMap } from 'maplibre-gl';
+import { easedAt } from '../planning/flight.utils';
+import { FrameSpan } from '../support/frameSpan.service';
 import {
   BASEMAP_BUILDINGS,
   BUILDINGS_FADE_MS,
@@ -11,15 +13,29 @@ import { LAYERS } from './ids.constants';
 import { MapLayer } from './layer.service';
 import type { Palette } from './theme.types';
 
+/** A fade the buildings are in: from how solid they stood to how solid they are to stand, from the frame it starts on. */
+type BuildingsFade = { from: number; to: number; span: FrameSpan };
+
 /**
  * The basemap's own buildings standing in 3D, under the network: flat from afar, rising to their
  * heights as the camera comes down, lit from one side. Hidden until the map is first seen in 3D, they
- * fade in as it tilts and out as it lies flat, never there one frame and gone the next; faded out,
- * MapLibre draws none. A basemap without buildings has none.
+ * fade in as it tilts and out as it lies flat, never there one frame and gone the next: on the frames'
+ * clock, from the frame the fade starts on, eased as the tilt is (`easedAt`), from wherever they stood,
+ * a paint value each frame. Faded out, MapLibre draws none. A basemap without buildings has none.
  */
 export class BuildingsLayer extends MapLayer {
+  /** Their opacity as last drawn: 0 lying down, `BUILDINGS_OPACITY` standing. */
+  private opacity = 0;
+  /** The fade they are in; `null` standing still. */
+  private fade: BuildingsFade | null = null;
+
   public constructor(map: MapLibreMap) {
     super(map);
+  }
+
+  /** Whether they are fading in or out, so the next frame differs. */
+  public get fading(): boolean {
+    return this.fade !== null;
   }
 
   /**
@@ -56,7 +72,6 @@ export class BuildingsLayer extends MapLayer {
         'fill-extrusion-height': rising('render_height'),
         'fill-extrusion-base': rising('render_min_height'),
         'fill-extrusion-opacity': 0,
-        'fill-extrusion-opacity-transition': { duration: BUILDINGS_FADE_MS, delay: 0 },
       },
     });
   }
@@ -74,13 +89,29 @@ export class BuildingsLayer extends MapLayer {
   }
 
   /**
-   * Stands the buildings up, fading in, or lays them down, fading out.
+   * Stands the buildings up, fading in, or lays them down, fading out, from the next frame on.
    *
    * @param shown - Whether they stand.
    */
   public show(shown: boolean): void {
     if (!this.map.getLayer(LAYERS.buildings)) return;
     if (shown) this.map.setLayoutProperty(LAYERS.buildings, 'visibility', 'visible');
-    this.map.setPaintProperty(LAYERS.buildings, 'fill-extrusion-opacity', shown ? BUILDINGS_OPACITY : 0);
+    const to = shown ? BUILDINGS_OPACITY : 0;
+    this.fade = to === (this.fade?.to ?? this.opacity) ? this.fade : { from: this.opacity, to, span: new FrameSpan() };
+  }
+
+  /**
+   * Draws them as solid as their fade has them at a frame, over `BUILDINGS_FADE_MS` from the frame it
+   * started on.
+   *
+   * @param now - The frame's time, ms, on the frames' clock.
+   */
+  public draw(now: number): void {
+    const { fade } = this;
+    if (!fade) return;
+    const share = fade.span.elapsed(now) / BUILDINGS_FADE_MS;
+    this.opacity = share < 1 ? fade.from + (fade.to - fade.from) * easedAt(share) : fade.to;
+    if (share >= 1) this.fade = null;
+    this.map.setPaintProperty(LAYERS.buildings, 'fill-extrusion-opacity', this.opacity);
   }
 }

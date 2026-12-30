@@ -82,8 +82,8 @@ export class CoverageLayer extends MapLayer {
   }
 
   /**
-   * Shows the coverage as strongly as it has come in: a paint value each frame, never MapLibre's
-   * transitions, which run on the browser's clock, not the map's.
+   * Shows the coverage as strongly as it has come in: a paint value each frame, drawn as it is set, as
+   * MapLibre eases nothing on a clock of its own (`basemapOptions`).
    *
    * @param shown - How strongly, 0..1.
    */

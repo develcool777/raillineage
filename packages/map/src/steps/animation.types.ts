@@ -41,6 +41,12 @@ export type StepDrawing = {
   reached: Map<StationId, StationLines>;
   /** Stations new in this step: pulse and label them. */
   highlighted: Set<StationId>;
+  /**
+   * Station → seconds at 1× since the step got to it, in the play's time: its front reached it, it
+   * opened, came back or took its new name there, or the step started to take it off the map or out of
+   * service; negative before then. A station's pop-in and its ring are timed by it.
+   */
+  since: Map<StationId, number>;
   /** Station → opacity while it closes: labelled at any zoom. */
   fading: Map<StationId, number>;
   /** Station → how far out of service it has gone, 0..1, while a spell starts: it stays, hollow, labelled at any zoom. */

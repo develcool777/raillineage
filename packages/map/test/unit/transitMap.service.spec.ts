@@ -5,12 +5,14 @@ import type { LineId, Network } from '@raillineage/parser/network.types';
 import { asCity, lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp, YEAR_MS } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
-import { GPUInitializationError, type LayerSpecification } from 'maplibre-gl';
+import { GPUInitializationError, type LayerSpecification, type StyleSpecification } from 'maplibre-gl';
 import { describe, expect, test } from 'vitest';
+import { BASEMAP_BUILDINGS, BUILDINGS_FADE_MS } from '../../src/layers/buildings.constants';
 import { LAYERS, SOURCES, UNFOCUSED_OPACITY } from '../../src/layers/ids.constants';
 import type { LineFeature } from '../../src/layers/snapshot.types';
 import { DEFAULT_BASEMAP_CREDITS, OPENSTREETMAP_CREDIT, PALETTES } from '../../src/layers/theme.constants';
 import { MINIMAP_SOURCES, MINIMAP_UPDATE_MS, MINIMAP_VIEWPORT_CLASS, MINIMAP_VIEWPORT_COLOR } from '../../src/minimap/minimap.constants';
+import { COVERAGE_FADE_SECONDS } from '../../src/overlay/overlay.constants';
 import { CLOSE_UP_ZOOM, VIEW_3D_PITCH } from '../../src/planning/camera.constants';
 import { fitOf } from '../../src/planning/mercator.utils';
 import { FAST_YEARS_PER_SECOND } from '../../src/planning/schedule.constants';
@@ -209,6 +211,15 @@ describe('TransitMap', () => {
     expect(made[0]?.fadeDuration).toBe(0);
   });
 
+  test("has MapLibre ease nothing on a clock of its own, the minimap's neither: a paint value set is the one drawn", () => {
+    const { made } = mapOf({ minimapContainer: document.createElement('div') });
+    const style: StyleSpecification = { version: 8, sources: {}, layers: [] };
+    expect(made.map(options => options.transformStyle?.(undefined, style).transition)).toEqual([
+      { duration: 0, delay: 0 },
+      { duration: 0, delay: 0 },
+    ]);
+  });
+
   test('keeps props given before it is ready, and draws them all once its style loads', () => {
     const { map, fake, ready, settle } = mapOf({ props: { stationLabels: false } });
     map.update({ selectedStation: stationId('b'), viewMode: '3d' });
@@ -276,7 +287,7 @@ describe('TransitMap', () => {
   test('says nothing inside a call: what happens is delivered at the end of the frame, to listeners given at the start', () => {
     const { map, fake, frame, events, playheads } = mapOf({ props: { overlay: { kind: 'reach', from: stationId('b') } } });
     fake.fire('style.load');
-    map.seek(playheads.on(toTimestamp('1935-01-01')));
+    map.seek(playheads.after(1, 0.5));
     expect(events).toEqual([]);
     frame();
     expect(events.map(event => event.name)).toEqual(expect.arrayContaining(['status', 'overlay', 'step', 'time']));
@@ -495,17 +506,50 @@ describe('TransitMap', () => {
       Object.assign(fake.view, { [setting]: !unsettled });
       expect(map.settled).toBe(true);
     }
-    // A station pulsing moves on its own; it settles as the pulse runs out, the history paused.
+    // A history moves as its time does, nothing of it on its own: paused as a change rings its new station, it is settled.
     map.seek(playheads.before(1));
     map.play();
     for (let tick = 0; tick < 1000 && named('stepProgress').length === 0; tick++) frame();
     map.pause();
     frame();
-    expect(map.settled).toBe(false);
-    for (let tick = 0; tick < 500 && !map.settled; tick++) frame();
     expect(map.settled).toBe(true);
     map.destroy();
     expect(map.settled).toBe(false);
+  });
+
+  test("is not settled while what moves on the frames' clock moves, the camera still: the buildings rising into 3D, coverage coming in", () => {
+    const style: LayerSpecification[] = [
+      { id: 'building', type: 'fill', source: BASEMAP_BUILDINGS.source, 'source-layer': BASEMAP_BUILDINGS.sourceLayer, paint: {} },
+    ];
+    const { map, fake, frame, ready, settle } = mapOf({ style });
+    ready();
+    settle();
+    /** A hand on the map for a frame, then let go: the camera's own move goes with it. */
+    const handHolds = () => {
+      Object.assign(fake.view, { moving: true });
+      frame();
+      Object.assign(fake.view, { moving: false });
+    };
+    /**
+     * Frames until it is settled.
+     *
+     * @returns How long they took, ms.
+     */
+    const settling = () => {
+      let frames = 0;
+      for (; frames < 1000 && !map.settled; frames++) frame();
+      return frames * 16;
+    };
+    map.update({ viewMode: '3d' });
+    frame();
+    handHolds();
+    expect(map.settled).toBe(false);
+    expect(settling()).toBeGreaterThan(BUILDINGS_FADE_MS / 2);
+    map.update({ overlay: { kind: 'coverage', metres: 800 }, boundary: TINY_WITH_HOLE });
+    frame();
+    handHolds();
+    expect(map.settled).toBe(false);
+    expect(settling()).toBeGreaterThan((COVERAGE_FADE_SECONDS * 1000) / 2);
   });
 
   test('is drawn once its own tiles are, moving or pulsing, the minimap with it: what a held frame can wait for', () => {
@@ -554,6 +598,23 @@ describe('TransitMap', () => {
     map.seek(playheads.after(2));
     frame();
     expect(named('step').at(-1)).toBeNull();
+  });
+
+  test('names no change where one ends and the next on its date starts, nothing of it drawn, as going to the first, done, leaves it; playing on, the next', () => {
+    const facts = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today: toTimestamp('2026-01-01') });
+    const { map, frame, ready, named } = mapOf({ props: { facts } });
+    ready();
+    // A plan's changes play back to back: the first's end is the second's start.
+    const [first, second] = facts.changes().filter(change => change.time === null);
+    map.seek(facts.playheads.after(first!.index, 0.5));
+    frame();
+    expect(named('step').at(-1)).toEqual(first);
+    map.seek(facts.playheads.after(first!.index + 1));
+    frame();
+    expect(named('step').at(-1)).toBeNull();
+    map.play();
+    frame();
+    expect(named('step').at(-1)).toEqual(second);
   });
 
   test('turned into 3D while a change plays, goes on drawing it as now seen, from as far as it had got', () => {
@@ -697,9 +758,11 @@ describe('TransitMap', () => {
     map.previousChange();
     frame();
     expect(named('time').at(-1)).toMatchObject(playheads.before(2));
+    // Just before it, nothing of it played: none named, until it plays.
+    expect(named('step')).toEqual([]);
     map.play();
-    for (let tick = 0; tick < 5 && named('step').at(-1) === null; tick++) frame();
-    expect(named('step').at(-1)).toMatchObject({ index: 2 });
+    for (let tick = 0; tick < 5 && named('step').length === 0; tick++) frame();
+    expect(named('step')).toEqual([expect.objectContaining({ index: 2 })]);
   });
 
   test('zooms a step in and out, and jumps to a view at once', () => {
@@ -763,7 +826,7 @@ describe('TransitMap', () => {
     map.play();
     for (let tick = 0; tick < 5000 && named('end').length === 0; tick++) frame();
     const captions = named('step').map(change => (change as { index: number } | null)?.index ?? null);
-    expect(captions).toEqual([null, null, 8, null, 9, null, 10, null, null]);
+    expect(captions).toEqual([8, null, 9, null, 10, null]);
     expect(named('end')).toHaveLength(1);
     // The camera goes back to the whole network, over `END_OVERVIEW_MS`.
     expect(map.settled).toBe(false);
