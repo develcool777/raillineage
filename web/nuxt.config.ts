@@ -119,8 +119,5 @@ export default defineNuxtConfig({
   icon: { provider: 'none', clientBundle: { scan: { globInclude: ['**/*.{vue,ts}'] } }, fallbackToApi: false },
   // Links end with a slash, as the pages' canonical addresses do: no redirect on the way.
   experimental: { defaults: { nuxtLink: { trailingSlash: 'append' } } },
-  // MapLibre, found only through the map package's source: bundled up front, so the dev server
-  // does not find it on the first page and reload.
-  vite: { optimizeDeps: { include: ['maplibre-gl'] } },
   devtools: { enabled: true },
 });

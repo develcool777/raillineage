@@ -44,9 +44,9 @@ import { fetchAskedBoundary } from '~/utils/city.utils';
  * which the map draws, the change captioned, and the page's clock, read each frame, which moves the
  * video's on through the map's schedule. The script says what each beat is (`videoScriptOf`); what
  * shows over the map (`layers`, `insights`) and what the map shows (`mapProps`) are worked out from the
- * beat by the rules in `video.utils.ts` and `insights/insights.utils.ts`. `video.composable.ts` makes
- * the map, delivers what changes in `mapProps` between commands, and calls these actions with what the
- * map says and with each frame; a beat's own props and commands go to the map from `ADVANCE`.
+ * beat by the rules in `video.utils.ts` and `insights/insights.utils.ts`. The view makes the map with
+ * core's `useTransitMap`, which delivers what changes in `mapProps` between commands, and calls these
+ * actions with what the map says and with each frame; a beat's own props and commands go to the map from `ADVANCE`.
  */
 export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   // ---- State

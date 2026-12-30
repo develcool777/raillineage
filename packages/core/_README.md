@@ -7,8 +7,8 @@ Nuxt, each module importing what it uses, so it runs under Nuxt and plain Vite a
 a name leads, a line's names as people say them, each change in the history said, the words a map draws, a
 reach's and coverage's bands, a plan's status, and how counts, shares, sizes, decades, dates and durations are
 written, English only for now, another language later a parameter here; the clock both apps play the map
-with; and the Vue both apps show, on Nuxt UI, whose Vite plugin each app runs: the components, the helpers
-they run on, and the theme.
+with; and the Vue both apps show, on Nuxt UI, whose Vite plugin each app runs: the components, the map
+mounted, the helpers they run on, and the theme.
 
 ```ts
 import { captionKickerOf, changeHeadingOf, namedChangeOf } from '@raillineage/core/changes.utils';
@@ -21,7 +21,7 @@ import { coverageBandSaid, formatKm, formatPlanFacts } from '@raillineage/core/s
 namesLed(lineNamesSaid(line), 'local'); // a line's names as said ("Red line", a full name where it has one), the city's own first, English last; 'english' keeps the engine's order
 const change = namedChangeOf(facts, facts.changes()[index], 'english'); // a change said: "Extended", "after 5 years", "B – Old D", its stations named
 changeHeadingOf(change); // "Red line · Extended", where it is listed; captionKickerOf(change) beside a badge
-new TransitMap({ container, props: { facts, text: mapTextOf('english'), time: clock.at } }); // the map's words: names, statuses, cards, pills, a reach's times
+const mapProps = { facts, text: mapTextOf('english'), time: clock.at }; // the map's words, in its props (MapProps.text): names, statuses, cards, pills, a reach's times
 reachBandSaid(reach.bands, 1); // "15–30 min", of the band's edges; coverageBandSaid(coverage.bands, 2): "800 m – 1.2 km"
 formatPlanFacts(plan.facts); // "adds 4 stations · 6 km"; formatKm(line.km): "1,102 km"
 ```
@@ -44,6 +44,29 @@ clock = clockSeen(clock, map.schedule, '3d'); // the same place on the schedule 
 map.update({ time: clock.at, viewMode: '3d' });
 ```
 
+The map is mounted by one composable, both apps' (`map/`): it holds nothing, every value the app's stores',
+so each of what it is given reads a store or calls one of its actions (`TransitMapBinding`). It makes the map
+on mount, its element laid out, with MapLibre's worker the map's own (`WORKER_URL`), so no app takes MapLibre;
+gives it each change of its props and the app each frame's clock; and takes it down on unmount.
+
+```ts
+import { useTransitMap } from '@raillineage/core/map.composable';
+
+useTransitMap(
+  { container, minimapContainer }, // its elements (useTemplateRef)
+  {
+    open: size => store.OPEN({ ...opening, size }), // its element laid out: an app that frames by its size opens at it, before the map is made
+    props: () => store.mapProps, // what it shows, its words among them: read as it is made, given again on each change; none made while null
+    view: () => mapStore.view, // where it opens; without, it fits the network
+    on: { stationClick: id => store.CLICK_STATION(id) }, // what it says
+    attach: map => store.ATTACH(map), // made: kept, for its commands and its schedule
+    detach: () => store.DETACH(), // being taken down
+    frame: now => timeStore.FRAME(now), // each frame, the page's clock (performance.now), which a recorder moves
+    unavailable: () => mapStore.MARK_UNAVAILABLE(), // a browser that cannot draw it (no WebGL2); without, the error stands
+  },
+);
+```
+
 The components each import what they use, Nuxt UI's by their path (`@nuxt/ui/components/Chart.vue`), and
 are given what they show; none reads a store or fetches. An app takes the theme, `theme.css` in its stylesheet
 and `THEME` as its Nuxt UI options, and adds its own pages' looks to both; the site takes the components by
@@ -53,6 +76,7 @@ bundle, and one Nuxt UI under both, `resolve.dedupe`), and a plain Vue app impor
 ```ts
 import CitySelect from '@raillineage/core/CitySelect.vue'; // the header's city picker, given the cities, by country
 import CountingNumber from '@raillineage/core/CountingNumber.vue'; // a number rolling to each value given, on reels; CountingDate a day
+import MapCredits from '@raillineage/core/MapCredits.vue'; // what the map owes, which it leaves to the app to show; the app's own after them, in its slot
 import { THEME } from '@raillineage/core/theme.constants'; // Nuxt UI's colours, tabs and dropdowns: ui({ ui: THEME }), or an app config's ui: { ...THEME }
 import { lineColor } from '@raillineage/core/theme.utils'; // a line's colour as CSS, light-dark(); lineInk the text on it
 ```
@@ -95,6 +119,9 @@ src/
 │   ├── components/        ReelNumber, ReelDate: a number and a date on rolling reels; CountingValues counts numbers to each value on one clock, the page's, which a recorder moves; CountingNumber and CountingDate are the two
 │   ├── reels.utils.ts     a count between two values, its reels, a day's parts and its words' reels; reels.types.ts, reels.constants.ts how long and how blurred
 │   └── motion.utils.ts    easedOut, fadedIn: how a part moves, of the page's clock, never a CSS transition
+├── map/
+│   ├── map.composable.ts  useTransitMap: the map made on mount with the app's props and listeners, its worker the map's, and taken down; map.types.ts, TransitMapBinding
+│   └── components/        MapCredits: what the map owes, each linked to its source, the app's own after them
 ├── theme/
 │   ├── theme.css          Tailwind and Nuxt UI, the brand's palette, type and corners, core's classes scanned
 │   ├── theme.constants.ts THEME: Nuxt UI's colours, tabs and dropdowns
@@ -122,6 +149,7 @@ Its tests take the engine's made-up networks (`@raillineage/engine/testing/tinyN
 of change of their facts; a change already said, for a test of what shows it, is `changeAt`
 (`@raillineage/core/testing/change`), which `web`'s tests take too. The clock's play the map's own schedule
 (`@raillineage/map/testing/schedule`, `scheduleOf`), its camera's moves as scheduled, so what they say of a
-frame is what the map does. A component's spec renders it in plain Vue, as the studio will (`renderInApp`,
+frame is what the map does. The map composable's spec mounts the map where it cannot be drawn, as in a browser
+with no WebGL2 (happy-dom): what a drawn map does is the site's browser tests'. A component's spec renders it in plain Vue, as the studio will (`renderInApp`,
 `test/support/component.utils.ts`: in `<UApp>`, on Nuxt UI's Vue plugin, its icons bundled, never fetched),
 and finds it as a visitor would, by role and name.

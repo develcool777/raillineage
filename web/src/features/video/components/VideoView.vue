@@ -43,12 +43,13 @@
 </template>
 
 <script setup lang="ts">
+  import { useTransitMap } from '@raillineage/core/map.composable';
   import type { City } from '@raillineage/parser/city.types';
   import { servedAddressOf } from '@raillineage/parser/served.utils';
   import type { RecordedWindow } from '@raillineage/video/videoPage.types';
   import { computed, useTemplateRef, watch } from 'vue';
   import { useRoute, useRuntimeConfig } from '#imports';
-  import { useVideoMap } from '~/features/video/video.composable';
+  import { useRecordedVideo } from '~/features/video/recorded.composable';
   import { END_CLEAR_VW, MINIMAP_HEIGHT_VMIN, MINIMAP_TOP_VMIN, OUTRO_DIM } from '~/features/video/video.constants';
   import { useVideoStore } from '~/features/video/video.store';
   import { spokenAddress, videoAskedOf } from '~/features/video/video.utils';
@@ -70,13 +71,30 @@
   const route = useRoute();
   const baseURL = useRuntimeConfig().app.baseURL;
   const asked = computed(() => videoAskedOf(route.query));
-  useVideoMap({ container, minimapContainer }, () => ({
-    network: props.network,
-    viewMode: asked.value.view,
-    speed: asked.value.speed,
-    outline: `${baseURL}${servedAddressOf(props.city, 'boundary')}`,
-    plan: asked.value.plan,
-  }));
+  useTransitMap(
+    { container, minimapContainer },
+    {
+      // The store opens on the network at the frame's size, which the camera keeps its room in.
+      open: size =>
+        store.OPEN({
+          network: props.network,
+          viewMode: asked.value.view,
+          speed: asked.value.speed,
+          outline: `${baseURL}${servedAddressOf(props.city, 'boundary')}`,
+          plan: asked.value.plan,
+          size,
+        }),
+      // A beat's props the store gives the map itself, before the command that follows them (`ADVANCE`);
+      // what changes between commands (its outline coming) comes this way, and a beat's again, which does nothing.
+      props: () => store.mapProps,
+      on: { status: () => store.MAP_READY(), stepProgress: shown => store.SET_STATIONS_SHOWN(shown) },
+      attach: map => store.ATTACH(map),
+      detach: () => store.DETACH(),
+      // The page's clock, which a recorder moves itself: the video's moves on by it, and the map draws it.
+      frame: now => store.TICK(now),
+    },
+  );
+  useRecordedVideo();
 
   // Recorded, the recorder starts it; watched (opened by hand, or framed by its setup page,
   // `/<city>/video/`), it plays as soon as it is ready, once: opened afresh, it plays again.

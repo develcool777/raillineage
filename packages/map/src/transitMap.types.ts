@@ -160,7 +160,8 @@ export type TransitMapOptions = {
   minimapContainer?: HTMLElement;
   /**
    * Where MapLibre's worker script is served. A bundler that moves MapLibre (Vite does) breaks the
-   * path it works out itself, so the app passes the URL its bundler gives the file.
+   * path it works out itself, so it is given the URL its bundler serves the file at: in a Vite app the
+   * map's own (`WORKER_URL`, which core's map composable passes).
    */
   workerUrl?: string;
   /** Whether MapLibre draws its credits on the map (the default). Without them the app must show `credits` itself, as the licences ask. */

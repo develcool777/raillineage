@@ -16,6 +16,7 @@
     "./transitMap.utils": "./src/transitMap.utils.ts",
     "./animation.constants": "./src/steps/animation.constants.ts",
     "./transitMap.css": "./src/transitMap.css",
+    "./worker.constants": "./src/worker.constants.ts",
     "./basemapStill.constants": "./src/still/basemap.constants.ts",
     "./basemapStill.service": "./src/still/basemap.service.ts",
     "./basemapStill.types": "./src/still/basemap.types.ts",
@@ -32,6 +33,7 @@
     "@maplibre/maplibre-gl-style-spec": "^27.2.0",
     "@types/geojson": "7946.0.16",
     "happy-dom": "^21.0.4",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }
 }

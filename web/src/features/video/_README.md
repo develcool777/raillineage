@@ -89,7 +89,7 @@ the panel mounts, long before it shows.
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `video.utils.ts`             | The rules: the script (`videoScriptOf`, each beat's scene, plan and framing), what shows when                                                        |
 | `video.store.ts`             | The state: walks the script, one beat at a time, and plays its clock; `layers`, `insights` and `mapProps` follow the beat                            |
-| `video.composable.ts`        | The effect: makes the map, gives the store each frame's clock, tells a recorder where it is, and when drawn                                          |
+| `recorded.composable.ts`     | The effect: the handle a recorder knows the page by (`VideoPageHandle`); the map is `core`'s (`useTransitMap`), given the store by the frame         |
 | `components/`                | The frame, and what shows over the map: title, minimap, date, caption, the plan's name, the end cards                                                |
 | `insights/insights.utils.ts` | The panels' numbers, asked of the network, and how each panel comes in                                                                               |
 | `sound/sound.utils.ts`       | The score: which sounds a scene and a change make, a melody's note on a line's instrument, when one is heard again; `sound.constants.ts` their tones |
@@ -112,6 +112,9 @@ and `recording.utils.ts`, which take nothing of Node's.
 
 A beat stands its clock where its scene starts it, then gives the map its props itself, the time among
 them, before what it commands (`ADVANCE`): a command acts on the props the map has, so the plan plays on
-the plan's network from its first frame, and the whole network is framed flat.
+the plan's network from its first frame, and the whole network is framed flat. What changes between commands
+(its outline coming) reaches the map through `core`'s composable, which gives it each change of `mapProps`, a
+beat's again doing nothing; the store opens on the network as the map's element is laid out, at its size
+(`OPEN`), and a browser that cannot draw the map leaves the error standing: a video has nothing to show without it.
 
 A new moment in a video is a beat in `videoScriptOf` and, if it needs one, a `VideoScene`.

@@ -155,10 +155,12 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   say: each change as it plays on the map (`NetworkFacts.changeOnMap`), which its step animation times and draws,
   and where things are, by the ids every answer names them by (`NetworkGeometry`: `facts.coordinateOf(station)`,
   `facts.trackOf(segment)`, `facts.extent`).
-  No package takes Vue (its stores, Nuxt), and `utils`, `parser` and `engine` take no MapLibre either:
-  `map` is the one that draws (ESLint). `core`, what both apps are built on, takes no MapLibre and nothing of
-  Nuxt (`#imports`, its modules): each of its modules imports what it uses, so it runs under Nuxt and plain
-  Vite alike (ESLint).
+  No package below `core` takes Vue (its stores, Nuxt), and `utils`, `parser` and `engine` take no MapLibre
+  either: `map` is the one that draws (ESLint). `core`, what both apps are built on, takes no MapLibre and
+  nothing of Nuxt (`#imports`, its modules): each of its modules imports what it uses, so it runs under Nuxt and
+  plain Vite alike (ESLint). Nor does an app take MapLibre: it mounts the map with `core`'s composable
+  (`useTransitMap`), which gives the map its worker, the map's own (`WORKER_URL`), and MapLibre is the map's
+  dependency alone (ESLint).
 - **The packages beneath the data know no city**: `utils`, `parser`, `engine`, `map` and `core` draw,
   play, word and answer for any network, and name none, by its id or its name, in their code, comments or tests
   (`house/unnamed-cities`, every city kept, by its id and its network's name): a rule for one city is the network's, read from the data.
@@ -182,7 +184,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   ```text
   pages/  css/            routes, styles
   components/ui/          components more than one surface of the site uses, and only the site
-                          (SiteHeader, SiteFooter, the logo, MapCredits; a line's diagram: LineDiagram,
+                          (SiteHeader, SiteFooter, the logo; a line's diagram: LineDiagram,
                           its branches forking off, each stop's row its surface's); those
                           the studio shows too are core's (`packages/core/src/<subject>/components/`):
                           a number on rolling reels (ReelNumber draws a count, CountingValues counts
@@ -193,8 +195,9 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
                           YearChart's round years), the header's city picker (CitySelect, given the
                           cities), a station's, a line's or a plan's names (NameLabel: the English, its
                           other languages' under it or beside it, smaller, in italic and softer, as the
-                          map writes them), and a change's caption (ChangeCaption, sized by where it is
-                          shown, `CAPTION_PX`, its status sample a ChangeGlyph)
+                          map writes them), a change's caption (ChangeCaption, sized by where it is
+                          shown, `CAPTION_PX`, its status sample a ChangeGlyph), and what the map owes
+                          (MapCredits, the site's link to its About page after them)
   constants/  utils/      what more than one surface needs: the cities, each as the site was built
                           (`virtual:cities`, city.utils: a city by its id, its outline fetched),
                           plans' statuses' badge colours, the changes by decade,
@@ -212,9 +215,10 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
                           changes rolling on from the figures it is laid on, the same measures', one after
                           another as its closing is said;
                           `pnpm dev` only, the built site leaves it out; its state a store,
-                          `video.store.ts`, its rules in `video.utils.ts`, its map an effect,
-                          `video.composable.ts`, as the explorer's; its setup page, `record/`
-                          (`/<city>/video/`), sets it up beside it, framed, and records it; what it moves itself is worked out
+                          `video.store.ts`, its rules in `video.utils.ts`, its map core's, as the
+                          explorer's, its handle for a recorder an effect, `recorded.composable.ts`;
+                          its setup page, `record/` (`/<city>/video/`), sets it up beside it, framed,
+                          and records it; what it moves itself is worked out
                           from the page's clock each frame, never a CSS transition, which no recorder
                           can step);
                           its components in components/, the rest flat beside them

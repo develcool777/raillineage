@@ -33,7 +33,8 @@ packages/core/
   test/unit/                mirrors src/, as engine's: wording/changes.utils.test.ts says each kind of change of
                             the tiny network's facts; clock/clock.utils.test.ts plays the clock on the map's own
                             schedule; <subject>/components/<Component>.spec.ts renders a component in plain Vue
-                            (`vitest.config.ts`: Vue's plugin and Nuxt UI's, its icons bundled)
+                            (`vitest.config.ts`: Vue's plugin and Nuxt UI's, its icons bundled);
+                            map/map.composable.spec.ts mounts the map where it cannot be drawn
   test/support/             factories/change.utils.ts, a change said (`changeAt`), web's tests' too
                             (`@raillineage/core/testing/change`); component.utils.ts, a component rendered
                             in `<UApp>` on Nuxt UI's Vue plugin (`renderInApp`)
@@ -72,6 +73,10 @@ web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, 
   what a component says and the colour it names (`stroke="var(--ts-chart-1)"`), never one worked out. It
   lays nothing out, so an element is 0 by 0, but an SVG's `getScreenCTM()` is the identity: a pointer at
   a client x and y reaches a chart at that x and y of its `viewBox`, as a spec of its readout points it.
+  Nor does it draw a map, as a browser with no WebGL2 cannot: the map composable's spec says what an app is
+  told then (opened at its element's size, then the browser that cannot draw it said, or the error left
+  standing), and what a drawn map does is the site's browser tests' (`web/test/e2e/`: the explorer on its
+  map, and one with no WebGL, `mapUnavailable.e2e.ts`).
   Its props are what the explorer gives it, read from the stores opened on a test network
   (`openExplorer`) or from the network's facts, never written by hand. It is found and driven as a
   visitor would, by role and name (`@testing-library/vue`, `user-event`): what it shows, and what it
