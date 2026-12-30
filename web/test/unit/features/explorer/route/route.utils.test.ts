@@ -14,7 +14,7 @@ import { rideSummary, routeDifference, routeStrengths, routeSummary, routeVia } 
  */
 const ride = (lineName: string, stops: number): Extract<RouteLegInfo, { kind: 'ride' }> => ({
   kind: 'ride',
-  line: { id: lineId(lineName.toLowerCase()), name: lineName, otherNames: [], color: { light: '#000000', dark: '#ffffff' } },
+  line: { id: lineId(lineName.toLowerCase()), name: lineName, fullName: null, otherNames: [], color: { light: '#000000', dark: '#ffffff' } },
   stops: Array.from({ length: stops + 1 }, (_, position) => stationId(`s${position}`)),
   minutes: stops * 2.4,
   km: stops,
@@ -43,19 +43,19 @@ const routeOf = (legs: RouteLegInfo[], changes: number, best: RouteInfo['best'] 
 describe('RouteUtils', () => {
   describe('routeSummary', () => {
     test('counts the stops ridden, the changes and the km', () => {
-      expect(routeSummary(routeOf([ride('Red line', 5), ride('Blue line', 3)], 1))).toBe('8 stops · 1 change · 12 km');
-      expect(routeSummary(routeOf([ride('Red line', 1)], 0))).toBe('1 stop · no change · 12 km');
+      expect(routeSummary(routeOf([ride('Red', 5), ride('Blue', 3)], 1))).toBe('8 stops · 1 change · 12 km');
+      expect(routeSummary(routeOf([ride('Red', 1)], 0))).toBe('1 stop · no change · 12 km');
     });
   });
 
   describe('routeVia', () => {
     test('names where each ride after the first is boarded, a walk between them aside; a way with none is direct', () => {
       const walk: RouteLegInfo = { kind: 'walk', from: stationId('b'), to: stationId('g'), minutes: 6 };
-      const green = { ...ride('Green line', 1), stops: [stationId('g'), stationId('e')] };
-      const blue = { ...ride('Blue line', 1), stops: [stationId('e'), stationId('f')] };
+      const green = { ...ride('Green', 1), stops: [stationId('g'), stationId('e')] };
+      const blue = { ...ride('Blue', 1), stops: [stationId('e'), stationId('f')] };
       const names = (station: StationId) => ({ name: station.toUpperCase(), otherNames: [] });
-      expect(routeVia(routeOf([ride('Red line', 1), walk, green, blue], 2), names)).toBe('via G, E');
-      expect(routeVia(routeOf([ride('Red line', 3)], 0), names)).toBe('Direct');
+      expect(routeVia(routeOf([ride('Red', 1), walk, green, blue], 2), names)).toBe('via G, E');
+      expect(routeVia(routeOf([ride('Red', 3)], 0), names)).toBe('Direct');
     });
   });
 
@@ -66,6 +66,10 @@ describe('RouteUtils', () => {
       expect(routeDifference(routeOf([], 3, [], 61), fastest)).toBe('+8 min · 2 more changes');
       expect(routeDifference(routeOf([], 0, [], 56), fastest)).toBe('+3 min · 1 fewer change');
       expect(routeDifference(routeOf([], 2, [], 53.4), fastest)).toBe('1 more change');
+    });
+
+    test('says a time over an hour as a time in minutes is said', () => {
+      expect(routeDifference(routeOf([], 1, [], 118.4), fastest)).toBe('+1 h 5 min');
     });
 
     test('says nothing of the same', () => {
@@ -81,8 +85,9 @@ describe('RouteUtils', () => {
   });
 
   describe('rideSummary', () => {
-    test('counts its stops and minutes', () => {
-      expect(rideSummary(ride('Red line', 2))).toBe('2 stops · 5 min');
+    test('counts its stops and minutes, an hour and more in hours and minutes', () => {
+      expect(rideSummary(ride('Red', 2))).toBe('2 stops · 5 min');
+      expect(rideSummary(ride('Red', 26))).toBe('26 stops · 1 h 2 min');
     });
   });
 });

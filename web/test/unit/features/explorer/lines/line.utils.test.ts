@@ -16,6 +16,7 @@ const RED = { light: '#ff0000', dark: '#ff0000' };
 const lineOf = (id: string, network: string, opened: number | null = 0): LineInfo => ({
   id: lineId(id),
   name: id.charAt(0).toUpperCase() + id.slice(1),
+  fullName: null,
   otherNames: [],
   network: networkId(network),
   networkName: network.charAt(0).toUpperCase() + network.slice(1),
@@ -33,7 +34,14 @@ const lineOf = (id: string, network: string, opened: number | null = 0): LineInf
 const choiceOf = (id: string, lines: [string, boolean][]): NetworkChoice => ({
   id: networkId(id),
   name: id.charAt(0).toUpperCase() + id.slice(1),
-  lines: lines.map(([line, shown]) => ({ id: lineId(line), name: line.charAt(0).toUpperCase() + line.slice(1), otherNames: [], color: RED, shown })),
+  lines: lines.map(([line, shown]) => ({
+    id: lineId(line),
+    name: line.charAt(0).toUpperCase() + line.slice(1),
+    fullName: null,
+    otherNames: [],
+    color: RED,
+    shown,
+  })),
 });
 
 /** The networks the lines below are in, every line shown. */

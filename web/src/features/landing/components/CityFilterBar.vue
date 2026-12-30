@@ -21,7 +21,7 @@
 
       <div class="ml-auto flex items-center gap-2">
         <span class="text-muted text-[13px] tabular-nums"
-          >{{ isFiltering(filter) ? `${shown} of ${total}` : total }} {{ total === 1 ? 'city' : 'cities' }}</span
+          >{{ isFiltering(filter) ? `${shown} of ${total}` : total }} {{ pluralOf(total, 'city', 'cities') }}</span
         >
         <UButton v-if="isFiltering(filter)" label="Clear all" variant="link" size="sm" class="px-0" @click="filter = { ...NO_FILTER }" />
       </div>
@@ -30,6 +30,7 @@
 </template>
 
 <script setup lang="ts">
+  import { pluralOf } from '@raillineage/core/counts.utils';
   import { computed } from 'vue';
   import type { CityFilter } from '~/features/landing/cityFilter.types';
   import { NO_FILTER, isFiltering } from '~/features/landing/cityFilter.utils';

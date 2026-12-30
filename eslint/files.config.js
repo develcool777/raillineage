@@ -116,6 +116,13 @@ export const filesConfig = [
     plugins: { house },
     rules: { 'house/unnamed-cities': ['error', { names: CITY_NAMES }] },
   },
+  // What the app writes of a measure is `core`'s (`house/measures-by-core`): a length, an area, a walk or a time,
+  // written once the same everywhere, never a value with its unit after it where it is shown.
+  {
+    files: ['web/{src,server,modules}/**/*.{ts,vue}'],
+    plugins: { house },
+    rules: { 'house/measures-by-core': 'error' },
+  },
   // Tool configs export what their tool expects.
   {
     files: TOOL_CONFIGS,

@@ -1,5 +1,7 @@
-import { formatNumber } from '@raillineage/core/counts.utils';
+import { formatNumber, formatShare, shareNumberOf } from '@raillineage/core/counts.utils';
+import { lineNamesSaid } from '@raillineage/core/lines.utils';
 import { namesLed } from '@raillineage/core/names.utils';
+import { formatKm, formatWalk } from '@raillineage/core/sizes.utils';
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { CoverageInfo } from '@raillineage/engine/facts.types';
@@ -11,8 +13,7 @@ import type { VideoScene } from '~/features/video/video.types';
 import type { Narration } from '~/features/video/voice/voice.types';
 import { spokenSpanOf } from '~/features/video/voice/voice.utils';
 import type { Count } from '~/utils/count.types';
-import { countOf, shareNumberOf } from '~/utils/count.utils';
-import { formatShare, formatWalk } from '~/utils/format.utils';
+import { countOf } from '~/utils/count.utils';
 import { growthSeries } from '~/utils/growth.utils';
 import { easedOut, fadedIn } from '~/utils/motion.utils';
 
@@ -35,7 +36,7 @@ export const videoInsightsOf = (facts: NetworkFacts, boundary: CityBoundary | nu
     stationYears: growth ? growthSeries(growth.years, 'stations') : [],
     decades: growth?.decades ?? [],
     busiest: growth?.busiest ?? null,
-    lines: end.records(INSIGHTS_LINES).longest.map(line => namesLed(line, VIDEO_NAME_LEAD)),
+    lines: end.records(INSIGHTS_LINES).longest.map(line => namesLed(lineNamesSaid(line), VIDEO_NAME_LEAD)),
     coverage: measure && { info: measure.info(rest.cursor, COVERAGE_DEFAULT_METRES), years: growth ? measure.history(COVERAGE_DEFAULT_METRES) : [] },
   };
 };
@@ -74,7 +75,7 @@ export const planGainOf = (planned: NetworkFacts, boundary: CityBoundary | null)
   const gains: PlanGain[] = [
     { label: 'Lines', before: formatNumber(before.lines), from: before.lines, to: after.lines, decimals: 0, unit: '' },
     { label: 'Stations', before: formatNumber(before.stations), from: before.stations, to: after.stations, decimals: 0, unit: '' },
-    { label: 'Track', before: `${formatNumber(km)} km`, from: km, to: Math.round(after.km), decimals: 0, unit: ' km' },
+    { label: 'Track', before: formatKm(km), from: km, to: Math.round(after.km), decimals: 0, unit: ' km' },
   ];
   if (boundary) {
     const measure = planned.coverage(boundary);

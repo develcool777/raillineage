@@ -103,6 +103,13 @@ describe('ChangesUtils', () => {
       ]);
     });
 
+    test('says how long a station on several lines is closed on them, then which they are', () => {
+      const network = tinyNetwork();
+      const spell = [{ from: '1931-01-01', until: '1931-03-01' }];
+      network.stations[stationId('c')] = { ...network.stations[stationId('c')]!, suspended: { [lineId('red')]: spell, [lineId('blue')]: spell } };
+      expect(changeAfter(network, '1930-12-01')).toMatchObject({ kind: 'stationSuspend', title: 'C', detail: '8 weeks · on the Red line and Blue line' });
+    });
+
     test('says a station closes for good on the line that stops calling there', () => {
       expect(changeAfter(tinyNetwork(), '1959-01-01')).toMatchObject({ kind: 'stationClose', kicker: 'Closed for good', detail: null, title: 'D' });
     });

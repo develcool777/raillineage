@@ -1,12 +1,13 @@
 import { counted } from '@raillineage/core/counts.utils';
 import { formatDay } from '@raillineage/core/dates.utils';
+import { formatKm, formatPlanFacts } from '@raillineage/core/sizes.utils';
 import type { LineDetails, Names, PlanInfo, StationInfo } from '@raillineage/engine/facts.types';
 import { yearOf } from '@raillineage/utils/date.utils';
 import { PLAN_STATUSES } from '~/constants/plan.constants';
 import { SECTIONS } from '~/features/explorer/explorer.constants';
 import type { Section, SectionEntry } from '~/features/explorer/explorer.types';
 import type { MarksInput, PanelTopContent, PlanLegend, PlanSummary, SectionTopInput } from '~/features/explorer/panel/panel.types';
-import { formatPlanFacts, lineColor } from '~/utils/format.utils';
+import { lineColor } from '~/utils/format.utils';
 
 /**
  * The top of a station's view: its names; under them, the year its first line called there; its
@@ -34,7 +35,7 @@ export const stationTop = (station: StationInfo, names: Names, backLabel: string
  */
 export const lineTop = (line: LineDetails, backLabel: string): PanelTopContent => {
   const opened = line.opened === null ? 'planned' : `opened ${yearOf(line.opened)}`;
-  const size = line.status.kind === 'open' ? ` · ${line.stations} stations · ${Math.round(line.km)} km` : '';
+  const size = line.status.kind === 'open' ? ` · ${counted(line.stations, 'station')} · ${formatKm(line.km)}` : '';
   return { title: { name: line.name, otherNames: line.otherNames }, context: `${opened}${size}`, dots: [lineColor(line.color)], backLabel };
 };
 
@@ -131,7 +132,7 @@ export const marksOf = (input: MarksInput): Partial<Record<Section, string>> => 
  * @returns What the time control says of it, or nothing for none.
  */
 export const planSummaryOf = (plan: PlanInfo | undefined): PlanSummary | undefined =>
-  plan ? { name: plan.name, status: PLAN_STATUSES[plan.status].label, facts: formatPlanFacts(plan.facts.stations, plan.facts.km) } : undefined;
+  plan ? { name: plan.name, status: PLAN_STATUSES[plan.status].label, facts: formatPlanFacts(plan.facts) } : undefined;
 
 /**
  * The legend for a plan's dashed track, while the map shows the plan and is not playing: the plan's

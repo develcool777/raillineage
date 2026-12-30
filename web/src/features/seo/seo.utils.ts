@@ -35,7 +35,7 @@ export const pageUrl = (siteUrl: string, baseUrl: string, path: string): string 
 export const landingSeo = (cities: number): PageSeo => ({
   path: '',
   title: `${SITE_NAME}: metro networks on the real map, on any day since they opened`,
-  description: `Explore the metro of ${cities} cities as it is today or on any day since it opened, play its history one opening at a time, or open a plan for what it could become.`,
+  description: `Explore the metro of ${counted(cities, 'city', 'cities')} as it is today or on any day since it opened, play its history one opening at a time, or open a plan for what it could become.`,
   jsonLd: { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME },
 });
 

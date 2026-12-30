@@ -42,6 +42,7 @@ describe('FactsUtils', () => {
       const line = (opened: number | null) => ({
         id: lineId('red'),
         name: 'Red',
+        fullName: null,
         otherNames: [],
         color: { light: '', dark: '' },
         opened,

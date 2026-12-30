@@ -3,9 +3,9 @@
 </template>
 
 <script setup lang="ts">
+  import { formatShare } from '@raillineage/core/counts.utils';
   import type { CoverageYear } from '@raillineage/engine/facts.types';
   import { computed } from 'vue';
-  import { formatShare } from '~/utils/format.utils';
 
   const props = defineProps<{
     /** The covered share year by year. */

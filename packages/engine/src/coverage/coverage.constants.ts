@@ -10,11 +10,11 @@ export const MAX_CELLS = 120_000;
  * the crow flies. One hue, deepest nearest, clear on either theme.
  */
 export const COVERAGE_BANDS: CoverageBand[] = [
-  { upTo: 400, label: 'Under 400 m', color: '#08635f' },
-  { upTo: 800, label: '400–800 m', color: '#0b8a83' },
-  { upTo: 1200, label: '800 m – 1.2 km', color: '#1fa89f' },
-  { upTo: 1600, label: '1.2–1.6 km', color: '#62c9bf' },
-  { upTo: 2000, label: '1.6–2 km', color: '#a8e6df' },
+  { upTo: 400, color: '#08635f' },
+  { upTo: 800, color: '#0b8a83' },
+  { upTo: 1200, color: '#1fa89f' },
+  { upTo: 1600, color: '#62c9bf' },
+  { upTo: 2000, color: '#a8e6df' },
 ];
 
 /** The distances coverage may be measured within, nearest first: each band's far edge. */

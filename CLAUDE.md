@@ -24,7 +24,8 @@ and its plans, the scene the map draws at a moment among them, `facts.scene`, ea
 `packages/map` (drawing: the MapLibre engine, `TransitMap`, the facts' scene made features at the time it is given,
 `MapProps.time`, its schedule, `TransitMap.schedule`, its words the app's, `MapProps.text`),
 `packages/core` (what both apps are built on, nothing of Nuxt in it: so far the wording: which name leads,
-`namesLed`; each change said, of the engine's facts, `namedChangeOf`; the map's text, `mapTextOf`; counts, dates
+`namesLed`; a line's names said, `lineNamesSaid` ("Red line"); each change said, of the engine's facts, `namedChangeOf`;
+the map's text, `mapTextOf`; the reach's and coverage's bands, of their edges; counts, shares, sizes, decades, dates
 and durations; and the clock both apps play the map with, `clock.utils`), `packages/tooling` (the repo's own tools:
 `pnpm test-mutation`, the house's typed lint rules, and the commands that keep the data, a folder each in
 `src/data/`: `boundary/`, `preview/`),

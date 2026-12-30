@@ -15,9 +15,9 @@
               :key="line.id"
               class="h-1.5 w-5.5 rounded-full"
               :style="{ background: lineColor(line.color) }"
-              :title="line.name" />
+              :title="lineNamesSaid(line).name" />
           </span>
-          <span class="text-muted text-xs tabular-nums">{{ formatPlanFacts(plan.facts.stations, plan.facts.km) }}</span>
+          <span class="text-muted text-xs tabular-nums">{{ formatPlanFacts(plan.facts) }}</span>
         </span>
       </template>
     </UPageCard>
@@ -25,10 +25,12 @@
 </template>
 
 <script setup lang="ts">
+  import { lineNamesSaid } from '@raillineage/core/lines.utils';
+  import { formatPlanFacts } from '@raillineage/core/sizes.utils';
   import type { PlanInfo } from '@raillineage/engine/facts.types';
   import { PLAN_STATUSES } from '~/constants/plan.constants';
   import { mapLinkOf } from '~/features/overview/overview.utils';
-  import { formatPlanFacts, lineColor } from '~/utils/format.utils';
+  import { lineColor } from '~/utils/format.utils';
 
   defineProps<{
     /** The city, by its id: where each plan's link opens. */

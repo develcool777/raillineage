@@ -10,7 +10,7 @@ import type { SegmentTrack } from '../facts/geometry.types';
 import type { LineGap, LineSegment, TrackSegment } from './engine.types';
 import { outsideGaps } from './gaps.utils.ts';
 import { lineColorOf } from './lineColor.utils.ts';
-import { namesOf } from './names.utils.ts';
+import { lineNamesOf, namesOf } from './names.utils.ts';
 import { orientSegments } from './orientation.utils.ts';
 import { returnDated } from './spells.utils.ts';
 
@@ -178,35 +178,13 @@ export class NetworkIndex {
   }
 
   /**
-   * A line's name as people say it.
-   *
-   * @param line - A line id.
-   * @returns Its full name where it has one; else "<name> line", or a pseudo line's own name as it is.
-   */
-  public lineName(line: LineId): string {
-    const info = this.lineOf(line);
-    if (info.fullName) return info.fullName;
-    return info.pseudo ? info.name : `${info.name} line`;
-  }
-
-  /**
-   * A line's names: its name as people say it (`lineName`), and its names in other languages.
-   *
-   * @param line - A line id.
-   * @returns Its names.
-   */
-  public lineNames(line: LineId): Names {
-    return { name: this.lineName(line), otherNames: namesOf(this.lineOf(line)).otherNames };
-  }
-
-  /**
-   * A line by its id, its names as people say them, and its colours.
+   * A line by its id, its names (`lineNamesOf`), and its colours.
    *
    * @param line - A line id.
    * @returns The line.
    */
   public namedLine(line: LineId): NamedLine {
-    return { id: line, ...this.lineNames(line), color: this.colorOf(line) };
+    return { id: line, ...lineNamesOf(this.lineOf(line)), color: this.colorOf(line) };
   }
 
   /**

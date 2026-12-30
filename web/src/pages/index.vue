@@ -18,7 +18,7 @@
         <template #title>
           <span class="flex items-center gap-2">
             {{ country }}
-            <UBadge color="neutral" :label="`${cities.length} ${cities.length === 1 ? 'city' : 'cities'}`" />
+            <UBadge color="neutral" :label="counted(cities.length, 'city', 'cities')" />
           </span>
         </template>
         <UPageGrid>
@@ -45,6 +45,7 @@
 </template>
 
 <script setup lang="ts">
+  import { counted } from '@raillineage/core/counts.utils';
   import { computed, ref } from 'vue';
   import { navigateTo, useRoute } from '#imports';
   import { CITIES } from '~/constants/city.constants';

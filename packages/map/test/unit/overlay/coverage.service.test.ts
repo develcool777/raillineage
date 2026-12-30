@@ -18,8 +18,8 @@ const CELLS: CoverageCells = {
     [0, 0],
   ],
   bands: [
-    { upTo: 400, label: 'near', color: '#0b7a75' },
-    { upTo: 800, label: 'farther', color: '#1fa89f' },
+    { upTo: 400, color: '#0b7a75' },
+    { upTo: 800, color: '#1fa89f' },
   ],
   cells: Int8Array.from([0, 1, 2, -1]),
 };

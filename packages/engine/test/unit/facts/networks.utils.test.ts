@@ -197,7 +197,7 @@ describe('NetworksUtils', () => {
       expect(rail).toEqual({
         id: 'rail',
         name: 'Rail',
-        lines: [{ id: 'grey', name: 'Grey', otherNames: [], color: { light: '#888888', dark: '#bbbbbb' }, shown: false }],
+        lines: [{ id: 'grey', name: 'Grey', fullName: null, otherNames: [], color: { light: '#888888', dark: '#bbbbbb' }, shown: false }],
       });
     });
   });

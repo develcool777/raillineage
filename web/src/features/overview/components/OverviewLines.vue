@@ -41,7 +41,7 @@
                 <span class="sr-only">, change for </span>
                 <span v-for="(other, place) in othersAt(stop.id, item.line)" :key="other.id" class="inline-flex items-center gap-1">
                   <span class="h-1 w-2.5 rounded-full" :style="{ background: lineColor(other.color) }" />
-                  <span class="max-sm:sr-only"><span v-if="place > 0" class="sr-only">, </span>{{ other.name }}</span>
+                  <span class="max-sm:sr-only"><span v-if="place > 0" class="sr-only">, </span>{{ lineNamesSaid(other).name }}</span>
                 </span>
               </span>
             </template>
@@ -54,6 +54,7 @@
 </template>
 
 <script setup lang="ts">
+  import { lineNamesSaid } from '@raillineage/core/lines.utils';
   import type { NamedLine } from '@raillineage/engine/facts.types';
   import type { StationId } from '@raillineage/parser/network.types';
   import { computed } from 'vue';

@@ -1,6 +1,6 @@
 <template>
   <!-- A way as a track: a ring where each ride is boarded, its line down to the next, a dot at the end. -->
-  <ol class="flex flex-col" role="list" :aria-label="`The way taking ${Math.round(route.minutes)} min`">
+  <ol class="flex flex-col" role="list" :aria-label="`The way taking ${formatMinutes(route.minutes)}`">
     <li v-for="(leg, position) in route.legs" :key="position" class="relative pb-4 pl-7">
       <template v-if="leg.kind === 'ride'">
         <span class="absolute top-2 -bottom-2 left-1.25 w-1 rounded-full" :style="{ background: lineColor(leg.line.color) }" />
@@ -17,7 +17,7 @@
           <span v-if="position > 0" class="eyebrow text-muted flex-none">Change</span>
         </div>
         <p class="text-default mt-0.5 text-xs">
-          <span class="font-semibold">{{ leg.line.name }}</span>
+          <span class="font-semibold">{{ lineNamesSaid(leg.line).name }}</span>
           <span v-for="last in leg.stops.slice(-1)" :key="last" class="text-muted"> to {{ names(last).name }}</span>
         </p>
         <!-- The stops it passes, on request, each a dot on its line. -->
@@ -48,7 +48,7 @@
         <UIcon name="i-lucide-footprints" class="text-muted absolute top-0.5 left-0 size-3.5" />
         <p class="text-default text-xs leading-5">
           Walk to <span class="font-semibold">{{ names(leg.to).name }}</span>
-          <span class="text-muted tabular-nums"> · {{ Math.round(leg.minutes) }} min</span>
+          <span class="text-muted tabular-nums"> · {{ formatMinutes(leg.minutes) }}</span>
         </p>
       </template>
     </li>
@@ -62,6 +62,8 @@
 </template>
 
 <script setup lang="ts">
+  import { formatMinutes } from '@raillineage/core/durations.utils';
+  import { lineNamesSaid } from '@raillineage/core/lines.utils';
   import type { RouteInfo } from '@raillineage/engine/facts.types';
   import type { StationId } from '@raillineage/parser/network.types';
   import { ref, watch } from 'vue';

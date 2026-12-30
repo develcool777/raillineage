@@ -11,11 +11,11 @@
 </template>
 
 <script setup lang="ts">
+  import { formatPlanFacts } from '@raillineage/core/sizes.utils';
   import type { PlanInfo } from '@raillineage/engine/facts.types';
   import { computed } from 'vue';
   import { PLAN_STATUSES } from '~/constants/plan.constants';
   import { PLAN_INTRO_TOP_VMIN } from '~/features/video/video.constants';
-  import { formatPlanFacts } from '~/utils/format.utils';
 
   const props = defineProps<{
     /** The plan starting to play. */
@@ -24,5 +24,5 @@
     shown: number;
   }>();
 
-  const adds = computed(() => formatPlanFacts(props.plan.facts.stations, props.plan.facts.km));
+  const adds = computed(() => formatPlanFacts(props.plan.facts));
 </script>

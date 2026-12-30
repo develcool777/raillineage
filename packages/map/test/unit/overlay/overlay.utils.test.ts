@@ -47,8 +47,8 @@ const CELLS: CoverageCells = {
     [0, 0],
   ],
   bands: [
-    { upTo: 400, label: 'near', color: '#0b7a75' },
-    { upTo: 800, label: 'farther', color: '#1fa89f' },
+    { upTo: 400, color: '#0b7a75' },
+    { upTo: 800, color: '#1fa89f' },
   ],
   cells: Int8Array.from([0, 1, 2, -1]),
 };
@@ -62,7 +62,7 @@ const CELLS: CoverageCells = {
  */
 const ride = (color: string, stops: string[]): RouteLegInfo => ({
   kind: 'ride',
-  line: { id: lineId(color), name: color, otherNames: [], color: { light: color, dark: color.toUpperCase() } },
+  line: { id: lineId(color), name: color, fullName: null, otherNames: [], color: { light: color, dark: color.toUpperCase() } },
   stops: stops.map(stationId),
   minutes: 0,
   km: 0,

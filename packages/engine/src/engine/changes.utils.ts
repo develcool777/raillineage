@@ -15,6 +15,7 @@ import type {
   Step,
   SuspendStep,
 } from './engine.types';
+import { lineNamesOf } from './names.utils.ts';
 
 // A change in facts, for whoever shows it to say: what it did, to what, and what else is so of it.
 
@@ -148,7 +149,7 @@ const stationFacts = (step: StationStep, context: ChangeContext): ChangeFacts =>
     subject: { kind: 'station', station: step.station },
     until: step.kind === 'stationSuspend' ? datedOrNull(step.until) : null,
     since: step.kind === 'stationResume' ? step.since : null,
-    alsoOn: others.map(line => context.index.lineNames(line)),
+    alsoOn: others.map(line => lineNamesOf(context.index.lineOf(line))),
     line: required(first, `line of a ${step.kind} step`),
     stations: step.kind === 'infill' || step.kind === 'stationResume' ? [step.station] : [],
   };
@@ -240,7 +241,7 @@ export const changeOf = (step: Step, context: ChangeContext): StepInfo => {
     time: step.planned ? null : step.time,
     ...facts,
     color: context.index.colorOf(facts.line),
-    lineNames: context.index.lineNames(facts.line),
+    lineNames: lineNamesOf(context.index.lineOf(facts.line)),
     badge: badgeOf(context.index.lineOf(facts.line).name),
   };
 };

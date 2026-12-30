@@ -4,19 +4,24 @@ What both apps are built on: the site, and the studio once it exists (`../../doc
 above the map and below the apps (`utils ← parser ← engine ← map ← core ← web`), and takes nothing of
 Nuxt, each module importing what it uses, so it runs under Nuxt and plain Vite alike (ESLint: no
 `#imports`, no Nuxt module, no MapLibre). So far it holds the wording: which of a name
-leads, each change in the history said, the words a map draws, and how counts, dates and durations are
-written, English only for now, another language later a parameter here; and the clock both apps play the
-map with.
+leads, a line's names as people say them, each change in the history said, the words a map draws, a reach's
+and coverage's bands, and how counts, shares, sizes, decades, dates and durations are written, English only
+for now, another language later a parameter here; and the clock both apps play the map with.
 
 ```ts
 import { captionKickerOf, changeHeadingOf, namedChangeOf } from '@raillineage/core/changes.utils';
+import { reachBandSaid } from '@raillineage/core/durations.utils';
+import { lineNamesSaid } from '@raillineage/core/lines.utils';
 import { mapTextOf } from '@raillineage/core/mapText.utils';
 import { namesLed } from '@raillineage/core/names.utils';
+import { coverageBandSaid, formatKm, formatPlanFacts } from '@raillineage/core/sizes.utils';
 
-namesLed(line, 'local'); // its names in the order shown: the city's own first, English last; 'english' keeps the engine's order
+namesLed(lineNamesSaid(line), 'local'); // a line's names as said ("Red line", a full name where it has one), the city's own first, English last; 'english' keeps the engine's order
 const change = namedChangeOf(facts, facts.changes()[index], 'english'); // a change said: "Extended", "after 5 years", "B – Old D", its stations named
 changeHeadingOf(change); // "Red line · Extended", where it is listed; captionKickerOf(change) beside a badge
 new TransitMap({ container, props: { facts, text: mapTextOf('english'), time: clock.at } }); // the map's words: names, statuses, cards, pills, a reach's times
+reachBandSaid(reach.bands, 1); // "15–30 min", of the band's edges; coverageBandSaid(coverage.bands, 2): "800 m – 1.2 km"
+formatPlanFacts(plan.facts); // "adds 4 stations · 6 km"; formatKm(line.km): "1,102 km"
 ```
 
 The clock (`clock/`) is where an app's play of the map stands, and every way it moves: the map has none of
@@ -47,7 +52,9 @@ cursor, its day or a hundredth of its progress changes, so what reads it is aske
 
 The engine answers in names (`Names`: the English `name`, then the others by language code), and decides
 nothing by them; which leads is said here, for the lead each page gives (`NameLead`): English on the site's
-pages, the city's own in a video. It answers a change in facts (`ChangeInfo`: what it did, to what, an
+pages, the city's own in a video. A line's are its own, short ("Red"), and its full name where people say it
+otherwise (`LineNames`); how it is said, "Red line", is here (`lineNamesSaid`), and a band of a reach or of
+coverage, which the engine gives by its edges and colour (`reachBandSaid`, `coverageBandSaid`). It answers a change in facts (`ChangeInfo`: what it did, to what, an
 extension or not, the whole line or not, until and since when, its other lines), a station's own
 change and status too (`StationChange`, `StationStatus`), and a line's status (`LineStatus`); each is said
 here, once, for a list, a panel, a caption and the map alike. A map's text is made once for a page and kept (`EXPLORER_MAP_TEXT`,
@@ -63,11 +70,12 @@ src/
     ├── names.utils.ts     namesLed: which of a station's, a line's or a plan's names leads; names.types.ts, NameLead
     ├── changes.utils.ts   namedChangeOf: a change said, what happened (its kicker), how long and on which lines (its detail), its line, what it happened to (its title) and its stations, each by the name leading; its heading, subject, a caption's kicker and when it was; changes.types.ts, NamedChange
     ├── stations.utils.ts  a station on the map, said: what it is (closed until when, its lines away, gone), what its change does on its card, a closed stretch's pill, a reach's stop and its time
-    ├── lines.utils.ts     a line, said: what it is where its view would list its stops (lineStatusSaid: "Closed until August 2006", "Closed in 1975", "Not open yet")
+    ├── lines.utils.ts     a line, said: its names as people say them (lineNamesSaid: "Red line"), what it is where its view would list its stops (lineStatusSaid: "Closed until August 2006", "Closed in 1975", "Not open yet")
     ├── mapText.utils.ts   mapTextOf: the words a map draws, for the lead a page gives (MapProps.text)
-    ├── durations.utils.ts how long, from the exact days (durationSaid: "9 weeks", "2½ years"), and a time in minutes ("1 h 52 min")
-    ├── dates.utils.ts     a day, a span of days, a day's month (formatDay, formatDays, monthYearOf); dates.constants.ts, the months' names
-    └── counts.utils.ts    a number and a count of something (formatNumber, counted: "1,284 stations")
+    ├── durations.utils.ts how long, from the exact days (durationSaid: "9 weeks", "2½ years"), a time in minutes ("1 h 52 min"), a reach's band (reachBandSaid: "15–30 min", "Over an hour")
+    ├── dates.utils.ts     a day, a span of days, a day's month (formatDay, formatDays, monthYearOf), a decade (decadeSaid: "1930s", decadeHeading); dates.constants.ts, the months' names
+    ├── sizes.utils.ts     how big: a walk (formatWalk: "1.2 km"), coverage's band (coverageBandSaid: "800 m – 1.2 km"), track (formatKm), an area (formatArea), a network (formatStats, formatStat), what a plan adds (formatPlanFacts)
+    └── counts.utils.ts    a number, a count of something and a share (formatNumber, counted: "1,284 stations", "3 cities"; shareNumberOf, formatShare: "4.2%"); counts.types.ts, WrittenNumber
 ```
 
 Its tests take the engine's made-up networks (`@raillineage/engine/testing/tinyNetwork`) and say each kind

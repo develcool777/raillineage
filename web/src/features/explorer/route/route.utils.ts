@@ -1,4 +1,6 @@
-import { counted } from '@raillineage/core/counts.utils';
+import { counted, pluralOf } from '@raillineage/core/counts.utils';
+import { formatMinutes } from '@raillineage/core/durations.utils';
+import { formatKm } from '@raillineage/core/sizes.utils';
 import type { RouteInfo, RouteLegInfo, RouteStrength } from '@raillineage/engine/facts.types';
 import { ROUTE_STRENGTHS } from '~/features/explorer/route/route.constants';
 import type { StationNamer } from '~/utils/stationNames.types';
@@ -15,7 +17,7 @@ type Ride = Extract<RouteLegInfo, { kind: 'ride' }>;
 export const routeSummary = (route: RouteInfo): string => {
   const stops = route.legs.reduce((total, leg) => total + (leg.kind === 'ride' ? leg.stops.length - 1 : 0), 0);
   const changes = route.changes === 0 ? 'no change' : counted(route.changes, 'change');
-  return `${counted(stops, 'stop')} · ${changes} · ${Math.round(route.km)} km`;
+  return `${counted(stops, 'stop')} · ${changes} · ${formatKm(route.km)}`;
 };
 
 /**
@@ -35,26 +37,19 @@ export const routeVia = (route: RouteInfo, names: StationNamer): string => {
 };
 
 /**
- * The word for a number of changes.
- *
- * @param count - How many.
- * @returns `change`, or `changes`.
- */
-const changeWord = (count: number): string => (count === 1 ? 'change' : 'changes');
-
-/**
- * How a way compares with the fastest: what it takes more or less, and how many more or fewer changes.
+ * How a way compares with the fastest: what it takes more or less, as a time in minutes is said
+ * (`formatMinutes`), and how many more or fewer changes.
  *
  * @param route - The way.
  * @param fastest - The fastest way.
- * @returns "+8 min · 2 more changes", "+3 min · 1 fewer change"; empty for the same.
+ * @returns "+8 min · 2 more changes", "+3 min · 1 fewer change", "+1 h 5 min"; empty for the same.
  */
 export const routeDifference = (route: RouteInfo, fastest: RouteInfo): string => {
   const minutes = Math.round(route.minutes) - Math.round(fastest.minutes);
   const changes = route.changes - fastest.changes;
   return [
-    ...(minutes === 0 ? [] : [`${minutes > 0 ? '+' : '−'}${Math.abs(minutes)} min`]),
-    ...(changes === 0 ? [] : [`${Math.abs(changes)} ${changes > 0 ? 'more' : 'fewer'} ${changeWord(Math.abs(changes))}`]),
+    ...(minutes === 0 ? [] : [`${minutes > 0 ? '+' : '−'}${formatMinutes(Math.abs(minutes))}`]),
+    ...(changes === 0 ? [] : [`${Math.abs(changes)} ${changes > 0 ? 'more' : 'fewer'} ${pluralOf(Math.abs(changes), 'change')}`]),
   ].join(' · ');
 };
 
@@ -70,6 +65,6 @@ export const routeStrengths = (route: RouteInfo): (typeof ROUTE_STRENGTHS)[Route
  * A ride, in a line.
  *
  * @param ride - The ride.
- * @returns "2 stops · 4 min".
+ * @returns "2 stops · 4 min", "31 stops · 1 h 4 min".
  */
-export const rideSummary = (ride: Ride): string => `${counted(ride.stops.length - 1, 'stop')} · ${Math.round(ride.minutes)} min`;
+export const rideSummary = (ride: Ride): string => `${counted(ride.stops.length - 1, 'stop')} · ${formatMinutes(ride.minutes)}`;

@@ -10,7 +10,7 @@ import { networkAt } from '../engine/history.utils.ts';
 import type { NetworkIndex } from '../engine/index.service';
 import { lineColorOf } from '../engine/lineColor.utils.ts';
 import { lineLengthKm } from '../engine/lineDetails.utils.ts';
-import { namesOf } from '../engine/names.utils.ts';
+import { lineNamesOf } from '../engine/names.utils.ts';
 import type { Timeline } from '../engine/timeline.service';
 import { REACH_BANDS } from './facts.constants.ts';
 import type {
@@ -41,7 +41,7 @@ export const planFacts = (plan: CityPlan, built: BuiltPlan, has: (station: Stati
     km: built.laidKm,
     lines: [...new Set(built.sections.map(section => section.line))].map(id => {
       const line = required(built.city.lines[id], `line ${id}`);
-      return { id, ...namesOf(line), color: lineColorOf(line) };
+      return { id, ...lineNamesOf(line), color: lineColorOf(line) };
     }),
   };
 };
@@ -78,7 +78,7 @@ export const lineInfoOf = (index: NetworkIndex, id: LineId): LineInfo => {
   const opens = index.lineOpens(id);
   return {
     id,
-    ...namesOf(line),
+    ...lineNamesOf(line),
     network: line.network,
     networkName: required(index.city.networks[line.network], `network ${line.network}`).name,
     color: index.colorOf(id),

@@ -68,7 +68,7 @@
             :aria-expanded="position === found.shown"
             @click="emit('option', position)">
             <span class="flex items-center justify-between gap-2">
-              <span class="text-highlighted text-lg leading-6 font-bold tabular-nums">{{ Math.round(route.minutes) }} min</span>
+              <span class="text-highlighted text-lg leading-6 font-bold tabular-nums">{{ formatMinutes(route.minutes) }}</span>
               <span v-if="route.best.length > 0" class="flex gap-1">
                 <UBadge
                   v-for="strength in routeStrengths(route)"
@@ -104,6 +104,7 @@
 </template>
 
 <script setup lang="ts">
+  import { formatMinutes } from '@raillineage/core/durations.utils';
   import type { RouteInfo } from '@raillineage/engine/facts.types';
   import type { StationId } from '@raillineage/parser/network.types';
   import { computed } from 'vue';

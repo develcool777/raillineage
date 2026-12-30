@@ -14,7 +14,7 @@
     <template v-else>
       <div class="flex flex-col gap-2">
         <div class="flex items-baseline justify-between gap-3">
-          <p class="text-highlighted text-2xl leading-8 font-bold tabular-nums">{{ reach.stations.length }} stations</p>
+          <p class="text-highlighted text-2xl leading-8 font-bold tabular-nums">{{ counted(reach.stations.length, 'station') }}</p>
           <p v-if="farthest" class="text-muted text-xs tabular-nums">all within {{ formatMinutes(farthest.minutes) }}</p>
         </div>
         <!-- The bands side by side, each as wide as the stations in it. -->
@@ -33,7 +33,7 @@
           <UCollapsible :open="unfolded.has(group.position)" :disabled="group.stations.length === 0" @update:open="toggle(group.position)">
             <ListRow class="group" :disabled="group.stations.length === 0">
               <span class="size-2.5 flex-none rounded-full" :style="{ background: group.band.color }" />
-              <span class="text-highlighted flex-1 text-sm font-medium">{{ group.band.label }}</span>
+              <span class="text-highlighted flex-1 text-sm font-medium">{{ reachBandSaid(reach.bands, group.position) }}</span>
               <span class="text-muted text-xs tabular-nums">{{ group.stations.length }}</span>
               <UIcon
                 name="i-lucide-chevron-right"
@@ -61,7 +61,8 @@
 </template>
 
 <script setup lang="ts">
-  import { formatMinutes } from '@raillineage/core/durations.utils';
+  import { counted } from '@raillineage/core/counts.utils';
+  import { formatMinutes, reachBandSaid } from '@raillineage/core/durations.utils';
   import type { ReachInfo } from '@raillineage/engine/facts.types';
   import type { StationId } from '@raillineage/parser/network.types';
   import { computed, ref, watch } from 'vue';

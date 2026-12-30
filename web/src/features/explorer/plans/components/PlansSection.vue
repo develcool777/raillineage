@@ -33,11 +33,12 @@
 </template>
 
 <script setup lang="ts">
+  import { formatPlanFacts } from '@raillineage/core/sizes.utils';
   import type { PlanInfo } from '@raillineage/engine/facts.types';
   import type { PlanId } from '@raillineage/parser/network.types';
   import { computed } from 'vue';
   import { PLAN_STATUSES } from '~/constants/plan.constants';
-  import { formatPlanFacts, lineColor } from '~/utils/format.utils';
+  import { lineColor } from '~/utils/format.utils';
 
   const props = defineProps<{
     /** The city's plans, each with what it would add. */
@@ -73,7 +74,7 @@
       description: plan.description,
       // Lines sharing a colour show it once.
       colors: [...new Set(plan.facts.lines.map(line => lineColor(line.color)))],
-      facts: formatPlanFacts(plan.facts.stations, plan.facts.km),
+      facts: formatPlanFacts(plan.facts),
     }));
     // A network never built has nothing to show without a plan.
     if (props.planOnly) return plans;
