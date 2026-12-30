@@ -104,7 +104,7 @@ at the size it records at, scaled to fit; its city is picked in the header (`Cit
 shows, its plan, view and speed (`VideoAsked`), is both pages' address, read by `videoAskedOf` and
 written by `videoQueryOf` (`videoAddressOf`, `videoSetupAddressOf`), all in `video.utils.ts`: set up, the
 frame opens the video afresh. Record asks the dev server to record it (`record.store.ts`), which
-`@raillineage/video`'s `RecordingJobs` does, through `web/modules/videoRecorder.ts`; the page asks how it
+`@raillineage/video`'s `RecordingJobs` does, through `apps/site/modules/videoRecorder.ts`; the page asks how it
 goes each second while it records. What it sends is the city and the query, never a plan or a view:
 those are the video's address, which only the app reads. The recorder's own rules, its sizes and
 longest, its defaults and where the video is, come from `@raillineage/video`'s `recording.constants.ts`

@@ -1,8 +1,8 @@
 /**
  * The contract between a page recorded and the recorder, on the page's `window`: the recorder's clock,
  * which it installs before the page's scripts run (`installRecordingClock`), and the page's handle,
- * which the page sets once it can say where it is. `web` keeps its side, for its video page
- * (`web/src/features/video/`) and its explorer (`web/src/features/explorer/`); the recorder, this one,
+ * which the page sets once it can say where it is. The site keeps its side, for its video page
+ * (`apps/site/src/features/video/`) and its explorer (`apps/site/src/features/explorer/`); the recorder, this one,
  * records a page from `start` until `done`, and what it asks to be heard, and knows no more of it.
  */
 

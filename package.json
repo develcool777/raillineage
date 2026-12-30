@@ -9,8 +9,8 @@
     "node": ">=24.15.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @raillineage/web dev",
-    "build": "pnpm --filter @raillineage/web build",
+    "dev": "pnpm --filter @raillineage/site dev",
+    "build": "pnpm --filter @raillineage/site build",
     "type-check": "pnpm -r type-check",
     "test-unit": "vitest",
     "test-unit-ci": "vitest run",

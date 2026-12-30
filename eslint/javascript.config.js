@@ -169,7 +169,7 @@ export const javascriptConfig = [
   // A composable is an effect: it ties something outside Vue to the stores, which hold every value, core's
   // as the app's (the map's, `useTransitMap`, given the app's).
   {
-    files: ['web/src/**/*.composable.ts', 'packages/core/src/**/*.composable.ts'],
+    files: ['apps/*/src/**/*.composable.ts', 'packages/core/src/**/*.composable.ts'],
     rules: { 'no-restricted-syntax': ['error', ...SHARED_SYNTAX, NO_CLASS_OUTSIDE_SERVICE, NO_STATE_IN_COMPOSABLE] },
   },
 ];

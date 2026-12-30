@@ -3,7 +3,7 @@
 How every package tests, and the rules ESLint and Vitest hold tests to. Read it before writing or moving
 a test. [CONVENTIONS.md](CONVENTIONS.md) holds the conventions every file follows.
 
-Each package keeps its tests beside its code, as dataroom-ui does inside its one app:
+Each package and app keeps its tests beside its code, as dataroom-ui does inside its one app:
 
 ```text
 packages/engine/
@@ -27,7 +27,7 @@ packages/map/
                             playback/position.service.test.ts plays every city's history and plans to their end
   test/support/             fakeMap, playback.utils.ts (the play wired as the map wires it, a clock playing it
                             through its schedule as an app's does, and what the map draws), schedule.utils.ts (a
-                            network's schedule, `scheduleOf`: core's and web's tests' too, `@raillineage/map/testing/schedule`)
+                            network's schedule, `scheduleOf`: core's and the site's tests' too, `@raillineage/map/testing/schedule`)
   test/bench/               a frame of the largest city kept, timed (`pnpm test-bench`)
 packages/core/
   test/unit/                mirrors src/, as engine's: wording/changes.utils.test.ts says each kind of change of
@@ -35,17 +35,18 @@ packages/core/
                             schedule; <subject>/components/<Component>.spec.ts renders a component in plain Vue
                             (`vitest.config.ts`: Vue's plugin and Nuxt UI's, its icons bundled);
                             map/map.composable.spec.ts mounts the map where it cannot be drawn
-  test/support/             factories/change.utils.ts, a change said (`changeAt`), web's tests' too
+  test/support/             factories/change.utils.ts, a change said (`changeAt`), the site's tests' too
                             (`@raillineage/core/testing/change`); component.utils.ts, a component rendered
                             in `<UApp>` on Nuxt UI's Vue plugin (`renderInApp`)
 packages/tooling/
   test/unit/lint/           mirrors src/lint/: each house rule's own cases (RuleTester)
   test/unit/data/<feature>/ mirrors src/data/<feature>/: boundary/, preview/ (a command each), and
                             checks every city's files; data/city.utils.test.ts the cities a command is asked for
-web/test/unit/              mirrors web/src/ for its helpers (*.utils.ts), stores and components; they import as
+apps/site/
+  test/unit/                mirrors src/ for its helpers (*.utils.ts), stores and components; they import as
                             the app does, from ~/, and test/support/ from @test/: a component's spec is named
                             for it, features/lines/components/LinesSection.spec.ts
-web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, a file per surface: landing, explorer, overview)
+  test/e2e/                 the built site in Chromium (Playwright, `*.e2e.ts`, a file per surface: landing, explorer, overview)
 ```
 
 - `utils`, `parser`, `engine`, `map` and `core` know no city: their tests use made-up networks (`tinyNetwork`),
@@ -61,11 +62,11 @@ web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, 
 - **A test file's name picks its environment**, as in dataroom-ui: `*.test.ts` runs in node, `*.spec.ts`
   in happy-dom, for code that makes elements of its own (the minimap's box, `BasemapStill`'s hidden
   container); each is a project of its own (`projectsOf` in `vitest.shared.ts`), in every package and
-  `web` (ESLint refuses `defineProject` there). Never a `@vitest-environment` comment.
-- **A component's spec** (`web/test/unit/**/components/<Component>.spec.ts`) renders it in the app itself:
-  `web`'s specs run in Nuxt, booted in happy-dom (`@nuxt/test-utils`, `web/vitest.config.ts`), so it finds
+  app (ESLint refuses `defineProject` there). Never a `@vitest-environment` comment.
+- **A component's spec** (`apps/site/test/unit/**/components/<Component>.spec.ts`) renders it in the app itself:
+  the site's specs run in Nuxt, booted in happy-dom (`@nuxt/test-utils`, `apps/site/vitest.config.ts`), so it finds
   what it uses by tag, Nuxt UI's and the app's own, as on the page. `renderInApp`
-  (`web/test/support/component.utils.ts`) puts it in `<UApp>`, whose providers Nuxt UI's tooltips and
+  (`apps/site/test/support/component.utils.ts`) puts it in `<UApp>`, whose providers Nuxt UI's tooltips and
   overlays need, and gives it its props and its listeners (`onShow` for `show`), each a `vi.fn()` to check.
   Core's (`packages/core/test/unit/**/components/<Component>.spec.ts`) render in plain Vue, as the studio
   will show them: each imports what it uses, and core's `renderInApp` installs Nuxt UI's Vue plugin, so
@@ -75,7 +76,7 @@ web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, 
   a client x and y reaches a chart at that x and y of its `viewBox`, as a spec of its readout points it.
   Nor does it draw a map, as a browser with no WebGL2 cannot: the map composable's spec says what an app is
   told then (opened at its element's size, then the browser that cannot draw it said, or the error left
-  standing), and what a drawn map does is the site's browser tests' (`web/test/e2e/`: the explorer on its
+  standing), and what a drawn map does is the site's browser tests' (`apps/site/test/e2e/`: the explorer on its
   map, and one with no WebGL, `mapUnavailable.e2e.ts`).
   Its props are what the explorer gives it, read from the stores opened on a test network
   (`openExplorer`) or from the network's facts, never written by hand. It is found and driven as a
@@ -108,12 +109,12 @@ web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, 
   (Vitest's), checked by `pnpm type-check`, which reads each package's tests with its code; at run time it
   does nothing. Each stored file's shape is tied to its type so, in its test (`parser`'s
   `test/unit/validation/*.schema.test.ts`).
-- **The site in a browser** (`pnpm --filter @raillineage/web test-e2e`; CI runs it): `nuxt generate`'s build,
-  served as Cloudflare serves it (`web/test/e2e/serve.json`: a page's folder at its address with a slash),
-  in Playwright's Chromium (`web/playwright.config.ts`). Only what a browser alone shows: a city opening on
+- **The site in a browser** (`pnpm --filter @raillineage/site test-e2e`; CI runs it): `nuxt generate`'s build,
+  served as Cloudflare serves it (`apps/site/test/e2e/serve.json`: a page's folder at its address with a slash),
+  in Playwright's Chromium (`apps/site/playwright.config.ts`). Only what a browser alone shows: a city opening on
   its map, the address read back after a reload, playback, the layout on a phone, a page that is not
   there. What a component or store does is a unit test. Each test takes `test` and `expect` from
-  `web/test/support/browser.utils.ts`, which answers the basemap with a stand-in style (no test waits on
+  `apps/site/test/support/browser.utils.ts`, which answers the basemap with a stand-in style (no test waits on
   the tile server) and fails a test on an error the page throws or logs, or a request outside the build.
   Elements are found as a visitor finds them: by role and name, never a class or a test id.
 - Coverage: `pnpm test-unit-coverage`, into `test-reports/coverage/`.

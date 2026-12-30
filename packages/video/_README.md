@@ -1,8 +1,8 @@
 # @raillineage/video
 
-A city's video page (`web`'s `/<city>/video/preview`, under `pnpm dev` only) recorded frame by frame
+A city's video page (the site's `/<city>/video/preview`, under `pnpm dev` only) recorded frame by frame
 into an MP4: from its setup page's Record button (`/<city>/video/`), or from the command. What a video shows is
-`web`'s (`features/video/`); this package only records a page, by its city and its address's query.
+the site's (`apps/site/src/features/video/`); this package only records a page, by its city and its address's query.
 And a video's thumbnail (`pnpm video:thumbnail`), the explorer photographed with its words over it;
 and a recording checked as YouTube streams it (`pnpm video:youtube-check`).
 
@@ -60,7 +60,7 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
   at twice it (`--scale 2`, Chrome's device pixels), so the video is 4K and shows the page as a Retina
   screen does, its text and lines as fine; `--scale 1` draws a pixel to a pixel, faster.
 - **Its rules, shared with the page.** `recording.constants.ts` and `recording.utils.ts` take nothing of
-  Node's, so `web`'s setup page reads them too: the defaults, the largest side, the longest a video runs
+  Node's, so the site's setup page reads them too: the defaults, the largest side, the longest a video runs
   (an hour, only a runaway's stop: a video ends itself, its length known only as it plays), where a
   city's video is (`videoPagePathOf`), and that a side is even (`isEvenSide`), as the video is encoded:
   the command and a request both refuse an odd one. What a page takes of the package at run time is only
@@ -129,7 +129,7 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 
 ## From the video page (`jobs/jobs.service.ts`, `RecordingJobs`)
 
-The video page's panel records through the dev server (`web/modules/videoRecorder.ts`, which only
+The video page's panel records through the dev server (`apps/site/modules/videoRecorder.ts`, which only
 carries requests here): `recorderAnswerOf` answers each, a web `Request` in and a `Response` out, so it
 holds whichever server Nuxt runs (an `h3` handler is given the event of the `h3` that server runs, which
 need not be the one it was written for). Each recording is the command run as a process of its own, as one would type

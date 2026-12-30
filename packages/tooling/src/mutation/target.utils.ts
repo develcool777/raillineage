@@ -24,11 +24,11 @@ export const optionsOf = (args: string[]): MutationOptions => {
 };
 
 /**
- * The code folder a path names: a package's `src/` or a folder in it, or `web/src/`'s.
+ * The code folder a path names: a package's `src/` or a folder in it, or an app's.
  *
- * @param path - From the repo root: `packages/parser`, `packages/map/src/steps`, `web/src/utils`.
+ * @param path - From the repo root: `packages/parser`, `packages/map/src/steps`, `apps/site/src/utils`.
  * @returns The folder, a package taken as its `src/`, without a leading `./` or a trailing `/`.
- * @throws If it is not in a package's or the web app's code.
+ * @throws If it is not in a package's or an app's code.
  */
 export const sourceDirOf = (path: string): string => {
   const dir = path
@@ -36,7 +36,7 @@ export const sourceDirOf = (path: string): string => {
     .filter(part => part !== '' && part !== '.')
     .join('/');
   if (/^packages\/[a-z-]+$/.test(dir)) return `${dir}/src`;
-  if (/^(packages\/[a-z-]+|web)\/src(\/|$)/.test(dir)) return dir;
+  if (/^(packages|apps)\/[a-z-]+\/src(\/|$)/.test(dir)) return dir;
   throw new Error(`No code in ${dir}: give a package or a folder in its src/, from the repo root, e.g. packages/map/src/steps.`);
 };
 
@@ -49,13 +49,13 @@ export const sourceDirOf = (path: string): string => {
 export const testDirOf = (dir: string): string => dir.replace(/\/src(\/|$)/, '/test/unit$1');
 
 /**
- * The files of a folder Stryker breaks: in the web app only the plain helpers, as its components are
+ * The files of a folder Stryker breaks: in an app only the plain helpers, as its components are
  * checked in the browser.
  *
  * @param dir - The folder.
  * @returns Its files, as a glob.
  */
-const mutatedFilesOf = (dir: string): string => (dir.startsWith('web/') ? `${dir}/**/*.utils.ts` : `${dir}/**/*.ts`);
+const mutatedFilesOf = (dir: string): string => (dir.startsWith('apps/') ? `${dir}/**/*.utils.ts` : `${dir}/**/*.ts`);
 
 /**
  * What a run mutates, which tests it runs, and where it writes: one report and one cache per target,

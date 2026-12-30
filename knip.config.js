@@ -21,7 +21,7 @@ export default {
       // Not imported: Nuxt UI's Vite plugin finds the icons its tests bundle by their package.
       ignoreDependencies: ['@iconify-json/lucide'],
     },
-    web: {
+    'apps/site': {
       entry: ['src/pages/**/*.vue', TESTS],
       project: ['src/**/*.{ts,vue,css}', 'test/**/*.ts'],
       // Neither is imported: Nuxt Icon finds the icons by their package, and `nuxt typecheck` runs vue-tsc.

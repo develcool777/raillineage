@@ -41,7 +41,7 @@ export const idsConfig = [
     rules: { 'house/served-files': 'off' },
   },
   {
-    files: ['packages/*/src/**/*.{ts,vue}', 'web/src/**/*.{ts,vue}'],
+    files: ['packages/*/src/**/*.{ts,vue}', 'apps/*/src/**/*.{ts,vue}'],
     plugins: { house },
     rules: { 'house/test-helpers': ['error', { patterns: [TEST_HELPERS] }] },
   },

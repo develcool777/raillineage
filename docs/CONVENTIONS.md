@@ -12,7 +12,7 @@ parts, is [ARCHITECTURE.md](../ARCHITECTURE.md); how a test is written, [TESTING
 - **Arrow functions only.** `const name = (…): Type => …`; no `function`, declaration or expression
   (`func-style`, `no-restricted-syntax`).
 - **A store is a setup store, laid out as `dataroom-ui`'s**: `defineStore(STORE_IDS.NAME, () => …)`, its
-  id in `STORE_IDS` (`web/src/constants/store.constants.ts`, where a test finds every store's); inside,
+  id in `STORE_IDS` (`apps/site/src/constants/store.constants.ts`, where a test finds every store's); inside,
   in this order, each under its heading comment: `// ---- State`, its refs; `// ---- Getters`, its
   computed; `// ---- Actions`, named in capitals (`OPEN`, `SET_PLAYER`, `RESET` where it needs one), so a
   call reads as one wherever it is made; then what it returns, in the same order, all its state among
@@ -56,8 +56,8 @@ parts, is [ARCHITECTURE.md](../ARCHITECTURE.md); how a test is written, [TESTING
   `switch` over a union names each member or says `default` and why
   (`switch-exhaustiveness-check`): a new kind of step or overlay cannot slip past one. The compiler
   refuses what is never read or never returned (`tsconfig.base.json`: `noUnusedLocals`,
-  `noUnusedParameters`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noImplicitOverride`; web's
-  too). A global type a library leans on is loaded where it is used (`map`'s `geojson`): left
+  `noUnusedParameters`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noImplicitOverride`; the
+  site's too). A global type a library leans on is loaded where it is used (`map`'s `geojson`): left
   out, `skipLibCheck` turns it to `any` and says nothing.
 - **A condition is a boolean** (`strict-boolean-expressions`), or a value whose truth cannot mislead:
   an object, a string, or one that may be missing (an id, a date, a name, a flag; never `''`). A
@@ -96,7 +96,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   `{ plan?: string }` takes no `plan: undefined`; pass it on as `...(plan && { plan })`, and leave a
   key out with `const { plans: _plans, ...rest } = network`. Where `undefined` does mean "not given",
   the type says so (`MapPropsUpdate`, the props `TransitMap.update` takes), and the code drops it,
-  never spreads it over a default. Zod's `.exactOptional()` reads the files so. Web leaves this off: a
+  never spreads it over a default. Zod's `.exactOptional()` reads the files so. The site leaves this off: a
   template passes `undefined` to an optional prop to mean it is not given, as Vue and Nuxt UI read it.
   Core keeps it on, its components' templates too: a prop a parent may give `undefined` says so
   (`width?: string | undefined`), and one passed on to a helper is spread in only when given.
@@ -170,7 +170,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   (`formatShare`), a length of track, an area, a walk, a network's size, what a plan adds (`sizes.utils`: `formatKm`,
   `formatArea`, `formatWalk`, `formatStats`, `formatPlanFacts`), a time in minutes (`formatMinutes`), a decade
   (`decadeSaid`), a line's names (`lineNamesSaid`) and the reach's and coverage's bands (`reachBandSaid`,
-  `coverageBandSaid`), each written once, the same on every page. `web` never writes a value with its unit after it
+  `coverageBandSaid`), each written once, the same on every page. An app never writes a value with its unit after it
   (`house/measures-by-core`: `${km} km`, `{{ minutes }} min`); a number that rolls is a component, its unit after it.
 
 ## Folders and files
@@ -179,7 +179,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   files named for what they are, not the folder again (`overlay/route.service.ts`, `RouteLayer`),
   but for the folder's main class and its one shared types, constants or utils file, which take
   its name (`engine/engine.service.ts`, `overlay/overlay.utils.ts`). Classes keep their full names.
-- **The web app** follows the investors site's layout, in `web/src/`:
+- **The site** follows the investors site's layout, in `apps/site/src/`:
 
   ```text
   pages/  css/            routes, styles
@@ -205,7 +205,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   features/<name>/        one product surface each: explorer (a city's map), landing (the city list),
                           overview (a city's network on one page to read, set as a long read, `/<city>/overview/`: its
                           story where one is written, its lines, every change and its plans, worked out as the site is built by the
-                          build's own server, `web/server/api/overviews/`, which nothing serves once
+                          build's own server, `apps/site/server/api/overviews/`, which nothing serves once
                           published), seo, video (a city's history as a video, to record, a script of beats worked
                           out up front, `videoScriptOf`: its title, the history to today, the whole
                           network flat, its numbers on `insights/` panels round it, its coverage drawn,
@@ -229,7 +229,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   ```
 
   Components are used by tag, never imported (`nuxt.config.ts` scans every `components/` under
-  `features/`, and `web/modules/core.ts` core's); anything else in a feature is imported by its path
+  `features/`, and `apps/site/modules/core.ts` core's); anything else in a feature is imported by its path
   (`~/features/explorer/time/timeline.utils`), so what one feature or part takes from another can be
   searched for. Something one surface uses goes in its feature; it moves to the top when a second needs it,
   and to `core` when the studio shows it too. Core's components are written for Nuxt and plain Vite alike:
@@ -257,5 +257,5 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
 - **A Tailwind class is its token** (`better-tailwindcss/enforce-canonical-classes`,
   `enforce-shorthand-classes`, `eslint/tailwind.config.js`): `w-5.5`, not `w-[22px]`; `size-full`, not
   `w-full h-full`; read against the theme, core's in `packages/core/src/theme/theme.css` and the site's in
-  `web/src/css/main.css` on it, Nuxt UI's included. `pnpm eslint-fix`
+  `apps/site/src/css/main.css` on it, Nuxt UI's included. `pnpm eslint-fix`
   rewrites them.
