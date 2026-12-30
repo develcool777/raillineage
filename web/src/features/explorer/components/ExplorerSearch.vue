@@ -25,11 +25,11 @@
 
 <script setup lang="ts">
   import { counted } from '@raillineage/core/counts.utils';
+  import { lineColor } from '@raillineage/core/theme.utils';
   import type { LineInfo } from '@raillineage/engine/facts.types';
   import type { LineId, StationId } from '@raillineage/parser/network.types';
+  import { LISTED_CITIES } from 'virtual:cities';
   import { computed, ref } from 'vue';
-  import { CITIES } from '~/constants/city.constants';
-  import { lineColor } from '~/utils/format.utils';
   import type { NamedSummary } from '~/utils/stationNames.types';
 
   const props = defineProps<{
@@ -75,11 +75,11 @@
     {
       id: 'cities',
       label: 'Cities',
-      items: CITIES.filter(entry => entry.value !== props.city).map(entry => ({
-        label: entry.label,
+      items: LISTED_CITIES.filter(listed => listed.id !== props.city).map(listed => ({
+        label: listed.name,
         otherNames: [],
-        meta: entry.country,
-        onSelect: () => emit('city', entry.value),
+        meta: listed.country,
+        onSelect: () => emit('city', listed.id),
       })),
     },
   ]);

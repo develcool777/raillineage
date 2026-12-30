@@ -64,7 +64,7 @@ its share of the words, so the last lands as the voice does (`planFiguresOf`); t
 a summary to read, nothing moving but the camera's drift (`END_HOLD_MS`), its own time at the least
 (`sceneMsOf`), so the outro is never talked over.
 
-Numbers roll on the app's reels, and there is one clock: a recorder replaces `performance.now` and
+Numbers roll on `core`'s reels, and there is one clock: a recorder replaces `performance.now` and
 `requestAnimationFrame`, and the store's frames and `CountingValues` both read them. The history's own
 clock is `core`'s (`clockMoved`), moved on by each of the store's frames through the map's schedule at the
 beat's speed, never held for tiles, as a recorder waits for each frame to draw; each scene starts it where
@@ -94,13 +94,13 @@ the panel mounts, long before it shows.
 | `insights/insights.utils.ts` | The panels' numbers, asked of the network, and how each panel comes in                                                                               |
 | `sound/sound.utils.ts`       | The score: which sounds a scene and a change make, a melody's note on a line's instrument, when one is heard again; `sound.constants.ts` their tones |
 | `voice/voice.utils.ts`       | What the video says, over the plan and its end card: when each sentence is said, and how fast the plan plays for all of them                         |
-| `insights/components/`       | The panels, a column each side; their charts are the app's own (`components/ui/`), as the explorer's                                                 |
+| `insights/components/`       | The panels, a column each side; their charts are `core`'s (`@raillineage/core`'s `charts/`), as the explorer's                                       |
 | `record/`                    | The setup page's (`/<city>/video/`): its preview framed, every setting, Record and how the recording goes                                            |
 
 Two pages, under `pnpm dev` only (the site built leaves them out, `nuxt.config.ts`): the video,
 `/<city>/video/preview`, which a recorder records and starts itself, and which, watched, plays as soon as
 it is ready; and its setup, `/<city>/video/` (`record/components/VideoRecordSetup.vue`), which frames it
-at the size it records at, scaled to fit; its city is picked in the header (`CitySelect`). What a video
+at the size it records at, scaled to fit; its city is picked in the header (`CitySelect`, `core`'s). What a video
 shows, its plan, view and speed (`VideoAsked`), is both pages' address, read by `videoAskedOf` and
 written by `videoQueryOf` (`videoAddressOf`, `videoSetupAddressOf`), all in `video.utils.ts`: set up, the
 frame opens the video afresh. Record asks the dev server to record it (`record.store.ts`), which

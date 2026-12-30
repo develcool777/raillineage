@@ -10,13 +10,13 @@ const KYIV = citySummaryOf('kyiv');
 
 describe('CityCard', () => {
   test('links to the city at its address, with the slash the site publishes it at', async () => {
-    await renderInApp(CityCard, { city: 'kyiv', summary: KYIV });
+    await renderInApp(CityCard, { city: KYIV });
 
     expect(screen.getByRole('link', { name: 'Kyiv' }).getAttribute('href')).toBe('/kyiv/');
   });
 
   test('links to its overview too, the link naming the city, and says where each way in goes', async () => {
-    await renderInApp(CityCard, { city: 'kyiv', summary: KYIV });
+    await renderInApp(CityCard, { city: KYIV });
 
     const overview = screen.getByRole('link', { name: 'Kyiv metro overview: history, lines and plans' });
     expect(overview.getAttribute('href')).toBe('/kyiv/overview/');
@@ -26,7 +26,7 @@ describe('CityCard', () => {
   });
 
   test('says what the city has: its networks, a history to play, its plans, lines and stations', async () => {
-    await renderInApp(CityCard, { city: 'kyiv', summary: KYIV });
+    await renderInApp(CityCard, { city: KYIV });
 
     expect(screen.getByText(KYIV.networks.join(' · '))).toBeTruthy();
     expect(screen.getByText('History to play')).toBeTruthy();
@@ -35,7 +35,7 @@ describe('CityCard', () => {
   });
 
   test('says a city never built is so, with no history', async () => {
-    await renderInApp(CityCard, { city: 'kyiv', summary: { ...KYIV, planOnly: true, plans: 0 } });
+    await renderInApp(CityCard, { city: { ...KYIV, planOnly: true, plans: 0 } });
 
     expect(screen.getByText('Never built')).toBeTruthy();
     expect(screen.getByText('Open its plans')).toBeTruthy();
@@ -45,13 +45,13 @@ describe('CityCard', () => {
 
   // A picture for each theme, the one not shown hidden: lazy, so the hidden one is never fetched.
   test('loads its pictures as they come into view', async () => {
-    await renderInApp(CityCard, { city: 'kyiv', summary: KYIV });
+    await renderInApp(CityCard, { city: KYIV });
 
     expect(screen.getAllByRole('img', { name: 'Map of the Kyiv network' }).map(image => image.getAttribute('loading'))).toEqual(['lazy', 'lazy']);
   });
 
   test('fetches the pictures of one of the first cards with the page, each for the theme the system prefers', async () => {
-    await renderInApp(CityCard, { city: 'kyiv', summary: KYIV, preload: true });
+    await renderInApp(CityCard, { city: KYIV, preload: true });
 
     // The page's head is written after the render.
     const preloads = await waitFor(() => {

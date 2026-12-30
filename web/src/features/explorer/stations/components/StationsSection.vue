@@ -33,13 +33,13 @@
 </template>
 
 <script setup lang="ts">
+  import { lineColor } from '@raillineage/core/theme.utils';
   import type { StationId } from '@raillineage/parser/network.types';
   import { computed, ref } from 'vue';
   import { PANEL_SEARCH_HEIGHT } from '~/features/explorer/panel/panel.constants';
   import { LETTER_HEADING_ESTIMATE, STATION_ROW_ESTIMATE } from '~/features/explorer/stations/station.constants';
   import type { StationGroup, StationRow } from '~/features/explorer/stations/station.types';
   import { findStations, stationRows, stationsByLetter } from '~/features/explorer/stations/station.utils';
-  import { lineColor } from '~/utils/format.utils';
   import type { NamedSummary } from '~/utils/stationNames.types';
 
   const props = defineProps<{

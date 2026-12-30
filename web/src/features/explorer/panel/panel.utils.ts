@@ -1,13 +1,13 @@
 import { counted } from '@raillineage/core/counts.utils';
 import { formatDay } from '@raillineage/core/dates.utils';
+import { planStatusSaid } from '@raillineage/core/plans.utils';
 import { formatKm, formatPlanFacts } from '@raillineage/core/sizes.utils';
+import { lineColor } from '@raillineage/core/theme.utils';
 import type { LineDetails, Names, PlanInfo, StationInfo } from '@raillineage/engine/facts.types';
 import { yearOf } from '@raillineage/utils/date.utils';
-import { PLAN_STATUSES } from '~/constants/plan.constants';
 import { SECTIONS } from '~/features/explorer/explorer.constants';
 import type { Section, SectionEntry } from '~/features/explorer/explorer.types';
 import type { MarksInput, PanelTopContent, PlanLegend, PlanSummary, SectionTopInput } from '~/features/explorer/panel/panel.types';
-import { lineColor } from '~/utils/format.utils';
 
 /**
  * The top of a station's view: its names; under them, the year its first line called there; its
@@ -132,7 +132,7 @@ export const marksOf = (input: MarksInput): Partial<Record<Section, string>> => 
  * @returns What the time control says of it, or nothing for none.
  */
 export const planSummaryOf = (plan: PlanInfo | undefined): PlanSummary | undefined =>
-  plan ? { name: plan.name, status: PLAN_STATUSES[plan.status].label, facts: formatPlanFacts(plan.facts) } : undefined;
+  plan ? { name: plan.name, status: planStatusSaid(plan.status), facts: formatPlanFacts(plan.facts) } : undefined;
 
 /**
  * The legend for a plan's dashed track, while the map shows the plan and is not playing: the plan's

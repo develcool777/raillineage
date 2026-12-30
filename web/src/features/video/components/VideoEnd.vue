@@ -17,8 +17,8 @@
 
 <script setup lang="ts">
   import { pluralOf } from '@raillineage/core/counts.utils';
+  import { countOf } from '@raillineage/core/reels.utils';
   import type { NetworkStats } from '@raillineage/engine/facts.types';
-  import { countOf } from '~/utils/count.utils';
 
   defineProps<{
     /** The city's name. */

@@ -1,28 +1,14 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { listedCities, readCity } from '@raillineage/parser/stored.utils';
+import { LISTED_CITIES } from 'virtual:cities';
 import { describe, expect, test } from 'vitest';
-import { CITIES } from '~/constants/city.constants';
-import { citiesByCountry, cityMenu, cityNameOf, citySummaryOf, fetchAskedBoundary, isCity, overviewPathOf } from '~/utils/city.utils';
+import { cityNameOf, citySummaryOf, fetchAskedBoundary, isCity, overviewPathOf } from '~/utils/city.utils';
 
 describe('CityUtils', () => {
   describe('isCity', () => {
     test('takes a city with a dataset, and nothing else', () => {
       expect(isCity('kyiv')).toBe(true);
       expect([isCity('atlantis'), isCity(''), isCity(undefined), isCity(['kyiv'])]).toEqual([false, false, false, false]);
-    });
-  });
-
-  describe('citiesByCountry', () => {
-    test('groups every city under its country, in menu order', () => {
-      const groups = citiesByCountry();
-      expect(groups.map(group => group.country)).toEqual(['United Kingdom', 'Ukraine', 'Czechia', 'Hungary', 'Latvia', 'Poland', 'Portugal', 'Slovakia']);
-      expect(groups.flatMap(group => group.cities.map(city => city.value))).toContain('kyiv');
-    });
-  });
-
-  describe('cityMenu', () => {
-    test('heads each group with its country', () => {
-      expect(cityMenu()[1]![0]).toEqual({ type: 'label', label: 'Ukraine' });
     });
   });
 
@@ -46,7 +32,7 @@ describe('CityUtils', () => {
 
     test("sums up each city the site lists as its network does today, never as stored: the parser's list, in its order", () => {
       const listed = listedCities();
-      expect(CITIES.map(city => city.value)).toEqual(listed.map(city => city.id));
+      expect(LISTED_CITIES.map(city => city.id)).toEqual(listed.map(city => city.id));
       expect(listed.map(city => citySummaryOf(city.id))).toEqual(listed.map(city => ({ id: city.id, ...NetworkFacts.create(readCity(city)).summary() })));
     });
 

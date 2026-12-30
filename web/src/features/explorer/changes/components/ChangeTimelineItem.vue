@@ -26,6 +26,7 @@
   import { tv } from '@nuxt/ui/utils/tv';
   import type { NamedChange } from '@raillineage/core/changes.types';
   import { changeHeadingOf, changeSubjectOf } from '@raillineage/core/changes.utils';
+  import { lineColor } from '@raillineage/core/theme.utils';
   import { yearOf } from '@raillineage/utils/date.utils';
   import { computed } from 'vue';
   import theme from '#build/ui/timeline';
@@ -33,7 +34,6 @@
   import { TIMELINE_GAP, TIMELINE_SIZE } from '~/features/explorer/changes/changes.constants';
   import type { ChangeState } from '~/features/explorer/changes/changes.types';
   import { changeMarkOf } from '~/utils/changes.utils';
-  import { lineColor } from '~/utils/format.utils';
 
   defineProps<{
     /** The change: its date, what happened, to what, and its line. */

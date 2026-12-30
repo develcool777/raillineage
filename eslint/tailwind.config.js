@@ -10,16 +10,25 @@ import betterTailwindcss from 'eslint-plugin-better-tailwindcss';
  * leading-relaxed` as `text-sm/relaxed`, which sets the line height without the `--tw-leading` that
  * `leading-relaxed` sets, and a child with a `text-*` of its own inherits that.
  */
+const RULES = {
+  'better-tailwindcss/enforce-canonical-classes': ['error', { collapse: false }],
+  'better-tailwindcss/enforce-shorthand-classes': 'error',
+};
+
 export const tailwindConfig = [
+  // Each against its own theme, from its CSS entry, found from its folder, against the root ESLint runs at:
+  // the site's (web's), and core's components' (the theme both apps share). Not found, the plugin turns its
+  // rules off with only a warning, so each is looked for where it is.
   {
     files: ['web/src/**/*.{ts,vue}'],
     plugins: { 'better-tailwindcss': betterTailwindcss },
-    // Tailwind is web's, and the theme its CSS entry's: found from web/, against the root ESLint runs at.
-    // Not found, the plugin turns its rules off with only a warning, so it is looked for where it is.
     settings: { 'better-tailwindcss': { cwd: 'web', entryPoint: 'src/css/main.css', rootFontSize: 16 } },
-    rules: {
-      'better-tailwindcss/enforce-canonical-classes': ['error', { collapse: false }],
-      'better-tailwindcss/enforce-shorthand-classes': 'error',
-    },
+    rules: RULES,
+  },
+  {
+    files: ['packages/core/src/**/*.{ts,vue}'],
+    plugins: { 'better-tailwindcss': betterTailwindcss },
+    settings: { 'better-tailwindcss': { cwd: 'packages/core', entryPoint: 'src/theme/theme.css', rootFontSize: 16 } },
+    rules: RULES,
   },
 ];

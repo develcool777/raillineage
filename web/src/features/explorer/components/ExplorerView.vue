@@ -5,6 +5,7 @@
         <CitySelect
           :open="dialog === 'cities'"
           :city
+          :cities="LISTED_CITIES"
           @update:open="$event ? store.OPEN_DIALOG('cities') : store.CLOSE_DIALOG('cities')"
           @city="emit('city', $event)" />
       </template>
@@ -243,6 +244,7 @@
   import type { City } from '@raillineage/parser/city.types';
   import { servedAddressOf } from '@raillineage/parser/served.utils';
   import { storeToRefs } from 'pinia';
+  import { LISTED_CITIES } from 'virtual:cities';
   import { useTemplateRef } from 'vue';
   import { useRoute, useRouter, useRuntimeConfig } from '#imports';
   import { useExplorerAddress } from '~/features/explorer/address/address.composable';

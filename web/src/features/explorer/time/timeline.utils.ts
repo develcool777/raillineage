@@ -1,12 +1,12 @@
 import type { NamedChange } from '@raillineage/core/changes.types';
 import { changeHeadingOf } from '@raillineage/core/changes.utils';
+import { lineColor } from '@raillineage/core/theme.utils';
 import type { Moment } from '@raillineage/engine/facts.types';
 import { dayOf, yearOf } from '@raillineage/utils/date.utils';
 import { clamp } from '@raillineage/utils/number.utils';
 import { PLAN_SHARE, MAX_TICK_LEVEL, TIMELINE_LABEL_YEARS } from '~/features/explorer/time/time.constants';
 import type { TimelineLabel, TimelineScale, TimelineTick } from '~/features/explorer/time/timeline.types';
 import { changeMarkOf } from '~/utils/changes.utils';
-import { lineColor } from '~/utils/format.utils';
 
 /**
  * The share of the width the dates take: all of it, or what the plan zone leaves.

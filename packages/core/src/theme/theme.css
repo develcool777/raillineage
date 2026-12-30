@@ -1,0 +1,55 @@
+/* The theme both apps share: Tailwind and Nuxt UI, the brand's colours and type, its corners, the page's
+   colour scheme and the hand over what can be clicked. An app imports it before its own styles. */
+@import 'tailwindcss';
+@import '@nuxt/ui';
+
+/* Core's components are an app's own, wherever the app is: their classes are made too. */
+@source '..';
+
+/* The page's colour scheme follows its theme, so a line's `light-dark()` colour (`lineColor`) shows the theme's. */
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+  }
+}
+
+/* Tailwind 4 leaves buttons with the default cursor, as browsers do: anything clickable shows the hand. */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled),
+  [role='tab']:not(:disabled),
+  [role='option']:not([aria-disabled='true']),
+  [role='menuitem']:not([aria-disabled='true']),
+  [role='checkbox']:not(:disabled),
+  [role='switch']:not(:disabled),
+  label[for],
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* The type, and the brand green as a palette: Nuxt UI's `primary` (`THEME`), the green ui.nuxt.com itself uses. */
+@theme static {
+  --font-sans: 'Inter', system-ui, sans-serif;
+
+  --color-brand-50: #effdf5;
+  --color-brand-100: #d9fbe8;
+  --color-brand-200: #b3f5d1;
+  --color-brand-300: #75edae;
+  --color-brand-400: #00dc82;
+  --color-brand-500: #00c16a;
+  --color-brand-600: #00a155;
+  --color-brand-700: #007f45;
+  --color-brand-800: #016538;
+  --color-brand-900: #0a5331;
+  --color-brand-950: #052e16;
+}
+
+/* Corners a little rounder than Nuxt UI's own. */
+:root {
+  --ui-radius: 0.5rem;
+}

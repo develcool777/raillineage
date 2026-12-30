@@ -31,9 +31,12 @@ packages/map/
   test/bench/               a frame of the largest city kept, timed (`pnpm test-bench`)
 packages/core/
   test/unit/                mirrors src/, as engine's: wording/changes.utils.test.ts says each kind of change of
-                            the tiny network's facts; clock/clock.utils.test.ts plays the clock on the map's own schedule
+                            the tiny network's facts; clock/clock.utils.test.ts plays the clock on the map's own
+                            schedule; <subject>/components/<Component>.spec.ts renders a component in plain Vue
+                            (`vitest.config.ts`: Vue's plugin and Nuxt UI's, its icons bundled)
   test/support/             factories/change.utils.ts, a change said (`changeAt`), web's tests' too
-                            (`@raillineage/core/testing/change`)
+                            (`@raillineage/core/testing/change`); component.utils.ts, a component rendered
+                            in `<UApp>` on Nuxt UI's Vue plugin (`renderInApp`)
 packages/tooling/
   test/unit/lint/           mirrors src/lint/: each house rule's own cases (RuleTester)
   test/unit/data/<feature>/ mirrors src/data/<feature>/: boundary/, preview/ (a command each), and
@@ -63,6 +66,12 @@ web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, 
   what it uses by tag, Nuxt UI's and the app's own, as on the page. `renderInApp`
   (`web/test/support/component.utils.ts`) puts it in `<UApp>`, whose providers Nuxt UI's tooltips and
   overlays need, and gives it its props and its listeners (`onShow` for `show`), each a `vi.fn()` to check.
+  Core's (`packages/core/test/unit/**/components/<Component>.spec.ts`) render in plain Vue, as the studio
+  will show them: each imports what it uses, and core's `renderInApp` installs Nuxt UI's Vue plugin, so
+  its icons come from the bundle, never fetched. happy-dom drops a `light-dark()` colour, so a spec checks
+  what a component says and the colour it names (`stroke="var(--ts-chart-1)"`), never one worked out. It
+  lays nothing out, so an element is 0 by 0, but an SVG's `getScreenCTM()` is the identity: a pointer at
+  a client x and y reaches a chart at that x and y of its `viewBox`, as a spec of its readout points it.
   Its props are what the explorer gives it, read from the stores opened on a test network
   (`openExplorer`) or from the network's facts, never written by hand. It is found and driven as a
   visitor would, by role and name (`@testing-library/vue`, `user-event`): what it shows, and what it

@@ -1,8 +1,8 @@
+import type { ListedCity } from '@raillineage/core/cities.types';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { DATA_FOLDER, listedCities, readCity } from '@raillineage/parser/stored.utils';
 import { addTypeTemplate, addVitePlugin, defineNuxtModule } from 'nuxt/kit';
 import type { Plugin } from 'vite';
-import type { ListedCity } from '../src/constants/city.types';
 
 /** What the site's pages import their list of cities from. */
 const LIST_MODULE = 'virtual:cities';
@@ -56,7 +56,7 @@ export default defineNuxtModule({
       getContents: () =>
         [
           `declare module '${LIST_MODULE}' {`,
-          "  import type { ListedCity } from '~/constants/city.types';",
+          "  import type { ListedCity } from '@raillineage/core/cities.types';",
           "  /** Every city the site lists, in the menu's order, its network summed up as the site was built. */",
           '  export const LISTED_CITIES: ListedCity[];',
           '}',

@@ -5,7 +5,7 @@
     <SiteHeader>
       <!-- The city, after the logo, as the explorer has it: its menu sets up another's video. -->
       <template #context>
-        <CitySelect v-model:open="pickingCity" :city @city="openCity" />
+        <CitySelect v-model:open="pickingCity" :city :cities="LISTED_CITIES" @city="openCity" />
       </template>
     </SiteHeader>
     <UMain class="flex-1 pb-16">
@@ -22,6 +22,7 @@
 
 <script setup lang="ts">
   import { NetworkFacts } from '@raillineage/engine/facts.service';
+  import { LISTED_CITIES } from 'virtual:cities';
   import { computed, ref } from 'vue';
   import { definePageMeta, navigateTo, useRoute } from '#imports';
   import { videoAskedOf, videoSetupAddressOf } from '~/features/video/video.utils';

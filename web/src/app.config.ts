@@ -1,21 +1,9 @@
-/** A dropdown's chosen item: its row faintly tinted, a short bar down its left edge (the row's `before` is its hover). */
-const SELECTED_ITEM =
-  "data-[state=checked]:before:bg-primary/5 data-[state=checked]:after:absolute data-[state=checked]:after:inset-y-1.5 data-[state=checked]:after:left-0 data-[state=checked]:after:w-1 data-[state=checked]:after:rounded-full data-[state=checked]:after:bg-primary data-[state=checked]:after:content-['']";
+import { THEME } from '@raillineage/core/theme.constants';
 
+// The theme both apps share (core's: the brand's colours, tabs, a dropdown's chosen item), and the site's own pages' looks.
 export default defineAppConfig({
   ui: {
-    colors: {
-      primary: 'brand',
-      neutral: 'neutral',
-    },
-    // A choice of a few, side by side (Fastest | Fewer changes): small, the picked one a light pill on a muted track.
-    tabs: {
-      defaultVariants: { color: 'neutral', size: 'sm' },
-      // The picked one stands out of its track in either theme: white on grey, lighter grey on dark.
-      compoundVariants: [
-        { color: 'neutral', variant: 'pill', class: { indicator: 'bg-default dark:bg-accented', trigger: 'data-[state=active]:text-highlighted' } },
-      ],
-    },
+    ...THEME,
     // A card picked whole (a plan): the hand over all of it, not only its dot.
     radioGroup: {
       variants: { variant: { card: { item: 'cursor-pointer' } } },
@@ -44,13 +32,6 @@ export default defineAppConfig({
     },
     commandPalette: {
       slots: { item: 'items-center' },
-    },
-    // The choice made in a dropdown, as dataroom-ui marks it: a faint tint and a bar at its left edge, no tick.
-    select: {
-      slots: { item: SELECTED_ITEM, itemTrailingIcon: 'hidden' },
-    },
-    selectMenu: {
-      slots: { item: SELECTED_ITEM, itemTrailingIcon: 'hidden' },
     },
     // Nothing to show yet (no station picked, no match): plain on the panel, small.
     empty: {

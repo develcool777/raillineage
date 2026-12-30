@@ -31,7 +31,7 @@ export const filesConfig = [
   // convention says: a file's doc comments are what a reader has to get through. A test is exempt: it
   // lists cases, one after another, and a long list of them reads no harder than a short one.
   {
-    files: ['packages/*/src/**/*.ts', 'web/src/**/*.{ts,vue}'],
+    files: ['packages/*/src/**/*.{ts,vue}', 'web/src/**/*.{ts,vue}'],
     rules: { 'max-lines': ['error', { max: 500, skipBlankLines: false, skipComments: false }] },
   },
   {
@@ -75,7 +75,7 @@ export const filesConfig = [
   },
   // A component's spec takes the component's name, in place of a test's (the later block wins).
   {
-    files: ['web/test/unit/**/components/*.spec.ts'],
+    files: ['packages/core/test/unit/**/components/*.spec.ts', 'web/test/unit/**/components/*.spec.ts'],
     plugins: { 'check-file': checkFile },
     rules: { 'check-file/filename-naming-convention': ['error', { '**/*.ts': COMPONENT_SPEC }] },
   },
@@ -94,7 +94,7 @@ export const filesConfig = [
     rules: { 'check-file/filename-naming-convention': ['error', { '**/*.ts': SCRIPT_FILE }] },
   },
   {
-    files: ['web/src/**/components/**/*.vue'],
+    files: ['packages/core/src/**/components/**/*.vue', 'web/src/**/components/**/*.vue'],
     plugins: { 'check-file': checkFile },
     rules: { 'check-file/filename-naming-convention': ['error', { '**/*.vue': 'PASCAL_CASE' }] },
   },
@@ -111,7 +111,7 @@ export const filesConfig = [
   // any network, in their code, comments and tests. The engine's city tests are the one place a city is named:
   // each city's own facts, read from inside the engine.
   {
-    files: ['packages/{utils,parser,engine,map,core}/**/*.ts'],
+    files: ['packages/{utils,parser,engine,map,core}/**/*.{ts,vue}'],
     ignores: ['packages/engine/test/cities/**'],
     plugins: { house },
     rules: { 'house/unnamed-cities': ['error', { names: CITY_NAMES }] },

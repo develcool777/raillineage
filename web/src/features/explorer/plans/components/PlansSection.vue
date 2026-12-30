@@ -12,7 +12,7 @@
     <template #label="{ item }">
       <span class="flex items-start justify-between gap-2">
         <NameLabel :names="item" class="text-highlighted text-sm leading-5 font-bold" />
-        <UBadge v-if="item.status" :color="PLAN_STATUSES[item.status].color" :label="PLAN_STATUSES[item.status].label" />
+        <UBadge v-if="item.status" :color="PLAN_STATUS_COLORS[item.status]" :label="planStatusSaid(item.status)" />
       </span>
     </template>
     <template #description="{ item }">
@@ -33,12 +33,13 @@
 </template>
 
 <script setup lang="ts">
+  import { planStatusSaid } from '@raillineage/core/plans.utils';
   import { formatPlanFacts } from '@raillineage/core/sizes.utils';
+  import { lineColor } from '@raillineage/core/theme.utils';
   import type { PlanInfo } from '@raillineage/engine/facts.types';
   import type { PlanId } from '@raillineage/parser/network.types';
   import { computed } from 'vue';
-  import { PLAN_STATUSES } from '~/constants/plan.constants';
-  import { lineColor } from '~/utils/format.utils';
+  import { PLAN_STATUS_COLORS } from '~/constants/plan.constants';
 
   const props = defineProps<{
     /** The city's plans, each with what it would add. */

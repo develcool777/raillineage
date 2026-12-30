@@ -105,13 +105,13 @@
 
 <script setup lang="ts">
   import { formatMinutes } from '@raillineage/core/durations.utils';
+  import { lineColor } from '@raillineage/core/theme.utils';
   import type { RouteInfo } from '@raillineage/engine/facts.types';
   import type { StationId } from '@raillineage/parser/network.types';
   import { computed } from 'vue';
   import { ROUTE_ENDS } from '~/features/explorer/route/route.constants';
   import { routeDifference, routeStrengths, routeSummary, routeVia } from '~/features/explorer/route/route.utils';
   import type { RouteEnds, RouteStops } from '~/features/explorer/tools.types';
-  import { lineColor } from '~/utils/format.utils';
   import type { NamedSummary, StationNamer } from '~/utils/stationNames.types';
 
   const props = defineProps<{

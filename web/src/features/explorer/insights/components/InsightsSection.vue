@@ -60,13 +60,13 @@
 </template>
 
 <script setup lang="ts">
+  import { growthSeries } from '@raillineage/core/growth.utils';
   import { lineNamesSaid } from '@raillineage/core/lines.utils';
   import { formatKm } from '@raillineage/core/sizes.utils';
+  import { lineColor } from '@raillineage/core/theme.utils';
   import type { NetworkGrowth, NetworkRecords, NetworkStats } from '@raillineage/engine/facts.types';
   import type { LineId, StationId } from '@raillineage/parser/network.types';
   import { computed, ref } from 'vue';
-  import { lineColor } from '~/utils/format.utils';
-  import { growthSeries } from '~/utils/growth.utils';
   import type { StationNamer } from '~/utils/stationNames.types';
 
   const props = defineProps<{

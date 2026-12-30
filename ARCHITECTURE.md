@@ -15,7 +15,7 @@ moves what it settles into this file; until a step lands, this file describes th
 | `parser`  | **The format and its door**: the files' types, their checks, where each is kept                                                                                                        | utils                                         |
 | `engine`  | **The facts**: the network through time, and every number and answer about it                                                                                                          | utils, parser                                 |
 | `map`     | **Drawing**: a network on a map at the time it is given, and the schedule its history plays on                                                                                         | utils, engine, parser, MapLibre               |
-| `core`    | **What both apps are built on**: so far, the wording (which name leads, a line's names, the changes, the map's sentences, the bands, counts, sizes, dates and durations) and the clock | utils, parser, engine, map                    |
+| `core`    | **What both apps are built on**: the Vue they share (its components, the theme), the wording (which name leads, a line's names, the changes, sizes, dates and durations) and the clock | utils, parser, engine, map, Vue, Nuxt UI      |
 | `web`     | **The app**: what is open, the layout, how its pages present the facts                                                                                                                 | all but tooling                               |
 | `video`   | **Videos of the app**: a page of it recorded frame by frame, as an MP4                                                                                                                 | utils, parser, engine (a thumbnail's framing) |
 | `tooling` | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                                                                        | utils, parser, engine, map (its commands)     |
@@ -44,9 +44,9 @@ names every package of the workspace, by its folder, or the lint does not start.
   stands (`MapProps.time`), however it got there, and it never moves it. The words it draws are the app's
   (`MapProps.text`): it names a station by its names as the facts answer them, and says what a station is, a
   closed stretch's pill, a station's card and a reach's times in the text's sentences, of the facts it has.
-- **`core` says what both apps write, and takes nothing of Nuxt.** So far, which of a station's, a line's or a
-  plan's names leads (`namesLed`, for the lead each page gives, `NameLead`); each change in the history, said
-  of the facts the engine gives (`namedChangeOf`: what happened, to what, how long; its heading and its
+- **`core` is what both apps share, what they write and the Vue they show, and takes nothing of Nuxt.**
+  Which of a station's, a line's or a plan's names leads (`namesLed`, for the lead each page gives,
+  `NameLead`); each change in the history, said of the facts the engine gives (`namedChangeOf`: what happened, to what, how long; its heading and its
   caption's words); a line's names as people say them (`lineNamesSaid`: "Red line", a full name where it has
   one); the words a map draws (`mapTextOf`, given to it as its `text`: names, a station's status
   and card, a closed stretch's pill, a reach's times); a reach's and coverage's bands, of their edges
@@ -56,10 +56,18 @@ names every package of the workspace, by its folder, or the lint does not start.
   (`clock.utils.ts`, a `PlayClock`): played on, paused, moved to a playhead, a change skipped, the map seen
   another way, played to its end, through the map's schedule, frame by frame at the speed set, a change held
   where its camera arrives while the map's tiles there come (the explorer's: a recorder waits for each frame
-  to draw), and where it stands said (`TimeState`: the playhead, the moment, the network's size). The Vue
-  both apps share comes to it next (`docs/REDESIGN.md`). Each of its modules
-  imports what it uses, so it runs under Nuxt and plain Vite alike: ESLint keeps out Nuxt (`#imports`, its
-  modules) and MapLibre.
+  to draw), and where it stands said (`TimeState`: the playhead, the moment, the network's size). And the
+  Vue both apps share: its components, a number and a date on rolling reels (`ReelNumber`, `CountingNumber`,
+  `CountingDate`), a name with its other languages (`NameLabel`), a change's caption (`ChangeCaption`), the
+  charts (`GrowthChart`, `DecadeChart`, `CoverageChart`, on `YearChart`) and the city picker (`CitySelect`,
+  given the cities); the helpers they run on (the reels' counting and its motion, a line's colour as CSS,
+  `lineColor`); and the theme, Tailwind and Nuxt UI with the brand's palette, type and corners (`theme.css`),
+  and Nuxt UI's colours, tabs and dropdowns (`THEME`), which each app takes and adds its own pages' looks to.
+  The map in Vue, one composable, comes to it next (`docs/REDESIGN.md`). Each of its modules imports what it
+  uses, a component Nuxt UI's by their path, so it runs under Nuxt and plain Vite alike: ESLint keeps out
+  Nuxt (`#imports`, `#components`, its modules; Nuxt UI is both apps') and MapLibre, and a tag no import
+  names (`vue/no-undef-components`). The site takes its components by tag as its own
+  (`web/modules/core.ts`: their folders, the icons they name in the site's bundle, one Nuxt UI under both).
 - **`video` records, and knows nothing of what it records.** It takes a page of the app by its address,
   on a clock it moves a frame at a time; what a video shows is the app's, in `web`. The two meet on
   the page's `window`, in one contract `video` defines (`@raillineage/video/videoPage.types`): the
@@ -75,9 +83,9 @@ names every package of the workspace, by its folder, or the lint does not start.
   the city's facts for the extent the explorer frames (`NetworkFacts.extent`, a plan built on it if asked for) to frame it there, and nothing more.
 - **A helper used in two packages lives once, in `utils`, the bottom of the stack.** Never a copy: a
   date, a distance, a bounding box, `clamp`, `pushTo`, `required`, and the coordinate and date types.
-  Within one package, one helper too; and what both apps write is written once, in `core`: counts, shares,
-  sizes, dates and durations are its `wording/` (`counted`, `formatShare`, `formatKm`, `formatDay`,
-  `durationSaid`), never again in `web`.
+  Within one package, one helper too; and what both apps write or show is written once, in `core`: counts,
+  shares, sizes, dates and durations are its `wording/` (`counted`, `formatShare`, `formatKm`, `formatDay`,
+  `durationSaid`), a rolling number, a caption and a chart its components, never again in `web`.
 
 ## `engine`: the facts
 
@@ -346,9 +354,9 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   its edges and its colour, `core` saying each (`reachBandSaid`, `coverageBandSaid`). `web` keeps presentation:
   how it looks, grouping, the search.
 - **The map has no UI and no facts.** Controls, captions and panels are Nuxt UI components in
-  `web`; the map takes props, commands and listeners (`transitMap.types.ts`, `ARCHITECTURE.md`)
-  and never imports Vue. A setting it shows is a prop, never a `setX` method, and the names and sentences it
-  draws are the app's text (`MapProps.text`).
+  `web`, those both apps show in `core`; the map takes props, commands and listeners (`transitMap.types.ts`,
+  `ARCHITECTURE.md`) and never imports Vue, nor does any package below `core`. A setting it shows is a
+  prop, never a `setX` method, and the names and sentences it draws are the app's text (`MapProps.text`).
 - **Pure first.** All of `packages/engine`, the map's play position, `planning/`, `steps/`, `core`'s clock and every `*.utils.ts`
   take no map: keep new logic there and test it (docs/TESTING.md). `planning/`, the play's schedule and
   its camera's plan (MapLibre's fits and flights in its own maths), worked out before anything draws,
@@ -443,6 +451,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 | The network, its plans, its history, every answer                                     | `NetworkFacts` (`engine`)                         | —                                    |
 | Which of a name leads; a change, a station and the map said; counts, dates, durations | `core` (`namesLed`, `namedChangeOf`, `mapTextOf`) | each page: its lead                  |
 | The clock, the cursor, playing, the step playing                                      | the app's clock (`core`), on the map's `Schedule` | the map: the time last given         |
+| The look both apps share: the theme, the components both show                         | `core` (`theme.css`, `THEME`, its `components/`)  | each app: its own pages' looks       |
 | How the map is set (`MapProps`)                                                       | the explorer's store (`web`)                      | `TransitMap`: the props last applied |
 | Where the camera is                                                                   | `CameraPlan` (`map`), until a hand or a command   | the map store: a copy, `view`        |
 | What is open: tabs, panels, dialogs, the time card                                    | the explorer's and time's                         | the address                          |
@@ -457,3 +466,4 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 | Something drawn over the network            | a kind of `OverlayRequest`/`OverlayResult`, in `OverlayController`                                                                                                                                                                                                                                                                                                                         | a layer the app shows and hides by hand                  |
 | A new kind of change in the history         | `engine`: its step in the timeline, its facts (`changeOf`), what it does to the scene as it plays (`sceneChangeOf`) and on the map (`changeOnMapOf`); `core`: how it is said (`namedChangeOf`, and `stationChangeSaid` for a station's own); `map`: its row in `CHANGE_PLAYS` and a case in `StepAnimation` (what it frames, when it has its say over the network under it, what it draws) | a branch in the play position, the frame or the snapshot |
 | Something a button opens or sets            | state and an action in the store; the button calls the action                                                                                                                                                                                                                                                                                                                              | a ref in a component that another part reads             |
+| A component both apps show                  | in `core`, its subject's `components/`, importing what it uses (Nuxt UI's components by their path), its spec rendered in plain Vue (`renderInApp`); the site takes it by tag                                                                                                                                                                                                              | a copy in each app; a tag Nuxt finds for it in `core`    |

@@ -3,10 +3,12 @@
 What both apps are built on: the site, and the studio once it exists (`../../docs/REDESIGN.md`). It sits
 above the map and below the apps (`utils ← parser ← engine ← map ← core ← web`), and takes nothing of
 Nuxt, each module importing what it uses, so it runs under Nuxt and plain Vite alike (ESLint: no
-`#imports`, no Nuxt module, no MapLibre). So far it holds the wording: which of a name
-leads, a line's names as people say them, each change in the history said, the words a map draws, a reach's
-and coverage's bands, and how counts, shares, sizes, decades, dates and durations are written, English only
-for now, another language later a parameter here; and the clock both apps play the map with.
+`#imports`, no Nuxt module, no MapLibre, no tag a component does not import). It holds the wording: which of
+a name leads, a line's names as people say them, each change in the history said, the words a map draws, a
+reach's and coverage's bands, a plan's status, and how counts, shares, sizes, decades, dates and durations are
+written, English only for now, another language later a parameter here; the clock both apps play the map
+with; and the Vue both apps show, on Nuxt UI, whose Vite plugin each app runs: the components, the helpers
+they run on, and the theme.
 
 ```ts
 import { captionKickerOf, changeHeadingOf, namedChangeOf } from '@raillineage/core/changes.utils';
@@ -42,6 +44,23 @@ clock = clockSeen(clock, map.schedule, '3d'); // the same place on the schedule 
 map.update({ time: clock.at, viewMode: '3d' });
 ```
 
+The components each import what they use, Nuxt UI's by their path (`@nuxt/ui/components/Chart.vue`), and
+are given what they show; none reads a store or fetches. An app takes the theme, `theme.css` in its stylesheet
+and `THEME` as its Nuxt UI options, and adds its own pages' looks to both; the site takes the components by
+tag, as its own (`web/modules/core.ts`: their folders as Nuxt's components, the icons they name in its
+bundle, and one Nuxt UI under both, `resolve.dedupe`), and a plain Vue app imports them.
+
+```ts
+import CitySelect from '@raillineage/core/CitySelect.vue'; // the header's city picker, given the cities, by country
+import CountingNumber from '@raillineage/core/CountingNumber.vue'; // a number rolling to each value given, on reels; CountingDate a day
+import { THEME } from '@raillineage/core/theme.constants'; // Nuxt UI's colours, tabs and dropdowns: ui({ ui: THEME }), or an app config's ui: { ...THEME }
+import { lineColor } from '@raillineage/core/theme.utils'; // a line's colour as CSS, light-dark(); lineInk the text on it
+```
+
+```css
+@import '@raillineage/core/theme.css'; /* Tailwind, Nuxt UI, the brand's palette, type and corners, core's classes scanned */
+```
+
 A frame moves it on by its real seconds, at most `MAX_FRAME_SECONDS` (a tab come back, a long frame), times
 the speed; given whether the map's tiles are in (the explorer's), it holds a change where its camera
 arrives until they are, at most `MAX_TILE_WAIT_SECONDS`, and a recorder, which waits for each frame to draw,
@@ -62,6 +81,25 @@ here, once, for a list, a panel, a caption and the map alike. A map's text is ma
 
 ```text
 src/
+├── captions/
+│   ├── components/        ChangeCaption: a change's caption (its line's badge or its status sample, a ChangeGlyph; what happened, to what, when), sized by where it is shown
+│   └── captions.utils.ts  changeGlyphOf: a change's sample, of what it does; captions.types.ts, captions.constants.ts its sizes (CAPTION_PX)
+├── charts/
+│   ├── components/        YearChart: a measure by year on round years' ticks; GrowthChart, DecadeChart and CoverageChart on it
+│   ├── yearChart.utils.ts yearChartOf, yearTicksOf: the chart's definition, its ticks; yearChart.types.ts, yearChart.constants.ts
+│   └── growth.utils.ts    growthSeries: a measure of a network's size, year by year
+├── cities/
+│   ├── components/        CitySelect: the header's city picker, given the cities
+│   └── cities.utils.ts    citiesByCountry, cityMenuOf: the cities by country, as a picker lists them; cities.types.ts, ListedCity
+├── reels/
+│   ├── components/        ReelNumber, ReelDate: a number and a date on rolling reels; CountingValues counts numbers to each value on one clock, the page's, which a recorder moves; CountingNumber and CountingDate are the two
+│   ├── reels.utils.ts     a count between two values, its reels, a day's parts and its words' reels; reels.types.ts, reels.constants.ts how long and how blurred
+│   └── motion.utils.ts    easedOut, fadedIn: how a part moves, of the page's clock, never a CSS transition
+├── theme/
+│   ├── theme.css          Tailwind and Nuxt UI, the brand's palette, type and corners, core's classes scanned
+│   ├── theme.constants.ts THEME: Nuxt UI's colours, tabs and dropdowns
+│   ├── theme.utils.ts     lineColor, lineInk: a line's colour as CSS, and the text on it
+│   └── sources.constants.ts SOURCE_FOLDER: where core's source is, for an app's build (Node only)
 ├── clock/
 │   ├── clock.utils.ts     clockAt, clockMoved, clockPlayed, clockSkipped, clockSeen: the clock, and every way it moves on the map's schedule
 │   ├── clock.types.ts     PlayClock, its TimeState, ClockFrame, ClockMove
@@ -74,6 +112,8 @@ src/
     ├── mapText.utils.ts   mapTextOf: the words a map draws, for the lead a page gives (MapProps.text)
     ├── durations.utils.ts how long, from the exact days (durationSaid: "9 weeks", "2½ years"), a time in minutes ("1 h 52 min"), a reach's band (reachBandSaid: "15–30 min", "Over an hour")
     ├── dates.utils.ts     a day, a span of days, a day's month (formatDay, formatDays, monthYearOf), a decade (decadeSaid: "1930s", decadeHeading); dates.constants.ts, the months' names
+    ├── plans.utils.ts     planStatusSaid: a plan's status said ("Under construction", "Concept")
+    ├── components/        NameLabel: a station's, a line's or a plan's names, the lead given first, the others smaller, as the map writes them
     ├── sizes.utils.ts     how big: a walk (formatWalk: "1.2 km"), coverage's band (coverageBandSaid: "800 m – 1.2 km"), track (formatKm), an area (formatArea), a network (formatStats, formatStat), what a plan adds (formatPlanFacts)
     └── counts.utils.ts    a number, a count of something and a share (formatNumber, counted: "1,284 stations", "3 cities"; shareNumberOf, formatShare: "4.2%"); counts.types.ts, WrittenNumber
 ```
@@ -82,4 +122,6 @@ Its tests take the engine's made-up networks (`@raillineage/engine/testing/tinyN
 of change of their facts; a change already said, for a test of what shows it, is `changeAt`
 (`@raillineage/core/testing/change`), which `web`'s tests take too. The clock's play the map's own schedule
 (`@raillineage/map/testing/schedule`, `scheduleOf`), its camera's moves as scheduled, so what they say of a
-frame is what the map does.
+frame is what the map does. A component's spec renders it in plain Vue, as the studio will (`renderInApp`,
+`test/support/component.utils.ts`: in `<UApp>`, on Nuxt UI's Vue plugin, its icons bundled, never fetched),
+and finds it as a visitor would, by role and name.

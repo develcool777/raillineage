@@ -15,7 +15,12 @@ export default {
     'packages/parser': { entry: [TESTS], project: PROJECT },
     'packages/engine': { entry: [TESTS], project: PROJECT },
     'packages/map': { entry: [TESTS], project: PROJECT },
-    'packages/core': { entry: [TESTS], project: PROJECT },
+    'packages/core': {
+      entry: [TESTS],
+      project: ['src/**/*.{ts,vue,css}', 'test/**/*.ts'],
+      // Not imported: Nuxt UI's Vite plugin finds the icons its tests bundle by their package.
+      ignoreDependencies: ['@iconify-json/lucide'],
+    },
     web: {
       entry: ['src/pages/**/*.vue', TESTS],
       project: ['src/**/*.{ts,vue,css}', 'test/**/*.ts'],

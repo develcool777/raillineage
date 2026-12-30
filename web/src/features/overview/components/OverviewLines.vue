@@ -55,12 +55,12 @@
 
 <script setup lang="ts">
   import { lineNamesSaid } from '@raillineage/core/lines.utils';
+  import { lineColor } from '@raillineage/core/theme.utils';
   import type { NamedLine } from '@raillineage/engine/facts.types';
   import type { StationId } from '@raillineage/parser/network.types';
   import { computed } from 'vue';
   import type { OverviewLine } from '~/features/overview/overview.types';
   import { lineFactsOf, linesByNetwork, mapLinkOf, unfoldedLinesOf } from '~/features/overview/overview.utils';
-  import { lineColor } from '~/utils/format.utils';
 
   const props = defineProps<{
     /** The city, by its id: where each line's link opens. */

@@ -52,13 +52,13 @@
 </template>
 
 <script setup lang="ts">
+  import { lineColor } from '@raillineage/core/theme.utils';
   import type { LineInfo, NetworkChoice } from '@raillineage/engine/facts.types';
   import type { LineId } from '@raillineage/parser/network.types';
   import { yearOf } from '@raillineage/utils/date.utils';
   import { computed, ref } from 'vue';
   import type { LineGroup } from '~/features/explorer/lines/line.types';
   import { lineGroups } from '~/features/explorer/lines/line.utils';
-  import { lineColor } from '~/utils/format.utils';
 
   const props = defineProps<{
     /** The lines on the map. */

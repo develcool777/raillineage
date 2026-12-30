@@ -1,48 +1,24 @@
+import type { ListedCity } from '@raillineage/core/cities.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import { fetchBoundary } from '@raillineage/parser/served.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { LISTED_CITIES } from 'virtual:cities';
-import { CITIES } from '~/constants/city.constants';
-import type { ListedCity } from '~/constants/city.types';
 
 /**
  * Whether a city has a dataset: what a city page's address must name.
  *
  * @param city - A route parameter or query value.
- * @returns True for a city in `CITIES`.
+ * @returns True for a city in the list of cities.
  */
-export const isCity = (city: unknown): city is string => CITIES.some(candidate => candidate.value === city);
-
-/**
- * The cities by country, in menu order.
- *
- * @returns Each country with its cities.
- */
-export const citiesByCountry = (): { country: string; cities: typeof CITIES }[] => {
-  const countries: { country: string; cities: typeof CITIES }[] = [];
-  for (const city of CITIES) {
-    const group = countries.find(entry => entry.country === city.country);
-    if (group) group.cities.push(city);
-    else countries.push({ country: city.country, cities: [city] });
-  }
-  return countries;
-};
-
-/**
- * The city menu: each country a labelled group.
- *
- * @returns Groups of items, as `USelectMenu` takes them: a label, then the cities.
- */
-export const cityMenu = (): { type?: 'label'; label: string; value?: string }[][] =>
-  citiesByCountry().map(({ country, cities }) => [{ type: 'label' as const, label: country }, ...cities.map(({ label, value }) => ({ label, value }))]);
+export const isCity = (city: unknown): city is string => LISTED_CITIES.some(listed => listed.id === city);
 
 /**
  * A city's name for display.
  *
  * @param city - A city id.
- * @returns Its name, as in the menu.
+ * @returns Its name, as the list of cities gives it, or the id of a city it does not list.
  */
-export const cityNameOf = (city: string): string => CITIES.find(candidate => candidate.value === city)?.label ?? city;
+export const cityNameOf = (city: string): string => LISTED_CITIES.find(listed => listed.id === city)?.name ?? city;
 
 /**
  * A city's overview, as the site publishes it: with a slash, as every page.
@@ -55,7 +31,7 @@ export const overviewPathOf = (city: string): string => `/${city}/overview/`;
 /**
  * A city's summary, as the site was built: its lines, stations, plans, when it began.
  *
- * @param city - A city in `CITIES`.
+ * @param city - A city in the list of cities, by its id.
  * @returns It, as the list of cities sums it up.
  * @throws {Error} If it is not listed.
  */

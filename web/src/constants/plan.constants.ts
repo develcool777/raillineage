@@ -1,11 +1,11 @@
 import type { BadgeProps } from '@nuxt/ui';
 import type { PlanStatus } from '@raillineage/parser/network.types';
 
-/** How a plan's card names its status, and the badge's colour. */
-export const PLAN_STATUSES: Record<PlanStatus, { label: string; color: BadgeProps['color'] }> = {
-  'under-construction': { label: 'Under construction', color: 'warning' },
-  planned: { label: 'Planned', color: 'success' },
-  proposed: { label: 'Proposed', color: 'info' },
-  concept: { label: 'Concept', color: 'neutral' },
-  abandoned: { label: 'Abandoned', color: 'neutral' },
+/** The colour of the badge a plan's card names its status in (`planStatusSaid`). */
+export const PLAN_STATUS_COLORS: Record<PlanStatus, BadgeProps['color']> = {
+  'under-construction': 'warning',
+  planned: 'success',
+  proposed: 'info',
+  concept: 'neutral',
+  abandoned: 'neutral',
 };
