@@ -479,9 +479,9 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 
 - **The studio is Vue on Vite, under `pnpm studio` alone**: never built nor published. Its pages are
   vue-router's, by their addresses (`pages/pages.constants.ts`): every city listed, to pick one; a city's video
-  set up beside its preview (`/<city>/`) and as it is recorded (`/<city>/preview`, `videoPagePathOf`), each only
-  for a city listed (its route matches their ids), the missing page at any other address; each page loaded as it
-  opens. Its dev server serves the data where the site serves it (`/data/`), the list of cities as the site's
+  set up beside it, played on its timeline (`/<city>/`), and as it is recorded (`/<city>/preview`,
+  `videoPagePathOf`), each only for a city listed (its route matches their ids), the missing page at any other
+  address; each page loaded as it opens. Its dev server serves the data where the site serves it (`/data/`), the list of cities as the site's
   build makes it (`citiesPlugin`), and the recorder and the voice (`recorderPlugin`, its Node side's, `src/node/`,
   which records its pages); Nuxt UI is its Vite plugin,
   its fonts fetched as the site's are (fontless, which the site's Nuxt Fonts is built on, with core's `THEME_FONTS`),
@@ -490,15 +490,20 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   network, `network.store.ts`, which the setup page asks its plans of and the preview plays; the recorder,
   `record/record.store.ts`. The map is core's (`useTransitMap`), given the video store's props and frames; the
   video's handle for a recorder is an effect of its own (`useRecordedVideo`), offered through core's
-  (`useRecordedPage`), as the explorer's is. Each id from the studio's own
-  `STORE_IDS`, every store's (`house/store-ids`).
+  (`useRecordedPage`), as the explorer's is, by the page recorded alone (`PreviewPage`), as the setup page shows
+  the video too. Each id from the studio's own `STORE_IDS`, every store's (`house/store-ids`).
 - **A video is a function of its time.** Its film is made of its script, beat by beat (`videoFilmOf`,
-  `features/video/film.utils.ts`, on the map's `Film`), and all it shows is the film's at the seconds since it
-  started, read to the microsecond, so the same however its clock got there (`videoSecondsOf`): the map's props
+  `features/video/film.utils.ts`, on the map's `Film`), and all it shows is the film's at the time it stands at
+  (`VideoPlayback`: the time it was set at, kept whole, and, playing, the page's clock since, read to the
+  microsecond, so the same however that clock got there, `videoSecondsOf`), played, paused, stood at any time, or a
+  frame of its recording at a time, frame n at n / fps (`frameAt`), which its timeline sets: the map's props
   (`Film.propsAt`), the beat, the change captioned, the date card's figures (`core`'s `clockOn`), the panels, and
   its whole score, each cue at its time (`scoreOf`), which a recorder mixes. The page's clock moves it, a frame at a
   time; nothing the map says does. Its numbers roll to their figures on `core`'s reels, from the figures before, on
   the page's clock.
+- **A video's frame is laid out in its own size**, in container units (`cqw`, `cqmin`), never the window's
+  (`house/frame-units`): on its own page the window is its size, and on the setup page it is laid out at the size it
+  records at, scaled to fit, the same frame.
 
 ## Ownership
 

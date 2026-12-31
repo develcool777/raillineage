@@ -15,6 +15,7 @@ import { instrumentOf, toneOf } from '~/features/video/sound/sound.utils';
 import { END_HOLD_MS, SCENE_MS, SHORT_HISTORY_SECONDS, VIDEO_MAP_TEXT, VIDEO_PLAN_PACE, VIDEO_SPEED } from '~/features/video/video.constants';
 import { useVideoStore } from '~/features/video/video.store';
 import type { VideoScene, VideoSize } from '~/features/video/video.types';
+import { frameAt } from '~/features/video/video.utils';
 import { NARRATION_GAPS, VOICE_ROUTE } from '~/features/video/voice/voice.constants';
 
 /** How long the end card shows, ms, with nothing said over it. */
@@ -30,12 +31,13 @@ describe('VideoStore', () => {
    * @param size - The frame's size: wide, or tall for a Short.
    * @param network - The city's network.
    * @param plan - The plan its address names; `null` for none.
+   * @param speed - How fast it plays.
    * @returns The store.
    */
-  const readyIn = async (size: VideoSize, network: Network, plan: string | null) => {
+  const readyIn = async (size: VideoSize, network: Network, plan: string | null, speed = 2) => {
     setActivePinia(createPinia());
     const store = useVideoStore();
-    store.OPEN({ network: asCity(network), size, viewMode: '3d', speed: 2, outline: OUTLINE, plan });
+    store.OPEN({ network: asCity(network), size, viewMode: '3d', speed, outline: OUTLINE, plan });
     const { map } = standInMap();
     store.ATTACH(map);
     store.MAP_READY();
@@ -172,6 +174,104 @@ describe('VideoStore', () => {
     tickTo(store, step.drawStart + 0.3);
     expect({ ...seen(), day: dayOf(store.time?.time ?? 0), cursor: store.time?.cursor }).toEqual(played);
     expect(played.caption).toBe(step.index);
+  });
+
+  test('stands still where it is paused however the clock moves, plays on from there, and from its start again once over', async () => {
+    const store = await startedVideo();
+    const film = filmOf(store);
+    expect(store.playing).toBe(true);
+    tickTo(store, startOf(store, 'history') + 1);
+    store.PAUSE();
+    const seen = () => ({ seconds: store.seconds, props: store.mapProps, scene: store.scene, layers: store.layers });
+    const held = seen();
+    store.TICK(store.now + 5000);
+    expect([store.playing, seen()]).toEqual([false, held]);
+    store.PLAY();
+    store.TICK(store.now + 500);
+    expect(store.playing).toBe(true);
+    expect(store.seconds).toBeCloseTo(held.seconds + 0.5, 6);
+    // Played to its end, it is over; played again, from its start.
+    store.TICK(store.now + film.length * 1000);
+    expect([store.seconds, store.playing, store.scene]).toEqual([film.length, false, 'done']);
+    store.PLAY();
+    expect([store.seconds, store.playing, store.scene]).toEqual([0, true, 'title']);
+  });
+
+  test('stands at any time asked, shown as played to it: still if it stood still, playing on from there if it played, held to the video', async () => {
+    const store = await startedVideo();
+    const film = filmOf(store);
+    const step = required(film.steps[1], 'a change');
+    const moment = Math.ceil((step.drawStart + 0.3) * 1_000_000) / 1_000_000;
+    const seen = () => ({
+      props: store.mapProps,
+      scene: store.scene,
+      elapsed: store.elapsed,
+      caption: store.caption?.index,
+      layers: store.layers,
+      day: dayOf(store.time?.time ?? 0),
+    });
+    tickTo(store, moment);
+    const played = seen();
+    tickTo(store, film.length - 1);
+    store.PAUSE();
+    store.SEEK(moment);
+    expect([store.seconds, store.playing, seen()]).toEqual([moment, false, played]);
+    store.TICK(store.now + 1000);
+    expect(store.seconds).toBe(moment);
+    store.PLAY();
+    store.SEEK(startOf(store, 'overview'));
+    store.TICK(store.now + 250);
+    expect(store.playing).toBe(true);
+    expect(store.seconds).toBeCloseTo(startOf(store, 'overview') + 0.25, 6);
+    store.SEEK(-5);
+    expect(store.seconds).toBe(0);
+    store.SEEK(film.length + 5);
+    expect([store.seconds, store.playing, store.scene]).toEqual([film.length, false, 'done']);
+  });
+
+  test('stands at the very time asked, however fine: each beat from its first moment, and over at its end, so it plays again from its start', async () => {
+    // At 1.5 times as fast, its beats' times run past the microsecond.
+    const store = await readyIn({ width: 1920, height: 1080 }, tinyNetwork(), null, 1.5);
+    store.START();
+    const film = filmOf(store);
+    const places = store.script.map((_, place) => place).filter(place => film.secondsOf(place) > 0);
+    expect(places.map(place => film.startOf(place)).some(start => Math.round(start * 1_000_000) / 1_000_000 !== start)).toBe(true);
+    const stood = places.map(place => {
+      store.SEEK(film.startOf(place));
+      return [store.seconds, store.beatIndex];
+    });
+    expect(stood).toEqual(places.map(place => [film.startOf(place), place]));
+    store.SEEK(film.length);
+    expect([store.seconds, store.playing, store.scene]).toEqual([film.length, false, 'done']);
+    store.PLAY();
+    expect([store.seconds, store.playing, store.scene]).toEqual([0, true, 'title']);
+  });
+
+  test("steps a frame at a time on its recording's frames, frame n at n / fps, stood still, held to its first and its last", async () => {
+    const store = await startedVideo();
+    const film = filmOf(store);
+    const atFrame = (frame: number) => frame / 30;
+    // 2.004 s into it is frame 60 at 30 fps.
+    tickTo(store, 2.004);
+    store.STEP(1, 30);
+    expect([store.playing, store.seconds]).toEqual([false, atFrame(61)]);
+    store.STEP(-2, 30);
+    store.TICK(store.now + 1000);
+    expect(store.seconds).toBe(atFrame(59));
+    store.STEP(-1000, 30);
+    expect(store.seconds).toBe(0);
+    store.STEP(1_000_000, 30);
+    expect(store.seconds).toBe(atFrame(frameAt(film.length, 30)));
+  });
+
+  test('takes no play, pause, time or frame asked of it before it is started', async () => {
+    const store = await readyVideo();
+    store.PLAY();
+    store.PAUSE();
+    store.SEEK(10);
+    store.STEP(5, 30);
+    store.TICK(5000);
+    expect([store.playback, store.seconds, store.scene, store.playing]).toEqual([null, 0, 'ready', false]);
   });
 
   test('dates each frame as the film has it: where its play stands on the history, and held where a beat holds it, kept from the frame before while it says the same', async () => {

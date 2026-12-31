@@ -1,6 +1,8 @@
 <template>
-  <!-- A video's frame: the map edge to edge, and over it the scene shown, each piece as much as `layers` says. -->
-  <div class="relative h-dvh w-full overflow-hidden bg-[#0b0d10] text-white">
+  <!-- A video's frame: the map edge to edge, and over it the scene shown, each piece as much as `layers` says.
+       It fills what holds it, its page, or a box at the size it records at, and lays out in its own size
+       (`cqw`, `cqmin`), so it is the same wherever it is shown. -->
+  <div class="@container-size relative size-full overflow-hidden bg-[#0b0d10] text-white">
     <!-- MapLibre makes the map's own element relative: it fills a frame of its own. -->
     <div class="absolute inset-0"><div ref="container" class="size-full" /></div>
     <!-- Tilted, the far city fades into a haze at the top of the frame, as distance does: depth, and a calm ground for the year. -->
@@ -11,15 +13,15 @@
     <div class="pointer-events-none absolute inset-0 bg-black" :style="{ opacity: store.layers.dim * OUTRO_DIM }" />
     <!-- MapLibre makes the minimap's element relative too. Always laid out, so it is framed before it shows. -->
     <div
-      class="absolute left-[5vmin] w-[36vmin] overflow-hidden rounded-[1.4vmin] ring-1 ring-white/20"
-      :style="{ top: `${MINIMAP_TOP_VMIN}vmin`, height: `${MINIMAP_HEIGHT_VMIN}vmin`, opacity: store.layers.minimap }">
+      class="absolute left-[5cqmin] w-[36cqmin] overflow-hidden rounded-[1.4cqmin] ring-1 ring-white/20"
+      :style="{ top: `${MINIMAP_TOP_CQMIN}cqmin`, height: `${MINIMAP_HEIGHT_CQMIN}cqmin`, opacity: store.layers.minimap }">
       <div ref="minimapContainer" class="size-full" aria-label="Overview of the whole city" />
     </div>
     <VideoTitle :name="cityName" :networks="summary.networks" :span="store.span" :plan="store.plan?.name ?? null" :shown="store.layers.title" />
     <VideoPlanIntro v-if="store.plan" :plan="store.plan" :shown="store.layers.planIntro" />
     <!-- Down the right: the date, and the panels that side filling what it leaves, wherever it ends. -->
-    <div class="pointer-events-none absolute top-[4vmin] right-[2.5vmin] bottom-[4vmin] flex flex-col items-end">
-      <VideoDate v-if="store.time" :time="store.time" :plan="store.plan" :shown="store.layers.date" :totals="store.layers.totals" class="mr-[2.5vmin]" />
+    <div class="pointer-events-none absolute top-[4cqmin] right-[2.5cqmin] bottom-[4cqmin] flex flex-col items-end">
+      <VideoDate v-if="store.time" :time="store.time" :plan="store.plan" :shown="store.layers.date" :totals="store.layers.totals" class="mr-[2.5cqmin]" />
       <VideoTodayPanels v-if="store.insights" :insights="store.insights" :motion="store.insightsMotion" class="min-h-0 flex-1" />
     </div>
     <VideoCaption
@@ -35,10 +37,10 @@
       :name="cityName"
       :stats="store.time?.stats ?? null"
       :counted="store.endCounted"
-      :clear="END_CLEAR_VW[store.cut]"
+      :clear="END_CLEAR_CQW[store.cut]"
       :address
       :shown="store.layers.end" />
-    <MapCredits :credits="store.credits" plain class="absolute right-[2vmin] bottom-[1.2vmin] opacity-70" />
+    <MapCredits :credits="store.credits" plain class="absolute right-[2cqmin] bottom-[1.2cqmin] opacity-70" />
   </div>
 </template>
 
@@ -51,7 +53,6 @@
   import type { City } from '@raillineage/parser/city.types';
   import { servedAddressOf } from '@raillineage/parser/served.utils';
   import { computed, useTemplateRef, watch } from 'vue';
-  import { useRoute } from 'vue-router';
   import VideoCaption from '~/features/video/components/VideoCaption.vue';
   import VideoDate from '~/features/video/components/VideoDate.vue';
   import VideoEnd from '~/features/video/components/VideoEnd.vue';
@@ -60,26 +61,25 @@
   import VideoTitle from '~/features/video/components/VideoTitle.vue';
   import VideoHistoryPanels from '~/features/video/insights/components/VideoHistoryPanels.vue';
   import VideoTodayPanels from '~/features/video/insights/components/VideoTodayPanels.vue';
-  import { useRecordedVideo } from '~/features/video/recorded.composable';
-  import { END_CLEAR_VW, MINIMAP_HEIGHT_VMIN, MINIMAP_TOP_VMIN, OUTRO_DIM } from '~/features/video/video.constants';
+  import { END_CLEAR_CQW, MINIMAP_HEIGHT_CQMIN, MINIMAP_TOP_CQMIN, OUTRO_DIM } from '~/features/video/video.constants';
   import { useVideoStore } from '~/features/video/video.store';
-  import { spokenAddress, videoAskedOf } from '~/features/video/video.utils';
+  import type { VideoAsked } from '~/features/video/video.types';
+  import { spokenAddress } from '~/features/video/video.utils';
 
   const props = defineProps<{
     /** The city's network. */
     network: City;
     /** The city, by its id. */
     city: string;
+    /** What it is asked to show, as its page's address says it (`videoAskedOf`): read as it opens. */
+    asked: VideoAsked;
   }>();
 
   const store = useVideoStore();
   const container = useTemplateRef<HTMLElement>('container');
   const minimapContainer = useTemplateRef<HTMLElement>('minimapContainer');
-  // The video opens on the city's network, as its address asks (`videoAskedOf`): in 3D, or flat
-  // (`?view=2d`); at its own speed, or another (`?speed=`); on past today to a plan, if it names one (`?plan=<id>`).
-  // A tall frame plays the city's Short (`videoCutOf`).
-  const route = useRoute();
-  const asked = computed(() => videoAskedOf(route.query));
+  // The video opens on the city's network, as asked: in 3D, or flat; at its own speed, or another; on past
+  // today to a plan, if it names one. A tall frame plays the city's Short (`videoCutOf`).
   useTransitMap(
     { container, minimapContainer },
     {
@@ -87,10 +87,10 @@
       open: size =>
         store.OPEN({
           network: props.network,
-          viewMode: asked.value.view,
-          speed: asked.value.speed,
+          viewMode: props.asked.view,
+          speed: props.asked.speed,
           outline: `${import.meta.env.BASE_URL}${servedAddressOf(props.city, 'boundary')}`,
-          plan: asked.value.plan,
+          plan: props.asked.plan,
           size,
         }),
       // The film's frame at the video's time (`Film.propsAt`), with its outline once it comes: all the map draws.
@@ -102,10 +102,8 @@
       frame: now => store.TICK(now),
     },
   );
-  useRecordedVideo();
-
-  // Recorded, the recorder starts it; watched (opened by hand, or framed by its setup page,
-  // `/<city>/`), it plays as soon as it is ready, once: opened afresh, it plays again.
+  // Recorded, the recorder starts it; watched (opened by hand, or shown on its setup page, `/<city>/`),
+  // it plays as soon as it is ready, once: opened afresh, it plays again.
   const recorded = Boolean((window as Window & RecordedWindow).raillineageRecorder);
   watch(
     () => store.pageState,

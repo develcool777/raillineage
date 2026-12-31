@@ -49,6 +49,14 @@
       "survived": 36,
       "noCoverage": 15,
       "fresh": false
+    },
+    {
+      "date": "2026-12-31",
+      "score": 94,
+      "killed": 795,
+      "survived": 36,
+      "noCoverage": 15,
+      "fresh": false
     }
   ],
   "apps/studio/src/node/jobs": [
@@ -68,6 +76,22 @@
       "killed": 629,
       "survived": 117,
       "noCoverage": 19,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-31",
+      "score": 83.4,
+      "killed": 639,
+      "survived": 119,
+      "noCoverage": 8,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-31",
+      "score": 84.6,
+      "killed": 648,
+      "survived": 113,
+      "noCoverage": 5,
       "fresh": false
     }
   ],
@@ -663,6 +687,22 @@
       "score": 77.3,
       "killed": 778,
       "survived": 220,
+      "noCoverage": 9,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-31",
+      "score": 77.3,
+      "killed": 810,
+      "survived": 229,
+      "noCoverage": 9,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-31",
+      "score": 77.5,
+      "killed": 812,
+      "survived": 227,
       "noCoverage": 9,
       "fresh": false
     }

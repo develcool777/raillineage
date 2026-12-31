@@ -284,3 +284,8 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   `w-full h-full`; read against the theme, core's in `packages/core/src/theme/theme.css` and each app's on it
   (`apps/site/src/css/main.css`, `apps/studio/src/css/main.css`), Nuxt UI's included. `pnpm eslint-fix`
   rewrites them.
+- **A video's frame is laid out in its own size** (`house/frame-units`): the studio's video and `core`'s components
+  measure what they lay out in container units, hundredths of the frame's width or shorter side (`cqw`, `cqmin`,
+  the frame a `@container-size`), never the window's (`vw`, `vh`, `vmin`, `dvh`…, `h-screen`, `w-dvw`…), so a
+  frame is the same on its own page and in a box on the setup page, laid out at the size it records at; a page,
+  and the setup page's own controls (`record/`, `timeline/`), are sized by the window.

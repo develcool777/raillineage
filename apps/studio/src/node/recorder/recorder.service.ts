@@ -219,7 +219,8 @@ export class VideoRecorder {
 
   /**
    * Plays the page a frame at each step of the clock, until it says it is over, or the longest the
-   * recording runs: each frame taken, or, rehearsing, only drawn.
+   * recording runs: each frame taken, or, rehearsing, only drawn. Frame n is the page at n / fps: the
+   * first as it is started, each after it a frame on.
    *
    * @param page - The page, ready to play.
    * @param recording - The recording.
@@ -231,16 +232,31 @@ export class VideoRecorder {
     await page.evaluate(() => (window as RecordedWindow).raillineageVideo?.start());
     let played = 0;
     while (played < recording.seconds * recording.fps) {
-      await this.step(page, frameMs);
+      // The first drawn where it was started, its clock where it stood.
+      await this.step(page, played === 0 ? 0 : frameMs);
+      if (played > 0 && played % recording.fps === 0 && !(await this.playsOn(page, recording, played, take !== null))) break;
       if (take && !(await take(await page.screenshot({ type: 'jpeg', quality: FRAME_QUALITY })))) break;
       played++;
-      // Once a second, whether it still plays, and how far it has got.
-      if (played % recording.fps !== 0) continue;
-      this.tell(recording, take ? 'recording' : 'rehearsing', played / recording.fps);
-      if ((await this.stateOf(page)) === 'done') break;
-      if (played % (recording.fps * 10) === 0) this.report(`${(played / recording.fps).toFixed(0)} s ${take ? 'recorded' : 'rehearsed'}`);
     }
     return played;
+  }
+
+  /**
+   * Each second of the play, before its frame is taken: says how far it has got, every ten in the log too,
+   * and asks whether the page still plays.
+   *
+   * @param page - The page.
+   * @param recording - The recording.
+   * @param played - How many frames it has played.
+   * @param taking - Whether its frames are taken, or only drawn, rehearsing.
+   * @returns Whether it plays on: not over.
+   */
+  private async playsOn(page: Page, recording: Recording, played: number, taking: boolean): Promise<boolean> {
+    const seconds = played / recording.fps;
+    this.tell(recording, taking ? 'recording' : 'rehearsing', seconds);
+    if ((await this.stateOf(page)) === 'done') return false;
+    if (played % (recording.fps * 10) === 0) this.report(`${seconds.toFixed(0)} s ${taking ? 'recorded' : 'rehearsed'}`);
+    return true;
   }
 
   /**
@@ -309,8 +325,7 @@ export class VideoRecorder {
   /**
    * Gives the video written its sound: the page's sentences said, its sounds made into a soundtrack, laid
    * beside its picture with music under it if given, at the levels the page asked for (`muxArgsOf`),
-   * in the written video's place. The soundtrack starts a frame early: the recorder moves the
-   * clock that frame before it takes the first.
+   * in the written video's place: its time the page's, as its frames' are.
    *
    * @param recording - The recording.
    * @param ffmpeg - Where ffmpeg is.
@@ -324,7 +339,7 @@ export class VideoRecorder {
     const clips = await this.voice.clipsOf(sentences);
     const files = soundFilesOf(recording.out);
     try {
-      const soundtrack = soundtrackOf(sounds, clips, { seconds, sampleRate: SAMPLE_RATE, offsetMs: -1000 / recording.fps });
+      const soundtrack = soundtrackOf(sounds, clips, { seconds, sampleRate: SAMPLE_RATE });
       writeFileSync(files.soundtrack, wavOf(soundtrack.samples, SAMPLE_RATE));
       const music = recording.music === null ? null : { track: recording.music, levels: files.music };
       if (music) writeFileSync(music.levels, wavOf(soundtrack.music, SAMPLE_RATE));

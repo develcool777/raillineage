@@ -2,6 +2,7 @@ import { fadedIn } from '@raillineage/core/motion.utils';
 import type { VideoPageState } from '@raillineage/core/videoPage.types';
 import type { HistorySpan, PlanInfo } from '@raillineage/engine/facts.types';
 import { yearOf } from '@raillineage/utils/date.utils';
+import { clamp } from '@raillineage/utils/number.utils';
 import {
   END_HOLD_MS,
   FADE_MS,
@@ -21,6 +22,7 @@ import type {
   VideoLayers,
   VideoMoment,
   VideoPadding,
+  VideoPlayback,
   VideoScene,
   VideoSize,
 } from '~/features/video/video.types';
@@ -69,16 +71,47 @@ export const videoScriptOf = (plan: PlanInfo | null, cut: VideoCut): VideoBeat[]
 export const videoCutOf = (size: VideoSize): VideoCut => (size.height > size.width ? 'short' : 'full');
 
 /**
- * A video's time, seconds since it started, to the microsecond: the page's clock is a sum of its frames'
- * times, which reads a hair either side of a shot's end by how they were added, so a time is read the same
- * however the clock got there, a frame at a time as a recorder moves it, or at once.
+ * A video's time, seconds into it: where it stood when its playback was last set, as it was set, and, playing,
+ * as far on again as the page's clock has moved since, to the microsecond, held to its length. The page's
+ * clock is a sum of its frames' times, which reads a hair either side of a shot's end by how they were added,
+ * so how far it has moved is read the same however it got there, a frame at a time as a recorder moves it, or
+ * at once; a time it was set at, a beat's start or its end, is kept whole, so it stands in that beat, or over.
  *
  * @param now - The page's clock, ms.
- * @param startedAt - When the video started on it, ms; `null` before it did.
- * @returns Seconds: none before it started, nor before its start.
+ * @param playback - How it plays on the clock; `null` before it is started.
+ * @param length - How long it lasts, seconds.
+ * @returns Seconds: none before it is started.
  */
-export const videoSecondsOf = (now: number, startedAt: number | null): number =>
-  startedAt === null ? 0 : Math.max(0, Math.round((now - startedAt) * 1000) / 1_000_000);
+export const videoSecondsOf = (now: number, playback: VideoPlayback | null, length: number): number => {
+  if (!playback) return 0;
+  const played = playback.playing ? Math.round((now - playback.since) * 1000) / 1_000_000 : 0;
+  return clamp(playback.seconds + played, 0, length);
+};
+
+/**
+ * A time within this share of a frame of one's start is at it: a video reads its time to the microsecond, a
+ * hair either side of the exact time a frame is at.
+ */
+const FRAME_TOLERANCE = 1e-3;
+
+/**
+ * The frame of a recording a time of the video is: frame n is its time n / fps, as the recorder takes them,
+ * the first at its start.
+ *
+ * @param seconds - Seconds into the video.
+ * @param fps - The recording's frames a second.
+ * @returns The frame, from 0.
+ */
+export const frameAt = (seconds: number, fps: number): number => Math.max(0, Math.floor(seconds * fps + FRAME_TOLERANCE));
+
+/**
+ * The time of the video a frame of its recording is (`frameAt`).
+ *
+ * @param frame - The frame, from 0.
+ * @param fps - The recording's frames a second.
+ * @returns Seconds into the video.
+ */
+export const frameSecondsOf = (frame: number, fps: number): number => frame / fps;
 
 /**
  * How long a scene that holds the network shows, ms (`SCENE_MS`): a plan's end card until its closing's

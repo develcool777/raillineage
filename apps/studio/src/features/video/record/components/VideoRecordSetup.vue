@@ -1,28 +1,27 @@
 <template>
   <!-- A city's video, set up, previewed and recorded on one page: on the left, the video as it is recorded,
-       framed at the size it records at and scaled to fit; on the right, kept in view, every setting, and Record. -->
+       laid out at the size it records at and scaled to fit, its timeline under it; on the right, kept in view,
+       every setting, and Record. -->
   <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
     <section class="flex min-w-0 flex-col gap-3" aria-label="Preview">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <p class="text-highlighted text-sm font-semibold">
           Preview <span class="text-muted font-normal">· laid out at {{ size.width }} × {{ size.height }}, as it records, scaled to fit</span>
         </p>
-        <div class="flex items-center gap-1">
-          <UButton label="Play again" icon="i-lucide-rotate-ccw" color="neutral" variant="ghost" size="sm" @click="replays += 1" />
-          <UButton :to="previewAddress" target="_blank" label="Open on its own" icon="i-lucide-external-link" color="neutral" variant="ghost" size="sm" />
-        </div>
+        <UButton :to="previewAddress" target="_blank" label="Open on its own" icon="i-lucide-external-link" color="neutral" variant="ghost" size="sm" />
       </div>
       <div ref="frameBox" class="flex justify-center">
-        <div class="relative overflow-hidden rounded-lg bg-black" :style="{ width: `${size.width * shrink}px`, height: `${size.height * shrink}px` }">
-          <!-- `key`: played again, or laid out afresh at another size, the video opens anew. -->
-          <iframe
-            :key="`${previewAddress}-${size.width}x${size.height}-${replays}`"
-            :src="previewAddress"
-            title="The video, as it is recorded"
-            class="absolute top-0 left-0 origin-top-left border-0"
-            :style="{ width: `${size.width}px`, height: `${size.height}px`, transform: `scale(${shrink})` }" />
+        <!-- Watched, never handled, as it is recorded: the camera is its film's. -->
+        <div
+          class="pointer-events-none relative overflow-hidden rounded-lg bg-black"
+          :style="{ width: `${size.width * shrink}px`, height: `${size.height * shrink}px` }">
+          <div class="absolute top-0 left-0 origin-top-left" :style="{ width: `${size.width}px`, height: `${size.height}px`, transform: `scale(${shrink})` }">
+            <!-- `key`: set up otherwise, or laid out at another size, the video opens anew. -->
+            <VideoView v-if="props.network" :key="`${previewAddress}-${size.width}x${size.height}`" :network="props.network" :city="props.city" :asked />
+          </div>
         </div>
       </div>
+      <VideoTimeline :fps />
     </section>
 
     <!-- Every setting, a row each, in the order a video is made: what it shows, then how it is recorded; what each does on its mark. -->
@@ -95,15 +94,18 @@
   import USwitch from '@nuxt/ui/components/Switch.vue';
   import UTabs from '@nuxt/ui/components/Tabs.vue';
   import type { PlanInfo } from '@raillineage/engine/facts.types';
+  import type { City } from '@raillineage/parser/city.types';
   import { useElementSize, useWindowSize } from '@vueuse/core';
   import { computed, ref, useTemplateRef, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
+  import VideoView from '~/features/video/components/VideoView.vue';
   import VideoRecordStatus from '~/features/video/record/components/VideoRecordStatus.vue';
   import VideoSetting from '~/features/video/record/components/VideoSetting.vue';
   import { useRecorderPolling } from '~/features/video/record/record.composable';
   import { RECORD_FPS, RECORD_SIZES } from '~/features/video/record/record.constants';
   import { useRecordStore } from '~/features/video/record/record.store';
   import { videoNameOf } from '~/features/video/record/record.utils';
+  import VideoTimeline from '~/features/video/timeline/components/VideoTimeline.vue';
   import { SHORT_HISTORY_SECONDS, VIDEO_SPEED, VIDEO_SPEEDS } from '~/features/video/video.constants';
   import type { VideoAsked } from '~/features/video/video.types';
   import { videoAddressOf, videoAskedOf, videoCutOf, videoPlanOf, videoQueryOf, videoSetupAddressOf } from '~/features/video/video.utils';
@@ -114,6 +116,8 @@
   const props = defineProps<{
     /** The city, by its id. */
     city: string;
+    /** Its network, which its video shows; `null` while it loads. */
+    network: City | null;
     /** Its plans, one of which it can play after its history; `null` while its network loads. */
     plans: PlanInfo[] | null;
     /** Whether it was never built, so its plan is its history. */
@@ -145,7 +149,7 @@
       'Plays the video through once first, unrecorded, fetching every map tile the camera will see, so no frame of the take waits on one. Twice as long, every frame sharp.',
     file: 'Saved in apps/studio/videos/, replacing one of the same name. Named for the video shown, until renamed.',
   };
-  /** The most of the window's height the preview takes, so a vertical video fits with its buttons. */
+  /** The most of the window's height the preview takes, so a vertical video fits with its timeline. */
   const FRAME_HEIGHT_SHARE = 0.7;
 
   const record = useRecordStore();
@@ -240,8 +244,6 @@
   const { width: roomWide } = useElementSize(frameBox);
   const { height: windowHigh } = useWindowSize();
   const shrink = computed(() => Math.min(roomWide.value / size.value.width, (windowHigh.value * FRAME_HEIGHT_SHARE) / size.value.height));
-  /** How many times it has been played again. */
-  const replays = ref(0);
   /** Records the video as set up. */
   const startRecording = async () => {
     await record.START({

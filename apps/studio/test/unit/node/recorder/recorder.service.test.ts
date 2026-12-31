@@ -49,6 +49,8 @@ const browserWith = ({
     frameTimes: [] as number[],
     shots: 0,
     shotsUndrawn: 0,
+    /** How long the page had played as each picture was taken, ms. */
+    shotsAt: [] as number[],
     framesWhenStarted: [] as number[],
     closes: 0,
     socketsRouted: 0,
@@ -113,6 +115,7 @@ const browserWith = ({
     },
     screenshot: async () => {
       seen.shots += 1;
+      seen.shotsAt.push(playedMs);
       if (timesAsked <= drawnAfter) seen.shotsUndrawn += 1;
       await sleep(shotMs);
       return picture;
@@ -284,8 +287,8 @@ describe('VideoRecorder', () => {
     expect(report).toHaveBeenCalledWith('sound: 4 sounds, 1 sentences said, with music under them');
     const here = dirname(recording.out);
     const heard = samplesOf(join(here, 'heard.wav'));
-    // Said from half a second in, a frame early: silent before it.
-    const startsAt = (0.5 - 1 / FPS) * SAMPLE_RATE;
+    // Said from half a second in: silent before it, the video's time the page's.
+    const startsAt = 0.5 * SAMPLE_RATE;
     expect(Math.max(...heard.subarray(0, startsAt - 1).map(Math.abs))).toBe(0);
     expect(Math.max(...heard.subarray(startsAt, startsAt + SAMPLE_RATE / 4).map(Math.abs))).toBeGreaterThan(0.05);
     const heardLevels = samplesOf(join(here, 'levels.wav'));
@@ -360,6 +363,13 @@ describe('VideoRecorder', () => {
     expect(new Set(seen.frameTimes)).toEqual(new Set([1000 / FPS]));
   });
 
+  test('takes frame n of the page at n / fps: the first as it is started, each after it a frame on, to the last before it is over', async () => {
+    const { context, seen } = browserWith({ playsFor: 1000 });
+    const { recording, ffmpeg } = recordingApart(KEEPS_FRAMES, { rehearse: false });
+    await new VideoRecorder({ launch: () => Promise.resolve(context), ffmpeg, report: vi.fn() }).record(recording);
+    expect(seen.shotsAt).toEqual(Array.from({ length: FPS }, (_, frame) => (frame * 1000) / FPS));
+  });
+
   test('takes no frame until the page says it is drawn', async () => {
     const { context, seen } = browserWith({ drawnAfter: 2, playsFor: 1000 });
     const { recording, ffmpeg } = recordingApart(KEEPS_FRAMES, { rehearse: false });
@@ -419,6 +429,38 @@ describe('VideoRecorder', () => {
     await new VideoRecorder({ launch: () => Promise.resolve(context), ffmpeg: apart.ffmpeg, report: vi.fn() }).record(recording);
     expect([...new Set(phases)]).toEqual(['rehearsing', 'recording']);
     expect(statusNow(recording)).toEqual({ pid: process.pid, city: 'kyiv', out: recording.out, phase: 'done', seconds: 2, limit: 20, error: null });
+  });
+
+  test('tells how far it has got each second, rehearsing and then recording, every ten in its log, until the first whole second the page is over', async () => {
+    const told: string[] = [];
+    let recording: Recording | null = null;
+    const { context, seen } = browserWith({
+      playsFor: 20_500,
+      onFrame: () => {
+        if (!recording || !existsSync(String(recording.status))) return;
+        const { phase, seconds } = statusNow(recording);
+        if (told.at(-1) !== `${phase} ${seconds}`) told.push(`${phase} ${seconds}`);
+      },
+    });
+    const apart = recordingApart(KEEPS_FRAMES, { seconds: 30 });
+    recording = { ...apart.recording, status: `${apart.recording.out}.status.json` };
+    const said: string[] = [];
+    const report = (line: string) => {
+      said.push(line);
+    };
+    await new VideoRecorder({ launch: () => Promise.resolve(context), ffmpeg: apart.ffmpeg, report }).record(recording);
+    const seconds = Array.from({ length: 21 }, (_, second) => second);
+    expect(told).toEqual([...seconds.map(second => `rehearsing ${second}`), ...seconds.map(second => `recording ${second}`)]);
+    expect(said).toEqual([
+      'rehearsing, to fetch the tiles the camera will look at',
+      '10 s rehearsed',
+      '20 s rehearsed',
+      'rehearsed 21 s; recording',
+      '10 s recorded',
+      '20 s recorded',
+      `${recording.out}: ${21 * FPS} frames, 21.0 s`,
+    ]);
+    expect(seen.shots).toBe(21 * FPS);
   });
 
   test('says in its status file why it failed', async () => {

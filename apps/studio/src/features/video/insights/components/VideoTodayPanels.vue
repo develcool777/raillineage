@@ -1,6 +1,6 @@
 <template>
   <!-- What the network is now, under the year: its lines take the room they need, and its coverage what they leave. -->
-  <div class="flex flex-col gap-[2vmin]" :style="{ width: `${INSIGHTS_COLUMN_VW}vw` }">
+  <div class="flex flex-col gap-[2cqmin]" :style="{ width: `${INSIGHTS_COLUMN_CQW}cqw` }">
     <VideoPanel side="right" :title="linesTitleOf(insights)" :motion="motion.lines" class="flex-none">
       <template #headline>
         <ReelNumber :count="countUp(insights.stats.lines, motion.lines)" /> {{ pluralOf(insights.stats.lines, 'line') }} ·
@@ -25,7 +25,7 @@
   import VideoLines from '~/features/video/insights/components/VideoLines.vue';
   import VideoPanel from '~/features/video/insights/components/VideoPanel.vue';
   import VideoPanelChart from '~/features/video/insights/components/VideoPanelChart.vue';
-  import { INSIGHTS_COLUMN_VW } from '~/features/video/insights/insights.constants';
+  import { INSIGHTS_COLUMN_CQW } from '~/features/video/insights/insights.constants';
   import type { InsightsPanel, PanelMotion, VideoInsights } from '~/features/video/insights/insights.types';
   import { countUp, coverageTitleOf, linesTitleOf } from '~/features/video/insights/insights.utils';
 

@@ -4,6 +4,7 @@ import { ASSERTION_RULES } from '../packages/tooling/src/lint/assertionRules.uti
 import { CITY_RULES } from '../packages/tooling/src/lint/cityRules.utils.ts';
 import { FILE_RULES } from '../packages/tooling/src/lint/fileRules.utils.ts';
 import { ID_RULES } from '../packages/tooling/src/lint/idRules.utils.ts';
+import { LAYOUT_RULES } from '../packages/tooling/src/lint/layoutRules.utils.ts';
 import { STORE_RULES } from '../packages/tooling/src/lint/storeRules.utils.ts';
 import { WORDING_RULES } from '../packages/tooling/src/lint/wordingRules.utils.ts';
 
@@ -59,6 +60,7 @@ export const house = {
     ...CITY_RULES,
     ...FILE_RULES,
     ...ID_RULES,
+    ...LAYOUT_RULES,
     ...STORE_RULES,
     ...WORDING_RULES,
   },

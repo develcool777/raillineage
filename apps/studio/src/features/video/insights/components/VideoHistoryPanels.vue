@@ -1,6 +1,8 @@
 <template>
   <!-- Down the left of the map, how the network came to be: the middle stays the network's. -->
-  <div class="pointer-events-none absolute top-[4vmin] bottom-[4vmin] left-[2.5vmin] flex flex-col gap-[2vmin]" :style="{ width: `${INSIGHTS_COLUMN_VW}vw` }">
+  <div
+    class="pointer-events-none absolute top-[4cqmin] bottom-[4cqmin] left-[2.5cqmin] flex flex-col gap-[2cqmin]"
+    :style="{ width: `${INSIGHTS_COLUMN_CQW}cqw` }">
     <VideoPanel v-if="insights.stationYears.length > 0" side="left" title="Stations, year by year" :motion="motion.growth" class="flex-1">
       <template #headline><ReelNumber :count="countUp(insights.stats.stations, motion.growth)" /></template>
       <VideoPanelChart v-slot="{ height }"><GrowthChart :points="insights.stationYears" metric="stations" :height /></VideoPanelChart>
@@ -19,7 +21,7 @@
   import ReelNumber from '@raillineage/core/ReelNumber.vue';
   import VideoPanel from '~/features/video/insights/components/VideoPanel.vue';
   import VideoPanelChart from '~/features/video/insights/components/VideoPanelChart.vue';
-  import { INSIGHTS_COLUMN_VW } from '~/features/video/insights/insights.constants';
+  import { INSIGHTS_COLUMN_CQW } from '~/features/video/insights/insights.constants';
   import type { InsightsPanel, PanelMotion, VideoInsights } from '~/features/video/insights/insights.types';
   import { countUp } from '~/features/video/insights/insights.utils';
 

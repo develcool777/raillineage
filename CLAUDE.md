@@ -43,8 +43,9 @@ from its facts by the build's own server, `apps/site/server/api/overviews/`, as 
 and `apps/studio` (the studio, Vue and Vite, never built nor published: `pnpm studio`, port 5181; a city's video,
 a function of its time, its film made of its script, `videoFilmOf`; `/<city>/preview`, what is recorded, in 3D or flat with `?view=2d`, at another speed with `?speed=`, its Short in a
 tall frame (`--size 1080x1920`); `pnpm video:record <city> --query "plan=<id>"` records a plan of the city's as its
-ending; or open `/<city>/`, its setup page, its city picked in the header, which sets the plan, view, speed, size
-and the rest beside the video framed at the size it records at, and records, through its Node side's `RecordingJobs`,
+ending; or open `/<city>/`, its setup page, its city picked in the header, which shows the video itself, laid out at
+the size it records at and scaled to fit, played, paused, stood at any time or a frame at a time on its timeline,
+sets the plan, view, speed, size and the rest beside it, and records, through its Node side's `RecordingJobs`,
 `recorderPlugin` in its `vite.config.ts` carrying its requests; and its Node side, `src/node/`, run by Node as it is,
 the pages taking of it only what takes nothing of Node's: `pnpm video:record <city>` records the studio's video page
 frame by frame, on a clock only it moves, into an MP4 with ffmpeg, after a rehearsal that fetches every map tile the

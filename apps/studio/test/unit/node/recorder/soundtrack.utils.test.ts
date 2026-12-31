@@ -51,8 +51,8 @@ describe('SoundtrackUtils', () => {
   });
 
   describe('soundtrackOf', () => {
-    test('is as long as the video, silent but where a sound is, from its time moved by the offset', () => {
-      const samples = soundtrackOf([{ atMs: 300, tone: TONE, loudness: loudnessAt(0.5) }], NONE_SAID, { seconds: 1, sampleRate: RATE, offsetMs: -100 }).samples;
+    test('is as long as the video, silent but where a sound is, from its time', () => {
+      const samples = soundtrackOf([{ atMs: 200, tone: TONE, loudness: loudnessAt(0.5) }], NONE_SAID, { seconds: 1, sampleRate: RATE }).samples;
       expect(samples).toHaveLength(RATE);
       expect(peakOf(samples.subarray(0, 200))).toBe(0);
       expect(peakOf(samples.subarray(200, 300))).toBeGreaterThan(0.3);
@@ -61,17 +61,14 @@ describe('SoundtrackUtils', () => {
 
     test('sums sounds that meet, keeping them within full scale, and leaves out what falls past its end or before its start', () => {
       const loud = { atMs: 0, tone: TONE, loudness: loudnessAt(1) };
-      const samples = soundtrackOf([loud, loud, loud, { ...loud, atMs: 950 }, { ...loud, atMs: 2000 }], NONE_SAID, {
-        seconds: 1,
-        sampleRate: RATE,
-        offsetMs: 0,
-      }).samples;
+      const timing = { seconds: 1, sampleRate: RATE };
+      const samples = soundtrackOf([loud, loud, loud, { ...loud, atMs: 950 }, { ...loud, atMs: 2000 }], NONE_SAID, timing).samples;
       expect(peakOf(samples)).toBeLessThan(1);
-      expect(peakOf(samples.subarray(0, 100))).toBeGreaterThan(peakOf(soundtrackOf([loud], NONE_SAID, { seconds: 1, sampleRate: RATE, offsetMs: 0 }).samples));
+      expect(peakOf(samples.subarray(0, 100))).toBeGreaterThan(peakOf(soundtrackOf([loud], NONE_SAID, timing).samples));
       expect(peakOf(samples.subarray(950))).toBeGreaterThan(0);
       // Started 50 ms before it: heard from 50 ms in, never from its start.
-      const late = soundtrackOf([loud], NONE_SAID, { seconds: 1, sampleRate: RATE, offsetMs: -50 }).samples;
-      expect(late.subarray(0, 50)).toEqual(soundtrackOf([loud], NONE_SAID, { seconds: 1, sampleRate: RATE, offsetMs: 0 }).samples.subarray(50, 100));
+      const early = soundtrackOf([{ ...loud, atMs: -50 }], NONE_SAID, timing).samples;
+      expect(early.subarray(0, 50)).toEqual(soundtrackOf([loud], NONE_SAID, timing).samples.subarray(50, 100));
     });
 
     test('glides a partial to its other frequency over the tone: from 110 Hz to 220, half as many cycles again', () => {
@@ -83,7 +80,7 @@ describe('SoundtrackUtils', () => {
        */
       const crossingsOf = (samples: Float32Array) =>
         samples.filter((sample, index) => index > 0 && Math.sign(sample) !== Math.sign(samples[index - 1] ?? 0)).length;
-      const timing = { seconds: 0.1, sampleRate: 8000, offsetMs: 0 };
+      const timing = { seconds: 0.1, sampleRate: 8000 };
       const tone = { ...TONE, partials: [{ hz: 110, level: 1 }] };
       // 11 cycles, then 16.5: 110 Hz on average, then 165.
       expect(crossingsOf(soundtrackOf([{ atMs: 0, tone, loudness: -6 }], NONE_SAID, timing).samples)).toBe(22);
@@ -96,9 +93,9 @@ describe('SoundtrackUtils', () => {
       const said = new Map([['Hello', HELLO]]);
       const cues = [
         { atMs: 0, music: 0.5 },
-        { atMs: 300, says: 'Hello', loudness: -20 },
+        { atMs: 200, says: 'Hello', loudness: -20 },
       ];
-      const { samples, music } = soundtrackOf(cues, said, { seconds: 1, sampleRate: RATE, offsetMs: -100 });
+      const { samples, music } = soundtrackOf(cues, said, { seconds: 1, sampleRate: RATE });
       expect(peakOf(samples.subarray(0, 200))).toBe(0);
       expect(levelOf(samples.subarray(200, 400))).toBeCloseTo(-20, 1);
       expect(peakOf(samples.subarray(400))).toBe(0);
@@ -107,7 +104,7 @@ describe('SoundtrackUtils', () => {
 
     test('lowers every tone under a sentence by the duck, and leaves one clear of it as loud as ever', () => {
       const said = new Map([['Hello', HELLO]]);
-      const timing = { seconds: 2, sampleRate: RATE, offsetMs: 0 };
+      const timing = { seconds: 2, sampleRate: RATE };
       // A quiet sentence, so the tone under it is heard apart from it.
       const sentence = { atMs: 500, says: 'Hello', loudness: -200 };
       const under = { atMs: 550, tone: TONE, loudness: -6 };
@@ -119,14 +116,13 @@ describe('SoundtrackUtils', () => {
     });
 
     test('says which sentence it was given no clip for', () => {
-      expect(() => soundtrackOf([{ atMs: 0, says: 'Unsaid', loudness: -20 }], NONE_SAID, { seconds: 1, sampleRate: RATE, offsetMs: 0 })).toThrow(
+      expect(() => soundtrackOf([{ atMs: 0, says: 'Unsaid', loudness: -20 }], NONE_SAID, { seconds: 1, sampleRate: RATE })).toThrow(
         'no clip said for "Unsaid"',
       );
     });
   });
 
   describe('musicOf', () => {
-    const timing = { sampleRate: RATE, offsetMs: 0 };
     const ramp = (MUSIC_RAMP_MS / 1000) * RATE;
 
     test('holds the music at the level a page asks from the start, and goes to the next over its ramp from its time, held there', () => {
@@ -136,7 +132,7 @@ describe('SoundtrackUtils', () => {
           { atMs: 0, music: 0.5 },
         ],
         8000,
-        timing,
+        RATE,
       );
       expect([levels[0], levels[3999]]).toEqual([0.5, 0.5]);
       expect(levels[4000 + ramp / 2]).toBeCloseTo(0.35, 5);
@@ -151,14 +147,14 @@ describe('SoundtrackUtils', () => {
           { atMs: 1000 + ramp / 2, music: 1 },
         ],
         4000,
-        timing,
+        RATE,
       );
       expect(levels[1000 + ramp / 2]).toBeCloseTo(levels[1000 + ramp / 2 - 1] ?? 0, 2);
       expect(levels.at(-1)).toBe(1);
     });
 
     test('keeps the music at its usual level under a page that asks for none, whatever it says or plays', () => {
-      const levels = musicOf([{ atMs: 0, says: 'Hello', loudness: -20 }], 1000, timing);
+      const levels = musicOf([{ atMs: 0, says: 'Hello', loudness: -20 }], 1000, RATE);
       expect(new Set(levels)).toEqual(new Set([Math.fround(MUSIC_GAIN)]));
     });
   });
@@ -230,7 +226,7 @@ describe('SoundtrackUtils', () => {
 
     test('makes a soundtrack whose low and high notes asked alike are heard alike: the low one played louder by as much as the ear hears it quieter', () => {
       // Held long enough for a cycle of the low note at its loudest.
-      const timing = { seconds: 0.15, sampleRate: 48_000, offsetMs: 0 };
+      const timing = { seconds: 0.15, sampleRate: 48_000 };
       const peak = (frequency: number) =>
         peakOf(soundtrackOf([{ atMs: 0, tone: { ...TONE, holdMs: 50, partials: [{ hz: frequency, level: 1 }] }, loudness: -40 }], NONE_SAID, timing).samples);
       expect(peak(1000)).toBeCloseTo(0.01, 3);
