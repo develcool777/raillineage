@@ -76,7 +76,10 @@ all pass; CI runs them on every pull request. An advisory with no fix to take is
 (`.nvmrc` the line CI installs, `engines` its floor) and pnpm 11.9 (`packageManager`), required, not
 warned of (`engineStrict`): on an older Node, pnpm runs nothing.
 ESLint reads every file with its package's types (the site's from `.nuxt/`, which `pnpm install` writes),
-so the rules that need them hold too; `pnpm eslint-fix` sorts imports and fixes what a rule can.
+so the rules that need them hold too; `pnpm eslint-fix` sorts imports and fixes what a rule can. It holds them
+all in one process, a TypeScript program for each tsconfig (each package's, the studio's, the site's from
+`.nuxt/`), each with every package it imports: about 4.3 GB of heap, past Node's default on a 16 GB machine as
+CI's runners are, so both its scripts give it 6 GB (`--max-old-space-size`).
 Nothing is a warning: a rule is an error, or off with its reason, and `pnpm eslint-check` fails on a
 warning too (`--max-warnings 0`), so a plugin's rule left on `warn` cannot slip by. Nor is a rule turned
 off by a comment in the code (`noInlineConfig`): an exemption is a block in `eslint/`, with its reason.
