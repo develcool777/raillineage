@@ -1,5 +1,6 @@
 import type { SoundCue, Tone, TonePartial } from '@raillineage/core/videoPage.types';
 import type { LineId } from '@raillineage/parser/network.types';
+import type { VideoPlayback } from '~/features/video/video.types';
 
 /**
  * A sound a video makes: a swell as its title rises, and as a plan starts; a change as it starts to
@@ -61,4 +62,20 @@ export type VideoScore = {
   heardAt: Partial<Record<VideoSound, number>>;
   notesPlayed: number;
   lines: LineId[];
+};
+
+/** The audio a video's sound is played on where it is watched: the page's `AudioContext`, as far as its player asks of it (`SoundPlayer`). */
+export type SoundAudio = Pick<AudioContext, 'state' | 'currentTime' | 'baseLatency' | 'outputLatency' | 'destination' | 'createBuffer' | 'createBufferSource'>;
+
+/**
+ * What a video's sound plays, as its page has it (`SoundPlayer.follow`): its cues and its sentences said, by
+ * their words, at the soundtrack's rate, as the recorder mixes them; how long it is, seconds; how it plays,
+ * `null` before it starts; and whether it is muted.
+ */
+export type VideoSoundState = {
+  cues: readonly SoundCue[];
+  clips: ReadonlyMap<string, Float32Array>;
+  seconds: number;
+  playback: VideoPlayback | null;
+  muted: boolean;
 };

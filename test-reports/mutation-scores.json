@@ -57,6 +57,22 @@
       "survived": 36,
       "noCoverage": 15,
       "fresh": false
+    },
+    {
+      "date": "2026-12-31",
+      "score": 93.7,
+      "killed": 857,
+      "survived": 43,
+      "noCoverage": 15,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-31",
+      "score": 94.2,
+      "killed": 862,
+      "survived": 38,
+      "noCoverage": 15,
+      "fresh": false
     }
   ],
   "apps/studio/src/node/jobs": [
@@ -93,6 +109,22 @@
       "survived": 113,
       "noCoverage": 5,
       "fresh": false
+    },
+    {
+      "date": "2026-12-31",
+      "score": 84.7,
+      "killed": 659,
+      "survived": 114,
+      "noCoverage": 5,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-31",
+      "score": 85.7,
+      "killed": 663,
+      "survived": 106,
+      "noCoverage": 5,
+      "fresh": false
     }
   ],
   "apps/studio/src/node/requests": [
@@ -102,6 +134,40 @@
       "killed": 71,
       "survived": 2,
       "noCoverage": 1,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-31",
+      "score": 96.1,
+      "killed": 73,
+      "survived": 2,
+      "noCoverage": 1,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-31",
+      "score": 96.1,
+      "killed": 73,
+      "survived": 2,
+      "noCoverage": 1,
+      "fresh": false
+    }
+  ],
+  "apps/studio/src/node/voice": [
+    {
+      "date": "2026-12-31",
+      "score": 78.6,
+      "killed": 158,
+      "survived": 15,
+      "noCoverage": 28,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-31",
+      "score": 79.7,
+      "killed": 161,
+      "survived": 13,
+      "noCoverage": 28,
       "fresh": false
     }
   ],

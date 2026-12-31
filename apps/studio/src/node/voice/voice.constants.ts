@@ -19,5 +19,5 @@ export const CLIPS_FOLDER = `${CACHE_FOLDER}/voice`;
  */
 export const RESAMPLE_TAPS = 16;
 
-/** The most sentences one request may ask the length of, and the longest each may be, in characters: a video's plan, with room. */
-export const SENTENCES_ASKED = { most: 200, longest: 1000 };
+/** The longest sentence a request may ask said, in characters: a video's longest, with room. */
+export const LONGEST_SENTENCE = 1000;

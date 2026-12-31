@@ -6,6 +6,7 @@ import { createServer, type Plugin } from 'vite';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { RecordingJobs } from '~/node/jobs/jobs.service';
 import { argsOf, requestOf } from '~/node/jobs/jobs.utils';
+import { SAMPLE_RATE } from '~/node/recorder/soundtrack.constants';
 import { recorderPlugin } from '~/node/requests/recorderPlugin.utils';
 import { Voice } from '~/node/voice/voice.service';
 
@@ -83,8 +84,9 @@ describe('RecorderPluginUtils', () => {
 
   test('answers the voice at its route, and leaves every other path to the server', async () => {
     const { origin } = await servedApart();
-    const asked = { method: 'POST', body: JSON.stringify({ sentences: ['Red runs on.'] }) };
-    await expect(said(await fetch(`${origin}${ROUTES.voice}`, asked))).resolves.toEqual({ status: 200, body: { seconds: { 'Red runs on.': 0.1 } } });
+    const answer = await fetch(`${origin}${ROUTES.voice}`, { method: 'POST', body: JSON.stringify({ sentence: 'Red runs on.' }) });
+    // A tenth of a second said, at the soundtrack's rate.
+    expect(new Float32Array(await answer.arrayBuffer())).toHaveLength(SAMPLE_RATE / 10);
     const elsewhere = await fetch(`${origin}/_video/recordings`);
     await expect(elsewhere.text()).resolves.toBe(SERVERS_OWN);
   });

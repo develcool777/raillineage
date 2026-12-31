@@ -1,7 +1,7 @@
 import type { RawAudio } from '@huggingface/transformers';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SAMPLE_RATE } from '../recorder/recorder.constants.ts';
+import { SAMPLE_RATE } from '../recorder/soundtrack.constants.ts';
 import { phonemesOf, piecesOf, unknownSoundsOf } from './marks.utils.ts';
 import { CLIPS_FOLDER, MODEL_FOLDER, VOICE } from './voice.constants.ts';
 import type { Speaker } from './voice.types.ts';
@@ -58,14 +58,17 @@ type VoiceOptions = { speaker?: Speaker; folder?: string };
 
 /**
  * A sentence said in the videos' voice, at the soundtrack's rate (`SAMPLE_RATE`): said once, then kept
- * (`CLIPS_FOLDER`, by `clipNameOf`), so a video recorded again, or a sentence asked how long it is
- * before it is recorded, says it the same, without the model.
+ * (`CLIPS_FOLDER`, by `clipNameOf`), so a video recorded again, or a sentence its page asked for before
+ * it is recorded, says it the same, without the model; and one at a time, whoever asks, as the model says
+ * one sentence at once.
  */
 export class Voice {
   /** What says a sentence not yet kept. */
   private readonly speaker: Speaker;
   /** Where each sentence said is kept. */
   private readonly folder: string;
+  /** The last sentence asked said, said or not: the next is said after it. */
+  private saying: Promise<void> = Promise.resolve();
 
   public constructor(options: VoiceOptions = {}) {
     this.speaker = options.speaker ?? kokoroSpeaker();
@@ -73,23 +76,45 @@ export class Voice {
   }
 
   /**
-   * A sentence, said: kept from before, or said now and kept, whole or not at all.
+   * A sentence, said: kept from before, or said now and kept, whole or not at all; given as kept, the
+   * same samples each time it is asked, in a buffer of their own.
    *
    * @param text - The sentence.
    * @returns Its samples, mono, -1 to 1, at `SAMPLE_RATE`.
    */
-  public async clipOf(text: string): Promise<Float32Array> {
+  public async clipOf(text: string): Promise<Float32Array<ArrayBuffer>> {
     const file = join(this.folder, `${clipNameOf(text)}.f32`);
-    if (existsSync(file)) {
-      const kept = readFileSync(file);
-      return new Float32Array(kept.buffer.slice(kept.byteOffset, kept.byteOffset + kept.byteLength));
-    }
-    const said = await this.speaker(text);
-    const clip = resampledOf(said.samples, said.sampleRate, SAMPLE_RATE);
-    mkdirSync(this.folder, { recursive: true });
-    writeFileSync(`${file}.writing`, new Uint8Array(clip.buffer, clip.byteOffset, clip.byteLength));
-    renameSync(`${file}.writing`, file);
+    if (!existsSync(file)) await this.say(text, file);
+    const kept = readFileSync(file);
+    const clip = new Float32Array(kept.byteLength / Float32Array.BYTES_PER_ELEMENT);
+    new Uint8Array(clip.buffer, clip.byteOffset, clip.byteLength).set(kept);
     return clip;
+  }
+
+  /**
+   * Says a sentence and keeps it, whole or not at all: once every sentence asked before it has been said,
+   * and only if it is not kept by then, as another asking for it may have had it said.
+   *
+   * @param text - The sentence.
+   * @param file - Where it is kept.
+   * @returns Once it is kept.
+   */
+  private async say(text: string, file: string): Promise<void> {
+    const before = this.saying;
+    const { promise, resolve } = Promise.withResolvers<undefined>();
+    this.saying = promise;
+    try {
+      await before;
+      if (existsSync(file)) return;
+      const speech = await this.speaker(text);
+      const clip = resampledOf(speech.samples, speech.sampleRate, SAMPLE_RATE);
+      mkdirSync(this.folder, { recursive: true });
+      writeFileSync(`${file}.writing`, new Uint8Array(clip.buffer, clip.byteOffset, clip.byteLength));
+      renameSync(`${file}.writing`, file);
+    } finally {
+      // Said or not, the next is said after it: one that could not be said leaves the rest to be said all the same.
+      resolve(undefined);
+    }
   }
 
   /**
@@ -103,17 +128,5 @@ export class Voice {
     const clips = new Map<string, Float32Array>();
     for (const text of texts) clips.set(text, await this.clipOf(text));
     return clips;
-  }
-
-  /**
-   * How long each sentence takes to say, said now if it is not kept yet (`clipsOf`), so a page can give
-   * it the time.
-   *
-   * @param texts - The sentences.
-   * @returns Each sentence's seconds, by its words.
-   */
-  public async secondsOf(texts: readonly string[]): Promise<Record<string, number>> {
-    const clips = await this.clipsOf(texts);
-    return Object.fromEntries([...clips].map(([text, clip]) => [text, clip.length / SAMPLE_RATE]));
   }
 }

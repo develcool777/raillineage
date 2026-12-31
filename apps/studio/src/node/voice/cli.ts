@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { SAMPLE_RATE } from '../recorder/recorder.constants.ts';
+import { SAMPLE_RATE } from '../recorder/soundtrack.constants.ts';
 import { wavOf } from '../recorder/soundtrack.utils.ts';
 import { Voice } from './voice.service.ts';
 import { sayingOf } from './voice.utils.ts';

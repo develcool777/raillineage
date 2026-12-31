@@ -7,7 +7,7 @@ import type { Readable, Writable } from 'node:stream';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { type BrowserContext, chromium, type Page } from 'playwright-core';
 import { Voice } from '../voice/voice.service.ts';
-import { BROWSER_PROFILE, DRAWN_POLL_MS, DRAWN_TIMEOUT_MS, FRAME_QUALITY, OPEN_TIMEOUT_MS, SAMPLE_RATE, WARM_UP_SECONDS } from './recorder.constants.ts';
+import { BROWSER_PROFILE, DRAWN_POLL_MS, DRAWN_TIMEOUT_MS, FRAME_QUALITY, OPEN_TIMEOUT_MS, WARM_UP_SECONDS } from './recorder.constants.ts';
 import type { RecorderOptions, Recording, RecordingPhase } from './recorder.types.ts';
 import {
   assertServed,
@@ -23,7 +23,8 @@ import {
   untilDrawn,
   writingOf,
 } from './recorder.utils.ts';
-import { soundtrackOf, wavOf } from './soundtrack.utils.ts';
+import { SAMPLE_RATE } from './soundtrack.constants.ts';
+import { musicOf, soundtrackOf, wavOf } from './soundtrack.utils.ts';
 import { StatusFile } from './statusFile.service.ts';
 import { runToEnd } from './tool.service.ts';
 
@@ -339,10 +340,10 @@ export class VideoRecorder {
     const clips = await this.voice.clipsOf(sentences);
     const files = soundFilesOf(recording.out);
     try {
-      const soundtrack = soundtrackOf(sounds, clips, { seconds, sampleRate: SAMPLE_RATE });
-      writeFileSync(files.soundtrack, wavOf(soundtrack.samples, SAMPLE_RATE));
+      const length = Math.round(seconds * SAMPLE_RATE);
+      writeFileSync(files.soundtrack, wavOf(soundtrackOf(sounds, clips, { from: 0, to: length, sampleRate: SAMPLE_RATE }), SAMPLE_RATE));
       const music = recording.music === null ? null : { track: recording.music, levels: files.music };
-      if (music) writeFileSync(music.levels, wavOf(soundtrack.music, SAMPLE_RATE));
+      if (music) writeFileSync(music.levels, wavOf(musicOf(sounds, length, SAMPLE_RATE), SAMPLE_RATE));
       await runToEnd(ffmpeg, muxArgsOf({ picture: writingOf(recording.out), soundtrack: files.soundtrack, music, out: files.sounded }, seconds), {
         doing: 'give the video its sound',
       });

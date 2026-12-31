@@ -20,8 +20,8 @@ const isUnder = (url: string, route: string): boolean => {
 /**
  * The video's pages' recorder and voice on a Vite dev server, the studio's: at `routes.record`, `GET` how
  * it goes, `POST` a video to record, its page served where the request was sent, and `DELETE` to stop it
- * (`recorderAnswerOf`); at `routes.voice`, `POST` its sentences, for how long each takes to say
- * (`voiceAnswerOf`); every other path the server's own. It only carries requests to them, each a web
+ * (`recorderAnswerOf`); at `routes.voice`, `POST` a sentence, for it said (`voiceAnswerOf`); every
+ * other path the server's own. It only carries requests to them, each a web
  * request in and a web response out (srvx's `toNodeHandler`): to `RecordingJobs`, which runs the
  * recordings, each a process of its own, so a restart of the dev server stops none; and to `Voice`, which
  * says each sentence once and keeps it, so the recording finds it said.

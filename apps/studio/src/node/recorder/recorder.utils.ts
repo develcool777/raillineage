@@ -1,10 +1,11 @@
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { BrowserType } from 'playwright-core';
-import { FFMPEG_LOCATIONS, MUSIC_FADE_SECONDS, SAMPLE_RATE, VIDEOS_FOLDER } from './recorder.constants.ts';
+import { FFMPEG_LOCATIONS, MUSIC_FADE_SECONDS, VIDEOS_FOLDER } from './recorder.constants.ts';
 import type { DrawnScope, RecordedPageKind, Recording, RecordingPhase, RecordingScope, RecordingStatus } from './recorder.types.ts';
 import { PAGE_ORIGINS, RECORDING_DEFAULTS } from './recording.constants.ts';
 import { isEvenSide, videoPagePathOf } from './recording.utils.ts';
+import { SAMPLE_RATE, STEREO_SHARE } from './soundtrack.constants.ts';
 
 /**
  * A whole number at least 1, from an argument.
@@ -231,9 +232,9 @@ export const ffmpegArgsOf = (recording: Recording): string[] => [
 
 /**
  * How ffmpeg is called to give a video its sound: its picture kept as it is, frame for frame, and its
- * soundtrack, with music under it if given, looped for as long as the video, at the level the page
- * asked for each part of it (`musicOf`), faded in at its start and out at its end; in stereo AAC, as
- * YouTube takes it.
+ * soundtrack, laid into both channels at its share (`STEREO_SHARE`), as the setup page plays it, in floats,
+ * the encoder's own (`fltp`), so its 16 bits are not rounded again on the way, with music under it if given, looped for as long as the video, at the level the page asked for each part of it
+ * (`musicOf`), faded in at its start and out at its end; in stereo AAC, as YouTube takes it.
  *
  * @param files - The video without sound, its soundtrack, the music if any, and the video to write.
  * @param files.picture - The video without sound.
@@ -248,9 +249,10 @@ export const muxArgsOf = (
   seconds: number,
 ): string[] => {
   const format = `aformat=sample_rates=${SAMPLE_RATE}:channel_layouts=stereo`;
+  const laid = `[1:a]aformat=sample_fmts=fltp:sample_rates=${SAMPLE_RATE},pan=stereo|c0=${STEREO_SHARE}*c0|c1=${STEREO_SHARE}*c0`;
   const fadeOut = Math.max(0, seconds - MUSIC_FADE_SECONDS.out);
   const music = `[2:a]${format},afade=t=in:d=${MUSIC_FADE_SECONDS.in},afade=t=out:st=${fadeOut}:d=${MUSIC_FADE_SECONDS.out}[f];[3:a]${format}[l];[f][l]amultiply[m]`;
-  const graph = files.music === null ? `[1:a]${format}[a]` : `[1:a]${format}[s];${music};[s][m]amix=inputs=2:duration=first:normalize=0[a]`;
+  const graph = files.music === null ? `${laid}[a]` : `${laid}[s];${music};[s][m]amix=inputs=2:duration=first:normalize=0[a]`;
   return [
     '-y',
     '-loglevel',

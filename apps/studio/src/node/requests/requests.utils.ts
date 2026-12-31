@@ -1,7 +1,7 @@
 import type { RecordingJobs } from '../jobs/jobs.service.ts';
 import { requestOf } from '../jobs/jobs.utils.ts';
 import type { Voice } from '../voice/voice.service.ts';
-import { sentencesOf } from '../voice/voice.utils.ts';
+import { sentenceOf } from '../voice/voice.utils.ts';
 
 /**
  * An answer, as JSON.
@@ -62,9 +62,10 @@ export const recorderAnswerOf = async (jobs: RecordingJobs, request: Request, ro
 };
 
 /**
- * The voice's answer at its route: `POST` sentences (`{ sentences }`, `sentencesOf`), for how long each
- * takes to say (`{ seconds }`, by its words), each said now if it is not kept yet; refused saying why,
- * for a request not so, or a voice that could not say one.
+ * The voice's answer at its route: `POST` a sentence (`{ sentence }`, `sentenceOf`), for it said, as the
+ * voice keeps it (`Voice.clipOf`): its samples, mono, -1 to 1, at the soundtrack's rate, as 32-bit floats,
+ * said now if it is not kept yet, so its page knows how long it takes and plays it; refused saying why, for
+ * a request not so, or a voice that could not say it.
  *
  * @param voice - The videos' voice.
  * @param request - The request, a web one, whichever server it came through.
@@ -74,14 +75,15 @@ export const recorderAnswerOf = async (jobs: RecordingJobs, request: Request, ro
 export const voiceAnswerOf = async (voice: Voice, request: Request, route: string): Promise<Response> => {
   if (!isAt(request, route)) return refuse(404, 'nothing here');
   if (request.method !== 'POST') return refuse(405, 'POST');
-  let sentences: string[];
+  let sentence: string;
   try {
-    sentences = sentencesOf(await request.json());
+    sentence = sentenceOf(await request.json());
   } catch (error) {
     return refuse(400, messageOf(error));
   }
   try {
-    return answer({ seconds: await voice.secondsOf(sentences) });
+    const clip = await voice.clipOf(sentence);
+    return new Response(clip.buffer, { headers: { 'content-type': 'application/octet-stream' } });
   } catch (error) {
     return refuse(500, `the voice could not say it: ${messageOf(error)}`);
   }

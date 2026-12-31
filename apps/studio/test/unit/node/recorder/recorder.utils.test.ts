@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { FFMPEG_LOCATIONS, MUSIC_FADE_SECONDS, SAMPLE_RATE, VIDEOS_FOLDER } from '~/node/recorder/recorder.constants';
+import { FFMPEG_LOCATIONS, MUSIC_FADE_SECONDS, VIDEOS_FOLDER } from '~/node/recorder/recorder.constants';
 import type { RecordingScope } from '~/node/recorder/recorder.types';
 import {
   assertServed,
@@ -18,6 +18,7 @@ import {
   untilDrawn,
   writingOf,
 } from '~/node/recorder/recorder.utils';
+import { SAMPLE_RATE, STEREO_SHARE } from '~/node/recorder/soundtrack.constants';
 
 /** The folder the command was typed in, which a path given is read from. */
 const TYPED_IN = '/home/someone/raillineage';
@@ -256,10 +257,10 @@ describe('RecorderUtils', () => {
   describe('muxArgsOf', () => {
     const files = { picture: '/videos/.kyiv.mp4', soundtrack: '/videos/.kyiv.mp4.wav', music: null, out: '/videos/.kyiv.mp4.sound.mp4' };
 
-    test('lays the soundtrack beside the picture, the picture kept as it is, in stereo AAC', () => {
+    test('lays the soundtrack beside the picture, the picture kept as it is, in stereo AAC, each channel the soundtrack at its share, in floats', () => {
       const command = muxArgsOf(files, 60).join(' ');
       expect(command).toContain('-i /videos/.kyiv.mp4 -i /videos/.kyiv.mp4.wav -filter_complex');
-      expect(command).toContain(`[1:a]aformat=sample_rates=${SAMPLE_RATE}:channel_layouts=stereo[a]`);
+      expect(command).toContain(`[1:a]aformat=sample_fmts=fltp:sample_rates=${SAMPLE_RATE},pan=stereo|c0=${STEREO_SHARE}*c0|c1=${STEREO_SHARE}*c0[a]`);
       expect(command).toContain('-map 0:v -map [a] -c:v copy -c:a aac');
       expect(command).not.toContain('amix');
       expect(muxArgsOf(files, 60).at(-1)).toBe(files.out);
@@ -268,6 +269,7 @@ describe('RecorderUtils', () => {
     test('lays music under it, looped as long as the video, at the levels the page asked, faded in at its start and out at its end', () => {
       const command = muxArgsOf({ ...files, music: { track: '/tracks/calm.mp3', levels: '/videos/.kyiv.mp4.music.wav' } }, 60).join(' ');
       expect(command).toContain('-stream_loop -1 -i /tracks/calm.mp3 -i /videos/.kyiv.mp4.music.wav');
+      expect(command).toContain(`[1:a]aformat=sample_fmts=fltp:sample_rates=${SAMPLE_RATE},pan=stereo|c0=${STEREO_SHARE}*c0|c1=${STEREO_SHARE}*c0[s]`);
       expect(command).toContain(`afade=t=in:d=${MUSIC_FADE_SECONDS.in},afade=t=out:st=${60 - MUSIC_FADE_SECONDS.out}:d=${MUSIC_FADE_SECONDS.out}[f]`);
       expect(command).toContain(`[3:a]aformat=sample_rates=${SAMPLE_RATE}:channel_layouts=stereo[l];[f][l]amultiply[m]`);
       expect(command).toContain('[s][m]amix=inputs=2:duration=first:normalize=0[a]');
