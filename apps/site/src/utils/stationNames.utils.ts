@@ -7,7 +7,7 @@ import type { NamedStation, NamedSummary, StationNamer } from '~/utils/stationNa
 
 /**
  * The one way the app names a station: by its names at a moment, as the network answers them, the
- * one the page shows first leading (`PAGE_NAME_LEAD`, `VIDEO_NAME_LEAD`).
+ * one the page shows first leading (`PAGE_NAME_LEAD`).
  *
  * @param then - The network at the moment shown.
  * @param lead - Which name leads.

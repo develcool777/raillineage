@@ -4,12 +4,13 @@
  */
 
 /**
- * Where a city's video is, as it is recorded: the page the recorder records, and its setup page frames.
+ * Where a city's video is in the studio, as it is recorded: the page the recorder records, and its
+ * setup page frames.
  *
  * @param city - The city, by its id.
- * @returns Its path (`/kyiv/video/preview`).
+ * @returns Its path (`/kyiv/preview`).
  */
-export const videoPagePathOf = (city: string): string => `/${encodeURIComponent(city)}/video/preview`;
+export const videoPagePathOf = (city: string): string => `/${encodeURIComponent(city)}/preview`;
 
 /**
  * Whether a side of the page can be recorded: even, as the video is encoded (each colour sample covers two pixels each way).

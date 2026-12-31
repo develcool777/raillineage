@@ -22,11 +22,12 @@ const isAlive = (pid: number): boolean => {
 };
 
 /**
- * Recordings as jobs, for what starts them from elsewhere (the video page, through the dev server):
- * one at a time, each the recorder's command run as a process of its own, as one would type it, so it
- * goes on whatever started it does; how far it has got, from the status file it writes (`StatusFile`);
- * stopped as Ctrl+C stops it. Each video is saved in the videos folder. What it says goes to a log, for one that fails. It knows a recording by its page's city and query: what the page shows is
- * the app's.
+ * Recordings as jobs, for what starts them from elsewhere (the video page, through the studio's dev
+ * server): one at a time, each the recorder's command run as a process of its own, as one would type
+ * it, so it goes on whatever started it does; how far it has got, from the status file it writes
+ * (`StatusFile`); stopped as Ctrl+C stops it. Each video is saved in the videos folder. What it says
+ * goes to a log, for one that fails. It knows a recording by where its page is served, its city and
+ * its query: what the page shows is the app's.
  */
 export class RecordingJobs {
   /** The recorder's command, run by Node. */
@@ -65,16 +66,17 @@ export class RecordingJobs {
    * more. A video already of the name stays until the new one is whole.
    *
    * @param request - The video, and how to record it.
+   * @param origin - Where its page is served: the app that asked for it.
    * @returns The state, the recording started.
    * @throws {Error} While another records, or for a command that does not start.
    */
-  public start(request: RecordingRequest): RecorderState {
+  public start(request: RecordingRequest, origin: string): RecorderState {
     if (isRunning(this.state().status)) throw new Error('a video is being recorded: cancel it first');
     const out = join(this.videosFolder, request.name);
     mkdirSync(dirname(this.logFile), { recursive: true });
     const log = openSync(this.logFile, 'w');
     try {
-      const recorder = spawn(process.execPath, [this.command, ...argsOf(request, { out, status: this.statusPath })], {
+      const recorder = spawn(process.execPath, [this.command, ...argsOf(request, origin, { out, status: this.statusPath })], {
         detached: true,
         stdio: ['ignore', log, log],
       });

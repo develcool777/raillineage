@@ -5,7 +5,7 @@ import { keysOf } from '@raillineage/utils/collection.utils';
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import { parseArgs } from 'node:util';
 import { fileIn, originOf } from '../recorder/recorder.utils.ts';
-import { RECORDING_DEFAULTS } from '../recorder/recording.constants.ts';
+import { PAGE_ORIGINS } from '../recorder/recording.constants.ts';
 import {
   BARE_SOURCE_LAYERS,
   CAPITAL_WIDTH,
@@ -49,7 +49,7 @@ export const thumbnailOf = (args: string[], cwd: string): Thumbnail => {
   return {
     city,
     plan,
-    origin: originOf(values.origin ?? RECORDING_DEFAULTS.origin),
+    origin: originOf(values.origin ?? PAGE_ORIGINS.explorer),
     out: fileIn(values.out, `${name}.thumbnail.jpg`, cwd),
     words: values.words === false ? null : { title: values.title ?? null, year: values.year ?? null, hook: values.hook ?? null },
   };

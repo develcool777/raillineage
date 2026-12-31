@@ -85,6 +85,6 @@ export const THUMBNAIL_YELLOW = '#FFD400';
 /** The typeface of a thumbnail's words, RailLineage's wordmark's: from Google Fonts. */
 export const WORDS_FONT_STYLESHEET = 'https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&display=block';
 
-/** RailLineage's mark (the app's `LogoMark`), drawn bottom-left on every thumbnail. */
+/** RailLineage's mark (core's `LogoMark`), drawn bottom-left on every thumbnail. */
 export const RAILLINEAGE_MARK =
   '<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 46H58" stroke="#00a155"/><path d="M17 46L31 32H58" stroke="#00c16a"/><path d="M31 32L45 18H58" stroke="#75edae"/></g><circle cx="5" cy="46" r="5" fill="#00a155"/><circle cx="58" cy="46" r="5" fill="#00a155"/><circle cx="58" cy="32" r="5" fill="#00c16a"/><circle cx="58" cy="18" r="5" fill="#75edae"/><circle cx="17" cy="46" r="6" fill="#152030" stroke="#ffffff" stroke-width="3"/><circle cx="31" cy="32" r="6" fill="#152030" stroke="#ffffff" stroke-width="3"/></svg>';

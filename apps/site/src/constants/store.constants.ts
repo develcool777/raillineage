@@ -1,8 +1,9 @@
 /**
  * The `defineStore` id of every Pinia store, collected so two stores cannot share one: Pinia takes an
  * id for the store itself, and two `defineStore` calls with one return the same store, their state
- * merged. An entry is an object's property, which knip cannot see is unused: `store.test.ts` fails for
- * an id no store has, as for a store whose id is written in place.
+ * merged. An entry is an object's property, which knip cannot see is unused: `house/store-ids` refuses
+ * an id no store has, one two give, an entry written other than `NAME: 'id'`, and a store whose id is
+ * written in place.
  */
 export const STORE_IDS = {
   EXPLORER: 'explorer',
@@ -12,6 +13,4 @@ export const STORE_IDS = {
   EXPLORER_TIME: 'explorerTime',
   EXPLORER_TOOLS: 'explorerTools',
   EXPLORER_PANEL: 'explorerPanel',
-  VIDEO: 'video',
-  VIDEO_RECORD: 'videoRecord',
 } as const;

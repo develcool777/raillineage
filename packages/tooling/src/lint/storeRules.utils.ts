@@ -1,5 +1,7 @@
 import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
+import { globSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createRule } from './rule.utils.ts';
 
 /** What makes a store's state: a value of its own, which Pinia keeps. */
@@ -207,5 +209,103 @@ export const storeShape = createRule({
   },
 });
 
+/** The table of an app's store ids, by its name, in `src/constants/store.constants.ts`. */
+const IDS = 'STORE_IDS';
+
+/** Where an app's code sits. */
+const SOURCES = '/src/';
+
+/** A store made with an id from the table, as its source writes it: the id's name in the table. */
+const MADE_WITH = /defineStore\(\s*STORE_IDS\.([A-Z0-9_]+)/g;
+
+/**
+ * The ids an app's stores are made with, by their names in its table: read from each `*.store.ts` in its code.
+ *
+ * @param filename - The table's file, in the app's code.
+ * @returns The names; `null` for a file in no app's code, whose stores cannot be found.
+ */
+const madeWithOf = (filename: string): Set<string> | null => {
+  const whole = filename.replaceAll('\\', '/');
+  const start = whole.lastIndexOf(SOURCES);
+  if (start === -1) return null;
+  const folder = whole.slice(0, start + SOURCES.length);
+  return new Set(
+    globSync('**/*.store.ts', { cwd: folder }).flatMap(file =>
+      [...readFileSync(join(folder, file), 'utf8').matchAll(MADE_WITH)].flatMap(match => match[1] ?? []),
+    ),
+  );
+};
+
+/**
+ * The table's entries, as it writes them: an object, `as const` or not, each entry a name and the id it gives.
+ *
+ * @param init - What the table is set to.
+ * @returns Each entry, with its name, as code reads it (`STORE_IDS.NAME`), and its id, a string, either `null` where
+ *   it is written otherwise; `null` for a table not written as an object.
+ */
+const entriesOf = (init: TSESTree.Expression | null): { entry: TSESTree.ObjectLiteralElement; key: string | null; id: string | null }[] | null => {
+  const table = init?.type === AST_NODE_TYPES.TSAsExpression ? init.expression : init;
+  if (table?.type !== AST_NODE_TYPES.ObjectExpression) return null;
+  return table.properties.map(entry => ({
+    entry,
+    key: entry.type === AST_NODE_TYPES.Property && !entry.computed && entry.key.type === AST_NODE_TYPES.Identifier ? entry.key.name : null,
+    id:
+      entry.type === AST_NODE_TYPES.Property && entry.value.type === AST_NODE_TYPES.Literal && typeof entry.value.value === 'string' ? entry.value.value : null,
+  }));
+};
+
+/**
+ * A store's id is its app's table's (`STORE_IDS`, `src/constants/store.constants.ts`): each store is made with
+ * one of its entries, never an id written in place, and each entry is one store's, its id no other's. Pinia
+ * takes two stores made with one id for one, their state merged; only the ids kept together are told apart. The
+ * table is an object, each entry written `NAME: 'id'`, so each is seen: one written otherwise could be no store's,
+ * or give another's id, unseen.
+ */
+export const storeIds = createRule({
+  name: 'store-ids',
+  meta: {
+    type: 'problem',
+    docs: { description: "A store is made with its id from its app's `STORE_IDS`, each entry there written `NAME: 'id'` and one store's." },
+    schema: [],
+    messages: {
+      inPlace:
+        'A store is made with its id from `STORE_IDS` (`defineStore(STORE_IDS.NAME, …)`), never one written in place: Pinia takes two stores made with one id for one, their state merged, and only the ids kept together are told apart.',
+      shared: '`{{key}}` gives the id `{{id}}`, as `{{other}}` does: Pinia takes two stores made with one id for one, their state merged.',
+      unused: "No store is made with `STORE_IDS.{{key}}`: each id is a store's, `defineStore(STORE_IDS.{{key}}, …)` in a `*.store.ts` of this app.",
+      written:
+        "`STORE_IDS` is an object, each entry written `NAME: 'id'`, so each id is seen to be one store's and no other's: this is written otherwise (spread, its name in quotes or worked out, its id not a string).",
+    },
+    defaultOptions: [],
+  },
+  create: context => ({
+    CallExpression: node => {
+      if (node.callee.type !== AST_NODE_TYPES.Identifier || node.callee.name !== 'defineStore') return;
+      const [id] = node.arguments;
+      const fromTable = id?.type === AST_NODE_TYPES.MemberExpression && !id.computed && id.object.type === AST_NODE_TYPES.Identifier && id.object.name === IDS;
+      if (!fromTable) context.report({ node: id ?? node, messageId: 'inPlace' });
+    },
+    VariableDeclarator: node => {
+      if (node.id.type !== AST_NODE_TYPES.Identifier || node.id.name !== IDS) return;
+      const entries = entriesOf(node.init);
+      if (entries === null) {
+        context.report({ node, messageId: 'written' });
+        return;
+      }
+      const madeWith = madeWithOf(context.filename);
+      const given = new Map<string, string>();
+      for (const { entry, key, id } of entries) {
+        if (key === null || id === null) {
+          context.report({ node: entry, messageId: 'written' });
+          continue;
+        }
+        if (madeWith && !madeWith.has(key)) context.report({ node: entry, messageId: 'unused', data: { key } });
+        const other = given.get(id);
+        if (other === undefined) given.set(id, key);
+        else context.report({ node: entry, messageId: 'shared', data: { key, id, other } });
+      }
+    },
+  }),
+});
+
 /** The rules about stores, by name: what the house plugin (`eslint/shared.js`) adds to its own. */
-export const STORE_RULES = { 'store-returns-state': storeReturnsState, 'store-shape': storeShape };
+export const STORE_RULES = { 'store-ids': storeIds, 'store-returns-state': storeReturnsState, 'store-shape': storeShape };

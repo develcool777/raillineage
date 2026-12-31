@@ -1,0 +1,14 @@
+/* The studio's styles: the theme both apps share (core's: Tailwind, Nuxt UI, the brand's colours and type), and the map's. */
+@import '@raillineage/core/theme.css';
+@import '@raillineage/map/transitMap.css';
+
+/* The page fills the window, on the theme's background. */
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  background-color: var(--ui-bg);
+}

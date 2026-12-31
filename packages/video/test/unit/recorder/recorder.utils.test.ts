@@ -36,7 +36,7 @@ const scopeOf = (): RecordingScope => ({
 
 describe('RecorderUtils', () => {
   describe('recordingOf', () => {
-    test("records the city's video page laid out at 1080p and drawn at twice it (4K), 60 frames a second, for up to an hour, from the app run by pnpm dev, into videos/", () => {
+    test("records the city's video page laid out at 1080p and drawn at twice it (4K), 60 frames a second, for up to an hour, from the studio run by pnpm studio, into videos/", () => {
       expect(recordingOf(['kyiv'], TYPED_IN)).toEqual({
         city: 'kyiv',
         page: 'video',
@@ -46,7 +46,7 @@ describe('RecorderUtils', () => {
         height: 1080,
         scale: 2,
         seconds: 3600,
-        origin: 'http://localhost:5180',
+        origin: 'http://localhost:5181',
         query: '',
         out: expect.stringMatching(/\/packages\/video\/videos\/kyiv\.mp4$/),
         status: null,
@@ -139,7 +139,7 @@ describe('RecorderUtils', () => {
   describe('originOf', () => {
     test('reads where the app is served, whatever path follows it, and says what it takes otherwise', () => {
       expect(originOf('http://localhost:3000/kyiv/')).toBe('http://localhost:3000');
-      expect(() => originOf('localhost')).toThrow('--origin takes an address (http://localhost:5180), not localhost');
+      expect(() => originOf('localhost')).toThrow('--origin takes an address (http://localhost:5181), not localhost');
     });
   });
 
@@ -169,8 +169,8 @@ describe('RecorderUtils', () => {
   });
 
   describe('pageUrlOf', () => {
-    test("opens the city's video page or explorer, with the query given", () => {
-      expect(pageUrlOf(recordingOf(['kyiv'], TYPED_IN))).toBe('http://localhost:5180/kyiv/video/preview');
+    test("opens the city's video page in the studio, or its explorer on the site, with the query given", () => {
+      expect(pageUrlOf(recordingOf(['kyiv'], TYPED_IN))).toBe('http://localhost:5181/kyiv/preview');
       expect(pageUrlOf(recordingOf(['kyiv', '--page', 'explorer'], TYPED_IN))).toBe('http://localhost:5180/kyiv');
       expect(pageUrlOf(recordingOf(['kyiv', '--page', 'explorer', '--query', 'mapOnly=1&speed=2'], TYPED_IN))).toBe(
         'http://localhost:5180/kyiv?mapOnly=1&speed=2',

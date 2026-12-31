@@ -1,16 +1,17 @@
 # @raillineage/video
 
-A city's video page (the site's `/<city>/video/preview`, under `pnpm dev` only) recorded frame by frame
-into an MP4: from its setup page's Record button (`/<city>/video/`), or from the command. What a video shows is
-the site's (`apps/site/src/features/video/`); this package only records a page, by its city and its address's query.
+A city's video page (the studio's `/<city>/preview`, served by `pnpm studio`) recorded frame by frame
+into an MP4: from its setup page's Record button (`/<city>/`), or from the command. What a video shows is
+the studio's (`apps/studio/src/features/video/`); this package only records a page, by its city and its address's query,
+where the app that has it serves it (`PAGE_ORIGINS`: the video page the studio's, the explorer the site's).
 And a video's thumbnail (`pnpm video:thumbnail`), the explorer photographed with its words over it;
 and a recording checked as YouTube streams it (`pnpm video:youtube-check`).
 
 ```bash
-pnpm dev                                         # the app; open /kyiv/video/ to set it up and record it from the page
+pnpm studio                                      # the studio; open /kyiv/ to set it up and record it from the page
 pnpm video:record kyiv                           # or by the command: into packages/video/videos/kyiv.mp4
 pnpm video:record kyiv --query "plan=<id>" --out kyiv-plan.mp4   # a plan of the city's as its ending; a bare name goes in videos/
-pnpm video:record kyiv --page explorer --query "mapOnly=1" --seconds 60
+pnpm video:record kyiv --page explorer --query "mapOnly=1" --seconds 60   # the site's explorer, from pnpm dev
 pnpm video:record kyiv --query "view=2d"         # flat
 pnpm video:record kyiv --scale 1                 # 1080p a pixel to a pixel, faster, rather than 4K
 pnpm video:record kyiv --size 1080x1920          # its Short, in a tall frame
@@ -23,26 +24,27 @@ pnpm video:say "Line D runs south."                              # a sentence in
 Its arguments are read in `recorder.utils.ts` (`recordingOf`); its defaults, the command's and the
 page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so the page reads it too.
 
-| Where                            | What                                                                                                                                         |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `recorder/recorder.service.ts`   | `VideoRecorder`: records one video, the page on a clock only it moves                                                                        |
-| `recorder/soundtrack.utils.ts`   | Pure: the page's sounds made into one soundtrack (`soundtrackOf`), and that as a WAV file (`wavOf`)                                          |
-| `recorder/tool.service.ts`       | `runToEnd`: ffmpeg or ffprobe run to its end, failing with what it said, the one way the package runs a tool                                 |
-| `recorder/statusFile.service.ts` | `StatusFile`: the one way a recording's status file is written and read                                                                      |
-| `recorder/cli.ts`                | `pnpm video:record`: the arguments in, Ctrl+C as a cancel                                                                                    |
-| `jobs/jobs.service.ts`           | `RecordingJobs`: recordings started from elsewhere (the video page, through the dev server), one at a time                                   |
-| `jobs/jobs.utils.ts`             | Pure, the page's too: a request checked, the command's arguments for it, whether one runs, a file's range                                    |
-| `requests/requests.utils.ts`     | The dev server's answers: a web request in (the page's), a web response out: the recorder's state, sentences' lengths, or why not            |
-| `thumbnail/thumbnail.service.ts` | `ThumbnailShooter`: a thumbnail, the explorer photographed with its words over it                                                            |
-| `thumbnail/thumbnail.utils.ts`   | Pure: the arguments, the words, the track's points, the framing, the explorer's address, the bare style                                      |
-| `thumbnail/cli.ts`               | `pnpm video:thumbnail`: the arguments in                                                                                                     |
-| `youtube/check.service.ts`       | `YouTubeChecker`: a recording's copy made as YouTube streams it at 1080p, each frame scored against it                                       |
-| `youtube/check.utils.ts`         | Pure: the arguments, ffmpeg's for each step, the scores read, the findings and what is said of them                                          |
-| `youtube/cli.ts`                 | `pnpm video:youtube-check`: the arguments in                                                                                                 |
-| `voice/voice.service.ts`         | `Voice`: a sentence said in the videos' voice, kept by its words; `kokoroSpeaker`, the model that says it                                    |
-| `voice/voice.utils.ts`           | Pure: a sentence's name in the cache, samples brought to another rate, the sentences a request asks for, the command's arguments             |
-| `voice/marks.utils.ts`           | Pure, and the page's too: a sentence's names marked by their sounds, read back into its stretches and phonemes, the sounds the voice has not |
-| `voice/cli.ts`                   | `pnpm video:say`: a sentence into a WAV file, to hear before a video says it                                                                 |
+| Where                              | What                                                                                                                                         |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `recorder/recorder.service.ts`     | `VideoRecorder`: records one video, the page on a clock only it moves                                                                        |
+| `recorder/soundtrack.utils.ts`     | Pure: the page's sounds made into one soundtrack (`soundtrackOf`), and that as a WAV file (`wavOf`)                                          |
+| `recorder/tool.service.ts`         | `runToEnd`: ffmpeg or ffprobe run to its end, failing with what it said, the one way the package runs a tool                                 |
+| `recorder/statusFile.service.ts`   | `StatusFile`: the one way a recording's status file is written and read                                                                      |
+| `recorder/cli.ts`                  | `pnpm video:record`: the arguments in, Ctrl+C as a cancel                                                                                    |
+| `jobs/jobs.service.ts`             | `RecordingJobs`: recordings started from elsewhere (the video page, through the dev server), one at a time                                   |
+| `jobs/jobs.utils.ts`               | Pure, the page's too: a request checked, the command's arguments for it, whether one runs, a file's range                                    |
+| `requests/requests.utils.ts`       | The dev server's answers: a web request in (the page's), a web response out: the recorder's state, sentences' lengths, or why not            |
+| `requests/recorderPlugin.utils.ts` | `recorderPlugin`: the studio's dev server answering the page's requests, at the routes it gives, as `requests.utils.ts` answers them         |
+| `thumbnail/thumbnail.service.ts`   | `ThumbnailShooter`: a thumbnail, the explorer photographed with its words over it                                                            |
+| `thumbnail/thumbnail.utils.ts`     | Pure: the arguments, the words, the track's points, the framing, the explorer's address, the bare style                                      |
+| `thumbnail/cli.ts`                 | `pnpm video:thumbnail`: the arguments in                                                                                                     |
+| `youtube/check.service.ts`         | `YouTubeChecker`: a recording's copy made as YouTube streams it at 1080p, each frame scored against it                                       |
+| `youtube/check.utils.ts`           | Pure: the arguments, ffmpeg's for each step, the scores read, the findings and what is said of them                                          |
+| `youtube/cli.ts`                   | `pnpm video:youtube-check`: the arguments in                                                                                                 |
+| `voice/voice.service.ts`           | `Voice`: a sentence said in the videos' voice, kept by its words; `kokoroSpeaker`, the model that says it                                    |
+| `voice/voice.utils.ts`             | Pure: a sentence's name in the cache, samples brought to another rate, the sentences a request asks for, the command's arguments             |
+| `voice/marks.utils.ts`             | Pure, and the page's too: a sentence's names marked by their sounds, read back into its stretches and phonemes, the sounds the voice has not |
+| `voice/cli.ts`                     | `pnpm video:say`: a sentence into a WAV file, to hear before a video says it                                                                 |
 
 ## How it records (`recorder.service.ts`, `VideoRecorder`)
 
@@ -124,16 +126,17 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
   starting, rehearsing, recording, encoding; done, failed or cancelled) to that file as it goes.
 - **Cancelled** by Ctrl+C (or a stop signal): at the next frame, Chrome closed, ffmpeg killed, nothing written.
 - **Never reloaded.** The page's live connections to the server are answered by nothing, so a file
-  saved under `pnpm dev` mid-take does not reload it; a page that loads again by itself anyway stops
+  saved under the dev server mid-take does not reload it; a page that loads again by itself anyway stops
   the recording, saying so, rather than leaving it waiting on a page that has started over.
 
 ## From the video page (`jobs/jobs.service.ts`, `RecordingJobs`)
 
-The video page's panel records through the dev server (`apps/site/modules/videoRecorder.ts`, which only
-carries requests here): `recorderAnswerOf` answers each, a web `Request` in and a `Response` out, so it
-holds whichever server Nuxt runs (an `h3` handler is given the event of the `h3` that server runs, which
-need not be the one it was written for). Each recording is the command run as a process of its own, as one would type
-it (`argsOf`, which `recordingOf` reads back), so a restart of the dev server stops none; its status file
+The video page's panel records through the studio's dev server (`recorderPlugin`, in its `vite.config.ts`, which
+only carries requests, at the routes the page asks at, to the `RecordingJobs` and the `Voice` the studio makes):
+`recorderAnswerOf` answers each, a web `Request` in
+and a `Response` out, so it holds whichever server runs it (Vite's, through srvx's `toNodeHandler`). Each recording
+is the command run as a process of its own, as one would type it (`argsOf`, which `recordingOf` reads back), its
+page where the request was sent (`--origin`), so a restart of the dev server stops none; its status file
 (`.cache/recording.json`) says how it goes, its log (`.cache/recording.log`) what it said, for one that
 fails; Cancel is Ctrl+C. One records at a time.
 
@@ -190,7 +193,9 @@ measured against it rather than guessed.
 - **The Chrome installed on this machine**, through `playwright-core`: no browser is downloaded.
 - **ffmpeg installed** where Homebrew or the system puts it (`FFMPEG_LOCATIONS`): `brew install ffmpeg`;
   the check also takes ffprobe, beside it, and libvpx, which Homebrew's has.
-- **The app served by `pnpm dev`**: the built site leaves the video pages out.
+- **The app that has the page, served**: the video page by `pnpm studio` (port 5181, `PAGE_ORIGINS.video`, and
+  no other: Vite stops rather than take the next), the explorer by `pnpm dev`; a page not served is said so
+  before anything is recorded.
 - **Ctrl+C is the recorder's own** (`launchOptionsOf`: Playwright's would end the process before it
   could cancel), and ffmpeg cut short is killed, never asked to stop: it hears a stop only between
   frames, so one waiting on its open input for the next would never end.

@@ -5,7 +5,7 @@ import { house, ROOT } from './shared.js';
 
 /**
  * The packages, each by its folder, and those it takes of the others: ARCHITECTURE.md's table of packages,
- * its last column. One way, `utils ← parser ← engine ← map ← core ← site`, the video and the repo's
+ * its last column. One way, `utils ← parser ← engine ← map ← core ← site, studio`, the video and the repo's
  * tools beside them; none takes the tools, which the lint itself loads.
  */
 const PACKAGES = {
@@ -17,6 +17,7 @@ const PACKAGES = {
   'packages/video': ['packages/utils', 'packages/parser', 'packages/engine'],
   'packages/tooling': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map'],
   'apps/site': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map', 'packages/core', 'packages/video'],
+  'apps/studio': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map', 'packages/core', 'packages/video'],
 };
 
 /** The workspace's packages, by folder, as pnpm-workspace.yaml has them: each of `packages/` and `apps/` with its package.json. */
@@ -97,6 +98,19 @@ const NO_NUXT = {
     "core is both apps': nothing of Nuxt (`#imports`, `#app`, `#components`, its modules), so it runs under Nuxt and plain Vite alike. Import what it uses, Nuxt UI's components by their path.",
 };
 
+/**
+ * Core's modules for an app's build, and their tests, may take Nuxt Icon's own tools (`@nuxt/icon/utils`), which Nuxt
+ * UI's Vite plugin bundles an app's icons with under plain Vite as Nuxt does: core's icons are found and kept as an app's own.
+ */
+const NO_NUXT_BUT_ICONS = { ...NO_NUXT, regex: '^(#|nuxt($|/)|@nuxt/(?!ui($|/)|icon/utils$)|@nuxtjs/)' };
+
+/** The studio is plain Vue on Vite: nothing of Nuxt but Nuxt UI, on its Vite plugin, so what it uses it imports, as core's components do. */
+const NUXT_IN_STUDIO = {
+  regex: NO_NUXT.regex,
+  message:
+    "The studio is plain Vue on Vite: nothing of Nuxt (`#imports`, `#app`, `#components`, its modules). Import what it uses, Nuxt UI's components by their path, as core's components do.",
+};
+
 /** What a `*.utils.ts` may not take at run time: a store, a composable, Vue, the map. Its types are erased, so they may. */
 const IMPURE = {
   regex: String.raw`^(vue|pinia|#imports|maplibre-gl|@vueuse/.*)$|\.(store|composable)(\.ts)?$`,
@@ -140,14 +154,21 @@ const STORED_IN_PAGE = {
     "This runs in the browser: it reads a city's files through `@raillineage/parser/served.utils` (`servedAddressOf`, `fetchCity`), as `stored.utils` reads the disk, in Node.",
 };
 
-/** Core's modules for an app's build, in Node: where its code is (`SOURCE_FOLDER`), and the list of cities it makes (`citiesPlugin`). */
-const CORE_FOR_BUILD = ['packages/core/src/theme/sources.constants.ts', 'packages/core/src/cities/citiesPlugin.utils.ts'];
+/**
+ * Core's modules for an app's build, in Node: where its code is (`SOURCE_FOLDER`), the icons its components name
+ * (`coreIconsOf`), and the list of cities it makes (`citiesPlugin`).
+ */
+const CORE_FOR_BUILD = [
+  'packages/core/src/theme/sources.constants.ts',
+  'packages/core/src/theme/sources.utils.ts',
+  'packages/core/src/cities/citiesPlugin.utils.ts',
+];
 
 /** What runs in the browser, a page or core's own, never takes core's modules for an app's build. */
 const BUILD_IN_BROWSER = {
-  regex: String.raw`(^@raillineage/core/|/)(sources\.constants|citiesPlugin\.utils)(\.ts)?$`,
+  regex: String.raw`(^@raillineage/core/|/)(sources\.(constants|utils)|citiesPlugin\.utils)(\.ts)?$`,
   message:
-    "This runs in the browser: where core's code is (`SOURCE_FOLDER`) and the list of cities it makes (`citiesPlugin`) are for an app's build, in Node (its Nuxt or Vite config).",
+    "This runs in the browser: where core's code is (`SOURCE_FOLDER`), the icons its components name (`coreIconsOf`) and the list of cities it makes (`citiesPlugin`) are for an app's build, in Node (its Nuxt or Vite config).",
 };
 
 /** What the modules shared with the page take at run time: one another only. */
@@ -169,7 +190,7 @@ export const importsConfig = [
       'import-x/ignore': [String.raw`[/\\]\.nuxt[/\\]`, String.raw`[/\\]kokoro-js[/\\]`],
       'import-x/resolver-next': [
         createTypeScriptImportResolver({
-          project: ['packages/*/tsconfig.json', 'apps/site/.nuxt/tsconfig.app.json', 'apps/site/.nuxt/tsconfig.node.json'],
+          project: ['packages/*/tsconfig.json', 'apps/site/.nuxt/tsconfig.app.json', 'apps/site/.nuxt/tsconfig.node.json', 'apps/studio/tsconfig.json'],
           noWarnOnMultipleProjects: true,
         }),
       ],
@@ -219,10 +240,10 @@ export const importsConfig = [
       'house/package-doors': ['error', { root: ROOT, packages: Object.keys(PACKAGES) }],
     },
   },
-  // Vue only in core and the app, MapLibre only in the map (an app mounts it with core) and the commands
-  // that drive it; nothing of Nuxt in core; past the parser, a city's network as the parser reads it, never
-  // as its file is written; and in the code Node runs as it is (the commands, the repo's tools), each file
-  // by its whole name.
+  // Vue only in core and the apps, MapLibre only in the map (an app mounts it with core) and the commands
+  // that drive it; nothing of Nuxt in core or the studio but Nuxt UI (core's build, Nuxt Icon's tools too);
+  // past the parser, a city's network as the parser reads it, never as its file is written; and in the code
+  // Node runs as it is (the commands, the repo's tools), each file by its whole name.
   {
     files: ['packages/{utils,parser}/src/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [NAMED_FILE, NO_VUE, NO_MAPLIBRE] }] },
@@ -243,15 +264,27 @@ export const importsConfig = [
     files: ['packages/core/src/**/*.{ts,vue}'],
     rules: { 'no-restricted-imports': ['error', { patterns: [NO_MAPLIBRE, NO_NUXT, WRITTEN_FORMAT] }] },
   },
-  // A component core shares is drawn under plain Vite as under Nuxt: what it uses it imports, never finds by
-  // its tag, Nuxt UI's components too (`@nuxt/ui/components/SelectMenu.vue`).
   {
-    files: ['packages/core/**/*.vue'],
+    files: [...CORE_FOR_BUILD, ...CORE_FOR_BUILD.map(file => file.replace('/src/', '/test/unit/').replace(/\.ts$/, '.test.ts'))],
+    rules: { 'no-restricted-imports': ['error', { patterns: [NO_MAPLIBRE, NO_NUXT_BUT_ICONS, WRITTEN_FORMAT] }] },
+  },
+  // A component core shares is drawn under plain Vite as under Nuxt, and the studio's under plain Vite: what
+  // it uses it imports, never finds by its tag, Nuxt UI's components too (`@nuxt/ui/components/SelectMenu.vue`).
+  {
+    files: ['packages/core/**/*.vue', 'apps/studio/**/*.vue'],
     rules: { 'vue/no-undef-components': 'error' },
   },
   {
     files: ['apps/*/{src,server,modules}/**/*.{ts,vue}'],
     rules: { 'no-restricted-imports': ['error', { patterns: [NO_MAPLIBRE, WRITTEN_FORMAT] }] },
+  },
+  {
+    files: ['apps/studio/**/*.{ts,vue}'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [NO_MAPLIBRE, NUXT_IN_STUDIO] }] },
+  },
+  {
+    files: ['apps/studio/src/**/*.{ts,vue}'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [NO_MAPLIBRE, NUXT_IN_STUDIO, WRITTEN_FORMAT] }] },
   },
   {
     files: ['packages/{tooling,video}/src/**/*.ts'],

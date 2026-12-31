@@ -1,6 +1,9 @@
 import { RuleTester } from '@typescript-eslint/rule-tester';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterAll, describe, test } from 'vitest';
-import { storeReturnsState, storeShape } from '../../../src/lint/storeRules.utils';
+import { storeIds, storeReturnsState, storeShape } from '../../../src/lint/storeRules.utils';
 
 // The rule tester runs its cases as Vitest's tests.
 RuleTester.afterAll = afterAll;
@@ -174,6 +177,76 @@ tester.run('store-shape', storeShape, {
         const SET_TIME = () => {};
         return { SET_TIME, now };`),
       errors: [{ messageId: 'returned', data: { name: 'now' } }],
+    },
+  ],
+});
+
+/** Where the app is kept while the cases run. */
+const ROOT = mkdtempSync(join(tmpdir(), 'stores-'));
+afterAll(() => rmSync(ROOT, { recursive: true, force: true }));
+
+/** An app's code, where the rule finds its stores: two, one in a folder of its own and made with its id on a line of its own. */
+const APP = join(ROOT, 'src');
+mkdirSync(join(APP, 'constants'), { recursive: true });
+mkdirSync(join(APP, 'features/clock'), { recursive: true });
+writeFileSync(join(APP, 'clock.store.ts'), 'export const useClock = defineStore(STORE_IDS.CLOCK, () => ({}));');
+writeFileSync(join(APP, 'features/clock/hand.store.ts'), 'export const useHand = defineStore(\n  STORE_IDS.HAND,\n  () => ({}),\n);');
+
+/** The app's table of store ids. */
+const TABLE = join(APP, 'constants/store.constants.ts');
+
+tester.run('store-ids', storeIds, {
+  valid: [
+    {
+      name: 'a store made with its id from the table',
+      code: `${IMPORTS}export const useClock = defineStore(STORE_IDS.CLOCK, () => ({}));`,
+    },
+    { name: 'a call to another maker, given what it holds', code: `${IMPORTS}export const clock = ref('clock');` },
+    { name: "a table whose every id is one store's", code: "export const STORE_IDS = { CLOCK: 'clock', HAND: 'hand' } as const;", filename: TABLE },
+    {
+      name: "a table outside an app's code, whose stores cannot be found",
+      code: "export const STORE_IDS = { BELL: 'bell' };",
+      filename: join(tmpdir(), 'store.constants.ts'),
+    },
+    { name: 'another table, which holds no store ids', code: "export const ROUTE_IDS = { BELL: 'bell', CHIME: 'bell' };", filename: TABLE },
+  ],
+  invalid: [
+    { name: 'an id written in place', code: "defineStore('clock', () => ({}));", errors: [{ messageId: 'inPlace' }] },
+    { name: 'an id written in a template', code: 'defineStore(`clock`, () => ({}));', errors: [{ messageId: 'inPlace' }] },
+    {
+      name: 'an id from another table, of a name of its own, or read from the table by a computed key',
+      code: "defineStore(ROUTE_IDS.CLOCK, () => ({}));\ndefineStore(CLOCK_ID, () => ({}));\ndefineStore(STORE_IDS['CLOCK'], () => ({}));",
+      errors: [
+        { messageId: 'inPlace', line: 1 },
+        { messageId: 'inPlace', line: 2 },
+        { messageId: 'inPlace', line: 3 },
+      ],
+    },
+    { name: 'no id at all', code: 'defineStore();', errors: [{ messageId: 'inPlace' }] },
+    {
+      name: 'two entries giving one id',
+      code: "export const STORE_IDS = { CLOCK: 'clock', HAND: 'clock' } as const;",
+      filename: TABLE,
+      errors: [{ messageId: 'shared', data: { key: 'HAND', id: 'clock', other: 'CLOCK' } }],
+    },
+    {
+      name: 'an entry no store is made with',
+      code: "export const STORE_IDS = { CLOCK: 'clock', HAND: 'hand', BELL: 'bell' };",
+      filename: TABLE,
+      errors: [{ messageId: 'unused', data: { key: 'BELL' } }],
+    },
+    { name: 'a table not written as an object', code: 'export const STORE_IDS = idsOf(STORES);', filename: TABLE, errors: [{ messageId: 'written' }] },
+    {
+      name: 'a table declared with no value',
+      code: 'export declare const STORE_IDS: Record<string, string>;',
+      filename: TABLE,
+      errors: [{ messageId: 'written' }],
+    },
+    {
+      name: 'entries not written by name and id: spread from elsewhere, named in quotes or worked out, an id by name or a number',
+      code: "export const STORE_IDS = {\n  ...SHARED_IDS,\n  'CLOCK-FACE': 'face',\n  [BELL]: 'bell',\n  CLOCK: CLOCK_ID,\n  HAND: 1,\n} as const;",
+      filename: TABLE,
+      errors: [2, 3, 4, 5, 6].map(line => ({ messageId: 'written' as const, line })),
     },
   ],
 });

@@ -3,7 +3,7 @@ import { parseArgs } from 'node:util';
 import type { BrowserType } from 'playwright-core';
 import { FFMPEG_LOCATIONS, MUSIC_FADE_SECONDS, SAMPLE_RATE, VIDEOS_FOLDER } from './recorder.constants.ts';
 import type { DrawnScope, RecordedPageKind, Recording, RecordingPhase, RecordingScope, RecordingStatus } from './recorder.types.ts';
-import { RECORDING_DEFAULTS } from './recording.constants.ts';
+import { PAGE_ORIGINS, RECORDING_DEFAULTS } from './recording.constants.ts';
 import { isEvenSide, videoPagePathOf } from './recording.utils.ts';
 
 /**
@@ -31,17 +31,17 @@ const countOf = (name: string, text: string | undefined, fallback: number): numb
 const isPageKind = (text: string): text is RecordedPageKind => text === 'video' || text === 'explorer';
 
 /**
- * Where the app is served, from an argument.
+ * Where a page is served, from an argument.
  *
  * @param text - What was given.
- * @returns Its origin (`http://localhost:5180`), whatever path followed it.
+ * @returns Its origin (`http://localhost:5181`), whatever path followed it.
  * @throws {Error} For anything that is not an address.
  */
 export const originOf = (text: string): string => {
   try {
     return new URL(text).origin;
   } catch (error) {
-    throw new Error(`--origin takes an address (http://localhost:5180), not ${text}`, { cause: error });
+    throw new Error(`--origin takes an address (${PAGE_ORIGINS.video}), not ${text}`, { cause: error });
   }
 };
 
@@ -105,7 +105,7 @@ export const recordingOf = (args: string[], cwd: string): Recording => {
     height,
     scale: countOf('scale', values.scale, RECORDING_DEFAULTS.scale),
     seconds: countOf('seconds', values.seconds, RECORDING_DEFAULTS.seconds),
-    origin: originOf(values.origin ?? RECORDING_DEFAULTS.origin),
+    origin: originOf(values.origin ?? PAGE_ORIGINS[page]),
     query: (values.query ?? RECORDING_DEFAULTS.query).replace(/^\?/, ''),
     out: fileIn(values.out, `${city}.mp4`, cwd),
     status: values.status === undefined ? null : resolve(cwd, values.status),
@@ -114,9 +114,9 @@ export const recordingOf = (args: string[], cwd: string): Recording => {
 };
 
 /**
- * Fails at once, and says what to do, when nothing serves the app.
+ * Fails at once, and says what to do, when nothing serves the page.
  *
- * @param origin - Where the app should be served.
+ * @param origin - Where the app with the page should be served.
  * @throws {Error} When nothing answers there.
  */
 export const assertServed = async (origin: string): Promise<void> => {
@@ -173,7 +173,7 @@ export const statusOf = (recording: Recording, pid: number, phase: RecordingPhas
  * The address of the page recorded.
  *
  * @param recording - The recording.
- * @returns The city's video as it is recorded (`/<city>/video/preview`) or its explorer, with the query given.
+ * @returns The city's video as the studio has it recorded (`/<city>/preview`) or the site's explorer, with the query given.
  */
 export const pageUrlOf = (recording: Recording): string => {
   const city = encodeURIComponent(recording.city);

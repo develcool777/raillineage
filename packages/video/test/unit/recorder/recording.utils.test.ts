@@ -3,9 +3,9 @@ import { evenSideOf, isEvenSide, videoPagePathOf } from '../../../src/recorder/r
 
 describe('RecordingUtils', () => {
   describe('videoPagePathOf', () => {
-    test("finds a city's video as it is recorded, its id written into the path", () => {
-      expect(videoPagePathOf('kyiv')).toBe('/kyiv/video/preview');
-      expect(videoPagePathOf('a b')).toBe('/a%20b/video/preview');
+    test("finds a city's video in the studio as it is recorded, its id written into the path", () => {
+      expect(videoPagePathOf('kyiv')).toBe('/kyiv/preview');
+      expect(videoPagePathOf('a b')).toBe('/a%20b/preview');
     });
   });
 

@@ -12,7 +12,8 @@ parts, is [ARCHITECTURE.md](../ARCHITECTURE.md); how a test is written, [TESTING
 - **Arrow functions only.** `const name = (…): Type => …`; no `function`, declaration or expression
   (`func-style`, `no-restricted-syntax`).
 - **A store is a setup store, laid out as `dataroom-ui`'s**: `defineStore(STORE_IDS.NAME, () => …)`, its
-  id in `STORE_IDS` (`apps/site/src/constants/store.constants.ts`, where a test finds every store's); inside,
+  id in its app's `STORE_IDS` (`src/constants/store.constants.ts`), each entry there written `NAME: 'id'` and one
+  store's, no two alike, and never one written in place (`house/store-ids`); inside,
   in this order, each under its heading comment: `// ---- State`, its refs; `// ---- Getters`, its
   computed; `// ---- Actions`, named in capitals (`OPEN`, `SET_PLAYER`, `RESET` where it needs one), so a
   call reads as one wherever it is made; then what it returns, in the same order, all its state among
@@ -206,21 +207,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
                           overview (a city's network on one page to read, set as a long read, `/<city>/overview/`: its
                           story where one is written, its lines, every change and its plans, worked out as the site is built by the
                           build's own server, `apps/site/server/api/overviews/`, which nothing serves once
-                          published), seo, video (a city's history as a video, to record, a script of beats worked
-                          out up front, `videoScriptOf`: its title, the history to today, the whole
-                          network flat, its numbers on `insights/` panels round it, its coverage drawn,
-                          and the end card over them; with `?plan=<id>` on past them, the plan played
-                          from today, the network with it built flat, its coverage as the plan is laid on it
-                          shaded and what the plan gains spreading over it, and its end card beside it, what it
-                          changes rolling on from the figures it is laid on, the same measures', one after
-                          another as its closing is said;
-                          `pnpm dev` only, the built site leaves it out; its state a store,
-                          `video.store.ts`, its rules in `video.utils.ts`, its map core's, as the
-                          explorer's, its handle for a recorder an effect, `recorded.composable.ts`;
-                          its setup page, `record/` (`/<city>/video/`), sets it up beside it, framed,
-                          and records it; what it moves itself is worked out
-                          from the page's clock each frame, never a CSS transition, which no recorder
-                          can step);
+                          published), seo;
                           its components in components/, the rest flat beside them
   features/<name>/<part>/ a big feature in parts, as dataroom-ui's modules/fileRenderer: each part
                           (explorer's map/, time/, panel/, lines/…) its own components/ and files;
@@ -235,6 +222,33 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   and to `core` when the studio shows it too. Core's components are written for Nuxt and plain Vite alike:
   each imports what it uses, Nuxt UI's by their path (`@nuxt/ui/components/SelectMenu.vue`), and a tag
   nothing imports fails (`vue/no-undef-components`).
+
+- **The studio** is laid out as the site, on plain Vue and Vite, in `apps/studio/src/`:
+
+  ```text
+  pages/                  its pages, a component each (CitiesPage, SetupPage, PreviewPage, MissingPage),
+                          and their addresses, `pages.constants.ts`, vue-router's routes
+  components/  css/       what more than one page uses (StudioHeader: the mark and the city picker); styles
+  constants/              its store ids
+  features/video/         a city's history as a video, to record, a script of beats worked out up front,
+                          `videoScriptOf`: its title, the history to today, the whole network flat, its
+                          numbers on `insights/` panels round it, its coverage drawn, and the end card over
+                          them; with `?plan=<id>` on past them, the plan played from today, the network with
+                          it built flat, its coverage as the plan is laid on it shaded and what the plan
+                          gains spreading over it, and its end card beside it, what it changes rolling on
+                          from the figures it is laid on, the same measures', one after another as its
+                          closing is said; its state a store, `video.store.ts`, its rules in
+                          `video.utils.ts`, its map core's, as the explorer's, its handle for a recorder an
+                          effect, `recorded.composable.ts`; the city's network a store, `network.store.ts`;
+                          its setup page's part, `record/` (`/<city>/`), sets it up beside it, framed, and
+                          records it; what it moves itself is worked out from the page's clock each frame,
+                          never a CSS transition, which no recorder can step;
+                          its components in components/, the rest flat beside them
+  ```
+
+  Every component is imported by its path, as core's are (`~/features/video/components/VideoView.vue`, Nuxt UI's
+  `@nuxt/ui/components/Button.vue`), and a tag nothing imports fails (`vue/no-undef-components`); nothing of Nuxt
+  but Nuxt UI, on its Vite plugin, and its own requests by `ofetch`, its routes by vue-router.
 
 ## Vue
 
@@ -256,6 +270,6 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   empty state first, `v-if="!from"`, what it shows in `v-else`.
 - **A Tailwind class is its token** (`better-tailwindcss/enforce-canonical-classes`,
   `enforce-shorthand-classes`, `eslint/tailwind.config.js`): `w-5.5`, not `w-[22px]`; `size-full`, not
-  `w-full h-full`; read against the theme, core's in `packages/core/src/theme/theme.css` and the site's in
-  `apps/site/src/css/main.css` on it, Nuxt UI's included. `pnpm eslint-fix`
+  `w-full h-full`; read against the theme, core's in `packages/core/src/theme/theme.css` and each app's on it
+  (`apps/site/src/css/main.css`, `apps/studio/src/css/main.css`), Nuxt UI's included. `pnpm eslint-fix`
   rewrites them.

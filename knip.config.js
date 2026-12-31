@@ -27,6 +27,13 @@ export default {
       // Neither is imported: Nuxt Icon finds the icons by their package, and `nuxt typecheck` runs vue-tsc.
       ignoreDependencies: ['@iconify-json/lucide', 'vue-tsc'],
     },
+    'apps/studio': {
+      // `vueFiles.types.ts` is a declaration TypeScript reads by the studio's tsconfig: nothing imports it.
+      entry: ['src/studio.entry.ts', 'src/vueFiles.types.ts', TESTS],
+      project: ['src/**/*.{ts,vue,css}', 'test/**/*.ts'],
+      // Not imported: Nuxt UI's Vite plugin finds the icons by their package.
+      ignoreDependencies: ['@iconify-json/lucide'],
+    },
     'packages/video': { entry: ['src/*/cli.ts', TESTS], project: PROJECT },
     'packages/tooling': { entry: ['src/cli.*.ts', 'src/data/*/cli.ts', 'src/data/*/*.entry.ts', TESTS], project: PROJECT },
   },

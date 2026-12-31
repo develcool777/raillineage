@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @raillineage/site dev",
+    "studio": "pnpm --filter @raillineage/studio dev",
     "build": "pnpm --filter @raillineage/site build",
     "type-check": "pnpm -r type-check",
     "test-unit": "vitest",
