@@ -16,17 +16,13 @@ const LISTED_FILE = fileURLToPath(new URL('../../../src/cities/listed.constants.
 /** A module that reads the list: its code its own. */
 const READER_FILE = fileURLToPath(new URL('../../../src/cities/listed.utils.ts', import.meta.url));
 
-/**
- * Every city the parser lists, in its order, its network summed up today.
- *
- * @returns The cities, as the list should have them.
- */
-const listedToday = () => listedCities().map(city => ({ id: city.id, ...NetworkFacts.create(readCity(city)).summary() }));
+/** The list as it should be: every city the parser lists, in its order, its network summed up today, read once for every case. */
+const LISTED_TODAY = listedCities().map(city => ({ id: city.id, ...NetworkFacts.create(readCity(city)).summary() }));
 
 describe('CitiesPluginUtils', () => {
   describe('citiesPlugin', () => {
     test("makes the list as an app's build reads it: each city the parser lists, in its order, its network summed up today", () => {
-      expect(LISTED_CITIES).toEqual(listedToday());
+      expect(LISTED_CITIES).toEqual(LISTED_TODAY);
     });
 
     test('under a dev server, makes the list and nothing else, and watches the data: a change to it, before the list is made too, makes the list again and reloads the page, a change elsewhere neither', async () => {
@@ -54,9 +50,9 @@ describe('CitiesPluginUtils', () => {
         expect([made(), sent.mock.calls]).toEqual([[[], []], [[{ type: 'full-reload' }]]]);
 
         await client.transformRequest(`/@fs${LISTED_FILE}`);
-        await expect(ssr.runner.import(LISTED_FILE)).resolves.toHaveProperty(['LISTED_CITIES'], listedToday());
+        await expect(ssr.runner.import(LISTED_FILE)).resolves.toHaveProperty(['LISTED_CITIES'], LISTED_TODAY);
         const reader = await ssr.runner.import<{ citySummaryOf: typeof citySummaryOf }>(READER_FILE);
-        expect(listedToday().map(listed => reader.citySummaryOf(listed.id))).toEqual(listedToday());
+        expect(LISTED_TODAY.map(listed => reader.citySummaryOf(listed.id))).toEqual(LISTED_TODAY);
 
         server.watcher.emit('all', 'change', fileURLToPath(new URL('../../../package.json', import.meta.url)));
         expect([made(), sent.mock.calls]).toEqual([[[true], [true]], [[{ type: 'full-reload' }]]]);
