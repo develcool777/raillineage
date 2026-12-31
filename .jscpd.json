@@ -6,7 +6,6 @@
     "packages/map/src",
     "packages/core/src",
     "packages/tooling/src",
-    "packages/video/src",
     "apps/site/src",
     "apps/studio/src"
   ],

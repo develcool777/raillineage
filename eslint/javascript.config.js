@@ -1,5 +1,5 @@
 import globals from 'globals';
-import { CLI_FILES, NO_CLASS_OUTSIDE_SERVICE, SHARED_SYNTAX, TOOL_CONFIGS } from './shared.js';
+import { CLI_FILES, NO_CLASS_OUTSIDE_SERVICE, SHARED_SYNTAX, STUDIO_NODE, TOOL_CONFIGS } from './shared.js';
 
 /** What a composable may not make: a value of its own, which belongs in a store. */
 const NO_STATE_IN_COMPOSABLE = {
@@ -152,14 +152,18 @@ export const javascriptConfig = [
       'unicorn/prefer-simple-condition-first': 'off',
     },
   },
-  // The data's commands and the video's drive one browser page, or a service that asks for a pause between
-  // requests, and a recorder steps its page a frame at a time: their awaits wait in turn on purpose.
-  { files: ['packages/tooling/src/data/**/*.ts', 'packages/video/src/**/*.ts'], rules: { 'no-await-in-loop': 'off' } },
+  // The data's commands and the studio's Node side drive one browser page, or a service that asks for a pause
+  // between requests, and a recorder steps its page a frame at a time: their awaits wait in turn on purpose.
+  { files: ['packages/tooling/src/data/**/*.ts', STUDIO_NODE], rules: { 'no-await-in-loop': 'off' } },
   // A command says what it did on the console, a feature through what the command gives it (`report`);
   // and the test setup watches it, failing a test that warns.
   { files: [...CLI_FILES, 'vitest.setup.ts'], rules: { 'no-console': 'off' } },
-  // A page's script (`*.entry.ts`) offers the command driving it what it can do on `window`: that is its contract.
-  { files: ['packages/*/src/**/*.entry.ts'], rules: { 'unicorn/no-global-object-property-assignment': 'off' } },
+  // A page's script (`*.entry.ts`) offers the command driving it what it can do on `window`, and a page recorded
+  // offers the recorder its handle there, through core's one effect for it (`useRecordedPage`): that is their contract.
+  {
+    files: ['packages/*/src/**/*.entry.ts', 'packages/core/src/recorded/recorded.composable.ts'],
+    rules: { 'unicorn/no-global-object-property-assignment': 'off' },
+  },
   // A class outside a service file is in the wrong place.
   {
     files: ['**/*.ts'],

@@ -22,10 +22,11 @@ Answer these, from the code, and say the answers in the reply in a line or two e
 3. **Every occurrence.** Search (`grep`, not memory) for the concept's siblings, not the line's: every reader and writer
    of the data, every copy of the pattern, in every package and every app. A change to what stored data means (a city
    file's shape, a unit, who writes it) lists every reader before any code is written: the parser, the engine, the
-   map, the site (`apps/site`), the data's commands (`tooling`), `video`. Fix them in the same change.
+   map, the site (`apps/site`), the studio (`apps/studio`, its pages and its Node side, `src/node/`), the data's
+   commands (`tooling`). Fix them in the same change.
 4. **The reach.** Does the change make one layer act on another by side effect: a composable holding state, the map
    moving the time the app gives it, a store reading one that reads it back? Dependencies go one way; a lower package never
-   reaches up (`utils` ← `parser` ← `engine` ← `map` ← `core` ← `site`).
+   reaches up (`utils` ← `parser` ← `engine` ← `map` ← `core` ← `site`, `studio`).
 
 ## Patch signs: stop and redesign
 

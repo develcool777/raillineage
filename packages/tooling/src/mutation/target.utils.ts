@@ -49,13 +49,13 @@ export const sourceDirOf = (path: string): string => {
 export const testDirOf = (dir: string): string => dir.replace(/\/src(\/|$)/, '/test/unit$1');
 
 /**
- * The files of a folder Stryker breaks: in an app only the plain helpers, as its components are
- * checked in the browser.
+ * The files of a folder Stryker breaks: in an app only the plain helpers and the services (the studio's Node
+ * side's, which run in Node as a package's do), as its components are checked in the browser.
  *
  * @param dir - The folder.
  * @returns Its files, as a glob.
  */
-const mutatedFilesOf = (dir: string): string => (dir.startsWith('apps/') ? `${dir}/**/*.utils.ts` : `${dir}/**/*.ts`);
+const mutatedFilesOf = (dir: string): string => (dir.startsWith('apps/') ? `${dir}/**/*.{utils,service}.ts` : `${dir}/**/*.ts`);
 
 /**
  * What a run mutates, which tests it runs, and where it writes: one report and one cache per target,

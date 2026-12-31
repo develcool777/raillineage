@@ -55,6 +55,11 @@ apps/studio/
                             app does, from ~/, and test/support/ from @test/: server.utils.ts, its dev server
                             stood in for on the browser's `fetch` (`serveRoutes`: the recorder, the voice, the
                             data), each route answered as told
+  test/unit/node/           mirrors src/node/, its Node side, each service on stand-ins for what it drives: a
+                            page's handle and the recorder's clock on a scope of their own, Chrome as
+                            Playwright's context or browser given (`launch`), ffmpeg and ffprobe as scripts
+                            the test writes, the voice's model as a speaker of the test's own; the recorder
+                            plugin on a Vite dev server of its own (requests/recorderPlugin.utils.test.ts)
 ```
 
 - `utils`, `parser`, `engine`, `map` and `core` know no city: their tests use made-up networks (`tinyNetwork`),

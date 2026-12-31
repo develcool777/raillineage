@@ -30,7 +30,8 @@ parts, is [ARCHITECTURE.md](../ARCHITECTURE.md); how a test is written, [TESTING
   head, never `shift`ed, and a list built from its end is pushed then `toReversed()`, never
   `unshift`ed: each copies the whole array, so the loop is O(n²) (`unicorn/no-array-front-mutation`).
   Promises that need not wait for one another run together, `Promise.all` (`no-await-in-loop`; off for
-  the data and video commands, which drive one page or a service asking for a pause between requests).
+  the data's commands and the studio's Node side, which drive one page or a service asking for a pause between
+  requests).
 - **Imports in one block, in order** (`import-x/order`; `pnpm eslint-fix` sorts them): packages, `node:`
   among them, then the app's own (`#imports`, `~/`, `@test/`), then relative, each group alphabetical,
   no blank lines. No module imports itself round a circle (`import-x/no-cycle`), and a module's exports
@@ -115,7 +116,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   (`packages/map/src/planning/`, a play's schedule, worked out before anything draws) takes nothing of
   MapLibre, its types neither, and at run time only its own modules and the packages beneath the map,
   never the drawing (`house/planning-imports`), so it runs and is tested anywhere.
-  A page takes of `@raillineage/video` at run time only the modules it shares with the recorder
+  A page takes of the studio's Node side (`~/node/`) at run time only the modules it shares with the recorder
   (`recording.*`, `jobs.utils`, `marks.utils`), and of the parser's door only its browser side
   (`served.utils`, never `stored.utils`), which take nothing of Node's, nor any module that does: the
   browser has none of it (`house/browser-imports`).
@@ -139,7 +140,8 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   holds state (`PreviewRenderer`: a server, Chrome, a page); beside it one types and one constants file.
 - **Erasable TypeScript only** (`erasableSyntaxOnly`): scripts run directly under Node's type
   stripping, so no enums or constructor parameter properties; and in the code they run (the `src/` of
-  `utils`, `parser`, `engine`, `tooling` and `video`) a runtime import names its file, `.ts` included (ESLint).
+  `utils`, `parser`, `engine` and `tooling`, and the studio's Node side) a runtime import names its file, `.ts`
+  included (ESLint).
 - **A package through its door, one way**: a package takes only those its row of ARCHITECTURE.md's table of
   packages names, judged by the folder an import leads to, whatever it is written as, its types too
   (`import-x/no-restricted-paths`, the rows in `eslint/imports.config.js`, which name every package or the
@@ -239,11 +241,19 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
                           from the figures it is laid on, the same measures', one after another as its
                           closing is said; its state a store, `video.store.ts`, its rules in
                           `video.utils.ts`, its map core's, as the explorer's, its handle for a recorder an
-                          effect, `recorded.composable.ts`; the city's network a store, `network.store.ts`;
+                          effect, `recorded.composable.ts`, offered through core's (`useRecordedPage`); the
+                          city's network a store, `network.store.ts`;
                           its setup page's part, `record/` (`/<city>/`), sets it up beside it, framed, and
                           records it; what it moves itself is worked out from the page's clock each frame,
                           never a CSS transition, which no recorder can step;
                           its components in components/, the rest flat beside them
+  node/                   its Node side, run by Node as it is, never in a page: the recorder (recorder/: its
+                          command, the page on a clock only it moves, the soundtrack, and the rules the page
+                          shares, `recording.*`), the recordings the dev server starts (jobs/), the dev
+                          server's routes for them and for the voice (requests/: `recorderPlugin`), the voice
+                          (voice/: Kokoro, and the names marked by their sounds, `marks.*`, the page's too), a
+                          video's thumbnail (thumbnail/) and the check as YouTube streams it (youtube/); a
+                          feature's command its `cli.ts`, as tooling's are
   ```
 
   Every component is imported by its path, as core's are (`~/features/video/components/VideoView.vue`, Nuxt UI's

@@ -95,9 +95,6 @@
   import USwitch from '@nuxt/ui/components/Switch.vue';
   import UTabs from '@nuxt/ui/components/Tabs.vue';
   import type { PlanInfo } from '@raillineage/engine/facts.types';
-  import { isVideoName } from '@raillineage/video/jobs.utils';
-  import { LARGEST_SIDE, RECORDING_DEFAULTS } from '@raillineage/video/recording.constants';
-  import { evenSideOf } from '@raillineage/video/recording.utils';
   import { useElementSize, useWindowSize } from '@vueuse/core';
   import { computed, ref, useTemplateRef, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
@@ -110,6 +107,9 @@
   import { SHORT_HISTORY_SECONDS, VIDEO_SPEED, VIDEO_SPEEDS } from '~/features/video/video.constants';
   import type { VideoAsked } from '~/features/video/video.types';
   import { videoAddressOf, videoAskedOf, videoCutOf, videoPlanOf, videoQueryOf, videoSetupAddressOf } from '~/features/video/video.utils';
+  import { isVideoName } from '~/node/jobs/jobs.utils';
+  import { LARGEST_SIDE, RECORDING_DEFAULTS } from '~/node/recorder/recording.constants';
+  import { evenSideOf } from '~/node/recorder/recording.utils';
 
   const props = defineProps<{
     /** The city, by its id. */
@@ -143,7 +143,7 @@
     fps: 'Frames a second in the video: 60 is smoother, 30 a smaller file and a faster recording.',
     rehearse:
       'Plays the video through once first, unrecorded, fetching every map tile the camera will see, so no frame of the take waits on one. Twice as long, every frame sharp.',
-    file: 'Saved in packages/video/videos/, replacing one of the same name. Named for the video shown, until renamed.',
+    file: 'Saved in apps/studio/videos/, replacing one of the same name. Named for the video shown, until renamed.',
   };
   /** The most of the window's height the preview takes, so a vertical video fits with its buttons. */
   const FRAME_HEIGHT_SHARE = 0.7;

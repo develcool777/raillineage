@@ -23,9 +23,9 @@ test-reports/*
 packages/*/test-reports/
 apps/*/test-reports/
 .stryker-tmp/
-# The videos recorded (`pnpm video:record`): uploaded, not kept here; and the browser profile it
-# records in, which caches the map's tiles.
-packages/video/videos/
-packages/video/.cache/
+# The videos recorded (`pnpm video:record`): uploaded, not kept here; and what the studio's Node side keeps
+# between runs: the browser profile it records in, which caches the map's tiles, and the voice's model and sentences.
+apps/studio/videos/
+apps/studio/.cache/
 # What Wrangler keeps as it runs.
 .wrangler/

@@ -9,7 +9,7 @@
       <UContainer class="flex flex-col gap-6 pt-8">
         <div>
           <h1 class="text-highlighted text-2xl font-bold">Record a video of {{ cityName }}</h1>
-          <p class="text-muted text-sm">Set it up beside its preview, then record it into packages/video/videos/.</p>
+          <p class="text-muted text-sm">Set it up beside its preview, then record it into apps/studio/videos/.</p>
         </div>
         <VideoRecordSetup :city="props.city" :plans :planOnly="entry.planOnly" />
       </UContainer>

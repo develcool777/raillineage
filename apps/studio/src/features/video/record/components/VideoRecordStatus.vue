@@ -19,9 +19,9 @@
   import UButton from '@nuxt/ui/components/Button.vue';
   import UIcon from '@nuxt/ui/components/Icon.vue';
   import UProgress from '@nuxt/ui/components/Progress.vue';
-  import type { RecorderState } from '@raillineage/video/jobs.types';
   import { computed } from 'vue';
   import { statusLineOf } from '~/features/video/record/record.utils';
+  import type { RecorderState } from '~/node/jobs/jobs.types';
 
   const props = defineProps<{
     /** The recording last started. */

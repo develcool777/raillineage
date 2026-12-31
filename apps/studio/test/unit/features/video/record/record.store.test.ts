@@ -1,11 +1,11 @@
-import type { RecorderState, RecordingRequest } from '@raillineage/video/jobs.types';
-import type { RecordingStatus } from '@raillineage/video/recorder.types';
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, test } from 'vitest';
 import type { ServedAnswer } from '@test/support/server.utils';
 import { serveRoutes } from '@test/support/server.utils';
 import { RECORD_ROUTE } from '~/features/video/record/record.constants';
 import { useRecordStore } from '~/features/video/record/record.store';
+import type { RecorderState, RecordingRequest } from '~/node/jobs/jobs.types';
+import type { RecordingStatus } from '~/node/recorder/recorder.types';
 
 /** A recording under way, as the dev server says it. */
 const RECORDING: RecordingStatus = { pid: 42, city: 'kyiv', out: '/videos/kyiv.mp4', phase: 'recording', seconds: 12, limit: 900, error: null };

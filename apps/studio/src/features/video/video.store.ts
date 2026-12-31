@@ -10,7 +10,6 @@ import type { Credit, ViewMode } from '@raillineage/map/transitMap.types';
 import { playSecondsOf } from '@raillineage/map/transitMap.utils';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { LineId } from '@raillineage/parser/network.types';
-import { markedOf } from '@raillineage/video/marks.utils';
 import { ofetch } from 'ofetch';
 import { defineStore } from 'pinia';
 import { computed, markRaw, ref, shallowRef } from 'vue';
@@ -38,6 +37,7 @@ import {
 import { VOICE_ROUTE } from '~/features/video/voice/voice.constants';
 import type { Narration } from '~/features/video/voice/voice.types';
 import { narratedPaceOf, narrationOf } from '~/features/video/voice/voice.utils';
+import { markedOf } from '~/node/voice/marks.utils';
 
 /**
  * A video's state, and what moves it on: the city's network and how it is seen, the script it follows and the beat it

@@ -1,5 +1,5 @@
+import type { SoundCue, Tone, TonePartial } from '@raillineage/core/videoPage.types';
 import type { LineId } from '@raillineage/parser/network.types';
-import type { SoundCue, Tone, TonePartial } from '@raillineage/video/videoPage.types';
 
 /**
  * A sound a video makes: a swell as its title rises, and as a plan starts; a change as it starts to

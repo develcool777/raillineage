@@ -1,9 +1,9 @@
-import type { RecorderState, RecordingRequest } from '@raillineage/video/jobs.types';
-import { isRunning } from '@raillineage/video/jobs.utils';
 import { ofetch } from 'ofetch';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';
+import type { RecorderState, RecordingRequest } from '~/node/jobs/jobs.types';
+import { isRunning } from '~/node/jobs/jobs.utils';
 import { RECORD_ROUTE } from './record.constants';
 import { requestErrorOf } from './record.utils';
 

@@ -1,12 +1,12 @@
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { house, ROOT } from './shared.js';
+import { house, ROOT, STUDIO_NODE } from './shared.js';
 
 /**
  * The packages, each by its folder, and those it takes of the others: ARCHITECTURE.md's table of packages,
- * its last column. One way, `utils ← parser ← engine ← map ← core ← site, studio`, the video and the repo's
- * tools beside them; none takes the tools, which the lint itself loads.
+ * its last column. One way, `utils ← parser ← engine ← map ← core ← site, studio`, the repo's tools beside
+ * them; none takes the tools, which the lint itself loads.
  */
 const PACKAGES = {
   'packages/utils': [],
@@ -14,10 +14,9 @@ const PACKAGES = {
   'packages/engine': ['packages/utils', 'packages/parser'],
   'packages/map': ['packages/utils', 'packages/parser', 'packages/engine'],
   'packages/core': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map'],
-  'packages/video': ['packages/utils', 'packages/parser', 'packages/engine'],
   'packages/tooling': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map'],
-  'apps/site': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map', 'packages/core', 'packages/video'],
-  'apps/studio': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map', 'packages/core', 'packages/video'],
+  'apps/site': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map', 'packages/core'],
+  'apps/studio': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map', 'packages/core'],
 };
 
 /** The workspace's packages, by folder, as pnpm-workspace.yaml has them: each of `packages/` and `apps/` with its package.json. */
@@ -81,6 +80,12 @@ const NO_VUE = {
   message: "The packages below core know no Vue: the map takes props, commands and listeners, and the Vue both apps share is core's.",
 };
 
+/** The studio's Node side runs in Node, as it is: Vue, its stores, Nuxt UI and the components are its pages'. */
+const VUE_IN_NODE = {
+  regex: NO_VUE.regex,
+  message: "The studio's Node side runs in Node: Vue, its stores, Nuxt UI and the components are its pages', never what records them.",
+};
+
 /** Only the map takes MapLibre, its worker too: what it is built from runs anywhere, and what is built on it draws through it. */
 const NO_MAPLIBRE = {
   group: ['maplibre-gl', 'maplibre-gl/*'],
@@ -134,16 +139,20 @@ const PLANNING_ALONE = [
 ];
 
 /**
- * The video package's modules the video page runs as well as the recorder: they take nothing of Node's,
+ * The modules of the studio's Node side its pages run as well as the recorder: they take nothing of Node's,
  * which the browser has none of (Vite leaves a stub there that throws the moment the page starts).
  */
 const PAGE_SHARED = String.raw`(recording|jobs|marks)\.(constants|utils)`;
 
-/** What the app's pages take of the video package at run time: only what it shares with them. Its types are erased, so any. */
-const VIDEO_IN_PAGE = {
-  regex: `^@raillineage/video/(?!${PAGE_SHARED}$)`,
+/**
+ * What the studio's pages take of its Node side at run time (`~/node/`, or a path there): only what it shares with
+ * them. Its types are erased, so any.
+ */
+const NODE_IN_PAGE = {
+  regex: String.raw`^(~|\.{1,2})/(\.\./)*node/(?![a-z]+/${PAGE_SHARED}(\.ts)?$)`,
   allowTypeImports: true,
-  message: "A page runs in the browser: take of @raillineage/video at run time only what takes nothing of Node's (`recording.*`, `jobs.utils`, `marks.utils`).",
+  message:
+    "A page runs in the browser: take of the studio's Node side (`~/node/`) at run time only what takes nothing of Node's (`recording.*`, `jobs.utils`, `marks.utils`).",
 };
 
 /** What runs in the browser takes of the parser at run time, a page or core's own: its browser door, never the one that reads the disk. Its types are erased, so any. */
@@ -184,7 +193,7 @@ export const importsConfig = [
     files: ['**/*.{js,ts,vue}'],
     settings: {
       // Nuxt's generated `#imports` re-exports every composable: read through, every file importing it
-      // would look like a circle. kokoro-js's types (the video package's voice) hold a `readonly` getter
+      // would look like a circle. kokoro-js's types (the studio's voice) hold a `readonly` getter
       // TypeScript takes but ESLint's parser refuses, so read through they only fill the log with its
       // error; a package of the store's can make no circle with this repo's files.
       'import-x/ignore': [String.raw`[/\\]\.nuxt[/\\]`, String.raw`[/\\]kokoro-js[/\\]`],
@@ -243,7 +252,7 @@ export const importsConfig = [
   // Vue only in core and the apps, MapLibre only in the map (an app mounts it with core) and the commands
   // that drive it; nothing of Nuxt in core or the studio but Nuxt UI (core's build, Nuxt Icon's tools too);
   // past the parser, a city's network as the parser reads it, never as its file is written; and in the code
-  // Node runs as it is (the commands, the repo's tools), each file by its whole name.
+  // Node runs as it is (the repo's tools, the studio's Node side), each file by its whole name.
   {
     files: ['packages/{utils,parser}/src/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [NAMED_FILE, NO_VUE, NO_MAPLIBRE] }] },
@@ -287,8 +296,12 @@ export const importsConfig = [
     rules: { 'no-restricted-imports': ['error', { patterns: [NO_MAPLIBRE, NUXT_IN_STUDIO, WRITTEN_FORMAT] }] },
   },
   {
-    files: ['packages/{tooling,video}/src/**/*.ts'],
+    files: ['packages/tooling/src/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [NAMED_FILE, NO_VUE, WRITTEN_FORMAT] }] },
+  },
+  {
+    files: [STUDIO_NODE],
+    rules: { 'no-restricted-imports': ['error', { patterns: [NAMED_FILE, VUE_IN_NODE, NO_MAPLIBRE, WRITTEN_FORMAT] }] },
   },
   // Pure first: a `*.utils.ts` takes what it needs as arguments, so it runs and is tested anywhere.
   {
@@ -302,12 +315,13 @@ export const importsConfig = [
     plugins: { house },
     rules: { 'house/planning-imports': ['error', { patterns: PLANNING_ALONE }] },
   },
-  // The pages run in the browser: what they take of the video package, the parser and core at run time, and
+  // The pages run in the browser: what they take of the studio's Node side, the parser and core at run time, and
   // what that takes, takes nothing of Node's; and so does core's own code, but its modules for an app's build.
   {
     files: ['apps/*/src/**/*.{ts,vue}'],
+    ignores: [STUDIO_NODE],
     plugins: { house },
-    rules: { 'house/browser-imports': ['error', { patterns: [VIDEO_IN_PAGE, STORED_IN_PAGE, BUILD_IN_BROWSER] }] },
+    rules: { 'house/browser-imports': ['error', { patterns: [NODE_IN_PAGE, STORED_IN_PAGE, BUILD_IN_BROWSER] }] },
   },
   {
     files: ['packages/core/src/**/*.{ts,vue}'],
@@ -316,7 +330,7 @@ export const importsConfig = [
     rules: { 'house/browser-imports': ['error', { patterns: [STORED_IN_PAGE, BUILD_IN_BROWSER] }] },
   },
   {
-    files: ['packages/video/src/{recorder,jobs,voice}/{recording,jobs,marks}.{constants,utils}.ts'],
+    files: ['apps/studio/src/node/{recorder,jobs,voice}/{recording,jobs,marks}.{constants,utils}.ts'],
     plugins: { house },
     rules: { 'house/browser-imports': ['error', { patterns: [SHARED_WITH_PAGE] }] },
   },

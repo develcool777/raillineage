@@ -626,14 +626,25 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     components run on its copy (`RESOLVED_ONCE`, where the site named it); the recorder plugin carries requests to the
     recordings and the voice the studio makes; lint: a store's id from its app's `STORE_IDS`, each id one store's
     (`house/store-ids`, where the site's test checked its own), nothing of Nuxt in the studio but Nuxt UI, and no tag
-    a component of the studio's does not import. **Done.**
+    a component of the studio's does not import. **Done.** The video package as the studio's Node side:
+    `packages/video` leaves for `apps/studio/src/node/` (the recorder, the recording jobs and their Vite plugin, the
+    voice, the YouTube check and the thumbnail), its tests for `apps/studio/test/unit/node/`, its commands the
+    studio's (`pnpm video:record`, `video:say`, `video:thumbnail`, `video:youtube-check`), what it keeps between runs
+    (Chrome's profile, the voice's model and sentences, a recording's status and log) in the studio's `.cache/` and its
+    videos in `videos/`, both out of git and unwatched by the studio's dev server; a page takes of it at run time only
+    what takes nothing of Node's (`recording.*`, `jobs.utils`, `marks.utils`), and it takes no Vue; the contract
+    between a page recorded and the recorder (`videoPage.types`: `RecordedWindow`, `VideoPageHandle`, the sound
+    cues), which the explorer and the video both keep a side of, is `core`'s until 28, as an app takes nothing of
+    another, and so is the one effect both offer their handle with (`useRecordedPage`), where each app put it on the
+    window itself; an app's services, the Node side's, are mutated and covered as its plain helpers are. **Done.**
 25. The studio's timeline, scrubbed frame by frame, and its sound in the browser, from the same cues as the MP4's mix.
 26. The composition: tracks and clips from a video's project; the scene names' branches go.
 27. The videos' projects: narration, closing and pronunciations leave the networks for `data/videos/<city>/`, with the
     thumbnail's words and the YouTube title, description and chapters.
 28. Every picture of the map from the studio: the thumbnails, the landing pictures and the social cards, each a frame
     drawn with one Chrome harness; the explorer's recording hook, `--page explorer` and the pictures' own command go,
-    and the recorder no longer knows the site.
+    and the recorder no longer knows the site: the contract between a page recorded and the recorder returns from
+    `core` to the studio, the one app recorded, with its effect (`videoPage.types`, `useRecordedPage`).
 
 ### Edits and figures
 

@@ -47,9 +47,9 @@
   import { cityNameOf, citySummaryOf } from '@raillineage/core/listed.utils';
   import { useTransitMap } from '@raillineage/core/map.composable';
   import MapCredits from '@raillineage/core/MapCredits.vue';
+  import type { RecordedWindow } from '@raillineage/core/videoPage.types';
   import type { City } from '@raillineage/parser/city.types';
   import { servedAddressOf } from '@raillineage/parser/served.utils';
-  import type { RecordedWindow } from '@raillineage/video/videoPage.types';
   import { computed, useTemplateRef, watch } from 'vue';
   import { useRoute } from 'vue-router';
   import VideoCaption from '~/features/video/components/VideoCaption.vue';

@@ -9,17 +9,16 @@ moves what it settles into this file; until a step lands, this file describes th
 
 ## The packages: one job each
 
-| Package   | Job                                                                                                                                                                                                                                            | Depends on                                    |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `utils`   | **Helpers about nothing in rail**: dates, geometry, `required`, lists                                                                                                                                                                          | —                                             |
-| `parser`  | **The format and its door**: the files' types, their checks, where each is kept                                                                                                                                                                | utils                                         |
-| `engine`  | **The facts**: the network through time, and every number and answer about it                                                                                                                                                                  | utils, parser                                 |
-| `map`     | **Drawing**: a network on a map at the time it is given, and the schedule its history plays on                                                                                                                                                 | utils, engine, parser, MapLibre               |
-| `core`    | **What both apps are built on**: the Vue they share (its components, the map mounted, the theme), the wording (which name leads, a line's names, the changes, sizes, dates, durations), the clock, and the list of cities as each app is built | utils, parser, engine, map, Vue, Nuxt UI      |
-| `site`    | **The website** (`apps/site`): what is open, the layout, how its pages present the facts                                                                                                                                                       | all but tooling                               |
-| `studio`  | **The video studio** (`apps/studio`): a city's video set up beside its preview, and played as it is recorded                                                                                                                                   | all but tooling                               |
-| `video`   | **Videos of the apps**: a page of one recorded frame by frame, as an MP4                                                                                                                                                                       | utils, parser, engine (a thumbnail's framing) |
-| `tooling` | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                                                                                                                                | utils, parser, engine, map (its commands)     |
+| Package   | Job                                                                                                                                                                                                                                                                                                   | Depends on                                |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `utils`   | **Helpers about nothing in rail**: dates, geometry, `required`, lists                                                                                                                                                                                                                                 | —                                         |
+| `parser`  | **The format and its door**: the files' types, their checks, where each is kept                                                                                                                                                                                                                       | utils                                     |
+| `engine`  | **The facts**: the network through time, and every number and answer about it                                                                                                                                                                                                                         | utils, parser                             |
+| `map`     | **Drawing**: a network on a map at the time it is given, and the schedule its history plays on                                                                                                                                                                                                        | utils, engine, parser, MapLibre           |
+| `core`    | **What both apps are built on**: the Vue they share (its components, the map mounted, the theme), the wording (which name leads, a line's names, the changes, sizes, dates, durations), the clock, the list of cities as each app is built, and the contract between a page recorded and the recorder | utils, parser, engine, map, Vue, Nuxt UI  |
+| `site`    | **The website** (`apps/site`): what is open, the layout, how its pages present the facts                                                                                                                                                                                                              | all but tooling                           |
+| `studio`  | **The video studio** (`apps/studio`): a city's video set up beside its preview and played as it is recorded, and its Node side, which records it, says its words and checks it as YouTube streams it                                                                                                  | all but tooling                           |
+| `tooling` | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                                                                                                                                                                                       | utils, parser, engine, map (its commands) |
 
 Each takes only those its row names, one way, and another only by its exports. ESLint judges an import by the
 folder it leads to, whatever it is written as (`import-x/no-restricted-paths`, the rows in
@@ -79,20 +78,23 @@ names every package of the workspace, by its folder, or the lint does not start.
   own, scripts too (`ICON_SCAN`, both apps' scan), and only those the app can bundle kept (`coreIconsOf`, which both
   apps' builds ask), so a visitor's browser never asks Iconify for one; and each app's build resolves Nuxt UI from its own folder alone (`RESOLVED_ONCE`), so
   core's components run on the copy the app's own do, where pnpm may install core another.
-- **`video` records, and knows nothing of what it records.** It takes a page of an app by its address,
-  on a clock it moves a frame at a time; what a video shows is the studio's, the explorer the site's. They
-  meet on the page's `window`, in one contract `video` defines (`@raillineage/video/videoPage.types`): the
-  recorder's clock, and the page's handle saying where it is, starting it, and saying when a frame is
-  drawn. The studio's video page and the site's explorer each keep one, so `--page` only picks an address,
-  served where its app serves it (`PAGE_ORIGINS`: the video the studio's, `pnpm studio`; the explorer the
-  site's, `pnpm dev`). The video page's Record button records through `video` too: the studio's dev server
-  (`recorderPlugin`, in its `vite.config.ts`) carries its requests to `RecordingJobs`, which runs each
-  recording as the command, a process of its own, its page where the request was sent. `video` owns
-  recording whole, its arguments, defaults, checks and status; the studio sends a city and its page's
-  query. Beside the app, served, it takes Chrome and ffmpeg.
-- **A video's thumbnail is `video`'s too, and the one thing it asks of a city is its network's extent.**
+- **The studio's Node side records, and knows nothing of what it records.** It takes a page of an app by its
+  address, on a clock it moves a frame at a time; what a video shows is the studio's pages', the explorer the
+  site's. They meet on the page's `window`, in one contract, `core`'s as both apps keep a side of it
+  (`@raillineage/core/videoPage.types`): the recorder's clock, and the page's handle saying where it is, starting
+  it, and saying when a frame is drawn. The studio's video page and the site's explorer each offer one, through
+  core's one effect for it (`useRecordedPage`), so `--page` only picks an address, served where its app serves it
+  (`PAGE_ORIGINS`: the video the studio's, `pnpm studio`; the explorer the site's, `pnpm dev`). The video page's
+  Record button records through it too: the studio's dev server (`recorderPlugin`, in its `vite.config.ts`)
+  carries its requests to `RecordingJobs`, which runs each recording as the command, a process of its own, its
+  page where the request was sent. The Node side owns recording whole, its arguments, defaults, checks and
+  status; the pages send a city and the page's query. It is the studio's `src/node/`, run in Node as it is: what
+  of it the pages run as well (the defaults, a request's checks, a sentence's names marked) takes nothing of
+  Node's, and the pages take nothing else of it (`house/browser-imports`). Beside the app, served, it takes
+  Chrome and ffmpeg, and keeps what it keeps in the studio's `.cache/`, the videos in its `videos/`.
+- **A video's thumbnail is the Node side's too, and the one thing it asks of a city is its network's extent.**
   `pnpm video:thumbnail` photographs the explorer, map only, bare and tinted, with the whole network
-  fitted to one side of the picture and its words on the other: the explorer frames a network for its own panels, so `video` asks
+  fitted to one side of the picture and its words on the other: the explorer frames a network for its own panels, so it asks
   the city's facts for the extent the explorer frames (`NetworkFacts.extent`, a plan built on it if asked for) to frame it there, and nothing more.
 - **A helper used in two packages lives once, in `utils`, the bottom of the stack.** Never a copy: a
   date, a distance, a bounding box, `clamp`, `pushTo`, `required`, and the coordinate and date types.
@@ -456,8 +458,8 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   it looks, listeners that call the stores' actions, and the time store's `FRAME` for each frame;
   `layout.composable.ts` gives the stores the screen and the theme, and drags the panel;
   `shortcuts.composable.ts` the keys; `address/address.composable.ts` writes the explorer's `address`
-  to the address bar, its only writer; `recorded.composable.ts` gives a recorder its handle, under
-  `pnpm dev`. A component lays out what stores hold and calls their actions.
+  to the address bar, its only writer; `recorded.composable.ts` offers a recorder its handle, through core's
+  `useRecordedPage`, under `pnpm dev`. A component lays out what stores hold and calls their actions.
 
 ## `studio`: pages, stores, and effects
 
@@ -466,13 +468,15 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   set up beside its preview (`/<city>/`) and as it is recorded (`/<city>/preview`, `videoPagePathOf`), each only
   for a city listed (its route matches their ids), the missing page at any other address; each page loaded as it
   opens. Its dev server serves the data where the site serves it (`/data/`), the list of cities as the site's
-  build makes it (`citiesPlugin`), and the recorder and the voice (`recorderPlugin`); Nuxt UI is its Vite plugin,
+  build makes it (`citiesPlugin`), and the recorder and the voice (`recorderPlugin`, its Node side's, `src/node/`,
+  which records its pages); Nuxt UI is its Vite plugin,
   its fonts fetched as the site's are (fontless, which the site's Nuxt Fonts is built on, with core's `THEME_FONTS`),
   so a video's words are drawn as the site draws them.
 - **Stores and effects as the site's.** The video's state, `features/video/video.store.ts`; the city's
   network, `network.store.ts`, which the setup page asks its plans of and the preview plays; the recorder,
   `record/record.store.ts`. The map is core's (`useTransitMap`), given the video store's props and frames; the
-  video's handle for a recorder is an effect of its own (`useRecordedVideo`). Each id from the studio's own
+  video's handle for a recorder is an effect of its own (`useRecordedVideo`), offered through core's
+  (`useRecordedPage`), as the explorer's is. Each id from the studio's own
   `STORE_IDS`, every store's (`house/store-ids`).
 
 ## Ownership
@@ -484,6 +488,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 | The clock, the cursor, playing, the step playing                                      | the app's clock (`core`), on the map's `Schedule`            | the map: the time last given         |
 | The look both apps share: the theme, the components both show                         | `core` (`theme.css`, `THEME`, its `components/`)             | each app: its own pages' looks       |
 | The cities listed, each summed up as the app is built; where the site is published    | `core` (`LISTED_CITIES`, made by `citiesPlugin`; `SITE_URL`) | each app's build: the plugin         |
+| A page recorded and the recorder: the page's handle, the recorder's clock             | `core` (`videoPage.types`, `useRecordedPage`)                | each app: its handle; the recorder   |
 | How the map is set (`MapProps`)                                                       | the explorer's store (`site`)                                | `TransitMap`: the props last applied |
 | Where the camera is                                                                   | `CameraPlan` (`map`), until a hand or a command              | the map store: a copy, `view`        |
 | What is open: tabs, panels, dialogs, the time card                                    | the explorer's and time's                                    | the address                          |
