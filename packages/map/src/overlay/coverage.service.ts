@@ -31,6 +31,8 @@ export class CoverageLayer extends MapLayer {
   private readonly toUrl: (image: CoverageImage) => string;
   /** How strongly it shows, as last set. */
   private shown = 1;
+  /** Whether it shows, as last set: added hidden. */
+  private visible = false;
 
   public constructor(map: MapLibreMap, toUrl: (image: CoverageImage) => string = canvasUrl) {
     super(map);
@@ -96,13 +98,17 @@ export class CoverageLayer extends MapLayer {
   }
 
   /**
-   * Draws the coverage, or hides it.
+   * Draws the coverage, or hides it: shown or hidden only as that changes, as its opacity is set, so a
+   * frame that hides it again (a film's, each frame) asks MapLibre for no paint.
    *
    * @param drawing - The heatmap, where it lies, and the outline; `null` to hide them.
    */
   public update(drawing: CoverageDrawing): void {
-    const visibility = drawing ? 'visible' : 'none';
-    for (const layer of [LAYERS.coverageHeat, LAYERS.coverageOutline]) this.map.setLayoutProperty(layer, 'visibility', visibility);
+    const visible = drawing !== null;
+    if (visible !== this.visible) {
+      this.visible = visible;
+      for (const layer of [LAYERS.coverageHeat, LAYERS.coverageOutline]) this.map.setLayoutProperty(layer, 'visibility', visible ? 'visible' : 'none');
+    }
     if (!drawing) return;
     this.map.getSource<ImageSource>(SOURCES.coverageHeat)?.updateImage({ url: this.toUrl(drawing.image), coordinates: drawing.corners });
     this.setData(SOURCES.coverageOutline, { type: 'FeatureCollection', features: drawing.outline });

@@ -6,16 +6,18 @@ import { asCity, lineId, planId, stationId } from '@raillineage/parser/testing/i
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { GPUInitializationError, type LayerSpecification, type StyleSpecification } from 'maplibre-gl';
-import { describe, expect, test } from 'vitest';
-import { BASEMAP_BUILDINGS, BUILDINGS_FADE_MS } from '../../src/layers/buildings.constants';
+import { describe, expect, test, vi } from 'vitest';
+import { BASEMAP_BUILDINGS } from '../../src/layers/buildings.constants';
 import { LAYERS, SOURCES, UNFOCUSED_OPACITY } from '../../src/layers/ids.constants';
 import type { LineFeature } from '../../src/layers/snapshot.types';
 import { DEFAULT_BASEMAP_CREDITS, OPENSTREETMAP_CREDIT, PALETTES } from '../../src/layers/theme.constants';
 import { MINIMAP_SOURCES, MINIMAP_UPDATE_MS, MINIMAP_VIEWPORT_CLASS, MINIMAP_VIEWPORT_COLOR } from '../../src/minimap/minimap.constants';
 import { COVERAGE_FADE_SECONDS } from '../../src/overlay/overlay.constants';
-import { CLOSE_UP_ZOOM, VIEW_3D_PITCH } from '../../src/planning/camera.constants';
+import { NO_COVER, VIEW_3D_PITCH, VIEW_TILT_MS } from '../../src/planning/camera.constants';
+import { Film } from '../../src/planning/film.service';
+import type { FilmShot, ShotSeen } from '../../src/planning/film.types';
 import { fitOf } from '../../src/planning/mercator.utils';
-import { DEFAULT_MAP_PROPS, NO_COVER } from '../../src/transitMap.constants';
+import { DEFAULT_MAP_PROPS } from '../../src/transitMap.constants';
 import { MapUnavailableError, TransitMap } from '../../src/transitMap.service';
 import type { MapProps, MapPropsUpdate, MapView, PlayTime, TransitMapListeners, TransitMapOptions, ViewMode } from '../../src/transitMap.types';
 import { fakeMap } from '../support/factories/fakeMap.utils';
@@ -52,7 +54,7 @@ const mapOf = ({
   const pending: ((now: number) => void)[] = [];
   const events: { name: string; payload: unknown }[] = [];
   const recordAll = Object.fromEntries(
-    ['status', 'stepProgress', 'stationClick', 'selectionGone', 'overlay', 'view'].map(name => [
+    ['status', 'stationClick', 'selectionGone', 'overlay', 'view'].map(name => [
       name,
       (payload: unknown) => {
         events.push({ name, payload });
@@ -164,6 +166,34 @@ const wholeOf = (facts: NetworkFacts, bearing = 0): MapView =>
       undefined,
     'room for it',
   );
+
+/**
+ * A film of the tiny network in three shots, on a basemap with buildings: coming down to a station, its
+ * history played, and the network framed flat with its coverage coming in.
+ *
+ * @returns The basemap's layers, the film, and times through it: coming down to the station, mid-turn into 3D, two changes drawing, the network framed flat, coverage coming in, and in.
+ */
+const threeShots = () => {
+  const style: LayerSpecification[] = [
+    { id: 'building', type: 'fill', source: BASEMAP_BUILDINGS.source, 'source-layer': BASEMAP_BUILDINGS.sourceLayer, paint: {} },
+  ];
+  const facts = NetworkFacts.create(asCity(tinyNetwork()), { today: toTimestamp('2026-01-01') });
+  const seen: ShotSeen = { viewMode: '3d', camera: 'follow', drift: true, padding: DEFAULT_MAP_PROPS.padding };
+  const shots: FilmShot[] = [
+    { facts, shows: { holds: facts.playheads.start(), seconds: 2, move: { closesUp: stationId('c'), ms: 1000 } }, seen, overlay: null },
+    { facts, shows: { plays: facts.playheads.start(), speed: 8 }, seen, overlay: null },
+    {
+      facts,
+      shows: { holds: facts.playheads.end(), seconds: 6, move: { frames: 'network', ms: 2000 } },
+      seen: { ...seen, viewMode: '2d' },
+      overlay: { kind: 'coverage', metres: 800 },
+    },
+  ];
+  const film = new Film(shots, { width: 1000, height: 600 });
+  const [first, second] = film.steps.map(step => step.drawStart + 0.1);
+  const times = [0.4, 1.5, required(first, 'a change'), required(second, 'another'), film.startOf(2) + 0.3, film.startOf(2) + 4];
+  return { style, film, times };
+};
 
 describe('TransitMap', () => {
   describe('lines in focus', () => {
@@ -490,7 +520,7 @@ describe('TransitMap', () => {
   });
 
   test('is settled once what the camera looks at is drawn and nothing moves on its own', () => {
-    const { map, fake, frame, ready, named, playheads, clock, stand } = mapOf();
+    const { map, fake, frame, ready, playheads, clock, stand, stepNow } = mapOf();
     expect(map.settled).toBe(false);
     ready();
     frame();
@@ -508,7 +538,7 @@ describe('TransitMap', () => {
     // A history moves as its time does, nothing of it on its own: the clock paused as a change rings its new station, it is settled.
     stand(playheads.before(1));
     clock.playing = true;
-    for (let tick = 0; tick < 1000 && named('stepProgress').length === 0; tick++) frame();
+    for (let tick = 0; tick < 1000 && stepNow()?.phase !== 'hold'; tick++) frame();
     clock.playing = false;
     frame();
     expect(map.settled).toBe(true);
@@ -543,7 +573,7 @@ describe('TransitMap', () => {
     frame();
     handHolds();
     expect(map.settled).toBe(false);
-    expect(settling()).toBeGreaterThan(BUILDINGS_FADE_MS / 2);
+    expect(settling()).toBeGreaterThan(VIEW_TILT_MS / 2);
     map.update({ overlay: { kind: 'coverage', metres: 800 }, boundary: TINY_WITH_HOLE });
     frame();
     handHolds();
@@ -668,17 +698,88 @@ describe('TransitMap', () => {
     expect(map.tilesLoaded).toBe(false);
   });
 
-  test('comes down to a station at street level, tilted in 3D, and draws back from it to the whole network', () => {
+  test('draws back from close by to the whole network, tilted in 3D, facing the way it faces', () => {
     const { map, fake, settle, ready, facts } = mapOf({ props: { viewMode: '3d' } });
     ready();
     settle();
     const { bearing } = fake.view;
-    map.closeUp(stationId('c'), 0);
-    expect([fake.view.center, fake.view.zoom, fake.view.pitch, fake.view.bearing]).toEqual([[2 * 0.0144, 51.5], CLOSE_UP_ZOOM, VIEW_3D_PITCH, bearing]);
+    map.jumpTo({ center: [2 * 0.0144, 51.5], zoom: 15.5 });
     map.fitNetwork(4000);
     settle();
     const whole = wholeOf(facts, bearing);
-    expect([fake.view.center, fake.view.zoom, fake.view.pitch]).toEqual([whole.center, whole.zoom, VIEW_3D_PITCH]);
+    expect([fake.view.center, fake.view.zoom, fake.view.pitch, fake.view.bearing]).toEqual([whole.center, whole.zoom, VIEW_3D_PITCH, bearing]);
+  });
+
+  test("draws a film's frame at the time it is given as the film has it there, however it got there, a frame at a time or a jump back: its camera, its buildings, its play and coverage", () => {
+    const { style, film, times } = threeShots();
+    // A map drawing the film, a frame at each time it is given: what it drew then.
+    const filming = () => {
+      const { map, fake, frame, ready } = mapOf({ style, props: { ...film.propsAt(0), boundary: TINY_WITH_HOLE } });
+      ready();
+      return (seconds: number) => {
+        map.update(film.propsAt(seconds));
+        frame();
+        const { center, zoom, bearing, pitch } = fake.view;
+        const heat = required(fake.layers.get(LAYERS.coverageHeat), 'the coverage');
+        return {
+          pose: { center, zoom, bearing, pitch },
+          buildings: fake.layers.get(LAYERS.buildings)?.paint['fill-extrusion-opacity'],
+          // As strongly as MapLibre draws it: none hidden, and 1 for no opacity set.
+          coverage: heat.layout.visibility === 'visible' ? (heat.paint['raster-opacity'] ?? 1) : 0,
+          stations: fake.featuresIn(SOURCES.stations),
+          growing: fake.featuresIn(SOURCES.growing),
+        };
+      };
+    };
+    const played = filming();
+    const frames = new Map<number, ReturnType<typeof played>>();
+    const steps = [...Array.from({ length: Math.floor(film.length * 30) }, (_, frame) => frame / 30), ...times].toSorted((earlier, later) => earlier - later);
+    for (const seconds of steps) {
+      const drawn = played(seconds);
+      if (times.includes(seconds)) frames.set(seconds, drawn);
+    }
+    const jumped = filming();
+    jumped(film.length);
+    for (const seconds of times.toReversed()) {
+      const drawn = jumped(seconds);
+      expect(drawn).toEqual(frames.get(seconds));
+      expect(drawn.pose).toEqual(film.poseAt(seconds));
+    }
+    // Up as the close-up tilts, down again as the network is framed flat; coverage in only there.
+    const [closing, , early, late, framing, framed] = times.map(seconds => required(frames.get(seconds), `the frame at ${seconds}`));
+    expect([closing?.buildings, closing?.coverage]).toEqual([expect.any(Number), 0]);
+    expect(Math.min(early?.growing.length ?? 0, late?.growing.length ?? 0)).toBeGreaterThan(0);
+    expect(framing?.coverage).toBeLessThan(framed?.coverage as number);
+    expect(framed?.buildings).toBe(0);
+  });
+
+  test("asks MapLibre for nothing at a film's frame drawn again at its time, as a recorder holding it draws it, the minimap neither: MapLibre takes any value set as a change to paint, and the map is drawn only once it has painted them", () => {
+    const { style, film, times } = threeShots();
+    const { map, fake, mini, frame, ready } = mapOf({
+      style,
+      props: { ...film.propsAt(0), boundary: TINY_WITH_HOLE },
+      minimapContainer: document.createElement('div'),
+    });
+    ready();
+    mini.fire('style.load');
+    const setters = [fake, mini].flatMap(part =>
+      (['setPaintProperty', 'setLayoutProperty', 'setFilter', 'setFeatureState', 'setLight'] as const).map(setter => vi.spyOn(part.map, setter)),
+    );
+    const asked = () => ({
+      set: setters.map(setter => setter.mock.calls.length),
+      sent: [fake, mini].map(part => Object.fromEntries(part.sends)),
+      moved: [fake, mini].map(part => part.moves.length),
+    });
+    for (const seconds of times) {
+      map.update(film.propsAt(seconds));
+      frame();
+      const drawn = asked();
+      map.update(film.propsAt(seconds));
+      frame();
+      expect(asked()).toEqual(drawn);
+    }
+    // Its coverage hidden, then shown: the first frame of each asks.
+    expect(setters[1]?.mock.calls.filter(([layer]) => layer === LAYERS.coverageHeat)).toEqual([[LAYERS.coverageHeat, 'visibility', 'visible']]);
   });
 
   test('skipped on through its schedule (`Schedule.skipFrom`): the change drawn in part to its end; between changes, on to where the next draws, framed before it; then past it', () => {
@@ -779,7 +880,6 @@ describe('TransitMap', () => {
     map.zoomIn();
     map.zoomOut();
     map.fitNetwork();
-    map.closeUp(stationId('c'), 0);
     map.jumpTo({ center: [0, 0], zoom: 1 });
     map.destroy();
     fake.fire('click', { point: [0, 0] });
@@ -811,7 +911,7 @@ describe('TransitMap', () => {
   });
 
   test('turned into 3D on its way to a change, tilts and goes on to it: down to where its stretch grows from, riding along it as it grows', () => {
-    const { fake, frame, ready, named, playheads, clock, stand, see, stepNow } = mapOf();
+    const { fake, frame, ready, playheads, clock, stand, see, stepNow } = mapOf();
     ready();
     stand(playheads.before(1));
     clock.playing = true;
@@ -819,7 +919,7 @@ describe('TransitMap', () => {
     see('3d');
     // Once it has joined its plan and the change draws, red opening B – C – D eastward, it rides east along it, tilted.
     let tick = 0;
-    for (; tick < 80 || (tick < 1000 && named('stepProgress').length === 0); tick++) frame();
+    for (; tick < 80 || (tick < 1000 && (stepNow()?.progress ?? 0) < 0.9); tick++) frame();
     const riding = { lng: fake.view.center[0], pitch: fake.view.pitch };
     for (let more = 0; more < 30; more++) frame();
     expect([riding.pitch, fake.view.pitch]).toEqual([VIEW_3D_PITCH, VIEW_3D_PITCH]);
@@ -835,13 +935,13 @@ describe('TransitMap', () => {
      * @returns The frames, and whether the camera moved meanwhile.
      */
     const framesToGrow = (camera: MapProps['camera']) => {
-      const { fake, frame, ready, named, playheads, clock, stand } = mapOf({ props: { camera } });
+      const { fake, frame, ready, playheads, clock, stand, stepNow } = mapOf({ props: { camera } });
       ready();
       stand(playheads.before(1));
       const moves = fake.moves.length;
       clock.playing = true;
       let frames = 0;
-      for (; frames < 1000 && named('stepProgress').length === 0; frames++) frame();
+      for (; frames < 1000 && stepNow()?.phase !== 'draw'; frames++) frame();
       return { frames, moved: fake.moves.length > moves };
     };
     const free = framesToGrow('free');

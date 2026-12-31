@@ -1,16 +1,13 @@
 import type { Playhead } from '@raillineage/engine/facts.types';
 import { countWhile } from '@raillineage/utils/collection.utils';
-import { YEAR_MS } from '@raillineage/utils/date.utils';
+import { YEAR_MS, yearOf } from '@raillineage/utils/date.utils';
 import { clamp } from '@raillineage/utils/number.utils';
 import { required } from '@raillineage/utils/required.utils';
 import type { PlayTime, ViewMode } from '../transitMap.types';
 import type { PlannedStep, StepPlanner } from './camera.types';
 import { CAMERA_PRE_SECONDS } from './schedule.constants';
-import type { PlayPoint, ScheduledFacts, StepTiming } from './schedule.types';
+import type { PlayPoint, ScheduledFacts, StepTimes, StepTiming } from './schedule.types';
 import { clockSeconds, clockYears, playheadOf, stepTimingOf } from './schedule.utils';
-
-/** When a change's step starts, starts drawing, is drawn whole and held, and ends, seconds at 1× into its play. */
-type StepTimes = { start: number; drawStart: number; holdStart: number; end: number };
 
 /**
  * A play's times, seconds at 1× from its history's first date: each change's step on its date (the
@@ -159,6 +156,21 @@ export class Schedule {
   }
 
   /**
+   * When a change's step starts, draws, holds and ends, each worked out the one way, so a time put
+   * together from them falls in the phase it was made for.
+   *
+   * @param index - The change's place in the history.
+   * @returns The times.
+   */
+  public timesOf(index: number): StepTimes {
+    const start = required(this.starts[index], `change ${index}'s start`);
+    const { drawSeconds, holdSeconds } = this.timing(index);
+    const drawStart = start + required(this.leadIns[index], `change ${index}'s lead-in`);
+    const holdStart = drawStart + drawSeconds;
+    return { start, drawStart, holdStart, end: holdStart + holdSeconds };
+  }
+
+  /**
    * Sets how long the camera gets before a change draws, once it has said how long its move to the
    * change takes, from the step's start: every step after it moves on as much.
    *
@@ -169,6 +181,23 @@ export class Schedule {
     required(this.leadIns[index], `change ${index}'s lead-in`);
     this.leadIns[index] = seconds;
     this.retime(index);
+  }
+
+  /**
+   * When the clock turns to a new year after a time: on each run between two changes' dates, and on to
+   * the end, as it gets to each new year's first day (`clockOn`); never inside a change's step, whose
+   * clock stands on its date.
+   *
+   * @param from - Seconds at 1× into the play.
+   * @returns Each time, seconds at 1× into the play, in order.
+   */
+  public yearTurns(from: number): number[] {
+    return this.runs.flatMap((_, run) => {
+      const [first, last] = [yearOf(this.runFrom(run)) + 1, yearOf(this.runTo(run))];
+      const years = Array.from({ length: Math.max(0, last - first + 1) }, (_unused, place) => first + place);
+      const times = years.map(year => this.runEnd(run) - clockSeconds((this.runTo(run) - Date.UTC(year, 0, 1)) / YEAR_MS));
+      return times.filter(time => time > from);
+    });
   }
 
   /**
@@ -245,21 +274,6 @@ export class Schedule {
     if (time < drawStart) return { ...point, step: { ...step, phase: 'pre', progress: 0, holdProgress: 0 } };
     if (time < holdStart) return { ...point, step: { ...step, phase: 'draw', progress: Math.min((time - drawStart) / drawSeconds, 1), holdProgress: 0 } };
     return { ...point, step: { ...step, phase: 'hold', progress: 1, holdProgress: Math.min((time - holdStart) / holdSeconds, 1) } };
-  }
-
-  /**
-   * When a change's step starts, draws, holds and ends, each worked out the one way, so a time put
-   * together from them falls in the phase it was made for.
-   *
-   * @param index - The change's place in the history.
-   * @returns The times.
-   */
-  private timesOf(index: number): StepTimes {
-    const start = required(this.starts[index], `change ${index}'s start`);
-    const { drawSeconds, holdSeconds } = this.timing(index);
-    const drawStart = start + required(this.leadIns[index], `change ${index}'s lead-in`);
-    const holdStart = drawStart + drawSeconds;
-    return { start, drawStart, holdStart, end: holdStart + holdSeconds };
   }
 
   /**

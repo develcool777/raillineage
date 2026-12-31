@@ -13,7 +13,8 @@
   "exports": {
     "./transitMap.service": "./src/transitMap.service.ts",
     "./transitMap.types": "./src/transitMap.types.ts",
-    "./transitMap.utils": "./src/transitMap.utils.ts",
+    "./film.service": "./src/planning/film.service.ts",
+    "./film.types": "./src/planning/film.types.ts",
     "./animation.constants": "./src/steps/animation.constants.ts",
     "./transitMap.css": "./src/transitMap.css",
     "./worker.constants": "./src/worker.constants.ts",

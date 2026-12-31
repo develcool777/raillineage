@@ -2,7 +2,6 @@ import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { StationId } from '@raillineage/parser/network.types';
 import { FrameRenderer } from '../layers/frame.service';
 import { OverlayController } from '../overlay/controller.service';
-import { CLOSE_UP_ZOOM } from '../planning/camera.constants';
 import { CameraPlan } from '../planning/camera.service';
 import type { Schedule } from '../planning/schedule.service';
 import { SELECTED_STATION_ZOOM, SELECT_FLY_MS } from '../transitMap.constants';
@@ -16,7 +15,9 @@ import { PlayPosition } from './position.service';
  * its start (`Schedule.reach`); given a playhead (a jump), the camera left where it is; another network
  * taken up at the time given with it, or the view or the panels over the map changed, with the change
  * playing carried across. The selected station's ring shows only while the moment has the station.
- * `TransitMap` runs it from its frame loop, commands and effects.
+ * Given a film (`MapProps.film`), the frame is the film's at its time: its camera, its buildings, and its
+ * plays' schedules, every move planned ahead. `TransitMap` runs it from its frame loop, commands and
+ * effects.
  */
 export class Playback {
   /** The map's parts and what it reports to. */
@@ -41,6 +42,7 @@ export class Playback {
       moment: () => this.parts.position.playhead,
       theme: () => props().theme,
       text: () => props().text,
+      filmed: () => props().film,
       report: result => notify('overlay', result),
     });
   }
@@ -96,17 +98,6 @@ export class Playback {
     if (extent) this.options.camera.fit(extent, Infinity, durationMs);
   }
 
-  /**
-   * Comes down to a station of the network the props name, at street level, keeping the view's tilt:
-   * in 3D, among its buildings.
-   *
-   * @param station - The station.
-   * @param durationMs - How long the move takes.
-   */
-  public closeUp(station: StationId, durationMs: number): void {
-    this.options.camera.easeTo(this.partsNow().facts.coordinateOf(station), CLOSE_UP_ZOOM, durationMs);
-  }
-
   /** The `facts` prop changed: draws the network it gives on the same map, at the time given with it, the camera where it is, its overlay worked out on it. */
   public showNetwork(): void {
     if (this.parts.facts === this.options.props().facts) return;
@@ -119,11 +110,13 @@ export class Playback {
    * lies flat and faces north. The change playing goes on as now seen, from as far as it had got, its
    * camera planned again from there (`CameraDirector.turn`): still on its way to it, the camera frames it
    * as now seen, and the change waits for it; in 3D the camera rides along it from where it has grown to.
+   * A film's camera turns as the film has it, its every move planned ahead.
    */
   public showView(): void {
-    this.options.layers.stand(this.options.props().viewMode === '3d');
+    const { viewMode, film } = this.options.props();
+    this.options.layers.stand(viewMode === '3d');
     const position = this.placed();
-    this.retimed(this.options.camera.turn(position.step, position.seconds));
+    if (!film) this.retimed(this.options.camera.turn(position.step, position.seconds));
   }
 
   /**
@@ -182,20 +175,31 @@ export class Playback {
   }
 
   /**
-   * Where the play stands as the props have it: their network's, at their time, seen as they see it.
+   * Where the play stands as the props have it: their network's, at their time, seen as they see it, on
+   * their film's play's schedule if they give one.
    *
    * @returns The position.
    */
   private placed(): PlayPosition {
     const { position } = this.partsNow();
-    position.stand(this.options.props());
+    position.stand(this.options.props(), this.filmedSchedule());
     return position;
   }
 
   /**
-   * What a network is drawn with: where its play stands, at the time the props give with it; its
-   * camera's plan, each change planned as a clock plays to it (`CameraDirector.plannerOf`); and its
-   * frames, on the map's own layers.
+   * The schedule the film the props give plays on at its time (`Film.scheduleAt`).
+   *
+   * @returns The schedule; `null` for no film, or a shot that holds the network still.
+   */
+  private filmedSchedule(): Schedule | null {
+    const { film } = this.options.props();
+    return film?.film.scheduleAt(film.seconds) ?? null;
+  }
+
+  /**
+   * What a network is drawn with: where its play stands, at the time the props give with it, on their
+   * film's schedule if they give one; its camera's plan, each change planned as a clock plays to it
+   * (`CameraDirector.plannerOf`); and its frames, on the map's own layers.
    *
    * @param facts - The network.
    * @returns Its parts.
@@ -203,7 +207,7 @@ export class Playback {
   private partsFor(facts: NetworkFacts): NetworkParts {
     const { props, layers, minimap, camera } = this.options;
     const plan = new CameraPlan(facts);
-    const position = new PlayPosition(facts, camera.plannerOf(plan), props());
+    const position = new PlayPosition(facts, camera.plannerOf(plan), props(), this.filmedSchedule());
     const frames = new FrameRenderer({
       facts,
       position,
@@ -213,6 +217,7 @@ export class Playback {
       stations: layers.stations,
       pills: layers.pills,
       showTrains: () => props().trains,
+      filmed: () => props().film !== null,
       minimap,
       baseColor: line => facts.colorOf(line)[props().theme],
       text: () => props().text,
@@ -230,21 +235,21 @@ export class Playback {
   }
 
   /**
-   * Sets the camera where its plan has it at the play's time and draws the frame, the buildings as far
-   * through a fade as the frames' clock has them; hides the ring of a selected station the moment took
-   * off the map, and says so; and follows the date with the overlay.
+   * Sets the camera where its plan has it at the play's time, or the film where it has it, and draws the
+   * frame, the buildings as far through a fade as the frames' clock has them, or standing as far as the
+   * film has them; hides the ring of a selected station the moment took off the map, and says so; and
+   * follows the date with the overlay.
    *
    * @param now - The frame time.
    */
   private draw(now: number): void {
     const { frames, position } = this.parts;
-    const { selectedStation, overlay: shown, boundary } = this.options.props();
-    this.options.camera.show(position.seconds, now);
-    this.options.layers.buildings.draw(now);
-    const { revealed, selectionGone, refreshed } = frames.draw(now, selectedStation);
+    const { selectedStation, overlay: shown, boundary, film } = this.options.props();
+    this.options.camera.show(position.seconds, now, film?.film.poseAt(film.seconds) ?? null);
+    this.options.layers.buildings.draw(now, film?.film.standingAt(film.seconds) ?? null);
+    const { selectionGone, refreshed } = frames.draw(now, selectedStation);
     // Another moment may draw a line in focus as another.
     if (refreshed) this.applyBackdrop();
-    if (revealed !== null) this.options.notify('stepProgress', revealed);
     if (selectedStation && selectionGone !== this.selectionAway) {
       this.selectionAway = selectionGone;
       this.options.layers.stations.select(selectionGone ? null : selectedStation);

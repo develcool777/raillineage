@@ -93,13 +93,12 @@
           plan: asked.value.plan,
           size,
         }),
-      // A beat's props the store gives the map itself, before the command that follows them (`ADVANCE`);
-      // what changes between commands (its outline coming) comes this way, and a beat's again, which does nothing.
+      // The film's frame at the video's time (`Film.propsAt`), with its outline once it comes: all the map draws.
       props: () => store.mapProps,
-      on: { status: () => store.MAP_READY(), stepProgress: shown => store.SET_STATIONS_SHOWN(shown) },
+      on: { status: () => store.MAP_READY() },
       attach: map => store.ATTACH(map),
       detach: () => store.DETACH(),
-      // The page's clock, which a recorder moves itself: the video's moves on by it, and the map draws it.
+      // The page's clock, which a recorder moves itself: the video's time moves on by it, and the map draws its film there.
       frame: now => store.TICK(now),
     },
   );

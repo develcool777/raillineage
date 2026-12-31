@@ -4,13 +4,14 @@ A city's history as a video, to record (`pnpm video:record <city>`). The feature
 and the script; `insights/` is the panels round the map.
 
 It opens where it ends: its first frame is the network as the video leaves it, the plan it plays
-built, close in at its heart, the station with the most lines to be had (`closeUp` at the facts' `heart`,
-seen as asked); as the title shows, the camera rises to look down on the whole of it, flat,
+built, close in at its heart, the station with the most lines to be had (the facts' `heart`, its shot's camera
+there at once, `ShotMove`'s `closesUp`, seen as asked); as the title shows, the camera rises to look down on the whole of it, flat,
 filling the frame (`opening`); then the
 history plays from its first change, and the plan after it, seen as asked, the plan faster
 (`VIDEO_PLAN_PACE`). After a plan comes its finale, without a cut (`finale`): the camera rises from the
 plan's last change to the whole network in one slow move, lying flat as it goes, room kept for the
-plan's end card (`FINALE_RISE_MS`), and stays there to the end, framing it no more (`wholeFitMsOf`).
+plan's end card (`FINALE_RISE_MS`), and stays there to the end, framing it no more (`videoShotsOf`: a beat
+framed as the one before it has no move of its own).
 As it rises, the map shades how much of the city is within a walk of a station as the plan is laid on the
 network (`playheads.laid()`: every dated change done, what is closed with no return dated back), and what the
 plan gains on it spreads over it, out from the stations that bring it, in a colour of its own
@@ -26,8 +27,8 @@ wherever the video shows it.
 
 A tall frame is a Short (`videoCutOf`), recorded at a Shorts size (`--size 1080x1920`): it opens as the
 whole video does, then holds the whole network flat in its frame (`timelapse`), the camera free, as its
-history plays as fast as fits it in `SHORT_HISTORY_SECONDS` (`historySpeedOf`, from the map's own
-length for it, `playSecondsOf`), and ends on its end card: no minimap, no captions, no panels, no plan
+history plays as fast as fits it in `SHORT_HISTORY_SECONDS` (`videoFilmOf`, from its film's length for
+it at the speed asked), and ends on its end card: no minimap, no captions, no panels, no plan
 and no outro, as Shorts have no end screen; under a minute in all.
 
 It sounds as it moves (`sound/`): a chord swells as the title rises, and as a plan starts; each
@@ -36,13 +37,15 @@ line opening, a closure for good or a softer one for a spell, a return in two no
 renames in two, the old name and the new; each station appearing on a line plays the melody's next
 note on its line's instrument, each line its own (`LINE_INSTRUMENTS`), so a network grows to a tune
 (`MELODY`), the line drawing between them in silence; a year going by ticks, softly, a few a second at most; the panels pop in;
-the end card rings out, softly, as it comes or once anything said over it is done, never under the words. What it has played is its score (`VideoScore`), changed only by
-`sound.utils.ts` (`heardIn`, `saidIn`), the store passing on what
-happens: a sound heard again before its gap is let go, so a Short's fast run never roars. What each
+the end card rings out, softly, as it comes or once anything said over it is done, never under the words. Its
+score (`VideoScore`) is the whole video's, made of its film at once (`scoreOf`): each scene's sounds, music
+and words from its start, a year's tick as the film turns to it (`Film.years`), each change's sounds as it
+starts to draw and each station's note as it comes (`Film.steps`), heard in order of time
+(`heardIn`, `saidIn`): a sound heard again before its gap is let go, so a Short's fast run never roars. What each
 sounds like is a tone said as data (`SOUND_VOICES`), and how loud it is heard is its role's
 (`SoundRole`, `LOUDNESS`): every change, station and panel alike, whatever its note or its line's
-instrument, a year's tick under them, the chords their own; the score keeps every sound asked for, on the
-page's clock from its start, and the page's handle gives them to the recorder (`sounds`), which makes
+instrument, a year's tick under them, the chords their own; the score keeps every sound at its time from
+the video's start, and the page's handle gives them to the recorder (`sounds`), which makes
 them into the video's soundtrack and lays any music asked for under them (`pnpm video:record --music`), at
 the level the page asks for each part (`sceneMusicOf`, `MUSIC_LEVELS`, a `MusicCue` each): half the track's
 own through the history, a fifth from a plan's start to the end, under its voice, held rather than dipping
@@ -57,20 +60,24 @@ never recorded without it. As the plan starts, it asks the recorder for each sen
 with a breath between (`narrationOf`, `saidIn`, a `SpokenCue` each), which says them, the tones
 lowered under them, whatever is drawn meanwhile: the words are about the plan as a whole, never one
 change's. If they would outlast the plan at its own pace, the whole plan plays slower, evenly, until they
-fit (`narratedPaceOf`), its length as the map plays it, its camera's every move planned ahead from where the
-beat before left it (`playSeenOf`, `playSecondsOf`), so the words end as the plan does; no change is held for them. As the plan's end card comes, it says its closing
+fit (`narratedPaceOf`), its length its film's, its camera's every move planned ahead from where the shot
+before left it, measured again at the pace each measure asks, as the camera's shortest moves do not slow
+with it (`videoFilmOf`, `NARRATION_FIT`), so the words end as the plan does; no change is held for them. As the plan's end card comes, it says its closing
 (`PlanInfo.closing`) the same way, the card's figures rolling on from today's one after another, each over
 its share of the words, so the last lands as the voice does (`planFiguresOf`); then the card holds,
 a summary to read, nothing moving but the camera's drift (`END_HOLD_MS`), its own time at the least
 (`sceneMsOf`), so the outro is never talked over.
 
 Numbers roll on `core`'s reels, and there is one clock: a recorder replaces `performance.now` and
-`requestAnimationFrame`, and the store's frames and `CountingValues` both read them. The history's own
-clock is `core`'s (`clockMoved`), moved on by each of the store's frames through the map's schedule at the
-beat's speed, never held for tiles, as a recorder waits for each frame to draw; each scene starts it where
-it says (`sceneClockOf`: ready at the end of the network it opens on, the history and the plan from their
-start), and the map draws where it stands (`mapProps.time`). The change playing is captioned from the
-clock's step, and its sounds and a year's come from where the clock moved (`playedSoundsOf`). So the date card is
+`requestAnimationFrame`, and the store's frames and `CountingValues` both read them. The video is a function
+of its time, the seconds since it started (`seconds`, the page's clock's, `TICK`), read to the microsecond, so
+the same however the clock got there, a frame at a time or at once (`videoSecondsOf`): its film (`videoFilmOf`,
+`film.utils.ts`: its script beat by beat, each a shot of the map's `Film`) gives the beat then
+(`Film.indexAt`), the map's props (`Film.propsAt`: its time among them, and the film the map draws its
+frame by), and where the history is: `core`'s clock at that time of the play's schedule (`clockOn`), or at
+the moment a beat holds (`clockAt`), never held for tiles, as a recorder waits for each frame to draw. The
+change captioned is the last the film has started (`Film.steps`), its caption fading out once its step
+ends. So the date card is
 `CountingDate` on where the history is, counting as the explorer's does: its day, its month and its year
 each on its own reel, on one clock, so a day goes by on the day's reel alone, a jump turns all
 three as one movement, and as the history races the day and month spin, blurred, the year rolling as
@@ -85,17 +92,18 @@ minimap's own measures (`PLAN_INTRO_TOP_VMIN`); the right-hand panels start wher
 as they follow it in one column; and a chart measures what its panel leaves (`VideoPanelChart`), as
 the panel mounts, long before it shows.
 
-| Where                        | What                                                                                                                                                                                     |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `video.utils.ts`             | The rules: the script (`videoScriptOf`, each beat's scene, plan and framing), what shows when                                                                                            |
-| `video.store.ts`             | The state: walks the script, one beat at a time, and plays its clock; `layers`, `insights` and `mapProps` follow the beat                                                                |
-| `recorded.composable.ts`     | The effect: the handle a recorder knows the page by (`VideoPageHandle`), offered through `core`'s `useRecordedPage`; the map is `core`'s (`useTransitMap`), given the store by the frame |
-| `components/`                | The frame, and what shows over the map: title, minimap, date, caption, the plan's name, the end cards                                                                                    |
-| `insights/insights.utils.ts` | The panels' numbers, asked of the network, and how each panel comes in                                                                                                                   |
-| `sound/sound.utils.ts`       | The score: which sounds a scene and a change make, a melody's note on a line's instrument, when one is heard again; `sound.constants.ts` their tones                                     |
-| `voice/voice.utils.ts`       | What the video says, over the plan and its end card: when each sentence is said, and how fast the plan plays for all of them                                                             |
-| `insights/components/`       | The panels, a column each side; their charts are `core`'s (`@raillineage/core`'s `charts/`), as the explorer's                                                                           |
-| `record/`                    | The setup page's (`/<city>/`): its preview framed, every setting, Record and how the recording goes                                                                                      |
+| Where                        | What                                                                                                                                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `video.utils.ts`             | The rules: the script (`videoScriptOf`, each beat's scene, plan and framing), its time (`videoSecondsOf`), what shows when                                                                        |
+| `film.utils.ts`              | The film: each beat a shot of the map's `Film` (`videoShotsOf`), each play as fast as fits a Short's history or a plan's words (`videoFilmOf`)                                                    |
+| `video.store.ts`             | The state: the video at its time, its film's beat, its map's props, its caption, its panels and its score                                                                                         |
+| `recorded.composable.ts`     | The effect: the handle a recorder knows the page by (`VideoPageHandle`), offered through `core`'s `useRecordedPage`; the map is `core`'s (`useTransitMap`), given the store by the frame          |
+| `components/`                | The frame, and what shows over the map: title, minimap, date, caption, the plan's name, the end cards                                                                                             |
+| `insights/insights.utils.ts` | The panels' numbers, asked of the network, and how each panel comes in                                                                                                                            |
+| `sound/sound.utils.ts`       | The score, the whole video's from its film (`scoreOf`): which sounds a scene and a change make, a melody's note on a line's instrument, when one is heard again; `sound.constants.ts` their tones |
+| `voice/voice.utils.ts`       | What the video says, over the plan and its end card: when each sentence is said, and how fast the plan plays for all of them                                                                      |
+| `insights/components/`       | The panels, a column each side; their charts are `core`'s (`@raillineage/core`'s `charts/`), as the explorer's                                                                                    |
+| `record/`                    | The setup page's (`/<city>/`): its preview framed, every setting, Record and how the recording goes                                                                                               |
 
 Two of the studio's pages (`pnpm studio`, `src/pages/`): the video, `/<city>/preview`, which a recorder
 records and starts itself, and which, watched, plays as soon as it is ready; and its setup, `/<city>/`
@@ -110,11 +118,11 @@ those are the video's address, which only the app reads. The recorder's own rule
 longest, its defaults and where the video is, come from the Node side's `recording.constants.ts`
 and `recording.utils.ts` (`~/node/recorder/`), which take nothing of Node's.
 
-A beat stands its clock where its scene starts it, then gives the map its props itself, the time among
-them, before what it commands (`ADVANCE`): a command acts on the props the map has, so the plan plays on
-the plan's network from its first frame, and the whole network is framed flat. What changes between commands
-(its outline coming) reaches the map through `core`'s composable, which gives it each change of `mapProps`, a
-beat's again doing nothing; the store opens on the network as the map's element is laid out, at its size
-(`OPEN`), and a browser that cannot draw the map leaves the error standing: a video has nothing to show without it.
+The map is given the film's props at the video's time (`mapProps`, through `core`'s composable, which gives
+it each change), with the video's own look and its outline once it comes; the store commands it nothing, as
+the camera is the film's. The store opens on the network as the map's element is laid out, at its size
+(`OPEN`), its film made at once and again once the voice says how long its words take, and a browser that
+cannot draw the map leaves the error standing: a video has nothing to show without it.
 
-A new moment in a video is a beat in `videoScriptOf` and, if it needs one, a `VideoScene`.
+A new moment in a video is a beat in `videoScriptOf`, what it shows a shot (`videoShotsOf`) and, if it needs
+one, a `VideoScene`.

@@ -1,4 +1,3 @@
-import type { StationId } from '@raillineage/parser/network.types';
 import { GPUInitializationError, Map as MapLibreMap, type MapMouseEvent, setWorkerUrl } from 'maplibre-gl';
 import { basemapOptions } from './layers/basemap.utils';
 import { LAYERS } from './layers/ids.constants';
@@ -67,7 +66,9 @@ const sayingUnavailable =
  * It draws a network's `NetworkFacts` at the time it is given, as its props say. Three channels, and
  * no other: props (`update`: how the map is set, the app's, its time among them), commands (the
  * camera's own moves), and events (what happened, delivered between frames, never inside a call). No
- * command moves time: the clock is the app's, which plays the map through its `schedule`. A fact is
+ * command moves time: the clock is the app's, which plays the map through its `schedule`; a video's
+ * gives it a film at a time (`MapProps.film`), and the frame drawn is the film's then, its camera's every
+ * move planned ahead, whatever time it was given before. A fact is
  * asked of the `NetworkFacts` it draws, never of the map. The network is a prop too: another (a plan
  * shown, or none) is drawn on the same map, with no new basemap, at the time given with it. Made with
  * its props and listeners; `destroy` takes it all down. A browser that cannot draw it (no WebGL2)
@@ -239,17 +240,6 @@ export class TransitMap {
   }
 
   /**
-   * Comes down to a station at street level, keeping the view's tilt: in 3D, among its buildings; from
-   * there `fitNetwork` draws back to reveal the network round it.
-   *
-   * @param station - A station of the network the props name.
-   * @param durationMs - How long the move takes; 0 for at once.
-   */
-  public closeUp(station: StationId, durationMs: number): void {
-    if (this.alive()) this.playback.closeUp(station, durationMs);
-  }
-
-  /**
    * Moves the map to a view at once.
    *
    * @param view - The centre and zoom.
@@ -305,6 +295,8 @@ export class TransitMap {
       drift: () => {},
       padding: () => {},
       cover: () => this.playback.showCover(),
+      // Each frame reads it (`Playback.frame`): the camera, the buildings, coverage and the play are the film's at its time.
+      film: () => {},
     };
   }
 

@@ -26,20 +26,21 @@ type PlannedMove = { path: CameraMove; ms: number; rest: CameraPose; course: Rid
 
 /**
  * Where the camera is as a play plays, seconds at 1× into it: one planner for every map that plays, the
- * explorer's, which plans each change as it starts, and a video's, all of them ahead (`playSecondsOf`),
- * each move from where the plan has the camera then or, until it has it (a video's opening, or a hand,
- * a command or a jump in time having taken it from the plan), from where the camera is. It frames each
+ * explorer's, which plans each change as it starts, and a video's, all of them ahead (`Film`), each move
+ * from where the plan has the camera then or, until it has it (a video's shot before, or a hand, a
+ * command or a jump in time having taken it from the plan), from where the camera is. It frames each
  * change as the props say, as close as it fits, down to street level; in 3D, following, it flies down to
  * where a stretch ridden as a train runs starts and rides along it as it is drawn; once still, it holds
  * there, or in 3D drifts round what it looks at. Its moves are MapLibre's, worked out without a map
  * (`fitOf`, `flightOf`), so where the camera is at a time is known at once, however the play got there,
- * and how long each change waits for it (its lead-in) is known as it starts, ahead of any frame.
+ * and how long each change waits for it (its lead-in) is known as it starts, ahead of any frame. It keeps
+ * each take from its time on, so a play planned whole ahead has the camera at any time of it.
  */
 export class CameraPlan {
   /** The network: each change as it plays on the map, where everything is, and what the map has on it before a change. */
   private readonly facts: CameraFacts;
-  /** The camera from the last change planned, or the last hold, on, while it is the plan's; `null` while it is not. */
-  private take: CameraTake | null = null;
+  /** The camera from each change planned, and each hold, on, in the play's order, while it is the plan's; none while it is not. */
+  private takes: CameraTake[] = [];
 
   /**
    * @param facts - The network's facts.
@@ -50,17 +51,18 @@ export class CameraPlan {
 
   /** Whether the camera is the plan's: from the first change it moves the camera to, or a hold, until it is let go (`release`). */
   public get following(): boolean {
-    return this.take !== null;
+    return this.takes.length > 0;
   }
 
   /**
-   * Where the camera is at a time, as planned: on its move, riding, or at rest, drifting if it drifts.
+   * Where the camera is at a time, as planned: on the move of the take it is in, riding, or at rest,
+   * drifting if it drifts.
    *
-   * @param seconds - Seconds at 1× into the play, from the last change planned on.
-   * @returns The pose; `null` while the camera is not the plan's.
+   * @param seconds - Seconds at 1× into the play.
+   * @returns The pose; `null` while the camera is not the plan's, or before its first take.
    */
   public poseAt(seconds: number): CameraPose | null {
-    const { take } = this;
+    const take = this.takes.findLast(each => each.from <= seconds);
     if (!take) return null;
     const { move, ride } = take;
     if (move && seconds < take.from + move.seconds) return move.path((seconds - take.from) / move.seconds);
@@ -78,12 +80,12 @@ export class CameraPlan {
    * @param setup - How it is set.
    */
   public hold(time: number, pose: CameraPose, setup: CameraSetup): void {
-    this.take = { from: time, move: null, ...this.restOf(pose, time, null, setup) };
+    this.cut({ from: time, move: null, ...this.restOf(pose, time, null, setup) });
   }
 
   /** Lets the camera go, something else having taken it (a hand, a command's move, a jump in time): it stays where that leaves it until a change moves it again. */
   public release(): void {
-    this.take = null;
+    this.takes = [];
   }
 
   /**
@@ -112,12 +114,22 @@ export class CameraPlan {
     if (!move) return beat;
     const seconds = (move.ms / 1000) * setup.speed;
     const arrives = time + seconds;
-    this.take = {
+    this.cut({
       from: time,
       move: { path: move.path, seconds },
       ...this.restOf(move.rest, arrives, move.course && { course: move.course, drawStart: arrives }, setup),
-    };
+    });
     return arrives - step.start;
+  }
+
+  /**
+   * Takes the camera from a take's time on: what was planned from then is planned again.
+   *
+   * @param take - The take.
+   */
+  private cut(take: CameraTake): void {
+    while ((this.takes.at(-1)?.from ?? -Infinity) >= take.from) this.takes.pop();
+    this.takes.push(take);
   }
 
   /**
@@ -175,7 +187,7 @@ export class CameraPlan {
     if (course) {
       const { center, ahead } = chaseOf(course, time - drawStart);
       const facing = { ...pose, bearing: bearingBetween(center, ahead) ?? pose.bearing };
-      this.take = { from: time, move: null, ...this.restOf(facing, time, { course, drawStart }, setup) };
+      this.cut({ from: time, move: null, ...this.restOf(facing, time, { course, drawStart }, setup) });
     } else this.hold(time, pose, setup);
     return step.leadIn;
   }

@@ -67,8 +67,6 @@ export class FrameRenderer {
   private drawnAnimation: StepAnimation | null = null;
   /** Where the step playing stood when last drawn: its phase and how far through it. */
   private stepDrawnAt = '';
-  /** How many of the step playing's new stations had appeared when last told, by its change's place in the history: each step counts them from none. */
-  private revealed: { step: number | null; count: number } = { step: null, count: 0 };
   /** The trains the network runs at the cursor, until it moves; `null` to ask again. */
   private service: TrainService | null = null;
 
@@ -116,7 +114,7 @@ export class FrameRenderer {
    * @returns What the app is told.
    */
   public draw(now: number, selected: StationId | null): FrameOutcome {
-    const { position, stations: stationLayer, minimap } = this.parts;
+    const { position, stations: stationLayer, minimap, filmed } = this.parts;
     const state = this.renderState();
     const refreshed = this.stale || state.cursor !== this.cursor || !sameBase(state.base, this.base);
     if (refreshed) this.refreshSnapshot(state);
@@ -124,7 +122,7 @@ export class FrameRenderer {
     const stepMoved = this.drawStep(state, snapshot, refreshed);
     const { drawing } = this;
     this.drawTrains(now, state, snapshot);
-    minimap?.flush(now);
+    minimap?.flush(now, filmed());
 
     // How each station looks is the step's at the play's time: unmoved, it is as drawn.
     if (refreshed || stepMoved) {
@@ -147,12 +145,7 @@ export class FrameRenderer {
       });
     }
 
-    const step = position.step?.index ?? null;
-    const count = drawing.highlighted.size;
-    const before = step === this.revealed.step ? this.revealed.count : 0;
-    this.revealed = { step, count };
     return {
-      revealed: count === before ? null : count,
       selectionGone: selected !== null && !snapshot.stations.has(selected) && !drawing.reached.has(selected),
       refreshed,
     };

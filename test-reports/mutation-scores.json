@@ -33,6 +33,22 @@
       "survived": 33,
       "noCoverage": 15,
       "fresh": false
+    },
+    {
+      "date": "2026-12-31",
+      "score": 93.4,
+      "killed": 763,
+      "survived": 39,
+      "noCoverage": 15,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-31",
+      "score": 93.8,
+      "killed": 766,
+      "survived": 36,
+      "noCoverage": 15,
+      "fresh": false
     }
   ],
   "apps/studio/src/node/jobs": [
@@ -159,6 +175,14 @@
       "survived": 2,
       "noCoverage": 0,
       "fresh": true
+    },
+    {
+      "date": "2026-12-31",
+      "score": 98.5,
+      "killed": 130,
+      "survived": 2,
+      "noCoverage": 0,
+      "fresh": false
     }
   ],
   "packages/core/src/map": [
@@ -357,6 +381,24 @@
       "fresh": false
     }
   ],
+  "packages/map/src/overlay": [
+    {
+      "date": "2026-12-31",
+      "score": 72.5,
+      "killed": 429,
+      "survived": 132,
+      "noCoverage": 31,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-31",
+      "score": 75.2,
+      "killed": 445,
+      "survived": 116,
+      "noCoverage": 31,
+      "fresh": false
+    }
+  ],
   "packages/map/src/planning": [
     {
       "date": "2026-12-29",
@@ -429,6 +471,22 @@
       "survived": 63,
       "noCoverage": 1,
       "fresh": true
+    },
+    {
+      "date": "2026-12-31",
+      "score": 94.1,
+      "killed": 1223,
+      "survived": 76,
+      "noCoverage": 1,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-31",
+      "score": 94.5,
+      "killed": 1229,
+      "survived": 70,
+      "noCoverage": 1,
+      "fresh": false
     }
   ],
   "packages/map/src/playback": [
@@ -471,6 +529,22 @@
       "survived": 45,
       "noCoverage": 45,
       "fresh": true
+    },
+    {
+      "date": "2026-12-31",
+      "score": 71.7,
+      "killed": 236,
+      "survived": 45,
+      "noCoverage": 48,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-31",
+      "score": 73.3,
+      "killed": 241,
+      "survived": 40,
+      "noCoverage": 48,
+      "fresh": false
     }
   ],
   "packages/map/src/reach": [

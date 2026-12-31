@@ -638,6 +638,29 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     another, and so is the one effect both offer their handle with (`useRecordedPage`), where each app put it on the
     window itself; an app's services, the Node side's, are mutated and covered as its plain helpers are. **Done.**
 25. The studio's timeline, scrubbed frame by frame, and its sound in the browser, from the same cues as the MP4's mix.
+    In three pull requests: a video at any time t, its timeline on the setup page, and its sound in the browser. A
+    video at any time t: the map draws a film (`MapProps.film`, a `FilmTime`: a film and seconds into it), planned
+    whole as it is made (`Film`, the map's planning: its shots, each a network held at a moment for some seconds, its
+    camera's own move first, drawn back to the whole network or down to a station at street level, or played from a
+    moment to its end at a speed, `ShotPlay`, each change's camera planned ahead from where the shot before left it,
+    each seen its way with what is over it), so the frame at any time of it is known at once, however the time was
+    reached: the camera where the film has it (`Film.poseAt`, each move holding at its end), the buildings standing as
+    far as its turns have them (`Film.standingAt`), the coverage come in as far as its time has it since the shot that
+    first showed it, the play on the film's schedule (`Film.scheduleAt`), the minimap sent every frame, and a frame
+    drawn again at its time asking MapLibre for no paint (the coverage shown or hidden only as that changes); and the cues
+    are known before any frame is drawn (`Film.steps`: each change's times and when each station it brings on comes,
+    `arrivalsOf`; `Film.years`); the camera plan keeps every take, where it kept its last. The studio's video is a
+    function of its time, the seconds since it started, to the microsecond, so read the same however its clock got
+    there (`videoSecondsOf`): its film made of its script beat by beat (`videoShotsOf`,
+    `videoFilmOf`), a Short's history as fast as fits it in `SHORT_HISTORY_SECONDS`, and a narrated plan slowed until
+    it lasts as long as its words, measured again at the pace each measure asks (`NARRATION_FIT`), where the play was
+    measured once (`playSecondsOf`, which goes); at its time, the beat, how long it has shown, the change captioned
+    and the date card's figures (`clockOn`, `core`'s, which the explorer's move through a schedule takes too), its
+    numbers rolling to them on `core`'s reels on the page's clock, as text that moves is of t only in 30; its whole score
+    from the film, each cue at its exact time (`scoreOf`), where each frame's sounds were heard as the clock passed
+    them and each station as the map said it appeared. The map's `closeUp` command, its `stepProgress` event and
+    `PlaySeen` go, and so do the video's beats moved on by events (`ADVANCE`, `sceneEnded`, `sceneClockOf`,
+    `playedSoundsOf`). **Done.**
 26. The composition: tracks and clips from a video's project; the scene names' branches go.
 27. The videos' projects: narration, closing and pronunciations leave the networks for `data/videos/<city>/`, with the
     thumbnail's words and the YouTube title, description and chapters.

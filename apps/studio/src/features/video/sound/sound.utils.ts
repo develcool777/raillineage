@@ -1,12 +1,13 @@
-import type { NamedChange } from '@raillineage/core/changes.types';
 import type { Tone } from '@raillineage/core/videoPage.types';
-import type { Playhead, StepKind } from '@raillineage/engine/facts.types';
+import type { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { ChangeInfo, StepKind } from '@raillineage/engine/facts.types';
+import type { Film } from '@raillineage/map/film.service';
 import type { LineId } from '@raillineage/parser/network.types';
-import { yearOf } from '@raillineage/utils/date.utils';
+import { required } from '@raillineage/utils/required.utils';
 import { INSIGHTS_PLACES, INSIGHTS_START_MS, INSIGHTS_STAGGER_MS } from '~/features/video/insights/insights.constants';
 import { LINE_INSTRUMENTS, LOUDNESS, MELODY, MUSIC_LEVELS, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
-import type { LineInstrument, LineSound, TimedSound, VideoScore, VideoSound } from '~/features/video/sound/sound.types';
-import type { VideoScene } from '~/features/video/video.types';
+import type { LineInstrument, TimedSound, VideoScore, VideoSound } from '~/features/video/sound/sound.types';
+import type { VideoBeat, VideoSaid, VideoScene } from '~/features/video/video.types';
 import type { Narration } from '~/features/video/voice/voice.types';
 import { spokenSpanOf } from '~/features/video/voice/voice.utils';
 
@@ -52,21 +53,6 @@ export const stepSoundsOf = (kind: StepKind): TimedSound[] => {
       return [{ sound: 'changes', afterMs: 0 }];
     }
   }
-};
-
-/**
- * The sounds a play makes as its clock moves on: a year going by ticks; a change sounds as it starts to
- * draw (`stepSoundsOf`), on its line, not as the camera sets off for it.
- *
- * @param before - Where the clock stood.
- * @param after - Where it stands now.
- * @param change - The change playing, as captioned; `null` for none.
- * @returns Its sounds, each with how long after now and the line it is for.
- */
-export const playedSoundsOf = (before: Playhead, after: Playhead, change: NamedChange | null): LineSound[] => {
-  const year: LineSound[] = yearOf(after.time) === yearOf(before.time) ? [] : [{ sound: 'year', afterMs: 0, line: null }];
-  const drawing = after.progress > 0 && (before.progress === 0 || before.cursor !== after.cursor);
-  return drawing && change ? [...year, ...stepSoundsOf(change.kind).map(timed => ({ ...timed, line: change.line }))] : year;
 };
 
 /**
@@ -249,4 +235,93 @@ export const heardIn = (score: VideoScore, sound: VideoSound, atMs: number, line
     heardAt: { ...score.heardAt, [sound]: atMs },
     notesPlayed: score.notesPlayed + (melodic ? 1 : 0),
   };
+};
+
+/**
+ * What a video says over a scene: its plan's narration over the plan, its closing over the end card.
+ *
+ * @param scene - The scene.
+ * @param said - What the video says.
+ * @returns The words; none over any other scene.
+ */
+const saidOver = (scene: VideoScene, said: VideoSaid): Narration['said'] => {
+  if (scene === 'plan') return said.narration.said;
+  return scene === 'end' ? said.closing.said : [];
+};
+
+/** A cue of a video's score at its time, and what it makes of the score as it comes (`heardIn`, `saidIn`, `musicIn`). */
+type ScoredCue = { atMs: number; play: (score: VideoScore) => VideoScore };
+
+/**
+ * A sound heard at a time, as a score takes it in.
+ *
+ * @param sound - The sound.
+ * @param atMs - When, ms since the video started.
+ * @param line - The line it is for; `null` for none.
+ * @returns The cue.
+ */
+const heardAt = (sound: VideoSound, atMs: number, line: LineId | null): ScoredCue => ({ atMs, play: score => heardIn(score, sound, atMs, line) });
+
+/**
+ * What each scene of a video plays from its start on its film: its sounds, the music's level and the words
+ * said over it (`sceneSoundsOf`, `sceneMusicOf`, `saidOver`).
+ *
+ * @param film - The video's film.
+ * @param script - Its beats, one a shot.
+ * @param said - What it says over its plan and over its end card.
+ * @returns The cues, scene by scene.
+ */
+const scenesPlayed = (film: Film, script: readonly VideoBeat[], said: VideoSaid): ScoredCue[] =>
+  script.flatMap(({ scene }, place) => {
+    const fromMs = film.startOf(place) * 1000;
+    const music = sceneMusicOf(scene);
+    return [
+      ...sceneSoundsOf(scene, said.closing).map(({ sound, afterMs }) => heardAt(sound, fromMs + afterMs, null)),
+      ...(music === null ? [] : [{ atMs: fromMs, play: (score: VideoScore) => musicIn(score, music, fromMs) }]),
+      ...saidOver(scene, said).map(({ says, atSeconds }) => {
+        const atMs = fromMs + atSeconds * 1000;
+        return { atMs, play: (score: VideoScore) => saidIn(score, says, atMs) };
+      }),
+    ];
+  });
+
+/**
+ * What a video's plays sound on its film: a tick as each year goes by (`Film.years`); each change's sounds as
+ * it starts to draw, on its line (`stepSoundsOf`); and a note as each of its stations comes on, a line
+ * opening's or one added (`stationsSound`).
+ *
+ * @param film - The video's film.
+ * @returns The cues: the years', then each change's, its stations after it.
+ */
+const playsPlayed = (film: Film): ScoredCue[] => {
+  const cues = film.years.map(year => heardAt('year', year * 1000, null));
+  // Each network's changes, listed once.
+  const changes = new Map<NetworkFacts, readonly ChangeInfo[]>();
+  for (const { facts, index, drawStart, arrivals } of film.steps) {
+    const listed = changes.get(facts) ?? facts.changes();
+    changes.set(facts, listed);
+    const { kind, line } = required(listed[index], `change ${index}`);
+    for (const { sound, afterMs } of stepSoundsOf(kind)) cues.push(heardAt(sound, drawStart * 1000 + afterMs, line));
+    for (const arrival of stationsSound(kind) ? arrivals : []) cues.push(heardAt('station', arrival * 1000, line));
+  }
+  return cues;
+};
+
+/**
+ * A video's whole score, each cue at its time on its film: what each scene plays from its start
+ * (`scenesPlayed`) and what its plays sound (`playsPlayed`), heard in time order, a year before a change at
+ * the same moment and a change before its stations, so the melody moves on note by note, and a sound heard
+ * too lately is not heard (`heardIn`): stations coming at once are one note.
+ *
+ * @param film - The video's film.
+ * @param script - Its beats, one a shot.
+ * @param said - What it says over its plan and over its end card.
+ * @param lines - The city's lines, in order: each plays the instrument in its place.
+ * @returns The score.
+ */
+export const scoreOf = (film: Film, script: readonly VideoBeat[], said: VideoSaid, lines: readonly LineId[]): VideoScore => {
+  const cues = [...scenesPlayed(film, script, said), ...playsPlayed(film)].toSorted((one, other) => one.atMs - other.atMs);
+  let score = emptyScore(lines);
+  for (const cue of cues) score = cue.play(score);
+  return score;
 };

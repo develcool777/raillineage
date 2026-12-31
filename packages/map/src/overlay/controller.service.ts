@@ -3,10 +3,11 @@ import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import { boundsOf } from '@raillineage/utils/geometry.utils';
 import type { PointFeature, ReachStopProperties, RouteFeature } from '../layers/snapshot.types';
+import { OPENING_MAX_ZOOM } from '../planning/camera.constants';
 import { toHundredth } from '../support/drawing.utils';
 import { FrameSpan } from '../support/frameSpan.service';
-import { OPENING_MAX_ZOOM, ROUTE_NAME_ROOM, SELECTED_STATION_ZOOM, SELECT_FLY_MS } from '../transitMap.constants';
-import type { OverlayRequest, OverlayResult } from '../transitMap.types';
+import { ROUTE_NAME_ROOM, SELECTED_STATION_ZOOM, SELECT_FLY_MS } from '../transitMap.constants';
+import type { FilmTime, OverlayRequest, OverlayResult } from '../transitMap.types';
 import type { CoverageShading, OverlayDrawing, OverlayParts } from './controller.types';
 import { coverageDrawing, coverageMotionAt, coverageSettled, reachStops, reachTrack, routeStops, routeTrack } from './overlay.utils';
 
@@ -17,7 +18,8 @@ import { coverageDrawing, coverageMotionAt, coverageSettled, reachStops, reachTr
  * changes. Coverage comes in as it opens, on the frames' clock, as long since the frame that first drew
  * it (`coverageMotionAt`), paused or playing: it fades in, and what it gains, asked for, spreads over it
  * after a moment. There is one for the map's life, as there is one camera: what it last framed outlasts a
- * network, and the same overlay on another is left where it is.
+ * network, and the same overlay on another is left where it is. In a film, the camera is the film's, and
+ * coverage has come in as long since the shot that first showed it as it is (`sinceShown`).
  */
 export class OverlayController {
   /** The layers, the camera, and where the network's facts, the moment, the theme and the words are read. */
@@ -93,9 +95,24 @@ export class OverlayController {
    */
   public follow(request: OverlayRequest | null, boundary: CityBoundary | null, now: number): void {
     const coming = this.comingIn;
-    if (this.shading) this.coverageSeconds = this.opened.elapsed(now) / 1000;
+    if (this.shading) this.coverageSeconds = this.shownFor(this.shading.subject, now);
     if (request && this.parts.moment().cursor !== this.drawnAt) this.draw(request, boundary);
-    else if (coming) this.paintCoverage();
+    // A film's has come in as far as its time has it, later or earlier.
+    else if (coming || this.parts.filmed()) this.paintCoverage();
+  }
+
+  /**
+   * How long coverage of something has shown at a frame, seconds: on the frames' clock, from the first
+   * frame that drew it; in a film, since the shot that first showed it (`sinceShown`).
+   *
+   * @param subject - What it is of (`overlaySubjectOf`).
+   * @param now - The frame's time, ms on the frames' clock; `null` as it is drawn, before its first frame.
+   * @returns Seconds.
+   */
+  private shownFor(subject: string | null, now: number | null): number {
+    const filmed = this.parts.filmed();
+    if (filmed) return sinceShown(filmed, subject);
+    return now === null ? 0 : this.opened.elapsed(now) / 1000;
   }
 
   /**
@@ -109,7 +126,7 @@ export class OverlayController {
     const subject = overlaySubjectOf(request);
     if (coverage && this.shading?.subject !== subject) {
       this.opened = new FrameSpan();
-      this.coverageSeconds = 0;
+      this.coverageSeconds = this.shownFor(subject, null);
     }
     this.shading = coverage && { subject, metres: coverage.metres, boundary: coverage.measure.boundary, ...this.cellsOf(coverage, cursor) };
     this.paintedSpread = -1;
@@ -172,7 +189,8 @@ export class OverlayController {
   }
 
   /**
-   * Frames the overlay drawn when it is of something new; the same one is left be.
+   * Frames the overlay drawn when it is of something new; the same one is left be, and a film's camera
+   * is the film's.
    *
    * @param request - What the props ask for.
    * @param drawing - What it came to.
@@ -181,7 +199,7 @@ export class OverlayController {
    */
   private frame(request: OverlayRequest | null, drawing: OverlayDrawing, routeLine: RouteFeature[], reachStations: PointFeature<ReachStopProperties>[]): void {
     const subject = overlaySubjectOf(request);
-    if (subject === this.framed) return;
+    if (subject === this.framed || this.parts.filmed()) return;
     const { route, reach, coverage } = drawing;
     const { camera } = this.parts;
     // A route keeps room for its names; coverage frames the whole city, as a reach frames what it gets to.
@@ -233,4 +251,18 @@ export const overlaySubjectOf = (request: OverlayRequest | null): string | null 
   if (request.kind === 'route') return `route|${request.from}|${request.to}|${request.option}`;
   if (request.kind === 'reach') return `reach|${request.from}`;
   return request.gain ? 'coverage|gain' : 'coverage';
+};
+
+/**
+ * How long an overlay has shown at a time of a film: since the first of the shots up to then that show
+ * what it is of (`overlaySubjectOf`), one after another, as it opened there and has come in since.
+ *
+ * @param filmed - The film, at its time.
+ * @param subject - What the overlay is of.
+ * @returns Seconds.
+ */
+const sinceShown = ({ film, seconds }: FilmTime, subject: string | null): number => {
+  let first = film.indexAt(seconds);
+  while (first > 0 && overlaySubjectOf(film.shots[first - 1]?.overlay ?? null) === subject) first -= 1;
+  return seconds - film.startOf(first);
 };

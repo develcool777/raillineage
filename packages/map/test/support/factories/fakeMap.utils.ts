@@ -153,7 +153,13 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
       data.set(id, source.data);
     },
     getSource: (id: string) => {
-      if (images.has(id)) return { updateImage: (image: { url: string; coordinates: unknown }) => images.set(id, image) };
+      if (images.has(id))
+        return {
+          updateImage: (image: { url: string; coordinates: unknown }) => {
+            images.set(id, image);
+            sends.set(id, (sends.get(id) ?? 0) + 1);
+          },
+        };
       // A basemap's own source: one its layers read.
       if (!data.has(id)) return style.some(layer => 'source' in layer && layer.source === id) ? { type: 'vector' } : undefined;
       return {

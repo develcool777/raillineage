@@ -2,11 +2,14 @@ import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { asCity, planId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
+import { required } from '@raillineage/utils/required.utils';
 import type { LayerSpecification } from 'maplibre-gl';
 import { describe, expect, test } from 'vitest';
-import { BASEMAP_BUILDINGS } from '../../../src/layers/buildings.constants';
-import { SOURCES } from '../../../src/layers/ids.constants';
+import { BASEMAP_BUILDINGS, BUILDINGS_OPACITY } from '../../../src/layers/buildings.constants';
+import { LAYERS, SOURCES } from '../../../src/layers/ids.constants';
 import { MapLayers } from '../../../src/layers/stack.service';
+import { NO_COVER } from '../../../src/planning/camera.constants';
+import { Film } from '../../../src/planning/film.service';
 import { CameraDirector } from '../../../src/playback/camera.service';
 import { Playback } from '../../../src/playback/playback.service';
 import { DEFAULT_MAP_PROPS } from '../../../src/transitMap.constants';
@@ -102,6 +105,29 @@ describe('Playback', () => {
     props.time = playheads.after(2);
     playback.showTime();
     expect(playback.plan.following).toBe(false);
+  });
+
+  test("draws a film's frame at its time: its camera where the film has it, its buildings as far up, its play where its shot's schedule has it, every move planned ahead", () => {
+    const { playback, props, fake } = playbackOn();
+    const { facts } = props;
+    const seen = { viewMode: '3d', camera: 'follow', drift: true, padding: NO_COVER } as const;
+    const film = new Film(
+      [
+        { facts, shows: { holds: facts.playheads.end(), seconds: 1, move: null }, seen: { ...seen, viewMode: '2d' }, overlay: null },
+        { facts, shows: { plays: facts.playheads.start(), speed: 8 }, seen, overlay: null },
+      ],
+      { width: fake.view.width, height: fake.view.height },
+    );
+    // Into the play as the map tilts, the buildings rising, and halfway through it.
+    for (const seconds of [film.startOf(1) + 0.5, film.startOf(1) + film.secondsOf(1) / 2]) {
+      Object.assign(props, film.propsAt(seconds));
+      playback.frame(16, true);
+      const { center, zoom, bearing, pitch } = film.poseAt(seconds);
+      expect(fake.view).toMatchObject({ center, zoom, bearing, pitch });
+      expect(fake.layers.get(LAYERS.buildings)?.paint['fill-extrusion-opacity']).toBeCloseTo(film.standingAt(seconds) * BUILDINGS_OPACITY, 9);
+      const schedule = required(film.scheduleAt(seconds) ?? undefined, "the shot's schedule");
+      expect(playback.position.playhead).toEqual(schedule.playheadAt(props.time as number));
+    }
   });
 
   test('draws nothing before the map is ready, and the moment once it is', () => {

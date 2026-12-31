@@ -54,17 +54,38 @@ const timeStateOf = (facts: NetworkFacts, playhead: Playhead, inPlan: boolean, b
  * @param facts - The network.
  * @param playhead - Where, held to its history (`Playheads.hold`).
  * @param playing - Whether it plays on from there.
+ * @param before - Where a clock on the same network stood before, kept while it says the same; `null` for none.
  * @returns The clock.
  */
-export const clockAt = (facts: NetworkFacts, playhead: Playhead, playing = false): PlayClock => {
+export const clockAt = (facts: NetworkFacts, playhead: Playhead, playing = false, before: TimeState | null = null): PlayClock => {
   const held = facts.playheads.hold(playhead);
   const step = held.progress > 0 ? held.cursor : null;
-  return { at: held, playing, time: timeStateOf(facts, held, inPlanAt(facts, held, step), null), step, waited: null };
+  return { at: held, playing, time: timeStateOf(facts, held, inPlanAt(facts, held, step), before), step, waited: null };
 };
 
 /**
- * A clock moved to a time on the map's schedule: there, the change playing named; at the end, stood
- * there paused, as every play ends, whatever way the map is seen (`Playheads.end`), and ended if it played.
+ * A clock standing at a time on a schedule of the map's, as a clock playing on through it is moved
+ * there: the change playing there named, from its camera's beat on, and what the clock said before kept
+ * while it says the same, as it plays or not and as long as it had held a change for the tiles; at the
+ * end, or past it, stood there afresh, paused, as every play ends, whatever way the map is seen
+ * (`Playheads.end`).
+ *
+ * @param facts - The network.
+ * @param schedule - The schedule: the map's (`TransitMap.schedule`), or a film's play's (`Film.scheduleAt`).
+ * @param seconds - Seconds at 1× into it.
+ * @param before - The clock on the same network before; `null` for none, paused.
+ * @returns The clock.
+ */
+export const clockOn = (facts: NetworkFacts, schedule: PlaySchedule, seconds: number, before: PlayClock | null): PlayClock => {
+  if (seconds >= schedule.length) return clockAt(facts, facts.playheads.end());
+  const step = schedule.pointAt(seconds).step?.index ?? null;
+  const playhead = schedule.playheadAt(seconds);
+  const time = timeStateOf(facts, playhead, inPlanAt(facts, playhead, step), before?.time ?? null);
+  return { at: seconds, playing: before?.playing ?? false, time, step, waited: before?.waited ?? null };
+};
+
+/**
+ * A clock moved to a time on the map's schedule (`clockOn`), and ended if it played there to the end.
  *
  * @param facts - The network.
  * @param clock - The clock.
@@ -72,12 +93,10 @@ export const clockAt = (facts: NetworkFacts, playhead: Playhead, playing = false
  * @param to - Seconds at 1× into it.
  * @returns The clock moved, and whether its play ended.
  */
-const movedTo = (facts: NetworkFacts, clock: PlayClock, schedule: PlaySchedule, to: number): ClockMove => {
-  if (to >= schedule.length) return { clock: clockAt(facts, facts.playheads.end()), ended: clock.playing };
-  const step = schedule.pointAt(to).step?.index ?? null;
-  const playhead = schedule.playheadAt(to);
-  return { clock: { ...clock, at: to, time: timeStateOf(facts, playhead, inPlanAt(facts, playhead, step), clock.time), step }, ended: false };
-};
+const movedTo = (facts: NetworkFacts, clock: PlayClock, schedule: PlaySchedule, to: number): ClockMove => ({
+  clock: clockOn(facts, schedule, to, clock),
+  ended: to >= schedule.length && clock.playing,
+});
 
 /**
  * How long a clock will have held the change playing for the map's tiles, this frame with it, if it

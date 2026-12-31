@@ -11,28 +11,36 @@ import {
   DRIFT_DEGREES_PER_SECOND,
   EDGE_SLACK_PX,
   MIN_MOVE_MS,
+  OPENING_SIDE_PADDING,
   STATION_CARD_ROOM,
   VIEW_3D_BEARING,
   VIEW_3D_ENTRY_ZOOM,
   VIEW_3D_PITCH,
+  VIEW_TILT_MS,
 } from '../../../src/planning/camera.constants';
 import type { CameraFrame, CameraPose } from '../../../src/planning/camera.types';
 import {
+  approachOf,
   chaseFlightMsOf,
   courseOf,
   driftedBearing,
   driftsIn,
   framesAt,
+  fittingOf,
   framingMsOf,
   framingOf,
   hasInView,
   middleOf,
+  openingPaddingOf,
   overviewStationsOf,
   paddingWith,
   ridesAlong,
   seenAs,
+  standingAfter,
   tiltOf,
+  turnOf,
 } from '../../../src/planning/camera.utils';
+import { easedAt } from '../../../src/planning/flight.utils';
 import { fitOf, lngLatAt, mercatorOf, worldPixelsAt } from '../../../src/planning/mercator.utils';
 import { chaseOf } from '../../../src/planning/ride.utils';
 import { ONE_KM } from '../../support/stepFrames.constants';
@@ -263,6 +271,58 @@ describe('CameraUtils', () => {
       expect(seenAs(pose, '3d')).toEqual({ center: pose.center, zoom: VIEW_3D_ENTRY_ZOOM, bearing: VIEW_3D_BEARING, pitch: VIEW_3D_PITCH });
       expect(seenAs({ ...pose, zoom: 17 }, '3d').zoom).toBe(17);
       expect(seenAs({ ...pose, pitch: 60 }, '2d')).toEqual({ center: pose.center, zoom: 12, bearing: 0, pitch: 0 });
+    });
+  });
+
+  describe('turnOf', () => {
+    test('turns the camera where it is as the map is now seen, eased as MapLibre eases, to as it is then', () => {
+      const pose = { center: [0.02, 51.5] as LngLat, zoom: 12, bearing: 0, pitch: 0 };
+      const turn = turnOf(pose, '3d');
+      const midway = turn(0.5).pitch;
+      expect([turn(0).pitch, midway > 0 && midway < VIEW_3D_PITCH, turn(1)]).toEqual([0, true, seenAs(pose, '3d')]);
+    });
+  });
+
+  describe('fittingOf', () => {
+    test("flies to frame a box as close as fits it in the room kept, up to a zoom, keeping the view's tilt; none where the room leaves nowhere to frame in", () => {
+      const pose = { center: [0, 51.5] as LngLat, zoom: 10, bearing: 30, pitch: 60 };
+      const box: [LngLat, LngLat] = [
+        [0.01, 51.49],
+        [0.05, 51.51],
+      ];
+      const fit = required(fitOf(box, FRAME, PADDING, 13, 30) ?? undefined, 'room');
+      expect(required(fittingOf(pose, box, { viewMode: '3d', padding: PADDING, frame: FRAME }, 13) ?? undefined, 'a flight')(1)).toEqual({
+        ...fit,
+        bearing: 30,
+        pitch: VIEW_3D_PITCH,
+      });
+      expect(fittingOf(pose, box, { viewMode: '2d', padding: { ...PADDING, top: 300, bottom: 300 }, frame: FRAME }, 13)).toBeNull();
+    });
+  });
+
+  describe('approachOf', () => {
+    test("comes to a point at least so close, keeping the view's tilt; closer already, as close", () => {
+      const pose = { center: [0, 51.5] as LngLat, zoom: 10, bearing: 30, pitch: 60 };
+      expect(approachOf(pose, [0.02, 51.5], 15.5, '3d')(1)).toEqual({ center: [0.02, 51.5], zoom: 15.5, bearing: 30, pitch: VIEW_3D_PITCH });
+      expect(approachOf({ ...pose, zoom: 17 }, [0.02, 51.5], 15.5, '2d')(1)).toEqual({ center: [0.02, 51.5], zoom: 17, bearing: 0, pitch: 0 });
+    });
+  });
+
+  describe('openingPaddingOf', () => {
+    test("keeps the app's room at the top and the foot, narrow at the sides, and the panels over the edges besides", () => {
+      expect(openingPaddingOf({ top: 10, right: 20, bottom: 30, left: 40 }, { top: 1, right: 2, bottom: 3, left: 4 })).toEqual({
+        top: 11,
+        bottom: 33,
+        left: OPENING_SIDE_PADDING + 4,
+        right: OPENING_SIDE_PADDING + 2,
+      });
+    });
+  });
+
+  describe('standingAfter', () => {
+    test("rises or falls from where it stood to where it goes over the tilt's time, eased as it is, and stays there", () => {
+      expect([0, VIEW_TILT_MS / 2, VIEW_TILT_MS, 5 * VIEW_TILT_MS].map(elapsed => standingAfter(0, 1, elapsed))).toEqual([0, easedAt(0.5), 1, 1]);
+      expect(standingAfter(0.4, 0, VIEW_TILT_MS / 2)).toBeCloseTo(0.4 * (1 - easedAt(0.5)), 9);
     });
   });
 

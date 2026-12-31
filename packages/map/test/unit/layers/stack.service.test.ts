@@ -2,7 +2,7 @@ import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { asCity, lineId } from '@raillineage/parser/testing/ids';
 import type { LayerSpecification } from 'maplibre-gl';
 import { describe, expect, test } from 'vitest';
-import { BASEMAP_BUILDINGS, BUILDINGS_FADE_MS, BUILDINGS_OPACITY } from '../../../src/layers/buildings.constants';
+import { BASEMAP_BUILDINGS, BUILDINGS_OPACITY } from '../../../src/layers/buildings.constants';
 import { LAYERS } from '../../../src/layers/ids.constants';
 import { MapLayers } from '../../../src/layers/stack.service';
 import { atZoom } from '../../../src/layers/style.utils';
@@ -11,6 +11,7 @@ import { TRAIN_STYLE } from '../../../src/layers/trains.constants';
 import { SEGMENT_CORNERS, STROKE_VERTEX_FLOATS } from '../../../src/motion/motion.constants';
 import type { Mover } from '../../../src/motion/motion.types';
 import { rgbOf } from '../../../src/motion/motion.utils';
+import { VIEW_TILT_MS } from '../../../src/planning/camera.constants';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { LAND_LAYER } from '../../support/fakeMap.constants';
 import { playbackOf } from '../../support/playback.utils';
@@ -100,8 +101,8 @@ describe('MapLayers', () => {
      */
     const stand = (standing: boolean) => {
       layers.stand(standing);
-      layers.buildings.draw(0);
-      layers.buildings.draw(BUILDINGS_FADE_MS);
+      layers.buildings.draw(0, null);
+      layers.buildings.draw(VIEW_TILT_MS, null);
     };
     stand(true);
     expect(stood()).toEqual([BUILDINGS_OPACITY, atZoom(TRAIN_STYLE.risePx, fake.view.zoom)]);

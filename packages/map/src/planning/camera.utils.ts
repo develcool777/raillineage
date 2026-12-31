@@ -9,15 +9,18 @@ import {
   DRIFT_EASE_RATE,
   EDGE_SLACK_PX,
   MIN_MOVE_MS,
+  OPENING_SIDE_PADDING,
   STATION_CARD_ROOM,
   VIEW_3D_BEARING,
   VIEW_3D_ENTRY_ZOOM,
   VIEW_3D_PITCH,
+  VIEW_TILT_MS,
   ZOOM_SLACK,
 } from './camera.constants';
-import type { CameraFacts, CameraFrame, CameraPose, CameraSetup, RideCourse } from './camera.types';
+import type { CameraFacts, CameraFrame, CameraMove, CameraPose, CameraSetup, RideCourse } from './camera.types';
+import { easedAt, easeOf, flightOf } from './flight.utils';
 import { frontKmAt } from './growth.utils';
-import { pixelsBetween, screenOf } from './mercator.utils';
+import { fitOf, pixelsBetween, screenOf } from './mercator.utils';
 import { withTrack } from './ride.utils';
 import type { StepTiming } from './schedule.types';
 
@@ -158,6 +161,72 @@ export const seenAs = (pose: CameraPose, viewMode: ViewMode): CameraPose =>
   viewMode === '3d'
     ? { center: pose.center, zoom: Math.max(pose.zoom, VIEW_3D_ENTRY_ZOOM), bearing: VIEW_3D_BEARING, pitch: VIEW_3D_PITCH }
     : { center: pose.center, zoom: pose.zoom, bearing: 0, pitch: 0 };
+
+/**
+ * The camera's turn where it is as the map is seen another way (`seenAs`), eased as MapLibre eases.
+ *
+ * @param pose - Where it is.
+ * @param viewMode - How the map is now seen.
+ * @returns The turn.
+ */
+export const turnOf = (pose: CameraPose, viewMode: ViewMode): CameraMove => easeOf(pose, seenAs(pose, viewMode));
+
+/**
+ * The camera's flight to frame a box, keeping the view's tilt (`tiltOf`): as close as puts the box
+ * inside the room the frame and the padding leave, up to a zoom, as MapLibre flies.
+ *
+ * @param pose - Where it sets off.
+ * @param bounds - The box.
+ * @param seen - How the map is seen, the room kept round the box, and the frame.
+ * @param maxZoom - The closest it may go.
+ * @returns The flight; `null` where the padding leaves no room to frame in.
+ */
+export const fittingOf = (pose: CameraPose, bounds: Bounds, seen: Pick<CameraSetup, 'viewMode' | 'padding' | 'frame'>, maxZoom: number): CameraMove | null => {
+  const tilt = tiltOf(pose, seen.viewMode);
+  const framing = fitOf(bounds, seen.frame, seen.padding, maxZoom, tilt.bearing);
+  return framing && flightOf(pose, { ...framing, ...tilt }, null, seen.frame);
+};
+
+/**
+ * The camera's move to a point, at least so close, keeping the view's tilt (`tiltOf`), eased as MapLibre
+ * eases: to a station picked, or come down to at street level.
+ *
+ * @param pose - Where it sets off.
+ * @param center - Where to.
+ * @param minZoom - The farthest it stays.
+ * @param viewMode - How the map is seen.
+ * @returns The move.
+ */
+export const approachOf = (pose: CameraPose, center: LngLat, minZoom: number, viewMode: ViewMode): CameraMove =>
+  easeOf(pose, { center, zoom: Math.max(pose.zoom, minZoom), ...tiltOf(pose, viewMode) });
+
+/**
+ * The room a map keeps as it first opens on a whole network: the app's at its top and its foot, clear of
+ * its title and its playback bar; narrow at its sides, as their panels are small until playback; and the
+ * panels laid over its edges.
+ *
+ * @param padding - The app's room.
+ * @param cover - The panels laid over the map's edges.
+ * @returns The room, pixels.
+ */
+export const openingPaddingOf = (padding: Padding, cover: Padding): Padding => ({
+  top: padding.top + cover.top,
+  bottom: padding.bottom + cover.bottom,
+  left: OPENING_SIDE_PADDING + cover.left,
+  right: OPENING_SIDE_PADDING + cover.right,
+});
+
+/**
+ * How far the buildings stand some time into a rise as the map tilts into 3D, or a fall as it lies flat:
+ * from where they stood to where they go, over the tilt's time (`VIEW_TILT_MS`), eased as the tilt is
+ * (`easedAt`), so they are never there one frame and gone the next.
+ *
+ * @param from - How far they stood as it set off: 0 lying down, 1 standing.
+ * @param to - How far they go.
+ * @param elapsedMs - How long since it set off.
+ * @returns How far they stand, 0 to 1.
+ */
+export const standingAfter = (from: number, to: number, elapsedMs: number): number => from + (to - from) * easedAt(elapsedMs / VIEW_TILT_MS);
 
 /**
  * The room kept round what the camera frames: the app's, and room beyond it.

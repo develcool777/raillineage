@@ -1,13 +1,11 @@
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import type { Map as MapLibreMap } from 'maplibre-gl';
-import { VIEW_TILT_MS, ZOOM_STEP_MS } from '../planning/camera.constants';
+import { NO_COVER, VIEW_TILT_MS, ZOOM_STEP_MS } from '../planning/camera.constants';
 import type { CameraPlan } from '../planning/camera.service';
 import type { CameraMove, CameraPose, CameraSetup, PlannedStep, StepPlanner } from '../planning/camera.types';
-import { paddingWith, seenAs, tiltOf } from '../planning/camera.utils';
-import { easeOf, flightOf } from '../planning/flight.utils';
-import { fitOf } from '../planning/mercator.utils';
+import { approachOf, fittingOf, paddingWith, seenAs } from '../planning/camera.utils';
+import { easeOf } from '../planning/flight.utils';
 import { FrameSpan } from '../support/frameSpan.service';
-import { NO_COVER } from '../transitMap.constants';
 import type { MapView, Padding } from '../transitMap.types';
 import type { CameraSettings, Transition } from './camera.types';
 import { samePose } from './camera.utils';
@@ -22,7 +20,8 @@ import { samePose } from './camera.utils';
  * a turn of the view take real time, on the frames' clock; a turn joins the plan as it moves on. A
  * person's hand on the map takes the camera, a command or a jump in time (a playhead given as the map's
  * `time`) lets the plan go, and the camera stays where it is left, never fought, until a change takes
- * it from there.
+ * it from there. A film given (`MapProps.film`) has the camera: it is set where the film has it each
+ * frame, and nothing else moves it.
  */
 export class CameraDirector {
   /** The map whose camera this moves. */
@@ -150,23 +149,26 @@ export class CameraDirector {
   }
 
   /**
-   * Sets the camera for a frame: on a move of its own while one is under way; else where the plan has
-   * it at the play's time, while it is the plan's; else it stays. A hand moving the map has the camera:
-   * it is left be, and stays the hand's, which says itself where it comes to rest (its `moveend`). Says
-   * where the map looks once the camera comes to rest from a move of its own or the plan's.
+   * Sets the camera for a frame: where a film has it, given one; else on a move of its own while one is
+   * under way; else where the plan has it at the play's time, while it is the plan's; else it stays. A
+   * hand moving the map has the camera but for a film's: it is left be, and stays the hand's, which says
+   * itself where it comes to rest (its `moveend`). Says where the map looks once the camera comes to rest
+   * from a move of its own, the plan's or the film's.
    *
    * @param seconds - The play's time, seconds at 1×.
    * @param now - The frame's time, ms: what a move of its own runs on.
+   * @param filmed - Where a film has the camera at its time (`Film.poseAt`); `null` for no film.
    */
-  public show(seconds: number, now: number): void {
-    if (this.map.isMoving()) {
+  public show(seconds: number, now: number, filmed: CameraPose | null): void {
+    if (filmed) this.transition = null;
+    else if (this.map.isMoving()) {
       this.plan().release();
       this.transition = null;
       this.last = null;
       this.moved = false;
       return;
     }
-    const pose = this.poseFor(seconds, now);
+    const pose = filmed ?? this.poseFor(seconds, now);
     if (pose && !(this.last && samePose(pose, this.last))) {
       this.set(pose);
       return;
@@ -220,8 +222,7 @@ export class CameraDirector {
    * @param durationMs - How long the move takes; 0 for at once.
    */
   public easeTo(center: LngLat, minZoom: number, durationMs: number): void {
-    const { pose } = this;
-    this.takeTo(easeOf(pose, { center, zoom: Math.max(pose.zoom, minZoom), ...tiltOf(pose, this.settings().viewMode) }), durationMs);
+    this.takeTo(approachOf(this.pose, center, minZoom, this.settings().viewMode), durationMs);
   }
 
   /**
@@ -234,10 +235,9 @@ export class CameraDirector {
    * @param room - Room to keep clear beyond the app's padding, pixels: for names drawn beside what is framed.
    */
   public fit(bounds: Bounds, maxZoom: number, durationMs: number, room: Partial<Padding> = {}): void {
-    const { pose, setup } = this;
-    const tilt = tiltOf(pose, setup.viewMode);
-    const framing = fitOf(bounds, setup.frame, paddingWith(setup.padding, room), maxZoom, tilt.bearing);
-    if (framing) this.takeTo(flightOf(pose, { ...framing, ...tilt }, null, setup.frame), durationMs);
+    const { setup } = this;
+    const flight = fittingOf(this.pose, bounds, { ...setup, padding: paddingWith(setup.padding, room) }, maxZoom);
+    if (flight) this.takeTo(flight, durationMs);
   }
 
   /**

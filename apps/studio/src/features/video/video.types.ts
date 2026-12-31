@@ -1,8 +1,8 @@
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { PlanInfo } from '@raillineage/engine/facts.types';
-import type { PlayTime, ViewMode } from '@raillineage/map/transitMap.types';
-import type { CityBoundary } from '@raillineage/parser/boundary.types';
+import type { ViewMode } from '@raillineage/map/transitMap.types';
 import type { City } from '@raillineage/parser/city.types';
+import type { Narration } from '~/features/video/voice/voice.types';
 
 /**
  * What a moment of the video is: loading its map, ready to start, its title, the history playing; the
@@ -49,7 +49,7 @@ export type VideoMoment = {
   tilted: boolean;
   /** How long the scene has shown, ms. */
   elapsed: number;
-  /** How long since the change captioned was shown, ms. */
+  /** How long since the change captioned was shown, ms; 0 for none captioned. */
   sinceCaption: number;
   /** How long since its caption went, ms, or `null` while it shows. */
   sinceCaptionGone: number | null;
@@ -73,28 +73,18 @@ export type VideoOpening = {
   network: City;
   size: VideoSize;
   viewMode: ViewMode;
-  /** How fast the history plays, as the address asks (`videoSpeedOf`). */
+  /** How fast the history plays, as the address asks (`videoAskedOf`): a Short's as fast as fits it in (`videoFilmOf`). */
   speed: number;
   outline: string;
   /** The plan the address names, to play and end on if the network has it; `null` for none. */
   plan: string | null;
 };
 
-/** What the map is given in a video: the network shown, at the frame's size, seen as the beat asks. */
-export type VideoMapInput = {
-  /** The network shown: the city's today, or with the plan playing. */
-  facts: NetworkFacts;
-  size: VideoSize;
-  /** How the video was asked to be seen, while it plays. */
-  viewMode: ViewMode;
-  /** Where the video's clock stands on it, which the map draws. */
-  time: PlayTime;
-  /** How fast the beat plays: the speed asked, times its pace. */
-  speed: number;
-  framing: VideoFraming;
-  /** The city's outline, coverage's; `null` for none (yet). */
-  boundary: CityBoundary | null;
-};
+/** The networks a video shows (`videoShotsOf`): the city's as built, and with the plan it plays laid on it, `null` for none. */
+export type VideoNetworks = { built: NetworkFacts; planned: NetworkFacts | null };
+
+/** What a video says: over its plan (`PlanInfo.narration`), and over its end card (`PlanInfo.closing`), each as it says it (`narrationOf`). */
+export type VideoSaid = { narration: Narration; closing: Narration };
 
 /** What a video is asked to show, as its address says it: the plan after its history, the view, the speed. */
 export type VideoAsked = {

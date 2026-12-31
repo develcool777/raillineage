@@ -20,7 +20,7 @@ import { viewportBox } from './minimap.utils';
  * A small, fixed overview of the whole city: the network so far, the change happening now, and a
  * box showing where the main map's camera is looking, following it. What it is given is sent as the
  * main map's frames say (`flush`), on their clock, at most thirty times a second, however often it
- * changes: each is a whole map redrawn. Kept until its style has loaded, and sent then. It outlives
+ * changes: each is a whole map redrawn; a film's every frame, as the film has it at its time. Kept until its style has loaded, and sent then. It outlives
  * the networks it shows, so it knows whether a change is on it. The box is an element over the map, styled by `transitMap.css`, not its data: following the camera
  * every frame, it costs no redraw.
  */
@@ -114,13 +114,14 @@ export class Minimap {
   }
 
   /**
-   * Sends what is waiting, if the last send was long enough ago: called every frame, so it runs on
-   * the frames' clock and nothing else.
+   * Sends what is waiting, if the last send was long enough ago, or at once for a film's frame, which is
+   * the film's at its time: called every frame, so it runs on the frames' clock and nothing else.
    *
    * @param now - The frame time.
+   * @param filmed - Whether the frame is a film's (`MapProps.film`).
    */
-  public flush(now: number): void {
-    if (!this.ready || this.pending.size === 0 || now - this.flushedAt < MINIMAP_UPDATE_MS) return;
+  public flush(now: number, filmed: boolean): void {
+    if (!this.ready || this.pending.size === 0 || (!filmed && now - this.flushedAt < MINIMAP_UPDATE_MS)) return;
     this.flushedAt = now;
     this.sendPending();
   }

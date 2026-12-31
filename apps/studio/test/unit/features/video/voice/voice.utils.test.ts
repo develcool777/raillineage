@@ -32,12 +32,14 @@ describe('VoiceUtils', () => {
   describe('narratedPaceOf', () => {
     const narration = narrationOf(['Red runs on.'], { 'Red runs on.': 10 - lead - tail });
 
-    test('plays a plan at its own pace when its narration fits, and slows the whole of it when it would not, so it lasts as long', () => {
-      // 40 s at 1×, at 2× its pace of 1.5: 13.3 s, longer than the narration's 10.
-      expect(narratedPaceOf(1.5, 2, 40, narration)).toBe(1.5);
-      // 20 s at 1×, at 2×: 10 s at a pace of 1.
-      expect(narratedPaceOf(1.5, 2, 20, narration)).toBeCloseTo(1);
-      expect(narratedPaceOf(1.5, 2, 20, narrationOf([], {}))).toBe(1.5);
+    test('plays a plan at the pace it was measured at when its narration fits, and slows the whole of it when it would not, so it lasts as long', () => {
+      // 13.3 s at a pace of 1.5, longer than the narration's 10.
+      expect(narratedPaceOf(1.5, 40 / 3, narration)).toBe(1.5);
+      // 6 s at a pace of 1.5: 10 s at a pace of 0.9.
+      expect(narratedPaceOf(1.5, 6, narration)).toBeCloseTo(0.9);
+      // Nothing said, it keeps its pace, however short it is.
+      expect(narratedPaceOf(1.5, 6, narrationOf([], {}))).toBe(1.5);
+      expect(narratedPaceOf(1.5, 0, narrationOf([], {}))).toBe(1.5);
     });
   });
 });

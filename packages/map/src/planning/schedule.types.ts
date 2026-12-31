@@ -48,6 +48,9 @@ export type StepTiming = {
   pace: GrowthPace;
 };
 
+/** When a change's step starts, starts drawing, is drawn whole and held, and ends, seconds at 1× into its play. */
+export type StepTimes = { start: number; drawStart: number; holdStart: number; end: number };
+
 /** What a schedule is made from: the dates the network's changes play on, the clock's range, and each change as it plays on the map. */
 export type ScheduledFacts = Pick<NetworkFacts, 'range' | 'playheads' | 'changeOnMap'>;
 

@@ -25,7 +25,7 @@ import { PLAIN_TEXT } from '../../support/text.constants';
  *
  * @param date - The date shown; its plan's end, with a plan.
  * @param plan - One of its plans to build on it.
- * @returns The frames, the map, the playback, which a test moves on and may see another way, the stations' layer, and what the minimap was sent.
+ * @returns The frames, the map, the playback, which a test moves on and may see another way, the stations' layer, what the minimap was sent, and whether trains run and the frames are a film's, which a test may change.
  */
 const framesOn = (date: string, plan?: PlanId) => {
   const playback = playbackOf(asCity(tinyNetwork()), { ...(plan && { plan }) });
@@ -44,7 +44,12 @@ const framesOn = (date: string, plan?: PlanId) => {
   for (const layer of [network, activeStep, motion, stations, pills]) layer.install(['Font']);
   motion.applyPalette(PALETTES.dark);
   const trainsOn = { shown: false };
-  const minimap = { networks: [] as Pick<NetworkSnapshot, 'lines' | 'planned'>[], active: [] as FeatureCollection<LineFeature>[], flushes: [] as number[] };
+  const film = { shown: false };
+  const minimap = {
+    networks: [] as Pick<NetworkSnapshot, 'lines' | 'planned'>[],
+    active: [] as FeatureCollection<LineFeature>[],
+    flushes: [] as [number, boolean][],
+  };
   const frames = new FrameRenderer({
     ...playback,
     network,
@@ -53,6 +58,7 @@ const framesOn = (date: string, plan?: PlanId) => {
     pills,
     motion,
     showTrains: () => trainsOn.shown,
+    filmed: () => film.shown,
     minimap: {
       setNetwork: snapshot => {
         minimap.networks.push(snapshot);
@@ -60,14 +66,14 @@ const framesOn = (date: string, plan?: PlanId) => {
       setActive: lines => {
         minimap.active.push(lines);
       },
-      flush: now => {
-        minimap.flushes.push(now);
+      flush: (now, filmed) => {
+        minimap.flushes.push([now, filmed]);
       },
     },
     baseColor: line => playback.facts.colorOf(line).light,
     text: () => PLAIN_TEXT,
   });
-  return { frames, fake, playback, stations, minimap, trainsOn };
+  return { frames, fake, playback, stations, minimap, trainsOn, film };
 };
 
 /**
@@ -161,20 +167,16 @@ describe('FrameRenderer', () => {
     expect(minimap.networks.at(-1)?.planned).toEqual(planned);
   });
 
-  test('plays a step frame by frame, counting its new stations, and clears it from the map and the minimap once it ends', () => {
+  test('plays a step frame by frame, and clears it from the map and the minimap once it ends', () => {
     const { frames, fake, playback, minimap } = framesOn('1905-01-01');
     frames.draw(0, null);
     startNext(playback);
-    const revealed: number[] = [];
     let now = 0;
     for (let tick = 0; tick < 2000 && playback.position.step; tick++) {
       now += 16;
       playOn(playback, 1 / 60);
-      const outcome = frames.draw(now, null);
-      if (outcome.revealed !== null) revealed.push(outcome.revealed);
+      frames.draw(now, null);
     }
-    // Red reaches D (C is not yet a stop on it), counted from none as the step starts.
-    expect(revealed).toEqual([1]);
     // The growing piece each frame; the track drawn whole only as each segment is done (B – C, C – D), and cleared.
     expect(fake.sends.get(SOURCES.growing)).toBeGreaterThan(10);
     expect(fake.sends.get(SOURCES.active)).toBe(3);
@@ -214,23 +216,6 @@ describe('FrameRenderer', () => {
     standAt(playback, playback.facts.playheads.after(1, 0.05));
     frames.draw(0, null);
     expect(looksIn(fake, SOURCES.stations).b).toMatchObject({ scale: 1, opacity: 1 });
-  });
-
-  test("counts each step's new stations from none, the next on its date too", () => {
-    const { frames, playback } = framesOn('', planId('extension'));
-    const { facts } = playback;
-    // A plan's changes play back to back, each bringing one station onto the map: E, then F.
-    const first = facts.changes().find(change => change.time === null);
-    standAt(playback, facts.playheads.before(first!.index));
-    frames.draw(0, null);
-    const revealed: number[] = [];
-    let ended = false;
-    for (let tick = 1; tick < 4000 && !ended; tick++) {
-      ended = playOn(playback, 1 / 60);
-      const outcome = frames.draw(tick * 16, null);
-      if (outcome.revealed !== null) revealed.push(outcome.revealed);
-    }
-    expect(revealed).toEqual([1, 1]);
   });
 
   test('builds the network under the step again once the cursor moves, by a jump in time too, and not while it stands', () => {
@@ -389,11 +374,17 @@ describe('FrameRenderer', () => {
     expect(looked).toHaveBeenCalledOnce();
   });
 
-  test("gives the minimap its turn on every frame, by the frame's own clock", () => {
-    const { frames, minimap } = framesOn('1935-01-01');
+  test("gives the minimap its turn on every frame, by the frame's own clock, saying whether it is a film's", () => {
+    const { frames, minimap, film } = framesOn('1935-01-01');
     frames.draw(100, null);
     frames.draw(116, null);
-    expect(minimap.flushes).toEqual([100, 116]);
+    film.shown = true;
+    frames.draw(132, null);
+    expect(minimap.flushes).toEqual([
+      [100, false],
+      [116, false],
+      [132, true],
+    ]);
   });
 
   test("blends a line's colour on every frame while its identity changes", () => {

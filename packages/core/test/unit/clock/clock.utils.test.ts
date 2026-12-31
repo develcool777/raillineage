@@ -8,7 +8,7 @@ import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
 import { MAX_FRAME_SECONDS, MAX_TILE_WAIT_SECONDS } from '../../../src/clock/clock.constants';
 import type { ClockFrame, PlayClock } from '../../../src/clock/clock.types';
-import { clockAt, clockMoved, clockPlayed, clockSeen, clockSkipped } from '../../../src/clock/clock.utils';
+import { clockAt, clockMoved, clockOn, clockPlayed, clockSeen, clockSkipped } from '../../../src/clock/clock.utils';
 
 const today = toTimestamp('2026-01-01');
 const asBuilt = () => NetworkFacts.create(asCity(tinyNetwork()), { today });
@@ -95,6 +95,47 @@ describe('ClockUtils', () => {
       });
       expect(clockAt(facts, facts.playheads.today()).time.inPlan).toBe(false);
       expect(clockAt(facts, { cursor: 99, time: 0, progress: 0 }).at).toEqual(facts.playheads.end());
+    });
+
+    test('keeps where a clock on the same network said it stood before, while that says the same', () => {
+      const facts = asBuilt();
+      const before = clockAt(facts, facts.playheads.on(toTimestamp('1901-01-01')));
+      expect(clockAt(facts, facts.playheads.on(toTimestamp('1901-01-01') + 1000), false, before.time).time).toBe(before.time);
+      expect(clockAt(facts, facts.playheads.on(toTimestamp('1901-01-02')), false, before.time).time).not.toBe(before.time);
+    });
+  });
+
+  describe('clockOn', () => {
+    test("stands at a time on a schedule as a clock played there from before does: the change playing there named from its camera's beat on; from nothing, paused", () => {
+      const facts = asBuilt();
+      const schedule = scheduleOf(facts);
+      const before = clockAt(facts, facts.playheads.before(1), true);
+      const played = clockMoved(facts, before, schedule, FRAME).clock;
+      const seconds = schedule.timeOf(played.at);
+      expect([clockOn(facts, schedule, seconds, before), played.step]).toEqual([played, 1]);
+      expect(clockOn(facts, schedule, seconds, null)).toEqual({ ...played, playing: false });
+      // Drawing, the network counted as far as it is drawn.
+      const drawing = playWhile(facts, played, schedule, clock => placeOf(schedule, clock).step?.phase !== 'draw').clock;
+      expect(clockOn(facts, schedule, schedule.timeOf(drawing.at), null).time.stats).toEqual(facts.asOf(schedule.playheadAt(drawing.at as number)).stats());
+    });
+
+    test('keeps what a clock said before while it says the same, as it plays or not, and how long it held a change for the tiles', () => {
+      const facts = asBuilt();
+      const schedule = scheduleOf(facts);
+      const waited = { change: 1, seconds: 0.5 };
+      const before = { ...clockOn(facts, schedule, schedule.timeOf(facts.playheads.on(toTimestamp('1901-01-01'))), null), playing: true, waited };
+      const later = clockOn(facts, schedule, (before.at as number) + 1e-4, before);
+      expect([later.time === before.time, later.playing, later.waited]).toEqual([true, true, waited]);
+    });
+
+    test('stands at the end afresh, paused, at it or past it', () => {
+      const facts = asBuilt();
+      const schedule = scheduleOf(facts);
+      const playing = clockAt(facts, facts.playheads.before(1), true);
+      expect([clockOn(facts, schedule, schedule.length, playing), clockOn(facts, schedule, schedule.length + 9, null)]).toEqual([
+        clockAt(facts, facts.playheads.end()),
+        clockAt(facts, facts.playheads.end()),
+      ]);
     });
   });
 

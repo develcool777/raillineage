@@ -8,7 +8,7 @@ import { required } from '@raillineage/utils/required.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';
 import { POP_IN_SECONDS, PULSE_SECONDS } from '../../../src/layers/ids.constants';
-import { frontKmAt, frontSecondsAt, growthSeconds } from '../../../src/planning/growth.utils';
+import { arrivalsOf, frontKmAt, frontSecondsAt, growthSeconds } from '../../../src/planning/growth.utils';
 import { CHANGE_PLAYS, GROWTH_PACE } from '../../../src/planning/schedule.constants';
 import { stepTimingOf } from '../../../src/planning/schedule.utils';
 import { STEPPING_BASE, UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
@@ -86,6 +86,27 @@ describe('StepAnimation', () => {
         }
       }
       expect(kinds).toEqual(new Set(['open', 'resume', 'close', 'suspend', 'infill', 'stationResume', 'stationClose', 'stationSuspend', 'rename', 'identity']));
+    });
+
+    test('rings each station it brings on from when it comes (`arrivalsOf`), in every kind and either view: the cue a video sounds it on', () => {
+      const bringing = new Set(['open', 'resume', 'infill', 'stationResume']);
+      let rung = 0;
+      for (const view of ['2d', '3d'] as const) {
+        const changes = everyKind(view).filter(each => bringing.has(each.animation.change.kind));
+        for (const { animation, state, snapshot } of changes) {
+          const { change, timing } = animation;
+          const arrivals = arrivalsOf(change, timing);
+          const ringing = (seconds: number) => {
+            const drawing = emptyDrawing();
+            animation.draw({ state, snapshot, progress: Math.min(1, seconds / timing.drawSeconds), holdProgress: 0 }, drawing);
+            return drawing.highlighted.size;
+          };
+          for (const arrival of arrivals) expect(ringing(arrival)).toBe(arrivals.filter(each => each <= arrival).length);
+          expect(ringing(timing.drawSeconds)).toBe(arrivals.length);
+          rung += arrivals.length;
+        }
+      }
+      expect(rung).toBeGreaterThan(4);
     });
 
     test('is done with each station it gets to by the time it ends, in either view: every pop-in and ring over within its own step', () => {
