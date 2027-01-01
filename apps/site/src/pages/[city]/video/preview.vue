@@ -9,9 +9,9 @@
 </template>
 
 <script setup lang="ts">
+  import { isCity } from '@raillineage/core/listed.utils';
   import { definePageMeta, useHead, useRoute } from '#imports';
   import { useCityNetwork } from '~/utils/city.composable';
-  import { isCity } from '~/utils/city.utils';
 
   // Only cities with a dataset have a video, each a page mounted afresh; a video is always dark.
   definePageMeta({ validate: route => isCity(route.params.city), key: route => String(route.params.city), colorMode: 'dark' });

@@ -1,9 +1,9 @@
 import { hiddenNetwork } from '@raillineage/engine/testing/hiddenNetwork';
+import { standInMap } from '@raillineage/map/testing/standInMap';
 import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
 import { openExplorer } from '@test/support/factories/explorer.utils';
-import { standInMap } from '@test/support/factories/transitMap.utils';
 import type { PanelView } from '~/features/explorer/explorer.types';
 import { useLayoutStore } from '~/features/explorer/layout.store';
 import { useMapStore } from '~/features/explorer/map/map.store';

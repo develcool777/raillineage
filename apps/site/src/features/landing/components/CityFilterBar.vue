@@ -32,7 +32,7 @@
 <script setup lang="ts">
   import { citiesByCountry } from '@raillineage/core/cities.utils';
   import { pluralOf } from '@raillineage/core/counts.utils';
-  import { LISTED_CITIES } from 'virtual:cities';
+  import { LISTED_CITIES } from '@raillineage/core/listed.constants';
   import { computed } from 'vue';
   import type { CityFilter } from '~/features/landing/cityFilter.types';
   import { NO_FILTER, isFiltering } from '~/features/landing/cityFilter.utils';

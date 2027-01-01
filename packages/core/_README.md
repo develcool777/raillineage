@@ -7,7 +7,7 @@ Nuxt, each module importing what it uses, so it runs under Nuxt and plain Vite a
 a name leads, a line's names as people say them, each change in the history said, the words a map draws, a
 reach's and coverage's bands, a plan's status, and how counts, shares, sizes, decades, dates and durations are
 written, English only for now, another language later a parameter here; the clock both apps play the map
-with; and the Vue both apps show, on Nuxt UI, whose Vite plugin each app runs: the components, the map
+with; the list of cities, each summed up as an app is built, and where the site is published; and the Vue both apps show, on Nuxt UI, whose Vite plugin each app runs: the components, the map
 mounted, the helpers they run on, and the theme.
 
 ```ts
@@ -112,9 +112,15 @@ src/
 │   ├── components/        YearChart: a measure by year on round years' ticks; GrowthChart, DecadeChart and CoverageChart on it
 │   ├── yearChart.utils.ts yearChartOf, yearTicksOf: the chart's definition, its ticks; yearChart.types.ts, yearChart.constants.ts
 │   └── growth.utils.ts    growthSeries: a measure of a network's size, year by year
+├── brand/
+│   └── brand.constants.ts SITE_URL: where the site is published, every page's canonical address, which a video names
 ├── cities/
 │   ├── components/        CitySelect: the header's city picker, given the cities
-│   └── cities.utils.ts    citiesByCountry, cityMenuOf: the cities by country, as a picker lists them; cities.types.ts, ListedCity
+│   ├── cities.utils.ts    citiesByCountry, cityMenuOf: the cities by country, as a picker lists them; cities.types.ts, ListedCity
+│   ├── listed.constants.ts LISTED_CITIES: every city the apps list, each summed up as the app was built, its code the build's
+│   ├── citiesPlugin.utils.ts citiesPlugin: that code, written in an app's build from the data, and again as it changes (Node only)
+│   ├── listed.utils.ts    isCity, cityNameOf, citySummaryOf: a city by its id, as the list has it
+│   └── outline.utils.ts   fetchAskedBoundary: a city's outline, handed over only while it is still the one asked for
 ├── reels/
 │   ├── components/        ReelNumber, ReelDate: a number and a date on rolling reels; CountingValues counts numbers to each value on one clock, the page's, which a recorder moves; CountingNumber and CountingDate are the two
 │   ├── reels.utils.ts     a count between two values, its reels, a day's parts and its words' reels; reels.types.ts, reels.constants.ts how long and how blurred
@@ -149,7 +155,9 @@ Its tests take the engine's made-up networks (`@raillineage/engine/testing/tinyN
 of change of their facts; a change already said, for a test of what shows it, is `changeAt`
 (`@raillineage/core/testing/change`), which the site's tests take too. The clock's play the map's own schedule
 (`@raillineage/map/testing/schedule`, `scheduleOf`), its camera's moves as scheduled, so what they say of a
-frame is what the map does. The map composable's spec mounts the map where it cannot be drawn, as in a browser
+frame is what the map does. The list of cities is made as an app's build makes it (`citiesPlugin`, in core's Vitest config),
+and the plugin is tested on a Vite dev server of its own: a change to the data makes the list again and reloads the page.
+The map composable's spec mounts the map where it cannot be drawn, as in a browser
 with no WebGL2 (happy-dom): what a drawn map does is the site's browser tests'. A component's spec renders it in plain Vue, as the studio will (`renderInApp`,
 `test/support/component.utils.ts`: in `<UApp>`, on Nuxt UI's Vue plugin, its icons bundled, never fetched),
 and finds it as a visitor would, by role and name.

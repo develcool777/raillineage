@@ -1,9 +1,9 @@
+import { citySummaryOf } from '@raillineage/core/listed.utils';
 import { servedAddressOf } from '@raillineage/parser/served.utils';
 import { screen, waitFor } from '@testing-library/vue';
 import { describe, expect, test } from 'vitest';
 import { renderInApp } from '@test/support/component.utils';
 import CityCard from '~/features/landing/components/CityCard.vue';
-import { citySummaryOf } from '~/utils/city.utils';
 
 /** A city with a history to play, summed up as the site's list of cities gives it. */
 const KYIV = citySummaryOf('kyiv');

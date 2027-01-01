@@ -1,9 +1,9 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { SITE_URL } from '@raillineage/core/brand.constants';
+import { citiesPlugin } from '@raillineage/core/citiesPlugin.utils';
 import { SERVED_FOLDER } from '@raillineage/parser/files.constants';
 import { DATA_FOLDER, listedCities } from '@raillineage/parser/stored.utils';
 
-/** Where the site is published, on Cloudflare (`wrangler.jsonc`): what a page run anywhere else (under `pnpm dev`, a video recorded) names it by. */
-const SITE_URL = 'https://raillineage.com';
 /** The path the app is served under, with its slash: what public/'s files are fetched from. */
 const BASE_URL = process.env.NUXT_APP_BASE_URL ?? '/';
 /** The site's Google AdSense account, as its ad tag names it. */
@@ -30,6 +30,9 @@ export default defineNuxtConfig({
     },
   ],
   css: ['~/css/main.css', '@raillineage/map/transitMap.css'],
+  // The list of cities every page has, made as the site is built, each city summed up on the build's day
+  // (core's `citiesPlugin`): what the pages read as `LISTED_CITIES`.
+  vite: { plugins: [citiesPlugin()] },
   // The map follows the system theme until the user picks one.
   colorMode: { preference: 'system', fallback: 'dark' },
   // Components are used by tag, without an import: the shared ones in components/, and each feature's
@@ -93,10 +96,9 @@ export default defineNuxtConfig({
       },
     },
   },
-  // The site's address as published, whatever the app runs under: a video names it (`publishedUrl`). The
-  // data's folder, for the build's own server, which reads each city's overview from it as its page is
+  // The data's folder, for the build's own server, which reads each city's overview from it as its page is
   // prerendered (`server/api/overviews/`): Nitro bundles the parser, so it cannot find the folder itself.
-  runtimeConfig: { dataFolder: DATA_FOLDER, public: { publishedUrl: SITE_URL } },
+  runtimeConfig: { dataFolder: DATA_FOLDER },
   // Every page's canonical address and the sitemap start here; the base URL is added to it. Cloudflare
   // serves a page's folder at its address with a slash (it redirects /kyiv to /kyiv/).
   site: { url: SITE_URL, name: 'RailLineage', trailingSlash: true },

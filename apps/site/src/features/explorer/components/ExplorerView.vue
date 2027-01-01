@@ -245,11 +245,11 @@
 </template>
 
 <script setup lang="ts">
+  import { LISTED_CITIES } from '@raillineage/core/listed.constants';
   import { useTransitMap } from '@raillineage/core/map.composable';
   import type { City } from '@raillineage/parser/city.types';
   import { servedAddressOf } from '@raillineage/parser/served.utils';
   import { storeToRefs } from 'pinia';
-  import { LISTED_CITIES } from 'virtual:cities';
   import { useTemplateRef } from 'vue';
   import { useRoute, useRouter, useRuntimeConfig } from '#imports';
   import { useExplorerAddress } from '~/features/explorer/address/address.composable';

@@ -3,6 +3,7 @@ import { namedChangeOf } from '@raillineage/core/changes.utils';
 import type { PlayClock } from '@raillineage/core/clock.types';
 import { clockAt, clockMoved } from '@raillineage/core/clock.utils';
 import { namesLed } from '@raillineage/core/names.utils';
+import { fetchAskedBoundary } from '@raillineage/core/outline.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { TransitMap } from '@raillineage/map/transitMap.service';
 import type { Credit, ViewMode } from '@raillineage/map/transitMap.types';
@@ -36,7 +37,6 @@ import {
 import { VOICE_ROUTE } from '~/features/video/voice/voice.constants';
 import type { Narration } from '~/features/video/voice/voice.types';
 import { narratedPaceOf, narrationOf } from '~/features/video/voice/voice.utils';
-import { fetchAskedBoundary } from '~/utils/city.utils';
 
 /**
  * A video's state, and what moves it on: the city's network and how it is seen, the script it follows

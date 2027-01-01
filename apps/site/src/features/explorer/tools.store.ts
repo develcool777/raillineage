@@ -1,3 +1,4 @@
+import { fetchAskedBoundary } from '@raillineage/core/outline.utils';
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
 import type { CoverageDistance } from '@raillineage/engine/facts.types';
 import type { OverlayResult } from '@raillineage/map/transitMap.types';
@@ -10,7 +11,6 @@ import type { ExplorerUrlState } from '~/features/explorer/address/address.types
 import { useNetworkStore } from '~/features/explorer/network.store';
 import type { BoundaryState, RouteEnds } from '~/features/explorer/tools.types';
 import { foundCoverageOf, foundReachOf, foundRoutesOf, routeAimOf, stationIn, stationLinked } from '~/features/explorer/tools.utils';
-import { fetchAskedBoundary } from '~/utils/city.utils';
 
 /**
  * The map's tools, and what changes them: a route's ends and the way between them drawn, a reach's

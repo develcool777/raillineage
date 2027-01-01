@@ -26,7 +26,9 @@ and its plans, the scene the map draws at a moment among them, `facts.scene`, ea
 `packages/core` (what both apps are built on, nothing of Nuxt in it: the wording: which name leads,
 `namesLed`; a line's names said, `lineNamesSaid` ("Red line"); each change said, of the engine's facts, `namedChangeOf`;
 the map's text, `mapTextOf`; the reach's and coverage's bands, of their edges; a plan's status; counts, shares, sizes,
-decades, dates and durations; the clock both apps play the map with, `clock.utils`; and the Vue they share, each
+decades, dates and durations; the clock both apps play the map with, `clock.utils`; the list of cities, each summed up
+from its network as an app is built (`LISTED_CITIES`, made by `citiesPlugin` in the app's build), and where the site is
+published, `SITE_URL`; and the Vue they share, each
 component importing what it uses, Nuxt UI's by their path: rolling numbers and dates, names, captions, the charts and
 the city picker; the map, made and taken down by the one composable both apps mount it with, `useTransitMap`, its
 MapLibre worker the map's own, `WORKER_URL`, so no app takes MapLibre, and its credits, `MapCredits`; and the theme,
@@ -43,8 +45,7 @@ facts' extent (`NetworkFacts.extent`, read from `data/` through the parser), its
 YouTube streams it at 1080p and scores each frame against it, so a change to how a video looks is measured;
 `pnpm video:say "<sentence>"` says a sentence in the videos' voice, Kokoro run locally, as a recording says a page's
 sentences, each kept by its words in `.cache/voice/`) and `apps/site` (the site: the Nuxt 4 + Nuxt UI
-explorer; its list of cities, each summed up from its network as the site is built (`apps/site/modules/cities.ts`,
-the pages' `virtual:cities`); each city's overview, `/<city>/overview/`, its network on one page to read, prerendered
+explorer; its list of cities, core's, made as the site is built (`citiesPlugin`, in its Nuxt config); each city's overview, `/<city>/overview/`, its network on one page to read, prerendered
 from its facts by the build's own server, `apps/site/server/api/overviews/`, as the site is static files;
 and a city's video, under `pnpm dev` only: `/<city>/video/preview`, what is recorded, in 3D or flat
 with `?view=2d`, at another speed with `?speed=`, its Short in a tall frame (`--size 1080x1920`); `pnpm video:record <city> --query "plan=<id>"`

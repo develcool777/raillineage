@@ -2,6 +2,7 @@ import ui from '@nuxt/ui/vite';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vitest/config';
 import { projectsOf } from '../../vitest.shared.ts';
+import { citiesPlugin } from './src/cities/citiesPlugin.utils.ts';
 import { THEME } from './src/theme/theme.constants.ts';
 
 /**
@@ -20,6 +21,7 @@ const NUXT_UI = ui({
 
 /**
  * What both apps are built on (`test/unit/` mirrors `src/`): its helpers in node, and its components in
- * happy-dom (`*.spec.ts`), rendered in plain Vue on Nuxt UI's Vite plugin.
+ * happy-dom (`*.spec.ts`), rendered in plain Vue on Nuxt UI's Vite plugin; the list of cities made as an
+ * app's build makes it (`citiesPlugin`).
  */
-export default defineConfig({ test: { projects: projectsOf('core', { plugins: [vue(), NUXT_UI] }) } });
+export default defineConfig({ test: { projects: projectsOf('core', { plugins: [vue(), NUXT_UI, citiesPlugin()] }) } });

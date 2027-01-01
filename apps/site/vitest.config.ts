@@ -1,8 +1,8 @@
 import { defineVitestProject } from '@nuxt/test-utils/config';
+import { citiesPlugin } from '@raillineage/core/citiesPlugin.utils';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import { projectsOf, SHARED_TEST_OPTIONS } from '../../vitest.shared.ts';
-import { citiesPlugin } from './modules/cities.ts';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 
@@ -10,8 +10,8 @@ const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const resolve = { alias: { '~': `${ROOT}src`, '@test': `${ROOT}test` } };
 
 /**
- * The app's plain helpers and stores (`test/unit/` mirrors `src/`), in node, with the list of cities worked out as the
- * site's build works it out (`modules/cities.ts`), which Nuxt adds to its own Vite.
+ * The app's plain helpers and stores (`test/unit/` mirrors `src/`), in node, with the list of cities made as the
+ * site's build makes it (core's `citiesPlugin`, which its Nuxt config gives Vite).
  */
 const [logic] = projectsOf('site', { resolve, plugins: [citiesPlugin()] });
 
