@@ -1,14 +1,13 @@
 import type { PlayClock } from '@raillineage/core/clock.types';
 import { clockAt } from '@raillineage/core/clock.utils';
 import { fadedIn } from '@raillineage/core/motion.utils';
+import type { VideoPageState } from '@raillineage/core/videoPage.types';
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { HistorySpan, PlanInfo } from '@raillineage/engine/facts.types';
 import type { MapProps, PlaySeen, ViewMode } from '@raillineage/map/transitMap.types';
 import { playSecondsOf } from '@raillineage/map/transitMap.utils';
 import { yearOf } from '@raillineage/utils/date.utils';
-import { videoPagePathOf } from '@raillineage/video/recording.utils';
-import type { VideoPageState } from '@raillineage/video/videoPage.types';
 import {
   END_HOLD_MS,
   FADE_MS,
@@ -38,6 +37,7 @@ import type {
 } from '~/features/video/video.types';
 import type { Narration } from '~/features/video/voice/voice.types';
 import { spokenSpanOf } from '~/features/video/voice/voice.utils';
+import { videoPagePathOf } from '~/node/recorder/recording.utils';
 
 /**
  * A video's script, every beat in order. It opens on where it ends, the network as the video leaves

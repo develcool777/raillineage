@@ -35,6 +35,36 @@
       "fresh": false
     }
   ],
+  "apps/studio/src/node/jobs": [
+    {
+      "date": "2026-12-31",
+      "score": 85.8,
+      "killed": 133,
+      "survived": 19,
+      "noCoverage": 3,
+      "fresh": false
+    }
+  ],
+  "apps/studio/src/node/recorder": [
+    {
+      "date": "2026-12-31",
+      "score": 82.2,
+      "killed": 629,
+      "survived": 117,
+      "noCoverage": 19,
+      "fresh": false
+    }
+  ],
+  "apps/studio/src/node/requests": [
+    {
+      "date": "2026-12-31",
+      "score": 95.9,
+      "killed": 71,
+      "survived": 2,
+      "noCoverage": 1,
+      "fresh": false
+    }
+  ],
   "packages/core/src/captions": [
     {
       "date": "2026-12-30",
@@ -147,6 +177,16 @@
       "survived": 15,
       "noCoverage": 11,
       "fresh": true
+    }
+  ],
+  "packages/core/src/recorded": [
+    {
+      "date": "2026-12-31",
+      "score": 100,
+      "killed": 5,
+      "survived": 0,
+      "noCoverage": 0,
+      "fresh": false
     }
   ],
   "packages/core/src/reels": [
@@ -561,35 +601,13 @@
       "survived": 0,
       "noCoverage": 0,
       "fresh": true
-    }
-  ],
-  "packages/video/src/jobs": [
+    },
     {
       "date": "2026-12-31",
-      "score": 85.8,
-      "killed": 133,
-      "survived": 19,
-      "noCoverage": 3,
-      "fresh": false
-    }
-  ],
-  "packages/video/src/recorder": [
-    {
-      "date": "2026-12-31",
-      "score": 82.2,
-      "killed": 629,
-      "survived": 117,
-      "noCoverage": 19,
-      "fresh": false
-    }
-  ],
-  "packages/video/src/requests": [
-    {
-      "date": "2026-12-31",
-      "score": 95.9,
-      "killed": 71,
-      "survived": 2,
-      "noCoverage": 1,
+      "score": 100,
+      "killed": 123,
+      "survived": 0,
+      "noCoverage": 0,
       "fresh": false
     }
   ]

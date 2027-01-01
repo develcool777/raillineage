@@ -2,7 +2,7 @@ import type { RecordSize } from './record.types';
 
 /**
  * Where the video setup page asks the studio's dev server to record (`POST`), how it goes (`GET`) and to
- * stop it (`DELETE`), which `@raillineage/video`'s `recorderPlugin` answers there (`vite.config.ts`).
+ * stop it (`DELETE`), which the studio's Node side's `recorderPlugin` answers there (`vite.config.ts`).
  */
 export const RECORD_ROUTE = '/_video/record';
 

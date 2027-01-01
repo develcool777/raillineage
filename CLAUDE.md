@@ -28,32 +28,35 @@ and its plans, the scene the map draws at a moment among them, `facts.scene`, ea
 the map's text, `mapTextOf`; the reach's and coverage's bands, of their edges; a plan's status; counts, shares, sizes,
 decades, dates and durations; the clock both apps play the map with, `clock.utils`; the list of cities, each summed up
 from its network as an app is built (`LISTED_CITIES`, made by `citiesPlugin` in the app's build), and where the site is
-published, `SITE_URL`; and the Vue they share, each
+published, `SITE_URL`; the contract between a page recorded and the recorder, `videoPage.types`, as both apps keep
+a side of it, each offering its handle through `useRecordedPage`; and the Vue they share, each
 component importing what it uses, Nuxt UI's by their path: rolling numbers and dates, names, captions, the charts and
 the city picker; the map, made and taken down by the one composable both apps mount it with, `useTransitMap`, its
 MapLibre worker the map's own, `WORKER_URL`, so no app takes MapLibre, and its credits, `MapCredits`; and the theme,
 `theme.css` and `THEME`, which the site takes by tag and with its own looks added, `apps/site/modules/core.ts`, and the
 studio by its import; the icons its components name, for each app's bundle, `coreIconsOf`), `packages/tooling` (the repo's own tools:
 `pnpm test-mutation`, the house's typed lint rules, and the commands that keep the data, a folder each in
-`src/data/`: `boundary/`, `preview/`),
-`packages/video` (videos of the apps: `pnpm video:record <city>` records the studio's video page frame by frame,
-on a clock only it moves, into an MP4 with ffmpeg, after a rehearsal that fetches every map tile the
-camera will look at into Chrome's own cache; it knows a page by its handle alone, which starts it, says
-when it is over, and says a frame is drawn, the map answering: the tiles in view, never motion, which
-stands still with the clock; what a video shows stays in `apps/studio`; `pnpm video:thumbnail <city> [--plan <id>]`
-takes a video's thumbnail, the explorer map only at 4K with its words over it, the network framed by its
-facts' extent (`NetworkFacts.extent`, read from `data/` through the parser), its words the facts' too (the network's name, the year it opened: `NetworkFacts.summary`), what `video` asks of a city; `pnpm video:youtube-check <video>` makes a recording's copy as
-YouTube streams it at 1080p and scores each frame against it, so a change to how a video looks is measured;
-`pnpm video:say "<sentence>"` says a sentence in the videos' voice, Kokoro run locally, as a recording says a page's
-sentences, each kept by its words in `.cache/voice/`), `apps/site` (the site: the Nuxt 4 + Nuxt UI
+`src/data/`: `boundary/`, `preview/`), `apps/site` (the site: the Nuxt 4 + Nuxt UI
 explorer; its list of cities, core's, made as the site is built (`citiesPlugin`, in its Nuxt config); each city's overview, `/<city>/overview/`, its network on one page to read, prerendered
 from its facts by the build's own server, `apps/site/server/api/overviews/`, as the site is static files)
 and `apps/studio` (the studio, Vue and Vite, never built nor published: `pnpm studio`, port 5181; a city's video,
 `/<city>/preview`, what is recorded, in 3D or flat with `?view=2d`, at another speed with `?speed=`, its Short in a
 tall frame (`--size 1080x1920`); `pnpm video:record <city> --query "plan=<id>"` records a plan of the city's as its
 ending; or open `/<city>/`, its setup page, its city picked in the header, which sets the plan, view, speed, size
-and the rest beside the video framed at the size it records at, and records, through `video`'s `RecordingJobs`,
-`recorderPlugin` in its `vite.config.ts` carrying its requests).
+and the rest beside the video framed at the size it records at, and records, through its Node side's `RecordingJobs`,
+`recorderPlugin` in its `vite.config.ts` carrying its requests; and its Node side, `src/node/`, run by Node as it is,
+the pages taking of it only what takes nothing of Node's: `pnpm video:record <city>` records the studio's video page
+frame by frame, on a clock only it moves, into an MP4 with ffmpeg, after a rehearsal that fetches every map tile the
+camera will look at into Chrome's own cache; it knows a page by its handle alone, which starts it, says
+when it is over, and says a frame is drawn, the map answering: the tiles in view, never motion, which
+stands still with the clock; `pnpm video:thumbnail <city> [--plan <id>]`
+takes a video's thumbnail, the explorer map only at 4K with its words over it, the network framed by its
+facts' extent (`NetworkFacts.extent`, read from `data/` through the parser), its words the facts' too (the network's
+name, the year it opened: `NetworkFacts.summary`), what the Node side asks of a city; `pnpm video:youtube-check <video>`
+makes a recording's copy as YouTube streams it at 1080p and scores each frame against it, so a change to how a video
+looks is measured; `pnpm video:say "<sentence>"` says a sentence in the videos' voice, Kokoro run locally, as a
+recording says a page's sentences, each kept by its words in the studio's `.cache/voice/`; the videos go in its
+`videos/`).
 `README.md` has the commands; `ARCHITECTURE.md` the contract between the parts;
 `packages/engine/_README.md` steps and cursors; `packages/map/_README.md` the frame model.
 

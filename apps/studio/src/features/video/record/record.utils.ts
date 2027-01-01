@@ -1,6 +1,6 @@
 import type { ViewMode } from '@raillineage/map/transitMap.types';
-import type { RecordingStatus } from '@raillineage/video/recorder.types';
 import type { VideoCut } from '~/features/video/video.types';
+import type { RecordingStatus } from '~/node/recorder/recorder.types';
 
 /**
  * The file a video is saved as: the city, the plan (named once where its id starts with the city's), or

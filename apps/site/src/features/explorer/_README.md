@@ -66,7 +66,8 @@ way only (ARCHITECTURE.md, `site`):
   `layout.composable.ts` (the screen and the theme in, full screen with map only, the panel's edge
   dragged), `shortcuts.composable.ts` (the keys), `address/address.composable.ts` (the address bar,
   written from `address`),
-  `recorded.composable.ts` (under `pnpm dev`, the handle a recorder knows the page by: `VideoPageHandle`).
+  `recorded.composable.ts` (under `pnpm dev`, the handle a recorder knows the page by: `VideoPageHandle`, offered
+  through `core`'s `useRecordedPage`).
 - `shortcuts.constants.ts`: the keys, each the action a button elsewhere does; the keys listen for
   them (`shortcuts.composable.ts`) and the help lists them, from the one list.
 - `explorer.types.ts`, `explorer.constants.ts`: the sections, the time control's modes, the sheet's

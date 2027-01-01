@@ -127,9 +127,6 @@ importers:
       '@raillineage/utils':
         specifier: workspace:*
         version: link:../../packages/utils
-      '@raillineage/video':
-        specifier: workspace:*
-        version: link:../../packages/video
       '@tanstack/charts':
         specifier: 1.5.0
         version: 1.5.0(vue@3.5.47(typescript@6.0.3))
@@ -194,6 +191,9 @@ importers:
 
   apps/studio:
     dependencies:
+      '@huggingface/transformers':
+        specifier: ^3.8.1
+        version: 3.8.1(@types/node@26.6.12)
       '@iconify-json/lucide':
         specifier: ^1.2.165
         version: 1.2.165
@@ -215,18 +215,21 @@ importers:
       '@raillineage/utils':
         specifier: workspace:*
         version: link:../../packages/utils
-      '@raillineage/video':
-        specifier: workspace:*
-        version: link:../../packages/video
       '@vueuse/core':
         specifier: ^15.1.0
         version: 15.1.0(vue@3.5.47(typescript@6.0.3))
+      kokoro-js:
+        specifier: ^1.2.1
+        version: 1.2.1(patch_hash=c94a80e8ed0c551bc537849a8a910ecd516af5c51e38dafef858f68b9cceb090)(@types/node@26.6.12)
       ofetch:
         specifier: ^1.5.1
         version: 1.5.1
       pinia:
         specifier: ^4.1.0
         version: 4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.47(typescript@6.0.3))
+      srvx:
+        specifier: ^1.0.10
+        version: 1.0.10
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -243,6 +246,9 @@ importers:
       fontless:
         specifier: ^1.4.1
         version: 1.4.1(devframe@1.4.0(cac@7.1.1)(srvx@1.0.10))(esbuild@0.28.2)(jiti@2.7.0)(lightningcss@1.33.0)(postcss@8.5.35)(rolldown@1.3.4)(rollup@4.70.0)(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      playwright-core:
+        specifier: ^1.66.0
+        version: 1.66.0
       sirv:
         specifier: ^3.0.2
         version: 3.0.2
@@ -415,37 +421,6 @@ importers:
 
   packages/utils:
     devDependencies:
-      vitest:
-        specifier: ^5.1.2
-        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-
-  packages/video:
-    dependencies:
-      '@huggingface/transformers':
-        specifier: ^3.8.1
-        version: 3.8.1(@types/node@26.6.12)
-      '@raillineage/engine':
-        specifier: workspace:*
-        version: link:../engine
-      '@raillineage/parser':
-        specifier: workspace:*
-        version: link:../parser
-      '@raillineage/utils':
-        specifier: workspace:*
-        version: link:../utils
-      kokoro-js:
-        specifier: ^1.2.1
-        version: 1.2.1(patch_hash=c94a80e8ed0c551bc537849a8a910ecd516af5c51e38dafef858f68b9cceb090)(@types/node@26.6.12)
-      srvx:
-        specifier: ^1.0.10
-        version: 1.0.10
-    devDependencies:
-      playwright-core:
-        specifier: ^1.66.0
-        version: 1.66.0
-      vite:
-        specifier: ^8.4.1
-        version: 8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))

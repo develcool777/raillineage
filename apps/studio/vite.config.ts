@@ -5,10 +5,6 @@ import { coreIconsOf } from '@raillineage/core/sources.utils';
 import { THEME, THEME_FONTS } from '@raillineage/core/theme.constants';
 import { SERVED_FOLDER } from '@raillineage/parser/files.constants';
 import { DATA_FOLDER } from '@raillineage/parser/stored.utils';
-import { RecordingJobs } from '@raillineage/video/jobs.service';
-import { recorderPlugin } from '@raillineage/video/recorderPlugin.utils';
-import { PAGE_ORIGINS } from '@raillineage/video/recording.constants';
-import { Voice } from '@raillineage/video/voice.service';
 import vue from '@vitejs/plugin-vue';
 import { fontless } from 'fontless';
 import { fileURLToPath } from 'node:url';
@@ -17,12 +13,23 @@ import type { Plugin } from 'vite';
 import { defineConfig } from 'vite';
 import { RECORD_ROUTE } from './src/features/video/record/record.constants.ts';
 import { VOICE_ROUTE } from './src/features/video/voice/voice.constants.ts';
+import { RecordingJobs } from './src/node/jobs/jobs.service.ts';
+import { CACHE_FOLDER, VIDEOS_FOLDER } from './src/node/recorder/recorder.constants.ts';
+import { PAGE_ORIGINS } from './src/node/recorder/recording.constants.ts';
+import { recorderPlugin } from './src/node/requests/recorderPlugin.utils.ts';
+import { Voice } from './src/node/voice/voice.service.ts';
 
 /** The studio's folder, where its collection of icons is installed. */
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 
 /** Where the studio's code is, which its imports name `~/`. */
 const SOURCE = fileURLToPath(new URL('src', import.meta.url));
+
+/**
+ * What the studio's Node side writes as it runs, which no page imports: Chrome's profile, which changes all through a
+ * recording, the voice's model and sentences, a recording's status, and the videos.
+ */
+const WRITTEN = [CACHE_FOLDER, VIDEOS_FOLDER];
 
 /** The data, served where the site serves it (`/data/`), for the parser's door in the browser (`fetchCity`, `servedAddressOf`). */
 const dataServed = (): Plugin => ({
@@ -39,8 +46,10 @@ const dataServed = (): Plugin => ({
  * them as core's is (`ICON_SCAN`), none fetched from Iconify; the theme's type, as the site fetches it (`THEME_FONTS`,
  * through fontless, which the site's Nuxt Fonts is built on), so a video's words are drawn as the site's are; the list of
  * cities, as each app's build makes it (`citiesPlugin`); the data; the recordings and the voice, where the video's
- * pages ask for them (`recorderPlugin`); and Nuxt UI resolved from the studio's folder alone (`RESOLVED_ONCE`).
- * Served where the recorder looks for the video page (`PAGE_ORIGINS`), on that port or none.
+ * pages ask for them (`recorderPlugin`, the studio's Node side's, with its recordings and its voice); and Nuxt UI
+ * resolved from the studio's folder alone (`RESOLVED_ONCE`). Served where the recorder looks for the video page
+ * (`PAGE_ORIGINS`), on that port or none, watching what the pages are made of, never what the Node side writes
+ * (`WRITTEN`).
  */
 export default defineConfig(async () => ({
   plugins: [
@@ -52,5 +61,9 @@ export default defineConfig(async () => ({
     recorderPlugin({ record: RECORD_ROUTE, voice: VOICE_ROUTE }, { jobs: new RecordingJobs(), voice: new Voice() }),
   ],
   resolve: { alias: { '~': SOURCE }, dedupe: [...RESOLVED_ONCE] },
-  server: { port: Number(new URL(PAGE_ORIGINS.video).port), strictPort: true },
+  server: {
+    port: Number(new URL(PAGE_ORIGINS.video).port),
+    strictPort: true,
+    watch: { ignored: (file: string) => WRITTEN.some(folder => file === folder || file.startsWith(`${folder}/`)) },
+  },
 }));

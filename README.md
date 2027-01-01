@@ -38,8 +38,8 @@ pnpm data:boundary london  # fetch its outline from OpenStreetMap again; add a r
 
 pnpm video:record kyiv     # record its video (/kyiv/preview, from pnpm studio, in 3D; --query "view=2d" for flat);
                            # or under pnpm studio open /kyiv/, set it up beside its preview, and Record
-                           # into packages/video/videos/kyiv.mp4, after a rehearsal that caches every map tile
-                           # the camera will look at (--no-rehearse skips it; the cache stays, in packages/video/.cache)
+                           # into apps/studio/videos/kyiv.mp4, after a rehearsal that caches every map tile
+                           # the camera will look at (--no-rehearse skips it; the cache stays, in apps/studio/.cache)
                            # (needs Chrome and ffmpeg: brew install ffmpeg; --page explorer records the site's explorer,
                            # from pnpm dev, played from where it opens until the camera rests on the whole network, as the
                            # page itself says; --fps, --size 1080x1920, --scale 1 for a pixel to a pixel rather than
@@ -47,15 +47,15 @@ pnpm video:record kyiv     # record its video (/kyiv/preview, from pnpm studio, 
 pnpm video:thumbnail kyiv --plan kyiv-2070 --hook "WHAT IF?"  # a video's thumbnail, ready to upload: the whole
                            # network, the plan built, in the explorer, bare and navy, on the right; KYIV METRO, 2070
                            # (the plan's year) and the hook on the left; 4K, from pnpm dev, into
-                           # packages/video/videos/kyiv-kyiv-2070.thumbnail.jpg (no --plan: today's network, its
+                           # apps/studio/videos/kyiv-kyiv-2070.thumbnail.jpg (no --plan: today's network, its
                            # opening year; --title, --year to choose the words; --no-words: the map alone)
 pnpm video:youtube-check kyiv.mp4 --from 120 --seconds 20  # a recording as YouTube streams it at 1080p:
                            # its copy made as YouTube makes it (VP9 at its bitrate), each frame scored against
                            # the recording, the share smeared and the worst moments pictured side by side, into
-                           # packages/video/videos/kyiv.check/ (no --from, --seconds: the whole video, slowly)
+                           # apps/studio/videos/kyiv.check/ (no --from, --seconds: the whole video, slowly)
 pnpm video:say "Line D runs south."  # a sentence in the videos' voice (Kokoro, af_heart), as a recording says
-                           # it, into packages/video/videos/say.wav (--out): to hear one before a video says it;
-                           # the first fetches the voice's model (some 300 MB) into packages/video/.cache
+                           # it, into apps/studio/videos/say.wav (--out): to hear one before a video says it;
+                           # the first fetches the voice's model (some 300 MB) into apps/studio/.cache
 
 ## How it's built
 
@@ -77,24 +77,25 @@ raillineage/
 │   │                and its words the app's
 │   ├── core/        what both apps are built on: the wording (which name leads, each change said, the
 │   │                map's sentences, counts, dates and durations), the Vue they share, the map mounted
-│   │                (useTransitMap), the theme, and the list of cities as each app is built
-│   ├── tooling/     the repo's own tools: the house's lint rules, pnpm test-mutation, and the data's
-│   │                commands (pnpm data:boundary, data:previews)
-│   └── video/       videos of the apps: pnpm video:record, a page recorded frame by frame into an MP4;
-│                    pnpm video:thumbnail, the picture a video's thumbnail is made on;
-│                    pnpm video:youtube-check, a recording as YouTube streams it at 1080p;
-│                    pnpm video:say, a sentence in the videos' voice
+│   │                (useTransitMap), the theme, the list of cities as each app is built, and the contract
+│   │                between a page recorded and the recorder, a side of which each app keeps
+│   └── tooling/     the repo's own tools: the house's lint rules, pnpm test-mutation, and the data's
+│                    commands (pnpm data:boundary, data:previews)
 ├── apps/
 │   ├── site/        the website: Nuxt 4 and Nuxt UI around the map; src/ by surface (features/explorer,
 │   │                features/landing, features/seo), shared code at its top
 │   └── studio/      the video studio: Vue and Vite, Nuxt UI on its Vite plugin, on core and the map; a city's
-│                    video set up beside its preview and recorded (features/video), under pnpm studio
+│                    video set up beside its preview and recorded (features/video), under pnpm studio; and
+│                    its Node side (src/node/): pnpm video:record, a page recorded frame by frame into an
+│                    MP4; pnpm video:thumbnail, the picture a video's thumbnail is made on;
+│                    pnpm video:youtube-check, a recording as YouTube streams it at 1080p;
+│                    pnpm video:say, a sentence in the videos' voice
 └── .github/         CI (checks on every pull request) and the Cloudflare deploy
 ````
 
 A city's network flows one way: `data/` → `parser` reads and checks it → `engine` answers about it →
 `map` draws it → `core` words it → `site` puts controls around it, and gives the map its words from `core`;
-`studio` plays it as a video, which `video` records.
+`studio` plays it as a video, which its Node side records.
 The landing page reads only the list of cities, summed up as the site is built; a city's page loads its own network.
 
 | What         | Used                                                                         |
@@ -110,8 +111,8 @@ More: [ARCHITECTURE.md](ARCHITECTURE.md) (the parts and the contract between the
 and [docs/DATA.md](docs/DATA.md); and each package's README: [utils](packages/utils/_README.md) (the helpers), [parser](packages/parser/_README.md) (the format and its doors),
 [engine](packages/engine/_README.md) (the facts, steps and cursors),
 [map](packages/map/_README.md) (frames), [core](packages/core/_README.md) (the wording, the Vue and the theme both apps share), [tooling](packages/tooling/_README.md) (the house's lint
-rules, mutation testing, the data's commands) and [video](packages/video/_README.md) (recording); and the
-data's, [data/README.md](data/README.md) (each city's files).
+rules, mutation testing, the data's commands); the studio's Node side's, [apps/studio/src/node/_README.md](apps/studio/src/node/_README.md)
+(recording); and the data's, [data/README.md](data/README.md) (each city's files).
 
 ## Licence
 

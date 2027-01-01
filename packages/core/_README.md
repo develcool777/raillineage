@@ -1,13 +1,14 @@
 # @raillineage/core
 
-What both apps are built on: the site, and the studio once it exists (`../../docs/REDESIGN.md`). It sits
-above the map and below the apps (`utils ← parser ← engine ← map ← core ← site`), and takes nothing of
+What both apps are built on: the site and the studio. It sits
+above the map and below the apps (`utils ← parser ← engine ← map ← core ← site, studio`), and takes nothing of
 Nuxt, each module importing what it uses, so it runs under Nuxt and plain Vite alike (ESLint: no
 `#imports`, no Nuxt module, no MapLibre, no tag a component does not import). It holds the wording: which of
 a name leads, a line's names as people say them, each change in the history said, the words a map draws, a
 reach's and coverage's bands, a plan's status, and how counts, shares, sizes, decades, dates and durations are
 written, English only for now, another language later a parameter here; the clock both apps play the map
-with; the list of cities, each summed up as an app is built, and where the site is published; and the Vue both apps show, on Nuxt UI, whose Vite plugin each app runs: the components, the map
+with; the list of cities, each summed up as an app is built, and where the site is published; the contract between a
+page recorded and the recorder, which each app keeps a side of; and the Vue both apps show, on Nuxt UI, whose Vite plugin each app runs: the components, the map
 mounted, the helpers they run on, and the theme.
 
 ```ts
@@ -65,6 +66,25 @@ useTransitMap(
     unavailable: () => mapStore.MARK_UNAVAILABLE(), // a browser that cannot draw it (no WebGL2); without, the error stands
   },
 );
+```
+
+A page recorded (`recorded/`) and the recorder, the studio's Node side's, meet on the page's `window`
+(`RecordedWindow`), their contract: the recorder's clock, which it installs before the page's scripts run and
+moves a frame at a time (`RecorderClock`), and the page's handle (`VideoPageHandle`): where the page is
+(`VideoPageState`), which starts it, whether what it shows is drawn, the map answering, and what it asks to be
+heard, as data (`SoundCue`: a tone, a sentence said, how loud the music is). Both apps keep a side of it, the
+explorer and the video, so it is here, and so is the one effect each offers its handle with, from when the page
+is mounted until it is taken down (`useRecordedPage`); what the handle says is the app's, from its stores.
+
+```ts
+import { useRecordedPage } from '@raillineage/core/recorded.composable';
+
+useRecordedPage({
+  state: () => store.pageState, // 'loading', 'ready', 'playing' or 'done'
+  start: () => store.START(), // once ready, its play from the start
+  drawn: () => store.map?.drawn ?? false, // what it shows now is drawn, asked with the clock held
+  sounds: () => store.score.cues, // what it asks to be heard, read once it is over; a page with none has no sound
+});
 ```
 
 The components each import what they use, Nuxt UI's by their path (`@nuxt/ui/components/Chart.vue`), and
@@ -130,6 +150,9 @@ src/
 ├── map/
 │   ├── map.composable.ts  useTransitMap: the map made on mount with the app's props and listeners, its worker the map's, and taken down; map.types.ts, TransitMapBinding
 │   └── components/        MapCredits: what the map owes, each linked to its source, the app's own after them
+├── recorded/
+│   ├── videoPage.types.ts RecordedWindow: the recorder's clock (RecorderClock) and the page's handle (VideoPageHandle), what it asks to be heard (SoundCue)
+│   └── recorded.composable.ts useRecordedPage: the page's handle on its window, from mount until it is taken down
 ├── theme/
 │   ├── theme.css          Tailwind and Nuxt UI, the brand's palette, type and corners, core's classes scanned
 │   ├── theme.constants.ts THEME: Nuxt UI's colours, tabs and dropdowns; THEME_FONTS, the weights of its type each app fetches

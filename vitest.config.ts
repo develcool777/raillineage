@@ -13,8 +13,9 @@ export default defineConfig({
       provider: 'v8',
       // Every test tool writes under `test-reports/`: one folder to look in, and one to ignore.
       reportsDirectory: 'test-reports/coverage',
-      // Every file of the code, loaded by a test or not; types have no behaviour to cover.
-      include: ['packages/*/src/**', 'apps/*/src/**/*.utils.ts'],
+      // Every file of the code, loaded by a test or not, an app's plain helpers and its services (the studio's Node
+      // side's) alone; types have no behaviour to cover.
+      include: ['packages/*/src/**', 'apps/*/src/**/*.{utils,service}.ts'],
       exclude: ['**/*.types.ts', '**/*.constants.ts', '**/cli.*.ts'],
     },
   },

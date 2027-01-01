@@ -25,7 +25,6 @@
     "@raillineage/map": "workspace:*",
     "@raillineage/parser": "workspace:*",
     "@raillineage/utils": "workspace:*",
-    "@raillineage/video": "workspace:*",
     "@tanstack/charts": "1.5.0",
     "@tanstack/vue-virtual": "3.13.60",
     "@vueuse/core": "^15.1.0",

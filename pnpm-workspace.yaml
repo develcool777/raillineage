@@ -5,7 +5,7 @@ packages:
 allowBuilds:
   # Nuxt/Vite's bundler: its install script checks its native binary for this platform.
   esbuild: true
-  # Declined, the video package's voice (kokoro-js): onnxruntime-node ships its binaries for every
+  # Declined, the studio's voice (kokoro-js): onnxruntime-node ships its binaries for every
   # platform but Linux's CUDA, all its postinstall fetches; protobufjs's postinstall only checks the
   # versions of its CLI's dependencies; sharp's install builds from source only where it has no
   # prebuilt binary, which it has for each platform.
@@ -60,7 +60,7 @@ overrides:
   # Stryker's version checks (GHSA-rfgr-cjwv-66j6): mutation testing only, never in the site.
   semver@>=7 <7.8.6: ^7.8.6
   # The image library Transformers.js asks for (libvips', libheif's and librsvg's advisories, fixed in
-  # 0.35.5), under the video package's voice: it reads images for image models, never a voice's,
+  # 0.35.5), under the studio's voice: it reads images for image models, never a voice's,
   # and 0.35 keeps the API it calls. Only on this machine, never in the site.
   sharp@<0.35.5: ^0.35.5
 
@@ -69,7 +69,7 @@ patchedDependencies:
   # (stryker-js#6144), as in dataroom-ui.
   '@stryker-mutator/core@10.1.1': patches/@stryker-mutator__core@10.1.1.patch
   # Exports its own `phonemize`, which `generate` says a sentence through, so a sentence whose names are
-  # given by their sounds is said as the rest of it would be (`@raillineage/video`'s `Voice`). Its files
+  # given by their sounds is said as the rest of it would be (the studio's `Voice`). Its files
   # are minified to a line each, which the patch replaces whole: it adds one export to each.
   'kokoro-js@1.2.1': patches/kokoro-js@1.2.1.patch
 

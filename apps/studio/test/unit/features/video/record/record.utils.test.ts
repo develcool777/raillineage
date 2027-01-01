@@ -1,6 +1,6 @@
-import type { RecordingStatus } from '@raillineage/video/recorder.types';
 import { describe, expect, test } from 'vitest';
 import { clockOf, requestErrorOf, statusLineOf, videoNameOf } from '~/features/video/record/record.utils';
+import type { RecordingStatus } from '~/node/recorder/recorder.types';
 
 /**
  * A recording's status, as its file says it.

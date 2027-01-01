@@ -1,8 +1,8 @@
 import type { NamedChange } from '@raillineage/core/changes.types';
+import type { Tone } from '@raillineage/core/videoPage.types';
 import type { Playhead, StepKind } from '@raillineage/engine/facts.types';
 import type { LineId } from '@raillineage/parser/network.types';
 import { yearOf } from '@raillineage/utils/date.utils';
-import type { Tone } from '@raillineage/video/videoPage.types';
 import { INSIGHTS_PLACES, INSIGHTS_START_MS, INSIGHTS_STAGGER_MS } from '~/features/video/insights/insights.constants';
 import { LINE_INSTRUMENTS, LOUDNESS, MELODY, MUSIC_LEVELS, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import type { LineInstrument, LineSound, TimedSound, VideoScore, VideoSound } from '~/features/video/sound/sound.types';

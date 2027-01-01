@@ -63,10 +63,10 @@ describe('TargetUtils', () => {
       });
     });
 
-    test("keeps every test's run apart from an ordinary one, and mutates only an app's plain helpers", () => {
-      const target = targetOf(['apps/site/src/utils'], { fresh: false, disableBail: true, concurrency: 6 });
-      expect(target.incrementalFile).toBe('test-reports/stryker-incremental/apps-site-src-utils.all-tests.json');
-      expect(target.mutate[0]).toBe('apps/site/src/utils/**/*.utils.ts');
+    test("keeps every test's run apart from an ordinary one, and mutates only an app's plain helpers and its services", () => {
+      const target = targetOf(['apps/site/src/utils', 'apps/studio/src/node/recorder'], { fresh: false, disableBail: true, concurrency: 6 });
+      expect(target.incrementalFile).toBe('test-reports/stryker-incremental/apps-site-src-utils+apps-studio-src-node-recorder.all-tests.json');
+      expect(target.mutate.slice(0, 2)).toEqual(['apps/site/src/utils/**/*.{utils,service}.ts', 'apps/studio/src/node/recorder/**/*.{utils,service}.ts']);
     });
   });
 

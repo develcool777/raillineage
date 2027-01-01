@@ -25,11 +25,17 @@ export const NO_CLASS_OUTSIDE_SERVICE = { selector: 'ClassDeclaration', message:
 export const TEST_FILES = ['packages/*/test/**/*.ts', 'apps/*/test/**/*.ts'];
 
 /**
- * Commands run with node: `src/cli.<name>.ts`, or a feature's own, `src/…/<feature>/cli.ts`
- * (`pnpm data:boundary`, `packages/tooling/src/data/boundary/cli.ts`), which only hands its arguments to the
- * feature's service.
+ * The studio's Node side, `src/node/`: what runs in Node, never in a page (its commands, its dev server's plugin, the
+ * services they run), but the modules it shares with its pages.
  */
-export const CLI_FILES = ['packages/*/src/cli.*.ts', 'packages/*/src/**/cli.ts'];
+export const STUDIO_NODE = 'apps/studio/src/node/**/*.ts';
+
+/**
+ * Commands run with node: `src/cli.<name>.ts`, or a feature's own, `src/…/<feature>/cli.ts`
+ * (`pnpm data:boundary`, `packages/tooling/src/data/boundary/cli.ts`; `pnpm video:record`, the studio's
+ * `src/node/recorder/cli.ts`), which only hands its arguments to the feature's service.
+ */
+export const CLI_FILES = ['packages/*/src/cli.*.ts', 'packages/*/src/**/cli.ts', 'apps/studio/src/node/**/cli.ts'];
 
 /** Config files at a package root follow their tool's naming, not ours, and sit in no tsconfig. */
 export const TOOL_CONFIGS = ['**/*.config.{js,ts,mjs}', '**/nuxt.config.ts', '**/app.config.ts', 'vitest.*.ts'];

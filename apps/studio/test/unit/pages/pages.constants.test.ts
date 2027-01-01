@@ -1,8 +1,8 @@
 import { LISTED_CITIES } from '@raillineage/core/listed.constants';
-import { videoPagePathOf } from '@raillineage/video/recording.utils';
 import { describe, expect, test } from 'vitest';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { videoAskedOf, videoSetupAddressOf } from '~/features/video/video.utils';
+import { videoPagePathOf } from '~/node/recorder/recording.utils';
 import { ROUTES } from '~/pages/pages.constants';
 
 /** The studio's router, on no browser's history: it matches an address without opening its page. */
