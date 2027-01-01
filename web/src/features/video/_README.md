@@ -27,7 +27,7 @@ wherever the video shows it.
 A tall frame is a Short (`videoCutOf`), recorded at a Shorts size (`--size 1080x1920`): it opens as the
 whole video does, then holds the whole network flat in its frame (`timelapse`), the camera free, as its
 history plays as fast as fits it in `SHORT_HISTORY_SECONDS` (`historySpeedOf`, from the map's own
-length for it, `playbackSeconds`), and ends on its end card: no minimap, no captions, no panels, no plan
+length for it, `playSecondsOf`), and ends on its end card: no minimap, no captions, no panels, no plan
 and no outro, as Shorts have no end screen; under a minute in all.
 
 It sounds as it moves (`sound/`): a chord swells as the title rises, and as a plan starts; each
@@ -57,8 +57,8 @@ never recorded without it. As the plan starts, it asks the recorder for each sen
 with a breath between (`narrationOf`, `saidIn`, a `SpokenCue` each), which says them, the tones
 lowered under them, whatever is drawn meanwhile: the words are about the plan as a whole, never one
 change's. If they would outlast the plan at its own pace, the whole plan plays slower, evenly, until they
-fit (`narratedPaceOf`), its length as the map plays it, its camera flying to each change (`playbackSeconds`),
-so the words end as the plan does; no change is held for them. As the plan's end card comes, it says its closing
+fit (`narratedPaceOf`), its length as the map plays it, its camera's every move planned ahead from where the
+beat before left it (`playSeenOf`, `playSecondsOf`), so the words end as the plan does; no change is held for them. As the plan's end card comes, it says its closing
 (`PlanInfo.closing`) the same way, the card's figures rolling on from today's one after another, each over
 its share of the words, so the last lands as the voice does (`planFiguresOf`); then the card holds,
 a summary to read, nothing moving but the camera's drift (`END_HOLD_MS`), its own time at the least

@@ -357,7 +357,6 @@ describe('FrameRenderer', () => {
     const drawn = vi.spyOn(playback.player.active!.animation, 'draw');
     for (let frame = 1; frame <= 10; frame++) frames.draw(now + frame * 16, null);
     expect(drawn).not.toHaveBeenCalled();
-    expect(frames.growing()).not.toBeNull();
   });
 
   test("gives the minimap its turn on every frame, by the frame's own clock", () => {

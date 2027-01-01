@@ -9,14 +9,24 @@ import { buildNetworkSnapshot } from '../../src/layers/snapshot.utils';
 import type { RenderState } from '../../src/layers/style.types';
 import { trainsAt } from '../../src/layers/trains.utils';
 import { Player } from '../../src/playback/player.service';
-import type { ActivePlayback } from '../../src/playback/player.types';
+import type { ActivePlayback, StepPlanner } from '../../src/playback/player.types';
 import type { StepDrawing } from '../../src/steps/animation.types';
 import { emptyDrawing } from '../../src/steps/animation.utils';
 import type { Playback, PlaybackOptions, PlayedHistory } from './playback.types';
 import { PLAIN_TEXT } from './text.constants';
 
 /**
- * A city's facts and a player at today, 1 January 2026, wired as `TransitMap` wires them.
+ * A camera that takes as long to get to each change as its schedule first has it (`CAMERA_PRE_SECONDS`):
+ * a player's planner where the camera is not what is tested.
+ *
+ * @param step - The change's step.
+ * @returns Its lead-in, as it is.
+ */
+export const asScheduled: StepPlanner = step => step.leadIn;
+
+/**
+ * A city's facts and a player at today, 1 January 2026, wired as `TransitMap` wires them, its camera
+ * taking as long to each change as the schedule first has it (`asScheduled`).
  *
  * @param city - The city.
  * @param options - What the playback is of.
@@ -27,7 +37,7 @@ import { PLAIN_TEXT } from './text.constants';
  */
 export const playbackOf = (city: City, { plan, hidden, view = '2d' }: PlaybackOptions = {}): Playback => {
   const facts = NetworkFacts.create(city, { ...(plan && { plan }), ...(hidden && { hidden }), today: Date.UTC(2026, 0, 1) });
-  const player = new Player(facts, () => ({ speed: 1, viewMode: view }));
+  const player = new Player(facts, () => ({ speed: 1, viewMode: view }), asScheduled);
   return { facts, player };
 };
 

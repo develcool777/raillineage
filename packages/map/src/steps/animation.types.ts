@@ -1,8 +1,5 @@
-import type { StretchSegment } from '@raillineage/engine/changeOnMap.types';
 import type { StationChange } from '@raillineage/engine/facts.types';
-import type { SegmentTrack } from '@raillineage/engine/geometry.types';
 import type { StationId } from '@raillineage/parser/network.types';
-import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { FeatureCollection, HeadProperties, LineFeature, NetworkSnapshot, PointFeature, StationLines } from '../layers/snapshot.types';
 import type { RenderState } from '../layers/style.types';
 
@@ -18,12 +15,6 @@ export type BaseNetwork = {
   /** How far lines have blended from what they were drawn as into their own colours, 0 to 1; `null` with none blending. */
   blend: number | null;
 };
-
-/** One segment of a change's stretch as the map draws it: as the facts give it (`StretchSegment`), with its track. */
-export type StretchTrack = StretchSegment & { track: SegmentTrack };
-
-/** Where a camera following a growing line looks from, and the way it faces: from `behind` to `ahead`. */
-export type ChaseTarget = { center: LngLat; behind: LngLat; ahead: LngLat };
 
 /** One frame of a playing step. */
 export type StepFrame = {
@@ -60,6 +51,4 @@ export type StepDrawing = {
   links: FeatureCollection<LineFeature>;
   /** The stations at either end of those links: drawn as interchanges from then on. */
   linked: Set<StationId>;
-  /** Where a camera following the front looks from this frame, and which way; `null` when no front runs. */
-  chase: ChaseTarget | null;
 };

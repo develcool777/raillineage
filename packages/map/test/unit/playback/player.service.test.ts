@@ -11,9 +11,26 @@ import { describe, expect, test } from 'vitest';
 import { CAMERA_PRE_SECONDS, FAST_YEARS_PER_SECOND, SLOW_YEARS_PER_SECOND } from '../../../src/planning/schedule.constants';
 import { stepTimingOf } from '../../../src/planning/schedule.utils';
 import { Player } from '../../../src/playback/player.service';
-import type { PlayerSettings } from '../../../src/playback/player.types';
+import type { PlayerSettings, StepPlanner } from '../../../src/playback/player.types';
 import type { PlaybackOptions } from '../../support/playback.types';
-import { playbackOf, playPlan, playWholeHistory } from '../../support/playback.utils';
+import { asScheduled, playbackOf, playPlan, playWholeHistory } from '../../support/playback.utils';
+
+/**
+ * A player of the tiny network whose camera takes as long to get to every change, each change it is
+ * asked to plan noted in turn.
+ *
+ * @param leadIn - How long the camera's move to each change takes, seconds at 1×.
+ * @returns The facts, the player and the changes planned, by index.
+ */
+const plannedBy = (leadIn: number) => {
+  const facts = NetworkFacts.create(asCity(tinyNetwork()), { today: Date.UTC(2026, 0, 1) });
+  const planned: number[] = [];
+  const planner: StepPlanner = step => {
+    planned.push(step.index);
+    return leadIn;
+  };
+  return { facts, planned, player: new Player(facts, () => ({ speed: 1, viewMode: '2d' }), planner) };
+};
 
 describe('Player', () => {
   test('is where its time says, however it was ticked there: frame by frame, at any rate, or at once', () => {
@@ -133,7 +150,7 @@ describe('Player', () => {
   test('plays each change at the pace of the view the props say, at the speed they say, and again as the view changes', () => {
     const facts = NetworkFacts.create(asCity(tinyNetwork()));
     const props: PlayerSettings = { speed: 2, viewMode: '3d' };
-    const player = new Player(facts, () => props);
+    const player = new Player(facts, () => props, asScheduled);
     expect(player.speed).toBe(2);
     player.play(facts.playheads.start());
     while (!player.active) player.tick(0.05);
@@ -149,7 +166,7 @@ describe('Player', () => {
   test('builds the change playing again as the map is now seen, as far through each phase as it was', () => {
     const { facts } = playbackOf(asCity(tinyNetwork()));
     const settings: PlayerSettings = { speed: 1, viewMode: '2d' };
-    const player = new Player(facts, () => settings);
+    const player = new Player(facts, () => settings, asScheduled);
     player.seek(facts.playheads.on(toTimestamp('1905-01-01')));
     player.skip();
     player.play();
@@ -200,29 +217,70 @@ describe('Player', () => {
     expect([player.cursor, player.active, player.playing]).toEqual([2, null, true]);
   });
 
-  test("waits for the camera's move from when it sets off, however far into the step: the change draws as it gets there", () => {
+  test("waits, before a change draws, as long as its camera's move planned again on the way, from the change's start", () => {
     const { facts, player } = playbackOf(asCity(tinyNetwork()));
+    const later = facts.changes()[2]!;
     player.seek(facts.playheads.before(1));
     player.play();
     player.tick(0.25);
-    // Told a quarter of a second in that the move takes two.
-    player.retimeLeadIn(2);
-    expect(player.active?.preSeconds).toBeCloseTo(2.25, 9);
+    // Told a quarter of a second in that the move, planned again, gets there 2.25 s after the change's start.
+    player.retimeLeadIn(2.25);
+    expect(player.active?.preSeconds).toBe(2.25);
     player.tick(1.9);
     expect(player.phase).toBe('pre');
     player.tick(0.2);
     expect([player.phase, player.progress]).toEqual(['draw', expect.closeTo(0.1 / player.active!.animation.timing.drawSeconds, 9)]);
-    // Skipped to as it starts to draw, it waits there too, nothing drawn until the camera gets there.
-    player.seek(facts.playheads.before(2));
-    player.pause();
+    // Every change after it plays as much later: the next starts 1.25 s later than it would have.
+    const { player: scheduled } = playbackOf(asCity(tinyNetwork()));
+    for (const each of [player, scheduled]) each.seek(facts.playheads.before(later.index));
+    expect(player.seconds - scheduled.seconds).toBeCloseTo(2.25 - CAMERA_PRE_SECONDS, 9);
+  });
+
+  test("plans each change's camera as the play gets to its start, once and in turn, and draws it as the move planned ends", () => {
+    const { facts, player, planned } = plannedBy(2);
+    player.seek(facts.playheads.before(1));
+    player.play();
+    expect(planned).toEqual([]);
+    player.tick(1.9);
+    expect([planned, player.phase, player.active?.preSeconds]).toEqual([[1], 'pre', 2]);
+    player.tick(0.2);
+    expect([planned, player.phase]).toEqual([[1], 'draw']);
+    // On to the next change: planned as the play gets to it, the one before not again.
+    for (let frame = 0; frame < 3000 && player.active?.change.index !== 2; frame++) player.tick(1 / 30);
+    expect([planned, player.phase]).toEqual([[1, 2], 'pre']);
+  });
+
+  test('plans every change one tick goes past, in turn, the play as much longer as their moves take', () => {
+    const playedWith = (leadIn: number) => {
+      const { facts, player, planned } = plannedBy(leadIn);
+      player.play(facts.playheads.start());
+      const from = player.seconds;
+      expect(player.tick(Infinity).at(-1)).toEqual({ type: 'end' });
+      return { planned, seconds: player.seconds - from };
+    };
+    const { facts } = plannedBy(0);
+    const indexes = facts.changes().map(change => change.index);
+    const [scheduled, slower] = [playedWith(CAMERA_PRE_SECONDS), playedWith(3)];
+    expect([scheduled.planned, slower.planned]).toEqual([indexes, indexes]);
+    expect(slower.seconds - scheduled.seconds).toBeCloseTo((3 - CAMERA_PRE_SECONDS) * indexes.length, 6);
+  });
+
+  test("skips to where the next change starts to draw: where the camera's move, planned as the skip gets to it, ends", () => {
+    const { facts, player, planned } = plannedBy(2.5);
+    player.seek(facts.playheads.on(toTimestamp('1899-06-01')));
     player.skip();
-    player.retimeLeadIn(0.15);
-    expect([player.phase, player.progress]).toEqual(['pre', 0]);
+    expect([planned, player.phase, player.progress]).toEqual([[0], 'draw', 0]);
+    expect(player.seconds - player.step!.start).toBeCloseTo(2.5, 9);
+  });
+
+  test('plans none of a change sought into, past its start, and the next as the play gets to it', () => {
+    const { facts, player, planned } = plannedBy(2);
+    player.seek(facts.playheads.after(1, 0.25));
     player.play();
     player.tick(0.1);
-    expect(player.phase).toBe('pre');
-    player.tick(0.1);
-    expect(player.phase).toBe('draw');
+    expect([planned, player.phase]).toEqual([[], 'draw']);
+    for (let frame = 0; frame < 3000 && player.active?.change.index !== 2; frame++) player.tick(1 / 30);
+    expect(planned).toEqual([2]);
   });
 
   test('tells the change after those done: the one playing, or the one it plays next; none once every one has played', () => {
@@ -308,7 +366,7 @@ describe('Player', () => {
     const { facts } = playbackOf(asCity(tinyNetwork()));
     const settings: PlayerSettings = { speed: 1, viewMode: '2d' };
     const playerAt = (date: string) => {
-      const player = new Player(facts, () => settings);
+      const player = new Player(facts, () => settings, asScheduled);
       player.seek(facts.playheads.on(toTimestamp(date)));
       return player;
     };

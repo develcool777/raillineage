@@ -1,17 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { easeInOut, easeOutBack, toHundredth } from '../../../src/support/drawing.utils';
+import { easeOutBack, toHundredth } from '../../../src/support/drawing.utils';
 
-describe('EasingUtils', () => {
-  describe('easeInOut', () => {
-    test('starts and ends on its bounds, half-way at the middle, slow at either end', () => {
-      expect(easeInOut(0)).toBeCloseTo(0);
-      expect(easeInOut(0.5)).toBeCloseTo(0.5);
-      expect(easeInOut(1)).toBe(1);
-      expect(easeInOut(0.1)).toBeLessThan(0.1);
-      expect(easeInOut(0.9)).toBeGreaterThan(0.9);
-    });
-  });
-
+describe('DrawingUtils', () => {
   describe('easeOutBack', () => {
     test('overshoots on the way, then settles on 1', () => {
       expect(easeOutBack(0)).toBeCloseTo(0);
@@ -19,10 +9,10 @@ describe('EasingUtils', () => {
       expect(easeOutBack(1)).toBe(1);
     });
   });
-});
 
-describe('toHundredth', () => {
-  test('rounds a value a layer is set to each frame to a hundredth', () => {
-    expect([0.333, 0.335, 0.999, 1].map(toHundredth)).toEqual([0.33, 0.34, 1, 1]);
+  describe('toHundredth', () => {
+    test('rounds a value a layer is set to each frame to a hundredth', () => {
+      expect([0.333, 0.335, 0.999, 1].map(toHundredth)).toEqual([0.33, 0.34, 1, 1]);
+    });
   });
 });

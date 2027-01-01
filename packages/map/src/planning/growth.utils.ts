@@ -1,6 +1,7 @@
 import type { ChangeStretch } from '@raillineage/engine/changeOnMap.types';
 import { clamp } from '@raillineage/utils/number.utils';
-import type { GrowthMove, GrowthPace } from './schedule.types';
+import { easeInOut } from './easing.utils';
+import type { GrowthMove, GrowthPace, StepTiming } from './schedule.types';
 
 /**
  * How long one run between stops takes, as a train runs it: speeding up to the pace, running at it,
@@ -86,16 +87,17 @@ export const arrivalSeconds = (stops: readonly number[], totalKm: number, pace: 
 };
 
 /**
- * How far a stretch's growth front has got: speeding up out of each stop, at the pace between,
- * braking into the next new station, where it waits; so every stretch, long or short, moves alike.
+ * How far a ridden front has run from where it set off: speeding up out of each stop, at the pace
+ * between, braking into the next station it stops at, where it waits; so every stretch, long or short,
+ * moves alike.
  *
- * @param seconds - Seconds at 1× since the stretch began to grow.
- * @param stops - Where along the stretch each new station is, km, in order.
- * @param totalKm - The stretch's length.
+ * @param seconds - Seconds at 1× since it set off.
+ * @param stops - Where along its run it stops, km, in order.
+ * @param totalKm - The run's length.
  * @param pace - The pace.
- * @returns The front's distance along the stretch, km.
+ * @returns How far it has run, km.
  */
-export const frontKmAt = (seconds: number, stops: readonly number[], totalKm: number, pace: GrowthPace): number => {
+const runKmAt = (seconds: number, stops: readonly number[], totalKm: number, pace: GrowthPace): number => {
   let left = seconds;
   for (const move of movesOf(stops, totalKm)) {
     const running = runSeconds(move.km, pace);
@@ -104,6 +106,22 @@ export const frontKmAt = (seconds: number, stops: readonly number[], totalKm: nu
     if (left <= 0) return move.fromKm + move.km;
   }
   return totalKm;
+};
+
+/**
+ * Where a change's front is along its stretch some seconds into its drawing, km from where the stretch
+ * grows (`ChangeOnMap.stretch`): ridden, as a train runs, stopping at each station; else in one sweep,
+ * easing in and out, however long the stretch; a closure's, for good or for a spell, back from the
+ * stretch's far end. The step draws its stretch up to it, and a camera riding along follows it.
+ *
+ * @param seconds - Seconds at 1× into its drawing.
+ * @param timing - How it plays, as its schedule times it (`stepTimingOf`).
+ * @param totalKm - The stretch's length.
+ * @returns The front's distance from where the stretch grows, km.
+ */
+export const frontKmAt = (seconds: number, timing: StepTiming, totalKm: number): number => {
+  const run = timing.ridden ? runKmAt(seconds, timing.stops, totalKm, timing.pace) : totalKm * easeInOut(clamp(seconds / timing.drawSeconds, 0, 1));
+  return timing.retracts ? totalKm - run : run;
 };
 
 /**

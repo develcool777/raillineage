@@ -4,7 +4,8 @@ import { PALETTES } from '../../../src/layers/theme.constants';
 import { TRAIN_STYLE } from '../../../src/layers/trains.constants';
 import { MAX_PASSES, MAX_SIDE_STEPS, SEGMENT_CORNERS, SIDE_OVERLAP, STROKE_VERTEX_FLOATS } from '../../../src/motion/motion.constants';
 import type { Mover } from '../../../src/motion/motion.types';
-import { anchoredMatrix, drawOrderOf, mercatorOf, passesOf, rgbOf, sideHeightsOf, strokeVerticesOf, worldPixelsAt } from '../../../src/motion/motion.utils';
+import { anchoredMatrix, drawOrderOf, passesOf, rgbOf, sideHeightsOf, strokeVerticesOf } from '../../../src/motion/motion.utils';
+import { mercatorOf, worldPixelsAt } from '../../../src/planning/mercator.utils';
 
 /** A mover of three points, two segments, in red, in the second slot. */
 const RED: Mover = {
@@ -40,14 +41,6 @@ const projected = (matrix: ArrayLike<number>, [x, y, height]: readonly [number, 
   [0, 1, 2, 3].map(row => (matrix[row] ?? 0) * x + (matrix[4 + row] ?? 0) * y + (matrix[8 + row] ?? 0) * height + (matrix[12 + row] ?? 0));
 
 describe('MotionUtils', () => {
-  describe('mercatorOf', () => {
-    test("places a point in MapLibre's world: 0..1 across from the antimeridian, down from the north", () => {
-      expect(mercatorOf([0, 0])).toEqual([0.5, 0.5]);
-      expect(mercatorOf([180, 0])).toEqual([1, 0.5]);
-      expect(mercatorOf([0, 85.05112878])[1]).toBeCloseTo(0, 6);
-    });
-  });
-
   describe('rgbOf', () => {
     test('gives a colour as a shader takes it', () => {
       expect(rgbOf('#ff8000')).toEqual([1, 128 / 255, 0]);
@@ -138,12 +131,6 @@ describe('MotionUtils', () => {
       expect(drawOrderOf(strokes, lookingNorth, true).map(({ first }) => first)).toEqual([12, 0]);
       const lookingSouth = lookingNorth.map((value, place) => (place === 7 ? -value : value));
       expect(drawOrderOf(strokes, lookingSouth, true).map(({ first }) => first)).toEqual([0, 12]);
-    });
-  });
-
-  describe('worldPixelsAt', () => {
-    test("is the whole world across in the map's pixels: a tile at zoom 0, twice as many each zoom in", () => {
-      expect([0, 1, 10].map(zoom => worldPixelsAt(zoom))).toEqual([512, 1024, 524_288]);
     });
   });
 

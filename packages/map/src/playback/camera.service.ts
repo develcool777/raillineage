@@ -1,53 +1,59 @@
-import type { StationId } from '@raillineage/parser/network.types';
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
-import { boundsOf, distanceKm } from '@raillineage/utils/geometry.utils';
 import type { Map as MapLibreMap } from 'maplibre-gl';
-import type { StepAnimation } from '../steps/animation.service';
-import type { ChaseTarget } from '../steps/animation.types';
+import { VIEW_TILT_MS, ZOOM_STEP_MS } from '../planning/camera.constants';
+import type { CameraPlan } from '../planning/camera.service';
+import type { CameraMove, CameraPose, CameraSetup, PlannedStep } from '../planning/camera.types';
+import { paddingWith, seenAs, tiltOf } from '../planning/camera.utils';
+import { easeOf, flightOf } from '../planning/flight.utils';
+import { fitOf } from '../planning/mercator.utils';
 import { NO_COVER } from '../transitMap.constants';
-import type { MapView, Padding, ViewMode } from '../transitMap.types';
-import {
-  CHASE_FLIGHT_PEAK_ZOOM,
-  CLOSE_UP_ZOOM,
-  EDGE_SLACK_PX,
-  OVERVIEW_MAX_ZOOM,
-  VIEW_3D_BEARING,
-  VIEW_3D_ENTRY_ZOOM,
-  VIEW_3D_PITCH,
-  VIEW_TILT_MS,
-  ZOOM_SLACK,
-} from './camera.constants';
-import type { CameraSettings, Chase } from './camera.types';
-import { chaseFlightMsOf, chaseStartOf, driftOf, followOf, framingMsOf, ridesAlong } from './camera.utils';
+import type { MapView, Padding } from '../transitMap.types';
+import type { CameraSettings, Transition } from './camera.types';
+import { samePose } from './camera.utils';
+import type { StepPlanner } from './player.types';
 
 /**
- * Everything the main map's camera does: where it opens, the room panels take over the map's edges,
- * one-off moves, and playback. `follow` goes to every change, one after another, and frames just
- * the change, as close as it fits, down to street level (`CLOSE_UP_ZOOM`): a station, a renamed one,
- * a stretch closed for a spell; one already in view but framed elsewhere still has the camera go to it,
- * so a wide frame or a drift plays as the explorer does; `overview` frames the change with the network
- * already on the map, staying while it is in view;
- * `free` leaves the camera to the user. Seen in 3D, `follow` flies down to where a stretch ridden as a
- * train runs starts and then moves with it as it is drawn, frame by frame, as a drone following a new
- * line; any other change it frames as on the flat map, the view still tilted.
+ * The main map's camera: where it opens, the room the panels over its edges take, and, each frame,
+ * where it is. While it is its plan's (`CameraPlan`, the network played's: `NetworkParts.plan`), it is
+ * set where the plan has it at the play's time, at once (`jumpTo`: MapLibre animates nothing of it), so
+ * a paused play holds it, a skip cuts to the change it goes to, and a recorder's clock moves it frame by
+ * frame; each change is planned as it starts, from where the plan has the camera, or from where it is
+ * once anything else moved it. A command's move (a fit, a station come close to, a step in or out) and
+ * a turn of the view take real time, on the frames' clock; a turn joins the plan as it moves on. A
+ * person's hand on the map takes the camera, a command or a jump in time lets the plan go, and the
+ * camera stays where it is left, never fought, until a change takes it from there.
  */
 export class CameraDirector {
   /** The map whose camera this moves. */
   private readonly map: MapLibreMap;
   /** How it is set: the map's props, read each time, never kept. */
   private readonly settings: () => CameraSettings;
-  /** What the camera last tilted the map to: it tilts again when the settings' view differs. */
-  private tilted: ViewMode = '2d';
-  /** In 3D, where the camera looks from as it follows the change playing; `null` between changes. */
-  private chase: Chase | null = null;
-  /** Where the line it follows had grown to last frame: the line stands still when it has not moved since. */
-  private lastFront: LngLat | null = null;
-  /** In 3D, how fast the camera turns as it drifts, degrees a second; 0 while anything else moves it. */
-  private driftSpeed = 0;
+  /** Says where the map looks once the camera comes to rest. */
+  private readonly rested: (view: MapView) => void;
+  /** Where the camera is as the network played plays, read each time: its parts' (`NetworkParts.plan`), another network's another. */
+  private readonly plan: () => CameraPlan;
+  /** A move of its own under way, in real time; `null` for none. */
+  private transition: Transition | null = null;
+  /** Where it last set the camera; `null` once a hand moved it. */
+  private last: CameraPose | null = null;
+  /** It moved the camera since it last said where it rests. */
+  private moved = false;
 
-  public constructor(map: MapLibreMap, settings: () => CameraSettings) {
+  /**
+   * @param map - The map whose camera it moves.
+   * @param settings - The map's props, read each time.
+   * @param rested - Told where the map looks each time the camera comes to rest: from a move of its own, the plan's, or a hand's.
+   * @param plan - The camera's plan for the network played, read each time.
+   */
+  public constructor(map: MapLibreMap, settings: () => CameraSettings, rested: (view: MapView) => void, plan: () => CameraPlan) {
     this.map = map;
     this.settings = settings;
+    this.rested = rested;
+    this.plan = plan;
+    // A hand's move, its glide after it too, carries the hand's event: the camera's own moves none.
+    map.on('moveend', event => {
+      if (event.originalEvent) rested(this.view);
+    });
   }
 
   /** Where the map looks now: its centre and zoom. */
@@ -56,23 +62,21 @@ export class CameraDirector {
     return { center: [lng, lat], zoom: this.map.getZoom() };
   }
 
-  /**
-   * How the map is seen, as the settings say.
-   *
-   * @returns Flat, or in 3D.
-   */
-  public get viewMode(): ViewMode {
-    return this.settings().viewMode;
+  /** Whether a move of its own is under way, in real time: a command's, or a turn of the view. The plan's moves are the play's, on its clock. */
+  public get moving(): boolean {
+    return this.transition !== null;
   }
 
-  /** Room the app's panels take, kept clear when framing. */
-  private get padding(): Padding {
-    return this.settings().padding;
+  /** Where the camera is now. */
+  private get pose(): CameraPose {
+    return { ...this.view, bearing: this.map.getBearing(), pitch: this.map.getPitch() };
   }
 
-  /** How the camera follows playback. */
-  private get mode(): CameraSettings['camera'] {
-    return this.settings().camera;
+  /** How the camera is set: the props, and the map's frame, the panels over it as its padding. */
+  private get setup(): CameraSetup {
+    const { viewMode, camera, drift, speed, padding } = this.settings();
+    const { clientWidth, clientHeight } = this.map.getContainer();
+    return { viewMode, camera, drift, speed, padding, frame: { width: clientWidth, height: clientHeight, cover: { ...NO_COVER, ...this.map.getPadding() } } };
   }
 
   /**
@@ -88,13 +92,97 @@ export class CameraDirector {
   }
 
   /**
+   * The panels over the map's edges moved (the `cover` prop): what is drawn stays where it is
+   * (`coverEdges`), and a camera following playback goes on from there, in what they leave.
+   *
+   * @param cover - Pixels covered on each side.
+   * @param step - The step playing, as the camera plans it; `null` between steps.
+   * @param seconds - The play's time, seconds at 1×.
+   * @returns The step's lead-in, from its start, as planned again; `null` where it keeps its own.
+   */
+  public cover(cover: Padding, step: PlannedStep | null, seconds: number): number | null {
+    this.coverEdges(cover);
+    this.moved = true;
+    const plan = this.plan();
+    return plan.following ? this.replan(plan, step, seconds, this.pose) : null;
+  }
+
+  /**
+   * The view turned (the `viewMode` prop): into 3D the camera tilts and comes down to where the
+   * buildings stand; back, it lies flat and faces north (`seenAs`), over `VIEW_TILT_MS`. Following
+   * playback, the plan goes on from there, as now seen: a change the camera is on its way to is framed
+   * again, one ridden in 3D is ridden on from where it has grown to, and the camera joins the plan as it
+   * tilts. Else it tilts where it is, or a move of its own under way ends as now seen; seen so already,
+   * it stays.
+   *
+   * @param step - The step playing, as the camera plans it; `null` between steps.
+   * @param seconds - The play's time, seconds at 1×, as now seen.
+   * @returns The step's lead-in, from its start, as planned again; `null` where it keeps its own.
+   */
+  public turn(step: PlannedStep | null, seconds: number): number | null {
+    const { viewMode } = this.settings();
+    const { pose, transition } = this;
+    const plan = this.plan();
+    if (plan.following) return this.replan(plan, step, seconds, seenAs(pose, viewMode));
+    const to = seenAs(transition?.to ?? pose, viewMode);
+    if (!transition && samePose(to, pose)) return null;
+    this.transition = { from: pose, to, move: easeOf(pose, to), ms: VIEW_TILT_MS, startedAt: null };
+    return null;
+  }
+
+  /**
+   * What plans each change's camera in a network's play as the player gets to its start: the plan shoots
+   * it from where it has the camera, or from where the camera is while it is not the plan's
+   * (`CameraPlan.shoot`), so the camera stays where it is until the play gets to a change it moves to.
+   * Once the plan has the camera, a move of its own stops where it is, and a turn of the view joining
+   * the plan goes on joining it.
+   *
+   * @param plan - The camera's plan for the play.
+   * @returns The network's player's `StepPlanner`.
+   */
+  public plannerOf(plan: CameraPlan): StepPlanner {
+    return step => {
+      const leadIn = plan.shoot(step, step.start, this.pose, this.setup);
+      if (plan.following && this.transition?.move) this.transition = null;
+      return leadIn;
+    };
+  }
+
+  /**
+   * Sets the camera for a frame: on a move of its own while one is under way; else where the plan has
+   * it at the play's time, while it is the plan's; else it stays. A hand moving the map has the camera:
+   * it is left be, and stays the hand's, which says itself where it comes to rest (its `moveend`). Says
+   * where the map looks once the camera comes to rest from a move of its own or the plan's.
+   *
+   * @param seconds - The play's time, seconds at 1×.
+   * @param now - The frame's time, ms: what a move of its own runs on.
+   */
+  public show(seconds: number, now: number): void {
+    if (this.map.isMoving()) {
+      this.plan().release();
+      this.transition = null;
+      this.last = null;
+      this.moved = false;
+      return;
+    }
+    const pose = this.poseFor(seconds, now);
+    if (pose && !(this.last && samePose(pose, this.last))) {
+      this.set(pose);
+      return;
+    }
+    if (!this.moved) return;
+    this.moved = false;
+    this.rested(this.view);
+  }
+
+  /**
    * Lays the app's panels over the map's edges. The map's centre, where a station is flown to, moves
    * into the middle of the rest, and every frame keeps clear of them; what is drawn stays where it is,
    * so a panel slides over the map without moving it.
    *
    * @param cover - Pixels covered on each side.
    */
-  public coverEdges(cover: Padding): void {
+  private coverEdges(cover: Padding): void {
     const { clientWidth, clientHeight } = this.map.getContainer();
     const middle: [number, number] = [cover.left + (clientWidth - cover.left - cover.right) / 2, cover.top + (clientHeight - cover.top - cover.bottom) / 2];
     this.map.jumpTo({ center: this.map.unproject(middle), padding: cover });
@@ -102,230 +190,113 @@ export class CameraDirector {
 
   /** Zooms in a step, about the centre. */
   public zoomIn(): void {
-    this.map.zoomIn();
+    const { pose } = this;
+    this.takeTo(easeOf(pose, { ...pose, zoom: pose.zoom + 1 }), ZOOM_STEP_MS);
   }
 
   /** Zooms out a step, about the centre. */
   public zoomOut(): void {
-    this.map.zoomOut();
+    const { pose } = this;
+    this.takeTo(easeOf(pose, { ...pose, zoom: pose.zoom - 1 }), ZOOM_STEP_MS);
   }
 
   /**
-   * Moves the map to a view at once.
+   * Moves the map to a view at once, facing and tilted as it is.
    *
    * @param view - The centre and zoom.
    */
   public jumpTo(view: MapView): void {
-    this.map.jumpTo({ center: view.center, zoom: view.zoom });
+    const to = { ...this.pose, ...view };
+    this.takeTo(() => to, 0);
   }
 
   /**
-   * Tilts the map as the settings' view says, if it is not so already: into 3D, the camera tilts and
-   * comes down to where the buildings stand, or, following a change as it grows, eases straight into
-   * riding along it from where it has grown to; back, it lies flat and faces north, where it is.
-   *
-   * @param growing - Where the change playing has grown to, and which way it goes on; `null` when nothing grows.
-   */
-  public tilt(growing: ChaseTarget | null = null): void {
-    const view = this.viewMode;
-    if (view === this.tilted) return;
-    this.tilted = view;
-    this.chase = view === '3d' && this.mode === 'follow' && growing ? chaseStartOf(growing.center, growing.ahead, this.map.getBearing()) : null;
-    if (view === '2d') this.map.easeTo({ pitch: 0, bearing: 0, duration: VIEW_TILT_MS });
-    else if (this.chase)
-      this.map.easeTo({ center: this.chase.center, bearing: this.chase.bearing, pitch: VIEW_3D_PITCH, zoom: CLOSE_UP_ZOOM, duration: VIEW_TILT_MS });
-    else this.map.easeTo({ pitch: VIEW_3D_PITCH, bearing: VIEW_3D_BEARING, zoom: Math.max(this.map.getZoom(), VIEW_3D_ENTRY_ZOOM), duration: VIEW_TILT_MS });
-  }
-
-  /**
-   * Flies to a point, at least so close, keeping the view's tilt: for a station picked.
+   * Comes to a point, at least so close, keeping the view's tilt (`tiltOf`): for a station picked, or
+   * come down to.
    *
    * @param center - Where to.
    * @param minZoom - The farthest it stays.
-   * @param durationMs - How long the move takes.
+   * @param durationMs - How long the move takes; 0 for at once.
    */
-  public flyTo(center: LngLat, minZoom: number, durationMs: number): void {
-    this.map.easeTo({ center, zoom: Math.max(this.map.getZoom(), minZoom), ...this.viewTilt, duration: durationMs });
+  public easeTo(center: LngLat, minZoom: number, durationMs: number): void {
+    const { pose } = this;
+    this.takeTo(easeOf(pose, { center, zoom: Math.max(pose.zoom, minZoom), ...tiltOf(pose, this.settings().viewMode) }), durationMs);
   }
 
   /**
-   * Frames a step as it starts, if it needs framing: what it touches already in view, at about the
-   * zoom it would be framed at, leaves the camera where it is.
-   *
-   * @param animation - The step's animation.
-   * @param stationsOnMap - The stations an overview frames it with (`overviewStationsOf`).
-   * @param coordinateOf - Where a station is (`NetworkFacts.coordinateOf`).
-   * @param durationMs - How long the move should take; it takes at least `MIN_MOVE_MS`.
-   * @returns How long the move takes, ms; 0 when the camera stays.
-   */
-  public focusStep(animation: StepAnimation, stationsOnMap: Iterable<StationId>, coordinateOf: (station: StationId) => LngLat, durationMs: number): number {
-    if (this.mode === 'free') return 0;
-    const points = animation.cameraPoints();
-    if (this.mode === 'overview') for (const station of stationsOnMap) points.push(coordinateOf(station));
-    const bounds = boundsOf(points);
-    if (!bounds) return 0;
-    if (ridesAlong(this.settings(), animation.timing)) return this.flyToStart(animation, bounds, durationMs);
-    const maxZoom = this.closestZoom;
-    if (this.settled(points, bounds, maxZoom, animation.cameraRoom)) return 0;
-    const moveMs = framingMsOf(durationMs);
-    this.fit(bounds, maxZoom, moveMs, animation.cameraRoom);
-    return moveMs;
-  }
-
-  /**
-   * Frames a bounding box, whatever the mode, keeping the view's tilt: a fit made as the view changes
-   * ends at its new tilt, never at the pitch the change had reached when the fit cut it short.
+   * Frames a bounding box, whatever the mode, keeping the view's tilt (`tiltOf`): as close as puts it
+   * inside the room the panels and the padding leave, up to `maxZoom`, in a flight there.
    *
    * @param bounds - What to frame.
    * @param maxZoom - The closest the camera may go.
-   * @param durationMs - How long the move takes.
+   * @param durationMs - How long the move takes; 0 for at once.
    * @param room - Room to keep clear beyond the app's padding, pixels: for names drawn beside what is framed.
    */
   public fit(bounds: Bounds, maxZoom: number, durationMs: number, room: Partial<Padding> = {}): void {
-    this.map.fitBounds(bounds, { padding: this.paddingWith(room), maxZoom, ...this.viewTilt, duration: durationMs });
+    const { pose, setup } = this;
+    const tilt = tiltOf(pose, setup.viewMode);
+    const framing = fitOf(bounds, setup.frame, paddingWith(setup.padding, room), maxZoom, tilt.bearing);
+    if (framing) this.takeTo(flightOf(pose, { ...framing, ...tilt }, null, setup.frame), durationMs);
   }
 
   /**
-   * The app's padding round what the camera frames, and room beyond it.
+   * Takes the camera on a move of its own, leaving the plan: over a time, or at once.
    *
-   * @param room - Room to keep clear beyond the app's padding, pixels.
-   * @returns The padding.
+   * @param move - The move.
+   * @param durationMs - How long it takes; 0 for at once.
    */
-  private paddingWith(room: Partial<Padding>): Padding {
-    return {
-      top: this.padding.top + (room.top ?? 0),
-      right: this.padding.right + (room.right ?? 0),
-      bottom: this.padding.bottom + (room.bottom ?? 0),
-      left: this.padding.left + (room.left ?? 0),
-    };
-  }
-
-  /** The view's tilt, which every move keeps: in 3D its pitch, facing as it does; flat, facing north. */
-  private get viewTilt(): { pitch: number; bearing?: number } {
-    return this.tilted === '3d' ? { pitch: VIEW_3D_PITCH } : { pitch: 0, bearing: 0 };
+  private takeTo(move: CameraMove, durationMs: number): void {
+    this.plan().release();
+    const to = move(1);
+    this.transition = durationMs > 0 ? { from: this.pose, to, move, ms: durationMs, startedAt: null } : null;
+    if (durationMs <= 0) this.set(to);
   }
 
   /**
-   * In 3D, follows the change playing as it is drawn: called each frame with its growing tips. While
-   * playback plays and the line stands still (grown and held, or none growing), it drifts instead, if
-   * the settings say so: it turns slowly round what it looks at, easing in. Leaves the camera be on the
-   * flat map, in another mode, while it is moving (flying to the change, or dragged), or with no tip.
+   * Plans the change playing again from now, from where the camera is as now framed, the plan the
+   * camera's on from there, and has the camera join it over `VIEW_TILT_MS`.
    *
-   * @param target - Where to look from, and which way, this frame; `null` when nothing grows.
-   * @param seconds - The time since the last frame.
-   * @param playing - Whether playback plays: paused, the camera never drifts.
+   * @param plan - The camera's plan.
+   * @param step - The step playing; `null` between steps.
+   * @param seconds - The play's time, seconds at 1×.
+   * @param from - Where the camera is, as now framed.
+   * @returns The step's lead-in, from its start, as planned again; `null` between steps.
    */
-  public follow(target: ChaseTarget | null, seconds: number, playing: boolean): void {
-    const front = target?.center ?? null;
-    const still = front === null || (this.lastFront?.[0] === front[0] && this.lastFront[1] === front[1]);
-    this.lastFront = front;
-    if (this.viewMode !== '3d' || this.mode !== 'follow' || this.map.isMoving()) {
-      this.driftSpeed = 0;
-      return;
-    }
-    if (playing && still && this.settings().drift) {
-      this.drift(seconds);
-      return;
-    }
-    this.driftSpeed = 0;
-    if (!this.chase || !target) return;
-    this.chase = followOf(this.chase, target, seconds);
-    this.map.jumpTo({ center: this.chase.center, bearing: this.chase.bearing });
+  private replan(plan: CameraPlan, step: PlannedStep | null, seconds: number, from: CameraPose): number | null {
+    const { setup } = this;
+    plan.hold(seconds, from, setup);
+    const leadIn = step && plan.shoot(step, seconds, from, setup);
+    this.transition = { from: this.pose, to: plan.poseAt(seconds) ?? from, move: null, ms: VIEW_TILT_MS, startedAt: null };
+    return leadIn;
   }
 
   /**
-   * Turns the camera a frame further round what it looks at, as it drifts; the line it follows, when it
-   * grows again, is faced from where the drift left it.
+   * Where the camera is this frame: on a move of its own, else where the plan has it while it is the plan's.
    *
-   * @param seconds - The time since the last frame.
+   * @param seconds - The play's time, seconds at 1×.
+   * @param now - The frame's time, ms.
+   * @returns The pose; `null` to leave it be.
    */
-  private drift(seconds: number): void {
-    const drift = driftOf({ bearing: this.map.getBearing(), speed: this.driftSpeed }, seconds);
-    this.driftSpeed = drift.speed;
-    if (this.chase) this.chase = { ...this.chase, bearing: drift.bearing };
-    this.map.jumpTo({ bearing: drift.bearing });
+  private poseFor(seconds: number, now: number): CameraPose | null {
+    const { transition } = this;
+    if (!transition) return this.plan().poseAt(seconds);
+    transition.startedAt ??= now;
+    // Joining the plan, it ends where the plan has the camera by then.
+    if (!transition.move) transition.to = this.plan().poseAt(seconds) ?? transition.to;
+    const share = (now - transition.startedAt) / transition.ms;
+    if (share < 1) return (transition.move ?? easeOf(transition.from, transition.to))(share);
+    this.transition = null;
+    return transition.to;
   }
 
   /**
-   * In 3D, flies to where a change starts, close enough to see it drawn: up over the city, high enough
-   * that it lies below as its streets' pattern (`CHASE_FLIGHT_PEAK_ZOOM`), the farther the longer, and
-   * the faster playback goes the quicker, and down there. It faces as it did all the way, as a turn on top
-   * of the flight swings the whole city round at once; it turns to face the change as it grows (`follow`).
+   * Sets the camera at a pose, at once.
    *
-   * @param animation - The change's animation.
-   * @param bounds - The box round it.
-   * @param durationMs - The least the move takes.
-   * @returns How long the move takes, ms.
+   * @param pose - Where.
    */
-  private flyToStart(animation: StepAnimation, bounds: Bounds, durationMs: number): number {
-    const [southWest, northEast] = bounds;
-    const middle: LngLat = [(southWest[0] + northEast[0]) / 2, (southWest[1] + northEast[1]) / 2];
-    this.chase = { center: animation.startPoint() ?? middle, bearing: this.map.getBearing() };
-    const here = this.map.getCenter();
-    const duration = chaseFlightMsOf(distanceKm([here.lng, here.lat], this.chase.center), this.settings().speed, durationMs);
-    this.map.flyTo({ center: this.chase.center, zoom: CLOSE_UP_ZOOM, minZoom: CHASE_FLIGHT_PEAK_ZOOM, pitch: VIEW_3D_PITCH, duration });
-    return duration;
-  }
-
-  /**
-   * Whether the camera already shows a change as its mode frames it, so it stays. Following, it is on the
-   * change: at the very view it would frame it at, whatever else is in view, so it goes to every change
-   * however wide the frame and wherever a drift has left it. In overview, the change in view, at about
-   * the zoom it would be framed at, is enough: the network round it, framed with it, seldom moves.
-   *
-   * @param points - What the change touches, and in overview the stations on the map.
-   * @param bounds - Their bounding box.
-   * @param maxZoom - The closest a framing may go.
-   * @param room - Room kept beside them, pixels.
-   * @returns Whether to leave the camera be.
-   */
-  private settled(points: LngLat[], bounds: Bounds, maxZoom: number, room: Partial<Padding>): boolean {
-    return this.mode === 'follow' ? this.framesAt(bounds, maxZoom, room) : this.frames(points, bounds, maxZoom, room);
-  }
-
-  /**
-   * Whether the camera is where it would frame a box: its centre within a rounding of the framing's, at
-   * about its zoom.
-   *
-   * @param bounds - The box.
-   * @param maxZoom - The closest a framing may go.
-   * @param room - Room kept beside it, pixels.
-   * @returns Whether a fit would leave the camera where it is.
-   */
-  private framesAt(bounds: Bounds, maxZoom: number, room: Partial<Padding>): boolean {
-    const framing = this.map.cameraForBounds(bounds, { padding: this.paddingWith(room), maxZoom });
-    if (framing?.center === undefined || framing.zoom === undefined) return false;
-    const there = this.map.project(framing.center);
-    const here = this.map.project(this.view.center);
-    return Math.hypot(there.x - here.x, there.y - here.y) <= EDGE_SLACK_PX && Math.abs(this.map.getZoom() - framing.zoom) < ZOOM_SLACK;
-  }
-
-  /**
-   * Whether the camera already frames some points: each inside the view, clear of the panels over it and
-   * of the room kept beside them, at about the zoom they would be framed at.
-   *
-   * @param points - The points.
-   * @param bounds - Their bounding box.
-   * @param maxZoom - The closest a framing may go.
-   * @param room - Room kept beside them, pixels.
-   * @returns Whether to leave the camera be.
-   */
-  private frames(points: LngLat[], bounds: Bounds, maxZoom: number, room: Partial<Padding>): boolean {
-    const { clientWidth, clientHeight } = this.map.getContainer();
-    // Clear of the app's panels over the map (its padding) as well as the room kept round a change.
-    const cover = { ...NO_COVER, ...this.map.getPadding() };
-    const padding = this.paddingWith(room);
-    const [left, right, top, bottom] = [cover.left + padding.left, cover.right + padding.right, cover.top + padding.top, cover.bottom + padding.bottom];
-    const inView = points.every(point => {
-      const { x, y } = this.map.project(point);
-      return x >= left - EDGE_SLACK_PX && x <= clientWidth - right + EDGE_SLACK_PX && y >= top - EDGE_SLACK_PX && y <= clientHeight - bottom + EDGE_SLACK_PX;
-    });
-    const framing = this.map.cameraForBounds(bounds, { padding, maxZoom });
-    return inView && framing?.zoom !== undefined && Math.abs(this.map.getZoom() - framing.zoom) < ZOOM_SLACK;
-  }
-
-  /** The closest the camera may go to frame a change: street level following it, farther with the network round it. */
-  private get closestZoom(): number {
-    return this.mode === 'overview' ? OVERVIEW_MAX_ZOOM : CLOSE_UP_ZOOM;
+  private set(pose: CameraPose): void {
+    this.map.jumpTo({ center: pose.center, zoom: pose.zoom, bearing: pose.bearing, pitch: pose.pitch });
+    this.last = pose;
+    this.moved = true;
   }
 }

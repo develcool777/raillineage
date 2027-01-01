@@ -117,7 +117,12 @@ export class TransitMap {
       ...openingOf(options.view, extent, props.padding, props.cover),
       attributionControl: options.attributionControl === false ? false : { compact: true, customAttribution: attribution },
     });
-    this.camera = new CameraDirector(this.map, () => this.props.current);
+    this.camera = new CameraDirector(
+      this.map,
+      () => this.props.current,
+      view => this.events.later('view', view),
+      () => this.playback.plan,
+    );
     this.camera.open(options.view, props.cover);
     this.layers = new MapLayers(
       this.map,
@@ -142,7 +147,6 @@ export class TransitMap {
     this.map.on('click', event => this.onMapClick(event));
     this.map.on('mouseenter', LAYERS.stations, () => (this.map.getCanvas().style.cursor = 'pointer'));
     this.map.on('mouseleave', LAYERS.stations, () => (this.map.getCanvas().style.cursor = ''));
-    this.map.on('moveend', () => this.events.later('view', this.camera.view));
     this.frameRequest = this.scheduler.request(this.renderFrame);
   }
 
@@ -171,12 +175,13 @@ export class TransitMap {
   }
 
   /**
-   * Whether what the camera looks at is drawn and stays so: `drawn`, the camera not moving, and no station
-   * popping in or pulsing. A history playing can be settled: its clock is the app's to run, not something
+   * Whether what the camera looks at is drawn and stays so: `drawn`, the camera not moving (a hand's move,
+   * or one of its own: a command's, a turn of the view), and no station popping in or pulsing. A history
+   * playing can be settled: its clock, and its camera's plan with it, is the app's to run, not something
    * the map does on its own.
    */
   public get settled(): boolean {
-    return this.drawn && !this.map.isMoving() && !this.layers.stations.animating;
+    return this.drawn && !this.map.isMoving() && !this.camera.moving && !this.layers.stations.animating;
   }
 
   /**
@@ -320,15 +325,15 @@ export class TransitMap {
       selectedStation: () => this.playback.select(this.props.current.selectedStation),
       overlay: () => this.playback.drawOverlay(),
       boundary: () => this.playback.drawOverlay(),
-      // The player reads it each time its clock moves.
+      // The player reads it each time its clock moves, and the camera's plan as each change starts: its
+      // moves, turns and drift take real time.
       speed: () => {},
-      // The camera reads it each time it frames; a change waits as long as the camera's move to it
-      // takes, a free camera's none (`Playback.focusActive`).
+      // The camera's plan reads them as each change starts (`CameraPlan.shoot`): a change waits as long as
+      // the camera's move to it takes, a free camera's a beat; a fit reads the padding as it is asked.
       camera: () => {},
-      // The camera reads it each frame.
       drift: () => {},
       padding: () => {},
-      cover: () => this.camera.coverEdges(this.props.current.cover),
+      cover: () => this.playback.showCover(),
     };
   }
 

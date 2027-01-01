@@ -290,10 +290,13 @@ TransitMap            facade: owns MapLibre, the frame loop and the event queue;
 │  ├─ NetworkParts       what one network is drawn with, made again for another (`facts`):
 │  │  ├─ Player             a time along the play's `Schedule`: the clock and each step's phases its answers there;
 │  │  │                     moved only by its commands and its frames, at the props' `speed`
+│  │  ├─ CameraPlan         where the camera is at each time of the play: each change's move planned as the
+│  │  │                     player gets to its start, from where the camera is then
 │  │  └─ FrameRenderer      each frame on the layers; nothing sent when nothing changed
 │  └─ OverlayController  a route, a reach or coverage at the moment shown: drawn, framed when new, reported;
 │                         coverage brought in on the map's clock, a plan's gain spreading over what it is laid on
-├─ CameraDirector     every move of the camera: where it opens, frames steps, follows in 3D; reads its settings from the props
+├─ CameraDirector     the camera, set each frame at once: where the network's plan has it, a command's or a turn's
+│                     move of its own on the frames' clock, or the hand's; reads its settings from the props
 └─ MapLayers, Minimap the layer groups in their order, and the inset: draw what they are given
 ```
 
@@ -331,13 +334,15 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   and never imports Vue. A setting it shows is a prop, never a `setX` method, and the names and sentences it
   draws are the app's text (`MapProps.text`).
 - **Pure first.** All of `packages/engine`, the map's player, `planning/`, `steps/` and every `*.utils.ts`
-  take no map: keep new logic there and test it (docs/TESTING.md). `planning/`, the play's schedule, worked
-  out before anything draws, takes nothing of MapLibre nor, at run time, of the drawing
+  take no map: keep new logic there and test it (docs/TESTING.md). `planning/`, the play's schedule and
+  its camera's plan (MapLibre's fits and flights in its own maths), worked out before anything draws,
+  takes nothing of MapLibre nor, at run time, of the drawing
   (`house/planning-imports`), so it runs and is tested anywhere. A layer
   group is tested on the stand-in map (`test/support/factories/fakeMap.utils.ts`), which refuses what
   MapLibre would: a layer the style spec does not allow, data that is not GeoJSON features, and a
   layer reading (`['get', name]`) a property no feature of its source has.
-- **A new kind of step** is its row in `CHANGE_PLAYS` (`planning/schedule.constants.ts`: ridden or not, its times) and a case in `StepAnimation`'s `cameraPoints`,
+- **A new kind of step** is its row in `CHANGE_PLAYS` (`planning/schedule.constants.ts`: ridden or not, its times), a case in
+  what it frames (`framingOf`, `planning/camera.utils.ts`), and a case in `StepAnimation`'s
   `baseAt` (from which phase it has its say over the scene, and how far its lines have blended) and `draw`
   (`steps/animation.service.ts`): one class for every kind, its pure parts in `animation.utils.ts`. What it
   does to the scene under it as it has its say is the engine's (`sceneChangeOf`, `facts/scene.utils.ts`), and so
@@ -422,7 +427,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 | Which of a name leads; a change, a station and the map said; counts, dates, durations | `core` (`namesLed`, `namedChangeOf`, `mapTextOf`) | each page: its lead                  |
 | The clock, the cursor, playing, the step playing                                      | `Player` (`map`), on its `Schedule`               | time's store: a copy, `time`, `step` |
 | How the map is set (`MapProps`)                                                       | the explorer's store (`web`)                      | `TransitMap`: the props last applied |
-| The camera between commands                                                           | MapLibre, and the user's hand                     | the map store: a copy, `view`        |
+| Where the camera is                                                                   | `CameraPlan` (`map`), until a hand or a command   | the map store: a copy, `view`        |
 | What is open: tabs, panels, dialogs, the time card                                    | the explorer's and time's                         | the address                          |
 
 ## Adding a feature

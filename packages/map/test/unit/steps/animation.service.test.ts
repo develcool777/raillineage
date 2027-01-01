@@ -2,14 +2,14 @@ import type { ChangeOnMap } from '@raillineage/engine/changeOnMap.types';
 import type { ChangeInfo, StationChange } from '@raillineage/engine/facts.types';
 import { awayWithNoReturn, tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { StationId } from '@raillineage/parser/network.types';
-import { asCity, lineId, planId, segmentId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';
 import { frontKmAt, growthSeconds } from '../../../src/planning/growth.utils';
 import { CHANGE_PLAYS, GROWTH_PACE } from '../../../src/planning/schedule.constants';
 import { stepTimingOf } from '../../../src/planning/schedule.utils';
-import { STATION_CARD_ROOM, STEPPING_BASE, UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
+import { STEPPING_BASE, UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
 import { StepAnimation } from '../../../src/steps/animation.service';
 import { emptyDrawing, sameBase } from '../../../src/steps/animation.utils';
 import { playbackOf, renderStateOf, snapshotIn } from '../../support/playback.utils';
@@ -18,7 +18,7 @@ import { stepAfter, stretchIn, withBranch } from '../../support/stepFrames.utils
 
 describe('StepAnimation', () => {
   describe('every kind', () => {
-    test('frames and draws every kind of step from start to end', () => {
+    test('draws every kind of step from start to end', () => {
       // B closed for a spell on red: a station's suspension and its return, as well as the tiny network's own.
       const network = tinyNetwork();
       network.stations[stationId('b')] = {
@@ -32,7 +32,6 @@ describe('StepAnimation', () => {
         const onMap = playback.facts.changeOnMap(change.index);
         const animation = new StepAnimation(onMap, stepTimingOf(onMap, '2d'), playback.facts);
         kinds.add(animation.change.kind);
-        expect(animation.cameraPoints().length).toBeGreaterThan(0);
         const state = { ...renderStateOf(playback), base: animation.baseAt('draw', 0.5) };
         const snapshot = snapshotIn(playback, state);
         for (const [progress, holdProgress] of [
@@ -90,19 +89,16 @@ describe('StepAnimation, opening a stretch', () => {
     // D opened in 1910 under its name then, Old D.
   });
 
-  test('grows out of the network along its track, a head at the front, and frames all of it', () => {
-    const { animation, draw, playback } = extension();
+  test('grows out of the network along its track, a head at the front', () => {
+    const { animation, draw } = extension();
     const { totalKm } = stretchIn(animation.change);
     const quarter = draw(0.25);
     // Still growing: the piece sent each frame; nothing yet drawn whole.
     expect([quarter.lines.features, quarter.growing.features.length]).toEqual([[], 1]);
     const [growing] = quarter.growing.features;
     expect(growing?.geometry.coordinates[0]).toEqual([ONE_KM, 51.5]);
-    // A camera following it starts where it grows from: B, and ends where it has grown to: D.
-    expect(animation.startPoint()).toEqual([ONE_KM, 51.5]);
-    expect(animation.endPoint()).toEqual(playback.facts.coordinateOf(stationId('d')));
     // A quarter of its time in, as far as the front has run then, east of B.
-    const quarterKm = frontKmAt(animation.timing.drawSeconds / 4, [totalKm], totalKm, GROWTH_PACE['2d']);
+    const quarterKm = frontKmAt(animation.timing.drawSeconds / 4, animation.timing, totalKm);
     expect(growing?.geometry.coordinates.at(-1)?.[0]).toBeCloseTo(ONE_KM + (quarterKm / totalKm) * 2 * ONE_KM, 4);
     expect(growing?.properties).toMatchObject({ color: '#ff0000', highlight: 1 });
     expect(quarter.heads.features.map(head => head.geometry.coordinates)).toEqual([growing?.geometry.coordinates.at(-1)]);
@@ -112,13 +108,9 @@ describe('StepAnimation, opening a stretch', () => {
     expect([drawn.lines.features.length, drawn.growing.features]).toEqual([2, []]);
     expect(drawn.heads.features).toEqual([]);
     expect(drawn.highlight).toBe(0.75);
-    expect(animation.cameraPoints()).toEqual([
-      ...playback.facts.trackOf(segmentId('b', 'c')).coordinates,
-      ...playback.facts.trackOf(segmentId('c', 'd')).coordinates,
-    ]);
   });
 
-  test('runs through a station that opens later at full pace, and waits at the one it opens, the camera there with it', () => {
+  test('runs through a station that opens later at full pace, and waits at the one it opens', () => {
     const { animation, draw } = extension();
     const pace = GROWTH_PACE['2d'];
     /** Where the front is after some seconds, km past B: the furthest the track is drawn. */
@@ -132,9 +124,8 @@ describe('StepAnimation, opening a stretch', () => {
       1;
     // Past C, a km on, without slowing: a tenth of a second covers a tenth of the pace.
     expect(frontAt(0.5) - frontAt(0.4)).toBeCloseTo(pace.kmPerSecond / 10, 1);
-    // Waiting at D, the camera still told where it is.
+    // Waiting at D.
     expect(frontAt(animation.timing.drawSeconds - pace.stationSeconds / 2)).toBeCloseTo(2, 2);
-    expect(draw(1).chase?.center[0]).toBeCloseTo(3 * ONE_KM, 6);
   });
 
   test('links a station it reaches to the one it changes to as the front gets there, not once the stretch is drawn', () => {
@@ -151,7 +142,7 @@ describe('StepAnimation, opening a stretch', () => {
 });
 
 describe('StepAnimation, closing track', () => {
-  test('sweeps a suspension into its ghost, and a return out of it, half the stretch at half the time, no camera riding it', () => {
+  test('sweeps a suspension into its ghost, and a return out of it, half the stretch at half the time', () => {
     /**
      * How much of a stretch is drawn at a moment of its step, km.
      *
@@ -161,7 +152,6 @@ describe('StepAnimation, closing track', () => {
      */
     const drawnKm = (date: string, progress: number) => {
       const drawing = stepAfter(tinyNetwork(), date).draw(progress);
-      expect(drawing.chase).toBeNull();
       const eastings = [...drawing.lines.features, ...drawing.growing.features].flatMap(feature => feature.geometry.coordinates.map(point => point[0]));
       return eastings.length === 0 ? 0 : (Math.max(...eastings) - Math.min(...eastings)) / ONE_KM;
     };
@@ -172,7 +162,7 @@ describe('StepAnimation, closing track', () => {
     expect(drawnKm('1939-01-01', 1)).toBe(0);
   });
 
-  test('keeps the stations a spell leaves with no line out of service, and frames the stretch itself, the same as it closes and comes back', () => {
+  test('keeps the stations a spell leaves with no line out of service, its marks showing once its colour has drained', () => {
     // Green runs C – D from 1970, and on to E of its own, suspended there 1980 – 1985: E is left with no line.
     const network = tinyNetwork();
     network.stations[stationId('e')] = { name: 'E', coordinate: [4 * ONE_KM, 51.5] };
@@ -195,36 +185,29 @@ describe('StepAnimation, closing track', () => {
     const back = stepAfter(network, '1984-01-01');
     expect(back.animation.change.kind).toBe('resume');
     expect([0, 0.2, 0.5, 1].map(progress => back.draw(progress).marks)).toEqual([1, expect.closeTo(0.65, 2), 0, 0]);
-    const framed = (animation: StepAnimation) => new Set(animation.cameraPoints().map(point => point.join(',')));
-    // D – E, not green's whole track from C: the stretch away, either way.
-    expect(framed(suspended.animation)).toEqual(new Set([3, 4].map(km => `${km * ONE_KM},51.5`)));
-    expect(framed(back.animation)).toEqual(framed(suspended.animation));
   });
 
   test('retracts a stretch as one front, from its far end back to the network that stays, at the pace an opening grows', () => {
     // Blue closes D – E alone in 1951: E leaves the map, D stays on red.
     const network = withBranch();
     network.segments.at(-1)!.lines[lineId('blue')]!.close = '1951-01-01';
-    const { animation, draw, playback } = stepAfter(network, '1950-06-01');
+    const { animation, draw } = stepAfter(network, '1950-06-01');
     const pace = GROWTH_PACE['2d'];
     // A stop at E as it fades, then 1 km back to D.
     expect(animation.timing.drawSeconds).toBeCloseTo(growthSeconds([0], 1, pace));
-    expect(animation.startPoint()).toEqual(playback.facts.coordinateOf(stationId('e')));
-    expect(animation.endPoint()).toEqual(playback.facts.coordinateOf(stationId('d')));
     const after = (seconds: number) => draw(seconds / animation.timing.drawSeconds);
     // Waiting at E: the track still whole, E half faded.
     const waiting = after(pace.stationSeconds / 2);
     expect(waiting.lines.features.map(feature => feature.geometry.coordinates[0])).toEqual([[3 * ONE_KM, 51.5]]);
     expect(waiting.growing.features).toEqual([]);
     expect(waiting.fading.get(stationId('e'))).toBeCloseTo(0.5);
-    // Half-way back: what is left runs from D, and the camera faces D, the way the front goes.
+    // Half-way back: what is left runs from D.
     const half = after(pace.stationSeconds + growthSeconds([], 1, pace) / 2);
     const [left] = half.growing.features.map(feature => feature.geometry.coordinates);
     expect(left?.[0]).toEqual([3 * ONE_KM, 51.5]);
     // D – E is a hair short of 1 km.
     expect(left?.at(-1)?.[0]).toBeCloseTo(3.5 * ONE_KM, 4);
     expect(half.growing.features.every(feature => feature.properties.color === '#0000ff')).toBe(true);
-    expect(half.chase?.ahead[0]).toBeLessThan(half.chase?.behind[0] ?? 0);
     // Closing track never stands out as new track does.
     expect(half.highlight).toBe(0);
     expect(half.fading.get(stationId('e'))).toBe(0);
@@ -247,26 +230,21 @@ describe('StepAnimation, closing track', () => {
 describe('StepAnimation, a station opening on its line', () => {
   test('puts the station on its line and highlights it while its step plays, not only once it is over', () => {
     // C opens on red, on track red has run over since 1910.
-    const { animation, draw, playback } = stepAfter(tinyNetwork(), '1915-01-01');
+    const { animation, draw } = stepAfter(tinyNetwork(), '1915-01-01');
     expect(animation.change.kind).toBe('infill');
     const drawing = draw(0.1);
     expect([...drawing.highlighted]).toEqual(['c']);
     expect(drawing.reached.get(stationId('c'))).toEqual(new Map([['red', '#ff0000']]));
-    // A lone station starts where it stands, with no stretch to end along.
-    expect(animation.startPoint()).toEqual(animation.cameraPoints()[0]);
-    expect(animation.endPoint()).toBeNull();
-    expect(animation.cameraPoints()).toEqual([playback.facts.coordinateOf(stationId('c'))]);
   });
 });
 
 describe('StepAnimation, a station closing', () => {
-  test('fades a station its last line stops calling at, and frames it', () => {
+  test('fades a station its last line stops calling at', () => {
     // D closes on red in 1960; green comes only in 1970.
-    const { animation, draw, playback } = stepAfter(tinyNetwork(), '1959-01-01');
+    const { animation, draw } = stepAfter(tinyNetwork(), '1959-01-01');
     expect(animation.change.kind).toBe('stationClose');
     // Eased: half-way through its time, half gone.
     expect(draw(0.5).fading).toEqual(new Map([['d', 0.5]]));
-    expect(animation.cameraPoints()).toEqual([playback.facts.coordinateOf(stationId('d'))]);
   });
 
   test('keeps a station another line still calls at', () => {
@@ -278,7 +256,7 @@ describe('StepAnimation, a station closing', () => {
 });
 
 describe('StepAnimation, a station closed for a spell', () => {
-  test('empties it, out of service for now, and brings it back as a reopening, its card saying each, with room kept for it', () => {
+  test('empties it, out of service for now, and brings it back as a reopening, its card saying each', () => {
     // Both lines calling at B close it for the spell: no line keeps it on the map.
     const spell = [{ from: '1915-03-15', until: '1926-07-19' }];
     const network = tinyNetwork();
@@ -291,7 +269,6 @@ describe('StepAnimation, a station closed for a spell', () => {
     expect(closing.draw(0.5).changed).toEqual(
       new Map([['b', { kind: 'stationSuspend', station: 'b', time: toTimestamp('1915-03-15'), until: toTimestamp('1926-07-19'), brief: false }]]),
     );
-    expect(closing.animation.cameraRoom).toBe(STATION_CARD_ROOM);
     const reopening = stepAfter(network, '1926-01-01');
     expect(reopening.animation.change).toMatchObject({ kind: 'stationResume', station: 'b', lines: ['red'] });
     expect([...reopening.draw(0.5).highlighted]).toEqual(['b']);
@@ -300,10 +277,10 @@ describe('StepAnimation, a station closed for a spell', () => {
     );
   });
 
-  test("gives a line's stations no card, nor room for one: its caption tells its change", () => {
+  test("gives a line's stations no card: its caption tells its change", () => {
     const { animation, draw } = stepAfter(tinyNetwork(), '1905-01-01');
     expect(animation.change.kind).toBe('open');
-    expect([draw(1).highlighted.size > 0, draw(1).changed.size, animation.cameraRoom]).toEqual([true, 0, {}]);
+    expect([draw(1).highlighted.size > 0, draw(1).changed.size]).toEqual([true, 0]);
   });
 });
 
@@ -362,7 +339,7 @@ describe('StepAnimation, the network under it', () => {
 });
 
 describe('StepAnimation, a station renamed', () => {
-  test('highlights the station renamed, its label saying the name it had, and frames it', () => {
+  test('highlights the station renamed, its label saying the name it had', () => {
     const { animation, draw, playback } = stepAfter(tinyNetwork(), '1924-01-01');
     expect(animation.change.kind).toBe('rename');
     expect([...draw(0.5).highlighted]).toEqual(['d']);
@@ -370,10 +347,9 @@ describe('StepAnimation, a station renamed', () => {
     const formerAt = { cursor: change.index, time: change.time! };
     expect(draw(0.5).changed).toEqual(new Map([['d', { kind: 'rename', station: 'd', formerAt }]]));
     expect(playback.facts.namesAt(stationId('d'), formerAt).name).toBe('Old D');
-    expect(animation.cameraPoints()).toEqual([playback.facts.coordinateOf(stationId('d'))]);
   });
 
-  test("plays a day's renames one by one: the first alone, framed alone, held as long as any", () => {
+  test("plays a day's renames one by one: the first alone, held as long as any", () => {
     const network = tinyNetwork();
     network.stations[stationId('b')]!.formerNames = [{ name: 'Old B', until: '1925-01-01' }];
     const { animation, draw, playback } = stepAfter(network, '1924-01-01');
@@ -381,25 +357,14 @@ describe('StepAnimation, a station renamed', () => {
     expect([...draw(0.5).highlighted]).toEqual(['b']);
     const formerName = (station: StationId, change: StationChange) => (change.kind === 'rename' ? playback.facts.namesAt(station, change.formerAt).name : null);
     expect([...draw(0.5).changed].map(([station, change]) => [station, formerName(station, change)])).toEqual([['b', 'Old B']]);
-    expect(animation.cameraPoints()).toEqual([playback.facts.coordinateOf(stationId('b'))]);
     expect(animation.timing.holdSeconds).toBe(CHANGE_PLAYS.rename.holdSeconds);
   });
 });
 
 describe('StepAnimation, lines taking their own colour', () => {
-  test('frames only the track on the map as a line takes its own colour, not track it opens later', () => {
-    const network = tinyNetwork();
-    // Pink reaches C – D only in 2000, after it took its own colour.
-    network.segments[2]!.lines[lineId('pink')] = { open: '2000-01-01' };
-    const { animation, playback } = stepAfter(network, '1989-01-01');
+  test('draws nothing of its own as a line takes its own identity: the blend is in the network under it', () => {
+    const { animation, draw } = stepAfter(tinyNetwork(), '1989-01-01');
     expect(animation.change.kind).toBe('identity');
-    expect(animation.cameraPoints()).toEqual(playback.facts.trackOf(segmentId('a', 'b')).coordinates);
-  });
-
-  test('frames the line taking its own identity, and draws nothing of its own: the blend is in the network under it', () => {
-    const { animation, draw, playback } = stepAfter(tinyNetwork(), '1989-01-01');
-    expect(animation.change.kind).toBe('identity');
-    expect(animation.cameraPoints()).toEqual(playback.facts.trackOf(segmentId('a', 'b')).coordinates);
     const drawing = draw(0.5);
     expect([
       drawing.lines.features,

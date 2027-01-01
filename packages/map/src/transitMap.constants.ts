@@ -1,10 +1,13 @@
-import type { MapProps, Padding } from './transitMap.types';
+import type { MapProps, MapView, Padding } from './transitMap.types';
 
 /** Room kept clear around the map's edges when no padding is given. */
 const DEFAULT_PADDING: Padding = { top: 140, bottom: 120, left: 60, right: 60 };
 
 /** No panel over the map's edges. */
 export const NO_COVER: Padding = { top: 0, bottom: 0, left: 0, right: 0 };
+
+/** Where a map opens given nothing to frame: MapLibre's own opening, the whole world. */
+export const WORLD_VIEW: MapView = { center: [0, 0], zoom: 0 };
 
 /**
  * How a map is set unless told otherwise: dark, flat, named, every line alike, nothing selected or

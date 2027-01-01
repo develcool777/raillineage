@@ -2,14 +2,16 @@ import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { FrameRenderer } from '../layers/frame.service';
 import type { MapLayers } from '../layers/stack.service';
 import type { Minimap } from '../minimap/minimap.service';
+import type { CameraPlan } from '../planning/camera.service';
 import type { MapProps, TransitMapEvents } from '../transitMap.types';
 import type { CameraDirector } from './camera.service';
 import type { Player } from './player.service';
 
-/** What `Playback` draws one network with, made again for another: its facts, its player and its frames. */
+/** What `Playback` draws one network with, made again for another: its facts, its player, its camera's plan, and its frames. */
 export type NetworkParts = {
   facts: NetworkFacts;
   player: Player;
+  plan: CameraPlan;
   frames: FrameRenderer;
 };
 

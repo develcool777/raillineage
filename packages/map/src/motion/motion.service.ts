@@ -5,8 +5,9 @@ import { MapLayer } from '../layers/layer.service';
 import { SIDE_BY_SIDE_PX } from '../layers/style.constants';
 import { atZoom } from '../layers/style.utils';
 import type { Palette } from '../layers/theme.types';
+import { mercatorOf, worldPixelsAt } from '../planning/mercator.utils';
 import type { Mover, MoverStyle } from './motion.types';
-import { anchoredMatrix, drawOrderOf, mercatorOf, passesOf, strokeVerticesOf, worldPixelsAt } from './motion.utils';
+import { anchoredMatrix, drawOrderOf, passesOf, strokeVerticesOf } from './motion.utils';
 import { StrokePainter } from './painter.service';
 
 /**

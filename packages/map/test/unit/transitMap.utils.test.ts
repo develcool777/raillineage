@@ -2,15 +2,14 @@ import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { asCity, planId } from '@raillineage/parser/testing/ids';
 import { toTimestamp, YEAR_MS } from '@raillineage/utils/date.utils';
+import { boundsOf } from '@raillineage/utils/geometry.utils';
 import { describe, expect, test } from 'vitest';
+import { CHASE_FLIGHT_MAX_MS, FREE_CAMERA_PRE_SECONDS } from '../../src/planning/camera.constants';
+import { framingOf } from '../../src/planning/camera.utils';
 import { CAMERA_PRE_SECONDS, FAST_YEARS_PER_SECOND, SLOW_YEARS_PER_SECOND } from '../../src/planning/schedule.constants';
 import { stepTimingOf } from '../../src/planning/schedule.utils';
-import { CHASE_FLIGHT_MAX_MS } from '../../src/playback/camera.constants';
-import { FREE_CAMERA_PRE_SECONDS } from '../../src/playback/player.constants';
-import { StepAnimation } from '../../src/steps/animation.service';
-import { MAX_FRAME_SECONDS } from '../../src/transitMap.constants';
-import type { ViewMode } from '../../src/transitMap.types';
-import { arrivalPlayhead, arrivalTimeOf, playbackSeconds, timeStateOf } from '../../src/transitMap.utils';
+import type { PlaySeen, ViewMode } from '../../src/transitMap.types';
+import { arrivalPlayhead, arrivalTimeOf, playSecondsOf, timeStateOf } from '../../src/transitMap.utils';
 
 const today = toTimestamp('2026-01-01');
 const asBuilt = () => NetworkFacts.create(asCity(tinyNetwork()), { today });
@@ -48,7 +47,26 @@ describe('TransitMapUtils', () => {
     });
   });
 
-  describe('playbackSeconds', () => {
+  describe('playSecondsOf', () => {
+    /** Room kept round what the camera frames. */
+    const PADDING = { top: 60, right: 60, bottom: 60, left: 60 };
+
+    /**
+     * How the tiny network's play is seen: flat, its camera free, at 1920 × 1080, opening on the network whole.
+     *
+     * @param seen - What is seen otherwise.
+     * @returns How it is seen.
+     */
+    const seenAs = (seen: Partial<PlaySeen> = {}): PlaySeen => ({
+      viewMode: '2d',
+      camera: 'free',
+      drift: false,
+      padding: PADDING,
+      size: { width: 1920, height: 1080 },
+      opening: { bounds: asBuilt().extent, padding: PADDING },
+      ...seen,
+    });
+
     /**
      * How long a network's changes take at 1×, the camera free: each its beat, its drawing and its hold.
      *
@@ -69,53 +87,48 @@ describe('TransitMapUtils', () => {
       const facts = asBuilt();
       const years = (facts.playheads.end().time - facts.playheads.start().time) / YEAR_MS;
       const changes = changesSeconds(facts, '2d');
-      // The last tick counts whole: none before it loses any of its time to a change's start or end.
-      const seconds = playbackSeconds(facts, { viewMode: '2d', camera: 'free' });
+      const seconds = playSecondsOf(facts, seenAs());
       expect(seconds).toBeGreaterThanOrEqual(changes + years / FAST_YEARS_PER_SECOND);
-      expect(seconds).toBeLessThan(changes + years / SLOW_YEARS_PER_SECOND + MAX_FRAME_SECONDS);
+      expect(seconds).toBeLessThan(changes + years / SLOW_YEARS_PER_SECOND);
     });
 
     test('lasts longer in 3D, where a stretch grows more slowly', () => {
-      expect(playbackSeconds(asBuilt(), { viewMode: '3d', camera: 'free' }) - playbackSeconds(asBuilt(), { viewMode: '2d', camera: 'free' })).toBeCloseTo(
+      expect(playSecondsOf(asBuilt(), seenAs({ viewMode: '3d' })) - playSecondsOf(asBuilt(), seenAs())).toBeCloseTo(
         changesSeconds(asBuilt(), '3d') - changesSeconds(asBuilt(), '2d'),
-        0,
+        6,
       );
     });
 
-    /**
-     * The network's changes as seen, each with whether a camera following it in 3D rides along it.
-     *
-     * @param view - How it is seen.
-     * @returns Each change's animation.
-     */
-    const animationsOf = (view: ViewMode) => {
+    test("following, each change waits for the camera's move to it, a second where a free camera waits a beat; one it frames already, a beat", () => {
       const facts = asBuilt();
-      return facts.changes().map(({ index }) => {
-        const change = facts.changeOnMap(index);
-        return new StepAnimation(change, stepTimingOf(change, view), facts);
-      });
-    };
-
-    test("following, each change waits for the camera to get there: flat, a framing at least the camera's beat", () => {
-      const facts = asBuilt();
-      const framed = animationsOf('2d').filter(animation => animation.cameraPoints().length > 0).length;
-      const waited = playbackSeconds(facts, { viewMode: '2d', camera: 'follow' }) - playbackSeconds(facts, { viewMode: '2d', camera: 'free' });
-      // Each count's last tick counts whole, and no other.
-      expect(Math.abs(waited - framed * (CAMERA_PRE_SECONDS - FREE_CAMERA_PRE_SECONDS))).toBeLessThan(MAX_FRAME_SECONDS);
+      const framed = facts.changes().filter(({ index }) => boundsOf(framingOf(facts.changeOnMap(index), facts).points) !== null).length;
+      const moves = (playSecondsOf(facts, seenAs({ camera: 'follow' })) - playSecondsOf(facts, seenAs())) / (CAMERA_PRE_SECONDS - FREE_CAMERA_PRE_SECONDS);
+      expect(moves).toBeCloseTo(Math.round(moves), 6);
+      expect(Math.round(moves)).toBeGreaterThan(0);
+      // Blue's spell away and its return frame the same stretch: the camera is there already for the return.
+      expect(Math.round(moves)).toBeLessThan(framed);
     });
 
-    test('in 3D, a stretch ridden waits for the flight to where it starts, the longest from nowhere, and the others a framing', () => {
+    test('in 3D, a stretch ridden waits for the flight down to where it starts, from wherever the play opens: the farther the longer, from the whole world without a box to open on', () => {
       const facts = asBuilt();
-      const animations = animationsOf('3d');
-      const ridden = animations.filter(animation => animation.timing.ridden).length;
-      const framed = animations.filter(animation => !animation.timing.ridden && animation.cameraPoints().length > 0).length;
-      const beat = CAMERA_PRE_SECONDS - FREE_CAMERA_PRE_SECONDS;
-      const longest = CHASE_FLIGHT_MAX_MS / 1000 - FREE_CAMERA_PRE_SECONDS;
-      const waited = playbackSeconds(facts, { viewMode: '3d', camera: 'follow' }) - playbackSeconds(facts, { viewMode: '3d', camera: 'free' });
-      expect(ridden).toBeGreaterThan(1);
-      // Each count's last tick counts whole, and no other.
-      expect(waited).toBeGreaterThan(longest + (ridden - 1 + framed) * beat - MAX_FRAME_SECONDS);
-      expect(waited).toBeLessThan(ridden * longest + framed * beat + MAX_FRAME_SECONDS);
+      const following = { viewMode: '3d', camera: 'follow' } as const;
+      const near = playSecondsOf(facts, seenAs(following));
+      const far = playSecondsOf(
+        facts,
+        seenAs({
+          ...following,
+          opening: {
+            bounds: [
+              [0.6, 51.5],
+              [0.7, 51.6],
+            ],
+            padding: PADDING,
+          },
+        }),
+      );
+      // The first flight, from tens of km away, takes the longest a flight takes, where from the network it takes a framing's.
+      expect(far - near).toBeCloseTo(CHASE_FLIGHT_MAX_MS / 1000 - CAMERA_PRE_SECONDS, 6);
+      expect(playSecondsOf(facts, seenAs({ ...following, opening: { bounds: null, padding: PADDING } }))).toBeCloseTo(far, 6);
     });
   });
 });

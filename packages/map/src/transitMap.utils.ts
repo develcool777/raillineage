@@ -1,14 +1,11 @@
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { Playhead } from '@raillineage/engine/facts.types';
-import type { LngLat } from '@raillineage/utils/geometry.types';
-import { boundsOf, distanceKm } from '@raillineage/utils/geometry.utils';
-import { CAMERA_PRE_SECONDS } from './planning/schedule.constants';
-import { chaseFlightMsOf, framingMsOf, overviewStationsOf, ridesAlong } from './playback/camera.utils';
+import { CameraPlan } from './planning/camera.service';
+import type { CameraPose, CameraSetup } from './planning/camera.types';
+import { fitOf } from './planning/mercator.utils';
 import { Player } from './playback/player.service';
-import { leadInSeconds } from './playback/player.utils';
-import type { StepAnimation } from './steps/animation.service';
-import { MAX_FRAME_SECONDS } from './transitMap.constants';
-import type { MapProps, TimeState } from './transitMap.types';
+import { NO_COVER, WORLD_VIEW } from './transitMap.constants';
+import type { MapProps, PlaySeen, TimeState } from './transitMap.types';
 
 /**
  * Where a network's map stands as it is given the network.
@@ -52,61 +49,30 @@ export const arrivalTimeOf = (facts: NetworkFacts, arrival: MapProps['arrival'])
 };
 
 /**
- * Where a camera following playback goes for a change, and how long it takes to get there, ms at 1×, as
- * `CameraDirector.focusStep` moves it: none for a free camera or a change with nothing to frame; in 3D,
- * following, a stretch ridden, its flight from where the camera is to where the stretch starts
- * (`chaseFlightMsOf`), the longest for a camera not yet anywhere, and then on along it to its end; any
- * other, a framing (`framingMsOf`), to the middle of what it frames. A camera that already frames a
- * change stays, which only the map's view can tell: every framing here moves, the longest it can take.
- *
- * @param seen - How the map is seen, and how its camera follows playback.
- * @param animation - The change's animation, as it starts.
- * @param onMap - Where each station already on the map is, which `overview` frames with the change.
- * @param from - Where the camera looks from; `null` for not yet anywhere.
- * @returns How long the move takes, and where the camera is once the change is drawn.
- */
-const moveToChangeOf = (
-  seen: Pick<MapProps, 'viewMode' | 'camera'>,
-  animation: StepAnimation,
-  onMap: LngLat[],
-  from: LngLat | null,
-): { ms: number; to: LngLat | null } => {
-  const leastMs = CAMERA_PRE_SECONDS * 1000;
-  const bounds = seen.camera === 'free' ? null : boundsOf([...animation.cameraPoints(), ...(seen.camera === 'overview' ? onMap : [])]);
-  if (!bounds) return { ms: 0, to: from };
-  const [[west, south], [east, north]] = bounds;
-  const middle: LngLat = [(west + east) / 2, (south + north) / 2];
-  if (!ridesAlong(seen, animation.timing)) return { ms: framingMsOf(leastMs), to: middle };
-  const start = animation.startPoint() ?? middle;
-  return { ms: chaseFlightMsOf(from ? distanceKm(from, start) : Infinity, 1, leastMs), to: animation.endPoint() ?? start };
-};
-
-/**
- * How long a map takes to play a network through, from its history's start to where it ends, at 1×,
- * seen as asked: the map's own player (`Player`), ticked as the map ticks, each change waiting for its
- * camera's move to it (`leadInSeconds`), a free camera's a beat, a following one's its flight there
- * (`moveToChangeOf`). Its speed scales all of it but the shortest moves (`MIN_MOVE_MS`, at any speed), so
- * an app that plays a history in a length of its own, at up to 1/0.7×, plays it at this over that length.
+ * How long a play of a network lasts, from its history's start to where it ends, seconds at 1×, seen as
+ * asked: the map's own player, each change waiting for its camera's move there, every move planned
+ * ahead by the map's own planner (`CameraPlan`) from where the camera opens, as a map playing it frame
+ * by frame plans them one by one. Its speed scales all of it but the shortest moves (`MIN_MOVE_MS`, at
+ * any speed), so an app that plays a history in a length of its own, at up to 1/0.7×, plays it at this
+ * over that length.
  *
  * @param facts - The network.
- * @param seen - How it is seen, a stretch growing at its view's pace, and how its camera follows playback.
+ * @param seen - How it is seen, in a frame of a size, from where its camera opens.
  * @returns The seconds.
  */
-export const playbackSeconds = (facts: NetworkFacts, seen: Pick<MapProps, 'viewMode' | 'camera'>): number => {
-  const player = new Player(facts, () => ({ speed: 1, viewMode: seen.viewMode }));
+export const playSecondsOf = (facts: NetworkFacts, seen: PlaySeen): number => {
+  const { size, opening, ...props } = seen;
+  const setup: CameraSetup = { ...props, speed: 1, frame: { ...size, cover: NO_COVER } };
+  const framed = opening.bounds && fitOf(opening.bounds, setup.frame, opening.padding, Infinity, 0);
+  const camera: CameraPose = { ...(framed ?? WORLD_VIEW), bearing: 0, pitch: 0 };
+  const plan = new CameraPlan(facts);
+  const player = new Player(
+    facts,
+    () => setup,
+    step => plan.shoot(step, step.start, camera, setup),
+  );
   player.play(facts.playheads.start());
-  let seconds = 0;
-  let camera: LngLat | null = null;
-  while (player.playing) {
-    const events = player.tick(MAX_FRAME_SECONDS);
-    const active = player.active;
-    if (active && events.some(event => event.type === 'stepStart')) {
-      const onMap = seen.camera === 'overview' ? [...overviewStationsOf(facts, player.cursor)].map(facts.coordinateOf) : [];
-      const move = moveToChangeOf(seen, active.animation, onMap, camera);
-      camera = move.to;
-      player.retimeLeadIn(leadInSeconds(move.ms, 1));
-    }
-    seconds += MAX_FRAME_SECONDS;
-  }
-  return seconds;
+  const from = player.seconds;
+  player.tick(Infinity);
+  return player.seconds - from;
 };

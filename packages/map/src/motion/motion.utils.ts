@@ -1,27 +1,10 @@
 import { channelsOf } from '@raillineage/utils/color.utils';
-import type { LngLat } from '@raillineage/utils/geometry.types';
-import { mercatorY } from '@raillineage/utils/geometry.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { atZoom } from '../layers/style.utils';
 import type { Palette } from '../layers/theme.types';
-import { MAP_TILE_PX, MAX_SIDE_STEPS, SEGMENT_CORNERS, SIDE_OVERLAP, STROKE_VERTEX_FLOATS } from './motion.constants';
+import { mercatorOf } from '../planning/mercator.utils';
+import { MAX_SIDE_STEPS, SEGMENT_CORNERS, SIDE_OVERLAP, STROKE_VERTEX_FLOATS } from './motion.constants';
 import type { MotionView, Mover, MoverStyle, Rgb, StrokePass, StrokeVertices, VertexRun } from './motion.types';
-
-/**
- * Where a point is in MapLibre's world: Web Mercator, the whole world 0..1 across and down.
- *
- * @param point - The point.
- * @returns Its x and y.
- */
-export const mercatorOf = ([longitude, latitude]: LngLat): [number, number] => [(longitude + 180) / 360, 0.5 - mercatorY(latitude) / (2 * Math.PI)];
-
-/**
- * How many pixels the whole world is across at a zoom: the map's pixels there, Mercator units' worth one each.
- *
- * @param zoom - The zoom.
- * @returns Pixels.
- */
-export const worldPixelsAt = (zoom: number): number => MAP_TILE_PX * 2 ** zoom;
 
 /**
  * A colour as a shader takes it.

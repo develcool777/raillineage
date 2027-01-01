@@ -32,8 +32,8 @@ export type FakeMap = {
   paint: () => void;
   /** How many repaints were asked for. */
   repaints: () => number;
-  /** Every `fitBounds`, `easeTo`, `flyTo` and `jumpTo` asked of the camera, in order. */
-  moves: { kind: 'fit' | 'ease' | 'fly' | 'jump'; target: unknown; options: Record<string, unknown> }[];
+  /** Every `fitBounds` and `jumpTo` asked of the camera, in order. */
+  moves: { kind: 'fit' | 'jump'; target: unknown; options: Record<string, unknown> }[];
   /** The camera: where it looks, how close, the container's size and the panels over it (its padding), pixels. Set it to place the camera. */
   view: {
     center: [number, number];
@@ -43,6 +43,8 @@ export type FakeMap = {
     cover: { top: number; right: number; bottom: number; left: number };
     /** The way it faces, degrees clockwise from north: as `jumpTo` last turned it. */
     bearing: number;
+    /** How far it is tilted from looking straight down, degrees: as `jumpTo` last tilted it. */
+    pitch: number;
     /** Whether the camera is moving, as `isMoving` answers. */
     moving: boolean;
     /** Whether every tile in view has loaded, as `areTilesLoaded` answers. */
@@ -54,7 +56,7 @@ export type FakeMap = {
   canvas: { style: Record<string, string>; toDataURL: (format?: string, quality?: number) => string };
   /** What `queryRenderedFeatures` answers. */
   rendered: { properties: Record<string, unknown> }[];
-  /** Fires a map event, as MapLibre would: `style.load`, `click`, `moveend`; a repaint fires `idle` once the tiles are in. */
+  /** Fires a map event, as MapLibre would: `style.load`, `click`, `moveend` (a hand's carries the hand's own event, `originalEvent`); a repaint fires `idle` once the tiles are in. */
   fire: (event: string, payload?: unknown) => void;
   /** Whether `remove` was called. */
   isRemoved: () => boolean;

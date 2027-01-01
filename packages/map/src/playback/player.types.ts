@@ -1,4 +1,5 @@
 import type { ChangeInfo } from '@raillineage/engine/facts.types';
+import type { PlannedStep } from '../planning/camera.types';
 import type { StepAnimation } from '../steps/animation.service';
 import type { MapProps } from '../transitMap.types';
 
@@ -16,6 +17,14 @@ export type ActivePlayback = {
   /** Seconds at 1× the camera gets before the change draws. */
   preSeconds: number;
 };
+
+/**
+ * Plans the camera's move to a change as the play gets to its start (`CameraPlan.shoot`).
+ *
+ * @param step - The change's step, as its schedule has it.
+ * @returns How long the change waits for the camera, seconds at 1× from its start.
+ */
+export type StepPlanner = (step: PlannedStep) => number;
 
 /** What happened as the player moved on: a change's step started or ended, or the play reached its end. */
 export type PlayerEvent = { type: 'stepStart' | 'stepEnd'; change: ChangeInfo } | { type: 'end' };

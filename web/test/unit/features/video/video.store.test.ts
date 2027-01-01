@@ -2,7 +2,7 @@ import { changeAt } from '@raillineage/core/testing/change';
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
 import { AROUND_TINY } from '@raillineage/engine/testing/boundaries';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { playbackSeconds } from '@raillineage/map/transitMap.utils';
+import { playSecondsOf } from '@raillineage/map/transitMap.utils';
 import type { Network } from '@raillineage/parser/network.types';
 import { asCity, lineId } from '@raillineage/parser/testing/ids';
 import { keysOf } from '@raillineage/utils/collection.utils';
@@ -16,7 +16,7 @@ import { instrumentOf, toneOf } from '~/features/video/sound/sound.utils';
 import { END_HOLD_MS, FINALE_RISE_MS, OPENING_REVEAL_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED, WHOLE_FIT_MS } from '~/features/video/video.constants';
 import { useVideoStore } from '~/features/video/video.store';
 import type { VideoSize } from '~/features/video/video.types';
-import { historySpeedOf } from '~/features/video/video.utils';
+import { historySpeedOf, playSeenOf } from '~/features/video/video.utils';
 import { NARRATION_GAPS, VOICE_ROUTE } from '~/features/video/voice/voice.constants';
 
 /** How long each scene that moves on by itself shows, ms. */
@@ -107,7 +107,9 @@ describe('VideoStore', () => {
     const { store, commands } = await readyIn({ width: 1080, height: 1920 }, network, keysOf(network.plans ?? {})[0] ?? null);
     expect(store.cut).toBe('short');
     expect(store.planFacts).toBeNull();
-    expect(store.mapProps?.speed).toBe(historySpeedOf('short', { speed: 2, viewMode: '3d' }, required(store.facts ?? undefined, 'the network')));
+    expect(store.mapProps?.speed).toBe(
+      historySpeedOf(store.script, { speed: 2, viewMode: '3d', size: { width: 1080, height: 1920 } }, required(store.facts ?? undefined, 'the network')),
+    );
     store.START();
     expect(commands.at(-1)).toEqual({ name: 'fitNetwork', args: [OPENING_REVEAL_MS] });
     store.TICK(TITLE_MS);
@@ -337,8 +339,13 @@ describe('VideoStore', () => {
       { atMs: planAt, music: MUSIC_LEVELS.plan },
     ]);
     // So short a plan, played at its own pace, would be over before the words are: it is slowed until they
-    // fit, as it plays, its camera flying to each change.
-    const playSeconds = playbackSeconds(required(store.planFacts ?? undefined, 'the plan laid'), { viewMode: '3d', camera: 'follow' });
+    // fit, as it plays, its camera flying to each change from where the panels before it left it.
+    const networks = { built: store.facts, planned: store.planFacts };
+    const seen = required(
+      playSeenOf(store.script, store.beatIndex, networks, { viewMode: store.viewMode, size: store.size }) ?? undefined,
+      'how the plan is seen',
+    );
+    const playSeconds = playSecondsOf(required(store.planFacts ?? undefined, 'the plan laid'), seen);
     expect(playSeconds / (2 * VIDEO_PLAN_PACE)).toBeLessThan(store.narration.seconds);
     expect(playSeconds / (store.mapProps?.speed ?? 0)).toBeCloseTo(store.narration.seconds);
     vi.unstubAllGlobals();

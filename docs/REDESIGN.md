@@ -511,8 +511,15 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     lost where a phase ends mid-frame; a step starts as the clock leaves its date, so `skip` goes on to the next
     change as it starts to draw (`Schedule.skipFrom`), told as it starts, which the map frames and names, then past
     it; the lead-ins stay the camera's until 19, each its move from when it sets off. **Done.**
-19. The camera plan, from a pure Mercator fit; each frame's camera set from it; the explorer plans move by move; the
-    schedule's length includes every move, and `playbackSeconds` and `moveToChangeOf` go.
+19. The camera plan, from a pure Mercator fit (`CameraPlan`, in `planning/`: each change's move a function of the play's
+    time, MapLibre's fit, `fitOf`, its flight and its ease, `flightOf`, `easeOf`, worked out without a map, the 3D ride
+    along a stretch, `ride.utils`, on the very front the step draws, one answer, `frontKmAt`, the timing saying which
+    way it runs, `StepTiming.retracts`, and the drift, from t); each frame's camera set from it at once (`jumpTo`), a
+    command's move and a turn of the view on the frames' clock, a hand, a command or a jump in time letting the plan
+    go; the explorer plans move by move, each change as the player gets to its start, from wherever the camera is then
+    (the player's `StepPlanner`, `CameraDirector.plannerOf`), the plan among the network's parts; the schedule's
+    length includes every move (`playSecondsOf`: a video's every move planned ahead, from where the beat before left
+    the camera), and `playbackSeconds` and `moveToChangeOf` go. **Done.**
 20. Everything else from t: station pop-ins and pulses, the coverage's spread, the buildings, the captions' life.
 21. The map draws the time it is given: the clock moves to `core`; seeking is exact; ARCHITECTURE.md's "time is the
     map's" becomes "the app's"; the explorer's time bar takes where it stands as the playheads name a moment
