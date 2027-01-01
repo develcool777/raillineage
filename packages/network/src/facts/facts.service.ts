@@ -1,7 +1,7 @@
-import type { CityBoundary } from '@raillineage/schema/boundary.types';
-import { isLineIn, isPlanIn, isStationIn } from '@raillineage/schema/ids.utils';
-import type { LineId, Network, PlanId, StationId } from '@raillineage/schema/network.types';
-import { buildPlan } from '@raillineage/schema/plan.utils';
+import type { CityBoundary } from '@raillineage/parser/boundary.types';
+import { isLineIn, isPlanIn, isStationIn } from '@raillineage/parser/ids.utils';
+import type { LineId, Network, PlanId, StationId } from '@raillineage/parser/network.types';
+import { buildPlan } from '@raillineage/parser/plan.utils';
 import { entriesOf, keysOf } from '@raillineage/utils/collection.utils';
 import { todayTimestamp, yearOf } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';

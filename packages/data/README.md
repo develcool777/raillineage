@@ -50,7 +50,7 @@ committed, as the networks are; a test fails while a city has none.
 
 `cities/<country>/<city>/<city>.json` is the city's source of truth: one line per station and per
 segment of track, each segment listing its lines and the day each opened (and closed) there. Fix a
-date by editing it, keeping that layout; a test fails while the schema refuses the file.
+date by editing it, keeping that layout; a test fails while the parser refuses the file.
 Track and stations come from OpenStreetMap.
 
 - `transfers`: pairs of stations, each its own stop with its own name, that passengers change
@@ -76,7 +76,7 @@ Track and stations come from OpenStreetMap.
   `pnpm data:boundary <city> <relation>`, the relation's number from its page on openstreetmap.org.
 - `infill` and `closed`: a station opening on a line already running through it, or a line no
   longer calling there, by line. Dated while the line runs there; an `infill` after the line has
-  left says it never called there. The schema refuses any other date.
+  left says it never called there. The parser refuses any other date.
 
 A new city is a new network in the same format, in `cities/<country>/<city>/` (its `meta.country` as a
 slug: `United Kingdom`, `united-kingdom`), then `pnpm data:summaries` to add it to the site's list,

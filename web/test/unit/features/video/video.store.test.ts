@@ -1,9 +1,9 @@
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/network/coverage.constants';
 import { AROUND_TINY } from '@raillineage/network/testing/boundaries';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import type { Network } from '@raillineage/parser/network.types';
+import { lineId } from '@raillineage/parser/testing/ids';
 import { playbackSeconds } from '@raillineage/renderer/transitMap.utils';
-import type { Network } from '@raillineage/schema/network.types';
-import { lineId } from '@raillineage/schema/testing/ids';
 import { keysOf } from '@raillineage/utils/collection.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { createPinia, setActivePinia } from 'pinia';

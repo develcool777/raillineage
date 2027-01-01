@@ -1,4 +1,4 @@
-import type { Suspension } from '@raillineage/schema/network.types';
+import type { Suspension } from '@raillineage/parser/network.types';
 import { pushTo } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
@@ -7,7 +7,7 @@ import type { NetworkIndex } from './index.service';
 import type { Timeline } from './timeline.service';
 import { connectedStretches } from './timeline.utils.ts';
 
-// How a line leaves a segment, at a cursor: for a spell (`suspended` in the schema), to come back, or
+// How a line leaves a segment, at a cursor: for a spell (`suspended` in the format), to come back, or
 // for good. The one place it is worked out, for the map to draw it and the facts at a moment to list it.
 
 /**

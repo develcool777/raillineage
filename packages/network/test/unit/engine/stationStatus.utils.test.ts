@@ -1,5 +1,5 @@
-import type { Network, SegmentLine } from '@raillineage/schema/network.types';
-import { lineId, stationId } from '@raillineage/schema/testing/ids';
+import type { Network, SegmentLine } from '@raillineage/parser/network.types';
+import { lineId, stationId } from '@raillineage/parser/testing/ids';
 import { fromEntriesOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';

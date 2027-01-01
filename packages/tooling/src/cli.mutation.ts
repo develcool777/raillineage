@@ -4,10 +4,10 @@
 //
 //   pnpm test-mutation                                   # the folders it can run, with each one's last score
 //   pnpm test-mutation packages/renderer/src/route       # against packages/renderer/test/unit/route
-//   pnpm test-mutation packages/schema                   # a whole package
-//   pnpm test-mutation packages/schema/src/plan packages/schema/src/core   # both, against both folders' tests
-//   pnpm test-mutation packages/schema --fresh           # reuse nothing from the last run
-//   pnpm test-mutation packages/schema --disable-bail    # every test against every mutant
+//   pnpm test-mutation packages/parser                   # a whole package
+//   pnpm test-mutation packages/parser/src/plan packages/parser/src/validation   # both, against both folders' tests
+//   pnpm test-mutation packages/parser --fresh           # reuse nothing from the last run
+//   pnpm test-mutation packages/parser --disable-bail    # every test against every mutant
 //   pnpm test-mutation packages/renderer --concurrency=8 # more test runners
 //
 // The report: test-reports/mutation/<folder with - for />/index.html. A rerun retests only what changed

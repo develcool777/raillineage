@@ -59,7 +59,7 @@
 
 <script setup lang="ts">
   import { PREVIEW_SIZE, PREVIEW_THEMES } from '@raillineage/data/preview.constants';
-  import type { CityIndexEntry } from '@raillineage/schema/cityIndex.types';
+  import type { CityIndexEntry } from '@raillineage/parser/cityIndex.types';
   import { computed } from 'vue';
   import { useHead } from '#imports';
   import { cityNameOf, overviewPathOf, previewUrlOf } from '~/utils/city.utils';

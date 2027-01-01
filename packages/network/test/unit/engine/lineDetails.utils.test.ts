@@ -1,5 +1,5 @@
-import type { Network, StationId } from '@raillineage/schema/network.types';
-import { lineId, stationId } from '@raillineage/schema/testing/ids';
+import type { Network, StationId } from '@raillineage/parser/network.types';
+import { lineId, stationId } from '@raillineage/parser/testing/ids';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';
 import { NetworkIndex } from '../../../src/engine/index.service';

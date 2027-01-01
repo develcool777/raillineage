@@ -1,6 +1,6 @@
-import type { CityBoundary } from '@raillineage/schema/boundary.types';
-import type { CityIndexEntry } from '@raillineage/schema/cityIndex.types';
-import { servedBoundary } from '@raillineage/schema/served.utils';
+import type { CityBoundary } from '@raillineage/parser/boundary.types';
+import type { CityIndexEntry } from '@raillineage/parser/cityIndex.types';
+import { servedBoundary } from '@raillineage/parser/served.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { slugOf } from '@raillineage/utils/text.utils';
 import { CITIES, CITY_SUMMARIES } from '~/constants/city.constants';

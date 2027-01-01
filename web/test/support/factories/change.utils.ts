@@ -1,4 +1,4 @@
-import { lineId } from '@raillineage/schema/testing/ids';
+import { lineId } from '@raillineage/parser/testing/ids';
 import type { NamedChange } from '~/utils/changes.types';
 
 /**

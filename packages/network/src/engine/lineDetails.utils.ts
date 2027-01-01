@@ -1,4 +1,4 @@
-import type { LineId, LoopWay, StationId } from '@raillineage/schema/network.types';
+import type { LineId, LoopWay, StationId } from '@raillineage/parser/network.types';
 import { pushTo } from '@raillineage/utils/collection.utils';
 import { required } from '@raillineage/utils/required.utils';
 import type { LineDirection, StopToward } from '../facts/facts.types';

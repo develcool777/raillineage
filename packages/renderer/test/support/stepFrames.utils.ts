@@ -1,4 +1,4 @@
-import type { Network } from '@raillineage/schema/network.types';
+import type { Network } from '@raillineage/parser/network.types';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { buildNetworkSnapshot } from '../../src/layers/snapshot.utils';
 import { emptyDrawing } from '../../src/steps/animation.utils';

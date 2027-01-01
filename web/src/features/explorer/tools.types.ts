@@ -1,5 +1,5 @@
 import type { RouteInfo } from '@raillineage/network/facts.types';
-import type { StationId } from '@raillineage/schema/network.types';
+import type { StationId } from '@raillineage/parser/network.types';
 import type { NamedStation } from '~/utils/stationNames.types';
 
 /** What the map draws over the network for the panel's section: a route, a reach, or the city's coverage. */

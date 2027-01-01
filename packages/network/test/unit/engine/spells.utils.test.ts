@@ -1,4 +1,4 @@
-import { lineId } from '@raillineage/schema/testing/ids';
+import { lineId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';

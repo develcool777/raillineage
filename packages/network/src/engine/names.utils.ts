@@ -1,4 +1,4 @@
-import type { Station } from '@raillineage/schema/network.types';
+import type { Station } from '@raillineage/parser/network.types';
 import { entriesOf } from '@raillineage/utils/collection.utils';
 import type { NameLead, Names } from '../facts/facts.types';
 

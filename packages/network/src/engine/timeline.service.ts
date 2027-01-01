@@ -1,4 +1,4 @@
-import type { LineId, StationId } from '@raillineage/schema/network.types';
+import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { entriesOf, keysOf, pushTo } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';

@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "@raillineage/utils": "workspace:*",
-    "@raillineage/schema": "workspace:*"
+    "@raillineage/parser": "workspace:*"
   },
   "devDependencies": {
     "vitest": "^5.1.2"

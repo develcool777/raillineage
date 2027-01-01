@@ -1,6 +1,6 @@
 import type { LineColor, Names, NetworkGrowth, NetworkStats, PlanInfo } from '@raillineage/network/facts.types';
-import type { LineId, StationId } from '@raillineage/schema/network.types';
-import type { CityStory } from '@raillineage/schema/story.types';
+import type { LineId, StationId } from '@raillineage/parser/network.types';
+import type { CityStory } from '@raillineage/parser/story.types';
 import type { NamedChange, ChangeGroup } from '~/utils/changes.types';
 import type { NamedStation } from '~/utils/stationNames.types';
 

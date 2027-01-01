@@ -45,7 +45,7 @@ export const planId = (id: string): PlanId => id as PlanId;
 
 /**
  * A network a test writes, as its file would be, trusted as read: its ids are what it names them,
- * unchecked, so a test can make one the schema would refuse.
+ * unchecked, so a test can make one the parser would refuse.
  *
  * @param written - The network.
  * @returns It, its ids typed.

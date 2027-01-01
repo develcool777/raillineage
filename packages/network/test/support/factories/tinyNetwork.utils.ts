@@ -1,6 +1,6 @@
-import type { Network } from '@raillineage/schema/network.types';
-import { asNetwork, lineId } from '@raillineage/schema/testing/ids';
-import type { WrittenSegment, WrittenStation } from '@raillineage/schema/testing/ids';
+import type { Network } from '@raillineage/parser/network.types';
+import { asNetwork, lineId } from '@raillineage/parser/testing/ids';
+import type { WrittenSegment, WrittenStation } from '@raillineage/parser/testing/ids';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 
 /** About 1 km of longitude at 51.5° north, the test line's latitude. */

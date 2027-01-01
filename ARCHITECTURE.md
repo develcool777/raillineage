@@ -12,18 +12,18 @@ moves what it settles into this file; until a step lands, this file describes th
 | Package    | Job                                                                           | Depends on                                  |
 | ---------- | ----------------------------------------------------------------------------- | ------------------------------------------- |
 | `utils`    | **Helpers about nothing in rail**: dates, geometry, `required`, lists         | —                                           |
-| `schema`   | **The format**: a network's types, and the validation that enforces them      | utils                                       |
-| `network`  | **The facts**: the network through time, and every number and answer about it | utils, schema                               |
-| `renderer` | **Drawing**: a network on a map, and playing its history                      | utils, network, schema, MapLibre            |
-| `data`     | **Storage**: every city's files, and the commands that keep them              | utils, schema, network, renderer (pictures) |
+| `parser`   | **The format**: a network's types, and the validation that enforces them      | utils                                       |
+| `network`  | **The facts**: the network through time, and every number and answer about it | utils, parser                               |
+| `renderer` | **Drawing**: a network on a map, and playing its history                      | utils, network, parser, MapLibre            |
+| `data`     | **Storage**: every city's files, and the commands that keep them              | utils, parser, network, renderer (pictures) |
 | `web`      | **The app**: what is open, the layout, how numbers and dates are written      | all of them                                 |
-| `video`    | **Videos of the app**: a page of it recorded frame by frame, as an MP4        | utils, schema, data (a thumbnail's framing) |
+| `video`    | **Videos of the app**: a page of it recorded frame by frame, as an MP4        | utils, parser, data (a thumbnail's framing) |
 | `tooling`  | **The repo's own tools**: `pnpm test-mutation`, the house's typed lint rules  | — (ESLint and Stryker read it)              |
 
 - **A fact is asked of `network`, never worked out where it is needed.** A count, a length, a
   station's neighbours, a route, a caption, what a plan adds: `web` and `data` ask `network`. What
   stays in `web` is presentation: formatting, grouping a list A to Z, the search.
-- **`schema` is the format and nothing else.** Building a plan stays in it: its validation builds every
+- **`parser` holds the format and nothing else.** Building a plan stays in it: its validation builds every
   plan to check it fits, so `network` cannot hold it without a cycle.
 - **`renderer` draws and plays, and knows nothing it can ask `network`.**
 - **`video` records, and knows nothing of what it records.** It takes a page of the app by its address,
@@ -38,7 +38,7 @@ moves what it settles into this file; until a step lands, this file describes th
 - **A video's thumbnail is `video`'s too, and the one thing it knows of a city is its track's extent.**
   `pnpm video:thumbnail` photographs the explorer, map only, bare and tinted, with the whole network
   fitted to one side of the picture and its words on the other: the explorer frames a network for its own panels, so `video` reads
-  the city's network from `data` (with a plan built by `schema`) to frame it, and nothing more.
+  the city's network from `data` (with a plan built by `parser`) to frame it, and nothing more.
 - **A helper used in two packages lives once, in `utils`, the bottom of the stack.** Never a copy: a
   date, a distance, a bounding box, `clamp`, `pushTo`, `required`, and the coordinate and date types.
   Within one package, one helper too: the app's counts and numbers are `web/src/utils/format.utils.ts`.
@@ -90,14 +90,14 @@ facts.coverage(boundary).gain(since, cursor, metres); // the first cursor's cell
 facts.coverage(boundary).stationsHeld(); // the share of its stations the outline holds
 ```
 
-An id is its kind's: a `StationId`, a `LineId`, a `NetworkId`, a `PlanId` (`schema`'s format), each a
+An id is its kind's: a `StationId`, a `LineId`, a `NetworkId`, a `PlanId` (`parser`'s format), each a
 string no other string is, so a line's id given where a station's goes does not compile. A string
 becomes one only where it is checked: `parseNetwork` reading a city's file, `findStation`/`findLine`
 and `planToOpen` taking an address's (`isStationIn`, `isLineIn`, `isPlanIn` beneath them). Every answer
 gives ids already typed, and every question takes them; a test names its own (`stationId('a')`,
-`@raillineage/schema/testing/ids`). A city's file is checked where it is kept: `data`'s tests read every
-one through `parseNetwork`, `parseBoundary` and `parseStory`, so CI refuses what the schema does. The browser takes
-what we serve at one named door, `servedNetwork`, `servedBoundary` and `servedStory` (`@raillineage/schema/served.utils`),
+`@raillineage/parser/testing/ids`). A city's file is checked where it is kept: `data`'s tests read every
+one through `parseNetwork`, `parseBoundary` and `parseStory`, so CI refuses what the parser does. The browser takes
+what we serve at one named door, `servedNetwork`, `servedBoundary` and `servedStory` (`@raillineage/parser/served.utils`),
 validated in CI, trusted here, as parsing the largest city again would take a visitor 110 to 160 ms and
 Zod's 97 KB (gzipped).
 

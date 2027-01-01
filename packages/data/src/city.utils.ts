@@ -1,5 +1,5 @@
-import { parseNetwork } from '@raillineage/schema/network.schema';
-import type { Network } from '@raillineage/schema/network.types';
+import { parseNetwork } from '@raillineage/parser/network.schema';
+import type { Network } from '@raillineage/parser/network.types';
 import { globSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { City } from './city.types.ts';
@@ -34,10 +34,10 @@ export const cities = (): City[] =>
 export const citiesNamed = (id: string | undefined): City[] => cities().filter(city => id === undefined || city.id === id);
 
 /**
- * A city's network, read and checked against the schema.
+ * A city's network, read and checked by the parser.
  *
  * @param city - The city.
  * @returns Its network.
- * @throws Zod's error, if the file breaks the schema.
+ * @throws Zod's error, if the parser refuses the file.
  */
 export const readNetwork = (city: City): Network => parseNetwork(JSON.parse(readFileSync(city.networkPath, 'utf8')));

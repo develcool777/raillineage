@@ -1,4 +1,4 @@
-import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
+import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';

@@ -1,5 +1,5 @@
-import type { Line, LineId, Network, Segment, SegmentLine, Station, StationId } from '@raillineage/schema/network.types';
-import type { BuiltSection } from '@raillineage/schema/plan.types';
+import type { Line, LineId, Network, Segment, SegmentLine, Station, StationId } from '@raillineage/parser/network.types';
+import type { BuiltSection } from '@raillineage/parser/plan.types';
 import { entriesOf, keysOf, pushTo } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';

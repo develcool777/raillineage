@@ -1,7 +1,7 @@
 import { engineOf } from '@raillineage/network/engine.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import { planId } from '@raillineage/schema/testing/ids';
+import { planId } from '@raillineage/parser/testing/ids';
 import { toTimestamp, YEAR_MS } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { CHASE_FLIGHT_MAX_MS } from '../../src/playback/camera.constants';

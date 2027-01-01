@@ -1,5 +1,5 @@
 import { expression, latest } from '@maplibre/maplibre-gl-style-spec';
-import { lineId, stationId } from '@raillineage/schema/testing/ids';
+import { lineId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import {
   CARD_IMAGE,

@@ -7,7 +7,7 @@ import { PlanBuilder } from './builder.service.ts';
 /**
  * Builds one of a network's plans on it, section by section.
  *
- * @param network - The network; its plan's ids must resolve (the schema checks).
+ * @param network - The network; its plan's ids must resolve (the parser checks).
  * @param planId - One of its plans; an unknown one builds nothing.
  * @returns The network as the plan needs it, and what each section opens.
  */

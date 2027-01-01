@@ -1,7 +1,7 @@
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { NameLead } from '@raillineage/network/facts.types';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import { stationId } from '@raillineage/schema/testing/ids';
+import { stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { changeAt } from '@test/support/factories/change.utils';
 import type { NamedChange } from '~/utils/changes.types';

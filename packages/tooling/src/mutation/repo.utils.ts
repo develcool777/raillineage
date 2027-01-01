@@ -19,7 +19,7 @@ export const readScores = (root: string): ScoreHistory => {
  * Adds a finished run to the scores file, after the target's earlier ones.
  *
  * @param root - The repo root.
- * @param target - The target, as the command line named it: `packages/schema/src packages/renderer/src/core`.
+ * @param target - The target, as the command line named it: `packages/parser/src packages/renderer/src/core`.
  * @param entry - The run.
  */
 export const recordScore = (root: string, target: string, entry: ScoreEntry): void => {

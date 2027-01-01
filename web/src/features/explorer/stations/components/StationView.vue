@@ -49,7 +49,7 @@
 
 <script setup lang="ts">
   import type { LineDirection, StationInfo } from '@raillineage/network/facts.types';
-  import type { LineId, StationId } from '@raillineage/schema/network.types';
+  import type { LineId, StationId } from '@raillineage/parser/network.types';
   import { toTimestamp, yearOf } from '@raillineage/utils/date.utils';
   import { stripAround } from '~/features/explorer/stations/station.utils';
   import { lineColor } from '~/utils/format.utils';

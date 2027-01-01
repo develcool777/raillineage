@@ -1,6 +1,6 @@
 import { NetworkFacts } from '@raillineage/network/facts.service';
-import { parseBoundary } from '@raillineage/schema/boundary.schema';
-import type { CityBoundary } from '@raillineage/schema/boundary.types';
+import { parseBoundary } from '@raillineage/parser/boundary.schema';
+import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { City, Report } from '../city.types.ts';
@@ -88,13 +88,13 @@ export const boundaryArgsOf = (args: string[]): BoundaryArgs => {
 };
 
 /**
- * Fetches one city's outline from Nominatim and writes it to its `boundaryPath`, if the schema takes it
+ * Fetches one city's outline from Nominatim and writes it to its `boundaryPath`, if the parser takes it
  * and it is the city's.
  *
  * @param city - The city.
  * @param relationGiven - The relation to fetch it from; `null` for the one its outline names.
  * @param report - Says what became of it.
- * @throws {Error} If it is not written: no relation, Nominatim's answer, the schema, or an outline that is not the city's.
+ * @throws {Error} If it is not written: no relation, Nominatim's answer, the parser, or an outline that is not the city's.
  */
 export const fetchBoundary = async (city: City, relationGiven: number | null, report: Report): Promise<void> => {
   const kept: CityBoundary | null = existsSync(city.boundaryPath) ? parseBoundary(JSON.parse(readFileSync(city.boundaryPath, 'utf8'))) : null;
@@ -119,7 +119,7 @@ export const fetchBoundary = async (city: City, relationGiven: number | null, re
 
 /**
  * Fetches cities' outlines from OpenStreetMap through Nominatim, simplified, and writes each beside its
- * city's network: only one the schema takes and that holds most of the city's stations, so a wrong
+ * city's network: only one the parser takes and that holds most of the city's stations, so a wrong
  * relation changes nothing. A city that fails is said and passed over; the rest are fetched.
  *
  * @param cityId - The city's id; none for every city.

@@ -1,4 +1,4 @@
-import type { Line, LineId, SegmentLine, Station, Suspension } from '@raillineage/schema/network.types';
+import type { Line, LineId, SegmentLine, Station, Suspension } from '@raillineage/parser/network.types';
 import { entriesOf, fromEntriesOf } from '@raillineage/utils/collection.utils';
 import type { IsoDate } from '@raillineage/utils/date.types';
 import { toIsoDate, toTimestamp } from '@raillineage/utils/date.utils';

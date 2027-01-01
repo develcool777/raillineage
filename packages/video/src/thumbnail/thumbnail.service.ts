@@ -1,5 +1,5 @@
 import { citiesNamed, readNetwork } from '@raillineage/data/city.utils';
-import type { Network } from '@raillineage/schema/network.types';
+import type { Network } from '@raillineage/parser/network.types';
 import { required } from '@raillineage/utils/required.utils';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';

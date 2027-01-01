@@ -1,4 +1,4 @@
-import type { LineId } from '@raillineage/schema/network.types';
+import type { LineId } from '@raillineage/parser/network.types';
 import { firstDifference, pushTo } from '@raillineage/utils/collection.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';

@@ -1,8 +1,8 @@
 import { engineOf } from '@raillineage/network/engine.utils';
 import type { FactsAt } from '@raillineage/network/moment.service';
 import { namesLed } from '@raillineage/network/names.utils';
-import type { CityBoundary } from '@raillineage/schema/boundary.types';
-import type { StationId } from '@raillineage/schema/network.types';
+import type { CityBoundary } from '@raillineage/parser/boundary.types';
+import type { StationId } from '@raillineage/parser/network.types';
 import { boundsOf } from '@raillineage/utils/geometry.utils';
 import type { PointFeature, ReachStopProperties, RouteFeature } from '../layers/snapshot.types';
 import { toHundredth } from '../support/drawing.utils';

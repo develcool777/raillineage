@@ -35,7 +35,7 @@ export const checkedIds = createRule({
     schema: [],
     messages: {
       asserted:
-        "An id is given by a check, never asserted: `parseNetwork` for a city's file; `isStationIn`, `isLineIn`, `isPlanIn` (`facts.findStation`, `findLine`, `planToOpen`) for a string from outside; in a test, `stationId('a')` (`@raillineage/schema/testing/ids`).",
+        "An id is given by a check, never asserted: `parseNetwork` for a city's file; `isStationIn`, `isLineIn`, `isPlanIn` (`facts.findStation`, `findLine`, `planToOpen`) for a string from outside; in a test, `stationId('a')` (`@raillineage/parser/testing/ids`).",
     },
     defaultOptions: [],
   },
@@ -158,7 +158,7 @@ export const servedFiles = createRule({
     schema: [],
     messages: {
       asserted:
-        "A city's file is typed at its door: `parseNetwork`/`parseBoundary`/`parseStory` (`@raillineage/schema/*.schema`) where it is read to be checked, `servedNetwork`/`servedBoundary`/`servedStory` (`@raillineage/schema/served.utils`) where the browser reads what CI checked; in a test, `asNetwork` (`@raillineage/schema/testing/ids`).",
+        "A city's file is typed at its door: `parseNetwork`/`parseBoundary`/`parseStory` (`@raillineage/parser/*.schema`) where it is read to be checked, `servedNetwork`/`servedBoundary`/`servedStory` (`@raillineage/parser/served.utils`) where the browser reads what CI checked; in a test, `asNetwork` (`@raillineage/parser/testing/ids`).",
     },
     defaultOptions: [],
   },

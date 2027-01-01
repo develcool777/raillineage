@@ -1,5 +1,5 @@
-import type { Network } from '@raillineage/schema/network.types';
-import { lineId, networkId, planId, stationId } from '@raillineage/schema/testing/ids';
+import type { Network } from '@raillineage/parser/network.types';
+import { lineId, networkId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { tinyNetwork } from './tinyNetwork.utils';
 
 /**

@@ -1,4 +1,4 @@
-import type { Network } from '@raillineage/schema/network.types';
+import type { Network } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { Browser } from 'playwright-core';
 

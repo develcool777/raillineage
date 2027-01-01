@@ -28,7 +28,7 @@ pnpm code-quality:dead-code   # knip
 pnpm code-quality:duplication # jscpd: a copy within or between packages
 pnpm audit               # known advisories in the dependencies (exemptions in pnpm-workspace.yaml)
 pnpm --filter @raillineage/web test-e2e   # the built site in Chromium (Playwright; test-e2e-ui to watch)
-pnpm test-mutation packages/schema   # Stryker: which deliberate bugs the folder's tests miss (no folder: the list, with scores)
+pnpm test-mutation packages/parser   # Stryker: which deliberate bugs the folder's tests miss (no folder: the list, with scores)
 pnpm test-bench          # how long opening London, a route, coverage and a frame take, beside the last run
 
 pnpm data:summaries  # sum up every city into cities/cities.json, the landing page's list
@@ -64,7 +64,7 @@ A pnpm workspace of TypeScript packages; every package keeps its tests beside it
 raillineage/
 ├── packages/
 │   ├── utils/       helpers about nothing in rail, each written once: dates, geometry, lists, required
-│   ├── schema/      the Network format every city's network is in: format/ (its types), validation/ (the Zod
+│   ├── parser/      the Network format every city's network is in: format/ (its types), validation/ (the Zod
 │   │                shape and the checks between parts), plan/ (building a plan on a network)
 │   ├── network/     the facts: NetworkFacts, every answer about a network, its history and its plans
 │   ├── renderer/    the engine, TransitMap: draws a network on MapLibre and plays its history; no UI
@@ -80,7 +80,7 @@ raillineage/
 └── .github/         CI (checks on every pull request) and the Cloudflare deploy
 ````
 
-A city's network flows one way: `data` → `schema` validates it → `renderer` draws it → `web` puts
+A city's network flows one way: `data` → `parser` validates it → `renderer` draws it → `web` puts
 controls around it. The landing page reads only the small index; a city's page loads its own network.
 
 | What         | Used                                                                         |
@@ -92,7 +92,7 @@ controls around it. The landing page reads only the small index; a city's page l
 
 More: [ARCHITECTURE.md](ARCHITECTURE.md) (the parts and the contract between them),
 [docs/CONVENTIONS.md](docs/CONVENTIONS.md) (how the code is written), [docs/TESTING.md](docs/TESTING.md)
-and [docs/DATA.md](docs/DATA.md); and each package's README: [utils](packages/utils/_README.md) (the helpers), [schema](packages/schema/_README.md) (the format and its doors),
+and [docs/DATA.md](docs/DATA.md); and each package's README: [utils](packages/utils/_README.md) (the helpers), [parser](packages/parser/_README.md) (the format and its doors),
 [network](packages/network/_README.md) (the facts, steps and cursors),
 [renderer](packages/renderer/_README.md) (frames), [data](packages/data/README.md) (each city and its
 commands), [tooling](packages/tooling/_README.md) (the house's lint rules, mutation testing) and

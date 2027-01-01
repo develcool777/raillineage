@@ -1,4 +1,4 @@
-import type { CityIndexEntry } from '@raillineage/schema/cityIndex.types';
+import type { CityIndexEntry } from '@raillineage/parser/cityIndex.types';
 import { yearOf } from '@raillineage/utils/date.utils';
 import { PLAN_STATUSES } from '~/constants/plan.constants';
 import type { ExplorerUrlState } from '~/features/explorer/address/address.types';

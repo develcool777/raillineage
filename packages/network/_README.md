@@ -57,7 +57,7 @@ A rename step says only its station; the name it had is read at its own cursor a
 plays (`StationChange.formerAt`).
 
 **Plans.** `NetworkFacts.create(network, { plan })` builds one of the network's `plans` on it
-(`buildPlan` in `@raillineage/schema`). A plan is undated: the timeline puts its sections after every
+(`buildPlan` in `@raillineage/parser`). A plan is undated: the timeline puts its sections after every
 dated step, as `planned` steps at time `Infinity`, and the player plays them one by one once the
 clock reaches its end, the clock standing there. Their track is drawn dashed in its line's colour, growing too, a
 station only they reach is a ring, their `StepInfo.time` is `null`, and `TimeState.inPlan` is true
@@ -117,17 +117,17 @@ The `Timeline` turns the network into an ordered list of steps. A **cursor** `k`
 `0..k-1` have happened; explore mode sits on a cursor, playback moves it one step at a time and
 animates `steps[k]`. On one date the order is:
 
-1. **identity**: lines stop being drawn as another line (`aliases` in the schema): a branch becoming
+1. **identity**: lines stop being drawn as another line (`aliases` in the format): a branch becoming
    its own line, one line splitting into several.
 2. **open**: one step per line and per connected stretch, nearest the centre first. Three lines
    opening on the same day play one after another, not at once. Track back after a spell suspended
-   (`suspended` in the schema) is a **resume**, its own stretch after the day's openings: it knows
+   (`suspended` in the format) is a **resume**, its own stretch after the day's openings: it knows
    since when it was closed (`since`), and its caption says how long ("Back in service", "after 17 months").
 3. **infill**: a station opening on track already drawn. One that opened after a line had left its
    track for good was never a stop on that line: no step, and the line is not listed there. A station
-   back after a spell closed (`suspended` in the schema) is a **stationResume**, knowing `since` when.
+   back after a spell closed (`suspended` in the format) is a **stationResume**, knowing `since` when.
 4. **stationClose**: lines stop calling at a station for good but keep running through it (`closed`
-   in the schema); for a spell (`suspended`) it is a **stationSuspend**, knowing `until` when ("closes
+   in the format); for a spell (`suspended`) it is a **stationSuspend**, knowing `until` when ("closes
    until 1926", or for how long when brief, below). The dot fades unless another line still calls there. A line that reaches a station only
    after it closed on every line it served passes it by, as does one the station says `passes`
    (a fast line on the stopping line's track): never a stop, no step. It comes before the day's

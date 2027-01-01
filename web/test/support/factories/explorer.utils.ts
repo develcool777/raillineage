@@ -1,5 +1,5 @@
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import type { Network } from '@raillineage/schema/network.types';
+import type { Network } from '@raillineage/parser/network.types';
 import { createPinia, setActivePinia } from 'pinia';
 import type { ExplorerQuery } from '~/features/explorer/address/address.types';
 import { parseExplorerQuery } from '~/features/explorer/address/address.utils';

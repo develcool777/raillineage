@@ -1,11 +1,11 @@
 # Data
 
-The rules a city's files keep, which the schema and each city's test hold them to. Read it before
+The rules a city's files keep, which the parser and each city's test hold them to. Read it before
 editing a city's network, plans or outline. [CONVENTIONS.md](CONVENTIONS.md) holds the code's conventions.
 
 `packages/data/cities/<country>/<city>/<city>.json` is the city's network and its source of truth: edit
 it directly (a date, a station name), keeping its layout (one station or segment per line), never
-regenerate it. The tests read every city through the schema, so one it refuses fails them;
+regenerate it. The tests read every city through the parser, so one it refuses fails them;
 `pnpm data:summaries` rewrites `cities/cities.json`, the site's one list of cities (the app's `CITIES`
 is read from it), in its own order: a new city goes after the last of its country, and a city's
 folder is its `meta.country` as a slug. A test fails while it is out of date.
@@ -14,7 +14,7 @@ it is translated (a square, a street, a station, a bridge), the names of people 
 city writes them (`Hősök tere` is `Heroes' Square`, `Deák Ferenc tér` `Deák Ferenc Square`). Its name in
 the city's own language goes in `names`, by language code, shown beneath it, unless it is the same.
 A segment's track starts and ends on its stations' coordinates, within 15 m (`STATION_GAP_METRES` in
-`packages/schema/src/validation/checks.constants.ts`), or the schema refuses it: the line would miss the station's dot.
+`packages/parser/src/validation/checks.constants.ts`), or the parser refuses it: the line would miss the station's dot.
 Nor does track turn sharper than its trains can: measured over `CURVE_SPAN_METRES` either side of each
 point, a turn is held to its mode's tightest curve (`MIN_CURVE_RADIUS_METRES`: a metro's 50 m, a
 tram's 15 m), inside a segment and through a station, from one of a line's segments into another it
@@ -26,12 +26,12 @@ directions and go back the way they came, the station says so (`reverses`); nowh
 turn back through it. A plan's station on track already built sits on that track: the plan splits it there.
 A plan's new track runs where its `track` says, between two stations a section links (over a bridge,
 round a curve), as a segment's, one per line; where it says nothing, the plan curves it through its
-line's stations, on from the track the line already has. Either way the schema holds it as it holds
+line's stations, on from the track the line already has. Either way the parser holds it as it holds
 built track: its ends on its stations, no turn sharper than its trains can, inside it or through a station.
 A plan plays in its order, line by line: a line's sections go together and play as one, the line
 growing from an end, never from its middle one way and back, a branch after the way it leaves, built whole
 before the next, and its track unbroken, a section adding only stations on it before or after the
-sections laying it, never between (the schema refuses either).
+sections laying it, never between (the parser refuses either).
 A plan may say what a video says over it as it plays (`narration`, in English, sentence by sentence):
 the plan as a whole, who drew it up and how far it got, where its lines run and what for; the city's plan
 as it was planned, a concept's as we draw it, never the one for the other. The sentences are said one
@@ -48,7 +48,7 @@ the city's own word, each tried with `pnpm video:say "[Gocław](/ɡˈɔtswɑf/)"
 city says it. A name not given is read as English reads it.
 A station's `infill` on a line is dated once the line runs there (dated after the line has left, it
 says the line never called there); its `closed` while the line runs there; its `suspended`, spells it
-closed for a while and reopened, each while the line runs there and calls, in order. The schema refuses
+closed for a while and reopened, each while the line runs there and calls, in order. The parser refuses
 any other. A spell, a station's or a line's on a segment, is closed still while nobody has said when it
 is back: its `until` is left out, never guessed, and only the last may be; the map says it is closed,
 its caption that no return is announced. Dated once it is back. A plan plays its return first, as a
@@ -68,7 +68,7 @@ what it was drawn as and coming back as itself, with no step saying it changed. 
 draws what the facts have. A network beside the city's own (main-line suburban trains beside a
 metro) is `hidden` at first: in the city's data, with its history, but hidden until shown, so the
 city list counts the city's own. One older than the city gives its own `start`, where the timeline
-starts while one of its lines shows; the schema refuses a line opening before its timeline starts,
+starts while one of its lines shows; the parser refuses a line opening before its timeline starts,
 which would never play.
 
 Each city's test lists every date a line comes apart (`lineSplits` in `test/support/history.utils.ts`),
@@ -80,7 +80,7 @@ OpenStreetMap's administrative boundary, simplified): what the Coverage section 
 the city's limits, or the county a network spans (Greater Manchester, Tyne and Wear), never a wider
 region: a plan running out to the next towns stays outside. `pnpm data:boundary <city> [relation]`
 fetches it (`src/boundary/`): again from the relation its `source` names, or from the OpenStreetMap
-relation given, for a new city; it writes nothing the schema refuses or that holds half the city's
+relation given, for a new city; it writes nothing the parser refuses or that holds half the city's
 stations or fewer (its plans' where nothing is built). A test checks every city has one, in its
 layout, holding more than half its stations.
 

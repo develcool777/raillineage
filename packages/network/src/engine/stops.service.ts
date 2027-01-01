@@ -1,4 +1,4 @@
-import type { LineId, StationId } from '@raillineage/schema/network.types';
+import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { StopSteps } from './stops.types';
 
 /**

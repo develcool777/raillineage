@@ -1,8 +1,8 @@
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { CoverageInfo } from '@raillineage/network/facts.types';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import type { StationId } from '@raillineage/schema/network.types';
-import { stationId } from '@raillineage/schema/testing/ids';
+import type { StationId } from '@raillineage/parser/network.types';
+import { stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import type { RouteEnds } from '~/features/explorer/tools.types';
 import {

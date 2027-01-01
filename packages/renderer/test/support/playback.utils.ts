@@ -2,7 +2,7 @@ import { engineOf } from '@raillineage/network/engine.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { FactsAt } from '@raillineage/network/moment.service';
 import type { TrainService } from '@raillineage/network/trains.service';
-import type { Network } from '@raillineage/schema/network.types';
+import type { Network } from '@raillineage/parser/network.types';
 import type { NetworkSnapshot } from '../../src/layers/snapshot.types';
 import { buildNetworkSnapshot } from '../../src/layers/snapshot.utils';
 import type { RenderState } from '../../src/layers/style.types';

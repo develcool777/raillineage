@@ -39,7 +39,7 @@ Three rules hold throughout:
 
 ## 3. The inventory: every field the format holds
 
-Read [network.types.ts](../../../packages/schema/src/format/network.types.ts): each field is a question. Answer each,
+Read [network.types.ts](../../../packages/parser/src/format/network.types.ts): each field is a question. Answer each,
 for each line and each station.
 
 **The city (`meta`, `networks`):** when the timeline starts (the first opening); the date the data is built to; each

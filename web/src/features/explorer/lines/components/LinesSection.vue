@@ -53,7 +53,7 @@
 
 <script setup lang="ts">
   import type { LineInfo, NetworkChoice } from '@raillineage/network/facts.types';
-  import type { LineId } from '@raillineage/schema/network.types';
+  import type { LineId } from '@raillineage/parser/network.types';
   import { yearOf } from '@raillineage/utils/date.utils';
   import { computed, ref } from 'vue';
   import type { LineGroup } from '~/features/explorer/lines/line.types';

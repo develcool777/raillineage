@@ -1,6 +1,6 @@
-import type { Network } from '@raillineage/schema/network.types';
-import { asNetwork } from '@raillineage/schema/testing/ids';
-import type { WrittenSegment } from '@raillineage/schema/testing/ids';
+import type { Network } from '@raillineage/parser/network.types';
+import { asNetwork } from '@raillineage/parser/testing/ids';
+import type { WrittenSegment } from '@raillineage/parser/testing/ids';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 
 /**

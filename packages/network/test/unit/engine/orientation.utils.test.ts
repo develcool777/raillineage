@@ -1,5 +1,5 @@
-import type { StationId } from '@raillineage/schema/network.types';
-import { stationId } from '@raillineage/schema/testing/ids';
+import type { StationId } from '@raillineage/parser/network.types';
+import { stationId } from '@raillineage/parser/testing/ids';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { describe, expect, test } from 'vitest';
 import type { TrackSegment, Travel } from '../../../src/engine/engine.types';

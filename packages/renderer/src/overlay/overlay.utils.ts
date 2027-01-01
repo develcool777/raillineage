@@ -1,7 +1,7 @@
 import type { NetworkEngine } from '@raillineage/network/engine.service';
 import type { CoverageCells, ReachInfo, RouteInfo, Theme } from '@raillineage/network/facts.types';
-import type { CityBoundary } from '@raillineage/schema/boundary.types';
-import type { StationId } from '@raillineage/schema/network.types';
+import type { CityBoundary } from '@raillineage/parser/boundary.types';
+import type { StationId } from '@raillineage/parser/network.types';
 import { channelsOf } from '@raillineage/utils/color.utils';
 import { clamp } from '@raillineage/utils/number.utils';
 import { required } from '@raillineage/utils/required.utils';

@@ -1,4 +1,4 @@
-import type { LineId, StationId } from '@raillineage/schema/network.types';
+import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 
 // The raw network as the renderer sees it (`NetworkEngine`): its track, the lines over it, the steps
@@ -66,7 +66,7 @@ type SpellBase = {
 };
 
 /**
- * A connected stretch of one line comes back after a spell suspended (`suspended` in the schema): its
+ * A connected stretch of one line comes back after a spell suspended (`suspended` in the format): its
  * line segments each the period after one that closed (`previous`), the earliest of those closing `since`.
  */
 export type ResumeStep = StepBase & SpellBase & { kind: 'resume'; line: LineId; lineSegments: LineSegment[]; segments: TrackSegment[]; since: number };
@@ -86,7 +86,7 @@ export type StretchStep = OpenStep | ResumeStep | CloseStep | SuspendStep;
 /** A station opens on track its lines already run over, for the first time. */
 export type InfillStep = StepBase & { kind: 'infill'; station: StationId; lines: LineId[] };
 
-/** A station opens again on its lines after a spell closed (`suspended` in the schema): the earliest of those closing `since`. */
+/** A station opens again on its lines after a spell closed (`suspended` in the format): the earliest of those closing `since`. */
 export type StationResumeStep = StepBase & SpellBase & { kind: 'stationResume'; station: StationId; lines: LineId[]; since: number };
 
 /** Lines stop calling at a station for good while still running through it. */

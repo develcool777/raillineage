@@ -1,7 +1,7 @@
 import type { CoverageMeasure } from '@raillineage/network/coverage.service';
 import type { NetworkFacts } from '@raillineage/network/facts.service';
 import type { CoverageCells, CoverageDistance, NameLead, Playhead, ReachInfo, RouteInfo, Theme } from '@raillineage/network/facts.types';
-import type { CityBoundary } from '@raillineage/schema/boundary.types';
+import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { CameraDirector } from '../playback/camera.service';
 import type { OverlayResult } from '../transitMap.types';
 import type { CoverageLayer } from './coverage.service';

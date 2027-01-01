@@ -7,7 +7,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { StorySection } from '@raillineage/schema/story.types';
+  import type { StorySection } from '@raillineage/parser/story.types';
 
   defineProps<{
     /** The chapter of the city's story: what it says, and how it was counted. */

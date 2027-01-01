@@ -1,11 +1,11 @@
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { ChangeInfo } from '@raillineage/network/facts.types';
 import { namesLed } from '@raillineage/network/names.utils';
+import type { CityBoundary } from '@raillineage/parser/boundary.types';
+import type { LineId, Network } from '@raillineage/parser/network.types';
 import type { TransitMap } from '@raillineage/renderer/transitMap.service';
 import type { Credit, TimeState, ViewMode } from '@raillineage/renderer/transitMap.types';
 import { playbackSeconds } from '@raillineage/renderer/transitMap.utils';
-import type { CityBoundary } from '@raillineage/schema/boundary.types';
-import type { LineId, Network } from '@raillineage/schema/network.types';
 import { yearOf } from '@raillineage/utils/date.utils';
 import { markedOf } from '@raillineage/video/marks.utils';
 import { defineStore } from 'pinia';

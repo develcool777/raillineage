@@ -9,6 +9,34 @@
       "fresh": false
     }
   ],
+  "packages/parser/src": [
+    {
+      "date": "2026-10-31",
+      "score": 88.5,
+      "killed": 408,
+      "survived": 53,
+      "noCoverage": 0,
+      "fresh": false
+    },
+    {
+      "date": "2026-10-31",
+      "score": 96.1,
+      "killed": 443,
+      "survived": 18,
+      "noCoverage": 0,
+      "fresh": true
+    }
+  ],
+  "packages/parser/src/validation": [
+    {
+      "date": "2026-10-31",
+      "score": 96.9,
+      "killed": 279,
+      "survived": 9,
+      "noCoverage": 0,
+      "fresh": false
+    }
+  ],
   "packages/renderer/src": [
     {
       "date": "2026-10-31",
@@ -116,34 +144,6 @@
       "killed": 217,
       "survived": 19,
       "noCoverage": 3,
-      "fresh": false
-    }
-  ],
-  "packages/schema/src": [
-    {
-      "date": "2026-10-31",
-      "score": 88.5,
-      "killed": 408,
-      "survived": 53,
-      "noCoverage": 0,
-      "fresh": false
-    },
-    {
-      "date": "2026-10-31",
-      "score": 96.1,
-      "killed": 443,
-      "survived": 18,
-      "noCoverage": 0,
-      "fresh": true
-    }
-  ],
-  "packages/schema/src/validation": [
-    {
-      "date": "2026-10-31",
-      "score": 96.9,
-      "killed": 279,
-      "survived": 9,
-      "noCoverage": 0,
       "fresh": false
     }
   ],

@@ -1,6 +1,6 @@
 import { stationChangesOf } from '@raillineage/network/caption.utils';
 import type { Growth, LineSegment, SegmentPlan, StationChange, StationCloseStep, StationSuspendStep, Step } from '@raillineage/network/engine.types';
-import type { LineId, StationId } from '@raillineage/schema/network.types';
+import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { sliceAlong } from '@raillineage/utils/geometry.utils';
 import { clamp } from '@raillineage/utils/number.utils';

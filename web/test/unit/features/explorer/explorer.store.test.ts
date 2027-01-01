@@ -1,5 +1,5 @@
 import { hiddenNetwork } from '@raillineage/network/testing/hiddenNetwork';
-import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
+import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
 import { openExplorer } from '@test/support/factories/explorer.utils';

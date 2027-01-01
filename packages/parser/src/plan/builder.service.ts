@@ -73,7 +73,7 @@ export class PlanBuilder {
   }
 
   /**
-   * A station the plan stands on: the schema checks every station of a plan exists.
+   * A station the plan stands on: the parser checks every station of a plan exists.
    *
    * @param station - Its id.
    * @returns The station.

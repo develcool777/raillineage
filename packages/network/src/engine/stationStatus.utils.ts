@@ -1,4 +1,4 @@
-import type { LineId, StationId } from '@raillineage/schema/network.types';
+import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import type { AwayLine, StationStatus } from './engine.types';
 import type { NetworkIndex } from './index.service';

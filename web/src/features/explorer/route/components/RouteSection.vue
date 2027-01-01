@@ -105,7 +105,7 @@
 
 <script setup lang="ts">
   import type { RouteInfo } from '@raillineage/network/facts.types';
-  import type { StationId } from '@raillineage/schema/network.types';
+  import type { StationId } from '@raillineage/parser/network.types';
   import { computed } from 'vue';
   import { ROUTE_ENDS } from '~/features/explorer/route/route.constants';
   import { routeDifference, routeStrengths, routeSummary, routeVia } from '~/features/explorer/route/route.utils';

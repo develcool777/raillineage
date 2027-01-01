@@ -1,4 +1,4 @@
-import type { LineId } from '@raillineage/schema/network.types';
+import type { LineId } from '@raillineage/parser/network.types';
 import type { SoundCue, Tone, TonePartial } from '@raillineage/video/videoPage.types';
 
 /**

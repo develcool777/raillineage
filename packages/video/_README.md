@@ -145,7 +145,7 @@ words and RailLineage's mark.
 
 - **Framed to the right side.** The whole track is fitted into `NETWORK_AREA`, clear of the words on
   the left and of the edges a phone may crop. The explorer frames a network for its own panels, so this
-  reads the city's network from `data` (a plan built by `schema`'s `buildPlan`) for its extent: the one
+  reads the city's network from `data` (a plan built by `parser`'s `buildPlan`) for its extent: the one
   thing this package knows of a city. The framing goes in the address (`map=`).
 - **Bold at phone size, sharp at 4K.** A small page (512 × 288) drawn at 7.5 device pixels to each: the
   lines keep their usual width, so in a 3840 × 2160 picture they stand out.
