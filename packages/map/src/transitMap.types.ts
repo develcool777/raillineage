@@ -23,6 +23,9 @@ export type CameraMode = 'follow' | 'overview' | 'free';
 /** How the map is seen: flat from above, or tilted in 3D, the city's buildings standing as the camera comes down. */
 export type ViewMode = '2d' | '3d';
 
+/** How much of the city the basemap shows under the network: all of it, or its land and water alone. */
+export type BasemapDetail = 'full' | 'bare';
+
 /** Room around the map's edges that the camera keeps clear, in pixels. */
 export type Padding = { top: number; bottom: number; left: number; right: number };
 
@@ -92,6 +95,12 @@ export type MapProps = {
   stationLabels: boolean;
   /** Whether the basemap names its streets and places, or shows the city unnamed but for the stations. */
   streetLabels: boolean;
+  /**
+   * How much of the city the basemap shows: all of it (`full`), or its land and water alone (`bare`), none
+   * of its streets, rails, buildings, borders, airports or names, whatever `streetLabels` says: a picture
+   * of the network, its lines all that stands out.
+   */
+  basemap: BasemapDetail;
   /** Whether planned track is drawn bold, still broken but wider and stronger: for a map that is about the plan. */
   boldPlans: boolean;
   /** Whether trains run on the lines: an illustration, the network keeping no timetable. */

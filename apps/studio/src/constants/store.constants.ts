@@ -7,4 +7,5 @@ export const STORE_IDS = {
   VIDEO: 'video',
   VIDEO_CITY: 'videoCity',
   VIDEO_RECORD: 'videoRecord',
+  VIDEO_THUMBNAIL: 'videoThumbnail',
 } as const;

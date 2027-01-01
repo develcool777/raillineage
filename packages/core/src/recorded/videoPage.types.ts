@@ -1,11 +1,12 @@
 /**
- * The contract between a page recorded and the recorder, on the page's `window`: the recorder's clock,
- * which it installs before the page's scripts run (`installRecordingClock`), and the page's handle,
+ * The contract between a page the studio's Chrome draws and the Chrome, on the page's `window`: its clock,
+ * which the Chrome installs before the page's scripts run (`installRecordingClock`), and the page's handle,
  * which the page offers once mounted (`useRecordedPage`). Both apps keep a side of it for a page of theirs, the
- * studio for its video (`apps/studio/src/features/video/`), the site for its explorer
- * (`apps/site/src/features/explorer/`), so it is core's; the recorder, the studio's Node side's
- * (`apps/studio/src/node/recorder/`), records a page from `start` until `done`, and what it asks to be heard, and
- * knows no more of it.
+ * studio for its video and its thumbnail (`apps/studio/src/features/video/`), the site for its explorer
+ * (`apps/site/src/features/explorer/`), so it is core's; the Chrome, the studio's Node side's
+ * (`apps/studio/src/node/chrome/`), takes a page's frames once it is drawn, the recorder every frame of a video
+ * from `start` until `done`, and what it asks to be heard, the thumbnail one frame of a still, and knows no
+ * more of it.
  */
 
 /** The clock a page under recording runs on: moved only by the recorder, a frame at a time. */
@@ -59,10 +60,14 @@ export type MusicCue = { atMs: number; music: number };
 /** What a page asks to be heard in the video: a tone, a sentence said, or how loud the music is. */
 export type SoundCue = ToneCue | SpokenCue | MusicCue;
 
-/** What a page offers the recorder: where it is, how to start it once `ready`, when a frame can be taken, and what it asks to be heard. */
+/**
+ * What a page offers the Chrome that draws it: where it is, how to start it once `ready`, when a frame can be
+ * taken, and what it asks to be heard. A still plays nothing: it is ready once all of it can be drawn, and has
+ * no `start`.
+ */
 export type VideoPageHandle = {
   state: () => VideoPageState;
-  start: () => void;
+  start?: () => void;
   /**
    * Whether what the page shows now is drawn. Asked with the clock held, so it says nothing of motion: a
    * move or a pulse under way finishes only as the clock moves.

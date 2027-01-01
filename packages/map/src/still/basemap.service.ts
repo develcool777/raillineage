@@ -40,7 +40,7 @@ export class BasemapStill {
     });
     this.loaded = new Promise(resolve =>
       this.map.once('style.load', () => {
-        recolorBasemap(this.map, PALETTES[theme], { labels: true });
+        recolorBasemap(this.map, PALETTES[theme], { streetLabels: true, basemap: 'full' });
         this.installTrack();
         resolve();
       }),

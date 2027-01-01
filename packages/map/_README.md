@@ -321,8 +321,8 @@ src/
 │                              MapLayer; the network's layers and the active step, the stations (their looks at the play's
 │                              time, `stations.utils.ts`), a spell's pills, the buildings;
 │                              FrameRenderer, the snapshot (the facts' scene made features, `snapshot.utils.ts`), the line
-│                              styles, the basemap; a spell's marks and the images MapLibre colours (`pauses.utils.ts`,
-│                              `sdf.utils.ts`, `card.utils.ts`)
+│                              styles, the basemap, whole or bare (`showBasemap`, `MapProps.basemap`); a spell's marks and
+│                              the images MapLibre colours (`pauses.utils.ts`, `sdf.utils.ts`, `card.utils.ts`)
 ├── motion/                    MotionLayer: what moves every frame, drawn in the map's own WebGL (StrokePainter, its shaders
 │                              in `motion.constants.ts`); the strokes, their order and their vertices (`motion.utils.ts`)
 ├── overlay/                   OverlayController, and what it draws over the network: RouteLayer, ReachLayer,

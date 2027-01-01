@@ -10,9 +10,9 @@ import type { TransitMapBinding, TransitMapMount } from './map.types';
  * is made with the app's props, where it says the map looks, and its listeners, its MapLibre worker the
  * map's own, and its credits left to the app to show (`MapCredits`), and handed to the app (`attach`).
  * A browser that cannot draw one is said to the app (`unavailable`). It gives the map each change of the
- * props, and the app each frame the page's clock (`frame`), which moves the app's clock on and with it
- * the map's time; on unmount it lets the app know (`detach`) and takes the map down. It holds nothing:
- * every value is the app's. Client only.
+ * props, and an app that plays its map each frame the page's clock (`frame`), which moves the app's clock
+ * on and with it the map's time; on unmount it lets the app know (`detach`) and takes the map down. It
+ * holds nothing: every value is the app's. Client only.
  *
  * @param mount - Where the map and the minimap go.
  * @param binding - What the map shows, and the app's actions for what it says.
@@ -21,9 +21,9 @@ export const useTransitMap = (mount: TransitMapMount, binding: TransitMapBinding
   let map: TransitMap | null = null;
   let frame = 0;
 
-  /** Each frame: the page's clock to the app. */
+  /** Each frame: the page's clock to the app that plays its map. */
   const tick = () => {
-    binding.frame(performance.now());
+    binding.frame?.(performance.now());
     frame = requestAnimationFrame(tick);
   };
 
@@ -39,7 +39,7 @@ export const useTransitMap = (mount: TransitMapMount, binding: TransitMapBinding
         container,
         props,
         ...(view && { view }),
-        ...(mount.minimapContainer.value && { minimapContainer: mount.minimapContainer.value }),
+        ...(mount.minimapContainer?.value && { minimapContainer: mount.minimapContainer.value }),
         ...(binding.on && { on: binding.on }),
         // The app shows the credits itself, where its page has room for them.
         attributionControl: false,
@@ -51,7 +51,8 @@ export const useTransitMap = (mount: TransitMapMount, binding: TransitMapBinding
       return;
     }
     binding.attach(map);
-    frame = requestAnimationFrame(tick);
+    // A still asks for no frame: its map stands at the one time it is given.
+    if (binding.frame) frame = requestAnimationFrame(tick);
   });
 
   // What the map shows changed: it is given it, and what it has already does nothing.

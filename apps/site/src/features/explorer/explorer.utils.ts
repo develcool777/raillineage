@@ -153,6 +153,7 @@ export const mapPropsOf = (input: MapPropsInput): MapProps => ({
   viewMode: input.viewMode,
   stationLabels: input.stationNames,
   streetLabels: input.streetNames,
+  basemap: 'full',
   boldPlans: false,
   trains: input.trains && input.timeMode !== 'playing',
   focusedLines: input.timeMode === 'playing' || input.openStation || !input.openLine ? null : [input.openLine],

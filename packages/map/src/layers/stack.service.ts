@@ -7,14 +7,14 @@ import { ReachLayer } from '../overlay/reach.service';
 import { RouteLayer } from '../overlay/route.service';
 import type { ShownAt } from '../playback/position.types';
 import type { MapText } from '../transitMap.types';
-import { basemapFont, recolorBasemap, showBasemapLabels } from './basemap.utils';
+import { basemapFont, recolorBasemap, showBasemap } from './basemap.utils';
 import { BuildingsLayer } from './buildings.service';
 import type { MapLayer } from './layer.service';
 import { ActiveStepLayer, NetworkLayer } from './network.service';
 import { PillLayer } from './pills.service';
 import type { MoverKind } from './stack.types';
 import { StationLayer } from './stations.service';
-import type { Palette } from './theme.types';
+import type { BasemapShown, Palette } from './theme.types';
 import { TRAIN_STYLE } from './trains.constants';
 
 /**
@@ -74,20 +74,21 @@ export class MapLayers {
    * Colours the basemap and every group for a theme.
    *
    * @param palette - The theme's colours.
-   * @param streetLabels - Whether the basemap names its streets and places.
+   * @param basemap - Whether the basemap names its streets and places, and how much of the city it shows.
    */
-  public applyTheme(palette: Palette, streetLabels: boolean): void {
-    recolorBasemap(this.map, palette, { labels: streetLabels });
+  public applyTheme(palette: Palette, basemap: BasemapShown): void {
+    recolorBasemap(this.map, palette, basemap);
     for (const layer of this.stack) layer.applyPalette(palette);
   }
 
   /**
-   * Names the basemap's streets and places, or leaves them unnamed.
+   * Names the basemap's streets and places or leaves them unnamed, and shows all of the city or its land
+   * and water alone.
    *
-   * @param shown - Whether to name them.
+   * @param basemap - Whether it names them, and how much of the city it shows.
    */
-  public showStreetLabels(shown: boolean): void {
-    showBasemapLabels(this.map, shown);
+  public showBasemap(basemap: BasemapShown): void {
+    showBasemap(this.map, basemap);
   }
 
   /**

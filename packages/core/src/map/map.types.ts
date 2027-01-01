@@ -6,8 +6,8 @@ import type { ShallowRef } from 'vue';
 export type TransitMapMount = {
   /** Where the main map goes. */
   container: Readonly<ShallowRef<HTMLElement | null>>;
-  /** Where the minimap goes. */
-  minimapContainer: Readonly<ShallowRef<HTMLElement | null>>;
+  /** Where the minimap goes; none for a map without one. */
+  minimapContainer?: Readonly<ShallowRef<HTMLElement | null>>;
 };
 
 /**
@@ -33,8 +33,11 @@ export type TransitMapBinding = {
   attach: (map: TransitMap) => void;
   /** The map is being taken down: the app lets it go. */
   detach: () => void;
-  /** Each frame, the page's clock, ms (`performance.now`, which a recorder moves itself), while the map is up. */
-  frame: (now: number) => void;
+  /**
+   * Each frame, the page's clock, ms (`performance.now`, which a recorder moves itself), while the map is up;
+   * none for an app whose map stands at one time, a still, which asks for no frame of its own.
+   */
+  frame?: (now: number) => void;
   /**
    * The browser cannot draw the map (no WebGL2): the app shows what it has in its place. An app that
    * has nothing to show without the map gives none, and the error stands.

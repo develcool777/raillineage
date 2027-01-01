@@ -1,7 +1,7 @@
 import type { FilterSpecification, LayerSpecification, MapOptions, Map as MapLibreMap } from 'maplibre-gl';
 import { OVERLAY_PREFIX } from './ids.constants';
-import { DEFAULT_BASEMAP, FALLBACK_FONT, MISSING_NUMBER } from './theme.constants';
-import type { Palette } from './theme.types';
+import { BARE_HIDDEN, DEFAULT_BASEMAP, FALLBACK_FONT, MISSING_NUMBER } from './theme.constants';
+import type { BasemapShown, Palette } from './theme.types';
 
 /**
  * How every map here takes its basemap: the default style, in which MapLibre eases nothing on a clock of
@@ -70,6 +70,15 @@ const paintIfPresent = (map: MapLibreMap, layerId: string, property: PaintProper
 };
 
 /**
+ * What of its tiles a layer draws: the layer of the basemap's schema it takes its features from (`water`,
+ * `transportation`…).
+ *
+ * @param layer - The style layer.
+ * @returns Its source layer; none (`''`) for a layer of no tiles' own, a background or the network's.
+ */
+const sourceLayerOf = (layer: LayerSpecification): string => ('source-layer' in layer ? (layer['source-layer'] ?? '') : '');
+
+/**
  * Whether a basemap layer names the city's streets and places: the labels a map shows or hides as it
  * is set. Its points of interest and house numbers are never shown, and the network's own labels are
  * not the basemap's.
@@ -79,9 +88,20 @@ const paintIfPresent = (map: MapLibreMap, layerId: string, property: PaintProper
  */
 const namesStreets = (layer: LayerSpecification): boolean => {
   if (layer.type !== 'symbol' || layer.id.startsWith(OVERLAY_PREFIX)) return false;
-  const sourceLayer = layer['source-layer'] ?? '';
+  const sourceLayer = sourceLayerOf(layer);
   return sourceLayer !== 'poi' && sourceLayer !== 'housenumber';
 };
+
+/**
+ * Whether a basemap layer draws what a bare basemap leaves out of the city (`BARE_HIDDEN`): its roads and
+ * rails, buildings, borders and airports. Asked of a layer that names nothing, as a name is shown or hidden
+ * as names are (`namesStreets`). The network's own layers are not the basemap's, though its buildings draw
+ * the basemap's.
+ *
+ * @param layer - The style layer.
+ * @returns True for a layer of them.
+ */
+const drawsDetail = (layer: LayerSpecification): boolean => !layer.id.startsWith(OVERLAY_PREFIX) && BARE_HIDDEN.has(sourceLayerOf(layer));
 
 /**
  * Recolours one basemap layer; a label that is no street's or place's name is hidden.
@@ -91,7 +111,7 @@ const namesStreets = (layer: LayerSpecification): boolean => {
  * @param palette - The theme's colours.
  */
 const recolorLayer = (map: MapLibreMap, layer: LayerSpecification, palette: Palette): void => {
-  const sourceLayer = 'source-layer' in layer ? (layer['source-layer'] ?? '') : '';
+  const sourceLayer = sourceLayerOf(layer);
   switch (layer.type) {
     case 'background': {
       paintIfPresent(map, layer.id, 'background-color', palette.background);
@@ -126,27 +146,32 @@ const recolorLayer = (map: MapLibreMap, layer: LayerSpecification, palette: Pale
 };
 
 /**
- * Names the basemap's streets and places, or leaves the city unnamed (`namesStreets`).
+ * Shows the basemap as a map is set (`BasemapShown`): its street and place names as `streetLabels` says
+ * (`namesStreets`), but none on a bare basemap, which shows the city's land and water alone, its roads and
+ * rails, buildings, borders and airports hidden too (`drawsDetail`); all of them on a full one.
  *
  * @param map - The map, with its style loaded.
- * @param shown - Whether to name them.
+ * @param shown - Whether it names the streets, and how much of the city it shows.
  */
-export const showBasemapLabels = (map: MapLibreMap, shown: boolean): void => {
-  for (const layer of map.getStyle().layers) if (namesStreets(layer)) map.setLayoutProperty(layer.id, 'visibility', shown ? 'visible' : 'none');
+export const showBasemap = (map: MapLibreMap, shown: BasemapShown): void => {
+  const full = shown.basemap === 'full';
+  for (const layer of map.getStyle().layers) {
+    if (namesStreets(layer)) map.setLayoutProperty(layer.id, 'visibility', full && shown.streetLabels ? 'visible' : 'none');
+    else if (drawsDetail(layer)) map.setLayoutProperty(layer.id, 'visibility', full ? 'visible' : 'none');
+  }
 };
 
 /**
  * Recolours an OpenMapTiles-schema basemap (OpenFreeMap, MapTiler…) to a palette, so the network is
- * the only colour on the map. Points of interest and house numbers are hidden; its street and place
- * names shown as `labels` says (`showBasemapLabels`): never on the minimap, on the map as it is set.
+ * the only colour on the map. Points of interest and house numbers are hidden; the rest shown as the
+ * map is set (`showBasemap`): named never on the minimap, on the map as its props say.
  *
  * @param map - The map.
  * @param palette - The theme's colours.
- * @param options - `labels`: show the street and place names.
- * @param options.labels - Show the street and place names.
+ * @param shown - Whether it names the streets, and how much of the city it shows.
  */
-export const recolorBasemap = (map: MapLibreMap, palette: Palette, options: { labels: boolean }): void => {
-  showBasemapLabels(map, options.labels);
+export const recolorBasemap = (map: MapLibreMap, palette: Palette, shown: BasemapShown): void => {
+  showBasemap(map, shown);
   for (const layer of map.getStyle().layers) {
     if (layer.id.startsWith(OVERLAY_PREFIX)) continue;
     recolorLayer(map, layer, palette);

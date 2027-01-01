@@ -5,6 +5,7 @@ import type { FeatureCollection, LineFeature, NetworkSnapshot } from '../layers/
 import { emptyCollection } from '../layers/snapshot.utils';
 import type { Palette } from '../layers/theme.types';
 import {
+  MINIMAP_BASEMAP,
   MINIMAP_LAYERS,
   MINIMAP_LINE_WIDTH,
   MINIMAP_PADDING,
@@ -135,7 +136,7 @@ export class Minimap {
     this.palette = palette;
     this.box.style.setProperty(MINIMAP_VIEWPORT_COLOR, palette.viewport);
     if (!this.ready) return;
-    recolorBasemap(this.map, palette, { labels: false });
+    recolorBasemap(this.map, palette, MINIMAP_BASEMAP);
   }
 
   /** Removes the minimap and stops watching its container. */
@@ -160,7 +161,7 @@ export class Minimap {
 
   /** Adds sources and layers once the style has loaded, then applies what arrived before. */
   private install(): void {
-    recolorBasemap(this.map, this.palette, { labels: false });
+    recolorBasemap(this.map, this.palette, MINIMAP_BASEMAP);
     for (const source of Object.values(MINIMAP_SOURCES)) this.map.addSource(source, { type: 'geojson', data: emptyCollection() });
     this.map.addLayer({
       id: MINIMAP_LAYERS.lines,

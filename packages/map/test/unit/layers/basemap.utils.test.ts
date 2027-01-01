@@ -1,7 +1,8 @@
 import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
 import { describe, expect, test } from 'vitest';
-import { basemapFont, basemapItalicFont, basemapOptions, guardMissingNumbers, recolorBasemap, showBasemapLabels } from '../../../src/layers/basemap.utils';
+import { basemapFont, basemapItalicFont, basemapOptions, guardMissingNumbers, recolorBasemap, showBasemap } from '../../../src/layers/basemap.utils';
 import { DEFAULT_BASEMAP, FALLBACK_FONT, MISSING_NUMBER, PALETTES } from '../../../src/layers/theme.constants';
+import type { BasemapShown } from '../../../src/layers/theme.types';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 
 /** A few layers of an OpenMapTiles basemap, one of each kind recoloured, and one of the overlay's. */
@@ -17,12 +18,16 @@ const STYLE = [
   { id: 'railway', type: 'line', source: 'tiles', 'source-layer': 'transportation' },
   { id: 'road-motorway', type: 'line', source: 'tiles', 'source-layer': 'transportation' },
   { id: 'road-minor', type: 'line', source: 'tiles', 'source-layer': 'transportation', filter: ['<=', ['get', 'rank'], 3] },
+  { id: 'runway', type: 'line', source: 'tiles', 'source-layer': 'aeroway' },
   { id: 'poi', type: 'symbol', source: 'tiles', 'source-layer': 'poi' },
   { id: 'place', type: 'symbol', source: 'tiles', 'source-layer': 'place', layout: { 'text-font': ['Basemap Sans'] } },
   { id: 'hillshade', type: 'hillshade', source: 'dem' },
   { id: 'rt-lines', type: 'line', source: 'rt-lines' },
   { id: 'rt-names', type: 'symbol', source: 'rt-lines' },
 ] as LayerSpecification[];
+
+/** The basemap as a map shows it unless set otherwise: all of the city, its streets and places named. */
+const FULL: BasemapShown = { streetLabels: true, basemap: 'full' };
 
 describe('BasemapUtils', () => {
   describe('basemapOptions', () => {
@@ -63,7 +68,7 @@ describe('BasemapUtils', () => {
     test('colours each layer by what it draws, hides points of interest, leaves the overlay be, and guards the filters', () => {
       const fake = fakeMap(STYLE);
       const palette = PALETTES.dark;
-      recolorBasemap(fake.map, palette, { labels: true });
+      recolorBasemap(fake.map, palette, FULL);
       const paint = (id: string) => fake.layers.get(id)?.paint;
       expect(paint('background')).toEqual({ 'background-color': palette.background });
       expect(paint('water')?.['fill-color']).toBe(palette.water);
@@ -85,20 +90,36 @@ describe('BasemapUtils', () => {
 
     test('hides every label for the minimap', () => {
       const fake = fakeMap(STYLE);
-      recolorBasemap(fake.map, PALETTES.light, { labels: false });
+      recolorBasemap(fake.map, PALETTES.light, { ...FULL, streetLabels: false });
       expect(fake.layers.get('place')?.layout.visibility).toBe('none');
     });
   });
 
-  describe('showBasemapLabels', () => {
+  describe('showBasemap', () => {
     test("hides the basemap's street and place names and shows them again, never its points of interest or the network's own names", () => {
       const fake = fakeMap(STYLE);
-      recolorBasemap(fake.map, PALETTES.dark, { labels: true });
+      recolorBasemap(fake.map, PALETTES.dark, FULL);
       const visibility = () => ['place', 'poi', 'rt-names'].map(id => fake.layers.get(id)?.layout.visibility);
-      showBasemapLabels(fake.map, false);
+      showBasemap(fake.map, { ...FULL, streetLabels: false });
       expect(visibility()).toEqual(['none', 'none', undefined]);
-      showBasemapLabels(fake.map, true);
+      showBasemap(fake.map, FULL);
       expect(visibility()).toEqual(['visible', 'none', undefined]);
+    });
+
+    test("shows the city's land and water alone on a bare basemap, its roads, rails, buildings, borders, airports and names hidden, street names asked for or not, and all of it again on a full one", () => {
+      const fake = fakeMap(STYLE);
+      recolorBasemap(fake.map, PALETTES.dark, { ...FULL, basemap: 'bare' });
+      const detail = ['building', 'building-3d', 'border', 'railway', 'road-motorway', 'road-minor', 'runway', 'place'];
+      const ground = ['background', 'water', 'park', 'landuse', 'river', 'hillshade', 'rt-lines', 'rt-names'];
+      const visibility = (ids: string[]) => ids.map(id => fake.layers.get(id)?.layout.visibility);
+      /** The ground's layers whose visibility was set: none, as they are left as the style has them. */
+      const groundSet = () => ground.filter(id => fake.layers.get(id)?.layout.visibility !== undefined);
+      expect(visibility(detail)).toEqual(detail.map(() => 'none'));
+      expect(groundSet()).toEqual([]);
+      showBasemap(fake.map, FULL);
+      expect(visibility(detail)).toEqual(detail.map(() => 'visible'));
+      expect(visibility(['poi'])).toEqual(['none']);
+      expect(groundSet()).toEqual([]);
     });
   });
 

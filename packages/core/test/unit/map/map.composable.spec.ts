@@ -21,18 +21,19 @@ const PROPS: TransitMapOptions['props'] = { facts, text: mapTextOf('english'), t
  * browser tests'.
  *
  * @param binding - What the app gives the map, and its actions.
- * @param page - Whether the page lays out an element for the map: it does unless told.
- * @param page.withMap - Whether it does.
+ * @param page - What the page lays out: an element for the map, and one for its minimap, unless told.
+ * @param page.withMap - Whether it lays out the map's.
+ * @param page.withMinimap - Whether it gives the map a minimap's.
  * @returns The render, to take the page down.
  * @throws {Error} What its mounting threw, as Vue Test Utils throws an error on mount.
  */
-const renderMounting = (binding: TransitMapBinding, { withMap = true } = {}) => {
+const renderMounting = (binding: TransitMapBinding, { withMap = true, withMinimap = true } = {}) => {
   cleanup();
   const page = defineComponent({
     setup: () => {
       const container = shallowRef<HTMLElement | null>(null);
       const minimapContainer = shallowRef<HTMLElement | null>(null);
-      useTransitMap({ container, minimapContainer }, binding);
+      useTransitMap(withMinimap ? { container, minimapContainer } : { container }, binding);
       return () => h('div', [withMap ? h('div', { ref: container }) : null, h('div', { ref: minimapContainer })]);
     },
   });
@@ -78,6 +79,15 @@ describe('MapComposable', () => {
     renderMounting(withoutOpening).unmount();
 
     expect(told).toEqual(['unavailable']);
+  });
+
+  test('makes the map for an app with no minimap and no clock of its own, as a still is', () => {
+    const told: unknown[] = [];
+    const { frame: _, ...still } = telling(told, () => PROPS);
+
+    renderMounting(still, { withMinimap: false }).unmount();
+
+    expect(told).toEqual([['open', { width: 0, height: 0 }], 'unavailable']);
   });
 
   test('makes no map while the app has nothing to show, and has none to let go', () => {
