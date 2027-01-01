@@ -1,4 +1,4 @@
-import { lineId, stationId } from '@raillineage/parser/testing/ids';
+import { lineId, segmentId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { REACH_BANDS } from '../../../src/facts/facts.constants';
@@ -67,9 +67,9 @@ describe('FactsUtils', () => {
 
   describe('reachedSegments', () => {
     const segments = [
-      { index: 0, stationA: stationId('a'), stationB: stationId('b') },
-      { index: 1, stationA: stationId('b'), stationB: stationId('c') },
-      { index: 2, stationA: stationId('x'), stationB: stationId('y') },
+      { id: segmentId('a', 'b'), stationA: stationId('a'), stationB: stationId('b') },
+      { id: segmentId('b', 'c'), stationA: stationId('b'), stationB: stationId('c') },
+      { id: segmentId('x', 'y'), stationA: stationId('x'), stationB: stationId('y') },
     ];
 
     test('times a segment by the mean of its ends, or its one end reached', () => {
@@ -78,8 +78,8 @@ describe('FactsUtils', () => {
         [stationId('b'), 10],
       ]);
       expect(reachedSegments(minutes, segments)).toEqual([
-        { segment: 0, minutes: 5 },
-        { segment: 1, minutes: 10 },
+        { segment: 'a~b', minutes: 5 },
+        { segment: 'b~c', minutes: 10 },
       ]);
     });
 

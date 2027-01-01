@@ -1,13 +1,13 @@
 import type { LngLat } from '@raillineage/utils/geometry.types';
-import type { LineId, LoopWay, Mode, Names, NetworkId, PlanId, PlanSection, PlanStatus, PlanTrack, StationId, Transfer } from './network.types';
+import type { LineId, LoopWay, Mode, Names, NetworkId, PlanId, PlanSection, PlanStatus, PlanTrack, SegmentId, StationId, Transfer } from './network.types';
 
 /**
  * A city's network as everything past the parser reads it: its file (`Network`) normalised once, the same
  * whoever reads it, in Node or in the browser (`readCity`, `fetchCity`). Each part is the file's, under the
- * file's name, with three differences: a date is a timestamp, the day's UTC midnight (`toTimestamp`); a part the
+ * file's name, with four differences: a date is a timestamp, the day's UTC midnight (`toTimestamp`); a part the
  * file may leave out is here, with its default (none of a list, `darkColor` the line's `color`), or `null` where
- * it has none; and what the file says of hiding is resolved: each network lists its lines, and the lines hidden
- * when the city opens are named.
+ * it has none; what the file says of hiding is resolved: each network lists its lines, and the lines hidden when
+ * the city opens are named; and each segment has its id, which everything past the parser names it by.
  */
 
 /** A family of lines run as one brand, as the city has it. */
@@ -89,6 +89,8 @@ export type CitySegmentLine = {
 
 /** The way between two adjacent stations, and its lines. */
 export type CitySegment = {
+  /** Its id: the file's, where two stations are joined by more than one, else its stations' (`segmentIdOf`). */
+  id: SegmentId;
   stationA: StationId;
   stationB: StationId;
   /** From station A to station B. */

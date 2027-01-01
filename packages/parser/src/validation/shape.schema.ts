@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { LineId, NetworkId, PlanId, StationId } from '../format/network.types';
+import type { LineId, NetworkId, PlanId, SegmentId, StationId } from '../format/network.types';
 
 /** A date, `YYYY-MM-DD`. */
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected YYYY-MM-DD');
@@ -15,6 +15,11 @@ const lineId = z.string().transform(id => id as LineId);
 const networkId = z.string().transform(id => id as NetworkId);
 /** A plan's id: what the file names a plan by. */
 const planId = z.string().transform(id => id as PlanId);
+/** A segment's own id: lower-case words joined by hyphens, so never one its stations make (`segmentIdOf`). Where it may be given is checked after (`checkSegmentIds`). */
+const segmentId = z
+  .string()
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'expected lower-case words joined by hyphens')
+  .transform(id => id as SegmentId);
 /** A BCP 47 language code: `uk`, `pt-BR`. */
 const LANGUAGE_CODE = /^[a-z]{2,3}(-[A-Z][A-Za-z0-9]{1,7})?$/;
 
@@ -56,6 +61,7 @@ const stationSchema = z.strictObject({
 
 /** Track between two stations, and when each line ran on it. */
 const segmentSchema = z.strictObject({
+  id: segmentId.exactOptional(),
   stationA: stationId,
   stationB: stationId,
   coordinates: z.array(lngLat).min(2),

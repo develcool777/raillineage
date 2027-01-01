@@ -2,7 +2,7 @@ import type { CoverageCells, RouteInfo, RouteLegInfo } from '@raillineage/engine
 import { TINY_WITH_HOLE as CITY } from '@raillineage/engine/testing/boundaries';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { StationId } from '@raillineage/parser/network.types';
-import { asCity, lineId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, segmentId, stationId } from '@raillineage/parser/testing/ids';
 import { channelsOf } from '@raillineage/utils/color.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
@@ -99,7 +99,7 @@ describe('OverlayUtils', () => {
     test("draws each ride along its segments in its line's colour, a walk straight, and nothing without a route", () => {
       const { facts, route } = routeAtoD();
       expect(routeTrack(facts, route, 'light').map(feature => [feature.properties, feature.geometry.coordinates])).toEqual(
-        [0, 1, 2].map(segment => [{ color: '#ff0000', walk: false }, facts.trackOf(segment).coordinates]),
+        [segmentId('a', 'b'), segmentId('b', 'c'), segmentId('c', 'd')].map(segment => [{ color: '#ff0000', walk: false }, facts.trackOf(segment).coordinates]),
       );
       const walk = { ...route, legs: [{ kind: 'walk' as const, from: route.from, to: route.to, minutes: 5 }], segments: [[]] };
       expect(routeTrack(facts, walk, 'light')).toEqual([

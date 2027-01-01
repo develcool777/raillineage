@@ -449,7 +449,12 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     Past the parser no source takes the file's form (`Network` and its parts, `no-restricted-imports`) nor asserts a
     city (`house/served-files`); a test writes a network as its file is and makes it a city by `asCity`. What every
     city's overview, facts, changes, scenes and plans say, compared before and after, is the same. **Done.** The
-    segments' ids, from their stations; the four Heathrow stretches get theirs in the data.
+    segments' ids: each is named by its two stations (`segmentIdOf`, a `SegmentId`), or, where two stations are joined
+    twice, by its own in the data (the four Heathrow stretches), given there and only there; a plan's built track by its
+    stations too, a plan that would join two stations twice refused; everything past the parser names a segment by its
+    id (`SegmentTrack.id`, `facts.trackOf`, the scene's, a change on the map's, a route's and a reach's track, a built
+    plan's sections), where it named one by its place in the list, which a plan's split moved on. Every city's answers,
+    compared before and after, name the same segments. **Done.**
 16. One instance per city; the engine's fence closes (its internals private, its exports its answers); lint: the
     dependencies against the table, imports by export only.
 

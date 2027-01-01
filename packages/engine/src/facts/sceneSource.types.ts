@@ -1,4 +1,4 @@
-import type { LineId, StationId } from '@raillineage/parser/network.types';
+import type { LineId, SegmentId, StationId } from '@raillineage/parser/network.types';
 import type { LineSegment } from '../engine/engine.types';
 import type { NetworkIndex } from '../engine/index.service';
 import type { Timeline } from '../engine/timeline.service';
@@ -48,5 +48,5 @@ export type TrackWalked = {
   /** The stations found on it. */
   found: StationsFound;
   /** Whether a line is drawn on a segment, open or paused, by its id. */
-  drawn: (segment: number) => boolean;
+  drawn: (segment: SegmentId) => boolean;
 };

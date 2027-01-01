@@ -160,7 +160,7 @@ export const meetingsOf = (ride: Ride, heading: Heading): Meeting[] => {
   const meetings = run.legs.map(({ segment, forward, startKm }) => {
     const along = heading === 1 ? forward : !forward;
     const seconds = heading === 1 ? passSeconds(ride, startKm, 1) : passSeconds(ride, startKm + segment.lengthKm, -1);
-    return { place: `track ${segment.index} ${trackOf(segment, run.line)} ${along ? '+' : '-'}`, seconds, separation };
+    return { place: `track ${segment.id} ${trackOf(segment, run.line)} ${along ? '+' : '-'}`, seconds, separation };
   });
   if (isLoop(run)) return meetings;
   return [...meetings, { place: `platforms ${run.line} ${run.ends[heading === 1 ? 1 : 0]}`, seconds: ride.seconds, separation }];

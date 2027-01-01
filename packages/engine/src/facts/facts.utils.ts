@@ -1,10 +1,11 @@
 import type { CityPlan } from '@raillineage/parser/city.types';
-import type { LineId, StationId } from '@raillineage/parser/network.types';
+import type { LineId, SegmentId, StationId } from '@raillineage/parser/network.types';
 import type { BuiltPlan } from '@raillineage/parser/plan.types';
 import { firstDifference, pushTo } from '@raillineage/utils/collection.utils';
 import { yearOf } from '@raillineage/utils/date.utils';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { required } from '@raillineage/utils/required.utils';
+import type { TrackSegment } from '../engine/engine.types';
 import { networkAt } from '../engine/history.utils.ts';
 import type { NetworkIndex } from '../engine/index.service';
 import { lineColorOf } from '../engine/lineColor.utils.ts';
@@ -67,16 +68,15 @@ export const lineInfoOf = (index: NetworkIndex, id: LineId): LineInfo => {
  * @returns The track by line, bottom first, and its extent.
  */
 export const sketchOf = (index: NetworkIndex, timeline: Timeline, cursor: number, dashed: boolean): NetworkSketch => {
-  const firstLines = new Map<number, LineId>();
+  const firstLines = new Map<TrackSegment, LineId>();
   for (const lineSegment of index.lineSegments) {
     if (!timeline.isOpen(lineSegment, cursor)) continue;
     const drawn = timeline.drawnAs(lineSegment.line, cursor);
-    const known = firstLines.get(lineSegment.segment.index);
-    if (known === undefined || index.compareLines(drawn, known) < 0) firstLines.set(lineSegment.segment.index, drawn);
+    const known = firstLines.get(lineSegment.segment);
+    if (known === undefined || index.compareLines(drawn, known) < 0) firstLines.set(lineSegment.segment, drawn);
   }
   const byLine = new Map<LineId, LngLat[][]>();
-  // Within bounds: each key is a segment's index.
-  for (const [segment, line] of firstLines) pushTo(byLine, line, index.segments[segment]!.coordinates);
+  for (const [segment, line] of firstLines) pushTo(byLine, line, segment.coordinates);
   const lines = [...byLine]
     .toSorted(([one], [other]) => index.compareLines(other, one))
     .map(([line, paths]) => ({ line, color: index.colorOf(line), paths, dashed }));
@@ -97,19 +97,19 @@ export const bandOf = (minutes: number): number => REACH_BANDS.findIndex(entry =
  *
  * @param minutes - Minutes to each station reached, by id, the start's included.
  * @param segments - The segments open on the date, each once.
- * @param segments.index - The segment's id.
+ * @param segments.id - The segment's id.
  * @param segments.stationA - One end.
  * @param segments.stationB - The other end.
  * @returns The segments reached, with their times.
  */
 export const reachedSegments = (
   minutes: ReadonlyMap<StationId, number>,
-  segments: Iterable<{ index: number; stationA: StationId; stationB: StationId }>,
+  segments: Iterable<{ id: SegmentId; stationA: StationId; stationB: StationId }>,
 ): ReachedSegment[] => {
   const reached: ReachedSegment[] = [];
   for (const segment of segments) {
     const ends = [minutes.get(segment.stationA), minutes.get(segment.stationB)].filter((time): time is number => time !== undefined);
-    if (ends.length > 0) reached.push({ segment: segment.index, minutes: ends.reduce((total, time) => total + time, 0) / ends.length });
+    if (ends.length > 0) reached.push({ segment: segment.id, minutes: ends.reduce((total, time) => total + time, 0) / ends.length });
   }
   return reached;
 };

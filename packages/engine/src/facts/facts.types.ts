@@ -1,4 +1,4 @@
-import type { LineId, NetworkId, PlanId, PlanStatus, StationId } from '@raillineage/parser/network.types';
+import type { LineId, NetworkId, PlanId, PlanStatus, SegmentId, StationId } from '@raillineage/parser/network.types';
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 
 // The shapes of the answers: what the engine works out and everyone reads. Nothing here imports the
@@ -247,7 +247,7 @@ export type RouteInfo = {
   /** How many times it changes line. */
   changes: number;
   /** The track it rides, by segment: what a route overlay draws. */
-  segments: number[][];
+  segments: SegmentId[][];
   /** What it is best at among the ways offered: none for a way that is neither, but another. */
   best: RouteStrength[];
 };
@@ -275,7 +275,7 @@ export type ReachInfo = {
    * The track it colours: each segment open at the moment with a reached station at an end (the
    * start's included), in the band of its ends' mean time, or its one end's.
    */
-  track: { segment: number; band: number }[];
+  track: { segment: SegmentId; band: number }[];
 };
 
 /** A band of walking distance to the nearest station, nearest first. */
@@ -488,4 +488,4 @@ export type NetworkChoice = {
 };
 
 /** A segment of track a reach colours, timed by its ends. */
-export type ReachedSegment = { segment: number; minutes: number };
+export type ReachedSegment = { segment: SegmentId; minutes: number };

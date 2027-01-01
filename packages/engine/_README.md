@@ -62,7 +62,9 @@ share.
 It takes a city as the parser reads it (`City`, `@raillineage/parser/city.types`: `readCity` in Node,
 `fetchCity` in the browser, `asCity` in a test), its dates timestamps and its defaults given, and every date
 it answers with is a timestamp too, the day's UTC midnight: nothing here turns a date round or fills in what a
-file leaves out.
+file leaves out. A segment is known by its id (`CitySegment.id`, a `SegmentId`), the index keeping each by it
+(`index.segmentOf`), and every answer that names track names it so (the scene's, a change on the map's, a
+route's, a reach's, `facts.trackOf(id)`), never by its place in the list.
 
 Whatever names a station, a line or a plan does it as `Names`: its English `name`, and its
 `otherNames`, the network's other languages (`names`) by language code, those the same as the English

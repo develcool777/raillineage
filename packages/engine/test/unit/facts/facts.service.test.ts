@@ -1,5 +1,5 @@
 import type { PlanId } from '@raillineage/parser/network.types';
-import { asCity, lineId, planId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, planId, segmentId, stationId } from '@raillineage/parser/testing/ids';
 import { keysOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
@@ -129,15 +129,15 @@ describe('NetworkFacts', () => {
     const facts = factsOf();
     expect(facts.coordinateOf(stationId('c'))).toEqual(network.stations[stationId('c')]!.coordinate);
     const segment = network.segments[1]!;
-    expect(facts.trackOf(1)).toMatchObject({
-      index: 1,
+    expect(facts.trackOf(segmentId('b', 'c'))).toMatchObject({
+      id: 'b~c',
       stationA: segment.stationA,
       stationB: segment.stationB,
       coordinates: segment.coordinates,
       reversedCoordinates: segment.coordinates.toReversed(),
     });
-    expect(facts.trackOf(1).lengthKm).toBeCloseTo(1, 1);
-    expect(() => facts.trackOf(9)).toThrow('Missing segment 9');
+    expect(facts.trackOf(segmentId('b', 'c')).lengthKm).toBeCloseTo(1, 1);
+    expect(() => facts.trackOf(segmentId('x', 'y'))).toThrow('Missing segment x~y');
   });
 
   test('frames a sketch by the track it draws today, not the network that was', () => {

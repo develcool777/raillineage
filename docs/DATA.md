@@ -59,6 +59,12 @@ by side, and each station it runs through without calling says so (`passes`): ne
 its own laid over theirs, which draws one line on top of the other. A segment's lines share one track, their trains
 timed round one another's, unless it says which run on tracks of their own beside each other (`tracks`, each of its
 lines on one): lines in tunnels of their own between the same two stations, a fast pair beside a stopping one.
+Where two stations are joined by two ways apart, each by a path of its own (a line's loop through an airport and
+another's branch to it), each is a segment of its own, and each has an `id`, lower-case words joined by hyphens
+(London's Heathrow: `heathrow-terminal-4-piccadilly`, `heathrow-terminal-4-elizabeth`), first on its line, as its
+stations do not tell it apart. Every other segment is known by its two stations, with no `id`: the parser refuses
+one where no other segment joins its stations, one given twice, and a plan whose track would join two stations
+twice, a plan's track having no `id`.
 
 Any line, or a network's lines at once, can be hidden (the Lines panel's eyes, for the visit). Hidden, it is as if it were not there:
 `NetworkFacts.create(network, { hidden })` leaves out the line, the track and stations only it has,

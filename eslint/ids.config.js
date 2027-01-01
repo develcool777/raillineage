@@ -30,8 +30,11 @@ export const idsConfig = [
     plugins: { house },
     rules: { 'house/checked-ids': 'error', 'house/branded-spread-key': 'error', 'house/branded-record-keys': 'error', 'house/served-files': 'error' },
   },
-  // The doors: Zod reading a city's file, and the ids a test names.
-  { files: ['packages/parser/src/validation/shape.schema.ts', 'packages/parser/test/support/ids.utils.ts'], rules: { 'house/checked-ids': 'off' } },
+  // The doors: Zod reading a city's file, a segment's id made of its stations', and the ids a test names.
+  {
+    files: ['packages/parser/src/validation/shape.schema.ts', 'packages/parser/src/normalise/segmentIds.utils.ts', 'packages/parser/test/support/ids.utils.ts'],
+    rules: { 'house/checked-ids': 'off' },
+  },
   // A city's file typed at a door: Zod's, which checks it; the browser's, which trusts what CI checked; a test's own network.
   {
     files: ['packages/parser/src/validation/*.schema.ts', 'packages/parser/src/files/served.utils.ts', 'packages/parser/test/support/ids.utils.ts'],

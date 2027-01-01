@@ -1,6 +1,6 @@
 import type { ChangeStretch } from '@raillineage/engine/changeOnMap.types';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { lineId, stationId } from '@raillineage/parser/testing/ids';
+import { lineId, segmentId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { arrivalSeconds, chaseAlong, chaseKmAt, frontKmAt, growthSeconds, pointAlong, stopsAlong, withTrack } from '../../../src/steps/animation.utils';
 import { stepAfter, stretchIn } from '../../support/stepFrames.utils';
@@ -127,8 +127,8 @@ describe('StepAnimationUtils', () => {
     test('gives each segment of a stretch its track, in the order it has them', () => {
       const { path, facts } = cornered();
       expect(path.map(part => [part.segment, part.track])).toEqual([
-        [1, facts.trackOf(1)],
-        [2, facts.trackOf(2)],
+        ['b~c', facts.trackOf(segmentId('b', 'c'))],
+        ['c~d', facts.trackOf(segmentId('c', 'd'))],
       ]);
     });
   });

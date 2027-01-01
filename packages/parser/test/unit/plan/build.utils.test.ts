@@ -10,14 +10,9 @@ import { asCity, lineId, networkId, planId, stationId } from '../../support/ids.
 describe('PlanBuildUtils', () => {
   describe('buildPlan', () => {
     test('says what each section opens, in order, with no dates', () => {
-      const { city, sections } = buildPlan(asCity(plannedNetwork()), planId('extension'));
-      const named = sections.map(section => ({
-        ...section,
-        segments: section.segments.map(position => `${city.segments[position]!.stationA}-${city.segments[position]!.stationB}`),
-      }));
-      expect(named).toEqual([
+      expect(buildPlan(asCity(plannedNetwork()), planId('extension')).sections).toEqual([
         { line: 'red', infills: ['b'], segments: [] },
-        { line: 'red', infills: [], segments: ['c-d'] },
+        { line: 'red', infills: [], segments: ['c~d'] },
       ]);
     });
 
@@ -25,6 +20,7 @@ describe('PlanBuildUtils', () => {
       const { city } = buildPlan(asCity(plannedNetwork()), planId('extension'));
       expect(city.segments.map(segment => `${segment.stationA}-${segment.stationB}`)).toEqual(['a-b', 'b-c', 'c-d']);
       expect(city.segments[0]).toEqual({
+        id: 'a~b',
         stationA: 'a',
         stationB: 'b',
         lines: { red: { open: toTimestamp('1900-01-01'), close: null, suspended: [] } },
@@ -44,7 +40,7 @@ describe('PlanBuildUtils', () => {
     test("lays new track the plan says nothing of on from its line's track, with none of its lines dated on it", () => {
       const { city } = buildPlan(asCity(plannedNetwork()), planId('extension'));
       const [toC, laid] = [city.segments[1]!, city.segments[2]!];
-      expect({ ...laid, coordinates: undefined }).toEqual({ stationA: 'c', stationB: 'd', lines: {}, coordinates: undefined, tracks: [] });
+      expect({ ...laid, coordinates: undefined }).toEqual({ id: 'c~d', stationA: 'c', stationB: 'd', lines: {}, coordinates: undefined, tracks: [] });
       expect([laid.coordinates[0], laid.coordinates.at(-1)]).toEqual([
         [0.02, 51.5],
         [0.03, 51.5],
@@ -76,6 +72,7 @@ describe('PlanBuildUtils', () => {
       ];
       network.plans![planId('extension')]!.track = [{ stationA: stationId('d'), stationB: stationId('c'), coordinates: bowed }];
       expect(buildPlan(asCity(network), planId('extension')).city.segments[2]).toEqual({
+        id: 'c~d',
         stationA: 'c',
         stationB: 'd',
         lines: {},
@@ -91,8 +88,7 @@ describe('PlanBuildUtils', () => {
       network.plans![planId('extension')]!.sections[1] = { line: lineId('red'), stations: [stationId('c'), stationId('d'), stationId('f')] };
       network.plans![planId('extension')]!.sections.push({ line: lineId('red'), stations: [stationId('c'), stationId('e'), stationId('d')] });
       const built = buildPlan(asCity(network), planId('extension'));
-      const ends = (position: number) => `${built.city.segments[position]!.stationA}-${built.city.segments[position]!.stationB}`;
-      expect(built.sections[1]!.segments.map(ends)).toEqual(['c-e', 'e-d', 'd-f']);
+      expect(built.sections[1]!.segments).toEqual(['c~e', 'd~e', 'd~f']);
       expect(built.sections[2]).toMatchObject({ infills: ['e'], segments: [] });
     });
 
@@ -109,6 +105,24 @@ describe('PlanBuildUtils', () => {
       ]);
       delete withTransfers.plans![planId('extension')]!.transfers;
       expect(buildPlan(asCity(withTransfers), planId('extension')).city.transfers).toEqual([{ stationA: 'a', stationB: 'c' }]);
+    });
+
+    test('takes, where two stretches join the same two stations, the one the line runs over: splits it, or runs on over it', () => {
+      const network = plannedNetwork();
+      network.lines[lineId('blue')] = { name: 'Blue', network: networkId('metro'), mode: 'metro', color: '#0000ff' };
+      const [red] = network.segments;
+      // Blue's own tunnel second: by the file's order, red's comes first.
+      network.segments = [
+        { ...red!, id: 'a-c-red' },
+        { ...red!, id: 'a-c-blue', lines: { blue: { open: '1900-01-01' } } },
+      ];
+      const plan = network.plans![planId('extension')]!;
+      plan.sections = [{ line: lineId('blue'), stations: [stationId('a'), stationId('b'), stationId('c')] }];
+      const split = buildPlan(asCity(network), planId('extension'));
+      expect(split.city.segments.map(segment => segment.id)).toEqual(['a-c-red', 'a~b', 'b~c']);
+      expect(split.sections).toEqual([{ line: 'blue', infills: ['b'], segments: [] }]);
+      plan.sections = [{ line: lineId('blue'), stations: [stationId('a'), stationId('c'), stationId('d')] }];
+      expect(buildPlan(asCity(network), planId('extension')).sections).toEqual([{ line: 'blue', infills: [], segments: ['c~d'] }]);
     });
 
     test('takes the track a line already runs over as it is, whichever way round a section names it', () => {
@@ -129,10 +143,8 @@ describe('PlanBuildUtils', () => {
         sections: [{ line: lineId('green'), stations: [stationId('a'), stationId('b'), stationId('c')] }],
       };
       const built = buildPlan(asCity(network), planId('extension'));
-      const ends = (position: number) => `${built.city.segments[position]!.stationA}-${built.city.segments[position]!.stationB}`;
-      expect(built.sections).toMatchObject([{ line: 'green', infills: [] }]);
-      expect(built.sections[0]!.segments.map(ends)).toEqual(['a-b', 'b-c']);
-      expect(built.city.segments.map((_segment, position) => ends(position))).toEqual(['a-c', 'a-b', 'b-c']);
+      expect(built.sections).toEqual([{ line: 'green', infills: [], segments: ['a~b', 'b~c'] }]);
+      expect(built.city.segments.map(segment => segment.id)).toEqual(['a~c', 'a~b', 'b~c']);
       expect(built.city.transfers).toEqual([]);
     });
 
@@ -144,11 +156,10 @@ describe('PlanBuildUtils', () => {
         { line: lineId('red'), stations: [stationId('a'), stationId('b'), stationId('c')] },
       ];
       const built = buildPlan(asCity(network), planId('extension'));
-      const ends = (position: number) => `${built.city.segments[position]!.stationA}-${built.city.segments[position]!.stationB}`;
       // Red reaches B on green's new track: a–c is not split, and red is laid from B to C.
-      expect(built.sections.map(section => section.segments.map(ends))).toEqual([
-        ['d-a', 'a-b'],
-        ['a-b', 'b-c'],
+      expect(built.sections.map(section => section.segments)).toEqual([
+        ['a~d', 'a~b'],
+        ['a~b', 'b~c'],
       ]);
       expect(built.sections[1]!.infills).toEqual([]);
     });

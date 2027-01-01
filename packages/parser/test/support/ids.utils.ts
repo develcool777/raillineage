@@ -1,7 +1,8 @@
 import type { z } from 'zod';
 import type { City } from '../../src/format/city.types';
-import type { LineId, Network, NetworkId, PlanId, StationId } from '../../src/format/network.types';
+import type { LineId, Network, NetworkId, PlanId, SegmentId, StationId } from '../../src/format/network.types';
 import { cityOf } from '../../src/normalise/city.utils';
+import { segmentIdOf } from '../../src/normalise/segmentIds.utils';
 import type { networkShape } from '../../src/validation/shape.schema';
 
 /** A network as its file is written: each id a plain string, as `parseCity` reads it. */
@@ -44,6 +45,16 @@ export const networkId = (id: string): NetworkId => id as NetworkId;
  * @returns It, as a plan's.
  */
 export const planId = (id: string): PlanId => id as PlanId;
+
+/**
+ * A segment's id a test names by its two stations, as the parser names every segment's but where two
+ * stations are joined twice (`segmentIdOf`).
+ *
+ * @param stationA - One end.
+ * @param stationB - The other.
+ * @returns Its id.
+ */
+export const segmentId = (stationA: string, stationB: string): SegmentId => segmentIdOf(stationId(stationA), stationId(stationB));
 
 /**
  * A network a test writes, as its file would be, trusted as read: its ids are what it names them,

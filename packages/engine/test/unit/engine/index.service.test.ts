@@ -98,7 +98,8 @@ describe('NetworkIndex', () => {
       [0, 51.5],
       [3 * 0.0144, 51.51],
     ]);
-    expect(new NetworkIndex(asCity(network)).extentOf([0])).toEqual([
+    const index = new NetworkIndex(asCity(network));
+    expect(index.extentOf(index.segments.slice(0, 1))).toEqual([
       [0, 51.5],
       [0.0144, 51.5],
     ]);
@@ -139,7 +140,7 @@ describe('NetworkIndex', () => {
 
   test("keeps each line's line segments, one per period, and none for a line it does not have", () => {
     const blue = new NetworkIndex(asCity(tinyNetwork())).lineSegmentsOf(lineId('blue'));
-    expect(blue.map(lineSegment => lineSegment.segment.index)).toEqual([1, 1]);
+    expect(blue.map(lineSegment => lineSegment.segment.id)).toEqual(['b~c', 'b~c']);
     expect(new NetworkIndex(asCity(tinyNetwork())).lineSegmentsOf(lineId('nowhere'))).toEqual([]);
   });
 

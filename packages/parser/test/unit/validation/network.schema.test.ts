@@ -163,6 +163,32 @@ describe('NetworkSchema', () => {
     expect(problemsOf(one)).toEqual(['Too small: expected array to have >=2 items']);
   });
 
+  test('takes an id on each of two stretches joining the same two stations, and refuses one missing, one where no other joins them, one given twice or one malformed', () => {
+    const network = plannedNetwork();
+    network.lines.blue = { name: 'Blue', network: 'metro', mode: 'metro', color: '#0000ff' };
+    const [red] = network.segments;
+    const blue = { ...red!, lines: { blue: { open: '1950-01-01' } } };
+    network.segments = [
+      { ...red!, id: 'a-c-red' },
+      { ...blue, id: 'a-c-blue' },
+    ];
+    expect(problemsOf(network)).toEqual([]);
+    network.segments = [{ ...red!, id: 'a-c-red' }, blue];
+    expect(problemsOf(network)).toEqual(['segment a – c: 2 stretches join these stations: each needs an id of its own']);
+    network.segments = [{ ...red!, id: 'a-c' }];
+    expect(problemsOf(network)).toEqual(['segment a – c: an id, a-c, where no other stretch joins these stations: it is known by them']);
+    network.segments = [
+      { ...red!, id: 'a-c' },
+      { ...blue, id: 'a-c' },
+    ];
+    expect(problemsOf(network)).toEqual(['segment id a-c: given to 2 stretches']);
+    network.segments = [
+      { ...red!, id: 'a-c-red' },
+      { ...blue, id: 'a~c' },
+    ];
+    expect(problemsOf(network)).toEqual(['expected lower-case words joined by hyphens']);
+  });
+
   test('refuses a key it does not know, at every depth: a misspelt one fails rather than vanishing', () => {
     const network = plannedNetwork();
     Object.assign(network, { plan: {} });

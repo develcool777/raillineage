@@ -1,4 +1,4 @@
-import type { LineId, LoopWay, StationId } from '@raillineage/parser/network.types';
+import type { LineId, LoopWay, SegmentId, StationId } from '@raillineage/parser/network.types';
 import { pushTo } from '@raillineage/utils/collection.utils';
 import { required } from '@raillineage/utils/required.utils';
 import type { LineDirection, LineStatus, StopToward } from '../facts/facts.types';
@@ -23,7 +23,7 @@ type LineGraph = Map<StationId, { to: StationId; km: number; edge: number }[]>;
  */
 const lineGraph = (index: NetworkIndex, timeline: Timeline, lines: readonly LineId[], cursor: number): { graph: LineGraph; open: LineSegment[] } => {
   const openHere = lines.flatMap(line => index.lineSegmentsOf(line)).filter(lineSegment => timeline.isOpen(lineSegment, cursor));
-  const open = [...new Map(openHere.map(lineSegment => [lineSegment.segment.index, lineSegment])).values()];
+  const open = [...new Map(openHere.map(lineSegment => [lineSegment.segment, lineSegment])).values()];
   const graph: LineGraph = new Map();
   for (const [edge, { segment }] of open.entries()) {
     const link = (from: StationId, to: StationId) => pushTo(graph, from, { to, km: segment.lengthKm, edge });
@@ -226,10 +226,10 @@ export const lineStatusAt = (index: NetworkIndex, timeline: Timeline, lines: rea
  */
 const hopsFrom = (graph: LineGraph, open: LineSegment[], calls: (station: StationId) => boolean, start: StationId): LineHop[] => {
   const hops: LineHop[] = [];
-  const ride = (from: StationId, km: number, segments: number[], passed: StationId[]) => {
+  const ride = (from: StationId, km: number, segments: SegmentId[], passed: StationId[]) => {
     for (const next of graph.get(from) ?? []) {
       if (passed.includes(next.to)) continue;
-      const hop = { to: next.to, km: km + next.km, segments: [...segments, required(open[next.edge], `edge ${next.edge}`).segment.index] };
+      const hop = { to: next.to, km: km + next.km, segments: [...segments, required(open[next.edge], `edge ${next.edge}`).segment.id] };
       if (calls(next.to)) hops.push(hop);
       else ride(next.to, hop.km, hop.segments, [...passed, next.to]);
     }

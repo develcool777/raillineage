@@ -1,10 +1,9 @@
-import type { Network, SegmentLine } from '@raillineage/parser/network.types';
-import { asCity, asNetwork, lineId, planId, stationId } from '@raillineage/parser/testing/ids';
+import type { Network, SegmentId, SegmentLine } from '@raillineage/parser/network.types';
+import { asCity, asNetwork, lineId, planId, segmentId, stationId } from '@raillineage/parser/testing/ids';
 import { fromEntriesOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
-import { engineOf } from '../../../src/engine/engine.utils';
 import type { NetworkFacts } from '../../../src/facts/facts.service';
 import type { StepKind } from '../../../src/facts/facts.types';
 import type { Scene } from '../../../src/facts/scene.types';
@@ -93,29 +92,29 @@ const aroundChange = (facts: NetworkFacts, kind: StepKind, line: string): { befo
  * @param segment - The segment's id.
  * @returns Each line's id and state there.
  */
-const trackOn = (scene: Scene, segment: number): string[] =>
+const trackOn = (scene: Scene, segment: SegmentId): string[] =>
   scene.track.filter(track => track.segment === segment).map(({ line, state }) => `${line.id} ${state}`);
 
 describe('scene.utils', () => {
   test('gathers what is on the map at a date, in the order the track reaches it, its shared track side by side', () => {
     const scene = sceneOn(factsOf(asCity(tinyNetwork())), '1935-01-01');
     expect([...scene.stations.keys()]).toEqual(['a', 'b', 'c', 'd']);
-    expect(scene.sideBySide.get(1)).toEqual(['red', 'blue']);
+    expect(scene.sideBySide.get(segmentId('b', 'c'))).toEqual(['red', 'blue']);
     // Pink is drawn as red: one line on A – B.
-    expect([trackOn(scene, 0), trackOn(scene, 1)]).toEqual([['red open'], ['red open', 'blue open']]);
+    expect([trackOn(scene, segmentId('a', 'b')), trackOn(scene, segmentId('b', 'c'))]).toEqual([['red open'], ['red open', 'blue open']]);
     expect(scene.stations.get(stationId('b'))?.lines).toEqual([{ id: 'red' }, { id: 'blue' }]);
   });
 
   test('has the track on the map make room for a line an opening brings, once it has its say, before it is open', () => {
     const { before, playing } = aroundChange(factsOf(asCity(tinyNetwork())), 'open', 'blue');
-    expect([before.sideBySide.get(1), playing.sideBySide.get(1)]).toEqual([['red'], ['red', 'blue']]);
-    expect(trackOn(playing, 1)).toEqual(['red open']);
+    expect([before.sideBySide.get(segmentId('b', 'c')), playing.sideBySide.get(segmentId('b', 'c'))]).toEqual([['red'], ['red', 'blue']]);
+    expect(trackOn(playing, segmentId('b', 'c'))).toEqual(['red open']);
   });
 
   test('leaves out the track a closure takes as it has its say, drawn gone, its stations only it served closing', () => {
     const facts = factsOf(asCity(withGreenBranch({ close: '1980-01-01' })));
     const { before, playing } = aroundChange(facts, 'close', 'green');
-    expect([trackOn(before, 3), trackOn(playing, 3)]).toEqual([['green open'], ['green gone']]);
+    expect([trackOn(before, segmentId('d', 'e')), trackOn(playing, segmentId('d', 'e'))]).toEqual([['green open'], ['green gone']]);
     expect([before.stations.get(stationId('e'))?.closing, playing.stations.get(stationId('e'))?.closing]).toEqual([false, true]);
     // E was green's alone: grey under its dot as it fades, and after; D, which green ran through, is not.
     expect([before.gone, playing.gone, sceneOn(facts, '1985-01-01').gone]).toEqual([
@@ -129,14 +128,13 @@ describe('scene.utils', () => {
 
   test('draws nothing gone where a line runs on, as a closure takes another', () => {
     const { playing } = aroundChange(factsOf(asCity(tinyNetwork())), 'close', 'blue');
-    expect(trackOn(playing, 1)).toEqual(['red open']);
+    expect(trackOn(playing, segmentId('b', 'c'))).toEqual(['red open']);
   });
 
   test("has a plan's track planned, and a station only it reaches", () => {
     const facts = factsOf(asCity(tinyNetwork()), planId('extension'));
     const scene = facts.scene({ cursor: facts.playheads.end().cursor, stepping: false });
-    const extension = engineOf(facts).index.segments.length - 1;
-    expect(scene.track.filter(track => track.state === 'planned').map(track => track.segment)).toEqual([extension]);
+    expect(scene.track.filter(track => track.state === 'planned').map(track => track.segment)).toEqual(['d~e']);
     // D is long closed on red, and F stands on built track: only E is a plan's alone.
     expect([...scene.stations].filter(([, station]) => station.planned).map(([station]) => station)).toEqual(['e']);
     expect(scene.stations.has(stationId('f'))).toBe(true);
@@ -155,10 +153,10 @@ describe('scene.utils', () => {
     const awayOn = (date: string) => {
       const scene = sceneOn(facts, date);
       return {
-        track: trackOn(scene, 1),
+        track: trackOn(scene, segmentId('b', 'c')),
         closures: scene.closures.map(({ line, until, stepping }) => [line.id, until, stepping]),
         badges: scene.badges.map(({ station, line, stepping }) => [station, line.id, stepping]),
-        sides: scene.sideBySide.get(1),
+        sides: scene.sideBySide.get(segmentId('b', 'c')),
       };
     };
     expect(awayOn('1942-01-01')).toEqual({
@@ -182,7 +180,7 @@ describe('scene.utils', () => {
 
   test("has the track a suspension takes paused as it has its say, its marks and its stations' statuses the change's", () => {
     const { before, playing } = aroundChange(factsOf(asCity(tinyNetwork())), 'suspend', 'blue');
-    expect([trackOn(before, 1), trackOn(playing, 1)]).toEqual([
+    expect([trackOn(before, segmentId('b', 'c')), trackOn(playing, segmentId('b', 'c'))]).toEqual([
       ['red open', 'blue open'],
       ['red open', 'blue paused'],
     ]);
@@ -199,7 +197,7 @@ describe('scene.utils', () => {
       [false, false],
       [true, true],
     ]);
-    expect(playing.sideBySide.get(1)).toEqual(['red', 'blue']);
+    expect(playing.sideBySide.get(segmentId('b', 'c'))).toEqual(['red', 'blue']);
   });
 
   test('says what each station is, where it is not simply served: partly away, closed with its stretch, or gone', () => {
@@ -224,7 +222,7 @@ describe('scene.utils', () => {
     expect(outOfService('1920-01-01')).toEqual([['b', [{ id: 'red' }]]]);
     // D, which green runs through without calling, has nothing to come back to.
     expect(outOfService('1982-01-01')).toEqual([['e', [{ id: 'green' }]]]);
-    expect(trackOn(sceneOn(facts, '1982-01-01'), 3)).toEqual(['green paused']);
+    expect(trackOn(sceneOn(facts, '1982-01-01'), segmentId('d', 'e'))).toEqual(['green paused']);
     expect(outOfService('1987-01-01')).toEqual([]);
   });
 

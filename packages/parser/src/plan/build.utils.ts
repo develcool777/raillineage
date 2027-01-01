@@ -1,5 +1,4 @@
 import { cumulativeDistances } from '@raillineage/utils/geometry.utils';
-import { required } from '@raillineage/utils/required.utils';
 import type { City } from '../format/city.types';
 import type { PlanId } from '../format/network.types';
 import type { BuiltPlan } from './build.types';
@@ -28,16 +27,11 @@ export const buildPlan = (city: City, planId: PlanId): BuiltPlan => {
   );
   for (const section of plan.sections) works.build(section);
   works.curve();
-  const position = new Map(works.city.segments.map((segment, index) => [segment, index]));
   let laidKm = 0;
   for (const { coordinates } of works.laid) laidKm += cumulativeDistances(coordinates).at(-1) ?? 0;
   return {
     city: works.city,
     laidKm,
-    sections: works.sections.map(section => ({
-      line: section.line,
-      infills: section.infills,
-      segments: section.segments.map(segment => required(position.get(segment), "a section's segment among the city's")),
-    })),
+    sections: works.sections.map(section => ({ line: section.line, infills: section.infills, segments: section.segments.map(segment => segment.id) })),
   };
 };

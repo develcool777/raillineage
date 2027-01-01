@@ -1,4 +1,4 @@
-import type { StationId } from '@raillineage/parser/network.types';
+import type { SegmentId, StationId } from '@raillineage/parser/network.types';
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 
 // Where things are, by id: what the map draws everything it is told of at. Nothing here imports the
@@ -13,8 +13,8 @@ export type Travel = 1 | -1;
  * with `sliceFrom` and `pointFrom`), so part of it is drawn from either of them.
  */
 export type SegmentTrack = {
-  /** Its id: its position in the network's segment list. */
-  index: number;
+  /** Its id (`CitySegment.id`): its stations', or its own where two stations are joined twice. */
+  id: SegmentId;
   stationA: StationId;
   stationB: StationId;
   /** From station A to station B. */
@@ -37,5 +37,5 @@ export type NetworkGeometry = {
   /** Where a station is. */
   coordinateOf: (station: StationId) => LngLat;
   /** A segment's track, by its id. */
-  trackOf: (segment: number) => SegmentTrack;
+  trackOf: (segment: SegmentId) => SegmentTrack;
 };

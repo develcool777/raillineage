@@ -310,7 +310,7 @@ describe('FactsAt', () => {
         line: { id: 'red', name: 'Red line', otherNames: ['Червона лінія'], color: { light: '#ff0000', dark: '#ff0000' } },
       }),
     ]);
-    expect(route?.segments).toEqual([[0, 1, 2]]);
+    expect(route?.segments).toEqual([['a~b', 'b~c', 'c~d']]);
     expect(route?.best).toEqual(['fastest']);
     const before = queriesOn('1899-06-01');
     expect(before.queries.routes(stationId('a'), stationId('d'))).toEqual([]);
@@ -338,9 +338,9 @@ describe('FactsAt', () => {
   });
 
   test('colours the track a reach gets along, each segment once in its band, only track open at the moment', () => {
-    expect(queriesOn('1935-01-01').queries.reach(stationId('a'))?.track).toEqual([0, 1, 2].map(segment => ({ segment, band: 0 })));
+    expect(queriesOn('1935-01-01').queries.reach(stationId('a'))?.track).toEqual(['a~b', 'b~c', 'c~d'].map(segment => ({ segment, band: 0 })));
     // Only A–B is open in 1905.
-    expect(queriesOn('1905-01-01').queries.reach(stationId('a'))?.track).toEqual([{ segment: 0, band: 0 }]);
+    expect(queriesOn('1905-01-01').queries.reach(stationId('a'))?.track).toEqual([{ segment: 'a~b', band: 0 }]);
   });
 
   test('tells how the network grew, worked out once, and its records on the date', () => {

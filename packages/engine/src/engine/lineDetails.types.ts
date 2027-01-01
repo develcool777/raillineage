@@ -1,4 +1,4 @@
-import type { StationId } from '@raillineage/parser/network.types';
+import type { SegmentId, StationId } from '@raillineage/parser/network.types';
 import type { LineSegment } from './engine.types';
 
 /** A run of a line's track: its stations, the track between each and the next, and the stops a list of them shows. */
@@ -14,6 +14,6 @@ export type LineRun = {
 export type LineHop = {
   to: StationId;
   km: number;
-  /** The track it rides, by `TrackSegment.index`. */
-  segments: number[];
+  /** The track it rides, by id. */
+  segments: SegmentId[];
 };

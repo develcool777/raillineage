@@ -1,4 +1,4 @@
-import type { LineId, StationId } from '@raillineage/parser/network.types';
+import type { LineId, SegmentId, StationId } from '@raillineage/parser/network.types';
 import { required } from '@raillineage/utils/required.utils';
 import type { LineSegment, Step } from '../engine/engine.types';
 import type { NetworkIndex } from '../engine/index.service';
@@ -71,16 +71,16 @@ const identityOf = (source: SceneSource, line: LineId): LineIdentity => required
  * @param source - What the scene is worked out from.
  * @returns The lines on each segment, by its id, in the network's order.
  */
-const sideBySideOf = (source: SceneSource): Map<number, LineId[]> => {
+const sideBySideOf = (source: SceneSource): Map<SegmentId, LineId[]> => {
   const { index, timeline, cursor, change } = source;
-  const sideBySide = new Map<number, LineId[]>();
+  const sideBySide = new Map<SegmentId, LineId[]>();
   for (const lineSegment of index.lineSegments) {
     const onMap = timeline.isOpen(lineSegment, cursor) || inLineSpell(timeline, lineSegment, cursor) || change.brings.has(lineSegment);
     if (!onMap) continue;
     const { id } = identityOf(source, lineSegment.line);
-    const onSegment = sideBySide.get(lineSegment.segment.index) ?? [];
+    const onSegment = sideBySide.get(lineSegment.segment.id) ?? [];
     if (!onSegment.includes(id)) onSegment.push(id);
-    sideBySide.set(lineSegment.segment.index, onSegment);
+    sideBySide.set(lineSegment.segment.id, onSegment);
   }
   return new Map([...sideBySide].map(([segment, lines]) => [segment, lines.toSorted(index.compareLines)]));
 };
@@ -93,10 +93,10 @@ const sideBySideOf = (source: SceneSource): Map<number, LineId[]> => {
  * @param line - The line, as drawn.
  * @returns Whether it is added: the first of its line there.
  */
-const firstDrawn = (drawn: Map<number, Set<LineId>>, lineSegment: LineSegment, line: LineIdentity): boolean => {
-  const drawnHere = drawn.get(lineSegment.segment.index) ?? new Set<LineId>();
+const firstDrawn = (drawn: Map<SegmentId, Set<LineId>>, lineSegment: LineSegment, line: LineIdentity): boolean => {
+  const drawnHere = drawn.get(lineSegment.segment.id) ?? new Set<LineId>();
   if (drawnHere.has(line.id)) return false;
-  drawn.set(lineSegment.segment.index, drawnHere.add(line.id));
+  drawn.set(lineSegment.segment.id, drawnHere.add(line.id));
   return true;
 };
 
@@ -164,11 +164,11 @@ const walkTrack = (source: SceneSource): TrackWalked => {
   const track: SceneTrack[] = [];
   const away: LineSegment[] = [];
   // The lines drawn on each segment, open and paused: a line drawn as another is drawn once.
-  const drawn = new Map<number, Set<LineId>>();
-  const drawnPaused = new Map<number, Set<LineId>>();
+  const drawn = new Map<SegmentId, Set<LineId>>();
+  const drawnPaused = new Map<SegmentId, Set<LineId>>();
   const found: StationsFound = { calling: new Map(), staying: new Set(), built: new Set(), resting: new Map() };
   for (const lineSegment of index.lineSegments) {
-    const segment = lineSegment.segment.index;
+    const segment = lineSegment.segment.id;
     const taken = change.takes.has(lineSegment);
     const line = identityOf(source, lineSegment.line);
     if (awayForSpell(timeline, lineSegment, cursor, taken)) {
@@ -197,14 +197,14 @@ const goneOf = (source: SceneSource, walked: TrackWalked): { track: SceneTrack[]
   const { index, timeline, cursor, change } = source;
   const { found } = walked;
   const track: SceneTrack[] = [];
-  const done = new Set<number>();
+  const done = new Set<SegmentId>();
   const stations = new Map<StationId, GoneStation>();
   for (const lineSegment of index.lineSegments) {
     const { segment } = lineSegment;
-    if (done.has(segment.index) || walked.drawn(segment.index) || !goneForGood(index, timeline, lineSegment, cursor, change.takes.has(lineSegment))) continue;
-    done.add(segment.index);
+    if (done.has(segment.id) || walked.drawn(segment.id) || !goneForGood(index, timeline, lineSegment, cursor, change.takes.has(lineSegment))) continue;
+    done.add(segment.id);
     const line = identityOf(source, lineSegment.line);
-    track.push({ segment: segment.index, line, state: 'gone' });
+    track.push({ segment: segment.id, line, state: 'gone' });
     for (const station of [segment.stationA, segment.stationB]) {
       const left = timeline.everServes(station, lineSegment.line) && !found.staying.has(station) && !found.resting.has(station);
       if (left && !stations.has(station)) stations.set(station, { station, line });

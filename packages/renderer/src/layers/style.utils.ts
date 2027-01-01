@@ -162,8 +162,8 @@ export const resolveLine = (state: RenderState, line: LineId): ResolvedLine => {
  * @param lineId - The (effective) line.
  * @returns The offset slot.
  */
-export const offsetFor = (sideBySide: SideBySide, segment: Pick<SegmentTrack, 'index' | 'travel'>, lineId: LineId): number => {
-  const lines = sideBySide.get(segment.index);
+export const offsetFor = (sideBySide: SideBySide, segment: Pick<SegmentTrack, 'id' | 'travel'>, lineId: LineId): number => {
+  const lines = sideBySide.get(segment.id);
   return lines ? (lines.indexOf(lineId) - (lines.length - 1) / 2) * segment.travel : 0;
 };
 
