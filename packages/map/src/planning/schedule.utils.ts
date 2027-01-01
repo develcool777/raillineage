@@ -1,6 +1,6 @@
 import type { ChangeOnMap } from '@raillineage/engine/changeOnMap.types';
 import type { ViewMode } from '../transitMap.types';
-import { arrivalSeconds, growthSeconds, stopsAlong } from './growth.utils';
+import { growthSeconds, stopsAlong } from './growth.utils';
 import { BRIEF_SPELL_HOLD_SECONDS, CHANGE_PLAYS, FAST_YEARS_PER_SECOND, GROWTH_PACE, MIN_DRAW_SECONDS, SLOW_YEARS_PER_SECOND } from './schedule.constants';
 import type { ChangePlay, StepTiming } from './schedule.types';
 
@@ -51,10 +51,10 @@ export const stepTimingOf = (change: ChangeOnMap, view: ViewMode): StepTiming =>
   const brief = (change.kind === 'suspend' || change.kind === 'stationSuspend') && change.brief;
   const holdSeconds = brief ? BRIEF_SPELL_HOLD_SECONDS : play.holdSeconds;
   const retracts = change.kind === 'close' || change.kind === 'suspend';
-  if (!play.ridden) return { ridden: false, retracts, drawSeconds: play.drawSeconds, holdSeconds, stops: [], arrivals: [], pace };
+  if (!play.ridden) return { ridden: false, retracts, drawSeconds: play.drawSeconds, holdSeconds, stops: [], pace };
   const stretch = 'stretch' in change ? change.stretch : null;
   const totalKm = stretch?.totalKm ?? 0;
   const stops = stretch ? stopsAlong(stretch, retracts) : [];
   const drawSeconds = Math.max(MIN_DRAW_SECONDS, growthSeconds(stops, totalKm, pace));
-  return { ridden: true, retracts, drawSeconds, holdSeconds, stops, arrivals: arrivalSeconds(stops, totalKm, pace), pace };
+  return { ridden: true, retracts, drawSeconds, holdSeconds, stops, pace };
 };

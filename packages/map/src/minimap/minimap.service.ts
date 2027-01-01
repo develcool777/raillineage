@@ -1,6 +1,6 @@
 import type { Bounds } from '@raillineage/utils/geometry.types';
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
-import { recolorBasemap } from '../layers/basemap.utils';
+import { basemapOptions, recolorBasemap } from '../layers/basemap.utils';
 import type { FeatureCollection, LineFeature, NetworkSnapshot } from '../layers/snapshot.types';
 import { emptyCollection } from '../layers/snapshot.utils';
 import type { Palette } from '../layers/theme.types';
@@ -47,13 +47,13 @@ export class Minimap {
   private readonly main: MapLibreMap;
 
   public constructor(options: MinimapOptions) {
-    const { container, main, createMap, style, extent, palette } = options;
+    const { container, main, createMap, extent, palette } = options;
     this.palette = palette;
     this.extent = extent;
     this.main = main;
     this.map = createMap({
       container,
-      style,
+      ...basemapOptions(),
       ...(extent && { bounds: extent, fitBoundsOptions: { padding: MINIMAP_PADDING } }),
       interactive: false,
       attributionControl: false,

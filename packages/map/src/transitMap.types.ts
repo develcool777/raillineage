@@ -204,7 +204,10 @@ export type TransitMapEvents = {
   status: 'ready';
   /** The playhead, playing state or stats changed. */
   time: TimeState;
-  /** A change started (`ChangeInfo`), or its caption should go (`null`). */
+  /**
+   * The change whose step plays at the play's time (`ChangeInfo`), told as it starts or a jump lands in
+   * it; `null` once none does: between dates, where a step starts or ends, and once all has played.
+   */
   step: ChangeInfo | null;
   /** How many of the current step's stations have appeared. */
   stepProgress: number;

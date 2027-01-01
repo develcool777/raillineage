@@ -1,7 +1,7 @@
-import type { LayerSpecification } from 'maplibre-gl';
+import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
 import { describe, expect, test } from 'vitest';
-import { basemapFont, basemapItalicFont, guardMissingNumbers, recolorBasemap, showBasemapLabels } from '../../../src/layers/basemap.utils';
-import { FALLBACK_FONT, MISSING_NUMBER, PALETTES } from '../../../src/layers/theme.constants';
+import { basemapFont, basemapItalicFont, basemapOptions, guardMissingNumbers, recolorBasemap, showBasemapLabels } from '../../../src/layers/basemap.utils';
+import { DEFAULT_BASEMAP, FALLBACK_FONT, MISSING_NUMBER, PALETTES } from '../../../src/layers/theme.constants';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 
 /** A few layers of an OpenMapTiles basemap, one of each kind recoloured, and one of the overlay's. */
@@ -25,6 +25,16 @@ const STYLE = [
 ] as LayerSpecification[];
 
 describe('BasemapUtils', () => {
+  describe('basemapOptions', () => {
+    test('takes the default basemap, its own easing of paint values gone and the rest of it as it is, and fades no label as it is placed', () => {
+      const options = basemapOptions();
+      const style: StyleSpecification = { version: 8, sources: {}, layers: STYLE, transition: { duration: 300, delay: 50 } };
+      expect(options.style).toBe(DEFAULT_BASEMAP);
+      expect(options.fadeDuration).toBe(0);
+      expect(options.transformStyle?.(undefined, style)).toEqual({ ...style, transition: { duration: 0, delay: 0 } });
+    });
+  });
+
   describe('guardMissingNumbers', () => {
     test('gives a compared value a stand-in that fails the comparison as a missing one does', () => {
       expect(guardMissingNumbers(['<=', ['get', 'ref_length'], 6])).toEqual(['<=', ['coalesce', ['get', 'ref_length'], MISSING_NUMBER], 6]);

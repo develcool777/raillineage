@@ -14,6 +14,9 @@ import { PLAIN_TEXT } from '../../support/text.constants';
 /** A frame at 60 a second, in seconds. */
 const FRAME_SECONDS = 1 / 60;
 
+/** The frames' clock as the first frame of a test shows it, ms: any time will do. */
+const FIRST_FRAME_MS = 5000;
+
 /**
  * A controller drawing on a plan's network where it ends, what it paints of coverage written down: B
  * closed since 2021 with no return dated, which comes back as the plan is laid on the network.
@@ -45,20 +48,25 @@ const controllerOf = () => {
     text: () => PLAIN_TEXT,
     report: () => {},
   });
+  const clock = { now: FIRST_FRAME_MS };
   /**
-   * Plays frames for a while.
+   * Plays frames for a while, on the frames' clock: the first at its time, each after it a frame later.
    *
    * @param request - What the props ask for.
    * @param seconds - For how long.
+   * @param frame - How long each frame takes, seconds: 60 a second, unless told.
    */
-  const playFor = (request: OverlayRequest, seconds: number) => {
-    for (let played = 0; played < seconds; played += FRAME_SECONDS) controller.follow(request, CITY, FRAME_SECONDS);
+  const playFor = (request: OverlayRequest, seconds: number, frame = FRAME_SECONDS) => {
+    for (let played = 0; played < seconds; played += frame) {
+      controller.follow(request, CITY, clock.now);
+      clock.now += frame * 1000;
+    }
   };
   return { controller, facts, pictures, fades, playFor };
 };
 
 describe('OverlayController', () => {
-  test("brings coverage asked for with its gain in on the map's clock: the plan's laid on, fading in, held, then what the plan gains spreading to its full reach", () => {
+  test("brings coverage asked for with its gain in on the frames' clock, from the first frame: the plan's laid on, fading in, held, then what the plan gains spreading to its full reach", () => {
     const { controller, facts, pictures, fades, playFor } = controllerOf();
     const request: OverlayRequest = { kind: 'coverage', metres: 800, gain: true };
     const { before, gained } = facts.coverage(CITY).gain(facts.playheads.laid().cursor, facts.playheads.end().cursor, 800);
@@ -73,7 +81,7 @@ describe('OverlayController', () => {
     // The coverage it is laid on alone, as long as it is held.
     expect(pictures).toHaveLength(1);
 
-    playFor(request, GAIN_SPREAD_SECONDS + FRAME_SECONDS);
+    playFor(request, GAIN_SPREAD_SECONDS + 2 * FRAME_SECONDS);
     expect(pictures.length).toBeGreaterThan(2);
     expect(pictures.at(-1)).toEqual(coverageImage(before, { gained, reached: 800 }));
     expect(pictures.at(-1)).not.toEqual(pictures[0]);
@@ -95,6 +103,26 @@ describe('OverlayController', () => {
     // Asked for again, as the theme changes, it is the same coverage: it does not fade in again.
     controller.draw({ kind: 'coverage', metres: 400 }, CITY);
     expect(fades.at(-1)).toBe(1);
+  });
+
+  test("comes in as far as its time on the frames' clock has it, however the frames fall, and says so until it has", () => {
+    const request: OverlayRequest = { kind: 'coverage', metres: 800 };
+    const fadedAfter = (frame: number) => {
+      const { controller, fades, playFor } = controllerOf();
+      expect(controller.comingIn).toBe(false);
+      controller.draw(request, CITY);
+      playFor(request, COVERAGE_FADE_SECONDS / 2 + frame, frame);
+      return { faded: fades.at(-1), comingIn: controller.comingIn };
+    };
+    const [smooth, coarse] = [fadedAfter(FRAME_SECONDS), fadedAfter(COVERAGE_FADE_SECONDS / 4)];
+    expect([smooth.comingIn, coarse.comingIn]).toEqual([true, true]);
+    expect(smooth.faded).toBeCloseTo(coarse.faded!, 9);
+    expect(smooth.faded).toBeGreaterThan(0);
+    // Come in whole, it says so.
+    const { controller, playFor } = controllerOf();
+    controller.draw(request, CITY);
+    playFor(request, COVERAGE_FADE_SECONDS + 2 * FRAME_SECONDS);
+    expect(controller.comingIn).toBe(false);
   });
 });
 

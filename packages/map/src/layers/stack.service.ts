@@ -39,8 +39,8 @@ export class MapLayers {
   public readonly reach: ReachLayer;
   /** How much of the city is near a station. */
   public readonly coverage: CoverageLayer;
-  /** The basemap's buildings, standing in 3D. */
-  private readonly buildings: BuildingsLayer;
+  /** The basemap's buildings, standing in 3D: they fade in and out on the frames' clock, drawn each frame. */
+  public readonly buildings: BuildingsLayer;
   /** The map they are drawn on. */
   private readonly map: MapLibreMap;
 

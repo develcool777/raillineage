@@ -6,6 +6,7 @@ import type { CameraMove, CameraPose, CameraSetup, PlannedStep } from '../planni
 import { paddingWith, seenAs, tiltOf } from '../planning/camera.utils';
 import { easeOf, flightOf } from '../planning/flight.utils';
 import { fitOf } from '../planning/mercator.utils';
+import { FrameSpan } from '../support/frameSpan.service';
 import { NO_COVER } from '../transitMap.constants';
 import type { MapView, Padding } from '../transitMap.types';
 import type { CameraSettings, Transition } from './camera.types';
@@ -126,7 +127,7 @@ export class CameraDirector {
     if (plan.following) return this.replan(plan, step, seconds, seenAs(pose, viewMode));
     const to = seenAs(transition?.to ?? pose, viewMode);
     if (!transition && samePose(to, pose)) return null;
-    this.transition = { from: pose, to, move: easeOf(pose, to), ms: VIEW_TILT_MS, startedAt: null };
+    this.transition = { from: pose, to, move: easeOf(pose, to), ms: VIEW_TILT_MS, span: new FrameSpan() };
     return null;
   }
 
@@ -248,7 +249,7 @@ export class CameraDirector {
   private takeTo(move: CameraMove, durationMs: number): void {
     this.plan().release();
     const to = move(1);
-    this.transition = durationMs > 0 ? { from: this.pose, to, move, ms: durationMs, startedAt: null } : null;
+    this.transition = durationMs > 0 ? { from: this.pose, to, move, ms: durationMs, span: new FrameSpan() } : null;
     if (durationMs <= 0) this.set(to);
   }
 
@@ -266,7 +267,7 @@ export class CameraDirector {
     const { setup } = this;
     plan.hold(seconds, from, setup);
     const leadIn = step && plan.shoot(step, seconds, from, setup);
-    this.transition = { from: this.pose, to: plan.poseAt(seconds) ?? from, move: null, ms: VIEW_TILT_MS, startedAt: null };
+    this.transition = { from: this.pose, to: plan.poseAt(seconds) ?? from, move: null, ms: VIEW_TILT_MS, span: new FrameSpan() };
     return leadIn;
   }
 
@@ -280,10 +281,9 @@ export class CameraDirector {
   private poseFor(seconds: number, now: number): CameraPose | null {
     const { transition } = this;
     if (!transition) return this.plan().poseAt(seconds);
-    transition.startedAt ??= now;
+    const share = transition.span.elapsed(now) / transition.ms;
     // Joining the plan, it ends where the plan has the camera by then.
     if (!transition.move) transition.to = this.plan().poseAt(seconds) ?? transition.to;
-    const share = (now - transition.startedAt) / transition.ms;
     if (share < 1) return (transition.move ?? easeOf(transition.from, transition.to))(share);
     this.transition = null;
     return transition.to;

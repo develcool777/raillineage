@@ -6,7 +6,6 @@ import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
 import { CAMERA_PRE_SECONDS } from '../../../src/planning/schedule.constants';
 import { Schedule } from '../../../src/planning/schedule.service';
-import type { Crossing } from '../../../src/planning/schedule.types';
 import { clockSeconds, stepTimingOf } from '../../../src/planning/schedule.utils';
 
 const today = toTimestamp('2026-01-01');
@@ -91,28 +90,6 @@ describe('Schedule', () => {
     expect(schedule.pointAt(-5)).toEqual(schedule.pointAt(0));
     expect(schedule.pointAt(0)).toMatchObject({ cursor: 0, clock: facts.range.start, step: null });
     expect(schedule.pointAt(schedule.length + 5)).toMatchObject({ cursor: facts.changes().length, clock: facts.range.end, step: null });
-  });
-
-  test("says each step a play starts and ends, in order, however the time is cut: a plan's back to back too", () => {
-    const facts = planned();
-    const schedule = new Schedule(facts, '2d');
-    const whole = schedule.crossed(0, schedule.length);
-    expect(whole).toEqual(
-      facts.changes().flatMap(({ index }): Crossing[] => [
-        { type: 'stepStart', index },
-        { type: 'stepEnd', index },
-      ]),
-    );
-    // Frames of any length, and cuts on every step's very start, its drawing's start and its end.
-    const edges = facts.changes().flatMap(({ index }) => {
-      const start = schedule.timeOf(facts.playheads.before(index));
-      return [start, start + CAMERA_PRE_SECONDS, schedule.timeOf(facts.playheads.after(index + 1))];
-    });
-    const cuts = [1 / 60, 0.37, 2.5].map(frame =>
-      Array.from({ length: Math.ceil(schedule.length / frame) + 1 }, (_, cut) => Math.min(cut * frame, schedule.length)),
-    );
-    for (const times of [...cuts, [0, ...edges, schedule.length]])
-      expect(times.slice(1).flatMap((to, cut) => schedule.crossed(required(times[cut], 'the cut before'), to))).toEqual(whole);
   });
 
   test("skips to the next change as it starts to draw, from the clock's run or its date; from inside it, to its end; past the last, nowhere", () => {

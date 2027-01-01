@@ -144,11 +144,17 @@ export const OVERLAY_SOURCE_MAX_ZOOM = 14;
  */
 export const GROWING_SOURCE_MAX_ZOOM = 13;
 
-/** How long a station takes to pop in, ms. */
-export const POP_IN_MS = 450;
+/**
+ * How long a station new to the map takes to pop in, seconds at 1×: the play's time, so it plays at the
+ * play's speed, as the line reaching it does, and is over before its step ends.
+ */
+export const POP_IN_SECONDS = 0.45;
 
-/** How long a new station's pulse ring takes to expand and fade, ms. */
-export const PULSE_MS = 1100;
+/**
+ * How long a station's ring takes to expand and fade, or to close in on one going, seconds at 1×: the
+ * play's time, as a pop-in's, over before its step ends, however the step plays (`CHANGE_PLAYS`).
+ */
+export const PULSE_SECONDS = 1.1;
 
 /** How much bigger a pulse ring gets than the dot it starts from. */
 export const PULSE_GROWTH = 1.8;

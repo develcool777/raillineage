@@ -13,8 +13,6 @@ export type PlaybackOptions = Pick<NetworkFactsOptions, 'plan' | 'hidden'> & { v
 export type PlayedHistory = {
   /** The changes it had to play. */
   steps: number;
-  /** The changes it started. */
-  started: number;
   /** The changes done when it stopped. */
   cursor: number;
   /** Whether it stopped on its own, at its end. */
@@ -23,4 +21,6 @@ export type PlayedHistory = {
   mostHighlighted: number;
   /** The most stations one of its changes brings, as the facts say. */
   mostBrought: number;
+  /** The least time, seconds at 1×, since a change got to one of its stations as its step ends (`StepDrawing.since`); none, infinite. */
+  leastSinceAtEnd: number;
 };

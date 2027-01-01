@@ -18,6 +18,7 @@ describe('StepAnimationUtils', () => {
         highlighted: new Set(),
         fading: new Map(),
         outOfService: new Map(),
+        since: new Map(),
         changed: new Map(),
         links: empty,
         linked: new Set(),

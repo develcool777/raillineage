@@ -2,7 +2,7 @@ import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { asCity, lineId } from '@raillineage/parser/testing/ids';
 import type { LayerSpecification } from 'maplibre-gl';
 import { describe, expect, test } from 'vitest';
-import { BASEMAP_BUILDINGS, BUILDINGS_OPACITY } from '../../../src/layers/buildings.constants';
+import { BASEMAP_BUILDINGS, BUILDINGS_FADE_MS, BUILDINGS_OPACITY } from '../../../src/layers/buildings.constants';
 import { LAYERS } from '../../../src/layers/ids.constants';
 import { MapLayers } from '../../../src/layers/stack.service';
 import { atZoom } from '../../../src/layers/style.utils';
@@ -93,9 +93,19 @@ describe('MapLayers', () => {
       fake.paint();
       return [fake.layers.get(LAYERS.buildings)?.paint['fill-extrusion-opacity'], (fake.webgl.draws.at(-1)?.uniforms.u_rises as number[]).at(-1)];
     };
-    layers.stand(true);
+    /**
+     * Stands them or lays them down, and the buildings' fade run its length on the frames' clock.
+     *
+     * @param standing - Whether they stand.
+     */
+    const stand = (standing: boolean) => {
+      layers.stand(standing);
+      layers.buildings.draw(0);
+      layers.buildings.draw(BUILDINGS_FADE_MS);
+    };
+    stand(true);
     expect(stood()).toEqual([BUILDINGS_OPACITY, atZoom(TRAIN_STYLE.risePx, fake.view.zoom)]);
-    layers.stand(false);
+    stand(false);
     expect(stood()).toEqual([0, 0]);
   });
 

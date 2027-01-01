@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { easeInOut } from '../../../src/planning/easing.utils';
+import { easeInOut, fractionEasedTo } from '../../../src/planning/easing.utils';
 
 describe('EasingUtils', () => {
   describe('easeInOut', () => {
@@ -9,6 +9,14 @@ describe('EasingUtils', () => {
       expect(easeInOut(1)).toBe(1);
       expect(easeInOut(0.1)).toBeLessThan(0.1);
       expect(easeInOut(0.9)).toBeGreaterThan(0.9);
+    });
+  });
+
+  describe('fractionEasedTo', () => {
+    test('finds how far through a sweep it is from how far it has eased, held to the sweep', () => {
+      for (const fraction of [0, 0.1, 0.25, 0.5, 0.8, 1]) expect(fractionEasedTo(easeInOut(fraction))).toBeCloseTo(fraction);
+      expect(fractionEasedTo(0.5)).toBeCloseTo(0.5);
+      expect([fractionEasedTo(-0.5), fractionEasedTo(1.5)]).toEqual([0, 1]);
     });
   });
 });

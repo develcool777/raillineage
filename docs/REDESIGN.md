@@ -520,7 +520,20 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     (the player's `StepPlanner`, `CameraDirector.plannerOf`), the plan among the network's parts; the schedule's
     length includes every move (`playSecondsOf`: a video's every move planned ahead, from where the beat before left
     the camera), and `playbackSeconds` and `moveToChangeOf` go. **Done.**
-20. Everything else from t: station pop-ins and pulses, the coverage's spread, the buildings, the captions' life.
+20. Everything else from t: station pop-ins and pulses, the coverage's spread, the buildings, the captions' life. A
+    station a step brings pops in, and one it marks rings, as long after the step got to it as the play's time says
+    (`StepDrawing.since`: on a stretch, from when its front gets there, `frontSecondsAt`, `frontKmAt` turned around,
+    which the timing's own arrivals at its stops were too, `StepTiming.arrivals` and `arrivalSeconds` going; for a
+    station's own change, from its drawing's start), its look a pure function of that, in seconds at 1×
+    (`popInAt`, `ringAt`), each over before its step ends, where the stations' layer timed them from the first frame
+    that saw each (`instant`, `stepPlaying`, `resetPulses`, which go); the change named is the one whose step plays
+    (`Player.active`), where handlers of each step's start and end named it (`Schedule.crossed`, `PlayerEvent`, which
+    go); what answers the view rather than the play runs on the frames' clock from the first frame that draws it, by
+    the rule the camera's own moves keep (`FrameSpan`): the buildings' fade drawn each frame (`BUILDINGS_FADE_MS`,
+    eased as the tilt is), where a paint transition ran on MapLibre's clock, and coverage coming in from when it
+    opened, where it added frame times up; MapLibre eases nothing of its own (`basemapOptions`: no `transition`, no
+    label `fadeDuration`), and `settled` waits for what still moves, the stations no longer among it; the video's
+    caption fades stay on its page's clock until 30. **Done.**
 21. The map draws the time it is given: the clock moves to `core`; seeking is exact; ARCHITECTURE.md's "time is the
     map's" becomes "the app's"; the explorer's time bar takes where it stands as the playheads name a moment
     (`Playheads.moment`, `atMoment`: a day, or how far through a plan's changes), where it works out a plan's place

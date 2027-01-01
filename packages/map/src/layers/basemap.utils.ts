@@ -1,7 +1,22 @@
-import type { FilterSpecification, LayerSpecification, Map as MapLibreMap } from 'maplibre-gl';
+import type { FilterSpecification, LayerSpecification, MapOptions, Map as MapLibreMap } from 'maplibre-gl';
 import { OVERLAY_PREFIX } from './ids.constants';
-import { FALLBACK_FONT, MISSING_NUMBER } from './theme.constants';
+import { DEFAULT_BASEMAP, FALLBACK_FONT, MISSING_NUMBER } from './theme.constants';
 import type { Palette } from './theme.types';
+
+/**
+ * How every map here takes its basemap: the default style, in which MapLibre eases nothing on a clock of
+ * its own (its `transition` none, where MapLibre's default eases each paint value set over 300 ms), and
+ * with no label fading in or out as it is placed (`fadeDuration`). So what a frame shows is that frame's
+ * alone: a value set is the one drawn, and a name that changes, or moves from a step's label to its own,
+ * shows in the frame it does, however the camera moves.
+ *
+ * @returns The map's options for it.
+ */
+export const basemapOptions = (): Pick<MapOptions, 'style' | 'fadeDuration' | 'transformStyle'> => ({
+  style: DEFAULT_BASEMAP,
+  fadeDuration: 0,
+  transformStyle: (_previous, next) => ({ ...next, transition: { duration: 0, delay: 0 } }),
+});
 
 /**
  * The colour for a basemap fill.

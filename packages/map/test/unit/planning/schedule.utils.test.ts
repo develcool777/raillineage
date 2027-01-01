@@ -8,7 +8,7 @@ import { toTimestamp } from '@raillineage/utils/date.utils';
 import { clamp } from '@raillineage/utils/number.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
-import { arrivalSeconds, growthSeconds } from '../../../src/planning/growth.utils';
+import { growthSeconds } from '../../../src/planning/growth.utils';
 import { BRIEF_SPELL_HOLD_SECONDS, CHANGE_PLAYS, FAST_YEARS_PER_SECOND, GROWTH_PACE, SLOW_YEARS_PER_SECOND } from '../../../src/planning/schedule.constants';
 import { clockSeconds, clockYears, stepTimingOf } from '../../../src/planning/schedule.utils';
 import { stretchIn, withBranch } from '../../support/stepFrames.utils';
@@ -89,7 +89,6 @@ describe('ScheduleUtils', () => {
         drawSeconds: growthSeconds([totalKm], totalKm, pace),
         holdSeconds: CHANGE_PLAYS.open.holdSeconds,
         stops: [totalKm],
-        arrivals: arrivalSeconds([totalKm], totalKm, pace),
         pace,
       });
     });
@@ -114,7 +113,6 @@ describe('ScheduleUtils', () => {
         drawSeconds: growthSeconds([], stretchIn(closure).totalKm, pace),
         holdSeconds: CHANGE_PLAYS.close.holdSeconds,
         stops: [],
-        arrivals: [],
         pace,
       });
       // Blue's D – E alone in 1951: the front stops first at E, the far end, as it leaves the map, then runs back to D.
@@ -125,7 +123,6 @@ describe('ScheduleUtils', () => {
       expect(stepTimingOf(branch, '2d')).toMatchObject({
         stops: [0],
         drawSeconds: growthSeconds([0], totalKm, pace),
-        arrivals: arrivalSeconds([0], totalKm, pace),
       });
     });
 
@@ -158,7 +155,6 @@ describe('ScheduleUtils', () => {
           ...CHANGE_PLAYS[kind],
           retracts: false,
           stops: [],
-          arrivals: [],
           pace: GROWTH_PACE['3d'],
         })),
       );

@@ -206,7 +206,7 @@ its sentences: a station's status and card, a closed stretch's pill, a reach's t
 `viewMode`, `stationLabels`, `streetLabels`, `boldPlans`, `trains`, `focusedLines`, `speed`, `camera`,
 `drift` (in 3D, the camera turning slowly while nothing else moves it), `boundary`,
 `selectedStation`, `overlay` (a route, a reach, coverage; coverage with `gain`, the network's as its plan is laid on it
-and what the plan gains on it by the date shown, spreading over it as it comes in, on the map's own clock).
+and what the plan gains on it by the date shown, spreading over it as it comes in, on the frames' clock).
 
 - **The app owns them; the map never changes one.** It acts on them and reports facts as events;
   whether a fact changes a prop is the app's to decide.
@@ -251,7 +251,7 @@ hears it (`time`) and asks to move it.
 
 ### Events
 
-`status` (`ready`), `time`, `step` (the change playing, its caption), `stepProgress`, `end`,
+`status` (`ready`), `time`, `step` (the change whose step plays at the play's time, which the app captions), `stepProgress`, `end`,
 `stationClick`, `selectionGone`, `overlay` (what the overlay came to), `view`.
 
 - **Delivered at the end of a frame, never inside a call.** A listener may call any method.
@@ -273,8 +273,9 @@ the frame loop, the map, the minimap and every listener gone; any later call doe
 commands are taken at once in any state. There is nothing else to call; to ask, `status`, `credits`,
 `drawn`: what the camera looks at now is drawn (the style, what was last sent to it and the tiles in
 view loaded, the minimap's too), moving or not, which is what a recorder holding its clock can wait for;
-and `settled`: drawn, and nothing moves on its own (the camera, a station popping in or pulsing), which
-needs the clock to run. A history playing can be settled: its clock is the app's to run.
+and `settled`: drawn, and nothing moves on the frames' clock (the camera, by a hand or a move of its own,
+the buildings rising or lying down, coverage coming in), which needs the frames to run. A history playing
+can be settled: what it draws is its time's, and moves only as its time does.
 
 A browser that cannot draw a map (no WebGL2: its graphics acceleration off, or given up after its
 graphics crashed) makes the constructor throw `MapUnavailableError`, the map's own, so the app
@@ -294,7 +295,7 @@ TransitMap            facade: owns MapLibre, the frame loop and the event queue;
 │  │  │                     player gets to its start, from where the camera is then
 │  │  └─ FrameRenderer      each frame on the layers; nothing sent when nothing changed
 │  └─ OverlayController  a route, a reach or coverage at the moment shown: drawn, framed when new, reported;
-│                         coverage brought in on the map's clock, a plan's gain spreading over what it is laid on
+│                         coverage brought in on the frames' clock, a plan's gain spreading over what it is laid on
 ├─ CameraDirector     the camera, set each frame at once: where the network's plan has it, a command's or a turn's
 │                     move of its own on the frames' clock, or the hand's; reads its settings from the props
 └─ MapLayers, Minimap the layer groups in their order, and the inset: draw what they are given

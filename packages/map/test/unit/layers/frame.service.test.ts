@@ -13,9 +13,12 @@ import { StationLayer } from '../../../src/layers/stations.service';
 import { PALETTES } from '../../../src/layers/theme.constants';
 import { TRAIN_STYLE } from '../../../src/layers/trains.constants';
 import { MotionLayer } from '../../../src/motion/motion.service';
+import { Player } from '../../../src/playback/player.service';
+import type { PlayerSettings } from '../../../src/playback/player.types';
 import { PAUSE_MARKS_FADE } from '../../../src/steps/animation.constants';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
-import { playbackOf, startNext } from '../../support/playback.utils';
+import type { Playback } from '../../support/playback.types';
+import { asScheduled, playbackOf, startNext } from '../../support/playback.utils';
 import { stretchIn } from '../../support/stepFrames.utils';
 import { PLAIN_TEXT } from '../../support/text.constants';
 
@@ -24,10 +27,12 @@ import { PLAIN_TEXT } from '../../support/text.constants';
  *
  * @param date - The date shown; its plan's end, with a plan.
  * @param plan - One of its plans to build on it.
- * @returns The frames, the map, the playback and what the minimap was sent.
+ * @returns The frames, the map, the playback, the player's settings, which a test may change, the stations' layer, and what the minimap was sent.
  */
 const framesOn = (date: string, plan?: PlanId) => {
-  const playback = playbackOf(asCity(tinyNetwork()), { ...(plan && { plan }) });
+  const { facts } = playbackOf(asCity(tinyNetwork()), { ...(plan && { plan }) });
+  const settings: PlayerSettings = { speed: 1, viewMode: '2d' };
+  const playback: Playback = { facts, player: new Player(facts, () => settings, asScheduled) };
   if (plan) playback.player.seek(playback.facts.playheads.end());
   else playback.player.seek(playback.facts.playheads.on(toTimestamp(date)));
   const fake = fakeMap();
@@ -67,8 +72,25 @@ const framesOn = (date: string, plan?: PlanId) => {
     baseColor: line => playback.facts.colorOf(line).light,
     text: () => PLAIN_TEXT,
   });
-  return { frames, fake, playback, minimap, trainsOn };
+  return { frames, fake, playback, settings, stations, minimap, trainsOn };
 };
+
+/**
+ * How each feature of a source looks, by its id: its feature state, each value to a millionth.
+ *
+ * @param fake - The stand-in map.
+ * @param source - The source.
+ * @returns The looks.
+ */
+const looksIn = (fake: ReturnType<typeof fakeMap>, source: string): Record<string, Record<string, number>> =>
+  Object.fromEntries(
+    fake
+      .featuresIn<PointFeature<{ id: string }>>(source)
+      .map(({ properties: { id } }) => [
+        id,
+        Object.fromEntries(Object.entries(fake.states.get(`${source}|${id}`) ?? {}).map(([name, value]) => [name, Math.round(value * 1e6) / 1e6])),
+      ]),
+  );
 
 /** How many times each source was sent data, by source. */
 const sendsOf = (fake: ReturnType<typeof fakeMap>) => Object.fromEntries(fake.sends);
@@ -88,7 +110,6 @@ const drawingStepOf = (kind: 'identity' | 'open', date: string) => {
   frames.draw(0, null);
   playback.player.play();
   playback.player.tick(1 / 60);
-  frames.stepStarted();
   for (let tick = 0; tick < 200 && playback.player.progress < 0.3; tick++) playback.player.tick(1 / 60);
   frames.draw(16, null);
   return { ...drawn, step, now: 16 };
@@ -151,7 +172,6 @@ describe('FrameRenderer', () => {
     frames.draw(0, null);
     playback.player.play();
     startNext(playback);
-    frames.stepStarted();
     const revealed: number[] = [];
     let now = 0;
     for (let tick = 0; tick < 2000 && playback.player.active; tick++) {
@@ -160,18 +180,88 @@ describe('FrameRenderer', () => {
       const outcome = frames.draw(now, null);
       if (outcome.revealed !== null) revealed.push(outcome.revealed);
     }
-    // Red reaches D (C is not yet a stop on it); then the step ends and the count goes back.
-    expect(revealed).toEqual([1, 0]);
+    // Red reaches D (C is not yet a stop on it), counted from none as the step starts.
+    expect(revealed).toEqual([1]);
     // The growing piece each frame; the track drawn whole only as each segment is done (B – C, C – D), and cleared.
     expect(fake.sends.get(SOURCES.growing)).toBeGreaterThan(10);
     expect(fake.sends.get(SOURCES.active)).toBe(3);
     expect(minimap.active.at(-1)?.features).toEqual([]);
     expect(minimap.active.some(drawing => drawing.features.length > 0)).toBe(true);
-    // Settled: the pulses run out, then nothing more is sent.
+    // The step over, nothing of it moves: nothing more is sent.
     for (let tick = 1; tick <= 200; tick++) frames.draw(now + tick * 16, null);
     const settled = sendsOf(fake);
     frames.draw(now + 201 * 16, null);
     expect(sendsOf(fake)).toEqual(settled);
+  });
+
+  test("draws a step's stations as the play's time has them, however it got there: played frame by frame, or sought to", () => {
+    const drawnAt = (reach: (playback: Playback) => void) => {
+      const { frames, fake, playback } = framesOn('1905-01-01');
+      frames.draw(0, null);
+      reach(playback);
+      frames.draw(1000, null);
+      return { stations: looksIn(fake, SOURCES.stations), pulses: looksIn(fake, SOURCES.pulses), progress: playback.player.progress };
+    };
+    // Red's 1910 stretch played to just past D, where the front waits as the drawing ends.
+    const played = drawnAt(playback => {
+      startNext(playback);
+      playback.player.play();
+      for (let tick = 0; tick < 2000 && playback.player.progress < 0.97; tick++) playback.player.tick(1 / 60);
+    });
+    const sought = drawnAt(playback => playback.player.seek(playback.facts.playheads.after(1, played.progress)));
+    expect(sought).toEqual(played);
+    // D, new to the map, popping in and ringing; B, on it before, whole.
+    expect(played.stations.d?.scale).not.toBe(1);
+    expect(played.pulses['pulse|d']?.opacity).toBeGreaterThan(0);
+    expect(played.stations.b).toMatchObject({ scale: 1, opacity: 1 });
+  });
+
+  test('pops in only what a step brings onto the map: a station on it before stays whole as the front sets off from it', () => {
+    const { frames, fake, playback } = framesOn('1905-01-01');
+    // Red's 1910 stretch a moment out of B, on the map since 1900.
+    playback.player.seek(playback.facts.playheads.after(1, 0.05));
+    frames.draw(0, null);
+    expect(looksIn(fake, SOURCES.stations).b).toMatchObject({ scale: 1, opacity: 1 });
+  });
+
+  test("counts each step's new stations from none, the next on its date too", () => {
+    const { frames, playback } = framesOn('', planId('extension'));
+    const { facts, player } = playback;
+    // A plan's changes play back to back, each bringing one station onto the map: E, then F.
+    const first = facts.changes().find(change => change.time === null);
+    player.seek(facts.playheads.before(first!.index));
+    frames.draw(0, null);
+    player.play();
+    const revealed: number[] = [];
+    let ended = false;
+    for (let tick = 1; tick < 4000 && !ended; tick++) {
+      ended = player.tick(1 / 60);
+      const outcome = frames.draw(tick * 16, null);
+      if (outcome.revealed !== null) revealed.push(outcome.revealed);
+    }
+    expect(revealed).toEqual([1, 1]);
+  });
+
+  test('builds the network under the step again once the cursor moves, by a seek too, and not while it stands', () => {
+    const { frames, fake, playback } = framesOn('1905-01-01');
+    frames.draw(0, null);
+    const lines = fake.sends.get(SOURCES.lines);
+    playback.player.seek(playback.facts.playheads.on(toTimestamp('1935-01-01')));
+    frames.draw(16, null);
+    frames.draw(32, null);
+    expect(fake.sends.get(SOURCES.lines)).toBe(lines! + 1);
+  });
+
+  test('draws the step playing again, paused, once another view plays it otherwise', () => {
+    const { frames, fake, playback, settings } = framesOn('1905-01-01');
+    playback.player.seek(playback.facts.playheads.after(1, 0.5));
+    frames.draw(0, null);
+    frames.draw(16, null);
+    const growing = fake.sends.get(SOURCES.growing);
+    settings.viewMode = '3d';
+    playback.player.rebuild();
+    frames.draw(32, null);
+    expect(fake.sends.get(SOURCES.growing)).toBe(growing! + 1);
   });
 
   test('says when the selected station is not on the map on the date', () => {
@@ -210,7 +300,6 @@ describe('FrameRenderer', () => {
     const after = playback.facts.asOf(playback.facts.playheads.after(playback.player.cursor + 1)).stats();
     playback.player.play();
     startNext(playback);
-    frames.stepStarted();
     for (let tick = 0; tick < 2000 && playback.player.progress < 0.5; tick++) playback.player.tick(1 / 60);
     frames.draw(16, null);
     const drawing = frames.timeState()?.stats;
@@ -240,7 +329,6 @@ describe('FrameRenderer', () => {
     frames.draw(0, null);
     player.play();
     player.tick(1 / 60);
-    frames.stepStarted();
     frames.draw(16, null);
     expect(player.phase).toBe('pre');
     expect(trackIn(SOURCES.lines)).toEqual(expect.arrayContaining(track));
@@ -264,7 +352,6 @@ describe('FrameRenderer', () => {
     frames.draw(0, null);
     player.play();
     player.tick(1 / 60);
-    frames.stepStarted();
     frames.draw(16, null);
     // Pink is drawn as red: B has one line until blue calls there; A and D are linked by their transfer.
     expect([player.phase, ringed()]).toEqual(['pre', ['a', 'd']]);
@@ -287,7 +374,6 @@ describe('FrameRenderer', () => {
     frames.draw(0, null);
     player.play();
     player.tick(1 / 60);
-    frames.stepStarted();
     for (let tick = 0; tick < 400 && (player.phase === 'pre' || player.progress < 0.5); tick++) player.tick(1 / 60);
     frames.draw(16, null);
     expect(player.phase).toBe('draw');
@@ -311,7 +397,6 @@ describe('FrameRenderer', () => {
     const lines = fake.sends.get(SOURCES.lines);
     playback.player.play();
     startNext(playback);
-    frames.stepStarted();
     expect(playback.player.active?.change.kind).toBe('rename');
     for (let tick = 1; tick <= 200; tick++) {
       playback.player.tick(1 / 60);
@@ -351,12 +436,19 @@ describe('FrameRenderer', () => {
     expect(fake.sends.get(SOURCES.lines)).toBe(lines);
   });
 
-  test('paused in a change, leaves it drawn as it stands and works nothing out for it', () => {
-    const { frames, playback, now } = drawingStepOf('open', '1905-01-01');
+  test('paused in a change, leaves it drawn as it stands and works nothing out for it, until the network under it is built again', () => {
+    const { frames, playback, stations, now } = drawingStepOf('open', '1905-01-01');
     playback.player.pause();
     const drawn = vi.spyOn(playback.player.active!.animation, 'draw');
+    const looked = vi.spyOn(stations, 'update');
     for (let frame = 1; frame <= 10; frame++) frames.draw(now + frame * 16, null);
     expect(drawn).not.toHaveBeenCalled();
+    expect(looked).not.toHaveBeenCalled();
+    // The theme or the words changed: the step drawn again on the network built again, its stations with it.
+    frames.redraw();
+    frames.draw(now + 11 * 16, null);
+    expect(drawn).toHaveBeenCalledOnce();
+    expect(looked).toHaveBeenCalledOnce();
   });
 
   test("gives the minimap its turn on every frame, by the frame's own clock", () => {
@@ -373,7 +465,6 @@ describe('FrameRenderer', () => {
     frames.draw(0, null);
     playback.player.play();
     playback.player.tick(1 / 60);
-    frames.stepStarted();
     // Past the camera's move, into the drawing.
     for (let tick = 0; tick < 90; tick++) playback.player.tick(1 / 60);
     expect(frames.renderState().base.blend).not.toBeNull();

@@ -44,8 +44,6 @@ export type StepTiming = {
   holdSeconds: number;
   /** Where its front stops, km along the way it runs, in the order it gets to them (`stopsAlong`): a ridden stretch's alone. */
   stops: readonly number[];
-  /** When its front gets to each stop, seconds at 1× into its drawing, where it then waits `pace.stationSeconds`. */
-  arrivals: readonly number[];
   /** How fast its front runs, as the map is seen. */
   pace: GrowthPace;
 };
@@ -77,6 +75,3 @@ export type PlayPoint = {
   /** The change playing; `null` between two, the clock running to the next, or past the last. */
   step: StepPoint | null;
 };
-
-/** A change's step starting or ending as a play goes past it. */
-export type Crossing = { type: 'stepStart' | 'stepEnd'; index: number };

@@ -1,10 +1,8 @@
 import type { Names } from '@raillineage/engine/facts.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
-import { clamp } from '@raillineage/utils/number.utils';
 import type { ExpressionSpecification, Map as MapLibreMap, PointLike, SymbolLayerSpecification } from 'maplibre-gl';
 import type { ShownAt } from '../playback/player.types';
-import { easeOutBack } from '../support/drawing.utils';
 import { cardImage } from './card.utils';
 import {
   BACKDROP_STATION_OPACITY,
@@ -13,9 +11,6 @@ import {
   LAYERS,
   NAME_SIDES,
   OUT_OF_SERVICE_NAME_DIM,
-  POP_IN_MS,
-  PULSE_GROWTH,
-  PULSE_MS,
   PAUSE_IMAGES,
   SOURCES,
   CARD_IMAGE,
@@ -26,11 +21,9 @@ import { pauseBarsImage } from './pauses.utils';
 import type { PointFeature, PulseLook, PulseProperties, StationLines, StationLook, StationProperties } from './snapshot.types';
 import { emptyCollection, pointFeature } from './snapshot.utils';
 import type { StationFrame } from './stations.types';
+import { popInAt, ringAt } from './stations.utils';
 import { byZoom } from './style.utils';
 import type { Palette } from './theme.types';
-
-/** A birth time far in the past: the station is shown fully, with no pop-in. */
-const ALREADY_SHOWN = -1e9;
 
 /**
  * Some values as text: two alike, to a hundredth (finer than an eye sees in a frame), have the same.
@@ -63,8 +56,10 @@ const NAMING_LAYERS = [LAYERS.goneLabels, LAYERS.labels, LAYERS.newLabels, LAYER
 
 /**
  * Station dots, their labels, the pulse ring around new stations, the card a station changing of its
- * own stands under, saying what it does, and the ring around the selected station. Keeps the timing
- * state those animations need: when each dot appeared and when each pulse started.
+ * own stands under, saying what it does, and the ring around the selected station. How each looks is
+ * the frame's: a station the step playing brought onto the map popping in, and a ring expanding or
+ * closing in, by how long since the step got there in the play's time (`popInAt`, `ringAt`), so a frame
+ * at a time is the same however the play got there, and a paused one holds still.
  */
 export class StationLayer extends MapLayer {
   /** Where each station is. */
@@ -73,14 +68,8 @@ export class StationLayer extends MapLayer {
   private readonly namesOf: (station: StationId, at?: ShownAt) => Names;
   /** Sorts line ids into side-by-side order: a dot takes its first line's colour. */
   private readonly compareLines: (first: LineId, second: LineId) => number;
-  /** When each station on the map appeared, for its pop-in. */
-  private readonly appearedAt = new Map<StationId, number>();
-  /** When each new station's pulse started. */
-  private readonly pulsedAt = new Map<StationId, number>();
-  /** When each closing station's ring started closing in on it. */
-  private readonly closedAt = new Map<StationId, number>();
-  /** Some dot was still popping in, or some pulse running, when last drawn: the next frame differs. */
-  private moving = false;
+  /** The stations it drew last, which a point on screen is found among. */
+  private drawn: ReadonlySet<StationId> = new Set();
   /**
    * What the dots and rings sent last were, and how each looked: a frame whose dots are the same sends
    * MapLibre no data, which would have it cut their tiles and place every label again; one that only
@@ -289,16 +278,6 @@ export class StationLayer extends MapLayer {
   }
 
   /**
-   * Whether the stations drawn last are still changing on their own: a dot popping in, a pulse
-   * running. Once they are not, a frame with the same stations draws nothing new.
-   *
-   * @returns Whether the next frame needs drawing.
-   */
-  public get animating(): boolean {
-    return this.moving;
-  }
-
-  /**
    * Draws this frame's stations and pulses.
    *
    * @param frame - The frame.
@@ -306,7 +285,7 @@ export class StationLayer extends MapLayer {
   public update(frame: StationFrame): void {
     const stations = this.stationFeatures(frame);
     const pulses = this.pulseFeatures(frame);
-    this.moving = pulses.length > 0 || stations.some(({ look }) => look.scale !== 1 || look.opacity < 1);
+    this.drawn = new Set(stations.map(({ feature }) => feature.properties.id));
     const gone = goneLabelFeatures(frame.gone, frame.statuses, this.namesOf, this.coordOf);
     const sent = {
       stations: stations.map(({ feature }) => keyOf(feature.properties)).join('\n'),
@@ -350,18 +329,12 @@ export class StationLayer extends MapLayer {
     const [hit] = this.map.queryRenderedFeatures(point, { layers: [LAYERS.stations] });
     const id: unknown = hit?.properties.id;
     // One of the dots this layer drew, by the id it gave it: MapLibre hands its properties back untyped.
-    for (const station of this.appearedAt.keys()) if (station === id) return station;
+    for (const station of this.drawn) if (station === id) return station;
     return null;
   }
 
-  /** Forgets running pulses: after a jump in time they would belong to nothing. */
-  public resetPulses(): void {
-    this.pulsedAt.clear();
-    this.closedAt.clear();
-  }
-
   /**
-   * Builds the dots, and how each looks: each pops in when it first appears; new ones start a pulse.
+   * Builds the dots, and how each looks: one the step playing brought onto the map popping in.
    *
    * @param frame - The frame.
    * @returns Each station's feature and look.
@@ -370,15 +343,12 @@ export class StationLayer extends MapLayer {
     const features: { feature: PointFeature<StationProperties>; look: StationLook }[] = [];
     for (const [station, lines] of frame.stations) {
       if (lines.size === 0) continue;
-      const appeared = this.appearedAt.get(station) ?? (frame.instant ? ALREADY_SHOWN : frame.now);
-      this.appearedAt.set(station, appeared);
       const highlighted = frame.highlighted.has(station);
       const closing = frame.fading.has(station);
       const suspending = frame.suspending.has(station);
       const change = frame.changed.get(station);
-      this.startRing(frame, station, highlighted, closing || suspending);
-      const age = (frame.now - appeared) / POP_IN_MS;
-      const opacity = clamp(age * 3, 0, 1) * (frame.fading.get(station) ?? 1);
+      const popIn = popInAt(frame.appearing.has(station) ? frame.since.get(station) : undefined);
+      const opacity = popIn.opacity * (frame.fading.get(station) ?? 1);
       const out = frame.outOfService.get(station) ?? 0;
       const names = this.namesOf(station);
       const former = change?.kind === 'rename' ? this.namesOf(station, change.formerAt) : null;
@@ -399,14 +369,13 @@ export class StationLayer extends MapLayer {
           status: frame.statuses.get(station) ?? '',
         }),
         look: {
-          scale: age >= 1 ? 1 : Math.max(0, easeOutBack(clamp(age, 0, 1))),
+          scale: popIn.scale,
           opacity,
           out,
           ...this.namesLookOf(frame, opacity * (1 - OUT_OF_SERVICE_NAME_DIM * out), highlighted || suspending || change !== undefined, closing),
         },
       });
     }
-    for (const station of this.appearedAt.keys()) if ((frame.stations.get(station)?.size ?? 0) === 0) this.appearedAt.delete(station);
     return features;
   }
 
@@ -420,21 +389,6 @@ export class StationLayer extends MapLayer {
     let first: LineId | null = null;
     for (const line of lines.keys()) if (first === null || this.compareLines(line, first) < 0) first = line;
     return (first === null ? undefined : lines.get(first)) ?? '#ffffff';
-  }
-
-  /**
-   * Starts a station's ring the first frame its step marks it: a new one's, or a closing one's, or one
-   * going out of service.
-   *
-   * @param frame - The frame.
-   * @param station - The station.
-   * @param highlighted - It is new, or renamed, in the step playing.
-   * @param closing - It closes, or goes out of service, in the step playing.
-   */
-  private startRing(frame: StationFrame, station: StationId, highlighted: boolean, closing: boolean): void {
-    if (frame.instant) return;
-    if (highlighted && !this.pulsedAt.has(station)) this.pulsedAt.set(station, frame.now);
-    if (closing && !this.closedAt.has(station)) this.closedAt.set(station, frame.now);
   }
 
   /**
@@ -454,43 +408,41 @@ export class StationLayer extends MapLayer {
   }
 
   /**
-   * Builds the pulse rings: a new station's expands and fades once; a closing station's closes in on
-   * it, the other way.
+   * Builds the rings the step playing has running: a new or renamed station's expands and fades once; a
+   * closing station's, or one going out of service, closes in on it, the other way.
    *
    * @param frame - The frame.
    * @returns Each ring's feature and look.
    */
   private pulseFeatures(frame: StationFrame): { feature: PointFeature<PulseProperties>; look: PulseLook }[] {
     return [
-      ...this.ringsOf(frame, 'pulse', this.pulsedAt, age => 1 + age * PULSE_GROWTH),
-      ...this.ringsOf(frame, 'closing', this.closedAt, age => 1 + (1 - age) * PULSE_GROWTH),
+      ...this.ringsOf(frame, 'pulse', frame.highlighted, false),
+      ...this.ringsOf(frame, 'closing', new Set([...frame.fading.keys(), ...frame.suspending]), true),
     ];
   }
 
   /**
-   * The rings of one kind running this frame; a ring done is forgotten once its step ends, so a
-   * station rings at most once a step.
+   * The rings of one kind running this frame, each as long since the step got to its station.
    *
    * @param frame - The frame.
    * @param kind - Which rings: a station's two kinds are two features.
-   * @param startedAt - When each station's ring started.
-   * @param radiusAt - Its radius, in dots, by how far it has run, 0..1.
+   * @param stations - The stations ringed.
+   * @param closing - They close in.
    * @returns Each ring's feature and look.
    */
   private ringsOf(
     frame: StationFrame,
     kind: string,
-    startedAt: Map<StationId, number>,
-    radiusAt: (age: number) => number,
+    stations: Iterable<StationId>,
+    closing: boolean,
   ): { feature: PointFeature<PulseProperties>; look: PulseLook }[] {
     const features: { feature: PointFeature<PulseProperties>; look: PulseLook }[] = [];
-    for (const [station, started] of startedAt) {
-      const age = (frame.now - started) / PULSE_MS;
+    for (const station of stations) {
+      const since = frame.since.get(station);
+      const look = since === undefined ? null : ringAt(since, closing);
       const lines = frame.stations.get(station);
       const color = lines ? [...lines.values()][0] : undefined;
-      if (age < 1 && color)
-        features.push({ feature: pointFeature(this.coordOf(station), { id: `${kind}|${station}`, color }), look: { radius: radiusAt(age), opacity: 1 - age } });
-      else if (age >= 1 && !frame.stepPlaying) startedAt.delete(station);
+      if (look && color) features.push({ feature: pointFeature(this.coordOf(station), { id: `${kind}|${station}`, color }), look });
     }
     return features;
   }
