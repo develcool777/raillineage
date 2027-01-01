@@ -610,7 +610,23 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     asks (`fetchAskedBoundary`, the explorer's and the video's) and where the site is published (`SITE_URL`, which the
     video read through the site's runtime config); the stand-in map an app's stores drive is the map's
     (`@raillineage/map/testing/standInMap`); lint: no code that runs in the browser takes core's modules for an app's
-    build, nor the parser's door to the disk. **Done.**
+    build, nor the parser's door to the disk. **Done.** The studio with the video's pages: `apps/studio`
+    (`@raillineage/studio`, `pnpm studio`, on its port or none), Vue on Vite, takes the video's feature, its stores,
+    components and tests, and its two pages, a city's video set up (`/<city>/`) and as it is recorded
+    (`/<city>/preview`), routed by vue-router for the cities listed alone (the missing page at any other address),
+    where the site served them under `pnpm dev` and left them out of its build; what was Nuxt's is the studio's own:
+    each component imported by its path, Nuxt UI on its Vite plugin with the theme both apps share, its fonts fetched
+    as the site's are (fontless, the weights core's, `THEME_FONTS`), its requests by `ofetch`, the city's network a store; the recorder's and the voice's
+    routes are the video package's Vite plugin's (`recorderPlugin`, where the site's Nuxt module carried them), the
+    data the studio's dev server's, where the site serves it; the recorder records each page where its app serves it
+    (`PAGE_ORIGINS`: the video the studio's, the explorer the site's), one asked for from a page where that page was
+    sent from; the logo is core's (`LogoMark`, `LogoWordmark`), the icons core's components name are found for each
+    app's bundle by core, only those it can bundle (`coreIconsOf`), as each app's code is read for its own
+    (`ICON_SCAN`, where each app wrote its own), and each app resolves Nuxt UI from its own folder alone, so core's
+    components run on its copy (`RESOLVED_ONCE`, where the site named it); the recorder plugin carries requests to the
+    recordings and the voice the studio makes; lint: a store's id from its app's `STORE_IDS`, each id one store's
+    (`house/store-ids`, where the site's test checked its own), nothing of Nuxt in the studio but Nuxt UI, and no tag
+    a component of the studio's does not import. **Done.**
 25. The studio's timeline, scrubbed frame by frame, and its sound in the browser, from the same cues as the MP4's mix.
 26. The composition: tracks and clips from a video's project; the scene names' branches go.
 27. The videos' projects: narration, closing and pronunciations leave the networks for `data/videos/<city>/`, with the

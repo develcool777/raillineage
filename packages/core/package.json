@@ -38,6 +38,8 @@
     "./lines.utils": "./src/wording/lines.utils.ts",
     "./listed.constants": "./src/cities/listed.constants.ts",
     "./listed.utils": "./src/cities/listed.utils.ts",
+    "./LogoMark.vue": "./src/brand/components/LogoMark.vue",
+    "./LogoWordmark.vue": "./src/brand/components/LogoWordmark.vue",
     "./map.composable": "./src/map/map.composable.ts",
     "./map.types": "./src/map/map.types.ts",
     "./MapCredits.vue": "./src/map/components/MapCredits.vue",
@@ -56,6 +58,7 @@
     "./ReelWindow.vue": "./src/reels/components/ReelWindow.vue",
     "./sizes.utils": "./src/wording/sizes.utils.ts",
     "./sources.constants": "./src/theme/sources.constants.ts",
+    "./sources.utils": "./src/theme/sources.utils.ts",
     "./theme.constants": "./src/theme/theme.constants.ts",
     "./theme.css": "./src/theme/theme.css",
     "./theme.utils": "./src/theme/theme.utils.ts",
@@ -64,6 +67,7 @@
     "./testing/change": "./test/support/factories/change.utils.ts"
   },
   "dependencies": {
+    "@nuxt/icon": "^2.6.5",
     "@nuxt/ui": "^4.13.2",
     "@raillineage/engine": "workspace:*",
     "@raillineage/map": "workspace:*",

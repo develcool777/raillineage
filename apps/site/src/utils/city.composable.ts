@@ -4,8 +4,8 @@ import type { Ref } from 'vue';
 import { useAsyncData, useRuntimeConfig } from '#imports';
 
 /**
- * A city's network, fetched in the browser, where the map that draws it runs, the explorer's and a
- * video's, as the parser reads it (`fetchCity`). The base URL is joined here, as for the pictures: the browser would resolve a relative path
+ * A city's network, fetched in the browser, where the explorer's map that draws it runs, as the parser
+ * reads it (`fetchCity`). The base URL is joined here, as for the pictures: the browser would resolve a relative path
  * against the page's own address (/london/data/…).
  *
  * @param city - The city, by its id: the page's, which is mounted afresh for each.

@@ -1,6 +1,8 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { SITE_URL } from '@raillineage/core/brand.constants';
 import { citiesPlugin } from '@raillineage/core/citiesPlugin.utils';
+import { ICON_SCAN } from '@raillineage/core/sources.constants';
+import { THEME_FONTS } from '@raillineage/core/theme.constants';
 import { SERVED_FOLDER } from '@raillineage/parser/files.constants';
 import { DATA_FOLDER, listedCities } from '@raillineage/parser/stored.utils';
 
@@ -13,26 +15,13 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-10-01',
   // The investors site's layout: shared code at the top of src/, each product surface in features/<name>/.
   srcDir: 'src/',
-  modules: [
-    '@nuxt/ui',
-    '@pinia/nuxt',
-    '@nuxtjs/sitemap',
-    '@nuxtjs/robots',
-    // A city's video pages (features/video: /<city>/video/, its setup, and /<city>/video/preview, what is
-    // recorded) are for recording, under pnpm dev: the site built leaves them out, and with them all they use.
-    // Their Record button's server side is modules/videoRecorder.ts, which Nuxt installs, as each file in modules/.
-    (_options, nuxt) => {
-      if (nuxt.options.dev) return;
-      nuxt.hook('pages:extend', pages => {
-        const kept = pages.filter(page => !page.path.split('/').includes('video'));
-        pages.splice(0, pages.length, ...kept);
-      });
-    },
-  ],
+  modules: ['@nuxt/ui', '@pinia/nuxt', '@nuxtjs/sitemap', '@nuxtjs/robots'],
   css: ['~/css/main.css', '@raillineage/map/transitMap.css'],
   // The list of cities every page has, made as the site is built, each city summed up on the build's day
   // (core's `citiesPlugin`): what the pages read as `LISTED_CITIES`.
   vite: { plugins: [citiesPlugin()] },
+  // The theme's type, fetched as the studio fetches it (core's `THEME_FONTS`).
+  fonts: THEME_FONTS,
   // The map follows the system theme until the user picks one.
   colorMode: { preference: 'system', fallback: 'dark' },
   // Components are used by tag, without an import: the shared ones in components/, and each feature's
@@ -117,8 +106,8 @@ export default defineNuxtConfig({
     },
   },
   // Icons come with the site, from @iconify-json/lucide: a visitor's browser never asks Iconify for one.
-  // The scan reads .ts too, where a panel's sections name theirs; an icon it missed would show blank.
-  icon: { provider: 'none', clientBundle: { scan: { globInclude: ['**/*.{vue,ts}'] } }, fallbackToApi: false },
+  // The site's code is read for them as core's is (`ICON_SCAN`), its scripts too.
+  icon: { provider: 'none', clientBundle: { scan: ICON_SCAN }, fallbackToApi: false },
   // Links end with a slash, as the pages' canonical addresses do: no redirect on the way.
   experimental: { defaults: { nuxtLink: { trailingSlash: 'append' } } },
   devtools: { enabled: true },

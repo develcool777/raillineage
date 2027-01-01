@@ -1,8 +1,9 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { RecordingJobs } from '../../../src/jobs/jobs.service.ts';
+import { argsOf, requestOf } from '../../../src/jobs/jobs.utils.ts';
 import { recorderAnswerOf, voiceAnswerOf } from '../../../src/requests/requests.utils.ts';
 import { Voice } from '../../../src/voice/voice.service.ts';
 
@@ -11,6 +12,9 @@ const RECORD_ROUTE = '/record';
 
 /** Where the voice is answered, in a test. */
 const VOICE_ROUTE = '/voice';
+
+/** A stand-in for the recorder's command: it keeps the arguments it was given, and ends. */
+const STAND_IN = "import { writeFileSync } from 'node:fs'; writeFileSync(new URL('./args.json', import.meta.url), JSON.stringify(process.argv.slice(2)));";
 
 /**
  * A folder of its own for a test, gone after it.
@@ -60,6 +64,20 @@ describe('RequestsUtils', () => {
       await expect(answered(requestTo(RECORD_ROUTE, 'POST'))).resolves.toEqual({ status: 400, body: { error: expect.any(String) } });
       await expect(answered(requestTo(`${RECORD_ROUTE}/other`))).resolves.toEqual({ status: 404, body: { error: 'nothing here' } });
       await expect(answered(requestTo(RECORD_ROUTE, 'PUT'))).resolves.toEqual({ status: 405, body: { error: 'GET, POST or DELETE' } });
+    });
+
+    test('records a video asked for, its page served where the request was sent', async () => {
+      const folder = folderApart();
+      const command = join(folder, 'recorder.mjs');
+      writeFileSync(command, STAND_IN);
+      const jobs = new RecordingJobs({ command, statusFile: join(folder, 'recording.json'), logFile: join(folder, 'recording.log'), videosFolder: folder });
+      const asked = { city: 'kyiv', query: '', fps: 30, width: 540, height: 960, scale: 1, seconds: 60, rehearse: false, name: 'kyiv.mp4' };
+      const request = new Request(`http://127.0.0.1:5300${RECORD_ROUTE}`, { method: 'POST', body: JSON.stringify(asked) });
+      await expect(said(await recorderAnswerOf(jobs, request, RECORD_ROUTE))).resolves.toMatchObject({ status: 200, body: { status: { city: 'kyiv' } } });
+      await expect.poll(() => existsSync(join(folder, 'args.json'))).toBe(true);
+      expect(JSON.parse(readFileSync(join(folder, 'args.json'), 'utf8'))).toEqual(
+        argsOf(requestOf(asked), 'http://127.0.0.1:5300', { out: join(folder, 'kyiv.mp4'), status: join(folder, 'recording.json') }),
+      );
     });
   });
 

@@ -49,13 +49,16 @@ export const statusAsSeen = (status: RecordingStatus | null, alive: (pid: number
  * `pnpm video:record`, which `recordingOf` reads back.
  *
  * @param request - The video asked for.
+ * @param origin - Where its page is served.
  * @param files - Where it writes the video and how far it has got.
  * @param files.out - The video.
  * @param files.status - Its status file.
  * @returns The command's arguments.
  */
-export const argsOf = (request: RecordingRequest, files: { out: string; status: string }): string[] => [
+export const argsOf = (request: RecordingRequest, origin: string, files: { out: string; status: string }): string[] => [
   request.city,
+  '--origin',
+  origin,
   '--fps',
   String(request.fps),
   '--size',

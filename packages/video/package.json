@@ -18,22 +18,24 @@
     "./recorder.types": "./src/recorder/recorder.types.ts",
     "./recording.constants": "./src/recorder/recording.constants.ts",
     "./recording.utils": "./src/recorder/recording.utils.ts",
-    "./jobs.service": "./src/jobs/jobs.service.ts",
     "./jobs.types": "./src/jobs/jobs.types.ts",
+    "./jobs.service": "./src/jobs/jobs.service.ts",
     "./jobs.utils": "./src/jobs/jobs.utils.ts",
-    "./requests.utils": "./src/requests/requests.utils.ts",
+    "./marks.utils": "./src/voice/marks.utils.ts",
     "./voice.service": "./src/voice/voice.service.ts",
-    "./marks.utils": "./src/voice/marks.utils.ts"
+    "./recorderPlugin.utils": "./src/requests/recorderPlugin.utils.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^3.8.1",
-    "@raillineage/utils": "workspace:*",
-    "@raillineage/parser": "workspace:*",
     "@raillineage/engine": "workspace:*",
-    "kokoro-js": "^1.2.1"
+    "@raillineage/parser": "workspace:*",
+    "@raillineage/utils": "workspace:*",
+    "kokoro-js": "^1.2.1",
+    "srvx": "^1.0.10"
   },
   "devDependencies": {
     "playwright-core": "^1.66.0",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }
 }

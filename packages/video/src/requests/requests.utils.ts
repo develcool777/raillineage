@@ -40,8 +40,9 @@ const messageOf = (error: unknown): string => (error instanceof Error ? error.me
 const isAt = (request: Request, route: string): boolean => new URL(request.url).pathname.replace(/\/$/u, '') === route;
 
 /**
- * The recorder's answer at its route: `GET` how it goes, `POST` a video to record (`requestOf`), `DELETE`
- * to stop it, each answered with its state (`RecorderState`), or refused saying why.
+ * The recorder's answer at its route: `GET` how it goes, `POST` a video to record (`requestOf`), its page
+ * served where the request was sent, `DELETE` to stop it, each answered with its state (`RecorderState`),
+ * or refused saying why.
  *
  * @param jobs - The recordings.
  * @param request - The request, a web one, whichever server it came through.
@@ -52,7 +53,7 @@ export const recorderAnswerOf = async (jobs: RecordingJobs, request: Request, ro
   if (!isAt(request, route)) return refuse(404, 'nothing here');
   try {
     if (request.method === 'GET') return answer(jobs.state());
-    if (request.method === 'POST') return answer(jobs.start(requestOf(await request.json())));
+    if (request.method === 'POST') return answer(jobs.start(requestOf(await request.json()), new URL(request.url).origin));
     if (request.method === 'DELETE') return answer(jobs.cancel());
     return refuse(405, 'GET, POST or DELETE');
   } catch (error) {

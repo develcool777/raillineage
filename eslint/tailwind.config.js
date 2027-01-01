@@ -17,12 +17,18 @@ const RULES = {
 
 export const tailwindConfig = [
   // Each against its own theme, from its CSS entry, found from its folder, against the root ESLint runs at:
-  // the site's, and core's components' (the theme both apps share). Not found, the plugin turns its
-  // rules off with only a warning, so each is looked for where it is.
+  // the site's, the studio's, and core's components' (the theme both apps share). Not found, the plugin
+  // turns its rules off with only a warning, so each is looked for where it is.
   {
     files: ['apps/site/src/**/*.{ts,vue}'],
     plugins: { 'better-tailwindcss': betterTailwindcss },
     settings: { 'better-tailwindcss': { cwd: 'apps/site', entryPoint: 'src/css/main.css', rootFontSize: 16 } },
+    rules: RULES,
+  },
+  {
+    files: ['apps/studio/src/**/*.{ts,vue}'],
+    plugins: { 'better-tailwindcss': betterTailwindcss },
+    settings: { 'better-tailwindcss': { cwd: 'apps/studio', entryPoint: 'src/css/main.css', rootFontSize: 16 } },
     rules: RULES,
   },
   {

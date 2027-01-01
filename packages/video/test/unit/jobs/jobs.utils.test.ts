@@ -61,10 +61,12 @@ describe('JobsUtils', () => {
   });
 
   describe('argsOf', () => {
-    test('asks the command for the video as one would type it, which it reads back as asked', () => {
+    test('asks the command for the video as one would type it, its page where it is served, which it reads back as asked', () => {
       const files = { out: '/videos/kyiv-2070-2d.mp4', status: '/cache/recording.json' };
-      expect(argsOf(REQUEST, files)).toEqual([
+      expect(argsOf(REQUEST, 'http://localhost:5181', files)).toEqual([
         'kyiv',
+        '--origin',
+        'http://localhost:5181',
         '--fps',
         '60',
         '--size',
@@ -80,8 +82,10 @@ describe('JobsUtils', () => {
         '--status',
         '/cache/recording.json',
       ]);
-      expect(recordingOf(argsOf({ ...REQUEST, rehearse: false }, files), '/anywhere')).toMatchObject({
+      expect(recordingOf(argsOf({ ...REQUEST, rehearse: false }, 'http://127.0.0.1:5300', files), '/anywhere')).toMatchObject({
         city: 'kyiv',
+        page: 'video',
+        origin: 'http://127.0.0.1:5300',
         query: 'plan=kyiv-2070&view=2d',
         fps: 60,
         width: 1920,
@@ -95,7 +99,7 @@ describe('JobsUtils', () => {
     });
 
     test('gives no query for none', () => {
-      expect(argsOf({ ...REQUEST, query: '' }, { out: '/v.mp4', status: '/s.json' })).not.toContain('--query');
+      expect(argsOf({ ...REQUEST, query: '' }, 'http://localhost:5181', { out: '/v.mp4', status: '/s.json' })).not.toContain('--query');
     });
   });
 

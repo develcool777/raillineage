@@ -70,8 +70,9 @@ useTransitMap(
 The components each import what they use, Nuxt UI's by their path (`@nuxt/ui/components/Chart.vue`), and
 are given what they show; none reads a store or fetches. An app takes the theme, `theme.css` in its stylesheet
 and `THEME` as its Nuxt UI options, and adds its own pages' looks to both; the site takes the components by
-tag, as its own (`apps/site/modules/core.ts`: their folders as Nuxt's components, the icons they name in its
-bundle, and one Nuxt UI under both, `resolve.dedupe`), and a plain Vue app imports them.
+tag, as its own (`apps/site/modules/core.ts`: their folders as Nuxt's components), and the studio imports them.
+Each app's build bundles the icons they name, those it can (`coreIconsOf`), and resolves Nuxt UI from its own
+folder alone (`RESOLVED_ONCE`, as `resolve.dedupe`), so core's components run on the copy the app's own do.
 
 ```ts
 import CitySelect from '@raillineage/core/CitySelect.vue'; // the header's city picker, given the cities, by country
@@ -113,6 +114,7 @@ src/
 │   ├── yearChart.utils.ts yearChartOf, yearTicksOf: the chart's definition, its ticks; yearChart.types.ts, yearChart.constants.ts
 │   └── growth.utils.ts    growthSeries: a measure of a network's size, year by year
 ├── brand/
+│   ├── components/        LogoMark, LogoWordmark: the brand's mark and its name, as each app's header shows them
 │   └── brand.constants.ts SITE_URL: where the site is published, every page's canonical address, which a video names
 ├── cities/
 │   ├── components/        CitySelect: the header's city picker, given the cities
@@ -130,9 +132,10 @@ src/
 │   └── components/        MapCredits: what the map owes, each linked to its source, the app's own after them
 ├── theme/
 │   ├── theme.css          Tailwind and Nuxt UI, the brand's palette, type and corners, core's classes scanned
-│   ├── theme.constants.ts THEME: Nuxt UI's colours, tabs and dropdowns
+│   ├── theme.constants.ts THEME: Nuxt UI's colours, tabs and dropdowns; THEME_FONTS, the weights of its type each app fetches
 │   ├── theme.utils.ts     lineColor, lineInk: a line's colour as CSS, and the text on it
-│   └── sources.constants.ts SOURCE_FOLDER: where core's source is, for an app's build (Node only)
+│   ├── sources.constants.ts SOURCE_FOLDER, ICON_SCAN, RESOLVED_ONCE: where core's source is, how its icons are found, what an app resolves once (Node only)
+│   └── sources.utils.ts   coreIconsOf: the icons core's components name, those an app can bundle, for its build (Node only)
 ├── clock/
 │   ├── clock.utils.ts     clockAt, clockMoved, clockPlayed, clockSkipped, clockSeen: the clock, and every way it moves on the map's schedule
 │   ├── clock.types.ts     PlayClock, its TimeState, ClockFrame, ClockMove
@@ -157,7 +160,9 @@ of change of their facts; a change already said, for a test of what shows it, is
 (`@raillineage/map/testing/schedule`, `scheduleOf`), its camera's moves as scheduled, so what they say of a
 frame is what the map does. The list of cities is made as an app's build makes it (`citiesPlugin`, in core's Vitest config),
 and the plugin is tested on a Vite dev server of its own: a change to the data makes the list again and reloads the page.
+The icons the components name are found as an app's build finds them (`coreIconsOf`): those of a collection the app has
+installed, none of what the scan reads as an icon in a class.
 The map composable's spec mounts the map where it cannot be drawn, as in a browser
-with no WebGL2 (happy-dom): what a drawn map does is the site's browser tests'. A component's spec renders it in plain Vue, as the studio will (`renderInApp`,
+with no WebGL2 (happy-dom): what a drawn map does is the site's browser tests'. A component's spec renders it in plain Vue, as the studio does (`renderInApp`,
 `test/support/component.utils.ts`: in `<UApp>`, on Nuxt UI's Vue plugin, its icons bundled, never fetched),
 and finds it as a visitor would, by role and name.

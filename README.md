@@ -12,13 +12,15 @@ the Deploy workflow is run by hand (Actions → Deploy → Run workflow; `.githu
 
 ```bash
 pnpm install
-pnpm dev                 # http://localhost:5180
+pnpm dev                 # the site: http://localhost:5180
+pnpm studio              # the studio, where a city's video is set up and recorded: http://localhost:5181
 ```
 
 ## Commands
 
 ````bash
 pnpm dev                 # the site (apps/site)
+pnpm studio              # the studio (apps/studio): a city's video, at /<city>/, set up and recorded
 pnpm build               # production build of the Nuxt app
 pnpm type-check          # every package (each its own `type-check`, run by pnpm -r)
 pnpm test-unit           # Vitest, every package, watch mode (pnpm test-unit-ci: once; pnpm test-unit-coverage)
@@ -34,12 +36,12 @@ pnpm test-bench          # how long opening London, a route, coverage, its scene
 pnpm data:previews london  # draw its card's pictures (needs Chrome)
 pnpm data:boundary london  # fetch its outline from OpenStreetMap again; add a relation id for a new city
 
-pnpm video:record kyiv     # record its video (/kyiv/video/preview, from pnpm dev, in 3D; --query "view=2d" for flat);
-                           # or under pnpm dev open /kyiv/video/, set it up beside its preview, and Record
+pnpm video:record kyiv     # record its video (/kyiv/preview, from pnpm studio, in 3D; --query "view=2d" for flat);
+                           # or under pnpm studio open /kyiv/, set it up beside its preview, and Record
                            # into packages/video/videos/kyiv.mp4, after a rehearsal that caches every map tile
                            # the camera will look at (--no-rehearse skips it; the cache stays, in packages/video/.cache)
-                           # (needs Chrome and ffmpeg: brew install ffmpeg; --page explorer records the explorer,
-                           # played from where it opens until the camera rests on the whole network, as the
+                           # (needs Chrome and ffmpeg: brew install ffmpeg; --page explorer records the site's explorer,
+                           # from pnpm dev, played from where it opens until the camera rests on the whole network, as the
                            # page itself says; --fps, --size 1080x1920, --scale 1 for a pixel to a pixel rather than
                            # 4K's twice, --seconds, --out)
 pnpm video:thumbnail kyiv --plan kyiv-2070 --hook "WHAT IF?"  # a video's thumbnail, ready to upload: the whole
@@ -78,23 +80,27 @@ raillineage/
 │   │                (useTransitMap), the theme, and the list of cities as each app is built
 │   ├── tooling/     the repo's own tools: the house's lint rules, pnpm test-mutation, and the data's
 │   │                commands (pnpm data:boundary, data:previews)
-│   └── video/       videos of the app: pnpm video:record, a page recorded frame by frame into an MP4;
+│   └── video/       videos of the apps: pnpm video:record, a page recorded frame by frame into an MP4;
 │                    pnpm video:thumbnail, the picture a video's thumbnail is made on;
 │                    pnpm video:youtube-check, a recording as YouTube streams it at 1080p;
 │                    pnpm video:say, a sentence in the videos' voice
 ├── apps/
-│   └── site/        the website: Nuxt 4 and Nuxt UI around the map; src/ by surface (features/explorer,
-│                    features/landing, features/seo), shared code at its top
+│   ├── site/        the website: Nuxt 4 and Nuxt UI around the map; src/ by surface (features/explorer,
+│   │                features/landing, features/seo), shared code at its top
+│   └── studio/      the video studio: Vue and Vite, Nuxt UI on its Vite plugin, on core and the map; a city's
+│                    video set up beside its preview and recorded (features/video), under pnpm studio
 └── .github/         CI (checks on every pull request) and the Cloudflare deploy
 ````
 
 A city's network flows one way: `data/` → `parser` reads and checks it → `engine` answers about it →
-`map` draws it → `core` words it → `site` puts controls around it, and gives the map its words from `core`.
+`map` draws it → `core` words it → `site` puts controls around it, and gives the map its words from `core`;
+`studio` plays it as a video, which `video` records.
 The landing page reads only the list of cities, summed up as the site is built; a city's page loads its own network.
 
 | What         | Used                                                                         |
 | ------------ | ---------------------------------------------------------------------------- |
 | App          | Nuxt 4 (Vue 3), Nuxt UI 4, Tailwind CSS 4; built static with `nuxt generate` |
+| Studio       | Vue 3 and Vite, Nuxt UI 4 on its Vite plugin, vue-router, Pinia              |
 | Map          | MapLibre GL, OpenFreeMap vector tiles, OpenStreetMap data                    |
 | Data         | JSON networks, validated with Zod                                            |
 | Code quality | TypeScript (strict), Vitest, Playwright, ESLint, Prettier, knip, jscpd       |

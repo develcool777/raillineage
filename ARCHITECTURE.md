@@ -17,7 +17,8 @@ moves what it settles into this file; until a step lands, this file describes th
 | `map`     | **Drawing**: a network on a map at the time it is given, and the schedule its history plays on                                                                                                                                                 | utils, engine, parser, MapLibre               |
 | `core`    | **What both apps are built on**: the Vue they share (its components, the map mounted, the theme), the wording (which name leads, a line's names, the changes, sizes, dates, durations), the clock, and the list of cities as each app is built | utils, parser, engine, map, Vue, Nuxt UI      |
 | `site`    | **The website** (`apps/site`): what is open, the layout, how its pages present the facts                                                                                                                                                       | all but tooling                               |
-| `video`   | **Videos of the app**: a page of it recorded frame by frame, as an MP4                                                                                                                                                                         | utils, parser, engine (a thumbnail's framing) |
+| `studio`  | **The video studio** (`apps/studio`): a city's video set up beside its preview, and played as it is recorded                                                                                                                                   | all but tooling                               |
+| `video`   | **Videos of the apps**: a page of one recorded frame by frame, as an MP4                                                                                                                                                                       | utils, parser, engine (a thumbnail's framing) |
 | `tooling` | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                                                                                                                                | utils, parser, engine, map (its commands)     |
 
 Each takes only those its row names, one way, and another only by its exports. ESLint judges an import by the
@@ -73,16 +74,22 @@ names every package of the workspace, by its folder, or the lint does not start.
   uses, a component Nuxt UI's by their path, so it runs under Nuxt and plain Vite alike: ESLint keeps out
   Nuxt (`#imports`, `#components`, its modules; Nuxt UI is both apps') and MapLibre, and a tag no import
   names (`vue/no-undef-components`). The site takes its components by tag as its own
-  (`apps/site/modules/core.ts`: their folders, the icons they name in the site's bundle, one Nuxt UI under both).
-- **`video` records, and knows nothing of what it records.** It takes a page of the app by its address,
-  on a clock it moves a frame at a time; what a video shows is the app's, in `site`. The two meet on
-  the page's `window`, in one contract `video` defines (`@raillineage/video/videoPage.types`): the
+  (`apps/site/modules/core.ts`: their folders, as Nuxt's components); the studio imports them, as core's own
+  components do, on Nuxt UI's Vite plugin. The icons they name are found in core's code as each app's are in its
+  own, scripts too (`ICON_SCAN`, both apps' scan), and only those the app can bundle kept (`coreIconsOf`, which both
+  apps' builds ask), so a visitor's browser never asks Iconify for one; and each app's build resolves Nuxt UI from its own folder alone (`RESOLVED_ONCE`), so
+  core's components run on the copy the app's own do, where pnpm may install core another.
+- **`video` records, and knows nothing of what it records.** It takes a page of an app by its address,
+  on a clock it moves a frame at a time; what a video shows is the studio's, the explorer the site's. They
+  meet on the page's `window`, in one contract `video` defines (`@raillineage/video/videoPage.types`): the
   recorder's clock, and the page's handle saying where it is, starting it, and saying when a frame is
-  drawn. The video page and the explorer each keep one, so `--page` only picks an address. The video
-  page's Record button records through `video` too: `apps/site/modules/videoRecorder.ts`, under `pnpm dev`
-  only, carries its requests to `RecordingJobs`, which runs each recording as the command, a process of
-  its own. `video` owns recording whole, its arguments, defaults, checks and status; `site` sends a city
-  and its page's query. Beside the app, served, it takes Chrome and ffmpeg.
+  drawn. The studio's video page and the site's explorer each keep one, so `--page` only picks an address,
+  served where its app serves it (`PAGE_ORIGINS`: the video the studio's, `pnpm studio`; the explorer the
+  site's, `pnpm dev`). The video page's Record button records through `video` too: the studio's dev server
+  (`recorderPlugin`, in its `vite.config.ts`) carries its requests to `RecordingJobs`, which runs each
+  recording as the command, a process of its own, its page where the request was sent. `video` owns
+  recording whole, its arguments, defaults, checks and status; the studio sends a city and its page's
+  query. Beside the app, served, it takes Chrome and ffmpeg.
 - **A video's thumbnail is `video`'s too, and the one thing it asks of a city is its network's extent.**
   `pnpm video:thumbnail` photographs the explorer, map only, bare and tinted, with the whole network
   fitted to one side of the picture and its words on the other: the explorer frames a network for its own panels, so `video` asks
@@ -452,6 +459,22 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   to the address bar, its only writer; `recorded.composable.ts` gives a recorder its handle, under
   `pnpm dev`. A component lays out what stores hold and calls their actions.
 
+## `studio`: pages, stores, and effects
+
+- **The studio is Vue on Vite, under `pnpm studio` alone**: never built nor published. Its pages are
+  vue-router's, by their addresses (`pages/pages.constants.ts`): every city listed, to pick one; a city's video
+  set up beside its preview (`/<city>/`) and as it is recorded (`/<city>/preview`, `videoPagePathOf`), each only
+  for a city listed (its route matches their ids), the missing page at any other address; each page loaded as it
+  opens. Its dev server serves the data where the site serves it (`/data/`), the list of cities as the site's
+  build makes it (`citiesPlugin`), and the recorder and the voice (`recorderPlugin`); Nuxt UI is its Vite plugin,
+  its fonts fetched as the site's are (fontless, which the site's Nuxt Fonts is built on, with core's `THEME_FONTS`),
+  so a video's words are drawn as the site draws them.
+- **Stores and effects as the site's.** The video's state, `features/video/video.store.ts`; the city's
+  network, `network.store.ts`, which the setup page asks its plans of and the preview plays; the recorder,
+  `record/record.store.ts`. The map is core's (`useTransitMap`), given the video store's props and frames; the
+  video's handle for a recorder is an effect of its own (`useRecordedVideo`). Each id from the studio's own
+  `STORE_IDS`, every store's (`house/store-ids`).
+
 ## Ownership
 
 | Fact                                                                                  | Owner                                                        | Others                               |
@@ -475,4 +498,4 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 | Something drawn over the network            | a kind of `OverlayRequest`/`OverlayResult`, in `OverlayController`                                                                                                                                                                                                                                                                                                                         | a layer the app shows and hides by hand                  |
 | A new kind of change in the history         | `engine`: its step in the timeline, its facts (`changeOf`), what it does to the scene as it plays (`sceneChangeOf`) and on the map (`changeOnMapOf`); `core`: how it is said (`namedChangeOf`, and `stationChangeSaid` for a station's own); `map`: its row in `CHANGE_PLAYS` and a case in `StepAnimation` (what it frames, when it has its say over the network under it, what it draws) | a branch in the play position, the frame or the snapshot |
 | Something a button opens or sets            | state and an action in the store; the button calls the action                                                                                                                                                                                                                                                                                                                              | a ref in a component that another part reads             |
-| A component both apps show                  | in `core`, its subject's `components/`, importing what it uses (Nuxt UI's components by their path), its spec rendered in plain Vue (`renderInApp`); the site takes it by tag                                                                                                                                                                                                              | a copy in each app; a tag Nuxt finds for it in `core`    |
+| A component both apps show                  | in `core`, its subject's `components/`, importing what it uses (Nuxt UI's components by their path), its spec rendered in plain Vue (`renderInApp`); the site takes it by tag, the studio by its import                                                                                                                                                                                    | a copy in each app; a tag Nuxt finds for it in `core`    |

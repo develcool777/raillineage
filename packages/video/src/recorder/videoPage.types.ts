@@ -1,9 +1,9 @@
 /**
  * The contract between a page recorded and the recorder, on the page's `window`: the recorder's clock,
  * which it installs before the page's scripts run (`installRecordingClock`), and the page's handle,
- * which the page sets once it can say where it is. The site keeps its side, for its video page
- * (`apps/site/src/features/video/`) and its explorer (`apps/site/src/features/explorer/`); the recorder, this one,
- * records a page from `start` until `done`, and what it asks to be heard, and knows no more of it.
+ * which the page sets once it can say where it is. Each app keeps its side for its page: the studio for its video
+ * (`apps/studio/src/features/video/`), the site for its explorer (`apps/site/src/features/explorer/`); the recorder,
+ * this one, records a page from `start` until `done`, and what it asks to be heard, and knows no more of it.
  */
 
 /** The clock a page under recording runs on: moved only by the recorder, a frame at a time. */

@@ -1,0 +1,37 @@
+{
+  "name": "@raillineage/studio",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "type-check": "vue-tsc --noEmit",
+    "test-unit": "vitest",
+    "test-unit-ci": "vitest run"
+  },
+  "dependencies": {
+    "@iconify-json/lucide": "^1.2.165",
+    "@nuxt/ui": "^4.13.2",
+    "@raillineage/core": "workspace:*",
+    "@raillineage/engine": "workspace:*",
+    "@raillineage/map": "workspace:*",
+    "@raillineage/parser": "workspace:*",
+    "@raillineage/utils": "workspace:*",
+    "@raillineage/video": "workspace:*",
+    "@vueuse/core": "^15.1.0",
+    "ofetch": "^1.5.1",
+    "pinia": "^4.1.0",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.47",
+    "vue-router": "^5.6.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "fontless": "^1.4.1",
+    "sirv": "^3.0.2",
+    "typescript": "6.0.3",
+    "vite": "^8.4.1",
+    "vue-tsc": "^3.4.1"
+  }
+}

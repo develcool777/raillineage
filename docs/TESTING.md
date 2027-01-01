@@ -29,10 +29,11 @@ packages/map/
                             through its schedule as an app's does, and what the map draws), schedule.utils.ts (a
                             network's schedule, `scheduleOf`: core's and the site's tests' too, `@raillineage/map/testing/schedule`),
                             factories/standInMap.utils.ts (the map as an app's stores drive it, `standInMap`: the
-                            site's store tests', `@raillineage/map/testing/standInMap`)
+                            apps' store tests', `@raillineage/map/testing/standInMap`)
   test/bench/               a frame of the largest city kept, timed (`pnpm test-bench`)
 packages/core/
-  test/unit/                mirrors src/, as engine's: wording/changes.utils.test.ts says each kind of change of
+  test/unit/                mirrors src/, as engine's: theme/sources.utils.test.ts finds the icons its components
+                            name; wording/changes.utils.test.ts says each kind of change of
                             the tiny network's facts; clock/clock.utils.test.ts plays the clock on the map's own
                             schedule; <subject>/components/<Component>.spec.ts renders a component in plain Vue
                             (`vitest.config.ts`: Vue's plugin and Nuxt UI's, its icons bundled);
@@ -49,6 +50,11 @@ apps/site/
                             the app does, from ~/, and test/support/ from @test/: a component's spec is named
                             for it, features/lines/components/LinesSection.spec.ts
   test/e2e/                 the built site in Chromium (Playwright, `*.e2e.ts`, a file per surface: landing, explorer, overview)
+apps/studio/
+  test/unit/                mirrors src/ for its helpers, stores and pages' routes, in node; they import as the
+                            app does, from ~/, and test/support/ from @test/: server.utils.ts, its dev server
+                            stood in for on the browser's `fetch` (`serveRoutes`: the recorder, the voice, the
+                            data), each route answered as told
 ```
 
 - `utils`, `parser`, `engine`, `map` and `core` know no city: their tests use made-up networks (`tinyNetwork`),

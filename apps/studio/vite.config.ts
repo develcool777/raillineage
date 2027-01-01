@@ -1,0 +1,56 @@
+import ui from '@nuxt/ui/vite';
+import { citiesPlugin } from '@raillineage/core/citiesPlugin.utils';
+import { ICON_SCAN, RESOLVED_ONCE } from '@raillineage/core/sources.constants';
+import { coreIconsOf } from '@raillineage/core/sources.utils';
+import { THEME, THEME_FONTS } from '@raillineage/core/theme.constants';
+import { SERVED_FOLDER } from '@raillineage/parser/files.constants';
+import { DATA_FOLDER } from '@raillineage/parser/stored.utils';
+import { RecordingJobs } from '@raillineage/video/jobs.service';
+import { recorderPlugin } from '@raillineage/video/recorderPlugin.utils';
+import { PAGE_ORIGINS } from '@raillineage/video/recording.constants';
+import { Voice } from '@raillineage/video/voice.service';
+import vue from '@vitejs/plugin-vue';
+import { fontless } from 'fontless';
+import { fileURLToPath } from 'node:url';
+import sirv from 'sirv';
+import type { Plugin } from 'vite';
+import { defineConfig } from 'vite';
+import { RECORD_ROUTE } from './src/features/video/record/record.constants.ts';
+import { VOICE_ROUTE } from './src/features/video/voice/voice.constants.ts';
+
+/** The studio's folder, where its collection of icons is installed. */
+const ROOT = fileURLToPath(new URL('.', import.meta.url));
+
+/** Where the studio's code is, which its imports name `~/`. */
+const SOURCE = fileURLToPath(new URL('src', import.meta.url));
+
+/** The data, served where the site serves it (`/data/`), for the parser's door in the browser (`fetchCity`, `servedAddressOf`). */
+const dataServed = (): Plugin => ({
+  name: 'raillineage-data',
+  apply: 'serve',
+  configureServer: server => {
+    server.middlewares.use(`/${SERVED_FOLDER}`, sirv(DATA_FOLDER, { dev: true }));
+  },
+});
+
+/**
+ * The studio, on plain Vite: Vue, and Nuxt UI on its Vite plugin, as core's specs render on it, with the theme
+ * both apps share and every icon bundled, the studio's and core's components' (`coreIconsOf`), its code read for
+ * them as core's is (`ICON_SCAN`), none fetched from Iconify; the theme's type, as the site fetches it (`THEME_FONTS`,
+ * through fontless, which the site's Nuxt Fonts is built on), so a video's words are drawn as the site's are; the list of
+ * cities, as each app's build makes it (`citiesPlugin`); the data; the recordings and the voice, where the video's
+ * pages ask for them (`recorderPlugin`); and Nuxt UI resolved from the studio's folder alone (`RESOLVED_ONCE`).
+ * Served where the recorder looks for the video page (`PAGE_ORIGINS`), on that port or none.
+ */
+export default defineConfig(async () => ({
+  plugins: [
+    vue(),
+    ui({ ui: THEME, icon: { clientBundle: { scan: ICON_SCAN, icons: await coreIconsOf(ROOT) } }, autoImport: false, components: false, colorMode: false }),
+    fontless(THEME_FONTS),
+    citiesPlugin(),
+    dataServed(),
+    recorderPlugin({ record: RECORD_ROUTE, voice: VOICE_ROUTE }, { jobs: new RecordingJobs(), voice: new Voice() }),
+  ],
+  resolve: { alias: { '~': SOURCE }, dedupe: [...RESOLVED_ONCE] },
+  server: { port: Number(new URL(PAGE_ORIGINS.video).port), strictPort: true },
+}));

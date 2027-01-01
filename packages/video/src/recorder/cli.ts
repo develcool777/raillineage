@@ -1,9 +1,9 @@
 import { VideoRecorder } from './recorder.service.ts';
 import { recordingOf } from './recorder.utils.ts';
+import { PAGE_ORIGINS } from './recording.constants.ts';
 
 /** How the command is called. */
-const USAGE =
-  'usage: pnpm video:record <city> [--page video|explorer] [--no-rehearse] [--fps 60] [--size 1920x1080] [--scale 2] [--seconds 3600] [--query "mapOnly=1"] [--origin http://localhost:5180] [--out file.mp4] [--status status.json] [--music track.mp3]';
+const USAGE = `usage: pnpm video:record <city> [--page video|explorer] [--no-rehearse] [--fps 60] [--size 1920x1080] [--scale 2] [--seconds 3600] [--query "mapOnly=1"] [--origin ${PAGE_ORIGINS.video}] [--out file.mp4] [--status status.json] [--music track.mp3]`;
 
 /** The recorder, saying how it goes on the console. */
 const recorder = new VideoRecorder({ report: console.log });
@@ -16,6 +16,6 @@ try {
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   console.error(USAGE);
-  console.error('The app is served by pnpm dev.');
+  console.error(`The video page is served by pnpm studio (${PAGE_ORIGINS.video}), the explorer by pnpm dev (${PAGE_ORIGINS.explorer}).`);
   process.exitCode = 1;
 }

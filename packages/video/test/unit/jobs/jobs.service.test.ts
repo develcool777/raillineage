@@ -60,19 +60,19 @@ const jobsApart = (alive?: (pid: number) => boolean) => {
 };
 
 describe('RecordingJobs', () => {
-  test('starts the command on its own as asked, says it is starting, logs what it says, refuses another meanwhile, and stops it as Ctrl+C would', async () => {
+  test('starts the command on its own as asked, its page where the app that asked serves it, says it is starting, logs what it says, refuses another meanwhile, and stops it as Ctrl+C would', async () => {
     const { jobs, folder, statusFile, logFile, videosFolder } = jobsApart();
-    const started = jobs.start(REQUEST);
-    const pid = started.status?.pid ?? 0;
+    const started = jobs.start(REQUEST, 'http://localhost:5181');
     onTestFinished(() => {
-      if (jobs.state().status?.phase !== 'cancelled') process.kill(pid);
+      const pid = started.status?.pid;
+      if (pid !== undefined && jobs.state().status?.phase !== 'cancelled') process.kill(pid);
     });
     const out = join(videosFolder, 'kyiv-2070.mp4');
     expect(started.status).toEqual({ pid: expect.any(Number), city: 'kyiv', out, phase: 'starting', seconds: 0, limit: 900, error: null });
     await expect.poll(() => existsSync(join(folder, 'args.json'))).toBe(true);
-    expect(JSON.parse(readFileSync(join(folder, 'args.json'), 'utf8'))).toEqual(argsOf(REQUEST, { out, status: statusFile }));
+    expect(JSON.parse(readFileSync(join(folder, 'args.json'), 'utf8'))).toEqual(argsOf(REQUEST, 'http://localhost:5181', { out, status: statusFile }));
     await expect.poll(() => readFileSync(logFile, 'utf8')).toBe('rehearsing\n');
-    expect(() => jobs.start(REQUEST)).toThrow('a video is being recorded: cancel it first');
+    expect(() => jobs.start(REQUEST, 'http://localhost:5181')).toThrow('a video is being recorded: cancel it first');
     jobs.cancel();
     await expect.poll(() => jobs.state().status?.phase).toBe('cancelled');
   });
