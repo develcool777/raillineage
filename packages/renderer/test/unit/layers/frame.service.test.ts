@@ -3,12 +3,13 @@ import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { PlanId } from '@raillineage/parser/network.types';
 import { planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
+import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test, vi } from 'vitest';
 import { FrameRenderer } from '../../../src/layers/frame.service';
 import { LAYERS, SOURCES } from '../../../src/layers/ids.constants';
 import { ActiveStepLayer, NetworkLayer } from '../../../src/layers/network.service';
 import { PillLayer } from '../../../src/layers/pills.service';
-import type { FeatureCollection, LineFeature, NetworkSnapshot, PauseProperties, PointFeature } from '../../../src/layers/snapshot.types';
+import type { FeatureCollection, LineFeature, NetworkSnapshot, PauseProperties, PointFeature, StationProperties } from '../../../src/layers/snapshot.types';
 import { StationLayer } from '../../../src/layers/stations.service';
 import { PALETTES } from '../../../src/layers/theme.constants';
 import { TRAIN_STYLE } from '../../../src/layers/trains.constants';
@@ -247,6 +248,34 @@ describe('FrameRenderer', () => {
     frames.draw(32, null);
     expect(player.phase).toBe('draw');
     expect(trackIn(SOURCES.lines)).not.toEqual(expect.arrayContaining(track));
+  });
+
+  test('rings a station as an interchange once the front reaches it with a new line to call there, and not before', () => {
+    const { frames, fake, playback } = framesOn('1925-01-01');
+    const { player } = playback;
+    const blue = playback.timeline.steps.find(step => step.kind === 'open' && step.lineSegments.some(lineSegment => lineSegment.line === 'blue'))!;
+    const ringed = () =>
+      fake
+        .featuresIn<PointFeature<StationProperties>>(SOURCES.stations)
+        .filter(feature => feature.properties.interchange)
+        .map(feature => feature.properties.id)
+        .toSorted(byCodeUnits);
+    player.seek(playback.facts.playheads.before(blue.index));
+    frames.draw(0, null);
+    player.play();
+    player.skip();
+    frames.stepStarted();
+    frames.draw(16, null);
+    // Pink is drawn as red: B has one line until blue calls there; A and D are linked by their transfer.
+    expect([player.phase, ringed()]).toEqual(['pre', ['a', 'd']]);
+    for (let tick = 0; tick < 200 && player.phase === 'pre'; tick++) player.tick(1 / 60);
+    player.tick(1 / 60);
+    frames.draw(32, null);
+    // The front sets off from C, which blue runs through without calling until 1960, towards B.
+    expect([player.phase, ringed()]).toEqual(['draw', ['a', 'd']]);
+    for (let tick = 0; tick < 2000 && player.phase === 'draw'; tick++) player.tick(1 / 60);
+    frames.draw(48, null);
+    expect([player.phase, ringed()]).toEqual(['hold', ['a', 'b', 'd']]);
   });
 
   test("shows a spell's marks as its suspension plays: its own none while its colour drains, all once it has held a while", () => {

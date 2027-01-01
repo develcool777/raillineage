@@ -1,8 +1,9 @@
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
+import type { LineId } from '@raillineage/parser/network.types';
 import { lineId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
-import { atZoom, byZoom, highlightedOpacity, highlightedWidth, offsetFor, resolveLine, sideBySideOffset } from '../../../src/layers/style.utils';
+import { atZoom, byZoom, colorsAsDrawn, highlightedOpacity, highlightedWidth, offsetFor, resolveLine, sideBySideOffset } from '../../../src/layers/style.utils';
 import { UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
 import { playbackOf, renderStateOf } from '../../support/playback.utils';
 
@@ -53,6 +54,24 @@ describe('LineStyleUtils', () => {
       playback.player.seek(playback.facts.playheads.before(identity.index));
       const blended = (progress: number) => resolveLine({ ...renderStateOf(playback), base: { ...UNTOUCHED_BASE, blend: progress } }, lineId('pink')).color;
       expect([blended(0), blended(0.5), blended(1)]).toEqual(['#ff0000', '#ff4466', '#ff88cc']);
+    });
+  });
+
+  describe('colorsAsDrawn', () => {
+    test("colours a line by who it is, blending as resolveLine does, each line's colour worked out once a frame", () => {
+      const playback = playbackOf(tinyNetwork());
+      const asked: LineId[] = [];
+      const state = { ...renderStateOf(playback), base: { stepping: true, blend: 0.5 } };
+      const colorOf = colorsAsDrawn({
+        ...state,
+        baseColor: line => {
+          asked.push(line);
+          return playback.index.lineOf(line).color;
+        },
+      });
+      const pink = { id: lineId('pink'), previousId: lineId('red') };
+      expect([colorOf(pink), colorOf(pink), colorOf({ id: lineId('blue') })]).toEqual(['#ff4466', '#ff4466', '#0000ff']);
+      expect(asked).toEqual(['red', 'pink', 'blue']);
     });
   });
 

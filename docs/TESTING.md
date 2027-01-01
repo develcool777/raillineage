@@ -103,9 +103,9 @@ web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, 
   old result. A survivor that changes nothing (`i >= 0` where `i > 0` and `list[-1]` is `undefined`)
   or only how the map looks (a halo width) is left; one that changes behaviour gets a test.
 - Benchmarks, by hand: `pnpm test-bench` times the work a visitor waits on, on the largest network: opening
-  London, a route, a reach, coverage's history and its trains worked out (the engine's, with its city tests,
-  `test/cities/unitedKingdom/london.bench.ts`), and a frame's trains and snapshot of the largest city kept (the
-  renderer's, `test/bench/`, which names none). Each is set beside its last run on this machine
+  London, a route, a reach, coverage's history, its trains and its scene today worked out (the engine's, with its city tests,
+  `test/cities/unitedKingdom/london.bench.ts`), and a frame's trains and its snapshot's features of the largest city kept (the
+  renderer's, `test/bench/`, which names none: the scene and its features together are what a frame rebuilds). Each is set beside its last run on this machine
   (`@raillineage/utils/testing/bench`, kept in the package's `test-reports/bench/`, never committed): run it on
   main, then on a branch, to see what the branch changed; a few per cent either way is noise. Each first
   checks its work does its job, so a slip cannot pass for speed. Work a visitor waits on gets one. Lint

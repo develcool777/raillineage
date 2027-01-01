@@ -10,9 +10,6 @@ export type StepDraft = DraftOf<Step>;
 /** A line at a station on a day: it opens, or closes, there. */
 type StationLine = { station: StationId; line: LineId };
 
-/** What a line is drawn as at a cursor: its own id or an alias's. `previousId` is set mid-way through an identity change. */
-export type LineIdentity = { id: LineId; previousId?: LineId };
-
 /** Everything that happens on one date, before it is cut into steps. */
 export type DayChanges = {
   opens: LineSegment[];

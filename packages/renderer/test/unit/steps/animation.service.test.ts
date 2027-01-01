@@ -6,13 +6,11 @@ import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';
-import { buildNetworkSnapshot } from '../../../src/layers/snapshot.utils';
-import { BRIEF_SPELL_HOLD_SECONDS, CHANGE_PLAYS, GROWTH_PACE, STATION_CARD_ROOM, UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
+import { BRIEF_SPELL_HOLD_SECONDS, CHANGE_PLAYS, GROWTH_PACE, STATION_CARD_ROOM, STEPPING_BASE, UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
 import { StepAnimation } from '../../../src/steps/animation.service';
 import { emptyDrawing, frontKmAt, growthSeconds, sameBase } from '../../../src/steps/animation.utils';
-import { playbackOf, renderStateOf } from '../../support/playback.utils';
+import { playbackOf, renderStateOf, snapshotIn } from '../../support/playback.utils';
 import { stepAfter } from '../../support/stepFrames.utils';
-import { PLAIN_TEXT } from '../../support/text.constants';
 
 /** Degrees of longitude in a km on the test line, as the tiny network places its stations. */
 const ONE_KM = 0.0144;
@@ -58,7 +56,7 @@ describe('StepAnimation', () => {
         expect(animation.holdSeconds).toBeGreaterThan(0);
         expect(animation.cameraPoints().length).toBeGreaterThan(0);
         const state = { ...renderStateOf(playback), base: animation.baseAt('draw', 0.5) };
-        const snapshot = buildNetworkSnapshot(state, PLAIN_TEXT);
+        const snapshot = snapshotIn(playback, state);
         for (const [progress, holdProgress] of [
           [0, 0],
           [0.5, 0],
@@ -84,7 +82,7 @@ describe('StepAnimation', () => {
         playback.player.seek(playback.facts.playheads.before(step.index));
         const drawing = emptyDrawing();
         new StepAnimation(step, { index, timeline, view: '2d' }).draw(
-          { state, snapshot: buildNetworkSnapshot(state, PLAIN_TEXT), progress: 0.5, holdProgress: 0 },
+          { state, snapshot: snapshotIn(playback, state), progress: 0.5, holdProgress: 0 },
           drawing,
         );
         return [...drawing.lines.features, ...drawing.growing.features].map(feature => feature.properties.planned);
@@ -374,59 +372,49 @@ describe('StepAnimation, the network under it', () => {
    * Each kind's first step, as it plays.
    *
    * @param kind - The kind.
-   * @returns Its animation, and the track it opens or closes.
+   * @returns Its animation.
    */
-  const animationOf = (kind: Step['kind']) => {
+  const animationOf = (kind: Step['kind']): StepAnimation => {
     const { index, timeline } = playbackOf(tinyNetwork());
     const step = timeline.steps.find(candidate => candidate.kind === kind)!;
-    return { animation: new StepAnimation(step, { index, timeline, view: '2d' }), track: new Set('lineSegments' in step ? step.lineSegments : []) };
+    return new StepAnimation(step, { index, timeline, view: '2d' });
   };
 
-  test("an opening, or a return, has what is on the map make room from the start, and takes nothing from it; a return's spell marks are its own throughout", () => {
-    for (const [kind, pausing] of [
-      ['open', false],
-      ['resume', true],
-    ] as const) {
-      const { animation, track } = animationOf(kind);
-      const base = { ...UNTOUCHED_BASE, makesRoom: track, ...(pausing && { pausing: track }) };
-      expect((['pre', 'draw', 'hold'] as const).map(phase => animation.baseAt(phase, 0))).toEqual([base, base, base]);
-    }
+  test('an opening, or a return, has its say in the scene from the start: what is on the map makes room for it while the camera gets there', () => {
+    for (const kind of ['open', 'resume'] as const)
+      expect((['pre', 'draw', 'hold'] as const).map(phase => animationOf(kind).baseAt(phase, 0))).toEqual([STEPPING_BASE, STEPPING_BASE, STEPPING_BASE]);
   });
 
-  test("a closure, or a suspension, leaves its stretch whole while the camera gets there, and takes it from the network as it retracts; a suspension's spell marks are its own from then", () => {
-    for (const [kind, pausing] of [
-      ['close', false],
-      ['suspend', true],
-    ] as const) {
-      const { animation, track } = animationOf(kind);
-      const base = { ...UNTOUCHED_BASE, leavesOut: track, ...(pausing && { pausing: track }) };
+  test('a closure, or a suspension, leaves the scene as it is while the camera gets there, and has its say as it retracts', () => {
+    for (const kind of ['close', 'suspend'] as const) {
+      const animation = animationOf(kind);
       expect(animation.baseAt('pre', 0)).toBe(UNTOUCHED_BASE);
-      expect(animation.baseAt('draw', 0.5)).toEqual(base);
-      expect(animation.baseAt('hold', 1)).toEqual(base);
+      expect(animation.baseAt('draw', 0.5)).toBe(STEPPING_BASE);
+      expect(animation.baseAt('hold', 1)).toBe(STEPPING_BASE);
     }
   });
 
-  test('lines blend as they are drawn, eased, and stay blended as they are held; before that, none is', () => {
-    const { animation } = animationOf('identity');
-    expect(animation.baseAt('pre', 0).blend).toBeNull();
-    expect(animation.baseAt('draw', 0).blend).toBeCloseTo(0);
+  test('lines blend as they are drawn, eased, and stay blended as they are held, the change having its say; before that, none is and it has none', () => {
+    const animation = animationOf('identity');
+    expect(animation.baseAt('pre', 0)).toBe(UNTOUCHED_BASE);
+    expect(animation.baseAt('draw', 0)).toEqual({ stepping: true, blend: expect.closeTo(0) });
     expect(animation.baseAt('draw', 0.25).blend).toBeLessThan(0.25);
     expect(animation.baseAt('draw', 0.5).blend).toBeCloseTo(0.5);
-    expect(animation.baseAt('hold', 1).blend).toBe(1);
+    expect(animation.baseAt('hold', 1)).toEqual({ stepping: true, blend: 1 });
   });
 
   test("a station's change leaves the network as it is", () => {
-    for (const kind of ['infill', 'stationClose', 'rename'] as const) expect(animationOf(kind).animation.baseAt('draw', 0.5)).toBe(UNTOUCHED_BASE);
+    for (const kind of ['infill', 'stationClose', 'rename'] as const) expect(animationOf(kind).baseAt('draw', 0.5)).toBe(UNTOUCHED_BASE);
   });
 
-  test('says the same as long as its phase and blend are the same, and only then', () => {
-    const closure = animationOf('close').animation;
+  test('says the same as long as the change has the same say and the lines the same blend, and only then', () => {
+    const closure = animationOf('close');
     expect(sameBase(closure.baseAt('draw', 0.2), closure.baseAt('hold', 1))).toBe(true);
     expect(sameBase(closure.baseAt('pre', 0), closure.baseAt('draw', 0))).toBe(false);
-    const opening = animationOf('open').animation;
+    const opening = animationOf('open');
     expect(sameBase(opening.baseAt('pre', 0), opening.baseAt('draw', 0.5))).toBe(true);
     expect(sameBase(opening.baseAt('pre', 0), UNTOUCHED_BASE)).toBe(false);
-    const blending = animationOf('identity').animation;
+    const blending = animationOf('identity');
     expect(sameBase(blending.baseAt('draw', 0.4), blending.baseAt('draw', 0.4))).toBe(true);
     expect(sameBase(blending.baseAt('draw', 0.4), blending.baseAt('draw', 0.5))).toBe(false);
   });

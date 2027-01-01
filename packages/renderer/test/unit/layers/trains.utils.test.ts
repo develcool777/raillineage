@@ -58,7 +58,7 @@ describe('TrainUtils', () => {
     const { index, timeline } = engineOf(facts);
     const cursor = timeline.cursorAt(Date.UTC(1935, 0, 1));
     const state: RenderState = { index, timeline, cursor, base: UNTOUCHED_BASE, baseColor: line => facts.colorOf(line).dark };
-    const snapshot = buildNetworkSnapshot(state, PLAIN_TEXT);
+    const snapshot = buildNetworkSnapshot(state, facts.scene({ cursor, stepping: false }), PLAIN_TEXT);
     const places = engineOf(facts).trainService(cursor).placesAt(3);
 
     test('draws each train on track of its line', () => {
@@ -73,7 +73,7 @@ describe('TrainUtils', () => {
       const stateThen: RenderState = { ...state, cursor: pinkAsRed };
       const placesThen = engineOf(facts).trainService(pinkAsRed).placesAt(3);
       expect(placesThen.map(({ run }) => run.line)).toContain('pink');
-      const trains = trainsAt(placesThen, stateThen, buildNetworkSnapshot(stateThen, PLAIN_TEXT).sideBySide);
+      const trains = trainsAt(placesThen, stateThen, facts.scene({ cursor: pinkAsRed, stepping: false }).sideBySide);
       expect(trains.map(train => train.group)).not.toContain('pink');
     });
 

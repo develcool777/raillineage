@@ -16,8 +16,9 @@ types, `validation/` the Zod shape and the checks between parts, `files/` where 
 kept and the only code that reads or writes one, checked in Node, trusted in the browser, `plan/` building a
 plan on a network),
 `packages/engine` (the facts: `NetworkFacts` for everyone, every answer about the network, its history
-and its plans; `NetworkEngine`, `engineOf(facts)`, the raw network the renderer plays and draws),
-`packages/renderer` (drawing: the MapLibre engine, `TransitMap`, its words the app's, `MapProps.text`),
+and its plans, the scene the map draws at a moment among them, `facts.scene`; `NetworkEngine`, `engineOf(facts)`,
+the raw network the renderer plays its changes on),
+`packages/renderer` (drawing: the MapLibre engine, `TransitMap`, the facts' scene made features, its words the app's, `MapProps.text`),
 `packages/core` (what both apps are built on, nothing of Nuxt in it: so far the wording: which name leads,
 `namesLed`; each change said, of the engine's facts, `namedChangeOf`; the map's text, `mapTextOf`; counts, dates
 and durations), `packages/tooling` (the repo's own tools:

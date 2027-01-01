@@ -1,10 +1,8 @@
 import type { Network } from '@raillineage/parser/network.types';
 import { toTimestamp } from '@raillineage/utils/date.utils';
-import { buildNetworkSnapshot } from '../../src/layers/snapshot.utils';
 import { emptyDrawing } from '../../src/steps/animation.utils';
-import { playbackOf, renderStateOf } from './playback.utils';
+import { playbackOf, renderStateOf, snapshotIn } from './playback.utils';
 import type { FrameOptions, StartedStep } from './stepFrames.types';
-import { PLAIN_TEXT } from './text.constants';
 
 /**
  * The first step after a date, started as the player starts it, and its frames drawn as the map
@@ -25,7 +23,7 @@ export const stepAfter = (network: Network, date: string): StartedStep => {
   const draw = (progress: number, { holdProgress = 0 }: FrameOptions = {}) => {
     const drawing = emptyDrawing();
     const drawn = { ...state, base: animation.baseAt('draw', progress) };
-    animation.draw({ state: drawn, snapshot: buildNetworkSnapshot(drawn, PLAIN_TEXT), progress, holdProgress }, drawing);
+    animation.draw({ state: drawn, snapshot: snapshotIn(playback, drawn), progress, holdProgress }, drawing);
     return drawing;
   };
   return { playback, animation, state, draw };

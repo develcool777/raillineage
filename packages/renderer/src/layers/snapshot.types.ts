@@ -4,7 +4,11 @@ import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { RouteStopKind } from '../overlay/overlay.types';
 import type { SideBySide } from './style.types';
 
-/** Everything already on the map at a cursor. Rebuilt only when the cursor, the theme or what the step playing asks of it change. */
+/**
+ * Everything already on the map at a cursor, as features: the engine's scene (`NetworkFacts.scene`) in
+ * the theme's colours and the app's words. Rebuilt only when the cursor, the theme or whether the step
+ * playing has its say change.
+ */
 export type NetworkSnapshot = {
   sideBySide: SideBySide;
   lines: FeatureCollection<LineFeature>;
@@ -33,10 +37,10 @@ export type NetworkSnapshot = {
   stations: Map<StationId, StationLines>;
   /** Transfers with both stations on the map: a link between their dots. */
   transfers: FeatureCollection<LineFeature>;
-  /** Stations on the map with a transfer to another on the map: drawn as interchanges. */
+  /** Stations on the map with a transfer to another on the map, their dots linked. */
   linked: Set<StationId>;
-  /** Stations on the map some of whose lines are away for a spell while the rest call: drawn as interchanges still. */
-  partlyServed: Set<StationId>;
+  /** Stations on the map, served or out of service, with more than one line to be had (`SceneStation.interchange`): drawn as interchanges. */
+  interchanges: Set<StationId>;
   /** Stations on the map that only a plan's track reaches: drawn as rings. */
   plannedStations: Set<StationId>;
   /** Stations all of whose lines the step playing has taken from the network: they fade out with it. */
@@ -46,18 +50,6 @@ export type NetworkSnapshot = {
    * lines that will call again: kept on the map out of service, hollow and their names dimmed.
    */
   outOfService: Map<StationId, StationLines>;
-};
-
-/** The stations on the map as a snapshot gathers them: each with its lines, and those staying and built. */
-export type StationsFound = {
-  /** Each station on the map and the lines serving it. */
-  stations: Map<StationId, StationLines>;
-  /** Stations a line serves that the step playing leaves in the network. */
-  staying: Set<StationId>;
-  /** Stations built track reaches, not only a plan's. */
-  built: Set<StationId>;
-  /** Stations a line will call at again after a spell, and those lines, whether or not another calls now. */
-  resting: Map<StationId, StationLines>;
 };
 
 /** Minimal GeoJSON, so the renderer needs no `@types/geojson`. */
@@ -83,7 +75,7 @@ type LineProperties = {
 export type LineFeature = Feature<{ type: 'LineString'; coordinates: LngLat[] }, LineProperties>;
 
 /** Properties of a station gone for good, its dot grey. */
-export type GoneStationProperties = {
+type GoneStationProperties = {
   id: StationId;
   /** One of the lines it was on, as drawn, so some lines can be brought forward (`focusedLines`). */
   line: LineId;
@@ -144,7 +136,7 @@ export type StationProperties = {
   name: string;
   /** Its other names, one to a line, written under the one leading; `''` for none. */
   others: string;
-  /** Served by more than one (effective) line, linked to another by a transfer, or some of its lines away for a spell while the rest call. */
+  /** More than one line to be had there, calling, away for a spell or a transfer away (`SceneStation.interchange`), or as the step playing leaves it. */
   interchange: boolean;
   color: string;
   /** Opened in the step playing now: pulses, and is labelled at any zoom. */

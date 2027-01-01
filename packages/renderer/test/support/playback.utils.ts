@@ -53,12 +53,22 @@ export const renderStateOf = (playback: Playback): RenderState => ({
 });
 
 /**
+ * What the map has on it in a render state: the facts' scene there, made features of, as a frame makes them.
+ *
+ * @param playback - The pieces from `playbackOf`.
+ * @param state - The render state: its cursor, and whether the step there has its say.
+ * @returns The snapshot.
+ */
+export const snapshotIn = (playback: Playback, state: RenderState): NetworkSnapshot =>
+  buildNetworkSnapshot(state, playback.facts.scene({ cursor: state.cursor, stepping: state.base.stepping }), PLAIN_TEXT);
+
+/**
  * What the map has on it at the player's position.
  *
  * @param playback - The pieces from `playbackOf`.
  * @returns The snapshot.
  */
-export const snapshotOf = (playback: Playback): NetworkSnapshot => buildNetworkSnapshot(renderStateOf(playback), PLAIN_TEXT);
+export const snapshotOf = (playback: Playback): NetworkSnapshot => snapshotIn(playback, renderStateOf(playback));
 
 /**
  * The trains on the map at the player's position, at a moment, as a frame draws them.
@@ -83,10 +93,7 @@ const drawnStep = (playback: Playback): StepDrawing | null => {
   if (!player.active) return null;
   const state = renderStateOf(playback);
   const drawing = emptyDrawing();
-  player.active.animation.draw(
-    { state, snapshot: buildNetworkSnapshot(state, PLAIN_TEXT), progress: player.progress, holdProgress: player.holdProgress },
-    drawing,
-  );
+  player.active.animation.draw({ state, snapshot: snapshotIn(playback, state), progress: player.progress, holdProgress: player.holdProgress }, drawing);
   return drawing;
 };
 

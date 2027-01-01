@@ -84,6 +84,7 @@ facts.changes();
 facts.change(index);
 facts.namesAt(station, playhead); // a station's names then (a playhead, or its changes done and clock alone): what a caption's stations and the map's labels are named by
 facts.growth();
+facts.scene({ cursor, stepping }); // the network as the map draws it at a moment, the change at the cursor having its say if asked: each line's track and what it is, side by side; the stations, what each is, and whether an interchange; those gone; the transfers linked; each stretch closed for a spell and each line away from a station, where their marks go (the last few kept)
 facts.hasHistory();
 facts.today(); // the questions below, for today
 facts.built(); // the same, for the network as it stands: today, or one never built, its first plan whole
@@ -138,13 +139,15 @@ something re-runs. No answer depends on the theme: a line's colour comes in both
 
 The package has two doors, an object behind each. `NetworkFacts` (`facts.service`, `facts.types`) is
 for everyone. `NetworkEngine` (`engine.service`, `engine.types`), which `NetworkFacts` builds on and
-hands over only through `engineOf(facts)` (`engine.utils`), is the raw network the renderer plays and
-draws: the index (track, stations), the timeline (its steps, and each opening's growth) and the dates it
+hands over only through `engineOf(facts)` (`engine.utils`), is the raw network the renderer plays its
+changes on: the index (track, stations), the timeline (its steps, and each opening's growth) and the dates it
 runs between. ESLint keeps `web`, `tooling` and `video`, their tests too, from importing it, and that import
 is the only way to it; no package hands it on. What no fact says (where a line's track holds together past a
 junction its trains pass, which stretch a step opens) is checked inside the engine: its city tests
 (`test/cities/`, the one place a package beneath the data names a city) read `NetworkEngine` from within, each
-city's own facts, and over every city that each plan builds. What the renderer draws over the network comes as answers, as the app's do: a route's
+city's own facts, and over every city that each plan builds. What the renderer draws comes as answers, as the app's do: the network at a moment (`facts.scene`,
+which its snapshot only makes features of: what is open, planned, away for a spell or gone, each station's lines, status
+and ring, the closed stretches and where their marks go), a route's
 segments, a reach's `track` in its `bands`, coverage's `cells(cursor)` (or its `gain` on today's); it works no fact out itself.
 
 ## `renderer`: the contract
@@ -295,8 +298,9 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   MapLibre would: a layer the style spec does not allow, data that is not GeoJSON features, and a
   layer reading (`['get', name]`) a property no feature of its source has.
 - **A new kind of step** is its row in `CHANGE_PLAYS` (ridden or not, its times) and a case in `StepAnimation`'s `cameraPoints`,
-  `baseAt` and `draw` (`steps/animation.service.ts`): one class for every kind, its pure parts in
-  `animation.utils.ts`.
+  `baseAt` (from which phase it has its say over the scene, and how far its lines have blended) and `draw`
+  (`steps/animation.service.ts`): one class for every kind, its pure parts in `animation.utils.ts`. What it
+  does to the scene under it as it has its say is the engine's (`sceneChangeOf`, `facts/scene.utils.ts`).
 - **A new group of map layers** is a `MapLayer` subclass installed by `MapLayers` (`layers/stack.service.ts`).
 - **Something that moves every frame** (the trains, and whatever comes to move) is a kind of mover: a
   `MoverKind` with its `MoverStyle`, its movers given each frame to `MotionLayer.show`
@@ -381,11 +385,11 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 
 ## Adding a feature
 
-| You want                                    | Do                                                                                                                                                                                                                                                                                              | Never                                             |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| A number, a list, an answer about a network | a method on `NetworkFacts` (or `asOf`), tested in `engine`                                                                                                                                                                                                                                      | working it out in `web` or a command              |
-| A setting the user sees on the map          | a field in `MapProps`, its effect in `TransitMap`, a test; in the explorer store's `mapPropsOf`                                                                                                                                                                                                 | a `setX` method; a watcher in the app             |
-| A new way to move through time              | a `Player` command, then a `TransitMap` command over it, a store action                                                                                                                                                                                                                         | the app driving the clock                         |
-| Something drawn over the network            | a kind of `OverlayRequest`/`OverlayResult`, in `OverlayController`                                                                                                                                                                                                                              | a layer the app shows and hides by hand           |
-| A new kind of change in the history         | `engine`: its step in the timeline and its facts (`changeOf`); `core`: how it is said (`namedChangeOf`, and `stationChangeSaid` for a station's own); `renderer`: its row in `CHANGE_PLAYS` and a case in `StepAnimation` (what it frames, what it asks of the network under it, what it draws) | a branch in the player, the frame or the snapshot |
-| Something a button opens or sets            | state and an action in the store; the button calls the action                                                                                                                                                                                                                                   | a ref in a component that another part reads      |
+| You want                                    | Do                                                                                                                                                                                                                                                                                                                                                                | Never                                             |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| A number, a list, an answer about a network | a method on `NetworkFacts` (or `asOf`), tested in `engine`                                                                                                                                                                                                                                                                                                        | working it out in `web` or a command              |
+| A setting the user sees on the map          | a field in `MapProps`, its effect in `TransitMap`, a test; in the explorer store's `mapPropsOf`                                                                                                                                                                                                                                                                   | a `setX` method; a watcher in the app             |
+| A new way to move through time              | a `Player` command, then a `TransitMap` command over it, a store action                                                                                                                                                                                                                                                                                           | the app driving the clock                         |
+| Something drawn over the network            | a kind of `OverlayRequest`/`OverlayResult`, in `OverlayController`                                                                                                                                                                                                                                                                                                | a layer the app shows and hides by hand           |
+| A new kind of change in the history         | `engine`: its step in the timeline, its facts (`changeOf`) and what it does to the scene as it plays (`sceneChangeOf`); `core`: how it is said (`namedChangeOf`, and `stationChangeSaid` for a station's own); `renderer`: its row in `CHANGE_PLAYS` and a case in `StepAnimation` (what it frames, when it has its say over the network under it, what it draws) | a branch in the player, the frame or the snapshot |
+| Something a button opens or sets            | state and an action in the store; the button calls the action                                                                                                                                                                                                                                                                                                     | a ref in a component that another part reads      |

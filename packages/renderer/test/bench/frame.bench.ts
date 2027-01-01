@@ -26,7 +26,7 @@ describe('The largest city kept', () => {
     });
   });
 
-  test('draws the map today: the network snapshot a frame shows', async ({ bench }) => {
+  test("draws the map today: the facts' scene made the features a frame shows, the scene itself timed in the engine's city benchmarks", async ({ bench }) => {
     const playback = playbackOf(LARGEST);
     expect(snapshotOf(playback).stations.size).toBeGreaterThan(0);
     await benchAgainstLastRun(bench, 'Largest city frame', () => {

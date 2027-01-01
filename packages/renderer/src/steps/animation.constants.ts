@@ -13,7 +13,10 @@ export const GROWTH_PACE: Record<ViewMode, GrowthPace> = {
 };
 
 /** The network with no step asking anything of it, between changes or from a change that leaves it be. */
-export const UNTOUCHED_BASE: BaseNetwork = { leavesOut: new Set(), makesRoom: new Set(), pausing: new Set(), blend: null };
+export const UNTOUCHED_BASE: BaseNetwork = { stepping: false, blend: null };
+
+/** The network under a step that has its say over it, its lines' colours as they are. */
+export const STEPPING_BASE: BaseNetwork = { stepping: true, blend: null };
 
 /** The shortest any change takes to draw, seconds at 1×: only for one with nothing to draw. */
 export const MIN_DRAW_SECONDS = 0.2;

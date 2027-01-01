@@ -4,13 +4,12 @@ import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { BOLD_PLANNED_DASHES, GONE_OPACITY, LAYERS, PAUSED_OPACITY, PLANNED_DASHES, SOURCES, UNFOCUSED_OPACITY } from '../../../src/layers/ids.constants';
 import { ActiveStepLayer, NetworkLayer } from '../../../src/layers/network.service';
-import { buildNetworkSnapshot, lineFeature } from '../../../src/layers/snapshot.utils';
+import { lineFeature } from '../../../src/layers/snapshot.utils';
 import { byZoom, highlightedOpacity, highlightedWidth, marksOpacity } from '../../../src/layers/style.utils';
 import { PALETTES } from '../../../src/layers/theme.constants';
 import { emptyDrawing } from '../../../src/steps/animation.utils';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
-import { playbackOf, renderStateOf } from '../../support/playback.utils';
-import { PLAIN_TEXT } from '../../support/text.constants';
+import { playbackOf, snapshotOf } from '../../support/playback.utils';
 
 /** The pause badges' layers beside stations: their discs, and their bars. */
 const PAUSE_BADGE_LAYERS = [LAYERS.interchangePauseBadges, LAYERS.interchangePauseBars];
@@ -22,7 +21,7 @@ describe('NetworkLayer', () => {
     layer.install();
     const playback = playbackOf(tinyNetwork());
     playback.player.seek(playback.facts.playheads.on(toTimestamp('1955-01-01')));
-    const snapshot = buildNetworkSnapshot(renderStateOf(playback), PLAIN_TEXT);
+    const snapshot = snapshotOf(playback);
     layer.update(snapshot);
     expect(fake.data.get(SOURCES.lines)).toBe(snapshot.lines);
     expect(fake.data.get(SOURCES.gone)).toBe(snapshot.gone);

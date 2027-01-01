@@ -6,7 +6,7 @@ import { required } from '@raillineage/utils/required.utils';
 import type { LineSegment } from '../engine/engine.types';
 import type { NetworkIndex } from '../engine/index.service';
 import { lineRuns } from '../engine/lineDetails.utils.ts';
-import { inLineSpell, spellStretches } from '../engine/spells.utils.ts';
+import { awayForSpell, spellStretches } from '../engine/spells.utils.ts';
 import type { Timeline } from '../engine/timeline.service';
 import type { ClosureInfo, Playhead } from './facts.types';
 
@@ -77,7 +77,7 @@ export const closuresAt = (index: NetworkIndex, timeline: Timeline, moment: Play
   const running = new Set(
     index.lineSegments.filter(lineSegment => timeline.isOpen(lineSegment, cursor)).map(lineSegment => timeline.drawnAs(lineSegment.line, cursor)),
   );
-  const away = index.lineSegments.filter(lineSegment => inLineSpell(timeline, lineSegment, cursor));
+  const away = index.lineSegments.filter(lineSegment => awayForSpell(timeline, lineSegment, cursor, false));
   const track = spellStretches(index, timeline, away, cursor).map(({ line, lineSegments, since, until }): ClosureInfo => ({
     kind: 'track',
     line: index.namedLine(line),

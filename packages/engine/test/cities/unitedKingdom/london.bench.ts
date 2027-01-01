@@ -3,7 +3,9 @@ import { stationId } from '@raillineage/parser/testing/ids';
 import { required } from '@raillineage/utils/required.utils';
 import { benchAgainstLastRun } from '@raillineage/utils/testing/bench';
 import { describe, expect, test } from 'vitest';
+import { engineOf } from '../../../src/engine/engine.utils';
 import { NetworkFacts } from '../../../src/facts/facts.service';
+import { sceneAt } from '../../../src/facts/scene.utils';
 import { cityNetwork } from '../../support/cities.utils';
 import { factsOf } from '../../support/facts.utils';
 
@@ -44,6 +46,17 @@ describe('London', () => {
     await benchAgainstLastRun(bench, 'London coverage history', () => {
       // Made again each time: a city's facts keep the coverage they measured.
       NetworkFacts.create(LONDON).coverage(OUTLINE).history(800);
+    });
+  });
+
+  test('works out the scene today, what the map draws: once each time the cursor moves', async ({ bench }) => {
+    const facts = factsOf(LONDON);
+    const { index, timeline } = engineOf(facts);
+    const moment = { cursor: facts.playheads.today().cursor, stepping: false };
+    expect(sceneAt(index, timeline, moment).stations.size).toBeGreaterThan(400);
+    await benchAgainstLastRun(bench, 'London scene', () => {
+      // Worked out each time, not asked of the facts, which keep the last few they gave.
+      sceneAt(index, timeline, moment);
     });
   });
 

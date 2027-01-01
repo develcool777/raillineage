@@ -37,8 +37,7 @@ export const emptyDrawing = (): StepDrawing => ({
  * @param second - The other.
  * @returns True if they say the same.
  */
-export const sameBase = (first: BaseNetwork, second: BaseNetwork): boolean =>
-  first.leavesOut === second.leavesOut && first.makesRoom === second.makesRoom && first.pausing === second.pausing && first.blend === second.blend;
+export const sameBase = (first: BaseNetwork, second: BaseNetwork): boolean => first.stepping === second.stepping && first.blend === second.blend;
 
 /**
  * How long one run between stops takes, as a train runs it: speeding up to the pace, running at it,

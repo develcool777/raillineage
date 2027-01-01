@@ -47,7 +47,8 @@ Answer these, from the code, and say the answers in the reply in a line or two e
 
 - [ARCHITECTURE.md](../../../ARCHITECTURE.md) is the map: each package's one job, the renderer's contract, where a change
   goes, the stores and effects, who owns what. Read the section the change touches.
-- A fact is `engine`'s; drawing is the renderer's; the wording both apps share is `core`'s (so far, which name
+- A fact is `engine`'s, the scene the map draws at a moment among them (`NetworkFacts.scene`: the renderer only makes
+  features of it); drawing is the renderer's; the wording both apps share is `core`'s (so far, which name
   leads, each change said, the map's sentences, counts, dates and durations): the engine gives a change in
   facts and says none; presentation is `web`'s; a city's data is `data/`'s, edited by hand
   ([docs/DATA.md](../../../docs/DATA.md)).

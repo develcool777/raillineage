@@ -1,5 +1,5 @@
 import type { NetworkEngine } from '@raillineage/engine/engine.service';
-import type { Growth, LineSegment, SegmentPlan } from '@raillineage/engine/engine.types';
+import type { Growth, SegmentPlan } from '@raillineage/engine/engine.types';
 import type { StationChange } from '@raillineage/engine/facts.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
@@ -11,17 +11,14 @@ import type { ViewMode } from '../transitMap.types';
 export type Phase = 'pre' | 'draw' | 'hold';
 
 /**
- * The network under a step, as the step has it at its phase: every kind's own say over the track
- * already on the map. A frame builds the map's network by it, and builds again only when it differs
- * (`sameBase`).
+ * The network under a step, as the step has it at its phase: whether the step has its say over the map
+ * yet, which the engine's scene then applies as its kind does (`SceneMoment.stepping`), and how far
+ * lines it draws as their own have blended. A frame builds the map's network by it, and builds again
+ * only when it differs (`sameBase`).
  */
 export type BaseNetwork = {
-  /** Track the network leaves out, gone or paused under it: the step draws what is left of it. */
-  leavesOut: ReadonlySet<LineSegment>;
-  /** Track the step brings: what is on the map makes room beside it before it draws in. */
-  makesRoom: ReadonlySet<LineSegment>;
-  /** Track whose spell the step starts or ends: its marks, the pause badges and the day it is back, show as the step says (`StepDrawing.marks`). */
-  pausing: ReadonlySet<LineSegment>;
+  /** The step has its say over the map under it: its track makes room or leaves, its lines are drawn as their own. */
+  stepping: boolean;
   /** How far lines have blended from what they were drawn as into their own colours, 0 to 1; `null` with none blending. */
   blend: number | null;
 };
@@ -97,7 +94,7 @@ export type StepDrawing = {
   growing: FeatureCollection<LineFeature>;
   /** How wide new track still stands out, 0..1, fading as the step holds: the same for all of it, so a paint value, never data. */
   highlight: number;
-  /** How strongly the marks of the spell the step starts or ends show, 0..1, on its track (`BaseNetwork.pausing`): a paint value, as `highlight`. */
+  /** How strongly the marks of the spell the step starts or ends show, 0..1, on its track (`SceneClosure.stepping`): a paint value, as `highlight`. */
   marks: number;
   heads: FeatureCollection<PointFeature<HeadProperties>>;
   /** Stations the step has reached so far, with the lines it adds to them. */

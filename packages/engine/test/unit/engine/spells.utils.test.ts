@@ -3,7 +3,16 @@ import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
 import { NetworkIndex } from '../../../src/engine/index.service';
-import { closedForGood, closesForGood, closesForSpell, hasReturned, inLineSpell, spellStretches } from '../../../src/engine/spells.utils';
+import {
+  awayForSpell,
+  closedForGood,
+  closesForGood,
+  closesForSpell,
+  goneForGood,
+  hasReturned,
+  inLineSpell,
+  spellStretches,
+} from '../../../src/engine/spells.utils';
 import { Timeline } from '../../../src/engine/timeline.service';
 import { awayWithNoReturn, tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 
@@ -67,6 +76,16 @@ describe('spells.utils', () => {
     expect(index.lineSegments.filter(lineSegment => closedForGood(index, timeline, lineSegment, cursorIn(1955))).map(lineSegment => lineSegment.line)).toEqual([
       'blue',
     ]);
+  });
+
+  test('track is away for a spell while its line is, and as the change playing takes it for one; gone for good once closed for good, or as the change takes it so', () => {
+    const { index, timeline, cursorIn, blue } = spellOnBlue();
+    const back = required(blue.next ?? undefined, "blue's period after its spell");
+    expect([false, true].map(taken => awayForSpell(timeline, blue, cursorIn(1935), taken))).toEqual([false, true]);
+    expect(awayForSpell(timeline, blue, cursorIn(1942), false)).toBe(true);
+    // Blue's track after its spell closes for good in 1950; before it, for a spell only.
+    expect([false, true].map(taken => goneForGood(index, timeline, back, cursorIn(1947), taken))).toEqual([false, true]);
+    expect([goneForGood(index, timeline, back, cursorIn(1955), false), goneForGood(index, timeline, blue, cursorIn(1935), true)]).toEqual([true, false]);
   });
 
   test('a line going out in a gap, drawn as a line hidden, has not closed for good', () => {

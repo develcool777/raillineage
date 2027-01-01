@@ -1,27 +1,32 @@
-import type { LineSegment } from '@raillineage/engine/engine.types';
+import type { LineIdentity } from '@raillineage/engine/scene.types';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
+import type { LineId } from '@raillineage/parser/network.types';
 import { lineId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
+import type { LngLat } from '@raillineage/utils/geometry.types';
 import { describe, expect, test } from 'vitest';
 import { INTERCHANGE_PAUSE_OFFSET, PAUSE_IMAGES } from '../../../src/layers/ids.constants';
 import type { MapImage } from '../../../src/layers/image.types';
 import { interchangePauseFeatures, pauseBadgeImage, pauseBarsImage, pillFeatures } from '../../../src/layers/pauses.utils';
-import { playbackOf } from '../../support/playback.utils';
+import type { RenderState } from '../../../src/layers/style.types';
+import { colorsAsDrawn } from '../../../src/layers/style.utils';
+import { playbackOf, renderStateOf } from '../../support/playback.utils';
 import { PLAIN_TEXT } from '../../support/text.constants';
 
-/** About 1 km of longitude on the tiny network's line. */
-const ONE_KM = 0.0144;
+/** The lines' colours in the theme the tests draw in. */
+const COLOURS: Partial<Record<LineId, string>> = { [lineId('red')]: '#e2231a', [lineId('pink')]: '#ffaacc' };
 
-/**
- * Red's track on the tiny network, A – B – C – D, by its west end's distance from A, km.
- *
- * @returns Its line segments.
- */
-const redTrack = (): Map<number, LineSegment> => {
-  const { index } = playbackOf(tinyNetwork());
-  const red = index.lineSegments.filter(lineSegment => lineSegment.line === 'red' && lineSegment.section === null);
-  return new Map(red.map(lineSegment => [Math.round(lineSegment.segment.coordinates[0]![0] / ONE_KM), lineSegment]));
-};
+/** The tiny network at its start, its lines in the test theme's colours. */
+const STATE: RenderState = { ...renderStateOf(playbackOf(tinyNetwork())), baseColor: line => COLOURS[line] ?? '#000000' };
+
+/** Where the scene puts what a test draws: between B and C. */
+const MIDWAY: LngLat = [0.0216, 51.5];
+
+/** Red, as the scene names it. */
+const RED: LineIdentity = { id: lineId('red') };
+
+/** Pink becoming its own line, drawn as red until then. */
+const PINK: LineIdentity = { id: lineId('pink'), previousId: lineId('red') };
 
 /**
  * An image's alpha at a pixel, as MapLibre reads an SDF: above 0.75 inside the shape, below it outside.
@@ -35,72 +40,58 @@ const alphaAt = ({ image }: MapImage, column: number, row: number): number => (i
 
 describe('PausesUtils', () => {
   describe('pillFeatures', () => {
-    const red = { id: lineId('red'), color: '#e2231a' };
-    const stretchOf = (lineSegments: LineSegment[], until = toTimestamp('1945-03-01')) => ({
-      line: lineId('red'),
-      lineSegments,
-      since: toTimestamp('1940-01-01'),
-      until,
-    });
-    const pillsOf = (lineSegments: LineSegment[], pausing = new Set<LineSegment>()) =>
-      pillFeatures([stretchOf(lineSegments)], new Map([[lineId('red'), red]]), pausing, PLAIN_TEXT.closed);
-
-    test("says once for a stretch that it is closed, and until when, in its line's colour with ink that reads on it", () => {
-      const track = redTrack();
-      expect(pillsOf([track.get(2)!, track.get(0)!, track.get(1)!]).map(feature => feature.properties)).toEqual([
-        { color: '#e2231a', ink: '#ffffff', label: 'closed until 1945-03-01', line: 'red', stepping: false },
+    test("says once for a stretch that it is closed, and until when, where the scene puts it, in its line's colour with ink that reads on it", () => {
+      const pills = pillFeatures([{ line: RED, until: toTimestamp('1945-03-01'), at: MIDWAY, stepping: false }], colorsAsDrawn(STATE), PLAIN_TEXT.closed);
+      expect(pills.map(({ geometry, properties }) => [geometry.coordinates, properties])).toEqual([
+        [MIDWAY, { color: '#e2231a', ink: '#ffffff', label: 'closed until 1945-03-01', line: 'red', stepping: false }],
       ]);
     });
 
     test('gives its text no day for its return, while nobody has said when it is back', () => {
-      const pills = pillFeatures([stretchOf([redTrack().get(0)!], Infinity)], new Map([[lineId('red'), red]]), new Set(), PLAIN_TEXT.closed);
+      const pills = pillFeatures([{ line: RED, until: Infinity, at: MIDWAY, stepping: false }], colorsAsDrawn(STATE), PLAIN_TEXT.closed);
       expect(pills.map(({ properties }) => properties.label)).toEqual(['closed until undated']);
     });
 
-    test('writes its pill between two stations at its middle, so it covers none: on the segment its middle falls on', () => {
-      const track = redTrack();
-      const pillAt = (lineSegments: LineSegment[]) => pillsOf(lineSegments)[0]!.geometry.coordinates[0] / ONE_KM;
-      expect(pillAt([track.get(0)!, track.get(1)!, track.get(2)!])).toBeCloseTo(1.5);
-      expect([0.5, 1.5]).toContainEqual(expect.closeTo(pillAt([track.get(0)!, track.get(1)!]), 5));
-    });
-
-    test("writes one pill for a stretch in parts, on one of them, the step's when the step starts or ends its spell", () => {
-      const track = redTrack();
-      const pills = pillsOf([track.get(0)!, track.get(2)!], new Set([track.get(0)!]));
-      expect(pills.map(({ properties }) => properties.stepping)).toEqual([true]);
-      expect([0.5, 2.5]).toContainEqual(expect.closeTo(pills[0]!.geometry.coordinates[0] / ONE_KM, 5));
+    test("is the change's as it starts or ends its spell, in its line's colour as far as it has blended", () => {
+      const [pill] = pillFeatures(
+        [{ line: PINK, until: Infinity, at: MIDWAY, stepping: true }],
+        colorsAsDrawn({ ...STATE, base: { stepping: true, blend: 0.5 } }),
+        PLAIN_TEXT.closed,
+      );
+      expect([pill?.properties.stepping, pill?.properties.line, pill?.properties.color]).toEqual([true, 'pink', '#f16773']);
     });
   });
 
   describe('interchangePauseFeatures', () => {
-    const red = { id: lineId('red'), color: '#e2231a' };
-    const awayAtB = new Map([[stationId('b'), [{ line: lineId('red'), until: toTimestamp('1945-03-01') }]]]);
-    const besideB = (track: Map<number, LineSegment>, paused: Set<LineSegment>, pausing: Set<LineSegment>, away = awayAtB) =>
-      interchangePauseFeatures(
-        away,
-        station => [...track.values()].filter(({ segment }) => segment.stationA === station || segment.stationB === station),
-        new Map([[lineId('red'), red]]),
-        paused,
-        pausing,
-      );
+    /**
+     * A badge of red's at B, its track leaving the way given.
+     *
+     * @param way - The way on the ground: east, north.
+     * @param stepping - The change playing starts or ends red's spell there.
+     * @returns The badge's feature.
+     */
+    const badgeLeaving = (way: [number, number], stepping = false) =>
+      interchangePauseFeatures([{ station: stationId('b'), line: RED, at: MIDWAY, way, stepping }], colorsAsDrawn(STATE))[0]!;
 
-    test("sets a line's badge beside the station, towards its paused track, whichever end of it the station is", () => {
-      const track = redTrack();
-      const east = besideB(track, new Set([track.get(1)!]), new Set());
-      expect(east.map(({ geometry, properties }) => [geometry.coordinates[0] / ONE_KM, properties])).toEqual([
-        [
-          expect.closeTo(1),
-          { color: '#e2231a', ink: '#ffffff', line: 'red', stepping: false, offset: [expect.closeTo(INTERCHANGE_PAUSE_OFFSET), expect.closeTo(0)] },
-        ],
+    test("sets a line's badge at its station, in its line's colour with ink that reads on it, off towards where its track leaves", () => {
+      expect([badgeLeaving([1, 0]).geometry.coordinates, badgeLeaving([1, 0]).properties]).toEqual([
+        MIDWAY,
+        { color: '#e2231a', ink: '#ffffff', line: 'red', stepping: false, offset: [expect.closeTo(INTERCHANGE_PAUSE_OFFSET), expect.closeTo(0)] },
       ]);
-      const west = besideB(track, new Set([track.get(0)!]), new Set());
-      expect(west[0]!.properties.offset).toEqual([expect.closeTo(-INTERCHANGE_PAUSE_OFFSET), expect.closeTo(0)]);
+      expect(badgeLeaving([-1, 0]).properties.offset).toEqual([expect.closeTo(-INTERCHANGE_PAUSE_OFFSET), expect.closeTo(0)]);
     });
 
-    test("is the step's when it starts or ends its line's spell there, and none for a line with no track at the station", () => {
-      const track = redTrack();
-      expect(besideB(track, new Set([track.get(1)!]), new Set([track.get(1)!])).map(({ properties }) => properties.stepping)).toEqual([true]);
-      expect(besideB(track, new Set(), new Set(), new Map([[stationId('b'), [{ line: lineId('blue'), until: toTimestamp('1945-03-01') }]]]))).toEqual([]);
+    test('turns the way on the ground into one on screen: north is up the screen, south down it', () => {
+      expect(badgeLeaving([0, 1]).properties.offset).toEqual([expect.closeTo(0), expect.closeTo(-INTERCHANGE_PAUSE_OFFSET)]);
+      expect(badgeLeaving([0, -1]).properties.offset).toEqual([expect.closeTo(0), expect.closeTo(INTERCHANGE_PAUSE_OFFSET)]);
+    });
+
+    test("is the change's as it starts or ends its line's spell there, in its line's colour as far as it has blended", () => {
+      const [badge] = interchangePauseFeatures(
+        [{ station: stationId('b'), line: PINK, at: MIDWAY, way: [1, 0], stepping: true }],
+        colorsAsDrawn({ ...STATE, base: { stepping: true, blend: 0.5 } }),
+      );
+      expect([badgeLeaving([1, 0], true).properties.stepping, badge?.properties.line, badge?.properties.color]).toEqual([true, 'pink', '#f16773']);
     });
   });
 

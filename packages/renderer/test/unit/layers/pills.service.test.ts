@@ -4,12 +4,10 @@ import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { CARD_IMAGE, LAYERS, SOURCES } from '../../../src/layers/ids.constants';
 import { PillLayer } from '../../../src/layers/pills.service';
-import { buildNetworkSnapshot } from '../../../src/layers/snapshot.utils';
 import { marksOpacity } from '../../../src/layers/style.utils';
 import { PALETTES } from '../../../src/layers/theme.constants';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
-import { playbackOf, renderStateOf } from '../../support/playback.utils';
-import { PLAIN_TEXT } from '../../support/text.constants';
+import { playbackOf, snapshotOf } from '../../support/playback.utils';
 
 /**
  * A pill layer installed on a stand-in map, in the dark theme.
@@ -29,7 +27,7 @@ describe('PillLayer', () => {
     const { fake, layer } = installed();
     const playback = playbackOf(tinyNetwork());
     playback.player.seek(playback.facts.playheads.on(toTimestamp('1942-01-01')));
-    const snapshot = buildNetworkSnapshot(renderStateOf(playback), PLAIN_TEXT);
+    const snapshot = snapshotOf(playback);
     layer.update(snapshot);
     expect(fake.data.get(SOURCES.pills)).toBe(snapshot.pills);
     const pills = fake.layers.get(LAYERS.pills);
