@@ -5,7 +5,7 @@
       <li v-for="line in station.lines" :key="line.id" :class="{ 'opacity-45': !line.calls }">
         <ListRow @click="emit('line', line.id)">
           <span class="h-1.5 w-5.5 flex-none rounded-full" :style="{ background: lineColor(line.color) }" />
-          <NameLabel :names="line" inline class="text-highlighted flex-1 text-sm font-medium" />
+          <NameLabel :names="lineNamesSaid(line)" inline class="text-highlighted flex-1 text-sm font-medium" />
           <UIcon name="i-lucide-chevron-right" class="text-dimmed size-4 flex-none" />
         </ListRow>
         <!-- A piece of the line, drawn as the line's view draws it: the stop before, this station, the stop after. The line sits over the rows' hover, under the dots. -->
@@ -48,6 +48,7 @@
 </template>
 
 <script setup lang="ts">
+  import { lineNamesSaid } from '@raillineage/core/lines.utils';
   import type { LineDirection, StationInfo } from '@raillineage/engine/facts.types';
   import type { LineId, StationId } from '@raillineage/parser/network.types';
   import { yearOf } from '@raillineage/utils/date.utils';

@@ -1,3 +1,4 @@
+import { formatStats } from '@raillineage/core/sizes.utils';
 import type { LineDirection } from '@raillineage/engine/facts.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { defineStore } from 'pinia';
@@ -12,7 +13,6 @@ import { lineTop, marksOf, planLegendOf, planSummaryOf, sectionLabelOf, sectionT
 import { useTimeStore } from '~/features/explorer/time/time.store';
 import { useToolsStore } from '~/features/explorer/tools.store';
 import type { RouteStops } from '~/features/explorer/tools.types';
-import { formatStats } from '~/utils/format.utils';
 import { PAGE_NAME_LEAD } from '~/utils/stationNames.constants';
 import type { NamedStation, StationNamer } from '~/utils/stationNames.types';
 import { namedStation, namedSummaries, stationNamerOf } from '~/utils/stationNames.utils';

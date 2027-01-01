@@ -40,7 +40,7 @@
                 :key="line.id"
                 class="size-2 rounded-full"
                 :style="{ background: lineColor(line.color) }"
-                :title="line.name" />
+                :title="lineNamesSaid(line).name" />
             </span>
             <span class="text-muted w-4 flex-none text-right text-xs tabular-nums">{{ station.lines.length }}</span>
           </ListRow>
@@ -50,8 +50,8 @@
           <h3 class="eyebrow text-muted px-2 pb-1">Longest lines</h3>
           <ListRow v-for="line in records.longest" :key="line.id" @click="emit('line', line.id)">
             <span class="h-1.5 w-5.5 flex-none rounded-full" :style="{ background: lineColor(line.color) }" />
-            <NameLabel :names="line" inline class="text-highlighted flex-1 text-sm" />
-            <span class="text-muted flex-none text-xs tabular-nums">{{ formatMetric(line.km, 'km') }}</span>
+            <NameLabel :names="lineNamesSaid(line)" inline class="text-highlighted flex-1 text-sm" />
+            <span class="text-muted flex-none text-xs tabular-nums">{{ formatKm(line.km) }}</span>
           </ListRow>
         </section>
       </template>
@@ -60,12 +60,13 @@
 </template>
 
 <script setup lang="ts">
-  import type { NetworkGrowth, NetworkRecords } from '@raillineage/engine/facts.types';
+  import { lineNamesSaid } from '@raillineage/core/lines.utils';
+  import { formatKm } from '@raillineage/core/sizes.utils';
+  import type { NetworkGrowth, NetworkRecords, NetworkStats } from '@raillineage/engine/facts.types';
   import type { LineId, StationId } from '@raillineage/parser/network.types';
   import { computed, ref } from 'vue';
   import { lineColor } from '~/utils/format.utils';
-  import type { GrowthMetric } from '~/utils/growth.types';
-  import { formatMetric, growthSeries } from '~/utils/growth.utils';
+  import { growthSeries } from '~/utils/growth.utils';
   import type { StationNamer } from '~/utils/stationNames.types';
 
   const props = defineProps<{
@@ -81,12 +82,12 @@
 
   const emit = defineEmits<{ year: [year: number]; station: [station: StationId]; line: [line: LineId] }>();
 
-  const METRICS: { label: string; value: GrowthMetric }[] = [
+  const METRICS: { label: string; value: keyof NetworkStats }[] = [
     { label: 'Stations', value: 'stations' },
     { label: 'Km', value: 'km' },
     { label: 'Lines', value: 'lines' },
   ];
 
-  const metric = ref<GrowthMetric>('stations');
+  const metric = ref<keyof NetworkStats>('stations');
   const points = computed(() => (props.growth ? growthSeries(props.growth.years, metric.value) : []));
 </script>

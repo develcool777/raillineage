@@ -4,6 +4,7 @@ import type { StationId } from '@raillineage/parser/network.types';
 import type { NamedChange } from './changes.types';
 import { formatDay, formatDays } from './dates.utils';
 import { closedForSaid, durationSaid } from './durations.utils';
+import { lineNamesSaid } from './lines.utils';
 import type { NameLead } from './names.types';
 import { namesLed } from './names.utils';
 
@@ -92,13 +93,13 @@ const lastedOf = (change: ChangeInfo): string | null => {
 
 /**
  * What else a change says: how long it lasts, or lasted; and a station's change on several lines, each
- * by its name in English, as the sentence is.
+ * by its name in English as people say it (`lineNamesSaid`), as the sentence is.
  *
  * @param change - The change.
  * @returns "9 weeks", "after 11 years · on the Red line and Blue line"; `null` for nothing more.
  */
 const detailOf = (change: ChangeInfo): string | null => {
-  const lines = change.alsoOn.length > 0 ? `on the ${[change.lineNames, ...change.alsoOn].map(names => names.name).join(' and ')}` : null;
+  const lines = change.alsoOn.length > 0 ? `on the ${[change.lineNames, ...change.alsoOn].map(names => lineNamesSaid(names).name).join(' and ')}` : null;
   const said = [lastedOf(change), lines].filter(part => part !== null);
   return said.length > 0 ? said.join(' · ') : null;
 };
@@ -147,7 +148,7 @@ export const namedChangeOf = (facts: Pick<NetworkFacts, 'namesAt' | 'playheads'>
     ...change,
     kicker: kickerOf(change),
     detail: detailOf(change),
-    lineName: namesLed(change.lineNames, lead).name,
+    lineName: namesLed(lineNamesSaid(change.lineNames), lead).name,
     title: subjectSaid(change.subject, name, formerName),
     stationNames: change.stations.map(name),
   };

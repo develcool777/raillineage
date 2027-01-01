@@ -23,6 +23,7 @@ them under the `house` plugin, and each `eslint/*.config.js` turns on its own:
 | `house/data-files`          | `fileRules.utils.ts`      | a city's files named and found by the parser alone                       |
 | `house/package-doors`       | `fileRules.utils.ts`      | another package imported by its exports, never by a path into its folder |
 | `house/unnamed-cities`      | `cityRules.utils.ts`      | no city named beneath the data, but in the engine's city tests           |
+| `house/measures-by-core`    | `wordingRules.utils.ts`   | no unit written after a value in the app: a measure is `core`'s to write |
 
 Four more, `house/browser-imports`, `house/planning-imports`, `house/pure-utils` and `house/test-helpers`, are `no-restricted-imports`
 under a name of their own (`eslint/shared.js`). A rule's link in a report points at its convention in

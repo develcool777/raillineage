@@ -162,6 +162,12 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   (`house/unnamed-cities`, every city kept, by its id and its network's name): a rule for one city is the network's, read from the data.
   The one place a city is named is the engine's `test/cities/`, each city's own facts
   ([TESTING.md](TESTING.md)).
+- **What the apps write is `core`'s wording**: a count (`counted`, an irregular plural given: "3 cities"), a share
+  (`formatShare`), a length of track, an area, a walk, a network's size, what a plan adds (`sizes.utils`: `formatKm`,
+  `formatArea`, `formatWalk`, `formatStats`, `formatPlanFacts`), a time in minutes (`formatMinutes`), a decade
+  (`decadeSaid`), a line's names (`lineNamesSaid`) and the reach's and coverage's bands (`reachBandSaid`,
+  `coverageBandSaid`), each written once, the same on every page. `web` never writes a value with its unit after it
+  (`house/measures-by-core`: `${km} km`, `{{ minutes }} min`); a number that rolls is a component, its unit after it.
 
 ## Folders and files
 

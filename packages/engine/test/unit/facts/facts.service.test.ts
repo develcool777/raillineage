@@ -51,7 +51,7 @@ describe('NetworkFacts', () => {
     expect(facts.stations).toBe(3);
     // D – E alone: F only splits B – C.
     expect(facts.km).toBeCloseTo(1, 1);
-    expect(facts.lines).toEqual([{ id: 'red', name: 'Red', otherNames: ['Червона лінія'], color: { light: '#ff0000', dark: '#ff0000' } }]);
+    expect(facts.lines).toEqual([{ id: 'red', name: 'Red', fullName: null, otherNames: ['Червона лінія'], color: { light: '#ff0000', dark: '#ff0000' } }]);
     const [first] = NetworkFacts.create(asCity(planOnlyNetwork()), { today: TODAY }).plans();
     expect(first?.facts.stations).toBe(3);
     // A–B is 0.01° of longitude at 50° N, B–C a little more: about 2 km in all.
@@ -75,10 +75,10 @@ describe('NetworkFacts', () => {
         .changes()
         .filter(change => change.time !== null && new Date(change.time).getUTCFullYear() === year)
         .map(change => [change.lineNames.name, change.kind, change.extension]);
-    expect(titlesIn(1975)).toEqual([['Red line', 'close', false]]);
+    expect(titlesIn(1975)).toEqual([['Red', 'close', false]]);
     expect(titlesIn(1990)).toEqual([
-      ['Pink line', 'identity', false],
-      ['Green line', 'open', false],
+      ['Pink', 'identity', false],
+      ['Green', 'open', false],
     ]);
     expect(facts.lines().find(line => line.id === 'green')?.opened).toBe(toTimestamp('1990-01-01'));
   });
@@ -108,6 +108,7 @@ describe('NetworkFacts', () => {
     expect(facts.line(lineId('red'))).toMatchObject({
       id: 'red',
       name: 'Red',
+      fullName: null,
       otherNames: ['Червона лінія'],
       network: 'metro',
       color: { light: '#ff0000', dark: '#ff6666' },
@@ -398,14 +399,14 @@ describe('NetworkFacts', () => {
       kind: 'open',
       time: toTimestamp('1900-01-01'),
       extension: false,
-      lineNames: { name: 'Red line' },
+      lineNames: { name: 'Red', fullName: null },
       color: { light: '#ff0000' },
     });
     expect(changes.slice(-2).map(change => change.time)).toEqual([null, null]);
     // Red runs on from D, where it has stopped calling: the extension is named from C, its last stop.
     expect(changes.at(-2)).toMatchObject({
       extension: true,
-      lineNames: { name: 'Red line' },
+      lineNames: { name: 'Red', fullName: null },
       subject: { kind: 'stretch', from: stationId('c'), to: stationId('e') },
     });
   });

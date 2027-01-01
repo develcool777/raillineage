@@ -1,5 +1,6 @@
 import { counted } from '@raillineage/core/counts.utils';
-import { formatDay } from '@raillineage/core/dates.utils';
+import { decadeSaid, formatDay } from '@raillineage/core/dates.utils';
+import { formatKm } from '@raillineage/core/sizes.utils';
 import type { NetworkSummary } from '@raillineage/engine/facts.types';
 import { yearOf } from '@raillineage/utils/date.utils';
 import { PLAN_STATUSES } from '~/constants/plan.constants';
@@ -20,7 +21,7 @@ import type { CityOverview, MapLink, OverviewContentsEntry, OverviewLine } from 
  */
 export const overviewIntroOf = (name: string, entry: NetworkSummary, overview: CityOverview): string[] => {
   const { stats, opening, growth, plans } = overview;
-  const size = `${counted(stats.lines, 'line')}, ${counted(stats.stations, 'station')} and ${Math.round(stats.km)} km of track`;
+  const size = `${counted(stats.lines, 'line')}, ${counted(stats.stations, 'station')} and ${formatKm(stats.km)} of track`;
   const [first] = plans;
   if (entry.planOnly && first) {
     const status = PLAN_STATUSES[first.status].label.toLowerCase();
@@ -37,7 +38,7 @@ export const overviewIntroOf = (name: string, entry: NetworkSummary, overview: C
   story.push(`Today the network has ${size}.`);
   const growing: string[] = [];
   const busiest = growth?.busiest;
-  if (busiest) growing.push(`Its busiest decade was the ${busiest.decade}s, when ${counted(busiest.stations, 'station')} opened.`);
+  if (busiest) growing.push(`Its busiest decade was the ${decadeSaid(busiest.decade)}, when ${counted(busiest.stations, 'station')} opened.`);
   if (plans.length > 0) growing.push(`It has ${counted(plans.length, 'plan')} for what it could become.`);
   return [story, growing].filter(paragraph => paragraph.length > 0).map(paragraph => paragraph.join(' '));
 };
@@ -78,7 +79,7 @@ export const linesByNetwork = (lines: OverviewLine[]): { network: string; lines:
  */
 export const lineFactsOf = (line: OverviewLine): string => {
   const since = line.opened === null ? [] : [`Since ${yearOf(line.opened)}`];
-  return [...since, counted(line.stations, 'station'), `${Math.round(line.km)} km`].join(' · ');
+  return [...since, counted(line.stations, 'station'), formatKm(line.km)].join(' · ');
 };
 
 /**

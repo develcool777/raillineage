@@ -557,7 +557,15 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
 
 22. `core` takes the Vue: the shared components, one map composable, the helpers, the theme; the site uses it. The
     wording still elsewhere comes with it: `web`'s (shares, walks, a plan's facts, decades, a route's minutes) and the
-    engine's English (a line's "<name> line", the reach's and the coverage's bands).
+    engine's English (a line's "<name> line", the reach's and the coverage's bands). In three pull requests: the
+    wording, the components with the helpers and the theme, and the map composable. The wording: the engine gives a
+    line's names as the network has them (`LineNames`: its own, short, its full name where "<name> line" is not how
+    people say it, a line standing for those drawn as it said by its own, `lineNamesOf`), the same in every answer
+    that names a line, where some gave "Red line" and some "Red" under one type, and its bands by their edges and
+    colours; `core` says them (`lineNamesSaid`, `reachBandSaid`, `coverageBandSaid`), and what `web` wrote of its own
+    (`formatShare`, `shareNumberOf`, `formatWalk`, `formatArea`, `formatPlanFacts`, `formatStats`, `formatMetric` as
+    `formatStat`, `decadeHeading`), a decade (`decadeSaid`), a length of track (`formatKm`), a count of cities, and a
+    route's minutes, said as `formatMinutes` says them ("1 h 52 min"). **Done.**
 23. `web/` moves to `apps/site/` (CI, the deploy, the tests).
 24. The video moves out: `features/video`, its pages, the recorder module and `packages/video` leave for `apps/studio`
     (Vue + Vite, on `core` and the map), so there is never a second copy of it; the recorder records the studio, and a

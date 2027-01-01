@@ -19,6 +19,7 @@
 
 <script setup lang="ts">
   import { formatNumber } from '@raillineage/core/counts.utils';
+  import { decadeSaid } from '@raillineage/core/dates.utils';
   import type { DecadeOpenings } from '@raillineage/engine/facts.types';
   import { computed } from 'vue';
 
@@ -37,13 +38,15 @@
 
   const bars = computed(() =>
     props.decades.map(entry => ({
-      label: `${entry.decade}s`,
+      label: decadeSaid(entry.decade),
       decade: entry.decade,
       [entry.decade === props.busiest?.decade ? 'busiest' : 'stations']: entry.stations,
     })),
   );
 
-  const summary = computed(() => (props.busiest ? `Stations opened by decade; the most, ${props.busiest.stations}, in the ${props.busiest.decade}s` : ''));
+  const summary = computed(() =>
+    props.busiest ? `Stations opened by decade; the most, ${formatNumber(props.busiest.stations)}, in the ${decadeSaid(props.busiest.decade)}` : '',
+  );
 
   /**
    * Shows the map at the end of the decade picked.

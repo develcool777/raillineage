@@ -79,8 +79,12 @@ route's, a reach's, `facts.trackOf(id)`), never by its place in the list.
 
 Whatever names a station, a line or a plan does it as `Names`: its English `name`, and its
 `otherNames`, the network's other languages (`names`) by language code, those the same as the English
-left out (`namesOf`, `engine/names.utils.ts`, the one rule; `index.stationNames` and `index.namedLine`
-give it on a date). An answer about stations gives each by its id, and decides nothing by a name: a
+left out (`namesOf`, `engine/names.utils.ts`, the one rule; `index.stationNames` gives a station's on a
+date). A line's are `LineNames` (`lineNamesOf`, beside it): its own name, short, as the network writes
+it ("Red"), and its `fullName` where people say it otherwise (an acronym, a brand, a line that stands for
+those drawn as it, said by its name alone), in every answer that names a line (`index.namedLine`, a
+list's, a plan's, a change's): how it is said, "Red line", is `core`'s (`lineNamesSaid`), and a reach's and
+coverage's bands are their edges and colours, each said there too. An answer about stations gives each by its id, and decides nothing by a name: a
 station's names at a moment are an answer of their own, the one door to them (`FactsAt.names`, and
 `NetworkFacts.namesAt` for a playhead or a cursor and clock, both `timeline.names.ofStation`): the app and the
 map ask there, and whoever shows a station names it, and orders a list by name. Which name leads is the
@@ -118,7 +122,7 @@ src/
 │   ├── scene.utils.ts         the network as the map draws it at a moment (`sceneAt`, `NetworkFacts.scene`): each line's track and what it is, side by side; the stations, what each is, and the one rule of an interchange; those gone; the transfers linked; each stretch closed for a spell and each line away from a station, with where its mark goes; what a change does to it as it has its say (`sceneChangeOf`); scene.types.ts, the scene's shape, an answer's (importing nothing of `engine/`); sceneSource.types.ts, what working it out hands on
 │   ├── marks.utils.ts         where a spell's marks go: a stretch's pill at its middle, a line's badge the way its track leaves a station
 │   ├── closures.utils.ts      what is closed for a while at a moment: stretches cut where their return differs, ends in the line's order
-│   ├── facts.utils.ts         what a plan adds, a sketch, a reach's bands and track, the records; facts.constants.ts, the reach's bands
+│   ├── facts.utils.ts         what a plan adds, a sketch, a reach's bands and track, the records; facts.constants.ts, the reach's bands, by their edges and colours
 │   ├── city.service.ts        CityEngine: the city's one engine, each way it is shown (its lines hidden, a plan built on it) made once and shared
 │   ├── networks.utils.ts      a network with lines hidden (`withLinesHidden`), the lines to show or hide, a network never built
 │   └── aliases.utils.ts       the years a line was drawn as a line hidden: its gaps, and what they cut

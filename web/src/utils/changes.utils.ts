@@ -1,7 +1,7 @@
 import type { NamedChange } from '@raillineage/core/changes.types';
+import { decadeHeading } from '@raillineage/core/dates.utils';
 import type { StepInfo } from '@raillineage/engine/facts.types';
 import type { ChangeGlyph, ChangeGroup, ChangeMark } from '~/utils/changes.types';
-import { decadeHeading } from '~/utils/format.utils';
 
 /**
  * The changes under a heading for each decade, in order; a plan's last, under "Plan".

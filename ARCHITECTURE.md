@@ -9,16 +9,16 @@ moves what it settles into this file; until a step lands, this file describes th
 
 ## The packages: one job each
 
-| Package   | Job                                                                                                                                                  | Depends on                                    |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `utils`   | **Helpers about nothing in rail**: dates, geometry, `required`, lists                                                                                | —                                             |
-| `parser`  | **The format and its door**: the files' types, their checks, where each is kept                                                                      | utils                                         |
-| `engine`  | **The facts**: the network through time, and every number and answer about it                                                                        | utils, parser                                 |
-| `map`     | **Drawing**: a network on a map at the time it is given, and the schedule its history plays on                                                       | utils, engine, parser, MapLibre               |
-| `core`    | **What both apps are built on**: so far, the wording (which name leads, the changes, the map's sentences, counts, dates and durations) and the clock | utils, parser, engine, map                    |
-| `web`     | **The app**: what is open, the layout, how its pages present the facts                                                                               | all but tooling                               |
-| `video`   | **Videos of the app**: a page of it recorded frame by frame, as an MP4                                                                               | utils, parser, engine (a thumbnail's framing) |
-| `tooling` | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                                      | utils, parser, engine, map (its commands)     |
+| Package   | Job                                                                                                                                                                                    | Depends on                                    |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `utils`   | **Helpers about nothing in rail**: dates, geometry, `required`, lists                                                                                                                  | —                                             |
+| `parser`  | **The format and its door**: the files' types, their checks, where each is kept                                                                                                        | utils                                         |
+| `engine`  | **The facts**: the network through time, and every number and answer about it                                                                                                          | utils, parser                                 |
+| `map`     | **Drawing**: a network on a map at the time it is given, and the schedule its history plays on                                                                                         | utils, engine, parser, MapLibre               |
+| `core`    | **What both apps are built on**: so far, the wording (which name leads, a line's names, the changes, the map's sentences, the bands, counts, sizes, dates and durations) and the clock | utils, parser, engine, map                    |
+| `web`     | **The app**: what is open, the layout, how its pages present the facts                                                                                                                 | all but tooling                               |
+| `video`   | **Videos of the app**: a page of it recorded frame by frame, as an MP4                                                                                                                 | utils, parser, engine (a thumbnail's framing) |
+| `tooling` | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                                                                        | utils, parser, engine, map (its commands)     |
 
 Each takes only those its row names, one way, and another only by its exports. ESLint judges an import by the
 folder it leads to, whatever it is written as (`import-x/no-restricted-paths`, the rows in
@@ -32,7 +32,7 @@ names every package of the workspace, by its folder, or the lint does not start.
 - **A fact is asked of `engine`, never worked out where it is needed.** A count, a length, a
   station's neighbours, a route, a change in the history, what a plan adds: `web` and the data's commands ask
   `engine`, which gives each in facts and says none (`core` does). What stays in `web` is presentation:
-  formatting, grouping a list A to Z, the search.
+  how it looks, grouping a list A to Z, the search.
 - **`parser` holds the format and the door to the files, and nothing else.** It alone knows where each of a
   city's files is kept (`files/`), and it is the only code that reads or writes one: the commands, every
   test, the video's thumbnail and the site's build ask it. A network is read as a `City`, normalised once
@@ -47,14 +47,17 @@ names every package of the workspace, by its folder, or the lint does not start.
 - **`core` says what both apps write, and takes nothing of Nuxt.** So far, which of a station's, a line's or a
   plan's names leads (`namesLed`, for the lead each page gives, `NameLead`); each change in the history, said
   of the facts the engine gives (`namedChangeOf`: what happened, to what, how long; its heading and its
-  caption's words); the words a map draws (`mapTextOf`, given to it as its `text`: names, a station's status
-  and card, a closed stretch's pill, a reach's times); how counts, dates and durations are written
-  (`counted`, `formatDay`, `durationSaid`, `formatMinutes`); and the clock both apps play the map with
+  caption's words); a line's names as people say them (`lineNamesSaid`: "Red line", a full name where it has
+  one); the words a map draws (`mapTextOf`, given to it as its `text`: names, a station's status
+  and card, a closed stretch's pill, a reach's times); a reach's and coverage's bands, of their edges
+  (`reachBandSaid`, `coverageBandSaid`); how counts, shares, sizes, decades, dates and durations are written
+  (`counted`, `formatShare`, `formatKm`, `formatWalk`, `formatStats`, `formatPlanFacts`, `decadeSaid`,
+  `formatDay`, `durationSaid`, `formatMinutes`); and the clock both apps play the map with
   (`clock.utils.ts`, a `PlayClock`): played on, paused, moved to a playhead, a change skipped, the map seen
   another way, played to its end, through the map's schedule, frame by frame at the speed set, a change held
   where its camera arrives while the map's tiles there come (the explorer's: a recorder waits for each frame
-  to draw), and where it stands said (`TimeState`: the playhead, the moment, the network's size). The rest of
-  the wording and the Vue both apps share come to it step by step (`docs/REDESIGN.md`). Each of its modules
+  to draw), and where it stands said (`TimeState`: the playhead, the moment, the network's size). The Vue
+  both apps share comes to it next (`docs/REDESIGN.md`). Each of its modules
   imports what it uses, so it runs under Nuxt and plain Vite alike: ESLint keeps out Nuxt (`#imports`, its
   modules) and MapLibre.
 - **`video` records, and knows nothing of what it records.** It takes a page of the app by its address,
@@ -72,8 +75,9 @@ names every package of the workspace, by its folder, or the lint does not start.
   the city's facts for the extent the explorer frames (`NetworkFacts.extent`, a plan built on it if asked for) to frame it there, and nothing more.
 - **A helper used in two packages lives once, in `utils`, the bottom of the stack.** Never a copy: a
   date, a distance, a bounding box, `clamp`, `pushTo`, `required`, and the coordinate and date types.
-  Within one package, one helper too; and what both apps write is written once, in `core`: counts, dates
-  and durations are its `wording/` (`counted`, `formatDay`, `durationSaid`), never again in `web`.
+  Within one package, one helper too; and what both apps write is written once, in `core`: counts, shares,
+  sizes, dates and durations are its `wording/` (`counted`, `formatShare`, `formatKm`, `formatDay`,
+  `durationSaid`), never again in `web`.
 
 ## `engine`: the facts
 
@@ -335,8 +339,12 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   facts as the page's text says (`MapProps.text`, made by `core`'s `mapTextOf`: `EXPLORER_MAP_TEXT`,
   `VIDEO_MAP_TEXT`). No answer says a change either: it gives what the change did, to what, and what else is
   so of it (`ChangeInfo`: an extension or not, the whole line or not, until and since when, its other lines),
-  and `core` says it (`namedChangeOf`), the same in a list, a panel and a caption. `web` keeps presentation:
-  formatting, grouping, the search.
+  and `core` says it (`namedChangeOf`), the same in a list, a panel and a caption. Nor does one say a line's
+  name: it gives a line's names as the network has them (`LineNames`: its own, short, "Red"; its full name where
+  "Red line" is not how people say it, an acronym, a brand, or a line standing for those drawn as it, said by its
+  name alone; its others), and `core` says it (`lineNamesSaid`); nor a band of a reach or of coverage, given by
+  its edges and its colour, `core` saying each (`reachBandSaid`, `coverageBandSaid`). `web` keeps presentation:
+  how it looks, grouping, the search.
 - **The map has no UI and no facts.** Controls, captions and panels are Nuxt UI components in
   `web`; the map takes props, commands and listeners (`transitMap.types.ts`, `ARCHITECTURE.md`)
   and never imports Vue. A setting it shows is a prop, never a `setX` method, and the names and sentences it

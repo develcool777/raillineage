@@ -1,14 +1,5 @@
-import { formatNumber } from '@raillineage/core/counts.utils';
 import { COVERAGE_DISTANCES } from '@raillineage/engine/coverage.constants';
 import type { CoverageDistance } from '@raillineage/engine/facts.types';
-
-/**
- * An area as a person would read it.
- *
- * @param km2 - The area, km².
- * @returns "1,572 km²", "3.4 km²".
- */
-export const formatArea = (km2: number): string => (km2 < 10 ? `${km2.toFixed(1)} km²` : `${formatNumber(km2)} km²`);
 
 /**
  * A distance coverage may count within, from what a link or a switch gives: one of its own, or none.

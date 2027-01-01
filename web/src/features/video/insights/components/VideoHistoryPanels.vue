@@ -6,13 +6,14 @@
       <VideoPanelChart v-slot="{ height }"><GrowthChart :points="insights.stationYears" metric="stations" :height /></VideoPanelChart>
     </VideoPanel>
     <VideoPanel v-if="insights.busiest" key="video-panel-2" side="left" title="Stations opened, by decade" :motion="motion.decades" class="flex-1">
-      <template #headline><ReelNumber :count="countUp(insights.busiest.stations, motion.decades)" /> in the {{ insights.busiest.decade }}s</template>
+      <template #headline><ReelNumber :count="countUp(insights.busiest.stations, motion.decades)" /> in the {{ decadeSaid(insights.busiest.decade) }}</template>
       <VideoPanelChart v-slot="{ height }"><DecadeChart :decades="insights.decades" :busiest="insights.busiest" :height /></VideoPanelChart>
     </VideoPanel>
   </div>
 </template>
 
 <script setup lang="ts">
+  import { decadeSaid } from '@raillineage/core/dates.utils';
   import { INSIGHTS_COLUMN_VW } from '~/features/video/insights/insights.constants';
   import type { InsightsPanel, PanelMotion, VideoInsights } from '~/features/video/insights/insights.types';
   import { countUp } from '~/features/video/insights/insights.utils';

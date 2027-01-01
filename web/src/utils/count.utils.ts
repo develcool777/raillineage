@@ -2,7 +2,7 @@ import { MONTH_NAMES } from '@raillineage/core/dates.constants';
 import { entriesOf, fromEntriesOf } from '@raillineage/utils/collection.utils';
 import { DAY_MS } from '@raillineage/utils/date.utils';
 import { BLUR_PER_DIGIT, COUNT_MS, LEAST_BLUR, MOST_BLUR, SHUTTER_MS } from '~/constants/count.constants';
-import type { Count, Counting, DateParts, Reel, ReelMark, ReelNumber, WordReel } from '~/utils/count.types';
+import type { Count, Counting, DateParts, Reel, ReelMark, WordReel } from '~/utils/count.types';
 import { easedOut, fadedIn } from '~/utils/motion.utils';
 
 /**
@@ -117,20 +117,6 @@ export const stillCounting = <Part extends string>(countings: Readonly<Record<Pa
  */
 export const spokenCount = (count: Count, { decimals, grouped }: { decimals: number; grouped: boolean }): string =>
   (Math.round(count.now) / 10 ** decimals).toLocaleString('en-GB', { useGrouping: grouped });
-
-/**
- * A share as the site writes it, on reels or as text (`formatShare`): a whole percentage, or with one
- * decimal under 10.
- *
- * @param share - 0..1.
- * @returns Its digits, and how many follow the point.
- */
-export const shareNumberOf = (share: number): ReelNumber => {
-  // Rounded first, so 9.96% reads as 10%, not 10.0%.
-  const tenths = Math.round(share * 1000);
-  if (share === 0 || tenths >= 100) return { value: Math.round(share * 100), decimals: 0 };
-  return { value: tenths, decimals: 1 };
-};
 
 /**
  * How blurred a reel is: by how far it turned as the shutter was open, never past the most, and sharp

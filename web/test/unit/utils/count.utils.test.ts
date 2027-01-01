@@ -1,3 +1,4 @@
+import { formatShare, shareNumberOf } from '@raillineage/core/counts.utils';
 import { DAY_MS, toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { COUNT_MS, LEAST_BLUR, MOST_BLUR, SHUTTER_MS } from '~/constants/count.constants';
@@ -14,12 +15,10 @@ import {
   monthReelOf,
   reelsOf,
   restingOn,
-  shareNumberOf,
   spokenCount,
   stillCounting,
   wordWidthOf,
 } from '~/utils/count.utils';
-import { formatShare } from '~/utils/format.utils';
 
 /** How long a count takes, ms, where it makes no odds. */
 const LENGTH = 1000;
@@ -172,8 +171,8 @@ describe('CountUtils', () => {
     });
   });
 
-  describe('shareNumberOf', () => {
-    test.each([0, 0.004, 0.042, 0.0996, 0.1, 0.34, 1])('writes %s as `formatShare` does', share => {
+  describe('reelsOf a share', () => {
+    test.each([0, 0.004, 0.042, 0.0996, 0.1, 0.34, 1])('writes %s on reels as `formatShare` does as text', share => {
       const { value, decimals } = shareNumberOf(share);
       expect(`${textOf(reelsOf(still(value), { decimals }))}%`).toBe(formatShare(share));
     });

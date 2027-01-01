@@ -5,7 +5,7 @@ import { entriesOf, fromEntriesOf, keysOf, pairsOf } from '@raillineage/utils/co
 import { required } from '@raillineage/utils/required.utils';
 import type { LineGap } from '../engine/engine.types';
 import { lineColorOf } from '../engine/lineColor.utils.ts';
-import { namesOf } from '../engine/names.utils.ts';
+import { lineNamesOf } from '../engine/names.utils.ts';
 import { gapsOf, lineWithout, runsOutside, stationOutside } from './aliases.utils.ts';
 import type { NetworkChoice } from './facts.types';
 import type { ShownCity } from './networks.types';
@@ -235,7 +235,7 @@ export const networkChoicesOf = (city: City, hidden: readonly LineId[]): Network
   entriesOf(city.networks).flatMap(([id, info]) => {
     const lines = info.lines.map(lineId => {
       const line = required(city.lines[lineId], `line ${lineId}`);
-      return { id: lineId, ...namesOf(line), color: lineColorOf(line), shown: !hidden.includes(lineId) };
+      return { id: lineId, ...lineNamesOf(line), color: lineColorOf(line), shown: !hidden.includes(lineId) };
     });
     return lines.length > 0 ? [{ id, name: info.name, lines }] : [];
   });

@@ -52,6 +52,7 @@ describe('FactsAt', () => {
       {
         id: 'red',
         name: 'Red',
+        fullName: null,
         otherNames: ['Червона лінія'],
         network: 'metro',
         networkName: 'Metro',
@@ -61,6 +62,7 @@ describe('FactsAt', () => {
       {
         id: 'blue',
         name: 'Blue',
+        fullName: null,
         otherNames: [],
         network: 'metro',
         networkName: 'Metro',
@@ -70,6 +72,7 @@ describe('FactsAt', () => {
       {
         id: 'pink',
         name: 'Pink',
+        fullName: null,
         otherNames: [],
         network: 'metro',
         networkName: 'Metro',
@@ -79,6 +82,7 @@ describe('FactsAt', () => {
       {
         id: 'green',
         name: 'Green',
+        fullName: null,
         otherNames: [],
         network: 'metro',
         networkName: 'Metro',
@@ -155,7 +159,8 @@ describe('FactsAt', () => {
       lines: [
         {
           id: 'red',
-          name: 'Red line',
+          name: 'Red',
+          fullName: null,
           otherNames: ['Червона лінія'],
           color: { light: '#ff0000', dark: '#ff0000' },
           opened: toTimestamp('1910-01-01'),
@@ -168,7 +173,7 @@ describe('FactsAt', () => {
       transfers: [
         {
           id: 'a',
-          lines: [{ id: 'red', name: 'Red line', otherNames: ['Червона лінія'], color: { light: '#ff0000', dark: '#ff0000' } }],
+          lines: [{ id: 'red', name: 'Red', fullName: null, otherNames: ['Червона лінія'], color: { light: '#ff0000', dark: '#ff0000' } }],
         },
       ],
     });
@@ -181,13 +186,22 @@ describe('FactsAt', () => {
     expect(later.queries.station(stationId('c')).lines).toEqual([
       {
         id: 'red',
-        name: 'Red line',
+        name: 'Red',
+        fullName: null,
         otherNames: ['Червона лінія'],
         color: { light: '#ff0000', dark: '#ff0000' },
         opened: toTimestamp('1920-06-01'),
         calls: true,
       },
-      { id: 'green', name: 'Green line', otherNames: [], color: { light: '#00aa00', dark: '#00aa00' }, opened: toTimestamp('1970-01-01'), calls: false },
+      {
+        id: 'green',
+        name: 'Green',
+        fullName: null,
+        otherNames: [],
+        color: { light: '#00aa00', dark: '#00aa00' },
+        opened: toTimestamp('1970-01-01'),
+        calls: false,
+      },
     ]);
   });
 
@@ -260,7 +274,7 @@ describe('FactsAt', () => {
       ['e', ['blue', 'yellow']],
     ]);
     expect(today.line(lineId('green')).interchanges[stationId('g')]).toEqual([
-      { id: 'red', name: 'red line', otherNames: [], color: { light: '#000000', dark: '#000000' } },
+      { id: 'red', name: 'red', fullName: null, otherNames: [], color: { light: '#000000', dark: '#000000' } },
     ]);
     // A transfer to a station no line calls at adds nothing: green passes D by, and A has pink alone.
     const tiny = questionsOn(plainFactsOf(asCity(tinyNetwork())), 'end');
@@ -307,7 +321,7 @@ describe('FactsAt', () => {
     expect(route?.legs).toEqual([
       expect.objectContaining({
         kind: 'ride',
-        line: { id: 'red', name: 'Red line', otherNames: ['Червона лінія'], color: { light: '#ff0000', dark: '#ff0000' } },
+        line: { id: 'red', name: 'Red', fullName: null, otherNames: ['Червона лінія'], color: { light: '#ff0000', dark: '#ff0000' } },
       }),
     ]);
     expect(route?.segments).toEqual([['a~b', 'b~c', 'c~d']]);
@@ -380,7 +394,8 @@ describe('FactsAt', () => {
     expect(queries.station(stationId('b')).lines).toEqual([
       {
         id: 'red',
-        name: 'Red line',
+        name: 'Red',
+        fullName: null,
         otherNames: ['Червона лінія'],
         color: { light: '#ff0000', dark: '#ff0000' },
         opened: toTimestamp('1900-01-01'),
@@ -388,7 +403,8 @@ describe('FactsAt', () => {
       },
       {
         id: 'blue',
-        name: 'Blue line',
+        name: 'Blue',
+        fullName: null,
         otherNames: [],
         color: { light: '#0000ff', dark: '#0000ff' },
         opened: toTimestamp('1930-01-01'),
@@ -401,7 +417,7 @@ describe('FactsAt', () => {
   test("lists a plan's undated line at a station of its own, and a former name from the day it was dropped", () => {
     const queries = questionsOn(plainFactsOf(asCity(tinyNetwork()), planId('extension')), 'end');
     expect(queries.station(stationId('e')).lines).toEqual([
-      { id: 'red', name: 'Red line', otherNames: ['Червона лінія'], color: { light: '#ff0000', dark: '#ff0000' }, opened: null, calls: true },
+      { id: 'red', name: 'Red', fullName: null, otherNames: ['Червона лінія'], color: { light: '#ff0000', dark: '#ff0000' }, opened: null, calls: true },
     ]);
     const renamed = queriesOn('1925-01-01');
     expect(renamed.queries.station(stationId('d')).formerNames.map(former => former.name)).toEqual(['Old D']);
@@ -455,7 +471,8 @@ describe('FactsAt', () => {
       expect(asked('1935-01-01').station(stationId('b')).lines).toEqual([
         {
           id: 'red',
-          name: 'Red line',
+          name: 'Red',
+          fullName: null,
           otherNames: ['Червона лінія'],
           color: { light: '#ff0000', dark: '#ff0000' },
           opened: toTimestamp('1900-01-01'),
@@ -497,8 +514,8 @@ describe('FactsAt', () => {
     });
 
     test('names a route as drawn', () => {
-      expect(asked('1935-01-01').routes(stationId('a'), stationId('c'))[0]?.legs).toMatchObject([{ line: { id: 'red', name: 'Red line' } }]);
-      expect(asked('1995-01-01').routes(stationId('a'), stationId('c'))[0]?.legs).toMatchObject([{ line: { id: 'pink', name: 'Pink line' } }]);
+      expect(asked('1935-01-01').routes(stationId('a'), stationId('c'))[0]?.legs).toMatchObject([{ line: { id: 'red', name: 'Red' } }]);
+      expect(asked('1995-01-01').routes(stationId('a'), stationId('c'))[0]?.legs).toMatchObject([{ line: { id: 'pink', name: 'Pink' } }]);
     });
 
     test('ranks a line as drawn, its track once', () => {
@@ -521,9 +538,9 @@ describe('FactsAt', () => {
       network.lines[lineId('blue')] = { ...network.lines[lineId('blue')]!, aliases: [{ until: '1948-01-01', as: lineId('shared'), text: 'Blue on its own' }] };
       const then = questionsOn(plainFactsOf(asCity(network)), toTimestamp('1935-01-01'));
       expect(then.line(lineId('shared'))).toMatchObject({ id: 'shared', opened: toTimestamp('1930-01-01'), km: expect.closeTo(1, 1) });
-      expect(then.station(stationId('b')).lines.map(line => [line.id, line.name])).toEqual([
-        ['red', 'Red line'],
-        ['shared', 'Shared track'],
+      expect(then.station(stationId('b')).lines.map(line => [line.id, line.name, line.fullName])).toEqual([
+        ['red', 'Red', null],
+        ['shared', 'Shared', 'Shared track'],
       ]);
     });
   });

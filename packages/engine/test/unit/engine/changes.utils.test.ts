@@ -46,7 +46,7 @@ describe('ChangesUtils', () => {
         extension: true,
         color: { light: '#ff0000', dark: '#ff0000' },
         line: lineId('red'),
-        lineNames: expect.objectContaining({ name: 'Red line' }),
+        lineNames: expect.objectContaining({ name: 'Red', fullName: null }),
         badge: null,
         stations: [stationId('d')],
       });
@@ -93,7 +93,7 @@ describe('ChangesUtils', () => {
         kind: 'open',
         extension: false,
         subject: { kind: 'stretch', from: stationId('c'), to: stationId('b') },
-        lineNames: expect.objectContaining({ name: 'Blue line' }),
+        lineNames: expect.objectContaining({ name: 'Blue', fullName: null }),
       });
       expect(changeAfter(tinyNetwork(), '1944-01-01')).toMatchObject({
         kind: 'resume',
@@ -113,7 +113,7 @@ describe('ChangesUtils', () => {
         until: toTimestamp('1945-01-01'),
         color: { light: '#0000ff', dark: '#0000ff' },
         line: lineId('blue'),
-        lineNames: expect.objectContaining({ name: 'Blue line' }),
+        lineNames: expect.objectContaining({ name: 'Blue', fullName: null }),
         badge: null,
         stations: [],
       });
@@ -162,15 +162,15 @@ describe('ChangesUtils', () => {
         subject: { kind: 'station', station: stationId('c') },
         color: { light: '#ff0000', dark: '#ff0000' },
         line: lineId('red'),
-        lineNames: expect.objectContaining({ name: 'Red line' }),
+        lineNames: expect.objectContaining({ name: 'Red', fullName: null }),
         badge: null,
         stations: [stationId('c')],
       });
       const network = tinyNetwork();
       network.stations[stationId('c')]!.infill = { [lineId('red')]: '1935-01-01', [lineId('blue')]: '1935-01-01' };
       expect(changeAfter(network, '1934-01-01')).toMatchObject({
-        lineNames: expect.objectContaining({ name: 'Red line' }),
-        alsoOn: [expect.objectContaining({ name: 'Blue line' })],
+        lineNames: expect.objectContaining({ name: 'Red', fullName: null }),
+        alsoOn: [expect.objectContaining({ name: 'Blue', fullName: null })],
       });
     });
 
@@ -214,7 +214,7 @@ describe('ChangesUtils', () => {
         subject: { kind: 'renamed', station: stationId('d') },
         color: { light: '#ff0000', dark: '#ff0000' },
         line: lineId('red'),
-        lineNames: expect.objectContaining({ name: 'Red line' }),
+        lineNames: expect.objectContaining({ name: 'Red', fullName: null }),
         badge: null,
         stations: [stationId('d')],
       });
@@ -246,8 +246,8 @@ describe('ChangesUtils', () => {
       const network = tinyNetwork();
       network.lines[lineId('red')]!.name = 'R2';
       expect([changeAfter(network, '1905-01-01'), changeAfter(network, '1929-01-01')].map(({ lineNames, badge }) => [lineNames.name, badge])).toEqual([
-        ['R2 line', 'R2'],
-        ['Blue line', null],
+        ['R2', 'R2'],
+        ['Blue', null],
       ]);
     });
   });

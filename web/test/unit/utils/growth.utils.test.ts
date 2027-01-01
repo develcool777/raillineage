@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { formatMetric, growthSeries } from '~/utils/growth.utils';
+import { growthSeries } from '~/utils/growth.utils';
 
 describe('GrowthUtils', () => {
   describe('growthSeries', () => {
@@ -12,14 +12,6 @@ describe('GrowthUtils', () => {
         { year: 1900, value: 2.5 },
         { year: 1901, value: 4 },
       ]);
-    });
-  });
-
-  describe('formatMetric', () => {
-    test('writes each measure with its unit, one in the singular', () => {
-      expect(formatMetric(1284, 'stations')).toBe('1,284 stations');
-      expect(formatMetric(1, 'lines')).toBe('1 line');
-      expect(formatMetric(744.6, 'km')).toBe('745 km');
     });
   });
 });

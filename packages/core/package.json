@@ -14,6 +14,7 @@
     "./clock.types": "./src/clock/clock.types.ts",
     "./clock.utils": "./src/clock/clock.utils.ts",
     "./changes.utils": "./src/wording/changes.utils.ts",
+    "./counts.types": "./src/wording/counts.types.ts",
     "./counts.utils": "./src/wording/counts.utils.ts",
     "./dates.constants": "./src/wording/dates.constants.ts",
     "./dates.utils": "./src/wording/dates.utils.ts",
@@ -22,6 +23,7 @@
     "./mapText.utils": "./src/wording/mapText.utils.ts",
     "./names.types": "./src/wording/names.types.ts",
     "./names.utils": "./src/wording/names.utils.ts",
+    "./sizes.utils": "./src/wording/sizes.utils.ts",
     "./testing/change": "./test/support/factories/change.utils.ts"
   },
   "dependencies": {

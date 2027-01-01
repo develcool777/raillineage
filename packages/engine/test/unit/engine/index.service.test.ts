@@ -53,14 +53,13 @@ describe('NetworkIndex', () => {
     expect(index.stationNames(stationId('d'))).toEqual({ name: 'D', otherNames: ['Д'] });
     expect(index.stationNames(stationId('d'), toTimestamp('1924-12-31'))).toEqual({ name: 'Old D', otherNames: ['Старий Д'] });
     expect(index.stationNames(stationId('c'))).toEqual({ name: 'C', otherNames: [] });
-    expect(index.lineName(lineId('red'))).toBe('Red line');
-    expect(index.namedLine(lineId('red'))).toEqual({ id: 'red', name: 'Red line', otherNames: ['Червона лінія'], color: index.colorOf(lineId('red')) });
-  });
-
-  test('names a line by its full name where "<name> line" is not what people say', () => {
-    const network = tinyNetwork();
-    network.lines[lineId('red')] = { ...network.lines[lineId('red')]!, fullName: 'Red Light Railway' };
-    expect(new NetworkIndex(asCity(network)).lineName(lineId('red'))).toBe('Red Light Railway');
+    expect(index.namedLine(lineId('red'))).toEqual({
+      id: 'red',
+      name: 'Red',
+      fullName: null,
+      otherNames: ['Червона лінія'],
+      color: index.colorOf(lineId('red')),
+    });
   });
 
   test('knows when each line first ran as itself, and that a line only a plan builds has not', () => {

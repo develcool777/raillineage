@@ -25,6 +25,32 @@
       "fresh": true
     }
   ],
+  "packages/core/src/wording": [
+    {
+      "date": "2026-12-30",
+      "score": 98.1,
+      "killed": 424,
+      "survived": 6,
+      "noCoverage": 2,
+      "fresh": true
+    },
+    {
+      "date": "2026-12-30",
+      "score": 98.8,
+      "killed": 428,
+      "survived": 3,
+      "noCoverage": 2,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-30",
+      "score": 99.1,
+      "killed": 429,
+      "survived": 2,
+      "noCoverage": 2,
+      "fresh": true
+    }
+  ],
   "packages/map/src": [
     {
       "date": "2026-10-31",
@@ -322,6 +348,24 @@
       "killed": 222,
       "survived": 45,
       "noCoverage": 105,
+      "fresh": false
+    }
+  ],
+  "packages/tooling/src/lint": [
+    {
+      "date": "2026-12-30",
+      "score": 75.1,
+      "killed": 652,
+      "survived": 208,
+      "noCoverage": 8,
+      "fresh": true
+    },
+    {
+      "date": "2026-12-30",
+      "score": 75.2,
+      "killed": 653,
+      "survived": 207,
+      "noCoverage": 8,
       "fresh": false
     }
   ],

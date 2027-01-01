@@ -1,4 +1,6 @@
+import type { ReachBand } from '@raillineage/engine/facts.types';
 import { DAY_MS } from '@raillineage/utils/date.utils';
+import { required } from '@raillineage/utils/required.utils';
 import { counted } from './counts.utils';
 
 /**
@@ -72,4 +74,19 @@ export const formatMinutes = (minutes: number): string => {
   if (rounded < 60) return `${rounded} min`;
   const rest = rounded % 60;
   return rest === 0 ? `${rounded / 60} h` : `${Math.floor(rounded / 60)} h ${rest} min`;
+};
+
+/**
+ * A band of a reach, said: the minutes it spans, from where the band before it ends, the first from
+ * none; the last, which has no end, as past where the one before it ends, an hour in words.
+ *
+ * @param bands - The reach's bands, soonest first (`ReachInfo.bands`).
+ * @param position - The band's place among them.
+ * @returns "Under 15 min", "15–30 min", "45–60 min", "Over an hour".
+ */
+export const reachBandSaid = (bands: readonly ReachBand[], position: number): string => {
+  const { upTo } = required(bands[position], `reach band ${position}`);
+  const from = bands[position - 1]?.upTo ?? 0;
+  if (upTo === null) return `Over ${from === 60 ? 'an hour' : formatMinutes(from)}`;
+  return from === 0 ? `Under ${upTo} min` : `${from}–${upTo} min`;
 };

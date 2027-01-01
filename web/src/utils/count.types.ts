@@ -10,9 +10,6 @@ export type Reel = { key: string; mark: null; digit: number; next: number; offse
 /** A comma or a point between reels, and how much of its width shows. */
 export type ReelMark = { key: string; mark: string; width: number };
 
-/** A number written as reels, how many of its last digits falling after a point. */
-export type ReelNumber = { value: number; decimals: number };
-
 /** A word's reel this frame, a day's or a month's: the word in its window, the next one on, how far between them it has turned, 0 to 1, and how blurred. */
 export type WordReel = { shown: string; next: string; offset: number; blur: number };
 

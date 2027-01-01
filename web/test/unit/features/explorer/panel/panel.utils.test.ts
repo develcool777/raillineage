@@ -18,6 +18,7 @@ import { lineTop, marksOf, planLegendOf, planSummaryOf, sectionLabelOf, sectionT
 const line = (id: string, year: number | null): LineInfo => ({
   id: lineId(id),
   name: id,
+  fullName: null,
   otherNames: [],
   network: networkId('metro'),
   networkName: 'Metro',
@@ -53,8 +54,24 @@ const STATION: StationInfo = {
   id: stationId('centre'),
   opened: toTimestamp('1900-06-01'),
   lines: [
-    { id: lineId('blue'), name: 'Blue', otherNames: [], color: { light: '#0000ff', dark: '#0000ff' }, opened: toTimestamp('1950-03-01'), calls: true },
-    { id: lineId('red'), name: 'Red', otherNames: [], color: { light: '#ff0000', dark: '#ff0000' }, opened: toTimestamp('1900-06-01'), calls: true },
+    {
+      id: lineId('blue'),
+      name: 'Blue',
+      fullName: null,
+      otherNames: [],
+      color: { light: '#0000ff', dark: '#0000ff' },
+      opened: toTimestamp('1950-03-01'),
+      calls: true,
+    },
+    {
+      id: lineId('red'),
+      name: 'Red',
+      fullName: null,
+      otherNames: [],
+      color: { light: '#ff0000', dark: '#ff0000' },
+      opened: toTimestamp('1900-06-01'),
+      calls: true,
+    },
   ],
   formerNames: [],
   transfers: [],
@@ -81,7 +98,9 @@ describe('PanelUtils', () => {
       const planned = {
         ...STATION,
         opened: null,
-        lines: [{ id: lineId('green'), name: 'Green', otherNames: [], color: { light: '#00ff00', dark: '#00ff00' }, opened: null, calls: false }],
+        lines: [
+          { id: lineId('green'), name: 'Green', fullName: null, otherNames: [], color: { light: '#00ff00', dark: '#00ff00' }, opened: null, calls: false },
+        ],
       };
       expect(stationTop(planned, { name: 'Centre', otherNames: [] }, 'Plans').context).toBe('planned');
     });
@@ -219,7 +238,11 @@ describe('PanelUtils', () => {
       status: 'planned',
       narration: [],
       closing: [],
-      facts: { stations: 2, km: 1.6, lines: [{ id: lineId('red'), name: 'Red', otherNames: [], color: { light: '#ff0000', dark: '#ff6666' } }] },
+      facts: {
+        stations: 2,
+        km: 1.6,
+        lines: [{ id: lineId('red'), name: 'Red', fullName: null, otherNames: [], color: { light: '#ff0000', dark: '#ff6666' } }],
+      },
     };
 
     test('sums the plan shown up for the time control: its name, its status, what it adds', () => {

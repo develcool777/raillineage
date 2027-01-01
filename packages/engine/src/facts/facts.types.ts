@@ -64,13 +64,13 @@ export type StepInfo = {
   until: number | null;
   /** A return's after a spell: the day it closed, how long it was closed counted from there; `null` for any other change. */
   since: number | null;
-  /** A station's change's: the other lines it is on, as drawn then, after its first (`line`); none for a line's change. */
-  alsoOn: Names[];
+  /** A station's change's: the other lines it is on, as drawn then, after its first (`line`), by their names; none for a line's change. */
+  alsoOn: LineNames[];
   color: LineColor;
   /** The line it is about, its colour's: a station's first, as drawn then. */
   line: LineId;
-  /** That line's names, as people say it ("Red line") and in the network's other languages; which leads is for whoever shows it. */
-  lineNames: Names;
+  /** That line's names (`LineNames`); how it is said, and which leads, is for whoever shows it. */
+  lineNames: LineNames;
   /** That line's name where it is a code short enough for a badge in its colour (a letter and a number, a letter alone); `null` where it is a word. */
   badge: string | null;
   /** The stations this step opens, in the order they appear. */
@@ -127,6 +127,17 @@ export type Names = {
   otherNames: string[];
 };
 
+/**
+ * A line's names: its own, short, in English (`name`: "Red"); how people say it, where that is not its own
+ * name followed by the word for a line (an acronym, a brand, or a line that stands for those drawn as it,
+ * said by its name alone); and its names in the network's other languages, in full as people say them
+ * there. How it is said is for whoever shows it.
+ */
+export type LineNames = Names & {
+  /** Its name as people say it, where that is not its own followed by the word for a line; `null` where it is. */
+  fullName: string | null;
+};
+
 /** One line at a station, for a station panel. */
 export type StationLineInfo = NamedLine & {
   /** When it first called here: its track here opening, or the station on it, if later (`infill`); `null` for a plan's, which has no date. */
@@ -152,8 +163,8 @@ export type StationInfo = {
 /** A name a station had, with its names in other languages, and the day it changed. */
 export type FormerNameInfo = Names & { until: number };
 
-/** A line by its id, its name as people say it, and its colours. */
-export type NamedLine = Names & { id: LineId; color: LineColor };
+/** A line by its id, its names (`LineNames`), and its colours. */
+export type NamedLine = LineNames & { id: LineId; color: LineColor };
 
 /** A station to change to, and the lines it has on the date shown. */
 export type TransferInfo = { id: StationId; lines: NamedLine[] };
@@ -178,7 +189,7 @@ export type ClosureInfo = {
 };
 
 /** A line, for a legend or toggles. */
-export type LineInfo = Names & {
+export type LineInfo = LineNames & {
   id: LineId;
   network: NetworkId;
   networkName: string;
@@ -252,12 +263,10 @@ export type RouteInfo = {
   best: RouteStrength[];
 };
 
-/** A band of a reach: the stations reached within its minutes, in its colour. */
+/** A band of a reach: the stations reached within its minutes, after the band before's, in its colour. How it is said is for whoever shows it. */
 export type ReachBand = {
   /** The most minutes in it; `null` for the last, which has no end. */
   upTo: number | null;
-  /** "15–30 min". */
-  label: string;
   color: string;
 };
 
@@ -278,12 +287,10 @@ export type ReachInfo = {
   track: { segment: SegmentId; band: number }[];
 };
 
-/** A band of walking distance to the nearest station, nearest first. */
+/** A band of walking distance to the nearest station, nearest first: within its metres, after the band before's. How it is said is for whoever shows it. */
 export type CoverageBand = {
   /** The most metres in it. */
   upTo: number;
-  /** "400–800 m". */
-  label: string;
   color: string;
 };
 

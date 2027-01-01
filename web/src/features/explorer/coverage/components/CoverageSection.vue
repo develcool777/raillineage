@@ -26,10 +26,10 @@
       </div>
 
       <ul class="flex flex-col" role="list">
-        <li v-for="band in coverage.bands" :key="band.upTo">
+        <li v-for="(band, position) in coverage.bands" :key="band.upTo">
           <ListRow disabled>
             <span class="size-2.5 flex-none rounded-full" :style="{ background: band.color }" />
-            <span class="text-highlighted flex-1 text-sm font-medium">{{ band.label }}</span>
+            <span class="text-highlighted flex-1 text-sm font-medium">{{ coverageBandSaid(coverage.bands, position) }}</span>
             <span class="text-muted text-xs tabular-nums">{{ formatArea(band.km2) }}</span>
             <span class="text-default w-12 text-right text-xs font-medium tabular-nums">{{ formatShare(band.share) }}</span>
           </ListRow>
@@ -59,12 +59,12 @@
 </template>
 
 <script setup lang="ts">
+  import { formatShare, shareNumberOf } from '@raillineage/core/counts.utils';
+  import { coverageBandSaid, formatArea, formatWalk } from '@raillineage/core/sizes.utils';
   import type { CoverageDistance, CoverageInfo, CoverageYear } from '@raillineage/engine/facts.types';
   import { COVERAGE_DISTANCE_ITEMS } from '~/features/explorer/coverage/coverage.constants';
-  import { coverageDistanceOf, formatArea } from '~/features/explorer/coverage/coverage.utils';
+  import { coverageDistanceOf } from '~/features/explorer/coverage/coverage.utils';
   import type { BoundaryState } from '~/features/explorer/tools.types';
-  import { shareNumberOf } from '~/utils/count.utils';
-  import { formatShare, formatWalk } from '~/utils/format.utils';
 
   defineProps<{
     /** Where the city's outline is. */

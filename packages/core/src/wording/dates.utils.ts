@@ -1,4 +1,4 @@
-import { yearOf } from '@raillineage/utils/date.utils';
+import { decadeOf, yearOf } from '@raillineage/utils/date.utils';
 import { MONTH_NAMES } from './dates.constants';
 
 /**
@@ -40,3 +40,19 @@ export const formatDay = (time: number): string => `${dayMonthOf(time)} ${yearOf
  */
 export const formatDays = (from: number, until: number): string =>
   `${yearOf(from) === yearOf(until) ? dayMonthOf(from) : formatDay(from)} – ${formatDay(until)}`;
+
+/**
+ * A decade as people write it.
+ *
+ * @param decade - Its first year (`decadeOf`).
+ * @returns "1930s".
+ */
+export const decadeSaid = (decade: number): string => `${decade}s`;
+
+/**
+ * The decade a change falls in, as a list of changes heads it; a plan's change has no date, and is the plan's.
+ *
+ * @param time - Its timestamp; `null` for a plan's change.
+ * @returns "1930s", or "Plan".
+ */
+export const decadeHeading = (time: number | null): string => (time === null ? 'Plan' : decadeSaid(decadeOf(yearOf(time))));
