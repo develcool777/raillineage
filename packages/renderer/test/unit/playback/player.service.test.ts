@@ -1,4 +1,5 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
+import { datedCountOf } from '@raillineage/engine/testing/facts';
 import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { City } from '@raillineage/parser/city.types';
@@ -13,14 +14,6 @@ import { StepAnimation } from '../../../src/steps/animation.service';
 import type { ViewMode } from '../../../src/transitMap.types';
 import type { PlaybackOptions } from '../../support/playback.types';
 import { playbackOf, playPlan, playWholeHistory } from '../../support/playback.utils';
-
-/**
- * How many of a network's changes have a date: all but a plan's.
- *
- * @param facts - The network.
- * @returns The count.
- */
-const datedCount = (facts: NetworkFacts): number => facts.changes().filter(change => change.time !== null).length;
 
 describe('Player', () => {
   test('stops on each step and plays it through its phases to the end', () => {
@@ -37,7 +30,7 @@ describe('Player', () => {
   test("opens at today; plays a plan's steps after every dated one, the clock standing at the end", () => {
     const { facts, player } = playbackOf(asCity(tinyNetwork()), { plan: planId('extension') });
     expect(player.clock).toBe(player.today);
-    expect(player.cursor).toBe(datedCount(facts));
+    expect(player.cursor).toBe(datedCountOf(facts));
     expect(player.inPlan).toBe(false);
     player.play();
     const started: boolean[] = [];
@@ -155,7 +148,7 @@ describe('Player', () => {
     expect(player.skip()).toEqual([{ type: 'stepEnd', change: changes[1] }]);
     expect(player.next).toEqual(changes[2]);
     // A plan's own, undated, after the rest.
-    player.seek(facts.playheads.after(datedCount(facts)));
+    player.seek(facts.playheads.after(datedCountOf(facts)));
     expect(player.next?.time).toBeNull();
     player.seek(facts.playheads.end());
     expect(player.next).toBeNull();
@@ -173,7 +166,7 @@ describe('Player', () => {
     expect(player.tick(1 / 30).map(event => event.type)).toEqual(['stepStart']);
     expect(player.active?.change).toEqual(dated);
     // A planned step stands at the end, in the plan.
-    player.seek(facts.playheads.after(datedCount(facts) + 1));
+    player.seek(facts.playheads.after(datedCountOf(facts) + 1));
     expect(player.clock).toBe(player.end);
     expect(player.inPlan).toBe(true);
   });
@@ -302,7 +295,7 @@ describe('Player', () => {
       const plan = playbackOf(asCity(tinyNetwork()), { plan: planId('extension') });
       plan.player.seek(plan.facts.playheads.end());
       plan.player.play();
-      expect([plan.player.clock, plan.player.cursor]).toEqual([plan.player.today, datedCount(plan.facts)]);
+      expect([plan.player.clock, plan.player.cursor]).toEqual([plan.player.today, datedCountOf(plan.facts)]);
       const planOnly = playbackOf(asCity(planOnlyNetwork()), { plan: planId('first') });
       planOnly.player.seek(planOnly.facts.playheads.end());
       planOnly.player.play();

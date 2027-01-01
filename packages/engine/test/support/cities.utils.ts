@@ -1,9 +1,9 @@
 import type { City } from '@raillineage/parser/city.types';
+import type { LineId } from '@raillineage/parser/network.types';
 import { readCity, storedCity } from '@raillineage/parser/stored.utils';
 import { toIsoDate, toTimestamp } from '@raillineage/utils/date.utils';
-import { engineOf } from '../../src/engine/engine.utils';
+import { CityEngine } from '../../src/facts/city.service';
 import { NetworkFacts } from '../../src/facts/facts.service';
-import { factsHiding, factsOf } from './facts.utils';
 
 /**
  * A city, as the parser reads it: checked, so a city's test never plays a file the site would refuse.
@@ -36,15 +36,15 @@ const piecesOf = (lineSegments: TrackStretch[]): number => {
  * Where a network's history leaves a line in more pieces than before: each date a line, as it is
  * drawn then, comes apart. A line opening as a stretch of its own, or a works closure in its middle,
  * is history; a segment dated wrong is a bug that looks just the same, so each one is listed. Read
- * from the engine's track, as no fact says it: a line's stops part where its track holds together
- * through a junction its trains pass.
+ * from the engine's track, the city's engine's raw network as the city is shown, as no fact says it:
+ * a line's stops part where its track holds together through a junction its trains pass.
  *
  * @param city - The city.
- * @param hidden - Its lines hidden, by line or network; without them, as the app opens it.
+ * @param hidden - Its lines hidden, in its order; without them, those it hides at first, as the app opens it.
  * @returns `<line> <date>: <n> pieces`, in date order.
  */
-export const lineSplits = (city: City, hidden?: readonly string[]): string[] => {
-  const { index, timeline } = engineOf(hidden ? factsHiding(city, hidden) : factsOf(city));
+export const lineSplits = (city: City, hidden: readonly LineId[] = city.hiddenAtFirst): string[] => {
+  const { index, timeline } = CityEngine.for(city).engine(hidden, null);
   const dated = timeline.steps.slice(0, timeline.datedCount);
   const pieces = new Map<string, number>();
   const splits: string[] = [];

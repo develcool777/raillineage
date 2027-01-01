@@ -3,12 +3,11 @@ import { asCity, lineId, planId, stationId } from '@raillineage/parser/testing/i
 import { fromEntriesOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
-import { engineOf } from '../../../src/engine/engine.utils';
 import { NetworkIndex } from '../../../src/engine/index.service';
 import { callDatesAt, stationOpenings, stationStatusAt } from '../../../src/engine/stationStatus.utils';
 import { Timeline } from '../../../src/engine/timeline.service';
+import { CityEngine } from '../../../src/facts/city.service';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
-import { factsOf } from '../../support/facts.utils';
 
 /**
  * The tiny network with green also on a branch from D to a station E of its own, from 1970.
@@ -94,7 +93,7 @@ describe('stationStatus.utils', () => {
     const network = tinyNetwork();
     // Red alone on B – C, where the plan stands F.
     network.segments[1]!.lines = { [lineId('red')]: { open: '1910-01-01' } };
-    const { index, timeline } = engineOf(factsOf(asCity(network), planId('extension')));
+    const { index, timeline } = CityEngine.for(asCity(network)).engine([], planId('extension'));
     const openings = stationOpenings(index, timeline);
     // D closed on red in 1960, which it had opened with in 1910.
     expect(fromEntriesOf(openings)).toEqual({
@@ -109,7 +108,7 @@ describe('stationStatus.utils', () => {
     const index = new NetworkIndex(asCity(tinyNetwork()));
     // Red's track through C opened in 1910; C, on it, in 1920.
     expect(callDatesAt(index, new Timeline(index), stationId('c')).get(lineId('red'))?.opened).toBe(toTimestamp('1920-06-01'));
-    const planned = engineOf(factsOf(asCity(tinyNetwork()), planId('extension')));
+    const planned = CityEngine.for(asCity(tinyNetwork())).engine([], planId('extension'));
     // F is the plan's, on red's track between B and C.
     expect(callDatesAt(planned.index, planned.timeline, stationId('f')).get(lineId('red'))?.opened).toBe(Infinity);
   });

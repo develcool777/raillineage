@@ -17,8 +17,9 @@ packages/engine/
                             unitedKingdom/london.bench.ts times the work a visitor waits on (`pnpm test-bench`)
   test/support/             what tests share: factories/ (tinyNetwork, planOnlyNetwork, boundaries,
                             hiddenNetwork, routeNetwork: exported as `@raillineage/engine/testing/*` for the other
-                            packages' tests), facts.utils.ts, cities.utils.ts (a kept city's network, where its
-                            lines come apart, what is closed on a day)
+                            packages' tests), facts.utils.ts (a city's facts on the tests' day, how many of its
+                            changes are dated: `testing/facts` too), cities.utils.ts (a kept city's network, where
+                            its lines come apart, what is closed on a day)
 packages/parser/
   test/unit/                mirrors src/, as engine's; files/stored.utils.test.ts reads every city's files, checked
 packages/renderer/
@@ -71,6 +72,13 @@ web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, 
   is there, and every service, utils and store has its test (`house/mirrored-tests`); a city's test names its
   city (`packages/engine/vitest.config.ts`, from the parser's `storedCities`). `*.test.ts` and `*.spec.ts` only
   in `test/unit/`, the engine's city tests in `test/cities/`, helpers only in `test/support/` (ESLint).
+- **The engine's answers are tested on its answers.** A test of `NetworkFacts`, the `FactsAt` its `asOf`
+  gives or its playheads asks them alone, what each should say written out or another answer's
+  (`facts.changes()`), never worked out by the code the answer runs (`playheads.today()` checked against
+  the timeline's own count would check that code against itself). What is inside is tested built: a network's
+  index and timeline by their constructors (`new NetworkIndex(city)`, `new Timeline(index)`), the raw network of
+  a city shown some way, its lines hidden or a plan built, by the city's engine
+  (`CityEngine.for(city).engine(hidden, plan)`), never through a set of facts, which keep theirs to themselves.
 - `describe('<Module>')` (`Timeline`, `GrowthUtils`), a nested `describe` per function for a utils
   module, then `test('does what, when')`; never `it`, nor a test left `.only`, `.skip` or `.todo`, nor
   one only some runs make (`@vitest/eslint-plugin`, `vitest/no-conditional-tests`). A throw is

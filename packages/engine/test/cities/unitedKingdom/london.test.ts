@@ -1,10 +1,11 @@
-import type { StationId } from '@raillineage/parser/network.types';
+import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { lineId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';
-import { engineOf } from '../../../src/engine/engine.utils';
+import { CityEngine } from '../../../src/facts/city.service';
 import { NetworkFacts } from '../../../src/facts/facts.service';
+import { linesNamed } from '../../../src/facts/networks.utils';
 import { cityNetwork, lineSplits } from '../../support/cities.utils';
 import { factsHiding, factsOf } from '../../support/facts.utils';
 import { tightestHeadway } from '../../support/trains.utils';
@@ -14,7 +15,7 @@ type TrackSegment = { stationA: StationId; stationB: StationId; travel: number }
 
 const london = cityNetwork('london');
 // London as it opens: National Rail hidden.
-const { index, timeline } = engineOf(factsOf(london));
+const { index, timeline } = CityEngine.for(london).engine(london.hiddenAtFirst, null);
 const stepsOn = (date: string) => timeline.steps.filter(step => step.time === toTimestamp(date));
 const startOf = (segment: TrackSegment) => (segment.travel === 1 ? segment.stationA : segment.stationB);
 const endOf = (segment: TrackSegment) => (segment.travel === 1 ? segment.stationB : segment.stationA);
@@ -271,8 +272,8 @@ describe('London', () => {
 
   describe('with National Rail shown', () => {
     // Nothing hidden.
-    const shown: string[] = [];
-    const rail = engineOf(factsHiding(london, shown));
+    const shown: LineId[] = [];
+    const rail = CityEngine.for(london).engine(shown, null);
     const railSteps = rail.timeline.steps;
     const railStepsOn = (date: string) => railSteps.filter(step => step.time === toTimestamp(date));
     const stationsOf = (step: (typeof railSteps)[number] | undefined) => {
@@ -331,7 +332,7 @@ describe('London', () => {
 
   test('leaves the Metropolitan out when it is hidden, the years other lines were drawn as it gone with it', () => {
     const facts = factsHiding(london, ['national-rail', 'metropolitan']);
-    const hidden = engineOf(facts).timeline;
+    const hidden = CityEngine.for(london).engine(facts.hidden, null).timeline;
     expect(facts.lines().map(line => line.id)).not.toContain('metropolitan');
     expect(hidden.steps.some(step => step.kind === 'open' && step.line === 'metropolitan')).toBe(false);
     // The Circle, drawn as the Metropolitan until 1949, comes only then, as itself.
@@ -340,7 +341,7 @@ describe('London', () => {
   });
 
   test('leaves the Bakerloo out when it is hidden, the Jubilee out for the years it was drawn as it', () => {
-    const hidden = engineOf(factsHiding(london, ['national-rail', 'bakerloo']));
+    const hidden = CityEngine.for(london).engine(linesNamed(london, ['national-rail', 'bakerloo']), null);
     // Drawn as the Metropolitan from 1932, the Stanmore branch goes as it in 1939, and is back as the Jubilee in 1979.
     const jubilee = hidden.timeline.steps.filter(
       step => (step.kind === 'open' || step.kind === 'close') && step.lineSegments.some(lineSegment => lineSegment.line === 'jubilee'),

@@ -483,7 +483,13 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     among them). The lint that kept `engine.*` from the app, the tools and the video, and the
     index from the renderer, goes with what it guarded. Every city's history, played on the stand-in map change by
     change (each animation's timings, camera points and bases, nine frames' drawings and snapshots, every line as
-    drawn, the trains), is the same before and after. **Done.**
+    drawn, the trains), is the same before and after. **Done.** The engine's tests on its answers: the facts keep
+    their engine to themselves (`engineOf` and its symbol go, which only tests asked); an answer is tested on the
+    answers alone, what it should say written out or another answer's, where the playheads' were worked out by the
+    timeline they run on; what is inside is tested built, a network's index and timeline by their constructors, the
+    raw network of a city shown some way by the city's engine (`CityEngine.for(city).engine(hidden, plan)`), the city
+    tests among them; and London's opening is timed whole again, the city read afresh each time, where since the
+    city's one engine the benchmark timed only a new set of facts (0.002 ms, where opening takes 21.7). **Done.**
 
 ### Time as a function
 

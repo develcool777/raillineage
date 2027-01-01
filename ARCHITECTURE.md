@@ -173,9 +173,9 @@ they name them (`facts.line`), and the trains they run at a moment (`facts.asOf(
 station is, where a segment's track runs and what frames the network are the facts' answers, by id
 (`coordinateOf`, `trackOf`, `extent`). What no fact says (where a line's track holds together past a
 junction its trains pass) is checked inside the engine: its city tests
-(`test/cities/`, the one place a package beneath the data names a city) read `NetworkEngine` from within (`engineOf`, which
-only the engine's own code can import), each
-city's own facts, and over every city that each plan builds. What the renderer draws comes as answers, as the app's do: the network at a moment (`facts.scene`,
+(`test/cities/`, the one place a package beneath the data names a city) read `NetworkEngine` from within, of
+the city's engine (`CityEngine.for(city).engine(hidden, plan)`: no answer gives it, the facts keeping theirs to
+themselves), each city's own facts, and over every city that each plan builds. What the renderer draws comes as answers, as the app's do: the network at a moment (`facts.scene`,
 which its snapshot only makes features of: what is open, planned, away for a spell or gone, each station's lines, status
 and ring, the closed stretches and where their marks go), each change as it plays (`facts.changeOnMap`: the
 stretch its front runs, where it stops, the lines it brings and the transfers it links, which the step animation only

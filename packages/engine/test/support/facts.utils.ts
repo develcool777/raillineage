@@ -27,6 +27,14 @@ export const factsHiding = (city: City, hidden: readonly string[], plan?: PlanId
   NetworkFacts.create(city, { ...(plan && { plan }), hidden, today: TEST_TODAY });
 
 /**
+ * How many of a network's changes have a date: all but a plan's, which come after them.
+ *
+ * @param facts - The network's facts.
+ * @returns The count.
+ */
+export const datedCountOf = (facts: NetworkFacts): number => facts.changes().filter(change => change.time !== null).length;
+
+/**
  * The network's questions answered at the end of a day, or at its end (every change played, a plan's too).
  *
  * @param facts - The network's facts.

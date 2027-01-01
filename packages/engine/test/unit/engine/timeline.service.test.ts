@@ -2,12 +2,11 @@ import { asCity, lineId, planId, stationId } from '@raillineage/parser/testing/i
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';
-import { engineOf } from '../../../src/engine/engine.utils';
 import { NetworkIndex } from '../../../src/engine/index.service';
 import { Timeline } from '../../../src/engine/timeline.service';
+import { CityEngine } from '../../../src/facts/city.service';
 import { planOnlyNetwork } from '../../support/factories/planOnlyNetwork.utils';
 import { awayWithNoReturn, tinyNetwork } from '../../support/factories/tinyNetwork.utils';
-import { factsOf } from '../../support/facts.utils';
 
 const timelineOf = (network = tinyNetwork()) => {
   const index = new NetworkIndex(asCity(network));
@@ -164,7 +163,7 @@ describe('Timeline', () => {
   });
 
   test("follows every dated step with a plan's, undated, in the plan's order", () => {
-    const timeline = new Timeline(engineOf(factsOf(asCity(tinyNetwork()), planId('extension'))).index);
+    const timeline = new Timeline(CityEngine.for(asCity(tinyNetwork())).engine([], planId('extension')).index);
     const planned = timeline.steps.slice(timeline.datedCount);
     expect(planned.map(step => [step.kind, step.planned, step.time])).toEqual([
       ['open', true, Infinity],
@@ -179,7 +178,7 @@ describe('Timeline', () => {
   test("brings back what has no return dated first in a plan, its track and its stations, then plays the plan's own", () => {
     const network = awayWithNoReturn();
     network.stations[stationId('b')] = { ...network.stations[stationId('b')]!, suspended: { [lineId('pink')]: [{ from: '2021-01-01' }] } };
-    const { timeline } = engineOf(factsOf(asCity(network), planId('extension')));
+    const { timeline } = CityEngine.for(asCity(network)).engine([], planId('extension'));
     const { steps, datedCount } = timeline;
     expect(steps.slice(datedCount).map(step => [step.kind, step.planned])).toEqual([
       ['resume', true],
@@ -201,7 +200,7 @@ describe('Timeline', () => {
       { line: lineId('red'), stations: [stationId('b'), stationId('c')] },
       { line: lineId('red'), stations: [stationId('b'), stationId('a')] },
     ];
-    const { timeline } = engineOf(factsOf(asCity(network), planId('first')));
+    const { timeline } = CityEngine.for(asCity(network)).engine([], planId('first'));
     const openings = timeline.steps.filter(step => step.kind === 'open');
     expect(openings).toHaveLength(1);
     // From A or from C, whichever is nearer the centre: B, the middle, is passed on the way.
@@ -214,7 +213,7 @@ describe('Timeline', () => {
     first.stations![stationId('d')] = { name: 'D', coordinate: [30.01, 50.005] };
     // A second section branching off the first at B, shorter than the way on to C.
     first.sections.push({ line: lineId('red'), stations: [stationId('b'), stationId('d')] });
-    const { timeline } = engineOf(factsOf(asCity(network), planId('first')));
+    const { timeline } = CityEngine.for(asCity(network)).engine([], planId('first'));
     const openings = timeline.steps.filter(step => step.kind === 'open');
     const parts = openings.map(step => step.segments.map(segment => `${segment.stationA}-${segment.stationB}`));
     // The longest way through first, two segments; then the branch left off it at B.
@@ -223,7 +222,7 @@ describe('Timeline', () => {
   });
 
   test("keeps a plan's station off its line until its section plays", () => {
-    const timeline = new Timeline(engineOf(factsOf(asCity(tinyNetwork()), planId('extension'))).index);
+    const timeline = new Timeline(CityEngine.for(asCity(tinyNetwork())).engine([], planId('extension')).index);
     expect(timeline.servesStation(stationId('f'), lineId('red'), timeline.steps.length - 1)).toBe(false);
     expect(timeline.servesStation(stationId('f'), lineId('red'), timeline.steps.length)).toBe(true);
   });
@@ -238,7 +237,7 @@ describe('Timeline', () => {
   test("ends its dates on the last dated step, a plan's undated ones after it", () => {
     const { timeline } = timelineOf();
     expect(timeline.lastDate).toBe(toTimestamp('1990-01-01'));
-    const planned = engineOf(factsOf(asCity(tinyNetwork()), planId('extension'))).timeline;
+    const planned = CityEngine.for(asCity(tinyNetwork())).engine([], planId('extension')).timeline;
     expect(planned.lastDate).toBe(toTimestamp('1990-01-01'));
   });
 
