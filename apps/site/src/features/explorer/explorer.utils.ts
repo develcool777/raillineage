@@ -1,7 +1,5 @@
-import type { VideoPageState } from '@raillineage/core/videoPage.types';
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { Theme } from '@raillineage/engine/facts.types';
-import type { TransitMap } from '@raillineage/map/transitMap.service';
 import type { MapProps, OverlayRequest, Padding, ViewMode } from '@raillineage/map/transitMap.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { LineId, PlanId, StationId } from '@raillineage/parser/network.types';
@@ -177,21 +175,3 @@ export const mapPropsOf = (input: MapPropsInput): MapProps => ({
  * @returns The section.
  */
 export const openingSectionOf = (plan: PlanId | undefined): Section => (plan ? 'plans' : 'lines');
-
-/**
- * Where the explorer is, as it tells a recorder: ready once its map is, playing from when it is started,
- * and over once it has played to its end and the camera has come to rest on the whole network.
- *
- * @param input - The map's status and whether it has come to rest; whether history plays, and has played out.
- * @param input.status - The map's status; `loading` before it is mounted.
- * @param input.settled - The map is drawn and nothing moves.
- * @param input.playing - History plays.
- * @param input.playedOut - History has played to its end.
- * @returns Where it is.
- */
-export const recordedStateOf = (input: { status: TransitMap['status']; settled: boolean; playing: boolean; playedOut: boolean }): VideoPageState => {
-  if (input.status !== 'ready') return 'loading';
-  if (input.playing) return 'playing';
-  if (!input.playedOut) return 'ready';
-  return input.settled ? 'done' : 'playing';
-};

@@ -3,8 +3,8 @@
 What of the studio runs in Node, never in a page: a city's video page (the studio's `/<city>/preview`, served by
 `pnpm studio`) recorded frame by frame into an MP4, from its setup page's Record button (`/<city>/`), or from the
 command. What a video shows is the studio's pages' (`../features/video/`); its Node side only records a page, by
-its city and its address's query, where the app that has it serves it (`PAGE_ORIGINS`: the video page the studio's,
-the explorer the site's). And a video's thumbnail (`pnpm video:thumbnail`), the studio's thumbnail page
+its city and its address's query, where `pnpm studio` serves it (`STUDIO_ORIGIN`, or `--origin`). And a video's
+thumbnail (`pnpm video:thumbnail`), the studio's thumbnail page
 (`/<city>/thumbnail`) taken once; a page of each drawn in the studio's one Chrome (`chrome/`); and a recording
 checked as YouTube streams it (`pnpm video:youtube-check`). What it keeps between runs is in the studio's
 `.cache/`, and the videos in its `videos/`, both left out of git and unwatched by its dev server (`vite.config.ts`).
@@ -13,7 +13,6 @@ checked as YouTube streams it (`pnpm video:youtube-check`). What it keeps betwee
 pnpm studio                                      # the studio; open /kyiv/ to set it up and record it from the page
 pnpm video:record kyiv                           # or by the command: into apps/studio/videos/kyiv.mp4
 pnpm video:record kyiv --query "video=kyiv-2070" --out kyiv-plan.mp4   # one of its videos, the plan its project names as its ending; a bare name goes in videos/
-pnpm video:record kyiv --page explorer --query "mapOnly=1" --seconds 60   # the site's explorer, from pnpm dev
 pnpm video:record kyiv --query "view=2d"         # flat
 pnpm video:record kyiv --scale 1                 # 1080p a pixel to a pixel, faster, rather than 4K
 pnpm video:record kyiv --size 1080x1920          # its Short, in a tall frame
@@ -29,7 +28,8 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 | Where                              | What                                                                                                                                                                                                                              |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `chrome/chrome.service.ts`         | `StudioChrome`: the Chrome the studio draws its pages in, on a clock only it moves, each frame held until drawn; `launchChrome`, the one installed                                                                                |
-| `chrome/chrome.utils.ts`           | Pure, or run in the page: the clock (`installRecordingClock`), a frame drawn once held (`drawnOnceHeld`, `untilDrawn`), how Chrome starts, whether the app is served                                                              |
+| `chrome/chrome.utils.ts`           | Pure, or run in the page: the clock (`installRecordingClock`), a frame drawn once held (`drawnOnceHeld`, `untilDrawn`), how Chrome starts, where the studio is served (`originOf`) and whether it answers                         |
+| `chrome/page.types.ts`             | The pages' too: the contract of a page the Chrome draws, on its window (`RecordedWindow`): the Chrome's clock, the page's handle (`PageHandle`), the sounds it asks for (`SoundCue`)                                              |
 | `recorder/recorder.service.ts`     | `VideoRecorder`: records one video, in the studio's Chrome                                                                                                                                                                        |
 | `recorder/soundtrack.utils.ts`     | Pure, and the page's too: the page's sounds made into one soundtrack, any stretch of it as the whole has it (`soundtrackOf`), the music's levels (`musicOf`), a WAV file (`wavOf`); `soundtrack.constants.ts` its rate and levels |
 | `recorder/tool.service.ts`         | `runToEnd`: ffmpeg or ffprobe run to its end, failing with what it said, the one way the Node side runs a tool                                                                                                                    |
@@ -60,8 +60,8 @@ a video (`VideoRecorder`), a thumbnail's one (`ThumbnailShooter`).
   (`installRecordingClock`): its time stands still, and the frames it asks for wait, until the clock is moved on by
   one frame's time (`step`), and each frame is held there until the page says all of it is drawn (`drawnOnceHeld`).
   A slow frame takes longer to take, and comes out as every other does.
-- **A page by its handle alone.** It knows a page only by `VideoPageHandle` (core's `videoPage.types.ts`, each
-  page offering its handle through core's `useRecordedPage`): loaded until it says it is ready, then a little more
+- **A page by its handle alone.** It knows a page only by `PageHandle` (`page.types.ts`, the pages' too, each
+  page offering its handle through the studio's `useRecordedPage`): loaded until it says it is ready, then a little more
   (`WARM_UP_SECONDS`), started if it plays (a still has nothing to start), drawn, and the sounds it asked for: the
   map answering for the tiles in view, never for motion, which stands still with the clock.
 - **Never reloaded.** The page's live connections to the server are answered by nothing, so a file saved under the
@@ -98,7 +98,7 @@ a video (`VideoRecorder`), a thumbnail's one (`ThumbnailShooter`).
   name only once whole: a video already of that name stays until a finished one replaces it, never lost
   to one cancelled or failed.
 - **Its sound, the page's.** Once the take is over the page says every sound it asked for
-  (`VideoPageHandle.sounds`): each a tone, its partials and envelope said as data (rising, held if it
+  (`PageHandle.sounds`): each a tone, its partials and envelope said as data (rising, held if it
   says for how long, `holdMs`, dying away), as loud as it is to be heard (`SoundCue.loudness`, dB,
   A-weighted), from a time on its clock. The recorder plays each at the gain that makes it so, from its
   partials as the ear hears each (`gainOf`, `aWeightOf`): a low note played louder than a high one asked
@@ -227,9 +227,8 @@ measured against it rather than guessed.
 - **The Chrome installed on this machine**, through `playwright-core`: no browser is downloaded.
 - **ffmpeg installed** where Homebrew or the system puts it (`FFMPEG_LOCATIONS`): `brew install ffmpeg`;
   the check also takes ffprobe, beside it, and libvpx, which Homebrew's has.
-- **The app that has the page, served**: the video page by `pnpm studio` (port 5181, `PAGE_ORIGINS.video`, and
-  no other: Vite stops rather than take the next), the explorer by `pnpm dev`; a page not served is said so
-  before anything is recorded.
+- **The studio, served**: by `pnpm studio` (port 5181, `STUDIO_ORIGIN`, and no other: Vite stops rather than take
+  the next), or at the origin given; a studio not served is said so before Chrome starts.
 - **Ctrl+C is the recorder's own** (`launchOptionsOf`: Playwright's would end the process before it
   could cancel), and ffmpeg cut short is killed, never asked to stop: it hears a stop only between
   frames, so one waiting on its open input for the next would never end.

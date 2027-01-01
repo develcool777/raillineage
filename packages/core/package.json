@@ -50,7 +50,6 @@
     "./names.utils": "./src/wording/names.utils.ts",
     "./outline.utils": "./src/cities/outline.utils.ts",
     "./plans.utils": "./src/wording/plans.utils.ts",
-    "./recorded.composable": "./src/recorded/recorded.composable.ts",
     "./ReelDate.vue": "./src/reels/components/ReelDate.vue",
     "./ReelNumber.vue": "./src/reels/components/ReelNumber.vue",
     "./ReelParts.vue": "./src/reels/components/ReelParts.vue",
@@ -63,7 +62,6 @@
     "./theme.constants": "./src/theme/theme.constants.ts",
     "./theme.css": "./src/theme/theme.css",
     "./theme.utils": "./src/theme/theme.utils.ts",
-    "./videoPage.types": "./src/recorded/videoPage.types.ts",
     "./yearChart.types": "./src/charts/yearChart.types.ts",
     "./YearChart.vue": "./src/charts/components/YearChart.vue",
     "./testing/change": "./test/support/factories/change.utils.ts"

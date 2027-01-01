@@ -158,10 +158,11 @@ export const javascriptConfig = [
   // A command says what it did on the console, a feature through what the command gives it (`report`);
   // and the test setup watches it, failing a test that warns.
   { files: [...CLI_FILES, 'vitest.setup.ts'], rules: { 'no-console': 'off' } },
-  // A page's script (`*.entry.ts`) offers the command driving it what it can do on `window`, and a page recorded
-  // offers the recorder its handle there, through core's one effect for it (`useRecordedPage`): that is their contract.
+  // A page's script (`*.entry.ts`) offers the command driving it what it can do on `window`, and a page the studio's
+  // Chrome draws offers it its handle there, through the studio's one effect for it (`useRecordedPage`): that is
+  // their contract.
   {
-    files: ['packages/*/src/**/*.entry.ts', 'packages/core/src/recorded/recorded.composable.ts'],
+    files: ['packages/*/src/**/*.entry.ts', 'apps/studio/src/utils/recorded.composable.ts'],
     rules: { 'unicorn/no-global-object-property-assignment': 'off' },
   },
   // A class outside a service file is in the wrong place.

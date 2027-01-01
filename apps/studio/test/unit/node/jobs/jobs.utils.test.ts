@@ -84,7 +84,6 @@ describe('JobsUtils', () => {
       ]);
       expect(recordingOf(argsOf({ ...REQUEST, rehearse: false }, 'http://127.0.0.1:5300', files), '/anywhere')).toMatchObject({
         city: 'kyiv',
-        page: 'video',
         origin: 'http://127.0.0.1:5300',
         query: 'video=kyiv-2070&view=2d',
         fps: 60,

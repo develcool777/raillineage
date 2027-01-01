@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import type { RecordingScope } from '~/node/chrome/chrome.types';
-import { assertServed, drawnOnceHeld, installRecordingClock, launchOptionsOf, untilDrawn } from '~/node/chrome/chrome.utils';
+import { assertServed, drawnOnceHeld, installRecordingClock, launchOptionsOf, originOf, untilDrawn } from '~/node/chrome/chrome.utils';
 
 /**
  * A page's globals as the clock finds them: a clock at 1000 ms, a date at 5000, and no frames.
@@ -15,13 +15,24 @@ const scopeOf = (): RecordingScope => ({
 });
 
 describe('ChromeUtils', () => {
+  describe('originOf', () => {
+    test('reads where the studio is served, whatever path follows it, the one pnpm studio serves for none, and says what it takes otherwise, with why', () => {
+      expect(originOf('http://localhost:5182/kyiv/')).toBe('http://localhost:5182');
+      expect(originOf(undefined)).toBe('http://localhost:5181');
+      expect(() => originOf('localhost')).toThrow('--origin takes an address (http://localhost:5181), not localhost');
+      expect(() => originOf('localhost')).toThrow(expect.objectContaining({ cause: expect.objectContaining({ code: 'ERR_INVALID_URL', input: 'localhost' }) }));
+    });
+  });
+
   describe('assertServed', () => {
-    test('passes when the app answers, and says to start it when nothing does, with why', async () => {
+    test('passes when the studio answers, and says to start it when nothing does, with why', async () => {
       vi.stubGlobal('fetch', () => Promise.resolve(new Response()));
       await expect(assertServed('http://localhost:5181')).resolves.toBeUndefined();
       const refused = new TypeError('fetch failed');
       vi.stubGlobal('fetch', () => Promise.reject(refused));
-      await expect(assertServed('http://localhost:5181')).rejects.toThrow('nothing serves the app at http://localhost:5181: start it, or give another origin');
+      await expect(assertServed('http://localhost:5181')).rejects.toThrow(
+        'nothing serves the studio at http://localhost:5181: start it, or give another origin',
+      );
       await expect(assertServed('http://localhost:5181')).rejects.toHaveProperty('cause', refused);
     });
   });
@@ -48,7 +59,7 @@ describe('ChromeUtils', () => {
             said.push(`advance ${time}`);
           },
         },
-        raillineageVideo: {
+        raillineagePage: {
           state: () => 'playing',
           drawn: () => {
             said.push('drawn');

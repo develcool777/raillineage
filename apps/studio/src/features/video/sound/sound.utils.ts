@@ -1,4 +1,3 @@
-import type { Tone } from '@raillineage/core/videoPage.types';
 import type { StepKind } from '@raillineage/engine/facts.types';
 import type { Film } from '@raillineage/map/film.service';
 import type { LineId } from '@raillineage/parser/network.types';
@@ -6,6 +5,7 @@ import type { PlacedClip } from '~/features/video/composition/composition.types'
 import { LINE_INSTRUMENTS, LOUDNESS, MELODY, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import type { LineInstrument, TimedSound, VideoScore, VideoSound } from '~/features/video/sound/sound.types';
 import { spokenSpanOf } from '~/features/video/voice/voice.utils';
+import type { Tone } from '~/node/chrome/page.types';
 
 /**
  * The sounds a change makes as it starts to draw, by its kind: a line opening; something closing, for

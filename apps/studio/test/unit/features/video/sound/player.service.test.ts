@@ -1,4 +1,3 @@
-import type { SoundCue, Tone } from '@raillineage/core/videoPage.types';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
 import { standInAudio } from '@test/support/audio.utils';
@@ -6,6 +5,7 @@ import { SoundPlayer } from '~/features/video/sound/player.service';
 import { SOUND_PLAYED } from '~/features/video/sound/sound.constants';
 import type { VideoSoundState } from '~/features/video/sound/sound.types';
 import type { VideoPlayback } from '~/features/video/video.types';
+import type { SoundCue, Tone } from '~/node/chrome/page.types';
 import { SAMPLE_RATE, STEREO_SHARE } from '~/node/recorder/soundtrack.constants';
 import { soundtrackOf } from '~/node/recorder/soundtrack.utils';
 

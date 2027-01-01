@@ -1,10 +1,10 @@
-import type { RecordedWindow, SoundCue, VideoPageState } from '@raillineage/core/videoPage.types';
 import { required } from '@raillineage/utils/required.utils';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { type BrowserContext, chromium, type Page } from 'playwright-core';
 import { DRAWN_POLL_MS, DRAWN_TIMEOUT_MS, OPEN_TIMEOUT_MS, WARM_UP_SECONDS } from './chrome.constants.ts';
 import type { ChromeLauncher, ChromeOptions, ChromeSetup } from './chrome.types.ts';
 import { drawnOnceHeld, installRecordingClock, launchOptionsOf, untilDrawn } from './chrome.utils.ts';
+import type { PageState, RecordedWindow, SoundCue } from './page.types.ts';
 
 /**
  * Starts the Chrome installed on this machine as it is set up (`launchOptionsOf`): on its profile, or on a
@@ -20,7 +20,7 @@ const launchChrome: ChromeLauncher = setup => chromium.launchPersistentContext(s
  * frame of a video (`VideoRecorder`), a thumbnail's one (`ThumbnailShooter`). Its page runs on a clock only it
  * moves (`installRecordingClock`): a frame is the clock moved on by its time and held there until the page says
  * all of it is drawn, so a slow frame takes longer to take, and comes out as every other does. It knows a page by
- * its handle alone (`VideoPageHandle`): loaded until it says it is ready, started if it plays, drawn, and what it
+ * its handle alone (`PageHandle`): loaded until it says it is ready, started if it plays, drawn, and what it
  * asked to be heard. The page's live connections to the server are cut, so a dev server never has it load again
  * when a file changes; one it loads again all the same is said, as what it showed is gone.
  */
@@ -92,7 +92,7 @@ export class StudioChrome {
 
   /** Starts the page playing, once ready: a still plays nothing. */
   public async start(): Promise<void> {
-    await this.page.evaluate(() => (window as RecordedWindow).raillineageVideo?.start?.());
+    await this.page.evaluate(() => (window as RecordedWindow).raillineagePage?.start?.());
   }
 
   /**
@@ -100,8 +100,8 @@ export class StudioChrome {
    *
    * @returns Where it is, or `null` before it has a handle.
    */
-  public state(): Promise<VideoPageState | null> {
-    return this.page.evaluate(() => (window as RecordedWindow).raillineageVideo?.state() ?? null);
+  public state(): Promise<PageState | null> {
+    return this.page.evaluate(() => (window as RecordedWindow).raillineagePage?.state() ?? null);
   }
 
   /**
@@ -140,7 +140,7 @@ export class StudioChrome {
    * @returns Its sounds: none for a page that asks for none.
    */
   public sounds(): Promise<SoundCue[]> {
-    return this.page.evaluate(() => (window as RecordedWindow).raillineageVideo?.sounds?.() ?? []);
+    return this.page.evaluate(() => (window as RecordedWindow).raillineagePage?.sounds?.() ?? []);
   }
 
   /** Closes Chrome, if it started, and its page with it. */

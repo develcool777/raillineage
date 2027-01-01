@@ -15,9 +15,9 @@ import { PROJECTS_ROUTE } from './src/features/video/city.constants.ts';
 import { RECORD_ROUTE } from './src/features/video/record/record.constants.ts';
 import { THUMBNAIL_TYPE } from './src/features/video/thumbnail/thumbnail.constants.ts';
 import { VOICE_ROUTE } from './src/features/video/voice/voice.constants.ts';
+import { STUDIO_ORIGIN } from './src/node/chrome/chrome.constants.ts';
 import { RecordingJobs } from './src/node/jobs/jobs.service.ts';
 import { CACHE_FOLDER, VIDEOS_FOLDER } from './src/node/recorder/recorder.constants.ts';
-import { PAGE_ORIGINS } from './src/node/recorder/recording.constants.ts';
 import { recorderPlugin } from './src/node/requests/recorderPlugin.utils.ts';
 import { Voice } from './src/node/voice/voice.service.ts';
 
@@ -66,8 +66,8 @@ const projectsWatched = (): Plugin => ({
  * cities, as each app's build makes it (`citiesPlugin`); the data, and the videos' projects, watched; the recordings,
  * the voice and a city's videos, where the video's pages ask for them (`recorderPlugin`, the studio's Node side's,
  * with its recordings and its voice); and Nuxt UI
- * resolved from the studio's folder alone (`RESOLVED_ONCE`). Served where the recorder looks for the video page
- * (`PAGE_ORIGINS`), on that port or none, watching what the pages are made of, never what the Node side writes
+ * resolved from the studio's folder alone (`RESOLVED_ONCE`). Served where its Chrome looks for its pages
+ * (`STUDIO_ORIGIN`), on that port or none, watching what the pages are made of, never what the Node side writes
  * (`WRITTEN`).
  */
 export default defineConfig(async () => ({
@@ -82,7 +82,7 @@ export default defineConfig(async () => ({
   ],
   resolve: { alias: { '~': SOURCE }, dedupe: [...RESOLVED_ONCE] },
   server: {
-    port: Number(new URL(PAGE_ORIGINS.video).port),
+    port: Number(new URL(STUDIO_ORIGIN).port),
     strictPort: true,
     watch: { ignored: (file: string) => WRITTEN.some(folder => file === folder || file.startsWith(`${folder}/`)) },
   },

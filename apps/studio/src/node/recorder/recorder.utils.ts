@@ -1,8 +1,9 @@
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { originOf } from '../chrome/chrome.utils.ts';
 import { FFMPEG_LOCATIONS, MUSIC_FADE_SECONDS, VIDEOS_FOLDER } from './recorder.constants.ts';
-import type { RecordedPageKind, Recording, RecordingPhase, RecordingStatus } from './recorder.types.ts';
-import { PAGE_ORIGINS, RECORDING_DEFAULTS } from './recording.constants.ts';
+import type { Recording, RecordingPhase, RecordingStatus } from './recorder.types.ts';
+import { RECORDING_DEFAULTS } from './recording.constants.ts';
 import { isEvenSide, videoPagePathOf } from './recording.utils.ts';
 import { SAMPLE_RATE, STEREO_SHARE } from './soundtrack.constants.ts';
 
@@ -20,29 +21,6 @@ const countOf = (name: string, text: string | undefined, fallback: number): numb
   const count = Number(text);
   if (!Number.isSafeInteger(count) || count < 1) throw new Error(`--${name} takes a whole number, not ${text}`);
   return count;
-};
-
-/**
- * Whether an argument names a kind of page.
- *
- * @param text - What was given.
- * @returns Whether it is `video` or `explorer`.
- */
-const isPageKind = (text: string): text is RecordedPageKind => text === 'video' || text === 'explorer';
-
-/**
- * Where a page is served, from an argument.
- *
- * @param text - What was given.
- * @returns Its origin (`http://localhost:5181`), whatever path followed it.
- * @throws {Error} For anything that is not an address.
- */
-export const originOf = (text: string): string => {
-  try {
-    return new URL(text).origin;
-  } catch (error) {
-    throw new Error(`--origin takes an address (${PAGE_ORIGINS.video}), not ${text}`, { cause: error });
-  }
 };
 
 /**
@@ -74,7 +52,6 @@ export const recordingOf = (args: string[], cwd: string): Recording => {
     allowPositionals: true,
     allowNegative: true,
     options: {
-      page: { type: 'string' },
       rehearse: { type: 'boolean' },
       fps: { type: 'string' },
       size: { type: 'string' },
@@ -94,18 +71,15 @@ export const recordingOf = (args: string[], cwd: string): Recording => {
   const width = countOf('size', size[1], RECORDING_DEFAULTS.width);
   const height = countOf('size', size[2], RECORDING_DEFAULTS.height);
   if (!isEvenSide(width) || !isEvenSide(height)) throw new Error(`--size takes even sides, as the video is encoded, not ${values.size}`);
-  const page = values.page ?? RECORDING_DEFAULTS.page;
-  if (!isPageKind(page)) throw new Error(`--page takes video or explorer, not ${page}`);
   return {
     city,
-    page,
     rehearse: values.rehearse ?? RECORDING_DEFAULTS.rehearse,
     fps: countOf('fps', values.fps, RECORDING_DEFAULTS.fps),
     width,
     height,
     scale: countOf('scale', values.scale, RECORDING_DEFAULTS.scale),
     seconds: countOf('seconds', values.seconds, RECORDING_DEFAULTS.seconds),
-    origin: originOf(values.origin ?? PAGE_ORIGINS[page]),
+    origin: originOf(values.origin),
     query: (values.query ?? RECORDING_DEFAULTS.query).replace(/^\?/, ''),
     out: fileIn(values.out, `${city}.mp4`, cwd),
     status: values.status === undefined ? null : resolve(cwd, values.status),
@@ -159,11 +133,10 @@ export const statusOf = (recording: Recording, pid: number, phase: RecordingPhas
  * The address of the page recorded.
  *
  * @param recording - The recording.
- * @returns The city's video as the studio has it recorded (`/<city>/preview`) or the site's explorer, with the query given.
+ * @returns The city's video as the studio has it recorded (`/<city>/preview`), with the query given.
  */
 export const pageUrlOf = (recording: Recording): string => {
-  const city = encodeURIComponent(recording.city);
-  const url = new URL(recording.page === 'video' ? videoPagePathOf(recording.city) : `/${city}`, recording.origin);
+  const url = new URL(videoPagePathOf(recording.city), recording.origin);
   url.search = recording.query;
   return url.href;
 };

@@ -69,7 +69,7 @@ export default defineNuxtConfig({
       ],
     },
   },
-  // Google AdSense, on the site built only: `pnpm dev`, and the videos recorded from it, show no ads.
+  // Google AdSense, on the site built only: `pnpm dev` shows no ads.
   // Its publisher id is in public/ads.txt too, which says who may sell the site's ad space. Visitors from
   // the EEA, the UK and Switzerland are asked for their consent by the message AdSense serves (Privacy & messaging).
   $production: {

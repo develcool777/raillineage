@@ -41,10 +41,9 @@ pnpm video:record kyiv     # record its video (/kyiv/preview, from pnpm studio, 
                            # or under pnpm studio open /kyiv/, set it up beside its preview, and Record
                            # into apps/studio/videos/kyiv.mp4, after a rehearsal that caches every map tile
                            # the camera will look at (--no-rehearse skips it; the cache stays, in apps/studio/.cache)
-                           # (needs Chrome and ffmpeg: brew install ffmpeg; --page explorer records the site's explorer,
-                           # from pnpm dev, played from where it opens until the camera rests on the whole network, as the
-                           # page itself says; --fps, --size 1080x1920, --scale 1 for a pixel to a pixel rather than
-                           # 4K's twice, --seconds, --out)
+                           # (needs Chrome and ffmpeg: brew install ffmpeg; --fps, --size 1080x1920, --scale 1 for a
+                           # pixel to a pixel rather than 4K's twice, --seconds, --origin for a studio on another port,
+                           # --out)
 pnpm video:thumbnail kyiv --video kyiv-2070  # a video's thumbnail, ready to upload: the whole network, the plan
                            # its project names built, bare and navy, on the right; KYIV METRO, 2070 (the plan's
                            # year) and its project's hook, WHAT IF?, on the left, each word its project's where

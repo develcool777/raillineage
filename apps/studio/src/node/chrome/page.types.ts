@@ -1,16 +1,14 @@
 /**
- * The contract between a page the studio's Chrome draws and the Chrome, on the page's `window`: its clock,
- * which the Chrome installs before the page's scripts run (`installRecordingClock`), and the page's handle,
- * which the page offers once mounted (`useRecordedPage`). Both apps keep a side of it for a page of theirs, the
- * studio for its video and its thumbnail (`apps/studio/src/features/video/`), the site for its explorer
- * (`apps/site/src/features/explorer/`), so it is core's; the Chrome, the studio's Node side's
- * (`apps/studio/src/node/chrome/`), takes a page's frames once it is drawn, the recorder every frame of a video
- * from `start` until `done`, and what it asks to be heard, the thumbnail one frame of a still, and knows no
- * more of it.
+ * The contract between a page the studio's Chrome draws and the Chrome (`StudioChrome`), on the page's `window`:
+ * its clock, which the Chrome installs before the page's scripts run (`installRecordingClock`), and the page's
+ * handle, which the page offers once mounted (`useRecordedPage`). Each page the Chrome draws keeps its side of it,
+ * the video and its thumbnail (`src/features/video/`); the Chrome takes a page's frames once it is drawn, the
+ * recorder every frame of a video from `start` until `done`, and what it asks to be heard, the thumbnail one
+ * frame of a still, and knows no more of it. It takes nothing, so the pages read it as the Node side does.
  */
 
-/** The clock a page under recording runs on: moved only by the recorder, a frame at a time. */
-export type RecorderClock = {
+/** The clock a page under recording runs on: moved only by the studio's Chrome, a frame at a time. */
+type RecorderClock = {
   /**
    * Moves the clock on and runs the frames the page asked for.
    *
@@ -20,7 +18,7 @@ export type RecorderClock = {
 };
 
 /** Where a page is: loading, ready to start, playing, or over, all of it shown. */
-export type VideoPageState = 'loading' | 'ready' | 'playing' | 'done';
+export type PageState = 'loading' | 'ready' | 'playing' | 'done';
 
 /** One partial of a tone: a sine at a frequency, Hz, gliding to another over the tone's length if `toHz` says, at a level, 0 to 1. */
 export type TonePartial = { hz: number; toHz?: number; level: number };
@@ -39,7 +37,7 @@ export type Tone = { partials: TonePartial[]; attackMs: number; holdMs?: number;
  * the page was started, on its clock. How loud, not at what gain: a low note at the gain of a high one is
  * heard quieter, so the recorder works its gain out from its partials (`gainOf`).
  */
-export type ToneCue = { atMs: number; tone: Tone; loudness: number };
+type ToneCue = { atMs: number; tone: Tone; loudness: number };
 
 /**
  * A sentence to be said in the video, in its voice (`Voice`), from a time on the page's clock: as loud
@@ -47,7 +45,7 @@ export type ToneCue = { atMs: number; tone: Tone; loudness: number };
  * near flat, so its level is as heard, as a tone's is), the page's tones lowered under it
  * (`VOICE_DUCK`). Said as words: the recorder says them, and knows nothing of what they mean.
  */
-export type SpokenCue = { atMs: number; says: string; loudness: number };
+type SpokenCue = { atMs: number; says: string; loudness: number };
 
 /**
  * How loud the music under the video is (`--music`), from a time on the page's clock until the next:
@@ -65,8 +63,8 @@ export type SoundCue = ToneCue | SpokenCue | MusicCue;
  * taken, and what it asks to be heard. A still plays nothing: it is ready once all of it can be drawn, and has
  * no `start`.
  */
-export type VideoPageHandle = {
-  state: () => VideoPageState;
+export type PageHandle = {
+  state: () => PageState;
   start?: () => void;
   /**
    * Whether what the page shows now is drawn. Asked with the clock held, so it says nothing of motion: a
@@ -77,8 +75,8 @@ export type VideoPageHandle = {
   sounds?: () => SoundCue[];
 };
 
-/** A page's window under recording: the recorder's clock, and the page's handle. */
+/** A page's window under recording: the Chrome's clock, and the page's handle. */
 export type RecordedWindow = {
   raillineageRecorder?: RecorderClock;
-  raillineageVideo?: VideoPageHandle;
+  raillineagePage?: PageHandle;
 };

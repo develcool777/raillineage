@@ -1,9 +1,9 @@
-import type { RecordedWindow, SoundCue, VideoPageHandle, VideoPageState } from '@raillineage/core/videoPage.types';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { BrowserContext } from 'playwright-core';
 import { type Mock, vi } from 'vitest';
 import type { ChromeLauncher, ChromeSetup } from '~/node/chrome/chrome.types';
 import { drawnOnceHeld } from '~/node/chrome/chrome.utils';
+import type { PageHandle, PageState, RecordedWindow, SoundCue } from '~/node/chrome/page.types';
 
 /** A frame's picture, as the stand-in page takes it. */
 export const FRAME = Buffer.from('frame');
@@ -99,7 +99,7 @@ export const chromeWith = ({
     closes: 0,
     socketsCut: [],
   };
-  let state: VideoPageState = 'loading';
+  let state: PageState = 'loading';
   let framesLoading = 0;
   let playedMs = 0;
   let timesAsked = 0;
@@ -108,7 +108,7 @@ export const chromeWith = ({
     seen.framesWhenStarted.push(seen.frameTimes.length);
     state = 'playing';
   };
-  const handle: VideoPageHandle = {
+  const handle: PageHandle = {
     state: () => state,
     ...(!still && { start }),
     drawn: () => {
@@ -125,14 +125,14 @@ export const chromeWith = ({
         timesAsked = 0;
         onFrame();
         framesLoading += 1;
-        if (framesLoading >= mountsAfter) scope.raillineageVideo = handle;
+        if (framesLoading >= mountsAfter) scope.raillineagePage = handle;
         if (state === 'loading' && framesLoading >= readyAfter) state = 'ready';
         if (state !== 'playing') return;
         playedMs += milliseconds;
         if (playedMs >= playsFor) state = 'done';
       },
     },
-    raillineageVideo: handle,
+    raillineagePage: handle,
   };
   vi.stubGlobal('window', scope);
   const listeners = new Map<string, (payload?: unknown) => void>();
@@ -156,7 +156,7 @@ export const chromeWith = ({
       if (fails) return Promise.reject(fails);
       listeners.get('domcontentloaded')?.();
       // A new document: its app puts its handle on it as it mounts.
-      if (mountsAfter > 0) delete scope.raillineageVideo;
+      if (mountsAfter > 0) delete scope.raillineagePage;
       state = 'loading';
       framesLoading = 0;
       playedMs = 0;

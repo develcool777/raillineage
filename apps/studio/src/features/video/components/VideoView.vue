@@ -49,7 +49,6 @@
   import { cityNameOf, citySummaryOf } from '@raillineage/core/listed.utils';
   import { useTransitMap } from '@raillineage/core/map.composable';
   import MapCredits from '@raillineage/core/MapCredits.vue';
-  import type { RecordedWindow } from '@raillineage/core/videoPage.types';
   import type { City } from '@raillineage/parser/city.types';
   import { servedAddressOf } from '@raillineage/parser/served.utils';
   import type { CityVideos } from '@raillineage/parser/video.types';
@@ -66,6 +65,7 @@
   import { useVideoStore } from '~/features/video/video.store';
   import type { VideoAsked } from '~/features/video/video.types';
   import { spokenAddress } from '~/features/video/video.utils';
+  import type { RecordedWindow } from '~/node/chrome/page.types';
 
   const props = defineProps<{
     /** The city's network. */

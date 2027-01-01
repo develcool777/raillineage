@@ -10,7 +10,6 @@ import {
   openLineOf,
   openStationOf,
   railSectionOf,
-  recordedStateOf,
   walkedTo,
   withoutStations,
   withStation,
@@ -109,21 +108,6 @@ describe('ExplorerUtils', () => {
         credits: null,
       });
       expect(chromeOf({ ...desk, phone: true, mapUnavailable: true }).credits).toBeNull();
-    });
-  });
-
-  describe('recordedStateOf', () => {
-    const asked = { status: 'ready', settled: true, playing: false, playedOut: false } as const;
-
-    test('is loading until the map is ready, then ready to start', () => {
-      expect(recordedStateOf({ ...asked, status: 'loading' })).toBe('loading');
-      expect(recordedStateOf(asked)).toBe('ready');
-    });
-
-    test('plays while history does, and on until the camera has come to rest on the whole network', () => {
-      expect(recordedStateOf({ ...asked, playing: true })).toBe('playing');
-      expect(recordedStateOf({ ...asked, playedOut: true, settled: false })).toBe('playing');
-      expect(recordedStateOf({ ...asked, playedOut: true })).toBe('done');
     });
   });
 

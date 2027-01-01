@@ -31,8 +31,7 @@ and its plans, the scene the map draws at a moment among them, `facts.scene`, ea
 the map's text, `mapTextOf`; the reach's and coverage's bands, of their edges; a plan's status; counts, shares, sizes,
 decades, dates and durations; the clock both apps play the map with, `clock.utils`; the list of cities, each summed up
 from its network as an app is built (`LISTED_CITIES`, made by `citiesPlugin` in the app's build), and where the site is
-published, `SITE_URL`; the contract between a page recorded and the recorder, `videoPage.types`, as both apps keep
-a side of it, each offering its handle through `useRecordedPage`; and the Vue they share, each
+published, `SITE_URL`; and the Vue they share, each
 component importing what it uses, Nuxt UI's by their path: rolling numbers and dates, names, captions, the charts and
 the city picker; the map, made and taken down by the one composable both apps mount it with, `useTransitMap`, its
 MapLibre worker the map's own, `WORKER_URL`, so no app takes MapLibre, and its credits, `MapCredits`; and the theme,
@@ -53,8 +52,9 @@ page on YouTube under it, its chapters timed as it is set up, ready to paste, an
 through its Node side's `RecordingJobs`, `recorderPlugin` in its `vite.config.ts` carrying its requests; and its Node side, `src/node/`, run by Node as it is,
 the pages taking of it only what takes nothing of Node's: `pnpm video:record <city>` records the studio's video page
 frame by frame, in the studio's one Chrome (`src/node/chrome/`), on a clock only it moves, into an MP4 with ffmpeg, after a rehearsal that fetches every map tile the
-camera will look at into Chrome's own cache; it knows a page by its handle alone, which starts it, says
-when it is over, and says a frame is drawn, the map answering: the tiles in view, never motion, which
+camera will look at into Chrome's own cache; it knows a page by its handle alone (`PageHandle`, the contract of the
+Chrome with the pages it draws, `src/node/chrome/page.types.ts`, each page offering its own through the studio's
+`useRecordedPage`), which starts it, says when it is over, and says a frame is drawn, the map answering: the tiles in view, never motion, which
 stands still with the clock; `pnpm video:thumbnail <city> [--video <id>]`
 takes a video's thumbnail in the same Chrome, the studio's thumbnail page (`/<city>/thumbnail`) at 4K: the network
 at rest as the engine opens it (`NetworkFacts.planToOpen`, with the plan its project names built), framed whole by
