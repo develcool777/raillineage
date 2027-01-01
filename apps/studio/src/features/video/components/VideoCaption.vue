@@ -2,8 +2,8 @@
   <!-- The change playing, as the site's time card says it; rising in as it shows. -->
   <div
     v-if="shown > 0"
-    class="absolute bottom-[6vmin] left-[5vmin] flex max-w-[70vw] rounded-[2vmin] bg-black/65 px-[3vmin] py-[2.2vmin] backdrop-blur-sm"
-    :style="{ opacity: shown, transform: `translateY(${(1 - shown) * 3}vmin)` }">
+    class="absolute bottom-[6cqmin] left-[5cqmin] flex max-w-[70cqw] rounded-[2cqmin] bg-black/65 px-[3cqmin] py-[2.2cqmin] backdrop-blur-sm"
+    :style="{ opacity: shown, transform: `translateY(${(1 - shown) * 3}cqmin)` }">
     <ChangeCaption :step :planName :size />
   </div>
 </template>

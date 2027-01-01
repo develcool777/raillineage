@@ -1,7 +1,7 @@
 # Video
 
 A city's history as a video, to record (`pnpm video:record <city>`). The feature's top holds the frame
-and the script; `insights/` is the panels round the map.
+and the script; `insights/` is the panels round the map; `timeline/` the setup page's timeline.
 
 It opens where it ends: its first frame is the network as the video leaves it, the plan it plays
 built, close in at its heart, the station with the most lines to be had (the facts' `heart`, its shot's camera
@@ -70,8 +70,11 @@ a summary to read, nothing moving but the camera's drift (`END_HOLD_MS`), its ow
 
 Numbers roll on `core`'s reels, and there is one clock: a recorder replaces `performance.now` and
 `requestAnimationFrame`, and the store's frames and `CountingValues` both read them. The video is a function
-of its time, the seconds since it started (`seconds`, the page's clock's, `TICK`), read to the microsecond, so
-the same however the clock got there, a frame at a time or at once (`videoSecondsOf`): its film (`videoFilmOf`,
+of its time, where it stands (`seconds`): the time its playback was last set at, kept whole, and, playing, as
+far on as the page's clock has moved since (`TICK`), read to the microsecond, so the same however the clock got
+there, a frame at a time or at once (`videoSecondsOf`, `VideoPlayback`). Started (`START`), it is played,
+paused, stood at any time (`SEEK`), or stepped a frame of its recording at a time, frame n at n / fps (`STEP`,
+`frameAt`), and played once over, it starts again (`PLAY`). Its film (`videoFilmOf`,
 `film.utils.ts`: its script beat by beat, each a shot of the map's `Film`) gives the beat then
 (`Film.indexAt`), the map's props (`Film.propsAt`: its time among them, and the film the map draws its
 frame by), and where the history is: `core`'s clock at that time of the play's schedule (`clockOn`), or at
@@ -86,32 +89,37 @@ fixed start and end, a panel's number or an end card's, is `countOf` on its scen
 `ReelNumber`. A viewer who asks for less motion gets the date card's numbers straight away; a recording
 still rolls, as Playwright's Chrome reports no preference whatever the machine's is.
 
-Where things lie is said once. A width over the map (`INSIGHTS_COLUMN_VW`, `PLAN_END_VW`) is a constant
+Where things lie is said once, in the frame's own units, hundredths of its width (`cqw`) or of its shorter side
+(`cqmin`), never the window's (`house/frame-units`): the frame is a size container, laid out at the size it
+records at wherever it is shown, its own page, the window its size, or a box on the setup page, scaled to fit.
+A width over the map (`INSIGHTS_COLUMN_CQW`, `PLAN_END_CQW`) is a constant
 that lays the piece out and gives the map its padding; a plan's name stands under the minimap by the
-minimap's own measures (`PLAN_INTRO_TOP_VMIN`); the right-hand panels start where the date ends,
+minimap's own measures (`PLAN_INTRO_TOP_CQMIN`); the right-hand panels start where the date ends,
 as they follow it in one column; and a chart measures what its panel leaves (`VideoPanelChart`), as
 the panel mounts, long before it shows.
 
-| Where                        | What                                                                                                                                                                                              |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `video.utils.ts`             | The rules: the script (`videoScriptOf`, each beat's scene, plan and framing), its time (`videoSecondsOf`), what shows when                                                                        |
-| `film.utils.ts`              | The film: each beat a shot of the map's `Film` (`videoShotsOf`), each play as fast as fits a Short's history or a plan's words (`videoFilmOf`)                                                    |
-| `video.store.ts`             | The state: the video at its time, its film's beat, its map's props, its caption, its panels and its score                                                                                         |
-| `recorded.composable.ts`     | The effect: the handle a recorder knows the page by (`VideoPageHandle`), offered through `core`'s `useRecordedPage`; the map is `core`'s (`useTransitMap`), given the store by the frame          |
-| `components/`                | The frame, and what shows over the map: title, minimap, date, caption, the plan's name, the end cards                                                                                             |
-| `insights/insights.utils.ts` | The panels' numbers, asked of the network, and how each panel comes in                                                                                                                            |
-| `sound/sound.utils.ts`       | The score, the whole video's from its film (`scoreOf`): which sounds a scene and a change make, a melody's note on a line's instrument, when one is heard again; `sound.constants.ts` their tones |
-| `voice/voice.utils.ts`       | What the video says, over the plan and its end card: when each sentence is said, and how fast the plan plays for all of them                                                                      |
-| `insights/components/`       | The panels, a column each side; their charts are `core`'s (`@raillineage/core`'s `charts/`), as the explorer's                                                                                    |
-| `record/`                    | The setup page's (`/<city>/`): its preview framed, every setting, Record and how the recording goes                                                                                               |
+| Where                        | What                                                                                                                                                                                                                                |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `video.utils.ts`             | The rules: the script (`videoScriptOf`, each beat's scene, plan and framing), its time (`videoSecondsOf`), what shows when                                                                                                          |
+| `film.utils.ts`              | The film: each beat a shot of the map's `Film` (`videoShotsOf`), each play as fast as fits a Short's history or a plan's words (`videoFilmOf`)                                                                                      |
+| `video.store.ts`             | The state: the video at its time, its film's beat, its map's props, its caption, its panels and its score                                                                                                                           |
+| `recorded.composable.ts`     | The effect: the handle a recorder knows the page by (`VideoPageHandle`), offered through `core`'s `useRecordedPage` by the page recorded alone (`PreviewPage`); the map is `core`'s (`useTransitMap`), given the store by the frame |
+| `components/`                | The frame (`VideoView`, given what it shows by its page, `VideoAsked`), and what shows over the map: title, minimap, date, caption, the plan's name, the end cards                                                                  |
+| `insights/insights.utils.ts` | The panels' numbers, asked of the network, and how each panel comes in                                                                                                                                                              |
+| `sound/sound.utils.ts`       | The score, the whole video's from its film (`scoreOf`): which sounds a scene and a change make, a melody's note on a line's instrument, when one is heard again; `sound.constants.ts` their tones                                   |
+| `voice/voice.utils.ts`       | What the video says, over the plan and its end card: when each sentence is said, and how fast the plan plays for all of them                                                                                                        |
+| `insights/components/`       | The panels, a column each side; their charts are `core`'s (`@raillineage/core`'s `charts/`), as the explorer's                                                                                                                      |
+| `record/`                    | The setup page's (`/<city>/`): the video itself, laid out at the size it records at and scaled to fit, its timeline under it, every setting, Record and how the recording goes                                                      |
+| `timeline/`                  | The setup page's timeline (`VideoTimeline`): to the start, a frame back, play or pause, a frame on, its time and frame (`timecodeOf`), its beats along the bar where each plays (`timelineSpansOf`), and the bar, set anywhere      |
 
 Two of the studio's pages (`pnpm studio`, `src/pages/`): the video, `/<city>/preview`, which a recorder
 records and starts itself, and which, watched, plays as soon as it is ready; and its setup, `/<city>/`
-(`record/components/VideoRecordSetup.vue`), which frames it at the size it records at, scaled to fit;
+(`record/components/VideoRecordSetup.vue`), which shows the video itself, as it plays there too, laid out at the
+size it records at and scaled to fit, watched, never handled, as the camera is the film's, its timeline under it;
 its city is picked in the header (`CitySelect`, `core`'s). What a video
 shows, its plan, view and speed (`VideoAsked`), is both pages' address, read by `videoAskedOf` and
-written by `videoQueryOf` (`videoAddressOf`, `videoSetupAddressOf`), all in `video.utils.ts`: set up, the
-frame opens the video afresh. Record asks the studio's dev server to record it (`record.store.ts`), which
+written by `videoQueryOf` (`videoAddressOf`, `videoSetupAddressOf`), all in `video.utils.ts`, and given the
+frame by its page: set up otherwise, or at another size, the video opens afresh. Record asks the studio's dev server to record it (`record.store.ts`), which
 the studio's Node side's `RecordingJobs` does (`src/node/`), through its `recorderPlugin`, recording the page where the studio serves it; the page asks how it
 goes each second while it records. What it sends is the city and the query, never a plan or a view:
 those are the video's address, which only the app reads. The recorder's own rules, its sizes and

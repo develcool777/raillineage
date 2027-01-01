@@ -50,9 +50,10 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 
 ## How it records (`recorder.service.ts`, `VideoRecorder`)
 
-- **A clock only it moves.** The page runs on a clock the recorder installs: each frame it moves it on
-  by one frame's time, waits for the page to say the frame is drawn, takes the picture, and hands it to
-  ffmpeg. A slow frame makes the recording slower, never the video uneven.
+- **A clock only it moves.** The page runs on a clock the recorder installs, and frame n is the page at
+  n / fps: the first as it starts, then, each frame, it moves the clock on by one frame's time, waits for the
+  page to say the frame is drawn, takes the picture, and hands it to ffmpeg. A slow frame makes the recording
+  slower, never the video uneven.
 - **A page by its handle alone.** It knows the page only by `VideoPageHandle` (core's `videoPage.types.ts`, as
   both apps keep a side of it, each offering its handle through core's `useRecordedPage`): it
   starts the page, says when it is over, and says when a frame is drawn: the map answering for the
@@ -82,8 +83,8 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
   A-weighted), from a time on its clock. The recorder plays each at the gain that makes it so, from its
   partials as the ear hears each (`gainOf`, `aWeightOf`): a low note played louder than a high one asked
   alike, as the ear hears it quieter. The recorder makes them into one soundtrack (`soundtrack.utils.ts`): each tone
-  synthesised, summed and softly limited, the whole a frame earlier than the page's times, as the
-  clock moves a frame before the first is taken. ffmpeg then lays it beside the picture, which it copies
+  synthesised, summed and softly limited, each at its time on the page's clock, as the frames are, the first
+  the page as it starts. ffmpeg then lays it beside the picture, which it copies
   as it is, with music under it if `--music` names a track: looped for as long as the video, faded in
   and out (`muxArgsOf`), at the level the page asks for (`MusicCue`, a share of the track's own, from a
   time until the next, reached over `MUSIC_RAMP_MS`, `musicOf`), or `MUSIC_GAIN` throughout for a page

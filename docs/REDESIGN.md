@@ -660,7 +660,23 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     from the film, each cue at its exact time (`scoreOf`), where each frame's sounds were heard as the clock passed
     them and each station as the map said it appeared. The map's `closeUp` command, its `stepProgress` event and
     `PlaySeen` go, and so do the video's beats moved on by events (`ADVANCE`, `sceneEnded`, `sceneClockOf`,
-    `playedSoundsOf`). **Done.**
+    `playedSoundsOf`). **Done.** Its timeline on the setup page: the video plays on the setup page itself, laid out
+    at the size it records at and scaled to fit, where an iframe framed its preview page and only reloaded it ("Play
+    again"), one store under the video and its timeline; its frame is laid out in its own size, in container units
+    (`cqw`, `cqmin`, the frame a size container), where the window's (`vw`, `vmin`) made it the window's size alone,
+    and it is given what it shows by its page (`VideoAsked`: the preview's address, the setup's settings), where it
+    read the address itself; the video stands where its playback was last set (`VideoPlayback`: the time, kept
+    whole, and whether it plays on, since when on the page's clock), where it was the seconds since it started, the
+    clock's part alone read to the microsecond (`videoSecondsOf`), so a beat's start, asked for, stands in that beat,
+    and its end over; it is played, paused, stood at any time (`SEEK`), stepped a frame of its recording at a time,
+    frame n at n / fps (`STEP`, `frameAt`), and played again from its start once over (`PLAY`); under it its
+    timeline (`VideoTimeline`): to the start, a frame back, play or pause, a frame on, its time and frame, its beats
+    along the bar where each plays (`timelineSpansOf`), one picked standing it at its start, a short one's name
+    whole in its tip, and the bar, set anywhere; watched, never handled, as its camera is its film's. The page a
+    recorder records alone offers it its handle (`useRecordedVideo`, the preview's, where the frame offered it), and
+    the recorder takes frame n of the page at n / fps, the first as it starts, where it took the first a frame in,
+    so the soundtrack is timed as the page is, where it was shifted a frame earlier; lint: no window units in the
+    video's frame nor in `core` (`house/frame-units`). **Done.**
 26. The composition: tracks and clips from a video's project; the scene names' branches go.
 27. The videos' projects: narration, closing and pronunciations leave the networks for `data/videos/<city>/`, with the
     thumbnail's words and the YouTube title, description and chapters.

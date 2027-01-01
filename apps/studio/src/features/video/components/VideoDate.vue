@@ -1,10 +1,10 @@
 <template>
   <!-- The date the history is at, its year counting, or how far a plan has got, each on one line, and the network's size then, under it; each number counting to where the history is, and a soft dark behind them, so what the map draws never runs through them. -->
   <div v-if="shown > 0" class="relative isolate flex flex-col items-end" :style="{ opacity: shown }">
-    <div class="absolute inset-[-5vmin] -z-10 bg-[radial-gradient(closest-side,#0b0d10e6_50%,transparent)]" />
-    <p v-if="plan" class="text-[7vmin] leading-none font-extrabold tracking-tight">{{ planStatusSaid(plan.status) }}</p>
-    <p v-else class="text-[7vmin] leading-none font-extrabold tracking-tight"><CountingDate :value="time.time" /></p>
-    <p class="mt-[1vmin] text-[2.8vmin] font-medium text-white/75" :style="{ opacity: totals }">
+    <div class="absolute inset-[-5cqmin] -z-10 bg-[radial-gradient(closest-side,#0b0d10e6_50%,transparent)]" />
+    <p v-if="plan" class="text-[7cqmin] leading-none font-extrabold tracking-tight">{{ planStatusSaid(plan.status) }}</p>
+    <p v-else class="text-[7cqmin] leading-none font-extrabold tracking-tight"><CountingDate :value="time.time" /></p>
+    <p class="mt-[1cqmin] text-[2.8cqmin] font-medium text-white/75" :style="{ opacity: totals }">
       <CountingNumber :value="time.stats.stations" /> {{ pluralOf(time.stats.stations, 'station') }} · <CountingNumber :value="time.stats.km" /> km
     </p>
   </div>

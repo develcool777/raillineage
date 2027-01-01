@@ -5,8 +5,8 @@ import type { PlanStatus } from '@raillineage/parser/network.types';
 import { asCity, planId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
-import { INSIGHTS_COLUMN_VW } from '~/features/video/insights/insights.constants';
-import { END_HOLD_MS, FADE_MS, WHOLE_FIT_MS, PLAN_END_VW, PLAN_INTRO_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED } from '~/features/video/video.constants';
+import { INSIGHTS_COLUMN_CQW } from '~/features/video/insights/insights.constants';
+import { END_HOLD_MS, FADE_MS, WHOLE_FIT_MS, PLAN_END_CQW, PLAN_INTRO_MS, SCENE_MS, VIDEO_PLAN_PACE, VIDEO_SPEED } from '~/features/video/video.constants';
 import {
   historySpan,
   pageStateOf,
@@ -22,6 +22,8 @@ import {
   videoQueryOf,
   videoScriptOf,
   videoSecondsOf,
+  frameAt,
+  frameSecondsOf,
   videoSetupAddressOf,
 } from '~/features/video/video.utils';
 import { narrationOf, spokenSpanOf } from '~/features/video/voice/voice.utils';
@@ -95,18 +97,53 @@ describe('VideoUtils', () => {
   });
 
   describe('videoSecondsOf', () => {
+    /** Long enough for every time the cases read. */
+    const LENGTH = 60;
+
     test("reads a time the same however the page's clock got there: frames added one at a time, as a recorder moves it, or at once", () => {
       // Started after some frames, as a recording is: its clock a sum of them.
       let clock = 0;
       for (let frame = 0; frame < 74; frame++) clock += 1000 / 30;
-      const startedAt = clock;
+      const started = { since: clock, seconds: 0, playing: true };
       for (let frame = 0; frame < 180; frame++) clock += 1000 / 30;
-      expect(clock - startedAt).not.toBe(6000);
-      expect([videoSecondsOf(clock, startedAt), videoSecondsOf(startedAt + 6000, startedAt)]).toEqual([6, 6]);
+      expect(clock - started.since).not.toBe(6000);
+      expect([videoSecondsOf(clock, started, LENGTH), videoSecondsOf(started.since + 6000, started, LENGTH)]).toEqual([6, 6]);
     });
 
-    test('is none before the video starts, nor before its start, and seconds since it after', () => {
-      expect([videoSecondsOf(5000, null), videoSecondsOf(900, 1000), videoSecondsOf(1500.25, 1000)]).toEqual([0, 0, 0.50025]);
+    test('is none before the video is started, and, playing, where it stood then and as far on as the clock has moved, to the microsecond', () => {
+      const playing = { since: 1000, seconds: 2.5, playing: true };
+      expect([videoSecondsOf(5000, null, LENGTH), videoSecondsOf(1500.25, playing, LENGTH), videoSecondsOf(1000.0004, playing, LENGTH)]).toEqual([
+        0, 3.00025, 2.5,
+      ]);
+    });
+
+    test("stands at the time it was set at as it was set, however fine, a beat's start or the end: the clock alone read to the microsecond", () => {
+      // A length past the microsecond, as a film's is.
+      const end = LENGTH / 11;
+      const still = { since: 1000, seconds: 1 / 3, playing: false };
+      expect([videoSecondsOf(90_000, still, LENGTH), videoSecondsOf(1250.0004, { ...still, playing: true }, LENGTH)]).toEqual([1 / 3, 1 / 3 + 0.25]);
+      expect([videoSecondsOf(1000, { ...still, seconds: end }, end), videoSecondsOf(90_000, { ...still, seconds: 0, playing: true }, end)]).toEqual([end, end]);
+    });
+
+    test('stands where it stood, stood still, however the clock moves; and, playing, stops at its end', () => {
+      const still = { since: 1000, seconds: 2.5, playing: false };
+      expect([videoSecondsOf(1000, still, LENGTH), videoSecondsOf(90_000, still, LENGTH)]).toEqual([2.5, 2.5]);
+      expect(videoSecondsOf(90_000, { ...still, playing: true }, LENGTH)).toBe(LENGTH);
+    });
+  });
+
+  describe('frameAt', () => {
+    test('is frame n at n / fps, the first at the start, as the recorder takes them', () => {
+      expect([0, 1 / 60, 0.5, 0.51, 2].map(seconds => frameAt(seconds, 60))).toEqual([0, 1, 30, 30, 120]);
+      expect([0.7, 0.71, 74 / 30].map(seconds => frameAt(seconds, 30))).toEqual([21, 21, 74]);
+    });
+
+    test("takes a frame's time read to the microsecond, a hair either side of it, for that frame", () => {
+      const read = (seconds: number) => Math.round(seconds * 1_000_000) / 1_000_000;
+      const frames = Array.from({ length: 600 }, (_, frame) => frame);
+      expect(frames.map(frame => frameAt(read(frameSecondsOf(frame, 60)), 60))).toEqual(frames);
+      expect(frames.map(frame => frameAt(read(frameSecondsOf(frame, 60)) - 1e-6, 60))).toEqual(frames);
+      expect(frames.map(frame => frameAt(read(frameSecondsOf(frame, 60) - 1 / 120), 60))).toEqual(frames.map(frame => Math.max(0, frame - 1)));
     });
   });
 
@@ -186,11 +223,11 @@ describe('VideoUtils', () => {
       { width: 1920, height: 1080 },
       { width: 1080, height: 1920 },
     ])('keeps the network off the panels and the plan card as they are laid out, at $width by $height', size => {
-      // Each stands in from the frame's edge: the panels by 2.5vmin, the plan's card by 5.
+      // Each stands in from the frame's edge: the panels by 2.5cqmin, the plan's card by 5.
       const edge = Math.min(size.width, size.height) / 100;
-      expect(videoPaddingOf(size, 'insights').left).toBeGreaterThan((size.width * INSIGHTS_COLUMN_VW) / 100 + 2.5 * edge);
-      expect(videoPaddingOf(size, 'insights').right).toBeGreaterThan((size.width * INSIGHTS_COLUMN_VW) / 100 + 2.5 * edge);
-      expect(videoPaddingOf(size, 'finale').left).toBeGreaterThan((size.width * PLAN_END_VW) / 100 + 5 * edge);
+      expect(videoPaddingOf(size, 'insights').left).toBeGreaterThan((size.width * INSIGHTS_COLUMN_CQW) / 100 + 2.5 * edge);
+      expect(videoPaddingOf(size, 'insights').right).toBeGreaterThan((size.width * INSIGHTS_COLUMN_CQW) / 100 + 2.5 * edge);
+      expect(videoPaddingOf(size, 'finale').left).toBeGreaterThan((size.width * PLAN_END_CQW) / 100 + 5 * edge);
     });
   });
 

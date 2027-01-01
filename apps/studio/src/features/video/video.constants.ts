@@ -1,7 +1,7 @@
 import { mapTextOf } from '@raillineage/core/mapText.utils';
 import type { NameLead } from '@raillineage/core/names.types';
 import type { MapText } from '@raillineage/map/transitMap.types';
-import { INSIGHTS_CLEAR_VW } from '~/features/video/insights/insights.constants';
+import { INSIGHTS_CLEAR_CQW } from '~/features/video/insights/insights.constants';
 import type { VideoCut, VideoFraming, VideoPadding, VideoScene } from '~/features/video/video.types';
 
 /**
@@ -74,20 +74,20 @@ export const OUTRO_DIM = 0.55;
 /** How long anything takes to fade in or out, ms. */
 export const FADE_MS = 600;
 
-/** How far the minimap stands from the top of the frame, in `vmin`. */
-export const MINIMAP_TOP_VMIN = 4;
+/** How far the minimap stands from the top of the frame, in `cqmin`, hundredths of the frame's shorter side. */
+export const MINIMAP_TOP_CQMIN = 4;
 
-/** How tall the minimap is, in `vmin`. */
-export const MINIMAP_HEIGHT_VMIN = 22;
+/** How tall the minimap is, in `cqmin`. */
+export const MINIMAP_HEIGHT_CQMIN = 22;
 
-/** How far a plan's name stands from the top of the frame, in `vmin`: under the minimap, clear of it. */
-export const PLAN_INTRO_TOP_VMIN = MINIMAP_TOP_VMIN + MINIMAP_HEIGHT_VMIN + 2;
+/** How far a plan's name stands from the top of the frame, in `cqmin`: under the minimap, clear of it. */
+export const PLAN_INTRO_TOP_CQMIN = MINIMAP_TOP_CQMIN + MINIMAP_HEIGHT_CQMIN + 2;
 
-/** How wide a plan's end card is, in `vw`: as it is laid out, and what the map keeps clear of. */
-export const PLAN_END_VW = 30;
+/** How wide a plan's end card is, in `cqw`, hundredths of the frame's width: as it is laid out, and what the map keeps clear of. */
+export const PLAN_END_CQW = 30;
 
-/** How far the network keeps from the edge beside a plan's end card, in `vw`: the card, the margin it stands at and some room. */
-const PLAN_END_CLEAR_VW = PLAN_END_VW + 7;
+/** How far the network keeps from the edge beside a plan's end card, in `cqw`: the card, the margin it stands at and some room. */
+const PLAN_END_CLEAR_CQW = PLAN_END_CQW + 7;
 
 /** Room kept clear at the map's edges as the video opens: nothing over the map but the title, over its middle. */
 const OPENING_PADDING_SHARES = { top: 0.06, bottom: 0.06, left: 0.06, right: 0.06 };
@@ -107,11 +107,11 @@ export const VIDEO_PADDING_SHARES: Record<VideoFraming, VideoPadding> = {
   closeUp: OPENING_PADDING_SHARES,
   playing: OPEN_MAP_PADDING_SHARES,
   whole: OPEN_MAP_PADDING_SHARES,
-  insights: { top: 0.08, bottom: 0.22, left: INSIGHTS_CLEAR_VW / 100, right: INSIGHTS_CLEAR_VW / 100 },
-  finale: { top: 0.06, bottom: 0.06, left: PLAN_END_CLEAR_VW / 100, right: 0.05 },
+  insights: { top: 0.08, bottom: 0.22, left: INSIGHTS_CLEAR_CQW / 100, right: INSIGHTS_CLEAR_CQW / 100 },
+  finale: { top: 0.06, bottom: 0.06, left: PLAN_END_CLEAR_CQW / 100, right: 0.05 },
   // A tall frame: the year at the top right, the end card along the foot.
   timelapse: { top: 0.14, bottom: 0.14, left: 0.06, right: 0.06 },
 };
 
-/** How far the end card keeps from each side, in `vw`: clear of the panels beside it, or, in a Short, which has none, of the edge. */
-export const END_CLEAR_VW: Record<VideoCut, number> = { full: INSIGHTS_CLEAR_VW, short: 6 };
+/** How far the end card keeps from each side, in `cqw`: clear of the panels beside it, or, in a Short, which has none, of the edge. */
+export const END_CLEAR_CQW: Record<VideoCut, number> = { full: INSIGHTS_CLEAR_CQW, short: 6 };

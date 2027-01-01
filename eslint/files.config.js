@@ -128,6 +128,15 @@ export const filesConfig = [
     plugins: { house },
     rules: { 'house/measures-by-core': 'error' },
   },
+  // What a video shows is laid out in its frame, its own size, wherever it is shown (`house/frame-units`): the
+  // studio's frame and what lies over it, and core's components, which both apps show in theirs. The setup
+  // page's own parts, round the frame, are laid out in the window.
+  {
+    files: ['apps/studio/src/features/video/**/*.{ts,vue}', 'packages/core/src/**/*.{ts,vue}'],
+    ignores: ['apps/studio/src/features/video/record/**', 'apps/studio/src/features/video/timeline/**'],
+    plugins: { house },
+    rules: { 'house/frame-units': 'error' },
+  },
   // Tool configs export what their tool expects.
   {
     files: TOOL_CONFIGS,

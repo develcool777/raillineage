@@ -11,7 +11,7 @@
           <h1 class="text-highlighted text-2xl font-bold">Record a video of {{ cityName }}</h1>
           <p class="text-muted text-sm">Set it up beside its preview, then record it into apps/studio/videos/.</p>
         </div>
-        <VideoRecordSetup :city="props.city" :plans :planOnly="entry.planOnly" />
+        <VideoRecordSetup :city="props.city" :network="network.network" :plans :planOnly="entry.planOnly" />
       </UContainer>
     </UMain>
   </div>

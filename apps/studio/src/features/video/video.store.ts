@@ -7,6 +7,7 @@ import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { TransitMap } from '@raillineage/map/transitMap.service';
 import type { Credit, TransitMapOptions, ViewMode } from '@raillineage/map/transitMap.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
+import { clamp } from '@raillineage/utils/number.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { ofetch } from 'ofetch';
 import { defineStore } from 'pinia';
@@ -16,16 +17,28 @@ import { videoFilmOf } from '~/features/video/film.utils';
 import { insightsMotionOf, planFiguresOf, planGainOf, videoInsightsOf } from '~/features/video/insights/insights.utils';
 import { emptyScore, scoreOf } from '~/features/video/sound/sound.utils';
 import { VIDEO_MAP_TEXT, VIDEO_NAME_LEAD, VIDEO_SPEED } from '~/features/video/video.constants';
-import type { VideoBeat, VideoOpening, VideoSize } from '~/features/video/video.types';
-import { historySpan, pageStateOf, sceneMsOf, videoCutOf, videoLayersOf, videoPlanOf, videoScriptOf, videoSecondsOf } from '~/features/video/video.utils';
+import type { VideoBeat, VideoOpening, VideoPlayback, VideoSize } from '~/features/video/video.types';
+import {
+  frameAt,
+  frameSecondsOf,
+  historySpan,
+  pageStateOf,
+  sceneMsOf,
+  videoCutOf,
+  videoLayersOf,
+  videoPlanOf,
+  videoScriptOf,
+  videoSecondsOf,
+} from '~/features/video/video.utils';
 import { VOICE_ROUTE } from '~/features/video/voice/voice.constants';
 import { narrationOf } from '~/features/video/voice/voice.utils';
 import { markedOf } from '~/node/voice/marks.utils';
 
 /**
  * A video's state: the city's network and how it is seen, the script it follows, the city's outline, the
- * words it says, and the page's clock, read each frame. All it shows is a function of its time, seconds
- * since it started: its film (`videoFilmOf`), every shot of the script planned whole as it is opened, says
+ * words it says, the page's clock, read each frame, and how the video plays on it, started, paused or stood
+ * at a time. All it shows is a function of its time, seconds into it: its film (`videoFilmOf`), every shot
+ * of the script planned whole as it is opened, says
  * what the map shows then (`Film.propsAt`), the beat and how long it has shown, the change captioned and
  * the network's date and size there (`clock.utils`); what shows over the map (`layers`, `insights`) is
  * worked out from them by the rules in `video.utils.ts` and `insights/insights.utils.ts`, and its sounds,
@@ -66,8 +79,8 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const map = shallowRef<TransitMap | null>(null);
   /** The map is ready, and with it the video, to start. */
   const mapReady = ref(false);
-  /** When the video was started, on the page's clock, which its time counts from; `null` until it is. */
-  const startedAt = ref<number | null>(null);
+  /** How the video plays on the page's clock, which its time is read from (`videoSecondsOf`); `null` until started. */
+  const playback = shallowRef<VideoPlayback | null>(null);
 
   // ---- Getters
   /** The whole video, or a Short, as its frame is wide or tall. */
@@ -99,12 +112,16 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     const asked = { viewMode: viewMode.value, size: size.value, speed: speed.value };
     return markRaw(videoFilmOf(script.value, networks, asked, { narration: narration.value, closing: closing.value }));
   });
-  /** The video's time, seconds since it started (`videoSecondsOf`): none before. */
-  const seconds = computed(() => videoSecondsOf(now.value, startedAt.value));
+  /** How long the video lasts, seconds: none until it is opened. */
+  const length = computed(() => film.value?.length ?? 0);
+  /** The video's time, seconds into it (`videoSecondsOf`): none before it is started. */
+  const seconds = computed(() => videoSecondsOf(now.value, playback.value, length.value));
+  /** Whether it plays on: started, not stood still, and not over. */
+  const playing = computed(() => playback.value?.playing === true && seconds.value < length.value);
   /** The beat the video is at, by its place in the script: ready until started; -1 while its map loads. */
   const beatIndex = computed(() => {
     if (!film.value || !mapReady.value) return -1;
-    return startedAt.value === null ? 0 : film.value.indexAt(seconds.value);
+    return playback.value === null ? 0 : film.value.indexAt(seconds.value);
   });
   /** The beat the video is at; `null` while its map loads. */
   const beat = computed(() => script.value[beatIndex.value] ?? null);
@@ -206,7 +223,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     credits.value = [];
     map.value = null;
     mapReady.value = false;
-    startedAt.value = null;
+    playback.value = null;
   };
   /**
    * Fetches the city's outline, which coverage is measured within; one that comes once another city
@@ -280,10 +297,41 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     credits.value = map.value.credits;
     mapReady.value = true;
   };
-  /** Starts the video, once ready: its time counts from now. */
+  /** Starts the video, once ready: from its start, playing on from now. */
   const START = () => {
     if (scene.value !== 'ready') return;
-    startedAt.value = now.value;
+    playback.value = { since: now.value, seconds: 0, playing: true };
+  };
+  /** Plays the video on from where it stands, once started: from its start again once it is over. */
+  const PLAY = () => {
+    if (!playback.value) return;
+    playback.value = { since: now.value, seconds: seconds.value < length.value ? seconds.value : 0, playing: true };
+  };
+  /** Stands the video still where it is, once started. */
+  const PAUSE = () => {
+    if (!playback.value) return;
+    playback.value = { since: now.value, seconds: seconds.value, playing: false };
+  };
+  /**
+   * Stands the video at a time, once started, playing on from there if it plays.
+   *
+   * @param to - Seconds into it; held to its length.
+   */
+  const SEEK = (to: number) => {
+    if (!playback.value) return;
+    playback.value = { since: now.value, seconds: clamp(to, 0, length.value), playing: playing.value };
+  };
+  /**
+   * Stands the video still on another frame of its recording, once started: some frames on from the one it
+   * shows, or back, held to its first and its last (`frameAt`).
+   *
+   * @param frames - How many frames on; back, for fewer than none.
+   * @param fps - The recording's frames a second.
+   */
+  const STEP = (frames: number, fps: number) => {
+    if (!playback.value) return;
+    const frame = clamp(frameAt(seconds.value, fps) + frames, 0, frameAt(length.value, fps));
+    playback.value = { since: now.value, seconds: frameSecondsOf(frame, fps), playing: false };
   };
   /**
    * A frame: the page's clock moved on, and with it the video's time.
@@ -312,7 +360,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     credits,
     map,
     mapReady,
-    startedAt,
+    playback,
     // Getters
     cut,
     played,
@@ -322,7 +370,9 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     narration,
     closing,
     film,
+    length,
     seconds,
+    playing,
     beatIndex,
     beat,
     scene,
@@ -354,6 +404,10 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     DETACH,
     MAP_READY,
     START,
+    PLAY,
+    PAUSE,
+    SEEK,
+    STEP,
     TICK,
   };
 });

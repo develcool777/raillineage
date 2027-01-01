@@ -33,6 +33,20 @@ export type VideoFraming = 'closeUp' | 'opening' | 'playing' | 'whole' | 'insigh
  */
 export type VideoBeat = { scene: VideoScene; plan: PlanInfo | null; framing: VideoFraming; pace: number };
 
+/**
+ * How a video plays on the page's clock, once started: where it stood at a moment of the clock, and whether
+ * it plays on from there or stands still. Started, played, paused or stood at a time, it is set afresh
+ * (`videoSecondsOf` reads its time from it).
+ */
+export type VideoPlayback = {
+  /** The page's clock then, ms. */
+  since: number;
+  /** Where the video stood then, seconds into it. */
+  seconds: number;
+  /** Whether it plays on from there. */
+  playing: boolean;
+};
+
 /** The video's size, pixels: what the camera keeps room in. */
 export type VideoSize = { width: number; height: number };
 
