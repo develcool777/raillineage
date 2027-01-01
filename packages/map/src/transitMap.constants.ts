@@ -1,13 +1,8 @@
-import type { MapProps, MapView, Padding } from './transitMap.types';
+import { NO_COVER } from './planning/camera.constants';
+import type { MapProps, Padding } from './transitMap.types';
 
 /** Room kept clear around the map's edges when no padding is given. */
 const DEFAULT_PADDING: Padding = { top: 140, bottom: 120, left: 60, right: 60 };
-
-/** No panel over the map's edges. */
-export const NO_COVER: Padding = { top: 0, bottom: 0, left: 0, right: 0 };
-
-/** Where a map opens given nothing to frame: MapLibre's own opening, the whole world. */
-export const WORLD_VIEW: MapView = { center: [0, 0], zoom: 0 };
 
 /**
  * How a map is set unless told otherwise: dark, flat, named, every line alike, nothing selected or
@@ -31,13 +26,8 @@ export const DEFAULT_MAP_PROPS: Omit<MapProps, 'facts' | 'text' | 'time'> = {
   boundary: null,
   selectedStation: null,
   overlay: null,
+  film: null,
 };
-
-/** Room kept clear at the map's sides when it first opens, pixels. */
-export const OPENING_SIDE_PADDING = 40;
-
-/** The closest the map opens on a whole network: a short line keeps some city around it. */
-export const OPENING_MAX_ZOOM = 12.5;
 
 /** Labels of a step's new stations fade over the last part of its hold. */
 export const NEW_LABEL_FADE_FRACTION = 0.3;

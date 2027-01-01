@@ -308,6 +308,18 @@ describe('CameraPlan', () => {
     expect([plan.following, plan.poseAt(drawn + 1)]).toEqual([true, CAMERA]);
   });
 
+  test('keeps each take from its time on, so a play planned ahead has the camera at any time of it: before a later take, the earlier one; one from an earlier time plans again from then', () => {
+    const { facts, step, plan } = changeAfter('1905-01-01');
+    expect(step.start).toBeGreaterThan(2);
+    plan.hold(1, CAMERA, setupOf());
+    const leadIn = plan.shoot(step, step.start, CAMERA, setupOf());
+    expect([plan.poseAt(0.5), plan.poseAt(step.start - 0.5), plan.poseAt(step.start + leadIn)]).toEqual([null, CAMERA, framingPose(facts, step)]);
+    // Held again from before the change: what was planned from then on goes, what came before stays.
+    const closer = { ...CAMERA, zoom: 11 };
+    plan.hold(step.start - 1, closer, setupOf());
+    expect([plan.poseAt(1.5), plan.poseAt(step.start - 0.5), plan.poseAt(step.start + leadIn)]).toEqual([CAMERA, closer, closer]);
+  });
+
   test('lets the camera go: nowhere until a change moves it again, from where it is then', () => {
     const { facts, step, plan } = changeAfter('1905-01-01');
     plan.shoot(step, step.start, CAMERA, setupOf());

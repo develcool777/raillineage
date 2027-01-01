@@ -3,7 +3,7 @@ import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { CoverageCells, CoverageDistance, Playhead, ReachInfo, RouteInfo, Theme } from '@raillineage/engine/facts.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { CameraDirector } from '../playback/camera.service';
-import type { MapText, OverlayResult } from '../transitMap.types';
+import type { FilmTime, MapText, OverlayResult } from '../transitMap.types';
 import type { CoverageLayer } from './coverage.service';
 import type { ReachLayer } from './reach.service';
 import type { RouteLayer } from './route.service';
@@ -22,6 +22,8 @@ export type OverlayParts = {
   theme: () => Theme;
   /** The words it draws, the app's: a station's names as a label shows them. */
   text: () => MapText;
+  /** The film the map draws, at its time; `null` for none. */
+  filmed: () => FilmTime | null;
   /** Says what the overlay came to. */
   report: (result: OverlayResult | null) => void;
 };

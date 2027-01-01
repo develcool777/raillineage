@@ -39,7 +39,7 @@ export const asScheduled: StepPlanner = step => step.leadIn;
  */
 export const playbackOf = (city: City, { plan, hidden, view = '2d', planner = asScheduled }: PlaybackOptions = {}): Playback => {
   const facts = NetworkFacts.create(city, { ...(plan && { plan }), ...(hidden && { hidden }), today: Date.UTC(2026, 0, 1) });
-  return { facts, position: new PlayPosition(facts, planner, { time: facts.playheads.today(), viewMode: view }), view };
+  return { facts, position: new PlayPosition(facts, planner, { time: facts.playheads.today(), viewMode: view }, null), view };
 };
 
 /**
@@ -49,7 +49,7 @@ export const playbackOf = (city: City, { plan, hidden, view = '2d', planner = as
  * @param time - A playhead, or seconds at 1× into the play.
  */
 export const standAt = (playback: Playback, time: PlayTime): void => {
-  playback.position.stand({ time, viewMode: playback.view });
+  playback.position.stand({ time, viewMode: playback.view }, null);
 };
 
 /**

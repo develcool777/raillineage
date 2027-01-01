@@ -1,7 +1,7 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { asCity, planId } from '@raillineage/parser/testing/ids';
-import { toTimestamp, YEAR_MS } from '@raillineage/utils/date.utils';
+import { toTimestamp, YEAR_MS, yearOf } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
 import { CAMERA_PRE_SECONDS } from '../../../src/planning/schedule.constants';
@@ -80,6 +80,29 @@ describe('Schedule', () => {
       return (run === count ? schedule.length : schedule.timeOf(playheads.before(run))) - from;
     });
     expect(runs).toEqual(dates.slice(1).map((date, run) => expect.closeTo(clockSeconds((date - required(dates[run], 'the date before')) / YEAR_MS), 9)));
+  });
+
+  test('turns the clock to each new year in its runs, once each, after a time: the clock a year on from just before', () => {
+    const facts = asBuilt();
+    const schedule = new Schedule(facts, '2d', asScheduled);
+    const turns = schedule.yearTurns(0);
+    const yearAt = (time: number) => yearOf(schedule.pointAt(time).clock);
+    const first = yearOf(facts.range.start);
+    expect(turns.map(time => yearAt(time + 1e-6))).toEqual(Array.from({ length: yearOf(facts.range.end) - first }, (_, place) => first + 1 + place));
+    for (const time of turns) expect(yearAt(time - 1e-6)).toBe(yearAt(time + 1e-6) - 1);
+    expect(schedule.yearTurns(required(turns[10], 'an eleventh year'))).toEqual(turns.slice(11));
+  });
+
+  test("gives a change's times: as its step starts, its lead-in first, as it starts to draw, as it holds, and as it ends", () => {
+    const schedule = new Schedule(asBuilt(), '2d', asScheduled);
+    const { start, drawStart, holdStart, end } = schedule.timesOf(1);
+    const phaseAt = (time: number) => schedule.pointAt(time).step;
+    expect([phaseAt(start + 1e-6), phaseAt(drawStart + 1e-6), phaseAt(holdStart + 1e-6)]).toMatchObject([
+      { index: 1, phase: 'pre' },
+      { index: 1, phase: 'draw' },
+      { index: 1, phase: 'hold' },
+    ]);
+    expect([phaseAt(start - 1e-6)?.index, phaseAt(end + 1e-6)?.index]).not.toContain(1);
   });
 
   test('is where a playhead is: the clock on its date to the millisecond, or a change as far through its drawing', () => {

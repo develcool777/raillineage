@@ -8,7 +8,7 @@ import { lineFeature, pointFeature } from '../layers/snapshot.utils';
 import { offsetFor } from '../layers/style.utils';
 import type { StretchTrack } from '../planning/camera.types';
 import { easeInOut } from '../planning/easing.utils';
-import { frontKmAt, frontSecondsAt } from '../planning/growth.utils';
+import { broughtOn, frontKmAt, frontSecondsAt } from '../planning/growth.utils';
 import { withTrack } from '../planning/ride.utils';
 import type { Phase, StepTiming } from '../planning/schedule.types';
 import { PAUSE_MARKS_FADE, STEPPING_BASE, UNTOUCHED_BASE } from './animation.constants';
@@ -180,7 +180,7 @@ export class StepAnimation {
       if (reached.km > frontKm + 1e-9) break;
       const since = this.sinceAt(frame, this.reachedAtOf(reached.station));
       for (const line of reached.lines) this.reach(frame, drawing, reached.station, line, since);
-      if (reached.stop && drawing.reached.has(reached.station)) drawing.highlighted.add(reached.station);
+      if (broughtOn(reached)) drawing.highlighted.add(reached.station);
     }
     this.linkTransfers(stretch, frame, drawing);
   }

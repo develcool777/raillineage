@@ -1,21 +1,12 @@
-import type { PlayClock } from '@raillineage/core/clock.types';
-import { clockAt } from '@raillineage/core/clock.utils';
 import { fadedIn } from '@raillineage/core/motion.utils';
 import type { VideoPageState } from '@raillineage/core/videoPage.types';
-import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
-import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { HistorySpan, PlanInfo } from '@raillineage/engine/facts.types';
-import type { MapProps, PlaySeen, ViewMode } from '@raillineage/map/transitMap.types';
-import { playSecondsOf } from '@raillineage/map/transitMap.utils';
 import { yearOf } from '@raillineage/utils/date.utils';
 import {
   END_HOLD_MS,
   FADE_MS,
-  FINALE_RISE_MS,
   PLAN_INTRO_MS,
   SCENE_MS,
-  SHORT_HISTORY_SECONDS,
-  VIDEO_MAP_TEXT,
   VIDEO_PADDING_SHARES,
   VIDEO_PLAN_PACE,
   VIDEO_SPEED,
@@ -28,9 +19,7 @@ import type {
   VideoCut,
   VideoFraming,
   VideoLayers,
-  VideoMapInput,
   VideoMoment,
-  VideoOpening,
   VideoPadding,
   VideoScene,
   VideoSize,
@@ -80,89 +69,21 @@ export const videoScriptOf = (plan: PlanInfo | null, cut: VideoCut): VideoBeat[]
 export const videoCutOf = (size: VideoSize): VideoCut => (size.height > size.width ? 'short' : 'full');
 
 /**
- * How the map is seen in a beat, and how its camera follows what plays: as asked close in at the
- * network's heart and following what plays, flat for anything else, the whole network in view; the
- * camera going to every change, but in a timelapse, which holds the whole network as it plays; never
- * standing still, drifting round what it looks at while nothing else moves it; framing clear of what
- * lies over the map (`videoPaddingOf`).
+ * A video's time, seconds since it started, to the microsecond: the page's clock is a sum of its frames'
+ * times, which reads a hair either side of a shot's end by how they were added, so a time is read the same
+ * however the clock got there, a frame at a time as a recorder moves it, or at once.
  *
- * @param framing - How the beat frames the map.
- * @param asked - How the video was asked to be seen.
- * @param size - The video's size.
- * @returns The view, the camera, its drift and the room it keeps.
+ * @param now - The page's clock, ms.
+ * @param startedAt - When the video started on it, ms; `null` before it did.
+ * @returns Seconds: none before it started, nor before its start.
  */
-const framedSeenOf = (framing: VideoFraming, asked: ViewMode, size: VideoSize): Pick<MapProps, 'viewMode' | 'camera' | 'drift' | 'padding'> => ({
-  viewMode: framing === 'playing' || framing === 'closeUp' ? asked : '2d',
-  camera: framing === 'timelapse' ? 'free' : 'follow',
-  drift: true,
-  padding: videoPaddingOf(size, framing),
-});
+export const videoSecondsOf = (now: number, startedAt: number | null): number =>
+  startedAt === null ? 0 : Math.max(0, Math.round((now - startedAt) * 1000) / 1_000_000);
 
 /**
- * How the map sees a beat's play, for how long it lasts (`playSecondsOf`): as the beat frames it
- * (`framedSeenOf`), from where the beat before it left the camera, framing the whole network that beat
- * showed, with the video's plan laid on it or as built, as it framed it.
- *
- * @param script - The video's beats.
- * @param place - The beat's place among them.
- * @param networks - The network as built, and with the video's plan laid on it: `built` and `planned`, each `null` until made.
- * @param asked - How the video was asked to be seen, and its size.
- * @returns How the play is seen; `null` for the first beat, a place outside the script, or a network not made.
- */
-export const playSeenOf = (
-  script: readonly VideoBeat[],
-  place: number,
-  networks: { built: NetworkFacts | null; planned: NetworkFacts | null },
-  asked: Pick<VideoOpening, 'viewMode' | 'size'>,
-): PlaySeen | null => {
-  const [before, beat] = [script[place - 1], script[place]];
-  const shown = before?.plan ? networks.planned : networks.built;
-  if (!before || !beat || !shown) return null;
-  return {
-    ...framedSeenOf(beat.framing, asked.viewMode, asked.size),
-    size: asked.size,
-    opening: { bounds: shown.extent, padding: videoPaddingOf(asked.size, before.framing) },
-  };
-};
-
-/**
- * How long the camera takes to frame the whole network as a beat starts, ms, or `null` where it stays: a
- * beat framed as the one before it already has it framed, so its camera goes on as it was (in a plan's
- * finale, the network beside the plan's end card); the finale rises to it slowly (`FINALE_RISE_MS`), any other draws back to it
- * (`WHOLE_FIT_MS`). Only the beats that look at the whole network frame it: the panels, the overview, the end
- * card and the outro.
- *
- * @param script - The video's beats.
- * @param place - The beat starting, by its place in them.
- * @returns How long the move takes, or `null` for none.
- */
-export const wholeFitMsOf = (script: readonly VideoBeat[], place: number): number | null => {
-  const beat = script[place];
-  const looksAtWhole = beat?.scene === 'insights' || beat?.scene === 'overview' || beat?.scene === 'end' || beat?.scene === 'outro';
-  if (!beat || !looksAtWhole || script[place - 1]?.framing === beat.framing) return null;
-  return beat.framing === 'finale' ? FINALE_RISE_MS : WHOLE_FIT_MS;
-};
-
-/**
- * How fast a video's history plays: as asked; in a Short (`videoCutOf`), as fast as fits it in
- * `SHORT_HISTORY_SECONDS` (the map's length for it at 1×, as its beat sees it: `playSeenOf`,
- * `playSecondsOf`), never slower than a video's own.
- *
- * @param script - The video's beats.
- * @param asked - The speed and the view its address asks, and the video's size.
- * @param facts - The network.
- * @returns The speed.
- */
-export const historySpeedOf = (script: readonly VideoBeat[], asked: Pick<VideoOpening, 'speed' | 'viewMode' | 'size'>, facts: NetworkFacts): number => {
-  const history = script.findIndex(beat => beat.scene === 'history');
-  const seen = videoCutOf(asked.size) === 'short' ? playSeenOf(script, history, { built: facts, planned: null }, asked) : null;
-  return seen ? Math.max(VIDEO_SPEED, playSecondsOf(facts, seen) / SHORT_HISTORY_SECONDS) : asked.speed;
-};
-
-/**
- * How long a scene that moves on by itself shows, ms (`SCENE_MS`): a plan's end card until its closing's
+ * How long a scene that holds the network shows, ms (`SCENE_MS`): a plan's end card until its closing's
  * last word and a hold after it (`END_HOLD_MS`), if that is longer than its own. The history and the plan
- * have none: they end when their play does, as the clock plays it to its end, not the time.
+ * have none: they last as long as their play does (`videoFilmOf`).
  *
  * @param scene - The scene.
  * @param closing - What the video says over its end card: nothing, unless it ends on a plan with a closing.
@@ -172,34 +93,6 @@ export const sceneMsOf = (scene: VideoScene, closing: Narration): number | undef
   const own = SCENE_MS[scene];
   const said = scene === 'end' ? spokenSpanOf(closing) : null;
   return said && own !== undefined ? Math.max(own, said.toMs + END_HOLD_MS) : own;
-};
-
-/**
- * Where a scene stands the video's clock as it starts, on the network it shows: ready, at that network's
- * end, which the title rises over; the history and a plan played from their start. Any other scene shows
- * the network of the one before it, and leaves the clock where that one left it: a play at its end.
- *
- * @param scene - The scene starting.
- * @param shown - The network it shows.
- * @returns The clock; `null` for where it is.
- */
-export const sceneClockOf = (scene: VideoScene, shown: NetworkFacts): PlayClock | null => {
-  if (scene === 'ready') return clockAt(shown, shown.playheads.end());
-  if (scene === 'history' || scene === 'plan') return clockAt(shown, shown.playheads.start(), true);
-  return null;
-};
-
-/**
- * Whether a scene has shown as long as it shows (`sceneMsOf`).
- *
- * @param scene - The scene shown.
- * @param elapsed - How long it has shown, ms.
- * @param closing - What the video says over its end card.
- * @returns Whether its time is up.
- */
-export const sceneEnded = (scene: VideoScene, elapsed: number, closing: Narration): boolean => {
-  const length = sceneMsOf(scene, closing);
-  return length !== undefined && elapsed >= length;
 };
 
 /**
@@ -444,43 +337,6 @@ export const videoAddressOf = (city: string, asked: VideoAsked): string => addre
  * @returns Its address.
  */
 export const videoSetupAddressOf = (city: string, asked: VideoAsked): string => addressOf(`/${encodeURIComponent(city)}/`, asked);
-
-/**
- * The coverage a video draws on its map in a beat, once the city's outline is in: with the panels round
- * it, the city's; in a plan's finale, today's, and what the plan gains on it spreading over it as the
- * camera rises to the whole network, so the end card's figures are the map's (`planGainOf`); none while
- * anything plays.
- *
- * @param framing - How the beat frames the map.
- * @returns The coverage asked for, or `null` for none.
- */
-const coverageShownIn = (framing: VideoFraming): MapProps['overlay'] => {
-  if (framing === 'insights') return { kind: 'coverage', metres: COVERAGE_DEFAULT_METRES };
-  return framing === 'finale' ? { kind: 'coverage', metres: COVERAGE_DEFAULT_METRES, gain: true } : null;
-};
-
-/**
- * What the map shows in a video: the network, dark, at the beat's pace, without the basemap's street
- * names, each station by its own name in the city's language first, a plan's track bold wherever one is built; seen as the
- * beat frames it (`framedSeenOf`), and with the panels round it, or after a plan, the city's
- * coverage drawn within its outline (`coverageShownIn`). The camera goes to every change as the explorer's does (`CHANGE_PLAYS`).
- * In a Short's tall frame the camera is free: it holds the whole network as it plays.
- *
- * @param input - The network shown, the frame's size, how it was asked to be seen, the beat's framing, the outline.
- * @returns The map's props.
- */
-export const videoMapPropsOf = (input: VideoMapInput): Pick<MapProps, 'facts' | 'text' | 'time'> & Partial<MapProps> => ({
-  facts: input.facts,
-  text: VIDEO_MAP_TEXT,
-  time: input.time,
-  theme: 'dark',
-  ...framedSeenOf(input.framing, input.viewMode, input.size),
-  overlay: input.boundary ? coverageShownIn(input.framing) : null,
-  boundary: input.boundary,
-  speed: input.speed,
-  streetLabels: false,
-  boldPlans: true,
-});
 
 /**
  * The site's address as a video says it: without its scheme or its last slash.

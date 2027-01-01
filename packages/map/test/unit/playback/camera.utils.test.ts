@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
+import { OPENING_MAX_ZOOM, OPENING_SIDE_PADDING } from '../../../src/planning/camera.constants';
 import { openingOf, samePose } from '../../../src/playback/camera.utils';
-import { OPENING_MAX_ZOOM, OPENING_SIDE_PADDING } from '../../../src/transitMap.constants';
 
 describe('CameraUtils', () => {
   describe('openingOf', () => {

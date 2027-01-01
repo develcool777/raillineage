@@ -239,7 +239,8 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
                           it built flat, its coverage as the plan is laid on it shaded and what the plan
                           gains spreading over it, and its end card beside it, what it changes rolling on
                           from the figures it is laid on, the same measures', one after another as its
-                          closing is said; its state a store, `video.store.ts`, its rules in
+                          closing is said; the beats made a film of the map's, `film.utils.ts`, all it shows
+                          the film's at its time; its state a store, `video.store.ts`, its rules in
                           `video.utils.ts`, its map core's, as the explorer's, its handle for a recorder an
                           effect, `recorded.composable.ts`, offered through core's (`useRecordedPage`); the
                           city's network a store, `network.store.ts`;

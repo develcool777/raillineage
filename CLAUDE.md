@@ -22,7 +22,8 @@ and its plans, the scene the map draws at a moment among them, `facts.scene`, ea
 `facts.changeOnMap`, and where everything is, by id, `facts.coordinateOf`, `trackOf` and the network's extent,
 `facts.extent`, the map's answers as much as the app's: the raw network they come from, `NetworkEngine`, is none of its exports),
 `packages/map` (drawing: the MapLibre engine, `TransitMap`, the facts' scene made features at the time it is given,
-`MapProps.time`, its schedule, `TransitMap.schedule`, its words the app's, `MapProps.text`),
+`MapProps.time`, its schedule, `TransitMap.schedule`, its words the app's, `MapProps.text`; and a video's film,
+`Film`, planned whole, its frame and its cues at any time, which the map draws at the time given, `MapProps.film`),
 `packages/core` (what both apps are built on, nothing of Nuxt in it: the wording: which name leads,
 `namesLed`; a line's names said, `lineNamesSaid` ("Red line"); each change said, of the engine's facts, `namedChangeOf`;
 the map's text, `mapTextOf`; the reach's and coverage's bands, of their edges; a plan's status; counts, shares, sizes,
@@ -40,7 +41,7 @@ studio by its import; the icons its components name, for each app's bundle, `cor
 explorer; its list of cities, core's, made as the site is built (`citiesPlugin`, in its Nuxt config); each city's overview, `/<city>/overview/`, its network on one page to read, prerendered
 from its facts by the build's own server, `apps/site/server/api/overviews/`, as the site is static files)
 and `apps/studio` (the studio, Vue and Vite, never built nor published: `pnpm studio`, port 5181; a city's video,
-`/<city>/preview`, what is recorded, in 3D or flat with `?view=2d`, at another speed with `?speed=`, its Short in a
+a function of its time, its film made of its script, `videoFilmOf`; `/<city>/preview`, what is recorded, in 3D or flat with `?view=2d`, at another speed with `?speed=`, its Short in a
 tall frame (`--size 1080x1920`); `pnpm video:record <city> --query "plan=<id>"` records a plan of the city's as its
 ending; or open `/<city>/`, its setup page, its city picked in the header, which sets the plan, view, speed, size
 and the rest beside the video framed at the size it records at, and records, through its Node side's `RecordingJobs`,

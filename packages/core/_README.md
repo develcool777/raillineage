@@ -34,9 +34,10 @@ a frame's seconds at the speed set land where the camera's move says; a jump to 
 lets the camera's plan go.
 
 ```ts
-import { clockAt, clockMoved, clockPlayed, clockSeen, clockSkipped } from '@raillineage/core/clock.utils';
+import { clockAt, clockMoved, clockOn, clockPlayed, clockSeen, clockSkipped } from '@raillineage/core/clock.utils';
 
 let clock = clockAt(facts, facts.playheads.today()); // paused there: at, playing, time (a TimeState), step, waited
+clock = clockOn(facts, schedule, seconds, clock); // at seconds into a schedule, however it got there: a video's, its film's play's (Film.scheduleAt)
 clock = clockPlayed(facts, clock, map.schedule); // on from here; played out, again from the start
 const moved = clockMoved(facts, clock, map.schedule, { seconds, speed, tilesLoaded: map.tilesLoaded }); // a frame
 clock = moved.clock; // moved.ended: played to its end, standing there, paused
@@ -160,7 +161,7 @@ src/
 │   ├── sources.constants.ts SOURCE_FOLDER, ICON_SCAN, RESOLVED_ONCE: where core's source is, how its icons are found, what an app resolves once (Node only)
 │   └── sources.utils.ts   coreIconsOf: the icons core's components name, those an app can bundle, for its build (Node only)
 ├── clock/
-│   ├── clock.utils.ts     clockAt, clockMoved, clockPlayed, clockSkipped, clockSeen: the clock, and every way it moves on the map's schedule
+│   ├── clock.utils.ts     clockAt, clockOn, clockMoved, clockPlayed, clockSkipped, clockSeen: the clock, and every way it moves on the map's schedule
 │   ├── clock.types.ts     PlayClock, its TimeState, ClockFrame, ClockMove
 │   └── clock.constants.ts the most a frame moves it, and the longest it holds a change for tiles
 └── wording/

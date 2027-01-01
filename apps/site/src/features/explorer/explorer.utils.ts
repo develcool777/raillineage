@@ -165,6 +165,8 @@ export const mapPropsOf = (input: MapPropsInput): MapProps => ({
   drift: false,
   padding: input.padding,
   cover: { top: 0, right: 0, bottom: 0, left: input.panelCover },
+  // No film: the camera is the explorer's, planned as its clock plays, and the hand's.
+  film: null,
 });
 
 /**

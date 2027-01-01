@@ -12,8 +12,9 @@ import type {
 } from '@raillineage/engine/facts.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
-import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
+import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
+import type { Film } from './planning/film.service';
 import type { Schedule } from './planning/schedule.service';
 
 /** `follow` goes to each change and frames it, as close as it fits; `overview` the change plus the network so far; `free` leaves the camera alone. */
@@ -42,6 +43,9 @@ export type PlayTime = Playhead | number;
  * each change's camera as the play gets to its start, so a time played to is where the map draws it.
  */
 export type PlaySchedule = Pick<Schedule, 'view' | 'length' | 'timeOf' | 'pointAt' | 'playheadAt' | 'timeAt' | 'seen' | 'reach' | 'skipFrom'>;
+
+/** A film at a time, as the map draws it (`MapProps.film`): the film, and seconds into it. */
+export type FilmTime = { film: Film; seconds: number };
 
 /**
  * The words the map draws, the app's to say: the map holds none of its own. Each is a function of what
@@ -113,20 +117,14 @@ export type MapProps = {
   cover: Padding;
   /** The city's outline, which coverage is measured within; `null` for none (yet). */
   boundary: CityBoundary | null;
-};
-
-/**
- * How a play is seen, for how long it lasts (`playSecondsOf`): as the map's props would have it, in a
- * frame of a size, from where its camera stands as it opens.
- */
-export type PlaySeen = Pick<MapProps, 'viewMode' | 'camera' | 'drift' | 'padding'> & {
-  /** The map's size, pixels. */
-  size: { width: number; height: number };
   /**
-   * Where the camera stands as the play opens: lying flat, as close as frames a box with room round it,
-   * as `fitNetwork` frames a network's extent; `null` for no box, where the map itself opens.
+   * A video's frame: its film at a time, given with the props the film has there (`Film.propsAt`), its
+   * network, its time and how it is seen among them. The camera is the film's, set where it has it, as are
+   * the buildings, as far as they stand, and coverage, as far as it has come in, so the frame drawn is the
+   * film's at that time, however the app got there; its plays stand on its schedules. `null` for none: the
+   * map's camera its own, as the explorer's is.
    */
-  opening: { bounds: Bounds | null; padding: Padding };
+  film: FilmTime | null;
 };
 
 /** Makes a MapLibre map: MapLibre's own, or a test's stand-in. */
@@ -201,8 +199,6 @@ export type OverlayResult =
 export type TransitMapEvents = {
   /** The map is ready: its style loaded, its layers drawn as its props say. */
   status: 'ready';
-  /** How many of the current step's stations have appeared. */
-  stepProgress: number;
   /** A station was clicked (its id), or the map away from any (`null`). */
   stationClick: StationId | null;
   /** The selected station is not on the map at the moment shown: its ring is hidden while it is away. Its id: advice; the prop stays the app's. */

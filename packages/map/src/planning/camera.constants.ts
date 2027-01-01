@@ -1,4 +1,16 @@
-import type { Padding } from '../transitMap.types';
+import type { MapView, Padding } from '../transitMap.types';
+
+/** No panel over a frame's edges. */
+export const NO_COVER: Padding = { top: 0, bottom: 0, left: 0, right: 0 };
+
+/** Where a map opens given nothing to frame: MapLibre's own opening, the whole world. */
+export const WORLD_VIEW: MapView = { center: [0, 0], zoom: 0 };
+
+/** Room kept clear at the map's sides when it first opens, pixels. */
+export const OPENING_SIDE_PADDING = 40;
+
+/** The closest the map opens on a whole network: a short line keeps some city around it. */
+export const OPENING_MAX_ZOOM = 12.5;
 
 /** How many pixels across a tile is in MapLibre's world: the whole world at zoom 0. */
 export const MAP_TILE_PX = 512;
@@ -42,8 +54,8 @@ export const ZOOM_STEP_MS = 500;
 /**
  * Street level, where the buildings stand: the closest the camera comes to a change it follows, on the
  * flat map and in 3D, framing it as close as it fits; in 3D, how close it rides along a line, one zoom
- * for every stretch, long or short, so the streets pass at the line's pace alike. A station's close-up
- * (`closeUp`) comes down to it too.
+ * for every stretch, long or short, so the streets pass at the line's pace alike. A film's close-up on a
+ * station (`ShotMove`'s `closesUp`) comes down to it too.
  */
 export const CLOSE_UP_ZOOM = 15.5;
 

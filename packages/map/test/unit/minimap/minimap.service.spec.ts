@@ -104,7 +104,7 @@ describe('Minimap', () => {
     minimap.setActive(linesOf(1));
     minimap.setNetwork({ lines: linesOf(1), planned: linesOf(0) });
     expect(sent(MINIMAP_SOURCES.active)).toEqual([undefined, 0]);
-    minimap.flush(1000);
+    minimap.flush(1000, false);
     expect([sent(MINIMAP_SOURCES.active), sent(MINIMAP_SOURCES.lines)]).toEqual([
       [1, 1],
       [1, 1],
@@ -113,16 +113,29 @@ describe('Minimap', () => {
     minimap.setNetwork({ lines: linesOf(2), planned: linesOf(0) });
     minimap.setActive(linesOf(3));
     minimap.setNetwork({ lines: linesOf(3), planned: linesOf(0) });
-    minimap.flush(1000 + MINIMAP_UPDATE_MS - 1);
+    minimap.flush(1000 + MINIMAP_UPDATE_MS - 1, false);
     expect([sent(MINIMAP_SOURCES.active), sent(MINIMAP_SOURCES.lines)]).toEqual([
       [1, 1],
       [1, 1],
     ]);
-    minimap.flush(1000 + MINIMAP_UPDATE_MS);
+    minimap.flush(1000 + MINIMAP_UPDATE_MS, false);
     expect([sent(MINIMAP_SOURCES.active), sent(MINIMAP_SOURCES.lines)]).toEqual([
       [2, 3],
       [2, 3],
     ]);
+  });
+
+  test("sends a film's every frame what is waiting, at once, as the film has it at its time, and nothing when nothing is", () => {
+    const { minimap, fake } = minimapOf();
+    fake.fire('style.load');
+    const sent = (source: string) => [fake.sends.get(source), fake.featuresIn(source).length];
+    minimap.setActive(linesOf(1));
+    minimap.flush(1000, true);
+    minimap.setActive(linesOf(2));
+    minimap.flush(1001, true);
+    expect(sent(MINIMAP_SOURCES.active)).toEqual([2, 2]);
+    minimap.flush(1002, true);
+    expect(sent(MINIMAP_SOURCES.active)).toEqual([2, 2]);
   });
 
   test('waits for no timer: with no frame asking, nothing is sent however long it waits', () => {
@@ -130,7 +143,7 @@ describe('Minimap', () => {
     const { minimap, fake } = minimapOf();
     fake.fire('style.load');
     minimap.setActive(linesOf(1));
-    minimap.flush(0);
+    minimap.flush(0, false);
     minimap.setActive(linesOf(2));
     vi.advanceTimersByTime(MINIMAP_UPDATE_MS * 10);
     expect(fake.featuresIn(MINIMAP_SOURCES.active)).toHaveLength(1);
@@ -141,15 +154,15 @@ describe('Minimap', () => {
     const { minimap, fake } = minimapOf();
     fake.fire('style.load');
     minimap.setActive(linesOf(0));
-    minimap.flush(0);
+    minimap.flush(0, false);
     expect(fake.sends.get(MINIMAP_SOURCES.active)).toBeUndefined();
     minimap.setActive(linesOf(2));
-    minimap.flush(100);
+    minimap.flush(100, false);
     minimap.setActive(linesOf(0));
     minimap.setActive(linesOf(0));
-    minimap.flush(200);
+    minimap.flush(200, false);
     minimap.setActive(linesOf(0));
-    minimap.flush(300);
+    minimap.flush(300, false);
     expect([fake.sends.get(MINIMAP_SOURCES.active), fake.featuresIn(MINIMAP_SOURCES.active).length]).toEqual([2, 0]);
   });
 

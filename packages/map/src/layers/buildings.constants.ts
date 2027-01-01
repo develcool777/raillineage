@@ -15,6 +15,3 @@ export const BUILDINGS_LIGHT_POSITION: [number, number, number] = [1.5, 200, 35]
 
 /** How solid they stand: a little see-through, so the streets behind show. */
 export const BUILDINGS_OPACITY = 0.85;
-
-/** How long they take to fade in as the map tilts into 3D, or out as it lies flat, ms on the frames' clock: as long as the tilt (`VIEW_TILT_MS`). */
-export const BUILDINGS_FADE_MS = 1200;

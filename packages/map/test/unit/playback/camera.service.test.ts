@@ -7,6 +7,7 @@ import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
 import {
   FREE_CAMERA_PRE_SECONDS,
+  NO_COVER,
   VIEW_3D_BEARING,
   VIEW_3D_ENTRY_ZOOM,
   VIEW_3D_PITCH,
@@ -20,7 +21,6 @@ import { Schedule } from '../../../src/planning/schedule.service';
 import { CameraDirector } from '../../../src/playback/camera.service';
 import type { CameraSettings } from '../../../src/playback/camera.types';
 import { PlayPosition } from '../../../src/playback/position.service';
-import { NO_COVER } from '../../../src/transitMap.constants';
 import type { MapView } from '../../../src/transitMap.types';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import type { FakeMap } from '../../support/fakeMap.types';
@@ -68,14 +68,14 @@ const directed = (settings: Partial<CameraSettings> = {}) => {
     },
     () => played,
   );
-  const position = new PlayPosition(facts, camera.plannerOf(played), { time: facts.playheads.before(1), viewMode: props.viewMode });
+  const position = new PlayPosition(facts, camera.plannerOf(played), { time: facts.playheads.before(1), viewMode: props.viewMode }, null);
   const playback: Playback = { facts, position, view: props.viewMode };
   const clock = { now: 0, playing: false };
   // A frame as the app's clock and the map's loop run one: the play on at the props' speed while the clock plays, then the camera set for it.
   const frame = () => {
     if (clock.playing) playOn(playback, FRAME_SECONDS * props.speed);
     clock.now += FRAME_SECONDS * 1000;
-    camera.show(position.seconds, clock.now);
+    camera.show(position.seconds, clock.now, null);
   };
   const frames = (seconds: number) => {
     for (let count = Math.round(seconds / FRAME_SECONDS); count > 0; count--) frame();
@@ -191,6 +191,11 @@ describe('CameraDirector', () => {
       0,
     );
     expect([camera.moving, fake.moves.at(-1)?.kind]).toEqual([false, 'jump']);
+    // With no room left to frame it in, the camera stays where it is.
+    const still = poseOf(fake);
+    camera.fit(BOX, 13, 800, { right: fake.view.width });
+    frames(0.9);
+    expect([camera.moving, poseOf(fake)]).toEqual([false, still]);
   });
 
   test('fits a box in 3D tilted, facing the way it faces', () => {
@@ -215,6 +220,23 @@ describe('CameraDirector', () => {
     frames(FRAME_SECONDS);
     expect(camera.moving).toBe(false);
     expect(poseOf(fake)).toEqual(plan.poseAt(playback.position.seconds));
+  });
+
+  test('sets the camera where a film has it at its time, at once, a move of its own let go, and once only for the same pose', () => {
+    const { fake, camera, playback, clock, frames } = directed();
+    camera.fit(BOX, 13, 800);
+    frames(0.3);
+    const filmed: CameraPose = { center: [0.02, 51.5], zoom: 12, bearing: 30, pitch: 40 };
+    camera.show(playback.position.seconds, clock.now, filmed);
+    expect([camera.moving, poseOf(fake)]).toEqual([false, filmed]);
+    const jumps = fake.moves.length;
+    camera.show(playback.position.seconds, clock.now + 16, filmed);
+    expect(fake.moves).toHaveLength(jumps);
+    // A hand on the map does not stop it: the frame is the film's.
+    fake.view.moving = true;
+    const later: CameraPose = { ...filmed, zoom: 12.5 };
+    camera.show(playback.position.seconds, clock.now + 32, later);
+    expect(poseOf(fake)).toEqual(later);
   });
 
   test('steps in and out about the centre, jumps to a view at once, and comes to a point at least so close', () => {

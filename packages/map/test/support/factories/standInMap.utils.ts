@@ -12,7 +12,7 @@ export type MapCommand = { name: string; args: unknown[] };
 type PlayedProps = Pick<MapProps, 'facts'> & Partial<Pick<MapProps, 'viewMode'>>;
 
 /** What the stores call on the map: its commands, and `update`, where a store gives it props itself. */
-const COMMANDS = ['update', 'zoomIn', 'zoomOut', 'fitNetwork', 'closeUp'] as const;
+const COMMANDS = ['update', 'zoomIn', 'zoomOut', 'fitNetwork'] as const;
 
 /**
  * A stand-in for the map, as an app's stores use it, for their tests (`@raillineage/map/testing/standInMap`):

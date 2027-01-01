@@ -129,7 +129,7 @@ describe('PlayPosition', () => {
 
   test('stands where it is made at, at once: a change drawn in part, with its animation, before any time is given again', () => {
     const facts = NetworkFacts.create(asCity(tinyNetwork()), { today: Date.UTC(2026, 0, 1) });
-    const position = new PlayPosition(facts, asScheduled, { time: facts.playheads.after(1, 0.25), viewMode: '2d' });
+    const position = new PlayPosition(facts, asScheduled, { time: facts.playheads.after(1, 0.25), viewMode: '2d' }, null);
     expect([position.phase, position.cursor, position.animation?.change]).toEqual(['draw', 1, facts.changeOnMap(1)]);
   });
 

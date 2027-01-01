@@ -241,7 +241,8 @@ its sentences: a station's status and card, a closed stretch's pill, a reach's t
 `viewMode`, `stationLabels`, `streetLabels`, `boldPlans`, `trains`, `focusedLines`, `speed`, `camera`,
 `drift` (in 3D, the camera turning slowly while nothing else moves it), `boundary`,
 `selectedStation`, `overlay` (a route, a reach, coverage; coverage with `gain`, the network's as its plan is laid on it
-and what the plan gains on it by the date shown, spreading over it as it comes in, on the frames' clock).
+and what the plan gains on it by the date shown, spreading over it as it comes in, on the frames' clock or a film's
+time), `film` (a video's frame: its film at a time, `FilmTime`).
 
 - **The app owns them; the map never changes one.** It acts on them and reports facts as events;
   whether a fact changes a prop is the app's to decide.
@@ -257,13 +258,24 @@ and what the plan gains on it by the date shown, spreading over it as it comes i
   map is never fought. Seconds are the schedule's as the props see it: seen another way, the app gives the
   same place on that one (`schedule.seen(view).timeAt(schedule.pointAt(seconds))`, `core`'s `clockSeen`)
   with the view.
+- **A film is drawn at its time.** A video gives its film and the seconds into it (`film`) with the props
+  the film has there (`Film.propsAt`: its shot's network, where its play stands, how it is seen, what is over
+  it). The film is planned whole as it is made (`planning/film.service.ts`): its shots, each a network held at
+  a moment, its camera's own move first (`ShotMove`: drawn back to the whole network, or down to a station at
+  street level), or played from a moment at a speed (`ShotPlay`, each change's camera planned ahead from where
+  the shot before left it). So the camera is where the film has it (`poseAt`), the buildings stand as far as
+  its turns have them (`standingAt`), coverage has come in as far as its time has it, and its plays stand on
+  its schedules (`scheduleAt`): the frame at any time is the film's, however it was reached, and what it cues
+  is known before a frame is drawn (`steps`: each change's times and when each station it brings on comes;
+  `years`).
 - **What belongs together is said together.** A network and the time to draw it at are two props in one
   update: a playhead is the `facts`' given with it, so no cursor of one network is read against another's.
   `focusedLines` are read as each frame draws them: a line drawn as another then is that line, by whichever
   id it is named, so what is in focus is what is drawn.
 - **A command acts on the props the map has.** One that follows a prop its store just changed goes
-  after `update`, which the store calls itself (a video's beat: `video.store.ts`); the effect gives the
-  same props again, which does nothing. Never `nextTick`, which waits on a watcher in another file.
+  after `update`, which the store calls itself; the effect gives the same props again, which does
+  nothing. Never `nextTick`, which waits on a watcher in another file. In a film a command moves
+  nothing: the camera is the film's.
   Before the map is ready `facts`' effect waits, but the schedule does not: it takes up the network, the
   view and the time the props name there and then.
 
@@ -273,7 +285,6 @@ and what the plan gains on it by the date shown, spreading over it as it comes i
 zoomIn();
 zoomOut();
 fitNetwork(ms?); // the whole network, keeping the view's tilt
-closeUp(station, ms); // down to a station at street level, keeping the view's tilt
 jumpTo(view);
 destroy();
 ```
@@ -283,8 +294,8 @@ on each frame while it plays; the map draws where it stands, and no command move
 
 ### Events
 
-`status` (`ready`), `stepProgress` (how many of the change playing's stations have appeared), `stationClick`,
-`selectionGone`, `overlay` (what the overlay came to), `view`.
+`status` (`ready`), `stationClick`, `selectionGone`, `overlay` (what the overlay came to), `view`. When a
+change's stations appear is the schedule's to say (`arrivalsOf`), never an event's.
 
 - **Delivered at the end of a frame, never inside a call.** A listener may call any method.
 - **Given at construction, and only then** (`on`), so nothing the map says while starting is missed:
@@ -295,7 +306,7 @@ on each frame while it plays; the map draws where it stands, and no command move
 ### Lifecycle
 
 ```ts
-const map = new TransitMap({ container, props: { facts, text, time, … }, on: { status, stepProgress, … }, view, minimapContainer });
+const map = new TransitMap({ container, props: { facts, text, time, … }, on: { status, stationClick, … }, view, minimapContainer });
 ```
 
 The network is a prop (`facts`), compared by instance: another (a plan shown, or none) is drawn on the
@@ -323,17 +334,20 @@ map, leaves the error standing.
 ```text
 TransitMap            facade: owns MapLibre, the frame loop and the event queue; hands each call to its part
 ├─ PropsReconciler    the props, and one effect per prop, run in the props' order
-├─ Playback           the history on the map: each frame at the time the props give, another network or view
+├─ Playback           the history on the map: each frame at the time the props give, another network or view,
+│  │                  or a film's frame at its time
 │  ├─ NetworkParts       what one network is drawn with, made again for another (`facts`):
-│  │  ├─ PlayPosition       where the play stands on its `Schedule` at the props' `time`: the changes done, the
-│  │  │                     clock, the step there and its phases; no clock of its own
+│  │  ├─ PlayPosition       where the play stands on its `Schedule`, or a film's play's, at the props' `time`: the
+│  │  │                     changes done, the clock, the step there and its phases; no clock of its own
 │  │  ├─ CameraPlan         where the camera is at each time of the play: each change's move planned as a
-│  │  │                     clock plays to its start, from where the camera is then
+│  │  │                     clock plays to its start, from where the camera is then; every take kept
 │  │  └─ FrameRenderer      each frame on the layers; nothing sent when nothing changed
 │  └─ OverlayController  a route, a reach or coverage at the moment shown: drawn, framed when new, reported;
-│                         coverage brought in on the frames' clock, a plan's gain spreading over what it is laid on
-├─ CameraDirector     the camera, set each frame at once: where the network's plan has it, a command's or a turn's
-│                     move of its own on the frames' clock, or the hand's; reads its settings from the props
+│                         coverage brought in on the frames' clock or as far as a film's time has it, a plan's
+│                         gain spreading over what it is laid on
+├─ CameraDirector     the camera, set each frame at once: where a film has it, where the network's plan has it, a
+│                     command's or a turn's move of its own on the frames' clock, or the hand's; reads its
+│                     settings from the props
 └─ MapLayers, Minimap the layer groups in their order, and the inset: draw what they are given
 ```
 
@@ -375,8 +389,8 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   `ARCHITECTURE.md`) and never imports Vue, nor does any package below `core`. A setting it shows is a
   prop, never a `setX` method, and the names and sentences it draws are the app's text (`MapProps.text`).
 - **Pure first.** All of `packages/engine`, the map's play position, `planning/`, `steps/`, `core`'s clock and every `*.utils.ts`
-  take no map: keep new logic there and test it (docs/TESTING.md). `planning/`, the play's schedule and
-  its camera's plan (MapLibre's fits and flights in its own maths), worked out before anything draws,
+  take no map: keep new logic there and test it (docs/TESTING.md). `planning/`, the play's schedule,
+  its camera's plan and a video's film (MapLibre's fits and flights in its own maths), worked out before anything draws,
   takes nothing of MapLibre nor, at run time, of the drawing
   (`house/planning-imports`), so it runs and is tested anywhere. A layer
   group is tested on the stand-in map (`test/support/factories/fakeMap.utils.ts`), which refuses what
@@ -478,20 +492,28 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   video's handle for a recorder is an effect of its own (`useRecordedVideo`), offered through core's
   (`useRecordedPage`), as the explorer's is. Each id from the studio's own
   `STORE_IDS`, every store's (`house/store-ids`).
+- **A video is a function of its time.** Its film is made of its script, beat by beat (`videoFilmOf`,
+  `features/video/film.utils.ts`, on the map's `Film`), and all it shows is the film's at the seconds since it
+  started, read to the microsecond, so the same however its clock got there (`videoSecondsOf`): the map's props
+  (`Film.propsAt`), the beat, the change captioned, the date card's figures (`core`'s `clockOn`), the panels, and
+  its whole score, each cue at its time (`scoreOf`), which a recorder mixes. The page's clock moves it, a frame at a
+  time; nothing the map says does. Its numbers roll to their figures on `core`'s reels, from the figures before, on
+  the page's clock.
 
 ## Ownership
 
-| Fact                                                                                  | Owner                                                        | Others                               |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------ |
-| The network, its plans, its history, every answer                                     | `NetworkFacts` (`engine`)                                    | —                                    |
-| Which of a name leads; a change, a station and the map said; counts, dates, durations | `core` (`namesLed`, `namedChangeOf`, `mapTextOf`)            | each page: its lead                  |
-| The clock, the cursor, playing, the step playing                                      | the app's clock (`core`), on the map's `Schedule`            | the map: the time last given         |
-| The look both apps share: the theme, the components both show                         | `core` (`theme.css`, `THEME`, its `components/`)             | each app: its own pages' looks       |
-| The cities listed, each summed up as the app is built; where the site is published    | `core` (`LISTED_CITIES`, made by `citiesPlugin`; `SITE_URL`) | each app's build: the plugin         |
-| A page recorded and the recorder: the page's handle, the recorder's clock             | `core` (`videoPage.types`, `useRecordedPage`)                | each app: its handle; the recorder   |
-| How the map is set (`MapProps`)                                                       | the explorer's store (`site`)                                | `TransitMap`: the props last applied |
-| Where the camera is                                                                   | `CameraPlan` (`map`), until a hand or a command              | the map store: a copy, `view`        |
-| What is open: tabs, panels, dialogs, the time card                                    | the explorer's and time's                                    | the address                          |
+| Fact                                                                                  | Owner                                                           | Others                               |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------ |
+| The network, its plans, its history, every answer                                     | `NetworkFacts` (`engine`)                                       | —                                    |
+| Which of a name leads; a change, a station and the map said; counts, dates, durations | `core` (`namesLed`, `namedChangeOf`, `mapTextOf`)               | each page: its lead                  |
+| The clock, the cursor, playing, the step playing                                      | the app's clock (`core`), on the map's `Schedule`               | the map: the time last given         |
+| The look both apps share: the theme, the components both show                         | `core` (`theme.css`, `THEME`, its `components/`)                | each app: its own pages' looks       |
+| The cities listed, each summed up as the app is built; where the site is published    | `core` (`LISTED_CITIES`, made by `citiesPlugin`; `SITE_URL`)    | each app's build: the plugin         |
+| A page recorded and the recorder: the page's handle, the recorder's clock             | `core` (`videoPage.types`, `useRecordedPage`)                   | each app: its handle; the recorder   |
+| How the map is set (`MapProps`)                                                       | the explorer's store (`site`)                                   | `TransitMap`: the props last applied |
+| Where the camera is                                                                   | `CameraPlan` (`map`), until a hand or a command; a video's film | the map store: a copy, `view`        |
+| What a video shows at a time: its frame, its caption, its panels, its sounds          | its film (`Film`, `map`), made of its script (`videoFilmOf`)    | the studio's store: the seconds      |
+| What is open: tabs, panels, dialogs, the time card                                    | the explorer's and time's                                       | the address                          |
 
 ## Adding a feature
 

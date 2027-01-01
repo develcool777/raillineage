@@ -1,7 +1,9 @@
-import { changeAt } from '@raillineage/core/testing/change';
-import type { Playhead } from '@raillineage/engine/facts.types';
-import { lineId } from '@raillineage/parser/testing/ids';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
+import { asCity, lineId, planId } from '@raillineage/parser/testing/ids';
+import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
+import { videoFilmOf } from '~/features/video/film.utils';
 import { INSIGHTS_START_MS, INSIGHTS_STAGGER_MS } from '~/features/video/insights/insights.constants';
 import { LINE_INSTRUMENTS, LOUDNESS, MELODY, MUSIC_LEVELS, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import {
@@ -9,14 +11,15 @@ import {
   heardIn,
   instrumentOf,
   musicIn,
-  playedSoundsOf,
   saidIn,
   sceneMusicOf,
   sceneSoundsOf,
+  scoreOf,
   stationsSound,
   stepSoundsOf,
   toneOf,
 } from '~/features/video/sound/sound.utils';
+import { videoScriptOf } from '~/features/video/video.utils';
 import { narrationOf, spokenSpanOf } from '~/features/video/voice/voice.utils';
 
 /** Every kind of change, in the order the tests list what each sounds. */
@@ -46,32 +49,77 @@ describe('SoundUtils', () => {
     });
   });
 
-  describe('playedSoundsOf', () => {
-    /**
-     * A place in the history.
-     *
-     * @param time - Its clock.
-     * @param cursor - The changes done.
-     * @param progress - How far the change playing is drawn.
-     * @returns The playhead.
-     */
-    const place = (time: number, cursor = 0, progress = 0): Playhead => ({ time, cursor, progress });
-    const day = Date.UTC(1961, 0, 1);
+  describe('scoreOf', () => {
+    const facts = NetworkFacts.create(asCity(tinyNetwork()));
+    const planned = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension') });
+    const lines = facts.lines().map(line => line.id);
+    const asked = { viewMode: '3d' as const, size: { width: 1920, height: 1080 }, speed: 2 };
+    const silent = narrationOf([], {});
+    const heard = (sound: keyof typeof SOUND_VOICES) => LOUDNESS[SOUND_VOICES[sound].role];
 
-    test('ticks a year as it goes by, not as the clock moves within it', () => {
-      expect(playedSoundsOf(place(Date.UTC(1960, 5, 1)), place(Date.UTC(1960, 8, 1)), null)).toEqual([]);
-      expect(playedSoundsOf(place(Date.UTC(1960, 8, 1)), place(day), null)).toEqual([{ sound: 'year', afterMs: 0, line: null }]);
+    test('scores a video whole from its film, each cue at its time: its title swelling as the music comes in, a tick as each year goes by, each change as it starts to draw on its line, and each of its stations as it comes, a note of the melody each', () => {
+      const script = videoScriptOf(null, 'full');
+      const said = { narration: silent, closing: silent };
+      const film = videoFilmOf(script, { built: facts, planned: null }, asked, said);
+      const { cues } = scoreOf(film, script, said, lines);
+      expect(cues.slice(0, 2)).toEqual([
+        { atMs: 0, tone: SOUND_VOICES.swell.tone, loudness: heard('swell') },
+        { atMs: 0, music: MUSIC_LEVELS.history },
+      ]);
+      expect(cues.map(cue => cue.atMs)).toEqual(cues.map(cue => cue.atMs).toSorted((one, other) => one - other));
+      expect(cues.every(cue => cue.atMs >= 0 && cue.atMs <= film.length * 1000)).toBe(true);
+      // A year as it goes by, as the film has them, none heard too lately.
+      const yearsMs = film.years.map(year => year * 1000);
+      const ticks = cues.filter(cue => 'tone' in cue && cue.tone === SOUND_VOICES.year.tone);
+      expect(ticks[0]?.atMs).toBe(yearsMs[0]);
+      expect(ticks.every(cue => yearsMs.includes(cue.atMs))).toBe(true);
+      expect(ticks.length).toBeLessThan(yearsMs.length);
+      // The red line opening, the city's first: as it starts to draw, then each of its stations as it comes, on its instrument.
+      const first = required(film.steps[0], 'the first change');
+      const red = instrumentOf(lineId('red'), lines);
+      const drawing = cues.filter(
+        cue => 'tone' in cue && cue.tone !== SOUND_VOICES.year.tone && cue.atMs >= first.drawStart * 1000 && cue.atMs < first.end * 1000,
+      );
+      expect(first.arrivals).toHaveLength(2);
+      expect(drawing).toEqual([
+        { atMs: first.drawStart * 1000, tone: toneOf('opens', 0, red), loudness: heard('opens') },
+        ...first.arrivals.map((arrival, place) => ({ atMs: arrival * 1000, tone: toneOf('station', place + 1, red), loudness: heard('station') })),
+      ]);
+      expect(first.arrivals[0]).toBe(first.drawStart);
+      // Blue back from its spell: two notes rising as it starts to draw.
+      const changes = facts.changes();
+      const back = required(
+        film.steps.find(step => changes[step.index]?.kind === 'resume'),
+        "blue's return",
+      );
+      const { returnFrom, returnTo } = SOUND_VOICES;
+      expect(cues.filter(cue => 'tone' in cue && (cue.tone === returnFrom.tone || cue.tone === returnTo.tone))).toEqual([
+        { atMs: back.drawStart * 1000, tone: returnFrom.tone, loudness: heard('returnFrom') },
+        { atMs: back.drawStart * 1000 + SECOND_NOTE_MS, tone: returnTo.tone, loudness: heard('returnTo') },
+      ]);
     });
 
-    test('sounds a change on its line once, as it starts to draw, not as the camera sets off for it', () => {
-      const closing = changeAt(1, 1961, { kind: 'close', line: lineId('blue') });
-      const sounds = stepSoundsOf('close').map(timed => ({ ...timed, line: lineId('blue') }));
-      expect(playedSoundsOf(place(day, 1), place(day, 1), closing)).toEqual([]);
-      expect(playedSoundsOf(place(day, 1), place(day, 1, 0.01), closing)).toEqual(sounds);
-      expect(playedSoundsOf(place(day, 1, 0.01), place(day, 1, 0.02), closing)).toEqual([]);
-      // The next, drawn straight on from the last held whole: as it starts too.
-      expect(playedSoundsOf(place(day, 0, 1), place(day, 1, 0.01), closing)).toEqual(sounds);
-      expect(playedSoundsOf(place(day, 1), place(day, 1, 0.01), null)).toEqual([]);
+    test("says a plan's narration from its start and its closing over its end card, the music lower from the plan, the card's chord after the words", () => {
+      const script = videoScriptOf(required(facts.plans()[0], 'a plan'), 'full');
+      const narration = narrationOf(['Red runs on.', 'It reaches E.'], { 'Red runs on.': 4, 'It reaches E.': 3 });
+      const closing = narrationOf(['Red gains a station.'], { 'Red gains a station.': 6 });
+      const said = { narration, closing };
+      const film = videoFilmOf(script, { built: facts, planned }, asked, said);
+      const { cues } = scoreOf(film, script, said, lines);
+      const startOf = (scene: string) => film.startOf(script.findIndex(beat => beat.scene === scene)) * 1000;
+      const [planAt, endAt] = [startOf('plan'), startOf('end')] as const;
+      const saidFrom = (atMs: number, words: typeof narration) =>
+        words.said.map(({ says, atSeconds }) => ({ atMs: atMs + atSeconds * 1000, says, loudness: LOUDNESS.voice }));
+      expect(cues.filter(cue => 'says' in cue)).toEqual([...saidFrom(planAt, narration), ...saidFrom(endAt, closing)]);
+      expect(cues.filter(cue => 'music' in cue)).toEqual([
+        { atMs: 0, music: MUSIC_LEVELS.history },
+        { atMs: planAt, music: MUSIC_LEVELS.plan },
+      ]);
+      const chord = SOUND_VOICES.end.tone;
+      expect(cues.filter(cue => 'tone' in cue && cue.tone === chord)).toEqual([
+        { atMs: endAt + (spokenSpanOf(closing)?.toMs ?? 0), tone: chord, loudness: LOUDNESS.close },
+      ]);
+      expect(cues.filter(cue => 'tone' in cue && cue.tone === SOUND_VOICES.planSwell.tone).map(cue => cue.atMs)).toEqual([planAt]);
     });
   });
 

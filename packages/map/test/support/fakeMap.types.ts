@@ -16,7 +16,7 @@ export type FakeMap = {
   images: Map<string, { url: string; coordinates: unknown }>;
   /** The pictures added for symbols to draw, by id: their pixels and how MapLibre is to draw them. */
   icons: Map<string, { width: number; height: number; data: Uint8Array; options: Record<string, unknown> }>;
-  /** How many times each source's data was set. */
+  /** How many times each source's data was set: a GeoJSON source's features, an image source's picture. */
   sends: Map<string, number>;
   /** Each feature's state, by `<source>|<id>`: how it looks this frame. */
   states: Map<string, Record<string, number>>;

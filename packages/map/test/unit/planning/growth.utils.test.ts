@@ -1,8 +1,8 @@
-import type { ChangeStretch } from '@raillineage/engine/changeOnMap.types';
+import type { ChangeOnMap, ChangeStretch } from '@raillineage/engine/changeOnMap.types';
 import { lineId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { easeInOut } from '../../../src/planning/easing.utils';
-import { frontKmAt, frontSecondsAt, growthSeconds, stopsAlong } from '../../../src/planning/growth.utils';
+import { arrivalsOf, frontKmAt, frontSecondsAt, growthSeconds, stopsAlong } from '../../../src/planning/growth.utils';
 import type { GrowthPace, StepTiming } from '../../../src/planning/schedule.types';
 import { riddenTiming } from '../../support/timing.utils';
 
@@ -154,6 +154,52 @@ describe('GrowthUtils', () => {
       expect(frontSecondsAt(6 - 0.25, ridden, 6)).toBeCloseTo(1.5);
       expect(frontSecondsAt(0, ridden, 6)).toBeCloseTo(ridden.drawSeconds - PACE.stationSeconds);
       expect(frontSecondsAt(10 - 10 * easeInOut(0.25), { ...SWEPT, retracts: true }, 10)).toBeCloseTo(0.5);
+    });
+  });
+
+  describe('arrivalsOf', () => {
+    /** Ridden over ten km, stopping at its stations. */
+    const RIDDEN = riddenTiming(stopsAlong(TEN_KM, false), 10, PACE);
+
+    /**
+     * A change over a stretch.
+     *
+     * @param kind - Its kind.
+     * @param stretch - Its stretch.
+     * @returns The change.
+     */
+    const over = (kind: 'open' | 'resume' | 'close' | 'suspend', stretch = TEN_KM): ChangeOnMap => ({
+      index: 0,
+      brief: false,
+      stationChanges: [],
+      kind,
+      stretch,
+    });
+    /** B added on red. */
+    const ADDED: ChangeOnMap = { index: 0, brief: false, stationChanges: [], kind: 'infill', station: stationId('b'), lines: [lineId('red')] };
+
+    test("brings on each station of an opening's stretch, or a return's, as its front gets there: not where it sets off, on the map already, nor one new to it no line calls at yet", () => {
+      const passed = { station: stationId('d'), km: 7, stop: true, lines: [] };
+      const stretch = { ...TEN_KM, stations: [...TEN_KM.stations, passed] };
+      const comes = [frontSecondsAt(4, RIDDEN, 10), frontSecondsAt(10, RIDDEN, 10)];
+      expect([arrivalsOf(over('open', stretch), RIDDEN), arrivalsOf(over('resume', stretch), RIDDEN)]).toEqual([comes, comes]);
+    });
+
+    test('brings a station added, or back, on as it starts to draw, a line calling there; one no line calls at, and every other change, none', () => {
+      expect([arrivalsOf(ADDED, SWEPT), arrivalsOf({ ...ADDED, kind: 'stationResume' }, SWEPT), arrivalsOf({ ...ADDED, lines: [] }, SWEPT)]).toEqual([
+        [0],
+        [0],
+        [],
+      ]);
+      const others: ChangeOnMap[] = [
+        over('close'),
+        over('suspend'),
+        { index: 0, brief: false, stationChanges: [], kind: 'stationClose', station: stationId('b'), staysServed: false },
+        { index: 0, brief: false, stationChanges: [], kind: 'stationSuspend', station: stationId('b'), staysServed: true },
+        { index: 0, brief: false, stationChanges: [], kind: 'rename', station: stationId('b') },
+        { index: 0, brief: false, stationChanges: [], kind: 'identity', track: [] },
+      ];
+      expect(others.map(change => arrivalsOf(change, SWEPT))).toEqual(others.map(() => []));
     });
   });
 

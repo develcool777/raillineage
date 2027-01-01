@@ -1,4 +1,4 @@
-import type { ChangeStretch } from '@raillineage/engine/changeOnMap.types';
+import type { ChangeOnMap, ChangeStretch, StretchStation } from '@raillineage/engine/changeOnMap.types';
 import { clamp } from '@raillineage/utils/number.utils';
 import { easeInOut, fractionEasedTo } from './easing.utils';
 import type { GrowthMove, GrowthPace, StepTiming } from './schedule.types';
@@ -157,6 +157,46 @@ export const frontSecondsAt = (km: number, timing: StepTiming, totalKm: number):
   const along = timing.retracts ? totalKm - km : km;
   if (timing.ridden) return runSecondsAt(along, timing.stops, totalKm, timing.pace);
   return totalKm > 0 ? timing.drawSeconds * fractionEasedTo(along / totalKm) : 0;
+};
+
+/**
+ * Whether a stretch brings a station on as its front gets there: one it stops at, a line of it calling
+ * there; the step animation marks it then (`StepAnimation`), and a video sounds it (`arrivalsOf`).
+ *
+ * @param station - The station, along the stretch.
+ * @returns Whether it does.
+ */
+export const broughtOn = (station: StretchStation): boolean => station.stop && station.lines.length > 0;
+
+/**
+ * When each station a change brings on comes, seconds into its drawing, in order: an opening's or a
+ * return's stations along its stretch (`broughtOn`) as its front gets there (`frontSecondsAt`); a station
+ * added, or back, a line calling there, as it starts to draw. Any other change brings none on.
+ *
+ * @param change - The change, as the map plays it (`NetworkFacts.changeOnMap`).
+ * @param timing - How it plays, as its schedule times it.
+ * @returns The seconds.
+ */
+export const arrivalsOf = (change: ChangeOnMap, timing: StepTiming): number[] => {
+  switch (change.kind) {
+    case 'open':
+    case 'resume': {
+      const { stretch } = change;
+      return stretch.stations.filter(station => broughtOn(station)).map(station => frontSecondsAt(station.km, timing, stretch.totalKm));
+    }
+    case 'infill':
+    case 'stationResume': {
+      return change.lines.length > 0 ? [0] : [];
+    }
+    case 'close':
+    case 'suspend':
+    case 'stationClose':
+    case 'stationSuspend':
+    case 'rename':
+    case 'identity': {
+      return [];
+    }
+  }
 };
 
 /**

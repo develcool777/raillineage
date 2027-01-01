@@ -26,7 +26,7 @@ let clock = clockAt(facts, facts.playheads.today()); // the app's clock (core's)
 const map = new TransitMap({
   container,
   props: { facts, text, time: clock.at, theme: 'dark', selectedStation: 'north-square' }, // the network, its words, the time it draws and how it is set; the rest, DEFAULT_MAP_PROPS
-  on: { stationClick: id => …, stepProgress: appeared => …, overlay: result => … },
+  on: { stationClick: id => …, overlay: result => … },
   minimapContainer,
   workerUrl: WORKER_URL, // MapLibre's worker, where Vite serves it
 });
@@ -77,10 +77,11 @@ own change, from its drawing's start), the pop-in (`POP_IN_SECONDS`) and the rin
 functions of it (`layers/stations.utils.ts`: `popInAt`, `ringAt`), each over before its step ends, in
 either view. What answers the view rather than the play runs on the frames' clock from the first frame
 that draws it (`FrameSpan`), paused or playing, as the camera's own moves do: the buildings rising into 3D and lying
-down again (`BUILDINGS_FADE_MS`, eased as the tilt is), and coverage coming in (below). MapLibre eases
+down again (`BUILDINGS_FADE_MS`, eased as the tilt is), and coverage coming in (below); in a film, on its
+time (below). MapLibre eases
 nothing on a clock of its own (`basemapOptions`: no paint `transition`, no label `fadeDuration`), so a
-value set is the one drawn. A layer sets a value only as it changes (the buildings' opacity, the coverage's,
-a station's look): MapLibre takes any value set as a change to paint, and the map is `drawn` only once it
+value set is the one drawn. A layer sets a value only as it changes (the buildings' opacity, the coverage's
+opacity and whether it shows, a station's look): MapLibre takes any value set as a change to paint, and the map is `drawn` only once it
 has painted every one (`loaded`), so a frame drawn again at its time asks for none. The map is `settled`
 once what the camera looks at is drawn and nothing moves on the frames' clock.
 
@@ -104,13 +105,31 @@ video's 16:9 and a Short's 9:16 frame a change differently.
 
 One planner, two callers. The explorer plans each change as the play gets to its start, from where the plan
 has the camera or, once anything else moved it, from wherever it is (`CameraDirector.plannerOf`), so a person
-who moved the map is never fought: their hand on the map, a command (`fitNetwork`, `closeUp`, a zoom step,
-`jumpTo`) or a jump in time lets the plan go, and the camera stays where it was left until the next change
-takes it from there. A command's move and a turn of the view take real time, on the frames' clock; a turn
-while the plan has the camera plans the change again as now seen and joins the plan as it tilts. A video
-plans every move ahead, from where the beat before left the camera (`playSecondsOf`), so its play's length,
-every move in it, is known before anything draws. The map says where it looks (`view`) once the camera comes
-to rest: from a move of its own or its plan's, and from a hand's, whose own `moveend` says it.
+who moved the map is never fought: their hand on the map, a command (`fitNetwork`, a zoom step, `jumpTo`)
+or a jump in time lets the plan go, and the camera stays where it was left until the next change takes it
+from there. A command's move and a turn of the view take real time, on the frames' clock; a turn while the
+plan has the camera plans the change again as now seen and joins the plan as it tilts. A film plans every
+move ahead, from where the shot before left the camera (below), so its play's length, every move in it, is
+known before anything draws, and the plan keeps every take. The map says where it looks (`view`) once the
+camera comes to rest: from a move of its own or its plan's, and from a hand's, whose own `moveend` says it.
+
+## A film, at any time
+
+A video is planned whole before anything draws, as a film (`Film`, `planning/film.service.ts`): its shots in
+order (`FilmShot`), each a network held at a moment for some seconds, its camera's own move first (`ShotMove`:
+drawn back to frame the whole network, or down to a station at street level, eased from where the shot before
+left it, or at once), or played from a moment to its end at a speed (`ShotPlay`: its schedule, each change's
+camera planned ahead from where the shot before left it); each seen its way (`ShotSeen`: flat or in 3D, how the
+camera follows, its drift, its room) with what is over it. So every frame of it is known at any time, however
+the time was reached: where the camera is (`poseAt`, each move holding at its end), how far the buildings stand
+(`standingAt`: rising from the shot that tilts the map, lying down from the one that lays it flat, over the
+tilt's time, from wherever they stood), the schedule its play stands on (`scheduleAt`), and the props it gives
+the map there (`propsAt`); and so is what it cues: each change it plays, when its step starts, starts to draw
+and ends, and when each station it brings on comes (`steps`, `arrivalsOf`), and each turn of the year as it
+plays (`years`). The app gives the map its film and the seconds into it (`MapProps.film`) with the props there:
+the map sets its camera where the film has it, its buildings as far as they stand, and coverage as far as it
+has come in since the shot that first showed it, its play on the film's schedule, and sends the minimap every
+frame, so the frame a recorder takes at a time is the film's then. A command moves nothing in a film.
 
 A new stretch grows as a train runs (`planning/growth.utils.ts`): it speeds up out of a station, runs at
 one pace (`GROWTH_PACE`: 2.5 km/s from above, 0.8 km/s in 3D), brakes into the next new station and
@@ -236,8 +255,8 @@ drawn as a lines' layer over the buildings, so none hides it, and touches none o
 
 ## Coverage coming in
 
-Coverage comes in as it opens, on the frames' clock from the first frame that draws it, paused or playing, so
-a recording has it as a browser does: it fades
+Coverage comes in as it opens, on the frames' clock from the first frame that draws it, paused or playing (in a
+film, from the shot that first shows it, by the film's time), so a recording has it as a browser does: it fades
 in (`COVERAGE_FADE_SECONDS`, a paint value each frame, `CoverageLayer.fade`), and asked for with its
 `gain`, the network's as its plan is laid on it (`playheads.laid()`, where the plan's card counts from)
 alone is held a moment (`GAIN_HOLD_SECONDS`), then what the plan gains on it by the date shown spreads over it, out from the stations that bring it to its full reach, slow in and slow out
@@ -269,8 +288,6 @@ recording each command and playing that schedule (`@raillineage/map/testing/stan
 src/
 ├── transitMap.service.ts      TransitMap: the facade; owns MapLibre, the props, the frame loop and the event queue,
 │                              and hands each command and effect to the part whose job it is
-├── transitMap.utils.ts        How long a play lasts, every camera move in it planned ahead from where it opens
-│                              (`playSecondsOf`); no map
 ├── worker.constants.ts        WORKER_URL: where a Vite app serves MapLibre's worker, which core's composable gives
 │                              the map
 ├── minimap/                   Minimap: the overview inset, and the box over it following the main camera's view
@@ -278,14 +295,14 @@ src/
 ├── playback/
 │   ├── playback.service.ts    Playback: the history on the map, each frame at the time the props give, a playhead a
 │   │                          jump: each change framed as it plays, the moment drawn, reported; another network or
-│   │                          view taken up; it holds what one network is drawn with, its schedule and its camera's
-│   │                          plan among it
-│   ├── position.service.ts    PlayPosition: where the play stands on its schedule at the time given, the changes done,
-│   │                          the clock and each step's phases the schedule's there, the step's animation made as it
-│   │                          starts; no clock of its own; pure
-│   └── camera.service.ts      CameraDirector: the camera set each frame, at once: where its network's plan has it, on a
-│                              command's or a turn's move of its own, or left to a hand; where it opens and the panels
-│                              over the edges (`camera.utils.ts`)
+│   │                          view taken up; a film's frame at its time; it holds what one network is drawn with,
+│   │                          its schedule and its camera's plan among it
+│   ├── position.service.ts    PlayPosition: where the play stands on its schedule, or a film's play's, at the time
+│   │                          given, the changes done, the clock and each step's phases the schedule's there, the
+│   │                          step's animation made as it starts; no clock of its own; pure
+│   └── camera.service.ts      CameraDirector: the camera set each frame, at once: where a film has it, where its
+│                              network's plan has it, on a command's or a turn's move of its own, or left to a hand;
+│                              where it opens and the panels over the edges (`camera.utils.ts`)
 ├── planning/                  Schedule: a play's times, closed-form: each change's step on its date, its lead-in, its
 │                              drawing and its hold (`stepTimingOf`, each kind's play, `CHANGE_PLAYS`, which way its
 │                              front runs), and the clock's run between dates (`schedule.utils.ts`); where a change's
@@ -293,6 +310,8 @@ src/
 │                              camera alike (`growth.utils.ts`), and the sweep's ease (`easing.utils.ts`); CameraPlan:
 │                              where the camera is at each time of a play, what each change frames (`camera.utils.ts`),
 │                              its fits (`mercator.utils.ts`), flights (`flight.utils.ts`) and rides (`ride.utils.ts`);
+│                              Film: a video planned whole, its shots (`film.types.ts`), each play's its own
+│                              (`shotPlay.service.ts`), its frame and its cues at any time (`film.service.ts`);
 │                              nothing of MapLibre, nor at run time of the drawing (`house/planning-imports`), so it
 │                              runs and is tested anywhere
 ├── steps/                     StepAnimation, one class for every kind of step: when it has its say over the network

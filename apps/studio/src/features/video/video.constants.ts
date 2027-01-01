@@ -23,7 +23,7 @@ export const VIDEO_SPEED = 1.5;
 export const VIDEO_PLAN_PACE = 4 / 3;
 
 /**
- * How long a Short's history plays, seconds: as fast as fits it in (`historySpeedOf`), never slower than
+ * How long a Short's history plays, seconds: as fast as fits it in (`videoFilmOf`), never slower than
  * a video's own. With its title before it and its end card after, a Short is under a minute.
  */
 export const SHORT_HISTORY_SECONDS = 45;

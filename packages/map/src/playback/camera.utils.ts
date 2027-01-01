@@ -1,7 +1,8 @@
 import type { Bounds } from '@raillineage/utils/geometry.types';
 import type { MapOptions } from 'maplibre-gl';
+import { OPENING_MAX_ZOOM } from '../planning/camera.constants';
 import type { CameraPose } from '../planning/camera.types';
-import { OPENING_MAX_ZOOM, OPENING_SIDE_PADDING } from '../transitMap.constants';
+import { openingPaddingOf } from '../planning/camera.utils';
 import type { MapView, Padding } from '../transitMap.types';
 
 /**
@@ -23,19 +24,7 @@ export const openingOf = (
 ): Pick<MapOptions, 'center' | 'zoom' | 'bounds' | 'fitBoundsOptions'> => {
   if (view) return { center: view.center, zoom: view.zoom };
   if (!extent) return {};
-  return {
-    bounds: extent,
-    // Clear of the title and playback bar; the sides stay narrow, as their panels are small until playback.
-    fitBoundsOptions: {
-      padding: {
-        top: padding.top + cover.top,
-        bottom: padding.bottom + cover.bottom,
-        left: OPENING_SIDE_PADDING + cover.left,
-        right: OPENING_SIDE_PADDING + cover.right,
-      },
-      maxZoom: OPENING_MAX_ZOOM,
-    },
-  };
+  return { bounds: extent, fitBoundsOptions: { padding: openingPaddingOf(padding, cover), maxZoom: OPENING_MAX_ZOOM } };
 };
 
 /**

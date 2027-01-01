@@ -24,6 +24,8 @@ export type FrameParts = {
   motion: MotionLayer<MoverKind>;
   /** Whether trains are to run. */
   showTrains: () => boolean;
+  /** Whether the frame is a film's (`MapProps.film`): drawn whole as the film has it at its time, the minimap too. */
+  filmed: () => boolean;
   /** The overview inset, if there is one: it shows the network and the change playing. */
   minimap: Pick<Minimap, 'setNetwork' | 'setActive' | 'flush'> | null;
   /** A line's own colour in the current theme. */
@@ -34,8 +36,6 @@ export type FrameParts = {
 
 /** What a frame drew that the map tells the app. */
 export type FrameOutcome = {
-  /** How many of the playing step's new stations have appeared, when that changed; else `null`. */
-  revealed: number | null;
   /** The selected station is not on the map this frame: gone, or not yet open. */
   selectionGone: boolean;
   /** The network on the map was built again: its lines may be drawn as others now. */

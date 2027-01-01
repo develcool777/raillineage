@@ -33,15 +33,16 @@ export const spokenSpanOf = (narration: Narration): { fromMs: number; toMs: numb
 };
 
 /**
- * How fast a plan plays with its narration over it, times the speed asked: at its own pace, or slower,
- * the whole of it evenly, if its narration would outlast it; never faster. Its length is the map's as it
- * plays it, its camera's every move planned ahead (`playSecondsOf`), so the words last as long as it does.
+ * How fast a plan plays with its narration over it, times the speed asked, from how long it lasts at a
+ * pace: at that pace, or slower, the whole of it evenly, if its narration would outlast it; never faster.
+ * Its length is its film's (`videoFilmOf`), its camera's every move planned ahead; slowed so, all of it
+ * lasts longer but the camera's shortest moves (`MIN_MOVE_MS`), so it comes near the words' length, and
+ * nearer measured again (`NARRATION_FIT`).
  *
- * @param pace - Its own pace (`VideoBeat.pace`).
- * @param speed - The speed asked.
- * @param playSeconds - How long it plays at 1×, seen as its beat sees it.
+ * @param pace - The pace it was measured at (`VideoBeat.pace`, at first).
+ * @param seconds - How long it lasts at that pace, seconds.
  * @param narration - Its narration.
  * @returns The pace.
  */
-export const narratedPaceOf = (pace: number, speed: number, playSeconds: number, narration: Narration): number =>
-  narration.seconds === 0 ? pace : Math.min(pace, playSeconds / (speed * narration.seconds));
+export const narratedPaceOf = (pace: number, seconds: number, narration: Narration): number =>
+  narration.seconds === 0 ? pace : Math.min(pace, (pace * seconds) / narration.seconds);

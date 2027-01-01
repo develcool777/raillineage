@@ -1,6 +1,6 @@
 import type { CoverageCells } from '@raillineage/engine/facts.types';
 import { SQUARE } from '@raillineage/engine/testing/boundaries';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { LAYERS, SOURCES } from '../../../src/layers/ids.constants';
 import { PALETTES } from '../../../src/layers/theme.constants';
 import { CoverageLayer } from '../../../src/overlay/coverage.service';
@@ -58,5 +58,20 @@ describe('CoverageLayer', () => {
     expect(opacities()).toEqual([0.33, 0.33]);
     layer.fade(1);
     expect(opacities()).toEqual([1, 1]);
+  });
+
+  test('shows or hides them only as that changes: hidden again, as a film hides them at each frame, they ask MapLibre, which takes any value set as a change to paint, for none', () => {
+    const fake = fakeMap();
+    const layer = new CoverageLayer(fake.map, () => 'data:image/png;base64,drawn');
+    layer.install(['Font']);
+    const laidOut = vi.spyOn(fake.map, 'setLayoutProperty');
+    const drawing = coverageDrawing(CELLS, SQUARE);
+    for (const each of [null, null, drawing, drawing, null, null]) layer.update(each);
+    expect(laidOut.mock.calls).toEqual([
+      [LAYERS.coverageHeat, 'visibility', 'visible'],
+      [LAYERS.coverageOutline, 'visibility', 'visible'],
+      [LAYERS.coverageHeat, 'visibility', 'none'],
+      [LAYERS.coverageOutline, 'visibility', 'none'],
+    ]);
   });
 });
