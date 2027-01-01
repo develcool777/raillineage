@@ -1,14 +1,17 @@
 import type { RecordedWindow, VideoPageState } from '@raillineage/core/videoPage.types';
 import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
-import { asCity } from '@raillineage/parser/testing/ids';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
+import type { Network } from '@raillineage/parser/network.types';
+import { asCity, planId } from '@raillineage/parser/testing/ids';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Browser } from 'playwright-core';
 import { describe, expect, onTestFinished, test, vi } from 'vitest';
+import { videoEndingOn, videosOf } from '@test/support/videos.utils';
 import { THUMBNAIL_CSS, THUMBNAIL_PAGE, THUMBNAIL_SCALE, WORDS_FONT_STYLESHEET } from '~/node/thumbnail/thumbnail.constants';
 import { ThumbnailShooter } from '~/node/thumbnail/thumbnail.service';
-import type { Thumbnail, ThumbnailWords } from '~/node/thumbnail/thumbnail.types';
+import type { Thumbnail } from '~/node/thumbnail/thumbnail.types';
 
 /** The basemap's style as its server gives it: a ground, roads, and the city's names. */
 const STYLE = {
@@ -20,17 +23,20 @@ const STYLE = {
   ],
 };
 
+/** The test city's one video, which ends on its network's first plan, a hook over its thumbnail. */
+const VIDEO = { ...videoEndingOn(planId('first')), thumbnail: { title: null, year: null, hook: 'WHAT IF?' } };
+
 /**
- * A thumbnail of the plan-only test network's first plan, written into a folder of its own, removed
- * after the test.
+ * A thumbnail of the test city's video, which ends on the plan-only test network's first plan, written into a
+ * folder of its own, removed after the test.
  *
- * @param words - Its words; the map alone unless given.
+ * @param words - Whether its words are laid over the map; the map alone unless asked.
  * @returns The thumbnail.
  */
-const thumbnailInFolder = (words: ThumbnailWords | null = null): Thumbnail => {
+const thumbnailInFolder = (words = false): Thumbnail => {
   const folder = mkdtempSync(join(tmpdir(), 'raillineage-thumbnail-'));
   onTestFinished(() => rmSync(folder, { recursive: true, force: true }));
-  return { city: 'test', plan: 'first', origin: 'http://localhost:5180', out: join(folder, 'covers', 'test-first.thumbnail.jpg'), words };
+  return { city: 'test', video: VIDEO.id, origin: 'http://localhost:5180', out: join(folder, 'covers', 'test-first.thumbnail.jpg'), words };
 };
 
 /**
@@ -110,12 +116,14 @@ const chromeWith = (fails = false) => {
 };
 
 /**
- * A shooter with a stand-in Chrome and the plan-only test network as every city's, the app served.
+ * A shooter with a stand-in Chrome and a test network as every city's, the plan-only one unless another is given,
+ * with its one video, the app served.
  *
  * @param launch - Starts the stand-in Chrome.
+ * @param network - Every city's network.
  * @returns The shooter, and what it said.
  */
-const shooterWith = (launch: () => Promise<Browser>) => {
+const shooterWith = (launch: () => Promise<Browser>, network: Network = planOnlyNetwork()) => {
   vi.stubGlobal('fetch', () => Promise.resolve(new Response()));
   const said: string[] = [];
   return {
@@ -124,14 +132,15 @@ const shooterWith = (launch: () => Promise<Browser>) => {
       report: line => {
         said.push(line);
       },
-      networkOf: () => asCity(planOnlyNetwork()),
+      networkOf: () => asCity(network),
+      videosOf: () => videosOf(VIDEO),
     }),
     said,
   };
 };
 
 describe('ThumbnailShooter', () => {
-  test("takes the plan's network from the explorer, map only, bare and tinted, at 4K, once the page says it is drawn, and closes Chrome", async () => {
+  test('takes the network its video ends on from the explorer, map only, bare and tinted, at 4K, once the page says it is drawn, and closes Chrome', async () => {
     const { launch, seen } = chromeWith();
     const { shooter, said } = shooterWith(launch);
     const thumbnail = thumbnailInFolder();
@@ -148,20 +157,29 @@ describe('ThumbnailShooter', () => {
     expect(seen.layers).toEqual([]);
   });
 
-  test("lays its words over the map, the city's own where none are given, in their typeface", async () => {
+  test("lays its words over the map, its video's project's, the city's own where it gives none, in their typeface", async () => {
     const { launch, seen } = chromeWith();
     const { shooter } = shooterWith(launch);
-    await shooter.shoot(thumbnailInFolder({ title: null, year: null, hook: 'WHAT IF?' }));
+    await shooter.shoot(thumbnailInFolder(true));
     expect(seen.fonts).toEqual([WORDS_FONT_STYLESHEET]);
     expect(seen.layers).toEqual([expect.stringContaining('>METRO</p>')]);
     expect(seen.layers[0]).toContain('>WHAT IF?</p>');
     expect(seen.shots).toHaveLength(1);
   });
 
-  test('says so for a plan the city does not have, or no app served, before starting Chrome', async () => {
+  test("takes the network today with no video, in the city's own words, with no hook", async () => {
+    const { launch, seen } = chromeWith();
+    const { shooter } = shooterWith(launch, tinyNetwork());
+    await shooter.shoot({ ...thumbnailInFolder(true), video: null });
+    expect(seen.visited).toEqual([expect.stringMatching(/^http:\/\/localhost:5180\/test\/\?map=[\d.]+\/[\d.]+\/[\d.]+&mapOnly=1$/)]);
+    expect(seen.layers).toEqual([expect.stringContaining('>1900</p>')]);
+    expect(seen.layers[0]).not.toContain('WHAT IF?');
+  });
+
+  test('says so for a video the city does not have, or no app served, before starting Chrome', async () => {
     const { launch } = chromeWith();
     const { shooter } = shooterWith(launch);
-    await expect(shooter.shoot({ ...thumbnailInFolder(), plan: 'third' })).rejects.toThrow('no plan third here');
+    await expect(shooter.shoot({ ...thumbnailInFolder(), video: 'test-2070' })).rejects.toThrow('no video test-2070 here: its videos are test-video');
     vi.stubGlobal('fetch', () => Promise.reject(new TypeError('fetch failed')));
     await expect(shooter.shoot(thumbnailInFolder())).rejects.toThrow('nothing serves the app at http://localhost:5180: start it');
     expect(launch).not.toHaveBeenCalled();

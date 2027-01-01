@@ -4,13 +4,14 @@ import { ICON_SCAN, RESOLVED_ONCE } from '@raillineage/core/sources.constants';
 import { coreIconsOf } from '@raillineage/core/sources.utils';
 import { THEME, THEME_FONTS } from '@raillineage/core/theme.constants';
 import { SERVED_FOLDER } from '@raillineage/parser/files.constants';
-import { DATA_FOLDER } from '@raillineage/parser/stored.utils';
+import { DATA_FOLDER, PROJECTS_FOLDER } from '@raillineage/parser/stored.utils';
 import vue from '@vitejs/plugin-vue';
 import { fontless } from 'fontless';
 import { fileURLToPath } from 'node:url';
 import sirv from 'sirv';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vite';
+import { PROJECTS_ROUTE } from './src/features/video/city.constants.ts';
 import { RECORD_ROUTE } from './src/features/video/record/record.constants.ts';
 import { VOICE_ROUTE } from './src/features/video/voice/voice.constants.ts';
 import { RecordingJobs } from './src/node/jobs/jobs.service.ts';
@@ -41,12 +42,28 @@ const dataServed = (): Plugin => ({
 });
 
 /**
+ * The videos' projects watched, as the data is (`citiesPlugin`): one edited, or its city's pronunciations, the page
+ * loads again, and asks for its city's videos as they now are (`projectsAnswerOf`).
+ */
+const projectsWatched = (): Plugin => ({
+  name: 'raillineage-projects',
+  apply: 'serve',
+  configureServer: server => {
+    server.watcher.add(PROJECTS_FOLDER);
+    server.watcher.on('all', (_event, file) => {
+      if (file.startsWith(PROJECTS_FOLDER)) server.environments.client.hot.send({ type: 'full-reload' });
+    });
+  },
+});
+
+/**
  * The studio, on plain Vite: Vue, and Nuxt UI on its Vite plugin, as core's specs render on it, with the theme
  * both apps share and every icon bundled, the studio's and core's components' (`coreIconsOf`), its code read for
  * them as core's is (`ICON_SCAN`), none fetched from Iconify; the theme's type, as the site fetches it (`THEME_FONTS`,
  * through fontless, which the site's Nuxt Fonts is built on), so a video's words are drawn as the site's are; the list of
- * cities, as each app's build makes it (`citiesPlugin`); the data; the recordings and the voice, where the video's
- * pages ask for them (`recorderPlugin`, the studio's Node side's, with its recordings and its voice); and Nuxt UI
+ * cities, as each app's build makes it (`citiesPlugin`); the data, and the videos' projects, watched; the recordings,
+ * the voice and a city's videos, where the video's pages ask for them (`recorderPlugin`, the studio's Node side's,
+ * with its recordings and its voice); and Nuxt UI
  * resolved from the studio's folder alone (`RESOLVED_ONCE`). Served where the recorder looks for the video page
  * (`PAGE_ORIGINS`), on that port or none, watching what the pages are made of, never what the Node side writes
  * (`WRITTEN`).
@@ -58,7 +75,8 @@ export default defineConfig(async () => ({
     fontless(THEME_FONTS),
     citiesPlugin(),
     dataServed(),
-    recorderPlugin({ record: RECORD_ROUTE, voice: VOICE_ROUTE }, { jobs: new RecordingJobs(), voice: new Voice() }),
+    projectsWatched(),
+    recorderPlugin({ record: RECORD_ROUTE, voice: VOICE_ROUTE, projects: PROJECTS_ROUTE }, { jobs: new RecordingJobs(), voice: new Voice() }),
   ],
   resolve: { alias: { '~': SOURCE }, dedupe: [...RESOLVED_ONCE] },
   server: {

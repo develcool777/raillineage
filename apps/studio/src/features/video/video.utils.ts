@@ -1,5 +1,7 @@
 import type { VideoPageState } from '@raillineage/core/videoPage.types';
 import type { HistorySpan, PlanInfo } from '@raillineage/engine/facts.types';
+import type { PlanId } from '@raillineage/parser/network.types';
+import type { CityVideo, CityVideos } from '@raillineage/parser/video.types';
 import { yearOf } from '@raillineage/utils/date.utils';
 import { clamp } from '@raillineage/utils/number.utils';
 import { VIDEO_SPEED, VIDEO_SPEEDS } from '~/features/video/video.constants';
@@ -58,17 +60,27 @@ export const frameAt = (seconds: number, fps: number): number => Math.max(0, Mat
 export const frameSecondsOf = (frame: number, fps: number): number => frame / fps;
 
 /**
- * The plan a video plays after its history: the one its address names, whatever its status, if the
- * network has it. None otherwise: a video ends on today unless asked. A network never built plays its
- * plan as its history, and none after.
+ * The plan a video plays after its history: the one its project names, whatever its status. None otherwise: a
+ * video ends on today unless its project names one. A network never built plays its plan as its history, and
+ * none after.
  *
  * @param plans - The network's plans.
  * @param planOnly - Whether the network was never built.
- * @param asked - The plan its address names; `null` for none.
+ * @param named - The plan its project names; `null` for none.
  * @returns The plan, or `null` for none.
  */
-export const videoPlanOf = (plans: PlanInfo[], planOnly: boolean, asked: string | null): PlanInfo | null =>
-  planOnly ? null : (plans.find(plan => plan.id === asked) ?? null);
+export const videoPlanOf = (plans: PlanInfo[], planOnly: boolean, named: PlanId | null): PlanInfo | null =>
+  planOnly ? null : (plans.find(plan => plan.id === named) ?? null);
+
+/**
+ * The video an address names, of its city's: the one with its id. None for an id none of them has, nor for none
+ * named: the history then plays alone.
+ *
+ * @param videos - The city's videos.
+ * @param named - The id its address names (`VideoAsked.video`); `null` for none.
+ * @returns The video, or `null` for none.
+ */
+export const videoNamedOf = (videos: CityVideos, named: string | null): CityVideo | null => videos.videos.find(video => video.id === named) ?? null;
 
 /**
  * Where the video is, as the page tells a recorder (`VideoPageHandle`): loading until it is composed and
@@ -98,29 +110,29 @@ export const historySpan = (span: HistorySpan | null): string => {
 };
 
 /**
- * What a video's address asks it to show: the plan after its history (its id as written, not yet checked
- * against the network: `videoPlanOf`), in 3D unless it asks for flat (`view=2d`), at the speed it asks if
- * one offered (`VIDEO_SPEEDS`), else the video's own. A value repeated is none.
+ * What a video's address asks it to show: which of its city's videos (its id as written, not yet found among
+ * them: `videoNamedOf`), in 3D unless it asks for flat (`view=2d`), at the speed it asks if one offered
+ * (`VIDEO_SPEEDS`), else the video's own. A value repeated is none.
  *
  * @param query - The address's query.
  * @returns What it asks.
  */
 export const videoAskedOf = (query: Record<string, unknown>): VideoAsked => ({
-  plan: typeof query.plan === 'string' ? query.plan : null,
+  video: typeof query.video === 'string' ? query.video : null,
   view: query.view === '2d' ? '2d' : '3d',
   speed: VIDEO_SPEEDS.find(offered => String(offered) === query.speed) ?? VIDEO_SPEED,
 });
 
 /**
- * A video's address query, as `videoAskedOf` reads it back: the plan, flat if not 3D, and the speed if
+ * A video's address query, as `videoAskedOf` reads it back: the video, flat if not 3D, and the speed if
  * not the video's own. The recorder is asked to record the video at it.
  *
- * @param asked - The plan, the view and the speed.
+ * @param asked - The video, the view and the speed.
  * @returns The query, without its `?`; empty for none of them.
  */
 export const videoQueryOf = (asked: VideoAsked): string => {
   const query = new URLSearchParams();
-  if (asked.plan !== null) query.set('plan', asked.plan);
+  if (asked.video !== null) query.set('video', asked.video);
   if (asked.view === '2d') query.set('view', '2d');
   if (asked.speed !== VIDEO_SPEED) query.set('speed', String(asked.speed));
   return query.toString();
@@ -130,7 +142,7 @@ export const videoQueryOf = (asked: VideoAsked): string => {
  * A page's address with a video's query, if it has one.
  *
  * @param path - The page's path.
- * @param asked - The plan, the view and the speed.
+ * @param asked - The video, the view and the speed.
  * @returns The address.
  */
 const addressOf = (path: string, asked: VideoAsked): string => {
@@ -143,7 +155,7 @@ const addressOf = (path: string, asked: VideoAsked): string => {
  * and its setup page frames.
  *
  * @param city - The city, by its id.
- * @param asked - The plan, the view and the speed.
+ * @param asked - The video, the view and the speed.
  * @returns Its address.
  */
 export const videoAddressOf = (city: string, asked: VideoAsked): string => addressOf(videoPagePathOf(city), asked);
@@ -152,7 +164,7 @@ export const videoAddressOf = (city: string, asked: VideoAsked): string => addre
  * A city's video setup page in the studio (`/<city>/`), set up as asked.
  *
  * @param city - The city, by its id.
- * @param asked - The plan, the view and the speed.
+ * @param asked - The video, the view and the speed.
  * @returns Its address.
  */
 export const videoSetupAddressOf = (city: string, asked: VideoAsked): string => addressOf(`/${encodeURIComponent(city)}/`, asked);

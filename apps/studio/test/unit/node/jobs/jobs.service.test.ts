@@ -11,7 +11,7 @@ import { StatusFile } from '~/node/recorder/statusFile.service';
 /** What the video page asks to record. */
 const REQUEST: RecordingRequest = {
   city: 'kyiv',
-  query: 'plan=kyiv-2070',
+  query: 'video=kyiv-2070',
   fps: 60,
   width: 1920,
   height: 1080,

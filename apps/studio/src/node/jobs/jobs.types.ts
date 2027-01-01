@@ -7,7 +7,7 @@ import type { RecordingStatus } from '../recorder/recorder.types.ts';
 export type RecordingRequest = {
   /** The city, by its id in the address. */
   city: string;
-  /** More of the page's address (`plan=kyiv-2070&view=2d`), or empty. */
+  /** More of the page's address (`video=kyiv-2070&view=2d`), or empty. */
   query: string;
   /** Frames a second. */
   fps: number;

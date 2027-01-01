@@ -1,3 +1,4 @@
+import { readVideos, storedCity } from '@raillineage/parser/stored.utils';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer as createHttpServer } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -10,8 +11,8 @@ import { SAMPLE_RATE } from '~/node/recorder/soundtrack.constants';
 import { recorderPlugin } from '~/node/requests/recorderPlugin.utils';
 import { Voice } from '~/node/voice/voice.service';
 
-/** Where the pages ask for the recorder and the voice, in a test. */
-const ROUTES = { record: '/_video/record', voice: '/_video/voice' };
+/** Where the pages ask for the recorder, the voice and a city's videos, in a test. */
+const ROUTES = { record: '/_video/record', voice: '/_video/voice', projects: '/_video/projects' };
 
 /** A stand-in for the recorder's command: it keeps the arguments it was given, and ends. */
 const STAND_IN = "import { writeFileSync } from 'node:fs'; writeFileSync(new URL('./args.json', import.meta.url), JSON.stringify(process.argv.slice(2)));";
@@ -89,5 +90,13 @@ describe('RecorderPluginUtils', () => {
     expect(new Float32Array(await answer.arrayBuffer())).toHaveLength(SAMPLE_RATE / 10);
     const elsewhere = await fetch(`${origin}/_video/recordings`);
     await expect(elsewhere.text()).resolves.toBe(SERVERS_OWN);
+  });
+
+  test("answers a city's videos at their route, read from the data as the parser reads them", async () => {
+    const { origin } = await servedApart();
+    await expect(said(await fetch(`${origin}${ROUTES.projects}/warsaw`))).resolves.toEqual({ status: 200, body: readVideos(storedCity('warsaw')) });
+    const refused = await fetch(`${origin}${ROUTES.projects}/nowhere`);
+    await expect(refused.text()).resolves.toBe('no city nowhere');
+    expect(refused.status).toBe(404);
   });
 });

@@ -72,17 +72,12 @@ const segmentSchema = z.strictObject({
 /** Two stations a change walks between. */
 const transferSchema = z.strictObject({ stationA: stationId, stationB: stationId });
 
-/** What a video says, sentence by sentence: at least one, none blank. */
-const sentences = z.array(z.string().trim().min(1)).min(1);
-
 /** A plan: its lines, stations and track of its own, and the sections it builds, in order. */
 const planSchema = z.strictObject({
   name: z.string().min(1),
   names: names.exactOptional(),
   status: z.enum(['under-construction', 'planned', 'proposed', 'concept', 'abandoned']),
   description: z.string().min(1).exactOptional(),
-  narration: sentences.exactOptional(),
-  closing: sentences.exactOptional(),
   lines: z.record(lineId, lineSchema).exactOptional(),
   stations: z.record(stationId, stationSchema).exactOptional(),
   sections: z.array(z.strictObject({ line: lineId, stations: z.array(stationId).min(2) })),
@@ -106,5 +101,4 @@ export const networkShape = z.strictObject({
   segments: z.array(segmentSchema),
   transfers: z.array(transferSchema).exactOptional(),
   plans: z.record(planId, planSchema).exactOptional(),
-  pronunciations: z.record(z.string().trim().min(1), z.string().trim().min(1)).exactOptional(),
 });

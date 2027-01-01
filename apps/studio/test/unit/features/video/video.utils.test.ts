@@ -3,8 +3,10 @@ import type { PlanInfo } from '@raillineage/engine/facts.types';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { PlanStatus } from '@raillineage/parser/network.types';
 import { asCity, planId } from '@raillineage/parser/testing/ids';
+import type { CityVideos } from '@raillineage/parser/video.types';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
+import { videoEndingOn, videosOf } from '@test/support/videos.utils';
 import { VIDEO_SPEED } from '~/features/video/video.constants';
 import {
   historySpan,
@@ -13,6 +15,7 @@ import {
   videoAddressOf,
   videoAskedOf,
   videoCutOf,
+  videoNamedOf,
   videoPlanOf,
   videoQueryOf,
   videoSecondsOf,
@@ -33,8 +36,6 @@ const planOf = (id: string, status: PlanStatus): PlanInfo => ({
   name: id,
   otherNames: [],
   status,
-  narration: [],
-  closing: [],
   facts: { stations: 0, km: 0, lines: [] },
 });
 
@@ -101,17 +102,37 @@ describe('VideoUtils', () => {
   describe('videoPlanOf', () => {
     const plans = [planOf('now', 'under-construction'), planOf('idea', 'concept')];
 
-    test('plays the plan its address names, whatever its status', () => {
-      expect(videoPlanOf(plans, false, 'idea')?.name).toBe('idea');
+    test('plays the plan its project names, whatever its status', () => {
+      expect(videoPlanOf(plans, false, planId('idea'))?.name).toBe('idea');
     });
 
-    test('plays none unless asked, nor one the network does not have', () => {
+    test('plays none unless its project names one, nor one the network does not have', () => {
       expect(videoPlanOf(plans, false, null)).toBeNull();
-      expect(videoPlanOf(plans, false, 'nowhere')).toBeNull();
+      expect(videoPlanOf(plans, false, planId('nowhere'))).toBeNull();
     });
 
     test('plays none after a network never built, whose history is its plan', () => {
-      expect(videoPlanOf(plans, true, 'idea')).toBeNull();
+      expect(videoPlanOf(plans, true, planId('idea'))).toBeNull();
+    });
+  });
+
+  describe('videoNamedOf', () => {
+    const videos: CityVideos = {
+      videos: [
+        { ...videoEndingOn(planId('now')), id: 'now-built' },
+        { ...videoEndingOn(planId('idea')), id: 'idea-drawn' },
+      ],
+      pronunciations: {},
+    };
+
+    test("finds the video its address names among its city's", () => {
+      expect(videoNamedOf(videos, 'idea-drawn')?.plan).toBe('idea');
+    });
+
+    test('finds none for an id none of them has, nor for none named, the history then playing alone', () => {
+      expect(videoNamedOf(videos, 'nowhere')).toBeNull();
+      expect(videoNamedOf(videos, null)).toBeNull();
+      expect(videoNamedOf(videosOf(null), 'idea-drawn')).toBeNull();
     });
   });
 
@@ -147,36 +168,36 @@ describe('VideoUtils', () => {
   });
 
   describe('videoAskedOf', () => {
-    test('reads what the address asks: the plan as written, flat only if asked, a speed offered, a value repeated none', () => {
-      expect(videoAskedOf({})).toEqual({ plan: null, view: '3d', speed: VIDEO_SPEED });
-      expect(videoAskedOf({ plan: 'kyiv-2070', view: '2d', speed: '2' })).toEqual({ plan: 'kyiv-2070', view: '2d', speed: 2 });
+    test('reads what the address asks: the video as written, flat only if asked, a speed offered, a value repeated none', () => {
+      expect(videoAskedOf({})).toEqual({ video: null, view: '3d', speed: VIDEO_SPEED });
+      expect(videoAskedOf({ video: 'kyiv-2070', view: '2d', speed: '2' })).toEqual({ video: 'kyiv-2070', view: '2d', speed: 2 });
       expect(videoAskedOf({ speed: '1.25', view: '3d' })).toMatchObject({ view: '3d', speed: 1.25 });
       expect(videoAskedOf({ speed: '3' }).speed).toBe(VIDEO_SPEED);
-      expect(videoAskedOf({ plan: ['kept', 'other'], speed: ['2'] })).toMatchObject({ plan: null, speed: VIDEO_SPEED });
+      expect(videoAskedOf({ video: ['kept', 'other'], speed: ['2'] })).toMatchObject({ video: null, speed: VIDEO_SPEED });
     });
   });
 
   describe('videoQueryOf', () => {
     test('writes what is asked as the address reads it back, the speed only if not the video’s own', () => {
-      expect(videoQueryOf({ plan: 'kyiv-2070', view: '3d', speed: VIDEO_SPEED })).toBe('plan=kyiv-2070');
-      expect(videoQueryOf({ plan: null, view: '3d', speed: VIDEO_SPEED })).toBe('');
-      const asked = { plan: 'kyiv-2070', view: '2d' as const, speed: 1.25 };
-      expect(videoQueryOf(asked)).toBe('plan=kyiv-2070&view=2d&speed=1.25');
+      expect(videoQueryOf({ video: 'kyiv-2070', view: '3d', speed: VIDEO_SPEED })).toBe('video=kyiv-2070');
+      expect(videoQueryOf({ video: null, view: '3d', speed: VIDEO_SPEED })).toBe('');
+      const asked = { video: 'kyiv-2070', view: '2d' as const, speed: 1.25 };
+      expect(videoQueryOf(asked)).toBe('video=kyiv-2070&view=2d&speed=1.25');
       expect(videoAskedOf(Object.fromEntries(new URLSearchParams(videoQueryOf(asked))))).toEqual(asked);
     });
   });
 
   describe('videoAddressOf', () => {
     test("opens the city's video as it is recorded, as asked, with no ? for nothing asked", () => {
-      expect(videoAddressOf('kyiv', { plan: 'kyiv-2070', view: '2d', speed: VIDEO_SPEED })).toBe('/kyiv/preview?plan=kyiv-2070&view=2d');
-      expect(videoAddressOf('kyiv', { plan: null, view: '3d', speed: VIDEO_SPEED })).toBe('/kyiv/preview');
+      expect(videoAddressOf('kyiv', { video: 'kyiv-2070', view: '2d', speed: VIDEO_SPEED })).toBe('/kyiv/preview?video=kyiv-2070&view=2d');
+      expect(videoAddressOf('kyiv', { video: null, view: '3d', speed: VIDEO_SPEED })).toBe('/kyiv/preview');
     });
   });
 
   describe('videoSetupAddressOf', () => {
     test("opens the city's video setup as asked, the city's own page in the studio, at its slash", () => {
-      expect(videoSetupAddressOf('london', { plan: null, view: '2d', speed: 2 })).toBe('/london/?view=2d&speed=2');
-      expect(videoSetupAddressOf('kyiv', { plan: null, view: '3d', speed: VIDEO_SPEED })).toBe('/kyiv/');
+      expect(videoSetupAddressOf('london', { video: null, view: '2d', speed: 2 })).toBe('/london/?view=2d&speed=2');
+      expect(videoSetupAddressOf('kyiv', { video: null, view: '3d', speed: VIDEO_SPEED })).toBe('/kyiv/');
     });
   });
 

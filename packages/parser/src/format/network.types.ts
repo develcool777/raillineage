@@ -193,19 +193,6 @@ export type Plan = {
   status: PlanStatus;
   /** What it is, who drew it up and how far it got: shown on its card. */
   description?: string;
-  /**
-   * What a video says over it as it plays, in English, sentence by sentence, one after another from its
-   * start: the plan as a whole, who drew it up and how far it got, where its lines run and what for; the
-   * city's plan as it was planned, a concept's as we draw it, never the one for the other.
-   */
-  narration?: string[];
-  /**
-   * What a video says as it ends on it, over its end card, in English, sentence by sentence, one after
-   * another as the card comes in: what building it would take and what it would reach. The card's figures
-   * roll in one after another as it is said, the last as its last word does, so it says them in the
-   * card's order: its lines, stations and track, then how much of the city it reaches.
-   */
-  closing?: string[];
   lines?: Record<LineId, Line>;
   stations?: Record<StationId, Station>;
   sections: PlanSection[];
@@ -233,10 +220,4 @@ export type Network = {
   transfers?: Transfer[];
   /** Its plans, by id: none is part of the network until chosen (see `buildPlan`). */
   plans?: Record<PlanId, Plan>;
-  /**
-   * How the videos' voice says the names its plans' words use (`Plan.narration`, `Plan.closing`), by the name as
-   * written there: in the voice's own phonemes, an English speaker's sounds for the city's own word
-   * (`Gocław`: `ɡˈɔtswɑf`). A name not here is read as English is.
-   */
-  pronunciations?: Record<string, string>;
 };

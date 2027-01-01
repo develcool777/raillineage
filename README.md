@@ -36,7 +36,8 @@ pnpm test-bench          # how long opening London, a route, coverage, its scene
 pnpm data:previews london  # draw its card's pictures (needs Chrome)
 pnpm data:boundary london  # fetch its outline from OpenStreetMap again; add a relation id for a new city
 
-pnpm video:record kyiv     # record its video (/kyiv/preview, from pnpm studio, in 3D; --query "view=2d" for flat);
+pnpm video:record kyiv     # record its video (/kyiv/preview, from pnpm studio, in 3D; --query "view=2d" for flat,
+                           # --query "video=kyiv-2070" for one of its videos, data/videos/kyiv/kyiv-2070.json);
                            # or under pnpm studio open /kyiv/, set it up beside its preview, and Record
                            # into apps/studio/videos/kyiv.mp4, after a rehearsal that caches every map tile
                            # the camera will look at (--no-rehearse skips it; the cache stays, in apps/studio/.cache)
@@ -44,11 +45,12 @@ pnpm video:record kyiv     # record its video (/kyiv/preview, from pnpm studio, 
                            # from pnpm dev, played from where it opens until the camera rests on the whole network, as the
                            # page itself says; --fps, --size 1080x1920, --scale 1 for a pixel to a pixel rather than
                            # 4K's twice, --seconds, --out)
-pnpm video:thumbnail kyiv --plan kyiv-2070 --hook "WHAT IF?"  # a video's thumbnail, ready to upload: the whole
-                           # network, the plan built, in the explorer, bare and navy, on the right; KYIV METRO, 2070
-                           # (the plan's year) and the hook on the left; 4K, from pnpm dev, into
-                           # apps/studio/videos/kyiv-kyiv-2070.thumbnail.jpg (no --plan: today's network, its
-                           # opening year; --title, --year to choose the words; --no-words: the map alone)
+pnpm video:thumbnail kyiv --video kyiv-2070  # a video's thumbnail, ready to upload: the whole network, the plan
+                           # its project names built, in the explorer, bare and navy, on the right; KYIV METRO,
+                           # 2070 (the plan's year) and its project's hook, WHAT IF?, on the left, each word its
+                           # project's where it gives one; 4K, from pnpm dev, into
+                           # apps/studio/videos/kyiv-kyiv-2070.thumbnail.jpg (no --video: today's network, its
+                           # opening year; --no-words: the map alone)
 pnpm video:youtube-check kyiv.mp4 --from 120 --seconds 20  # a recording as YouTube streams it at 1080p:
                            # its copy made as YouTube makes it (VP9 at its bitrate), each frame scored against
                            # the recording, the share smeared and the worst moments pictured side by side, into
@@ -66,11 +68,14 @@ and the data they read, stored at the root in `data/`.
 raillineage/
 ├── data/            everything stored, no code: every city's files, by country (cities/<country>/<city>/:
 │                    its network, outline, story and pictures), the list of cities the site shows
-│                    (cities/cities.json, by hand), and their licence; only the parser reads or writes them
+│                    (cities/cities.json, by hand), the videos' projects, the studio's (videos/<city>/:
+│                    a file a video, and the names' sounds they share, by hand), and their licence; only
+│                    the parser reads or writes them
 ├── packages/
 │   ├── utils/       helpers about nothing in rail, each written once: dates, geometry, lists, required
-│   ├── parser/      the Network format every city's network is in: format/ (its types), validation/ (the Zod
-│   │                shape and the checks between parts), plan/ (building a plan on a network)
+│   ├── parser/      the Network format every city's network is in, and a video's project: format/ (their
+│   │                types), validation/ (the Zod shapes and the checks between parts), files/ (the one door
+│   │                to the data), plan/ (building a plan on a network)
 │   ├── engine/      the facts: NetworkFacts, every answer about a network, its history and its plans;
 │   │                its city tests (test/cities/), each city's own facts and what every city holds
 │   ├── map/         TransitMap: draws a network on MapLibre and plays its history; no UI,

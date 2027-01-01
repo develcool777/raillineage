@@ -8,7 +8,7 @@ import { recordingOf } from '~/node/recorder/recorder.utils';
 /** A video asked for as the video page asks: Kyiv with a plan, flat, 1080p at 60 frames a second. */
 const REQUEST: RecordingRequest = {
   city: 'kyiv',
-  query: 'plan=kyiv-2070&view=2d',
+  query: 'video=kyiv-2070&view=2d',
   fps: 60,
   width: 1920,
   height: 1080,
@@ -76,7 +76,7 @@ describe('JobsUtils', () => {
         '--seconds',
         '900',
         '--query',
-        'plan=kyiv-2070&view=2d',
+        'video=kyiv-2070&view=2d',
         '--out',
         '/videos/kyiv-2070-2d.mp4',
         '--status',
@@ -86,7 +86,7 @@ describe('JobsUtils', () => {
         city: 'kyiv',
         page: 'video',
         origin: 'http://127.0.0.1:5300',
-        query: 'plan=kyiv-2070&view=2d',
+        query: 'video=kyiv-2070&view=2d',
         fps: 60,
         width: 1920,
         height: 1080,
@@ -112,7 +112,7 @@ describe('JobsUtils', () => {
     test('says what is wrong with anything else, as it starts a process', () => {
       expect(() => requestOf(null)).toThrow('say what to record');
       expect(() => requestOf({ ...REQUEST, city: 'kyiv; rm -rf /' })).toThrow('the city is an id');
-      expect(() => requestOf({ ...REQUEST, query: 'plan=a b' })).toThrow("the query is an address's");
+      expect(() => requestOf({ ...REQUEST, query: 'video=a b' })).toThrow("the query is an address's");
       expect(() => requestOf({ ...REQUEST, fps: 0 })).toThrow('the frame rate is a whole number from 1 to 120');
       expect(() => requestOf({ ...REQUEST, width: 4000, scale: 1 })).toThrow('the width is a whole number from 1 to 3840');
       expect(() => requestOf({ ...REQUEST, width: 2560 })).toThrow('the width is a whole number from 1 to 1920');

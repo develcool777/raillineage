@@ -739,7 +739,30 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     view shows at every tenth of a second, and their frames pixel for pixel, as near as two runs of the same code
     come. **Done.**
 27. The videos' projects: narration, closing and pronunciations leave the networks for `data/videos/<city>/`, with the
-    thumbnail's words and the YouTube title, description and chapters.
+    thumbnail's words and the YouTube title, description and chapters. In two pull requests: the projects, and the
+    YouTube page. The projects: a file a video, `data/videos/<city>/<video>.json`, its name its id, lower-case words
+    joined by hyphens, naming the plan it plays after its history by its id, what it says over the plan and over its end
+    card, and the words over its thumbnail, each part left out its default (`Project`; `projectShape`, strict, tied to
+    its type by a type test, checked against its city: its plan the city's, words said only over a plan; `videoOf`, the
+    video everything past the parser reads, `CityVideo`), and the city's pronunciations, shared by its videos
+    (`pronunciations.json`, `Pronunciations`); the network loses `narration`, `closing` (each plan's) and
+    `pronunciations`, and the engine `PlanInfo.narration`, `PlanInfo.closing` and `NetworkFacts.pronunciations`; the
+    parser reads a city's videos in Node, each project checked against its network, in their ids' order (`readVideos`,
+    `CityVideos`, `PROJECTS_FOLDER`), and the studio's pages take them as its dev server answers them (`fetchVideos`, at
+    `PROJECTS_ROUTE`: `projectsAnswerOf`, read as they are asked for, so a project edited is read as it now is, the page
+    opened again as one changes), the site serving none of them; the studio opens a video by its project, the address's
+    `video=<id>` in place of `plan=<id>` (`VideoAsked.video`; `videoNamedOf`, an id the city has no video by its history
+    alone), the city's network and its videos one store (`useCityStore`, where the network's was `useNetworkStore`), the
+    setup page listing the city's videos, or none, its history alone, where it listed the city's plans; the thumbnail
+    takes its plan and its words from its video's project (`--video`, `thumbnailVideoOf`, where `--plan`, `--title`,
+    `--year` and `--hook` go); lint: the videos' files named by the parser alone (`house/data-files`: `data/videos`,
+    `pronunciations.json`) and typed at its doors (`house/served-files`: `CityVideos` and the rest, and `ofetch` told a
+    type); the projects: Warsaw's, one a plan, with the words its plans said, its 2070's thumbnail hook; Lisbon's 2070,
+    with the words written for it; and Kyiv's, Budapest's and Prague's 2070, each its plan and its thumbnail's hook, as
+    their videos were published. Every video plays as it did: Warsaw 2070's film, its cues and its words, asked for by
+    its project where its plan was named, and each thumbnail, as their projects make them, the same. **Done.** The
+    YouTube page: the title, description and chapters in the project, the chapters timed from the composition's
+    schedule, shown on the setup page.
 28. Every picture of the map from the studio: the thumbnails, the landing pictures and the social cards, each a frame
     drawn with one Chrome harness; the explorer's recording hook, `--page explorer` and the pictures' own command go,
     and the recorder no longer knows the site: the contract between a page recorded and the recorder returns from

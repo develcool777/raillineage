@@ -12,11 +12,14 @@ const OBJECT_KEYS = new Map([
   ['fromEntries', 'fromEntriesOf'],
 ]);
 
-/** The types of a city's files, by name, and of its network as the parser reads it (`City`). */
-const FILE_TYPES = new Set(['Network', 'City', 'CityBoundary', 'CityStory', 'CityList']);
+/**
+ * The types of a city's files, and of its videos', by name, and of what the parser reads them as: its network
+ * (`City`), its videos (`CityVideos`, each a `CityVideo`).
+ */
+const FILE_TYPES = new Set(['Network', 'City', 'CityBoundary', 'CityStory', 'CityList', 'Project', 'Pronunciations', 'CityVideo', 'CityVideos']);
 
 /** What fetches a file and is told its type. */
-const FETCHES = new Set(['useFetch', '$fetch']);
+const FETCHES = new Set(['useFetch', '$fetch', 'ofetch']);
 
 /** The flags that say what a symbol is. */
 const { SymbolFlags } = typescript;
@@ -146,11 +149,12 @@ export const brandedRecordKeys = createRule({
 });
 
 /**
- * A city's files become their types at the parser's two doors only: in Node, `readCity`,
- * `readBoundary`, `readStory` and `listedCities`, which check them; in the browser, `fetchCity`,
- * `fetchBoundary` and the list it is built with, which trust what CI checked. No assertion anywhere else
- * says a value is one, nor a city as the parser reads it (`City`), nor a fetch's type argument, which is
- * an assertion by another name.
+ * A city's files, and its videos', become their types at the parser's two doors only: in Node, `readCity`,
+ * `readBoundary`, `readStory`, `readVideos` and `listedCities`, which check them; in the browser, `fetchCity`,
+ * `fetchBoundary` and the list it is built with, which trust what CI checked, and `fetchVideos`, which trusts
+ * what the studio's dev server checked. No assertion anywhere else says a value is one, nor a city or its videos
+ * as the parser reads them (`City`, `CityVideos`), nor a fetch's type argument, which is an assertion by another
+ * name.
  */
 export const servedFiles = createRule({
   name: 'served-files',
@@ -160,7 +164,7 @@ export const servedFiles = createRule({
     schema: [],
     messages: {
       asserted:
-        "A city's file is typed at the parser's door: `readCity`/`readBoundary`/`readStory`/`listedCities` (`@raillineage/parser/stored.utils`) where it is read to be checked, `fetchCity`/`fetchBoundary` (`@raillineage/parser/served.utils`) where the browser reads what CI checked; in a test, `asNetwork` for a network as its file is written, `asCity` for it as the parser reads it (`@raillineage/parser/testing/ids`).",
+        "A city's file, or its videos', is typed at the parser's door: `readCity`/`readBoundary`/`readStory`/`readVideos`/`listedCities` (`@raillineage/parser/stored.utils`) where it is read to be checked, `fetchCity`/`fetchBoundary`/`fetchVideos` (`@raillineage/parser/served.utils`) where the browser reads what was checked; in a test, `asNetwork` for a network as its file is written, `asCity` for it as the parser reads it (`@raillineage/parser/testing/ids`).",
     },
     defaultOptions: [],
   },

@@ -1,7 +1,7 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { City } from '@raillineage/parser/city.types';
-import { isPlanIn } from '@raillineage/parser/ids.utils';
-import { keysOf } from '@raillineage/utils/collection.utils';
+import type { PlanId } from '@raillineage/parser/network.types';
+import type { CityVideo, CityVideos, ThumbnailWords } from '@raillineage/parser/video.types';
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import { parseArgs } from 'node:util';
 import { fileIn, originOf } from '../recorder/recorder.utils.ts';
@@ -17,14 +17,14 @@ import {
   WORDS_WIDTH,
   WORLD_SIZE,
 } from './thumbnail.constants.ts';
-import type { BasemapStyle, MapFraming, PageSize, PictureArea, Thumbnail, ThumbnailWords } from './thumbnail.types.ts';
+import type { BasemapStyle, MapFraming, PageSize, PictureArea, Thumbnail } from './thumbnail.types.ts';
 
 /**
  * What the command's arguments ask for.
  *
  * @param args - The arguments after the command: the city, then its options.
  * @param cwd - The folder the command was run in, which a path given is read from.
- * @returns The thumbnail: `videos/<city>.thumbnail.jpg`, or `videos/<city>-<plan>.thumbnail.jpg` with a plan, unless one is named; with its words, unless `--no-words`.
+ * @returns The thumbnail: `videos/<city>.thumbnail.jpg`, or `videos/<city>-<video>.thumbnail.jpg` of one of its videos, unless one is named; with its words, unless `--no-words`.
  * @throws {Error} For no city, an option it does not know, or an origin it cannot read.
  */
 export const thumbnailOf = (args: string[], cwd: string): Thumbnail => {
@@ -33,70 +33,79 @@ export const thumbnailOf = (args: string[], cwd: string): Thumbnail => {
     allowPositionals: true,
     allowNegative: true,
     options: {
-      plan: { type: 'string' },
+      video: { type: 'string' },
       origin: { type: 'string' },
       out: { type: 'string' },
       words: { type: 'boolean' },
-      title: { type: 'string' },
-      year: { type: 'string' },
-      hook: { type: 'string' },
     },
   });
   const [city] = positionals;
   if (!city || positionals.length > 1) throw new Error('name one city');
-  const plan = values.plan ?? null;
-  const name = plan === null ? city : `${city}-${plan}`;
+  const video = values.video ?? null;
+  const name = video === null ? city : `${city}-${video}`;
   return {
     city,
-    plan,
+    video,
     origin: originOf(values.origin ?? PAGE_ORIGINS.explorer),
     out: fileIn(values.out, `${name}.thumbnail.jpg`, cwd),
-    words: values.words === false ? null : { title: values.title ?? null, year: values.year ?? null, hook: values.hook ?? null },
+    words: values.words !== false,
   };
+};
+
+/**
+ * The video a thumbnail is of, among its city's: its project the plan it ends on and the words over it.
+ *
+ * @param videos - The city's videos.
+ * @param asked - One of them, by its id; `null` for none, the network today.
+ * @returns The video, or `null` for none.
+ * @throws {Error} For a video the city does not have, saying which it has.
+ */
+export const thumbnailVideoOf = (videos: CityVideos, asked: string | null): CityVideo | null => {
+  if (asked === null) return null;
+  const video = videos.videos.find(each => each.id === asked);
+  if (video) return video;
+  const which = videos.videos.length > 0 ? `its videos are ${videos.videos.map(each => each.id).join(', ')}` : 'it has none';
+  throw new Error(`no video ${asked} here: ${which}`);
 };
 
 /** A year written in a plan's name (`Kyiv 2070`). */
 const YEAR_IN_NAME = /\b(\d{4})\b/;
 
 /**
- * What a thumbnail shows: the city's network, with the plan asked for built on it, its facts what its
+ * What a thumbnail shows: the city's network, with the plan its video ends on built on it, its facts what its
  * words come from; and the box it frames, the network's extent as its facts frame the explorer's map
  * (`NetworkFacts.extent`), without the lines the explorer opens without.
  *
  * @param city - The city, as the parser reads it.
- * @param plan - One of its plans, by id; `null` for the network today.
+ * @param plan - One of its plans, by id, as its video's project names it, checked against the city as it is read; `null` for the network today.
  * @returns Its facts, and the box round its track.
- * @throws {Error} For a plan the city does not have, or a network with no track to frame.
+ * @throws {Error} For a network with no track to frame.
  */
-export const thumbnailNetworkOf = (city: City, plan: string | null): { facts: NetworkFacts; extent: Bounds } => {
-  if (plan !== null && !isPlanIn(city, plan)) {
-    const plans = keysOf(city.plans);
-    const which = plans.length > 0 ? `its plans are ${plans.join(', ')}` : 'it has none';
-    throw new Error(`no plan ${plan} here: ${which}`);
-  }
+export const thumbnailNetworkOf = (city: City, plan: PlanId | null): { facts: NetworkFacts; extent: Bounds } => {
   const facts = NetworkFacts.create(city, plan === null ? {} : { plan });
-  if (!facts.extent) throw new Error('no track to frame: a network never built shows only with one of its plans (--plan)');
+  if (!facts.extent) throw new Error('no track to frame: a network never built shows only as a video of one of its plans ends on it (--video)');
   return { facts, extent: facts.extent };
 };
 
 /**
- * A thumbnail's words, the city's own where none was given, each its facts': the network's name for the
- * title (`NetworkSummary`), and for the year the one in the plan's name, or, with no plan, the year the
- * network opened.
+ * A thumbnail's words: its video's project's, each the city's own where it gives none, as with no video they all
+ * are, its facts': the network's name for the title (`NetworkSummary`), and for the year the one in the plan's
+ * name, or, with no plan, the year the network opened.
  *
  * @param facts - The network shown, the plan built on it if there is one (`thumbnailNetworkOf`).
- * @param asked - The words given, each `null` for the city's own.
- * @returns The words: the title always, the year if there is one, the hook if one was given.
+ * @param video - The video it is of; `null` for none.
+ * @returns The words: the title always, the year if there is one, the hook if its project gives one.
  */
-export const wordsOf = (facts: NetworkFacts, asked: ThumbnailWords): ThumbnailWords => {
+export const wordsOf = (facts: NetworkFacts, video: CityVideo | null): ThumbnailWords => {
   const { name, networks, openedYear } = facts.summary();
   const plan = facts.plans().find(each => each.id === facts.plan);
   const opened = openedYear === null ? null : String(openedYear);
   const ownYear = plan ? (YEAR_IN_NAME.exec(plan.name)?.[1] ?? null) : opened;
+  const given = video?.thumbnail;
   return {
-    title: (asked.title ?? networks[0] ?? `${name} Metro`).toUpperCase(),
-    year: asked.year ?? ownYear,
-    hook: asked.hook,
+    title: (given?.title ?? networks[0] ?? `${name} Metro`).toUpperCase(),
+    year: given?.year ?? ownYear,
+    hook: given?.hook ?? null,
   };
 };
 
@@ -210,16 +219,17 @@ export const pagePixelOf = (point: LngLat, framing: MapFraming, page: PageSize):
 };
 
 /**
- * The explorer's address showing the network as framed: map only, at the plan's end if one is asked for.
+ * The explorer's address showing the network as framed: map only, at the plan's end if it shows one.
  *
  * @param thumbnail - The thumbnail.
+ * @param plan - The plan it shows built, by id; `null` for the network today.
  * @param framing - Where the map looks.
  * @returns The address.
  */
-export const thumbnailAddressOf = (thumbnail: Thumbnail, framing: MapFraming): string => {
+export const thumbnailAddressOf = (thumbnail: Thumbnail, plan: PlanId | null, framing: MapFraming): string => {
   const [longitude, latitude] = framing.center;
-  const plan = thumbnail.plan === null ? '' : `plan=${encodeURIComponent(thumbnail.plan)}&at=plan&`;
-  return `${thumbnail.origin}/${thumbnail.city}/?${plan}map=${framing.zoom.toFixed(2)}/${latitude.toFixed(5)}/${longitude.toFixed(5)}&mapOnly=1`;
+  const atPlan = plan === null ? '' : `plan=${encodeURIComponent(plan)}&at=plan&`;
+  return `${thumbnail.origin}/${thumbnail.city}/?${atPlan}map=${framing.zoom.toFixed(2)}/${latitude.toFixed(5)}/${longitude.toFixed(5)}&mapOnly=1`;
 };
 
 /**

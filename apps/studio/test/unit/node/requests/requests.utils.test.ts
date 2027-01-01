@@ -1,10 +1,12 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readVideos, storedCity } from '@raillineage/parser/stored.utils';
+import { cityApart } from '@raillineage/parser/testing/folders';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { RecordingJobs } from '~/node/jobs/jobs.service';
 import { argsOf, requestOf } from '~/node/jobs/jobs.utils';
-import { recorderAnswerOf, voiceAnswerOf } from '~/node/requests/requests.utils';
+import { projectsAnswerOf, recorderAnswerOf, voiceAnswerOf } from '~/node/requests/requests.utils';
 import { Voice } from '~/node/voice/voice.service';
 
 /** Where the recorder is answered, in a test. */
@@ -12,6 +14,9 @@ const RECORD_ROUTE = '/record';
 
 /** Where the voice is answered, in a test. */
 const VOICE_ROUTE = '/voice';
+
+/** Where a city's videos are answered, in a test. */
+const PROJECTS_ROUTE = '/projects';
 
 /** A stand-in for the recorder's command: it keeps the arguments it was given, and ends. */
 const STAND_IN = "import { writeFileSync } from 'node:fs'; writeFileSync(new URL('./args.json', import.meta.url), JSON.stringify(process.argv.slice(2)));";
@@ -46,6 +51,18 @@ const requestTo = (path: string, method = 'GET', body?: unknown): Request =>
  */
 const said = async (response: Response): Promise<{ status: number; body: unknown }> => ({ status: response.status, body: await response.json() });
 
+/**
+ * What an answer says in words, and its status.
+ *
+ * @param response - The answer.
+ * @returns Its status, its type and its words.
+ */
+const saidInWords = async (response: Response): Promise<{ status: number; type: string | null; words: string }> => ({
+  status: response.status,
+  type: response.headers.get('content-type'),
+  words: await response.text(),
+});
+
 describe('RequestsUtils', () => {
   describe('recorderAnswerOf', () => {
     test('answers how the recording goes, and refuses a video it cannot record, a path under its route and a method it has none for, saying why', async () => {
@@ -78,6 +95,38 @@ describe('RequestsUtils', () => {
       expect(JSON.parse(readFileSync(join(folder, 'args.json'), 'utf8'))).toEqual(
         argsOf(requestOf(asked), 'http://127.0.0.1:5300', { out: join(folder, 'kyiv.mp4'), status: join(folder, 'recording.json') }),
       );
+    });
+  });
+
+  describe('projectsAnswerOf', () => {
+    test("answers a city's videos as the parser reads them from the data, each project checked against its network", async () => {
+      const answered = projectsAnswerOf(requestTo(`${PROJECTS_ROUTE}/warsaw`), PROJECTS_ROUTE);
+      await expect(said(answered)).resolves.toEqual({ status: 200, body: readVideos(storedCity('warsaw')) });
+    });
+
+    test('reads a project as it is when asked, and refuses one the parser refuses, a city not kept, a path naming none and a method it has none for, saying why in words', async () => {
+      const city = cityApart('kyiv');
+      const videos = folderApart();
+      const project = join(videos, 'kyiv', 'kyiv-2070.json');
+      mkdirSync(dirname(project), { recursive: true });
+      writeFileSync(project, JSON.stringify({ plan: 'kyiv-2070' }));
+      const answered = (path: string, method = 'GET') => projectsAnswerOf(requestTo(path, method), PROJECTS_ROUTE, { cities: city.root, videos });
+      await expect(said(answered(`${PROJECTS_ROUTE}/kyiv`))).resolves.toMatchObject({
+        status: 200,
+        body: { videos: [{ id: 'kyiv-2070', plan: 'kyiv-2070' }] },
+      });
+      writeFileSync(project, JSON.stringify({ plan: 'elsewhere' }));
+      await expect(saidInWords(answered(`${PROJECTS_ROUTE}/kyiv`))).resolves.toEqual({
+        status: 500,
+        type: 'text/plain; charset=utf-8',
+        words: expect.stringMatching(/^kyiv\/kyiv-2070\.json: .*plan elsewhere: the city has no such plan/s),
+      });
+      await expect(saidInWords(answered(`${PROJECTS_ROUTE}/lisbon`))).resolves.toMatchObject({ status: 404, words: 'no city lisbon' });
+      const nowhere = [PROJECTS_ROUTE, `${PROJECTS_ROUTE}/`, `${PROJECTS_ROUTE}/kyiv/more`, `${PROJECTS_ROUTE}kyiv`].map(path => saidInWords(answered(path)));
+      await expect(Promise.all(nowhere)).resolves.toEqual(
+        Array.from({ length: 4 }, () => expect.objectContaining({ status: 404, words: 'nothing here: ask for a city, by its id' })),
+      );
+      await expect(saidInWords(answered(`${PROJECTS_ROUTE}/kyiv`, 'POST'))).resolves.toMatchObject({ status: 405, words: 'GET' });
     });
   });
 

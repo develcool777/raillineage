@@ -1,6 +1,6 @@
 # Licence of the data
 
-Each kind of file in `cities/` has terms of its own, below. The repository's code is under the
+Each kind of file in `cities/` and `videos/` has terms of its own, below. The repository's code is under the
 [MIT licence](../LICENSE); none of it is here.
 
 ## The networks, the list of cities and the outlines: ODbL
@@ -28,3 +28,9 @@ Every city's landing pictures (`<city>.dark.webp`, `<city>.light.webp`) and its 
 reserved, as the stories are. What they draw is not ours: each shows its city's network (above) on
 OpenFreeMap's map, made from OpenStreetMap's data in the OpenMapTiles schema. Wherever one is shown, it
 needs that credit: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors.
+
+## The videos' projects: all rights reserved
+
+Every video's project (`videos/<city>/<video>.json`: its words, its thumbnail's) and every city's
+pronunciations (`videos/<city>/pronunciations.json`) are our own writing, © 2026 the holder of the repository's
+copyright, all rights reserved, as the stories are. The plans they name are their city's network's, above.

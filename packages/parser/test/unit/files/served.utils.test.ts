@@ -4,11 +4,11 @@ import { describe, expect, test, vi } from 'vitest';
 import { SERVED_FOLDER } from '../../../src/files/files.constants';
 import type { CityFile } from '../../../src/files/files.types';
 import { fileOf } from '../../../src/files/files.utils';
-import { fetchBoundary, fetchCity, servedAddressOf } from '../../../src/files/served.utils';
+import { fetchBoundary, fetchCity, fetchVideos, servedAddressOf } from '../../../src/files/served.utils';
 import { DATA_FOLDER, listedCities } from '../../../src/files/stored.utils';
 import { plannedNetwork } from '../../support/factories/plannedNetwork.utils';
 import { islandOutline } from '../../support/factories/storedFiles.utils';
-import { asCity } from '../../support/ids.utils';
+import { asCity, planId } from '../../support/ids.utils';
 
 /** Every city the site lists, where it is kept: as the parser reads the list in Node, checked. */
 const LISTED = listedCities();
@@ -57,6 +57,25 @@ describe('ServedUtils', () => {
       await expect(fetchBoundary(servedAsData(islandOutline()))).resolves.toEqual(islandOutline());
       await expect(fetchBoundary('data:application/json,not%20an%20outline')).resolves.toBeNull();
       await expect(fetchBoundary('http://127.0.0.1:9/outline.json')).resolves.toBeNull();
+    });
+  });
+
+  describe('fetchVideos', () => {
+    test("takes a city's videos as the studio answers them, read and checked there", async () => {
+      const videos = {
+        videos: [
+          { id: 'test-extension', plan: planId('extension'), narration: ['It runs on.'], closing: [], thumbnail: { title: null, year: null, hook: null } },
+        ],
+        pronunciations: { Test: 'tˈɛst' },
+      };
+      await expect(fetchVideos(servedAsData(videos))).resolves.toEqual(videos);
+    });
+
+    test('refuses an answer that is none, saying where, and why as the answer does', async () => {
+      vi.stubGlobal('fetch', async () => new Response('test/test.json: plan elsewhere: the city has no such plan', { status: 500 }));
+      await expect(fetchVideos('https://example.org/_video/projects/test')).rejects.toThrow(
+        'no videos at https://example.org/_video/projects/test: 500 test/test.json: plan elsewhere: the city has no such plan',
+      );
     });
   });
 });

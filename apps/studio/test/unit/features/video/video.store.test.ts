@@ -2,8 +2,8 @@ import { clockAt, clockOn } from '@raillineage/core/clock.utils';
 import { AROUND_TINY } from '@raillineage/engine/testing/boundaries';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { mapOnStandIn, standInMap } from '@raillineage/map/testing/standInMap';
-import type { Network } from '@raillineage/parser/network.types';
-import { asCity, lineId } from '@raillineage/parser/testing/ids';
+import type { Network, PlanId } from '@raillineage/parser/network.types';
+import { asCity, lineId, planId } from '@raillineage/parser/testing/ids';
 import { keysOf } from '@raillineage/utils/collection.utils';
 import { dayOf } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
@@ -11,6 +11,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, test, vi } from 'vitest';
 import { TALL, WIDE } from '@test/support/composition.utils';
 import { type ServedAnswer, type ServedRequest, serveRoutes } from '@test/support/server.utils';
+import { videoEndingOn, videosOf } from '@test/support/videos.utils';
 import { END_HOLD_MS, END_MS, SHORT_HISTORY_SECONDS, VIDEO_PLAN_PACE } from '~/features/video/composition/composition.constants';
 import { LOUDNESS, MUSIC_LEVELS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import { instrumentOf, toneOf } from '~/features/video/sound/sound.utils';
@@ -58,14 +59,15 @@ describe('VideoStore', () => {
    *
    * @param size - The frame's size: wide, or tall for a Short.
    * @param network - The city's network.
-   * @param plan - The plan its address names; `null` for none.
+   * @param plan - The plan the video its address names ends on; `null` for none, its history alone.
    * @param speed - How fast it plays.
    * @returns The store.
    */
-  const readyIn = async (size: VideoSize, network: Network, plan: string | null, speed = 2) => {
+  const readyIn = async (size: VideoSize, network: Network, plan: PlanId | null, speed = 2) => {
     setActivePinia(createPinia());
     const store = useVideoStore();
-    store.OPEN({ network: asCity(network), size, outline: OUTLINE, asked: { plan, view: '3d', speed } });
+    const video = plan === null ? null : videoEndingOn(plan);
+    store.OPEN({ network: asCity(network), videos: videosOf(video), size, outline: OUTLINE, asked: { video: video?.id ?? null, view: '3d', speed } });
     const { map } = standInMap();
     store.ATTACH(map);
     store.MAP_READY();
@@ -77,10 +79,10 @@ describe('VideoStore', () => {
    * A video opened on a network in a wide frame, its map made and ready, its outline come.
    *
    * @param network - The city's network.
-   * @param plan - The plan its address names; `null` for none.
+   * @param plan - The plan the video its address names ends on; `null` for none, its history alone.
    * @returns The store.
    */
-  const readyVideo = async (network = tinyNetwork(), plan: string | null = null) => readyIn(WIDE, network, plan);
+  const readyVideo = async (network = tinyNetwork(), plan: PlanId | null = null) => readyIn(WIDE, network, plan);
 
   /**
    * The video composed, once opened.
@@ -135,10 +137,10 @@ describe('VideoStore', () => {
    * A video started at the page's 0, ready as `readyVideo` makes it.
    *
    * @param network - The city's network.
-   * @param plan - The plan its address names; `null` for none.
+   * @param plan - The plan the video its address names ends on; `null` for none, its history alone.
    * @returns The store.
    */
-  const startedVideo = async (network = tinyNetwork(), plan: string | null = null) => {
+  const startedVideo = async (network = tinyNetwork(), plan: PlanId | null = null) => {
     const store = await readyVideo(network, plan);
     store.START();
     return store;
@@ -389,7 +391,7 @@ describe('VideoStore', () => {
     );
     expect(store.score.cues).toContainEqual({ atMs: first.drawStart * 1000, tone: toneOf('opens', 0, red), loudness: LOUDNESS[SOUND_VOICES.opens.role] });
     const cues = store.score.cues;
-    store.OPEN({ network: asCity(tinyNetwork()), size: WIDE, outline: OUTLINE, asked: { plan: null, view: '2d', speed: 2 } });
+    store.OPEN({ network: asCity(tinyNetwork()), videos: videosOf(null), size: WIDE, outline: OUTLINE, asked: { video: null, view: '2d', speed: 2 } });
     expect(store.score.cues).not.toBe(cues);
     expect(store.composition?.film).not.toBe(film);
   });
@@ -453,11 +455,17 @@ describe('VideoStore', () => {
 
   test("draws the plan on the map itself from the store's props: the film's frame there, on the plan's own network", async () => {
     const network = tinyNetwork();
-    const named = keysOf(network.plans ?? {})[0] ?? null;
+    const video = videoEndingOn(required(keysOf(network.plans ?? {})[0], 'a plan'));
     setActivePinia(createPinia());
     const store = useVideoStore();
     // No outline, so no coverage to paint on a canvas this test has not got.
-    store.OPEN({ network: asCity(network), size: WIDE, outline: 'http://127.0.0.1:9/outline.json', asked: { plan: named, view: '2d', speed: VIDEO_SPEED } });
+    store.OPEN({
+      network: asCity(network),
+      videos: videosOf(video),
+      size: WIDE,
+      outline: 'http://127.0.0.1:9/outline.json',
+      asked: { video: video.id, view: '2d', speed: VIDEO_SPEED },
+    });
     const { map, frame, ready } = mapOnStandIn(required(store.mapProps ?? undefined, 'the props'), {});
     store.ATTACH(map);
     ready();
@@ -471,11 +479,9 @@ describe('VideoStore', () => {
     expect(map.drawn).toBe(true);
   });
 
-  test("has its plan's narration said before it is ready, one sentence at a time, each name the city gives the sounds of marked with them, kept to be heard, says it sentence by sentence from the plan's start, and slows the whole plan evenly to say it all", async () => {
+  test("has its project's narration said before it is ready, one sentence at a time, each name the city gives the sounds of marked with them, kept to be heard, says it sentence by sentence from the plan's start, and slows the whole plan evenly to say it all", async () => {
     const network = tinyNetwork();
-    const named = required(keysOf(network.plans ?? {})[0], 'a plan');
-    required(network.plans?.[named], 'the plan').narration = ['Red runs on.', 'It reaches E.'];
-    network.pronunciations = { Red: 'ɹˈɛd' };
+    const video = videoEndingOn(required(keysOf(network.plans ?? {})[0], 'a plan'), { narration: ['Red runs on.', 'It reaches E.'] });
     setActivePinia(createPinia());
     const answers: ((seconds: number) => void)[] = [];
     const asked = serveRoutes({
@@ -485,7 +491,13 @@ describe('VideoStore', () => {
         }),
     });
     const store = useVideoStore();
-    store.OPEN({ network: asCity(network), size: WIDE, outline: OUTLINE, asked: { plan: named, view: '3d', speed: 2 } });
+    store.OPEN({
+      network: asCity(network),
+      videos: videosOf(video, { Red: 'ɹˈɛd' }),
+      size: WIDE,
+      outline: OUTLINE,
+      asked: { video: video.id, view: '3d', speed: 2 },
+    });
     store.ATTACH(standInMap().map);
     store.MAP_READY();
     await expect.poll(() => store.outlineSettled).toBe(true);
@@ -521,11 +533,12 @@ describe('VideoStore', () => {
     vi.unstubAllGlobals();
   });
 
-  test("says a plan's closing over its end card, its figures rolling on one after another as it is said, its chord after the words, and holds the card after them", async () => {
+  test("says its project's closing over its plan's end card, its figures rolling on one after another as it is said, its chord after the words, and holds the card after them", async () => {
     const network = tinyNetwork();
-    const named = required(keysOf(network.plans ?? {})[0], 'a plan');
-    required(network.plans?.[named], 'the plan').narration = ['Red runs on.'];
-    required(network.plans?.[named], 'the plan').closing = ['Red gains a station.', 'It reaches more of the city.'];
+    const video = videoEndingOn(required(keysOf(network.plans ?? {})[0], 'a plan'), {
+      narration: ['Red runs on.'],
+      closing: ['Red gains a station.', 'It reaches more of the city.'],
+    });
     setActivePinia(createPinia());
     const lengths = new Map([
       ['Red runs on.', 2],
@@ -534,7 +547,7 @@ describe('VideoStore', () => {
     ]);
     const asked = serveRoutes({ [VOICE_ROUTE]: request => saidLasting(lengths.get(sentenceIn(request)) ?? 0) });
     const store = useVideoStore();
-    store.OPEN({ network: asCity(network), size: WIDE, outline: OUTLINE, asked: { plan: named, view: '2d', speed: VIDEO_SPEED } });
+    store.OPEN({ network: asCity(network), videos: videosOf(video), size: WIDE, outline: OUTLINE, asked: { video: video.id, view: '2d', speed: VIDEO_SPEED } });
     store.ATTACH(standInMap().map);
     store.MAP_READY();
     await expect.poll(() => store.pageState).toBe('ready');
@@ -570,7 +583,13 @@ describe('VideoStore', () => {
     const store = await readyVideo();
     expect(store.muted).toBe(false);
     store.MUTE();
-    store.OPEN({ network: asCity(tinyNetwork()), size: WIDE, outline: OUTLINE, asked: { plan: null, view: '2d', speed: VIDEO_SPEED } });
+    store.OPEN({
+      network: asCity(tinyNetwork()),
+      videos: videosOf(null),
+      size: WIDE,
+      outline: OUTLINE,
+      asked: { video: null, view: '2d', speed: VIDEO_SPEED },
+    });
     expect(store.muted).toBe(true);
     store.UNMUTE();
     expect(store.muted).toBe(false);
@@ -622,9 +641,12 @@ describe('VideoStore', () => {
     expect(store.endCounted).toBe(Infinity);
   });
 
-  test('takes a plan the network does not have for none named', async () => {
-    const store = await readyVideo(tinyNetwork(), 'nowhere');
-    expect(store.project?.plan).toBeNull();
+  test('takes a video its city does not have for none named: its history alone', async () => {
+    setActivePinia(createPinia());
+    const store = useVideoStore();
+    const video = videoEndingOn(planId('extension'), { narration: ['Red runs on.'] });
+    store.OPEN({ network: asCity(tinyNetwork()), videos: videosOf(video), size: WIDE, outline: OUTLINE, asked: { video: 'nowhere', view: '3d', speed: 2 } });
+    expect(store.project).toMatchObject({ plan: null, narration: [] });
     expect(store.clips.filter(clip => clip.network === 'planned')).toEqual([]);
   });
 

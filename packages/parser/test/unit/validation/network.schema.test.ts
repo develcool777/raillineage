@@ -131,30 +131,11 @@ describe('NetworkSchema', () => {
     ]);
   });
 
-  test("accepts a plan's narration and its closing, sentence by sentence, and refuses either with no sentence or a blank one", () => {
+  test("refuses a video's words: a plan's narration and closing, and the city's pronunciations, are its videos' projects'", () => {
     const network = plannedNetwork();
-    network.plans!.extension!.narration = ['The city plans it.', 'It runs on to D.'];
-    network.plans!.extension!.closing = ['It adds two stations.'];
-    expect(problemsOf(network)).toEqual([]);
-    network.plans!.extension!.narration = [];
-    expect(problemsOf(network)).toEqual(['Too small: expected array to have >=1 items']);
-    network.plans!.extension!.narration = ['The city plans it.', '  '];
-    expect(problemsOf(network)).toEqual(['Too small: expected string to have >=1 characters']);
-    network.plans!.extension!.narration = ['The city plans it.'];
-    network.plans!.extension!.closing = [];
-    expect(problemsOf(network)).toEqual(['Too small: expected array to have >=1 items']);
-    network.plans!.extension!.closing = [' '];
-    expect(problemsOf(network)).toEqual(['Too small: expected string to have >=1 characters']);
-  });
-
-  test("accepts how the videos' voice says a name, and refuses a name or its sounds left blank", () => {
-    const network = plannedNetwork();
-    network.pronunciations = { Gocław: 'ɡˈɔtswɑf' };
-    expect(problemsOf(network)).toEqual([]);
-    network.pronunciations = { Gocław: ' ' };
-    expect(problemsOf(network)).toEqual(['Too small: expected string to have >=1 characters']);
-    network.pronunciations = { ' ': 'ɡˈɔtswɑf' };
-    expect(problemsOf(network)).toEqual(['Invalid key in record']);
+    Object.assign(network.plans!.extension!, { narration: ['The city plans it.'], closing: ['It adds two stations.'] });
+    Object.assign(network, { pronunciations: { D: 'dˈiː' } });
+    expect(problemsOf(network)).toEqual(['Unrecognized keys: "narration", "closing"', 'Unrecognized key: "pronunciations"']);
   });
 
   test('refuses a segment saying its lines are all on one track: that is said by saying nothing', () => {

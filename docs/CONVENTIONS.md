@@ -235,7 +235,8 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   features/video/         a city's history as a video, to record, made of its project's clips, worked out
                           up front (composition/: `videoProjectOf`, `videoClipsOf`): its title, the history
                           to today, the whole network flat, its numbers on `insights/` panels round it, its
-                          coverage drawn, and the end card over them; with `?plan=<id>` on past them, the
+                          coverage drawn, and the end card over them; as one of the city's videos,
+                          `?video=<id>`, on past them to the plan its project names (data/videos/), the
                           plan played from today, the network with it built flat, its coverage as the plan
                           is laid on it shaded and what the plan gains spreading over it, and its end card
                           beside it, what it changes rolling on from the figures it is laid on, the same
@@ -245,7 +246,8 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
                           time; its state a store, `video.store.ts`, its rules in `video.utils.ts`, its map
                           core's, as the explorer's, its handle for a recorder an
                           effect, `recorded.composable.ts`, offered through core's (`useRecordedPage`); the
-                          city's network a store, `network.store.ts`;
+                          city shown a store, `city.store.ts`: its network, and its videos as the dev
+                          server reads them through the parser;
                           its setup page's part, `record/` (`/<city>/`), sets it up beside it, framed, and
                           records it, and plays its sound as it plays there (an effect, `useVideoSound`);
                           what it moves itself is worked out from the page's clock each frame, never a CSS
@@ -255,7 +257,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
                           command, the page on a clock only it moves, and what the page shares of it, its
                           rules, `recording.*`, and its soundtrack, `soundtrack.*`, which the setup page
                           plays too), the recordings the dev server starts (jobs/), the dev server's routes
-                          for them and for the voice (requests/: `recorderPlugin`), the voice (voice/:
+                          for them, for the voice and for a city's videos (requests/: `recorderPlugin`), the voice (voice/:
                           Kokoro, and the names marked by their sounds, `marks.*`, the page's too), a
                           video's thumbnail (thumbnail/) and the check as YouTube streams it (youtube/); a
                           feature's command its `cli.ts`, as tooling's are

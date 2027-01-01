@@ -1,4 +1,5 @@
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { CityVideos } from '@raillineage/parser/video.types';
 import {
   END_HOLD_MS,
   END_MS,
@@ -15,25 +16,28 @@ import type { ClipHold, ClipSound, VideoClip, VideoProject } from '~/features/vi
 import { INSIGHTS_PLACES, INSIGHTS_STAGGER_MS, INSIGHTS_START_MS } from '~/features/video/insights/insights.constants';
 import { MUSIC_LEVELS } from '~/features/video/sound/sound.constants';
 import type { VideoAsked, VideoCut } from '~/features/video/video.types';
-import { videoPlanOf } from '~/features/video/video.utils';
+import { videoNamedOf, videoPlanOf } from '~/features/video/video.utils';
 import { markedOf } from '~/node/voice/marks.utils';
 
 /**
- * A video's project, as it opens on a network: as its address asks it to be seen and how fast, the plan it
- * names played after the history (`videoPlanOf`), but in a Short, which plays its history alone; and what it
- * says over the plan and over the plan's end card, each name the city gives the sounds of marked with them,
- * for the voice to say as given (`markedOf`).
+ * A video's project, as it opens on a network: the one of the city's videos its address names (`videoNamedOf`),
+ * none for an id none of them has, the history alone; as its address asks it to be seen and how fast; the plan its project
+ * names played after the history (`videoPlanOf`), but in a Short, which plays its history alone; and what its
+ * project says over the plan and over the plan's end card, said only as a plan plays, each name the city gives the
+ * sounds of marked with them, for the voice to say as given (`markedOf`).
  *
  * @param asked - What its address asks it to show (`videoAskedOf`).
+ * @param videos - The city's videos, and how the voice says their names.
  * @param facts - The city's network.
  * @param cut - The whole video, or a Short.
  * @returns The project.
  */
-export const videoProjectOf = (asked: VideoAsked, facts: NetworkFacts, cut: VideoCut): VideoProject => {
-  const plan = cut === 'short' ? null : videoPlanOf(facts.plans(), facts.planOnly, asked.plan);
-  const sounds = facts.pronunciations();
-  const marked = (said: readonly string[]) => said.map(sentence => markedOf(sentence, sounds));
-  return { cut, plan, view: asked.view, speed: asked.speed, narration: marked(plan?.narration ?? []), closing: marked(plan?.closing ?? []) };
+export const videoProjectOf = (asked: VideoAsked, videos: CityVideos, facts: NetworkFacts, cut: VideoCut): VideoProject => {
+  const video = videoNamedOf(videos, asked.video);
+  const plan = cut === 'short' ? null : videoPlanOf(facts.plans(), facts.planOnly, video?.plan ?? null);
+  const said = plan && video ? video : { narration: [], closing: [] };
+  const marked = (sentences: readonly string[]) => sentences.map(sentence => markedOf(sentence, videos.pronunciations));
+  return { cut, plan, view: asked.view, speed: asked.speed, narration: marked(said.narration), closing: marked(said.closing) };
 };
 
 /**

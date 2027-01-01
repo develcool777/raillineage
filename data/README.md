@@ -1,8 +1,9 @@
 # The data
 
-Everything stored, in one place, and no code: every city's files, grouped by country, and the list of
-cities. A city is a folder, `cities/<country>/<city>/`: its network (`<city>.json`, its lines, stations,
-track, history and plans), its outline, its story and its pictures. Only the parser knows that layout, and
+Everything stored, in one place, and no code: every city's files, grouped by country, the list of
+cities, and the videos' projects. A city is a folder, `cities/<country>/<city>/`: its network (`<city>.json`, its
+lines, stations, track, history and plans), its outline, its story and its pictures; its videos are a folder too,
+`videos/<city>/`, the studio's alone. Only the parser knows that layout, and
 only it reads or writes the files: in Node checked (`@raillineage/parser/stored.utils`), in the browser
 as the site serves them (`served.utils`), so the day they move elsewhere, the parser alone changes. The
 rules each file keeps are in [docs/DATA.md](../docs/DATA.md); its licence, by kind, in
@@ -20,6 +21,10 @@ data/
     united-kingdom/london/london.dark.webp, london.light.webp, london.social.jpg   its pictures, drawn
     ukraine/kyiv/kyiv.json
     …
+  videos/                                the studio's; the site serves none of it
+    warsaw/pronunciations.json           how the voice says the city's names, shared by its videos, written by hand
+    warsaw/warsaw-2070.json              a video's project: its plan, its words, its thumbnail's, written by hand
+    …
 ```
 
 What each city's history holds is tested where it is read: the engine's `test/cities/`
@@ -27,6 +32,16 @@ What each city's history holds is tested where it is read: the engine's `test/ci
 trains and its sums, and each city's own facts; the map's, every history and plan played to its end.
 
 The site serves `cities/` as the parser keeps it, at `/data/`: `/data/united-kingdom/london/london.json`.
+
+## The videos' projects
+
+`videos/<city>/<video>.json` is a video's project, its file's name its id (`warsaw-2070`): the plan it plays
+after the city's history, by its id, what it says over the plan and over its end card, and the words over its
+thumbnail, each part left out its default (no plan: the history alone; no words said; the city's own words on the
+thumbnail). `videos/<city>/pronunciations.json` gives the sounds of the names its videos say. The studio opens a
+video by its id (`video=<id>` on its pages, `pnpm video:record <city> --query "video=<id>"`, `pnpm video:thumbnail
+<city> --video <id>`), reading its city's projects through the parser as they are asked for, each checked against
+the city's network. The rules they keep are in [docs/DATA.md](../docs/DATA.md).
 
 ## The list of cities
 

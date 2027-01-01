@@ -17,7 +17,13 @@
           :style="{ width: `${size.width * shrink}px`, height: `${size.height * shrink}px` }">
           <div class="absolute top-0 left-0 origin-top-left" :style="{ width: `${size.width}px`, height: `${size.height}px`, transform: `scale(${shrink})` }">
             <!-- `key`: set up otherwise, or laid out at another size, the video opens anew. -->
-            <VideoView v-if="props.network" :key="`${previewAddress}-${size.width}x${size.height}`" :network="props.network" :city="props.city" :asked />
+            <VideoView
+              v-if="props.network && props.videos"
+              :key="`${previewAddress}-${size.width}x${size.height}`"
+              :network="props.network"
+              :videos="props.videos"
+              :city="props.city"
+              :asked />
           </div>
         </div>
       </div>
@@ -30,13 +36,13 @@
         <template #header>
           <h2 class="text-highlighted text-sm font-semibold">What it shows</h2>
         </template>
-        <VideoSetting label="Then a plan" :tip="TIPS.plan">
+        <VideoSetting label="Video" :tip="TIPS.video">
           <USelect
-            :modelValue="asked.plan ?? NO_PLAN"
-            :items="planItems"
-            :disabled="cut === 'short' || props.planOnly || props.plans === null"
+            :modelValue="asked.video ?? NO_VIDEO"
+            :items="videoItems"
+            :disabled="cut === 'short' || props.videos === null"
             class="w-full"
-            @update:modelValue="pickPlan" />
+            @update:modelValue="pickVideo" />
         </VideoSetting>
         <VideoSetting label="View" :tip="TIPS.view">
           <UTabs :modelValue="asked.view" :items="VIEWS" :content="false" class="w-full" aria-label="View" @update:modelValue="pickView" />
@@ -93,8 +99,8 @@
   import USelect from '@nuxt/ui/components/Select.vue';
   import USwitch from '@nuxt/ui/components/Switch.vue';
   import UTabs from '@nuxt/ui/components/Tabs.vue';
-  import type { PlanInfo } from '@raillineage/engine/facts.types';
   import type { City } from '@raillineage/parser/city.types';
+  import type { CityVideos } from '@raillineage/parser/video.types';
   import { useElementSize, useWindowSize } from '@vueuse/core';
   import { computed, ref, useTemplateRef, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
@@ -109,7 +115,7 @@
   import VideoTimeline from '~/features/video/timeline/components/VideoTimeline.vue';
   import { VIDEO_SPEED, VIDEO_SPEEDS } from '~/features/video/video.constants';
   import type { VideoAsked } from '~/features/video/video.types';
-  import { videoAddressOf, videoAskedOf, videoCutOf, videoPlanOf, videoQueryOf, videoSetupAddressOf } from '~/features/video/video.utils';
+  import { videoAddressOf, videoAskedOf, videoCutOf, videoNamedOf, videoQueryOf, videoSetupAddressOf } from '~/features/video/video.utils';
   import { isVideoName } from '~/node/jobs/jobs.utils';
   import { LARGEST_SIDE, RECORDING_DEFAULTS } from '~/node/recorder/recording.constants';
   import { evenSideOf } from '~/node/recorder/recording.utils';
@@ -119,14 +125,12 @@
     city: string;
     /** Its network, which its video shows; `null` while it loads. */
     network: City | null;
-    /** Its plans, one of which it can play after its history; `null` while its network loads. */
-    plans: PlanInfo[] | null;
-    /** Whether it was never built, so its plan is its history. */
-    planOnly: boolean;
+    /** Its videos, one of which it can be set up as; `null` while they load. */
+    videos: CityVideos | null;
   }>();
 
-  /** The plan menu's "none", as a menu takes no `null`. */
-  const NO_PLAN = '-';
+  /** The video menu's "none", as a menu takes no `null`. */
+  const NO_VIDEO = '-';
   const VIEWS = [
     { label: '3D', value: '3d' },
     { label: 'Flat', value: '2d' },
@@ -140,7 +144,8 @@
   const SPEED_ITEMS = VIDEO_SPEEDS.map(offered => ({ label: offered === VIDEO_SPEED ? `${offered}× (its own)` : `${offered}×`, value: offered }));
   /** What each setting does, on the mark beside its name. */
   const TIPS = {
-    plan: 'Played after the history reaches today, the video then ending on the network with it built. A city never built plays its first plan as its history. A Short plays none.',
+    video:
+      "One of the city's videos, as its project sets it: the plan it plays after the history reaches today, the video then ending on the network with it built, and what it says over the plan. None plays the history alone, ending on today. A city never built plays its first plan as its history. A Short plays its history alone.",
     view: 'While it plays: 3D tilts the camera over the buildings; flat looks straight down. What comes between, the whole network and its numbers, is flat either way.',
     speed: `How fast the history plays: ${VIDEO_SPEED}× is the video's own, each change given time to be read. Faster makes a shorter video. A Short plays it as fast as fits it in ${SHORT_HISTORY_SECONDS} seconds.`,
     size: "The video's size. 4K lays the page out as 1080p and draws it twice as sharp, as a Retina screen; the others draw it a pixel to a pixel, which records faster. Custom takes any size. A tall size records the city's Short: its history in under a minute, the whole network in view.",
@@ -160,35 +165,35 @@
   const route = useRoute();
   const router = useRouter();
   /**
-   * What the video is asked to show: the page's address says it, its plan the one the video will play
-   * (`videoPlanOf`), as asked until the city's plans have come.
+   * What the video is asked to show: the page's address says it, its video the one of the city's it names
+   * (`videoNamedOf`), as asked until the city's videos have come.
    */
   const asked = computed((): VideoAsked => {
     const address = videoAskedOf(route.query);
-    const plan = props.plans === null ? address.plan : (videoPlanOf(props.plans, props.planOnly, address.plan)?.id ?? null);
-    return { ...address, plan };
+    const video = props.videos === null ? address.video : (videoNamedOf(props.videos, address.video)?.id ?? null);
+    return { ...address, video };
   });
-  const planItems = computed(() => [
-    { label: 'None: end on today', value: NO_PLAN },
-    ...(props.plans ?? []).map(entry => ({ label: entry.name, value: entry.id })),
+  const videoItems = computed(() => [
+    { label: 'None: its history alone', value: NO_VIDEO },
+    ...(props.videos?.videos ?? []).map(entry => ({ label: entry.id, value: entry.id })),
   ]);
   const previewAddress = computed(() => videoAddressOf(props.city, asked.value));
 
   /**
    * Sets the video up as asked: the page's address, in place, which the preview follows.
    *
-   * @param changed - What changes of the plan, the view and the speed.
+   * @param changed - What changes of the video, the view and the speed.
    */
   const setUp = async (changed: Partial<VideoAsked>) => {
     await router.replace(videoSetupAddressOf(props.city, { ...asked.value, ...changed }));
   };
   /**
-   * Sets another plan after the history, or none.
+   * Sets it up as another of the city's videos, or none.
    *
-   * @param picked - The plan, or `NO_PLAN`.
+   * @param picked - The video, or `NO_VIDEO`.
    */
-  const pickPlan = async (picked: string) => {
-    await setUp({ plan: picked === NO_PLAN ? null : picked });
+  const pickVideo = async (picked: string) => {
+    await setUp({ video: picked === NO_VIDEO ? null : picked });
   };
   /**
    * Sets it in 3D, or flat.
@@ -225,14 +230,14 @@
     if (preset) return preset;
     return { width: evenSideOf(customWidth.value ?? RECORDING_DEFAULTS.width), height: evenSideOf(customHeight.value ?? RECORDING_DEFAULTS.height), scale: 1 };
   });
-  /** The whole video, or a Short, its frame tall (`videoCutOf`): at its own speed, and no plan. */
+  /** The whole video, or a Short, its frame tall (`videoCutOf`): at its own speed, its history alone. */
   const cut = computed(() => videoCutOf(size.value));
   const fps = ref(RECORDING_DEFAULTS.fps);
   const rehearse = ref(RECORDING_DEFAULTS.rehearse);
   // Named for the video shown, until renamed.
   const name = ref('');
   watch(
-    () => videoNameOf(props.city, asked.value.plan, asked.value.view, cut.value),
+    () => videoNameOf(props.city, asked.value.video, asked.value.view, cut.value),
     named => {
       name.value = named;
     },

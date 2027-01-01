@@ -238,17 +238,16 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   /**
    * Opens a city's network, the video not started, and asks for its outline and its words said: its
    * project as its address asks (`videoProjectOf`), the whole video, or a Short in a tall frame
-   * (`videoCutOf`), going on past today to the plan its address names, if the network has it and the video
-   * is not a Short.
+   * (`videoCutOf`), going on past today to the plan the video its address names plays, if it is not a Short.
    *
-   * @param opening - The network, the frame's size, where the outline is served, and what its address asks.
+   * @param opening - The network and its videos, the frame's size, where the outline is served, and what its address asks.
    */
   const OPEN = (opening: VideoOpening) => {
     RESET();
     network.value = markRaw(opening.network);
     facts.value = markRaw(NetworkFacts.create(opening.network));
     size.value = opening.size;
-    project.value = videoProjectOf(opening.asked, facts.value, videoCutOf(opening.size));
+    project.value = videoProjectOf(opening.asked, opening.videos, facts.value, videoCutOf(opening.size));
     void LOAD_BOUNDARY(opening.outline);
     void LOAD_VOICE(sentences.value);
   };

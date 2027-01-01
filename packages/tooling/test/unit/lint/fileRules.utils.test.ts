@@ -41,6 +41,7 @@ tester.run('data-files', dataFiles, {
     { name: 'an address the parser gives', code: "const address = servedAddressOf(city, 'boundary');" },
     { name: 'a JSON file of something else', code: "const scores = 'test-reports/mutation-scores.json';" },
     { name: 'the folder of the tests named for the cities', code: "const tests = new URL('test/cities/', import.meta.url);" },
+    { name: "the folder the studio's recordings go in", code: "const VIDEOS = new URL('../../../videos/', import.meta.url);" },
   ],
   invalid: [
     { name: "a city's outline, its path made", code: `const path = \`\${folder}/\${id}.boundary.json\`;`, errors: [{ messageId: 'named' }] },
@@ -52,6 +53,8 @@ tester.run('data-files', dataFiles, {
     { name: 'the list of cities, imported', code: "import CITY_LIST from '../../../data/cities/cities.json';", errors: [{ messageId: 'named' }] },
     { name: "the data's folder, from a command's", code: "const DATA = new URL('../../cities/', import.meta.url);", errors: [{ messageId: 'named' }] },
     { name: "the data's folder, from the root", code: "const SERVED = 'data/cities/';", errors: [{ messageId: 'named' }] },
+    { name: "the videos' folder, from the root", code: "const PROJECTS = 'data/videos/';", errors: [{ messageId: 'named' }] },
+    { name: "a city's videos' pronunciations, their path made", code: `const path = \`\${city}/pronunciations.json\`;`, errors: [{ messageId: 'named' }] },
   ],
 });
 

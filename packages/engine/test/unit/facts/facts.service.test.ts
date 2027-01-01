@@ -308,22 +308,6 @@ describe('NetworkFacts', () => {
     expect(facts.plans().map(plan => plan.otherNames)).toEqual([['Продовження'], ...others.map(() => [])]);
   });
 
-  test('gives a plan what a video says over it and as it ends on it, sentence by sentence, and a plan with none nothing', () => {
-    const network = tinyNetwork();
-    const [first, ...others] = keysOf(network.plans ?? {});
-    network.plans![first!] = { ...network.plans![first!]!, narration: ['The city plans it.', 'It runs on to E.'], closing: ['It adds a station.'] };
-    const facts = NetworkFacts.create(asCity(network), { today: TODAY });
-    expect(facts.plans().map(plan => plan.narration)).toEqual([['The city plans it.', 'It runs on to E.'], ...others.map(() => [])]);
-    expect(facts.plans().map(plan => plan.closing)).toEqual([['It adds a station.'], ...others.map(() => [])]);
-  });
-
-  test("gives how the videos' voice says the city's names, and nothing for a city that gives none", () => {
-    const network = tinyNetwork();
-    expect(NetworkFacts.create(asCity(network), { today: TODAY }).pronunciations()).toEqual({});
-    network.pronunciations = { Gocław: 'ɡˈɔtswɑf' };
-    expect(NetworkFacts.create(asCity(network), { today: TODAY, plan: planId('extension') }).pronunciations()).toEqual({ Gocław: 'ɡˈɔtswɑf' });
-  });
-
   test('sums the network up as stored, whichever plan is built', () => {
     expect(factsOf(planId('extension')).summary()).toEqual(factsOf().summary());
     expect(factsOf().summary()).toMatchObject({ plans: keysOf(tinyNetwork().plans ?? {}).length, planOnly: false });

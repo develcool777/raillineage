@@ -1,25 +1,30 @@
 # @raillineage/parser
 
-The format of a city's files, and the door every file comes in and goes out by. What a network, an
-outline, a story and the list of cities are (`format/`), the checks that hold a file to them
-(`validation/`), a network made the city everything past the parser reads (`normalise/`), where each is
-kept and its readers and writers (`files/`), and a plan built on a city (`plan/`). No map, no city named
-(`../../docs/CONVENTIONS.md`).
+The format of a city's files and its videos', and the door every file comes in and goes out by. What a network,
+an outline, a story, the list of cities, a video's project and the pronunciations a city's videos share are
+(`format/`), the checks that hold a file to them (`validation/`), a network made the city everything past the
+parser reads, and a project the video (`normalise/`), where each is kept and its readers and writers (`files/`),
+and a plan built on a city (`plan/`). No map, no city named (`../../docs/CONVENTIONS.md`).
 
 ```text
 src/
   format/       the types: network.types.ts (Network: the file as written, its stations, lines, segments
                 and plans, the ids' brands), city.types.ts (City: the network as everything past the
                 parser reads it), boundary.types.ts (CityBoundary), cities.types.ts (CityList:
-                cities.json), story.types.ts (CityStory)
+                cities.json), story.types.ts (CityStory), project.types.ts (Project: a video's project
+                as written), video.types.ts (CityVideo, CityVideos, Pronunciations, ThumbnailWords: a
+                city's videos as everything past the parser reads them)
   validation/   the Zod shape (shape.schema.ts) and the checks between its parts, each a problem in words
                 (checks.utils.ts: track ends on its stations, no turn sharper than its trains can, an
                 id where two stations are joined twice; plans.utils.ts: a plan's sections in order, its
                 track unbroken, two stations joined once); each file's check
-                (network, boundary, story, cities .schema.ts), which only files/ calls
+                (network, boundary, story, cities, project .schema.ts: a project's plan its city's, and
+                words said only over a plan), which only files/ calls
   normalise/    cityOf (city.utils.ts): a network made a City, once, the same in Node and the browser;
-                segmentIdOf (segmentIds.utils.ts): a segment's id, made of its stations'
+                segmentIdOf (segmentIds.utils.ts): a segment's id, made of its stations'; videoOf
+                (video.utils.ts): a project made a CityVideo, its defaults given
   files/        where each file is kept (files.utils.ts: fileOf, a city's file at <country>/<city>/;
+                projectFileOf and pronunciationsFileOf, a city's videos' at <city>/ among the videos';
                 an outline's layout, a ring to a line; the folders a list names), and the door below:
                 stored.utils.ts in Node, served.utils.ts in the browser
   plan/         PlanBuilder, buildPlan: a plan's sections laid on a city, built track split where
@@ -34,22 +39,26 @@ a file or the folder (`house/data-files`), and a file becomes a typed value here
 (`house/served-files`, `house/checked-ids`):
 
 ```ts
-import { readCity, readBoundary, readStory, storedCity, storedCities, listedCities } from '@raillineage/parser/stored.utils';
+import { readCity, readBoundary, readStory, readVideos, storedCity, storedCities, listedCities } from '@raillineage/parser/stored.utils';
 import { writeBoundary, writePicture } from '@raillineage/parser/stored.utils';
-import { servedAddressOf, fetchCity, fetchBoundary } from '@raillineage/parser/served.utils';
+import { servedAddressOf, fetchCity, fetchBoundary, fetchVideos } from '@raillineage/parser/served.utils';
 import { isStationIn, isLineIn, isPlanIn } from '@raillineage/parser/ids.utils';
 
 readCity(storedCity(id)); // Node: read and checked whole, throws Zod's error with every problem listed; a City
 listedCities(); // Node: the cities the site lists, in the menu's order, each found where the list says
+readVideos(storedCity(id)); // Node: a city's videos, each project checked against its network, in their ids' order, and their pronunciations
 writeBoundary(stored, outline); // Node: checked, then written in its layout; false if it held this already
 fetchCity(`${baseURL}${servedAddressOf(id, 'network')}`); // the browser: trusted, as CI checked it; a City
+fetchVideos(`${route}/${id}`); // the studio's pages: a city's videos as its dev server read them, trusted
 isStationIn(city, 'north-square'); // a string from an address becomes a StationId only here
 ```
 
 In Node a city is a handle, `StoredCity`: its folder and the data's (`DATA_FOLDER`, or a test's own, made
 by `@raillineage/parser/testing/folders`), so a test reads and writes a folder apart. The browser knows a city
 by its id, its folder found in the list of cities the site is built with. The list is written by hand alone: no
-writer. The site's build server cannot find the folder itself (Nitro rewrites `import.meta`): the Nuxt config
+writer; so are the videos' projects, in a folder of their own (`PROJECTS_FOLDER`, the repository's `data/videos/`, a
+folder a city, by its id), which the site serves none of: the studio's dev server reads them in Node as its pages
+ask (`readVideos`), so a project edited is read as it now is. The site's build server cannot find the folder itself (Nitro rewrites `import.meta`): the Nuxt config
 passes `DATA_FOLDER` to it.
 
 ## The city
