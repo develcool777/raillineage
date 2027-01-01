@@ -1,8 +1,8 @@
-import type { TrackSegment } from '@raillineage/network/engine.types';
-import { engineOf } from '@raillineage/network/engine.utils';
-import { NetworkFacts } from '@raillineage/network/facts.service';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
-import type { TrainRun } from '@raillineage/network/trains.types';
+import type { TrackSegment } from '@raillineage/engine/engine.types';
+import { engineOf } from '@raillineage/engine/engine.utils';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
+import type { TrainRun } from '@raillineage/engine/trains.types';
 import { lineId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { buildNetworkSnapshot } from '../../../src/layers/snapshot.utils';

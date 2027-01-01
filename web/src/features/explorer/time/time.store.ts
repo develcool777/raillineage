@@ -1,5 +1,5 @@
-import type { NetworkFacts } from '@raillineage/network/facts.service';
-import type { ChangeInfo, Moment, Playhead } from '@raillineage/network/facts.types';
+import type { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { ChangeInfo, Moment, Playhead } from '@raillineage/engine/facts.types';
 import type { TimeState } from '@raillineage/renderer/transitMap.types';
 import { arrivalTimeOf } from '@raillineage/renderer/transitMap.utils';
 import { endOfYear, yearOf } from '@raillineage/utils/date.utils';

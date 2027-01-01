@@ -1,4 +1,4 @@
-import type { Theme } from '@raillineage/network/facts.types';
+import type { Theme } from '@raillineage/engine/facts.types';
 import type { StillRequest } from '@raillineage/renderer/basemapStill.types';
 import type { Browser } from 'playwright-core';
 

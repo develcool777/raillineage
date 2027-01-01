@@ -21,11 +21,11 @@ Answer these, from the code, and say the answers in the reply in a line or two e
    wrongly" is never the cause.
 3. **Every occurrence.** Search (`grep`, not memory) for the concept's siblings, not the line's: every reader and writer
    of the data, every copy of the pattern, in every package and in `web`. A change to what stored data means (a city
-   file's shape, a unit, who writes it) lists every reader before any code is written: the parser, the network, the
+   file's shape, a unit, who writes it) lists every reader before any code is written: the parser, the engine, the
    renderer, `web`, the data's commands (`tooling`), `video`. Fix them in the same change.
 4. **The reach.** Does the change make one layer act on another by side effect: a composable holding state, the app
    driving the player's clock, a store reading one that reads it back? Dependencies go one way; a lower package never
-   reaches up (`utils` ← `parser` ← `network` ← `renderer` ← `web`).
+   reaches up (`utils` ← `parser` ← `engine` ← `renderer` ← `web`).
 
 ## Patch signs: stop and redesign
 
@@ -33,7 +33,7 @@ Answer these, from the code, and say the answers in the reply in a line or two e
   fails a copy).
 - A condition added to an existing `if` at the line the report names, and nothing else.
 - A fact about the network worked out in `web`, a command or the renderer, rather than asked of `NetworkFacts`.
-- A rule for one city, line or station in a generic package (`parser`, `network`, `renderer`), or a number tuned to one
+- A rule for one city, line or station in a generic package (`parser`, `engine`, `renderer`), or a number tuned to one
   city: the rule is the network's, from the data.
 - The renderer taking UI, Vue or a `setX` method; the app reaching into the renderer's engine.
 - A composable holding a `ref`, `computed` or `reactive`; one store synced into another by a watcher; correctness that
@@ -46,7 +46,7 @@ Answer these, from the code, and say the answers in the reply in a line or two e
 
 - [ARCHITECTURE.md](../../../ARCHITECTURE.md) is the map: each package's one job, the renderer's contract, where a change
   goes, the stores and effects, who owns what. Read the section the change touches.
-- A fact is `network`'s; drawing is the renderer's; presentation is `web`'s; a city's data is `data/`'s, edited by hand
+- A fact is `engine`'s; drawing is the renderer's; presentation is `web`'s; a city's data is `data/`'s, edited by hand
   ([docs/DATA.md](../../../docs/DATA.md)).
 - Pure first: rules go in `*.utils.ts` or a map-free class, tested without a map; a map layer is tested on the stand-in
   map.

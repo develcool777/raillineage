@@ -1,6 +1,6 @@
-import { COVERAGE_DEFAULT_METRES } from '@raillineage/network/coverage.constants';
-import { AROUND_TINY } from '@raillineage/network/testing/boundaries';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
+import { AROUND_TINY } from '@raillineage/engine/testing/boundaries';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { Network } from '@raillineage/parser/network.types';
 import { lineId } from '@raillineage/parser/testing/ids';
 import { playbackSeconds } from '@raillineage/renderer/transitMap.utils';

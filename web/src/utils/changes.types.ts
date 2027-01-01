@@ -1,4 +1,4 @@
-import type { ChangeInfo } from '@raillineage/network/facts.types';
+import type { ChangeInfo } from '@raillineage/engine/facts.types';
 
 /**
  * How a change is marked wherever it is listed: an opening (a line or a station opening, or back after

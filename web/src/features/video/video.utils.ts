@@ -1,6 +1,6 @@
-import { COVERAGE_DEFAULT_METRES } from '@raillineage/network/coverage.constants';
-import type { NetworkFacts } from '@raillineage/network/facts.service';
-import type { ChangeInfo, PlanInfo } from '@raillineage/network/facts.types';
+import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
+import type { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { ChangeInfo, PlanInfo } from '@raillineage/engine/facts.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import type { MapProps, ViewMode } from '@raillineage/renderer/transitMap.types';
 import { playbackSeconds } from '@raillineage/renderer/transitMap.utils';

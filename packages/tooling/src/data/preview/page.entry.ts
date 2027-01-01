@@ -1,4 +1,4 @@
-import type { Theme } from '@raillineage/network/facts.types';
+import type { Theme } from '@raillineage/engine/facts.types';
 import { BasemapStill } from '@raillineage/renderer/basemapStill.service';
 import type { PreviewWindow } from './preview.types.ts';
 

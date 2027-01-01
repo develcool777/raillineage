@@ -1,7 +1,7 @@
-import { engineOf } from '@raillineage/network/engine.utils';
-import { NetworkFacts } from '@raillineage/network/facts.service';
-import type { FactsAt } from '@raillineage/network/moment.service';
-import type { TrainService } from '@raillineage/network/trains.service';
+import { engineOf } from '@raillineage/engine/engine.utils';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { FactsAt } from '@raillineage/engine/moment.service';
+import type { TrainService } from '@raillineage/engine/trains.service';
 import type { Network, PlanId } from '@raillineage/parser/network.types';
 import type { NetworkSnapshot } from '../../src/layers/snapshot.types';
 import { buildNetworkSnapshot } from '../../src/layers/snapshot.utils';

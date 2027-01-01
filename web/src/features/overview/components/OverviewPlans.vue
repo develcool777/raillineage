@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { PlanInfo } from '@raillineage/network/facts.types';
+  import type { PlanInfo } from '@raillineage/engine/facts.types';
   import { PLAN_STATUSES } from '~/constants/plan.constants';
   import { mapLinkOf } from '~/features/overview/overview.utils';
   import { formatPlanFacts, lineColor } from '~/utils/format.utils';

@@ -1,4 +1,4 @@
-import type { RouteInfo, RouteLegInfo } from '@raillineage/network/facts.types';
+import type { RouteInfo, RouteLegInfo } from '@raillineage/engine/facts.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import { lineId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';

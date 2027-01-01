@@ -22,8 +22,8 @@ data/
     …
 ```
 
-What each city's history holds is tested where it is read: the network's `test/cities/`
-(`@raillineage/network`), each line in one piece but where its history parts it, every plan built, its
+What each city's history holds is tested where it is read: the engine's `test/cities/`
+(`@raillineage/engine`), each line in one piece but where its history parts it, every plan built, its
 trains and its sums, and each city's own facts; the renderer's, every history and plan played to its end.
 
 The site serves `cities/` as the parser keeps it, at `/data/`: `/data/united-kingdom/london/london.json`.
@@ -38,7 +38,7 @@ a list naming a city twice, or one with no network in that country's folder.
 
 Nothing in it can be worked out. What the landing page and the menu show of each city (its name and country,
 as its network's `meta` gives them; its brands, when it opened, how many lines, stations and plans) is summed up
-by `@raillineage/network` as the site is built (`web/modules/cities.ts`), so it says what the network does on the
+by `@raillineage/engine` as the site is built (`web/modules/cities.ts`), so it says what the network does on the
 build's day and never goes stale.
 
 ## The pictures
@@ -88,10 +88,10 @@ A new city is a new network in the same format, in `cities/<country>/<city>/` (i
 slug: `United Kingdom`, `united-kingdom`), then its id in `cities/cities.json`, under its country, to list it,
 `pnpm data:previews <city>` to draw its card's pictures and `pnpm data:boundary <city> <relation>` for
 its outline: it gets a card on the landing page and its own page at `/<city>`. Its history is tested with
-every city's (`packages/network/test/cities/cities.test.ts`), which lists each date a line comes apart, with
+every city's (`packages/engine/test/cities/cities.test.ts`), which lists each date a line comes apart, with
 why (`SPLITS`): a works closure or a stretch opening on its own is history, but a wrong date parts a line just
 the same, so a new one fails the test until it is fixed or explained. What is its own (a closure, a rename, its
-trains' real times) gets a test of its own, `packages/network/test/cities/<country>/<city>.test.ts` (camelCase).
+trains' real times) gets a test of its own, `packages/engine/test/cities/<country>/<city>.test.ts` (camelCase).
 
 ## The cities
 

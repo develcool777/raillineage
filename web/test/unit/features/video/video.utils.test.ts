@@ -1,8 +1,8 @@
-import { COVERAGE_DEFAULT_METRES } from '@raillineage/network/coverage.constants';
-import { NetworkFacts } from '@raillineage/network/facts.service';
-import type { ChangeInfo, PlanInfo } from '@raillineage/network/facts.types';
-import { AROUND_TINY } from '@raillineage/network/testing/boundaries';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { ChangeInfo, PlanInfo } from '@raillineage/engine/facts.types';
+import { AROUND_TINY } from '@raillineage/engine/testing/boundaries';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { PlanStatus } from '@raillineage/parser/network.types';
 import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { playbackSeconds } from '@raillineage/renderer/transitMap.utils';

@@ -1,5 +1,5 @@
-import { engineOf } from '@raillineage/network/engine.utils';
-import type { Playhead } from '@raillineage/network/facts.types';
+import { engineOf } from '@raillineage/engine/engine.utils';
+import type { Playhead } from '@raillineage/engine/facts.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import { GPUInitializationError, Map as MapLibreMap, type MapMouseEvent, setWorkerUrl } from 'maplibre-gl';
 import { LAYERS } from './layers/ids.constants';

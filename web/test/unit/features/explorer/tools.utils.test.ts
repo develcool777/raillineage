@@ -1,6 +1,6 @@
-import { NetworkFacts } from '@raillineage/network/facts.service';
-import type { CoverageInfo } from '@raillineage/network/facts.types';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { CoverageInfo } from '@raillineage/engine/facts.types';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { StationId } from '@raillineage/parser/network.types';
 import { stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';

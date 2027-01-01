@@ -1,5 +1,5 @@
 import type { BadgeProps } from '@nuxt/ui';
-import type { RouteStrength } from '@raillineage/network/facts.types';
+import type { RouteStrength } from '@raillineage/engine/facts.types';
 
 /** How a way's card names what it is best at, and the badge's colour: one apart from the other. */
 export const ROUTE_STRENGTHS: Record<RouteStrength, { label: string; color: BadgeProps['color'] }> = {

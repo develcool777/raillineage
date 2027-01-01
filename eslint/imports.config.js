@@ -3,20 +3,20 @@ import { house } from './shared.js';
 
 /** A package is reached through its door (`exports`), never by a path into its folders. */
 const ACROSS_PACKAGES = {
-  regex: '(^|/)(utils|parser|network|renderer|tooling|video)/(src|test)/',
+  regex: '(^|/)(utils|parser|engine|renderer|tooling|video)/(src|test)/',
   message: "Import another package by its exports (`@raillineage/<package>/…`, its tests' helpers from `@raillineage/<package>/testing/…`).",
 };
 
 /**
- * What `@raillineage/network/engine.*` is for: the renderer's, never the app's, the repo's tools' (the data's
+ * What `@raillineage/engine/engine.*` is for: the renderer's, never the app's, the repo's tools' (the data's
  * commands among them) or the video's, their tests' included, and `engineOf` is the only way to it from a
  * network's facts. No package
  * hands it on: what no fact says (which stretch a step opens, a segment's direction, a line's track holding
- * together past a junction its trains pass) is checked inside the network, whose city tests read it from within.
+ * together past a junction its trains pass) is checked inside the engine, whose city tests read it from within.
  */
 const NETWORK_ENGINE = {
-  group: ['@raillineage/network/engine.*'],
-  message: "Ask NetworkFacts (@raillineage/network/facts.service): NetworkEngine is the renderer's.",
+  group: ['@raillineage/engine/engine.*'],
+  message: "Ask NetworkFacts (@raillineage/engine/facts.service): NetworkEngine is the renderer's.",
 };
 
 /** The commands and the repo's tools run under Node's type stripping, which finds a file only by its whole name: a module's `.ts`, a JSON file's `.json`. */
@@ -32,10 +32,10 @@ const NO_VUE = {
   message: 'The packages know no Vue: the renderer takes props, commands and listeners, and the app (web) ties them to its stores.',
 };
 
-/** The network and what it is built from take no map: the renderer is the one package that draws. */
+/** The engine and what it is built from take no map: the renderer is the one package that draws. */
 const NO_MAP = {
   group: ['maplibre-gl', 'maplibre-gl/*'],
-  message: "Pure first: utils, parser and network take no map, so they run and are tested anywhere. Drawing is the renderer's.",
+  message: "Pure first: utils, parser and engine take no map, so they run and are tested anywhere. Drawing is the renderer's.",
 };
 
 /** What a `*.utils.ts` may not take at run time: a store, a composable, Vue, the map. Its types are erased, so they may. */
@@ -124,15 +124,15 @@ export const importsConfig = [
   },
 
   // Another package only through its exports; Vue only in the app, a map only in the renderer and the
-  // commands that drive it; the network's engine only in the renderer
-  // (`NetworkEngine` is the raw network it plays and draws, and every fact comes from `NetworkFacts`);
+  // commands that drive it; `NetworkEngine` only in the renderer
+  // (the raw network it plays and draws: every fact comes from `NetworkFacts`);
   // and in the code Node runs as it is (the commands, the repo's tools), each file by its whole name.
   {
     files: ['packages/**/*.ts', 'web/**/*.{ts,vue}'],
     rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES] }] },
   },
   {
-    files: ['packages/{utils,parser,network}/src/**/*.ts'],
+    files: ['packages/{utils,parser,engine}/src/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NAMED_FILE, NO_VUE, NO_MAP] }] },
   },
   {

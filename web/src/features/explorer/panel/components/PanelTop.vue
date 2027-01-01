@@ -28,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { Names } from '@raillineage/network/facts.types';
+  import type { Names } from '@raillineage/engine/facts.types';
 
   defineProps<{
     /** What is open: the section, or the line or station pushed over it, named. */

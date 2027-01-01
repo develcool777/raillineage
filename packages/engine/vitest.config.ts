@@ -41,4 +41,4 @@ assertTestsMirrorCities();
  * what every city kept must hold (`cities.test.ts`) and each city's own facts, read from inside the
  * engine, with the largest city's benchmark (`pnpm test-bench`).
  */
-export default defineConfig({ test: { projects: projectsOf('network', { test: { benchmark: benchmarksIn('test/cities') } }, ['test/unit', 'test/cities']) } });
+export default defineConfig({ test: { projects: projectsOf('engine', { test: { benchmark: benchmarksIn('test/cities') } }, ['test/unit', 'test/cities']) } });

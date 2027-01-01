@@ -1,4 +1,4 @@
-import type { LineColor, LineInfo, Names } from '@raillineage/network/facts.types';
+import type { LineColor, LineInfo, Names } from '@raillineage/engine/facts.types';
 import type { LineId, NetworkId } from '@raillineage/parser/network.types';
 
 /** A line in the Lines panel: on the map, or hidden in its place, only named. */

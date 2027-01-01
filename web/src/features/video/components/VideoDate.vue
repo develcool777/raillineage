@@ -11,7 +11,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { PlanInfo } from '@raillineage/network/facts.types';
+  import type { PlanInfo } from '@raillineage/engine/facts.types';
   import type { TimeState } from '@raillineage/renderer/transitMap.types';
   import { PLAN_STATUSES } from '~/constants/plan.constants';
   import { pluralOf } from '~/utils/format.utils';

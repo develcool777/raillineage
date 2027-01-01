@@ -1,5 +1,5 @@
-import type { NetworkEngine } from '@raillineage/network/engine.service';
-import type { CoverageCells, ReachInfo, RouteInfo, Theme } from '@raillineage/network/facts.types';
+import type { NetworkEngine } from '@raillineage/engine/engine.service';
+import type { CoverageCells, ReachInfo, RouteInfo, Theme } from '@raillineage/engine/facts.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import { channelsOf } from '@raillineage/utils/color.utils';

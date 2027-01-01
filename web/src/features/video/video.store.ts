@@ -1,6 +1,6 @@
-import { NetworkFacts } from '@raillineage/network/facts.service';
-import type { ChangeInfo } from '@raillineage/network/facts.types';
-import { namesLed } from '@raillineage/network/names.utils';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { ChangeInfo } from '@raillineage/engine/facts.types';
+import { namesLed } from '@raillineage/engine/names.utils';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { LineId, Network } from '@raillineage/parser/network.types';
 import type { TransitMap } from '@raillineage/renderer/transitMap.service';

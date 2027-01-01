@@ -1,4 +1,4 @@
-import type { NetworkSummary } from '@raillineage/network/facts.types';
+import type { NetworkSummary } from '@raillineage/engine/facts.types';
 import { yearOf } from '@raillineage/utils/date.utils';
 import { PLAN_STATUSES } from '~/constants/plan.constants';
 import type { ExplorerUrlState } from '~/features/explorer/address/address.types';

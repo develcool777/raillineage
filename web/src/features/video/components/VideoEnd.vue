@@ -16,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { NetworkStats } from '@raillineage/network/facts.types';
+  import type { NetworkStats } from '@raillineage/engine/facts.types';
   import { countOf } from '~/utils/count.utils';
   import { pluralOf } from '~/utils/format.utils';
 

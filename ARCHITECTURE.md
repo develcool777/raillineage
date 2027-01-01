@@ -9,27 +9,27 @@ moves what it settles into this file; until a step lands, this file describes th
 
 ## The packages: one job each
 
-| Package    | Job                                                                             | Depends on                                      |
-| ---------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `utils`    | **Helpers about nothing in rail**: dates, geometry, `required`, lists           | —                                               |
-| `parser`   | **The format and its door**: the files' types, their checks, where each is kept | utils                                           |
-| `network`  | **The facts**: the network through time, and every number and answer about it   | utils, parser                                   |
-| `renderer` | **Drawing**: a network on a map, and playing its history                        | utils, network, parser, MapLibre                |
-| `web`      | **The app**: what is open, the layout, how numbers and dates are written        | all of them                                     |
-| `video`    | **Videos of the app**: a page of it recorded frame by frame, as an MP4          | utils, parser (a thumbnail's framing)           |
-| `tooling`  | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands | utils, parser, network, renderer (its commands) |
+| Package    | Job                                                                             | Depends on                                     |
+| ---------- | ------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `utils`    | **Helpers about nothing in rail**: dates, geometry, `required`, lists           | —                                              |
+| `parser`   | **The format and its door**: the files' types, their checks, where each is kept | utils                                          |
+| `engine`   | **The facts**: the network through time, and every number and answer about it   | utils, parser                                  |
+| `renderer` | **Drawing**: a network on a map, and playing its history                        | utils, engine, parser, MapLibre                |
+| `web`      | **The app**: what is open, the layout, how numbers and dates are written        | all of them                                    |
+| `video`    | **Videos of the app**: a page of it recorded frame by frame, as an MP4          | utils, parser (a thumbnail's framing)          |
+| `tooling`  | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands | utils, parser, engine, renderer (its commands) |
 
 - **`data/` holds everything stored, and no code.** Every city's files and the list of cities, at the root,
   beside the packages, not one of them: the parser alone reads or writes them (`house/data-files`), so the
   day they move to a backend, the parser's readers and writers change and nothing above them does.
-- **A fact is asked of `network`, never worked out where it is needed.** A count, a length, a
-  station's neighbours, a route, a caption, what a plan adds: `web` and the data's commands ask `network`. What
+- **A fact is asked of `engine`, never worked out where it is needed.** A count, a length, a
+  station's neighbours, a route, a caption, what a plan adds: `web` and the data's commands ask `engine`. What
   stays in `web` is presentation: formatting, grouping a list A to Z, the search.
 - **`parser` holds the format and the door to the files, and nothing else.** It alone knows where each of a
   city's files is kept (`files/`), and it is the only code that reads or writes one: the commands, every
   test, the video's thumbnail and the site's build ask it. Building a plan stays in it: its validation
-  builds every plan to check it fits, so `network` cannot hold it without a cycle.
-- **`renderer` draws and plays, and knows nothing it can ask `network`.**
+  builds every plan to check it fits, so `engine` cannot hold it without a cycle.
+- **`renderer` draws and plays, and knows nothing it can ask `engine`.**
 - **`video` records, and knows nothing of what it records.** It takes a page of the app by its address,
   on a clock it moves a frame at a time; what a video shows is the app's, in `web`. The two meet on
   the page's `window`, in one contract `video` defines (`@raillineage/video/videoPage.types`): the
@@ -47,7 +47,7 @@ moves what it settles into this file; until a step lands, this file describes th
   date, a distance, a bounding box, `clamp`, `pushTo`, `required`, and the coordinate and date types.
   Within one package, one helper too: the app's counts and numbers are `web/src/utils/format.utils.ts`.
 
-## `network`: the facts
+## `engine`: the facts
 
 `NetworkFacts.create(network, { plan, today })` is a city's network as stored, its history, its plans
 and every fact about them: made once, and asked by everyone. Pure: no map, no clock, so the app,
@@ -129,15 +129,15 @@ hands over only through `engineOf(facts)` (`engine.utils`), is the raw network t
 draws: the index (track, stations), the timeline (its steps, and each opening's growth) and the dates it
 runs between. ESLint keeps `web`, `tooling` and `video`, their tests too, from importing it, and that import
 is the only way to it; no package hands it on. What no fact says (where a line's track holds together past a
-junction its trains pass, which stretch a step opens) is checked inside the network: its city tests
-(`test/cities/`, the one place a package beneath the data names a city) read the engine from within, each
+junction its trains pass, which stretch a step opens) is checked inside the engine: its city tests
+(`test/cities/`, the one place a package beneath the data names a city) read `NetworkEngine` from within, each
 city's own facts, and over every city that each plan builds. What the renderer draws over the network comes as answers, as the app's do: a route's
 segments, a reach's `track` in its `bands`, coverage's `cells(cursor)` (or its `gain` on today's); it works no fact out itself.
 
 ## `renderer`: the contract
 
 Everything an app does with the map goes through exactly one of three channels; questions go to the
-network's `NetworkFacts`. A feature picks its channel by what it is.
+engine's `NetworkFacts`. A feature picks its channel by what it is.
 
 | Channel      | What goes through it                                           | Who owns it  | Shape               |
 | ------------ | -------------------------------------------------------------- | ------------ | ------------------- |
@@ -252,10 +252,10 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 
 ## Where a change goes
 
-- **A fact is `network`'s.** A count, a length, a station's neighbours, a route, a caption: a method
-  on `NetworkFacts` (or the `FactsAt` its `asOf` gives, `facts/moment.service.ts`), tested in `packages/network`; `web` and the data's
+- **A fact is `engine`'s.** A count, a length, a station's neighbours, a route, a caption: a method
+  on `NetworkFacts` (or the `FactsAt` its `asOf` gives, `facts/moment.service.ts`), tested in `packages/engine`; `web` and the data's
   commands ask it, never work it out, and never import its `engine.*` (`NetworkEngine`, `engineOf`, ESLint), which is the
-  renderer's: the network's own tests read the raw network from within, its city tests among them.
+  renderer's: the engine's own tests read the raw network from within, its city tests among them.
   Every answer at a moment says what the map draws then: a line drawn as another (`LineAlias`) is that line, in a
   station, a route (with no change between them), a line and the records (`Timeline.drawnAs`). No
   answer takes a theme: a line's colour is a `LineColor` in both, and what shows it picks one. No answer
@@ -268,7 +268,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 - **The renderer has no UI and no facts.** Controls, captions and panels are Nuxt UI components in
   `web`; the renderer takes props, commands and listeners (`transitMap.types.ts`, `ARCHITECTURE.md`)
   and never imports Vue. A setting it shows is a prop, never a `setX` method.
-- **Pure first.** All of `packages/network`, the renderer's player, `steps/` and every `*.utils.ts`
+- **Pure first.** All of `packages/engine`, the renderer's player, `steps/` and every `*.utils.ts`
   take no map: keep new logic there and test it (docs/TESTING.md). A layer
   group is tested on the stand-in map (`test/support/factories/fakeMap.utils.ts`), which refuses what
   MapLibre would: a layer the style spec does not allow, data that is not GeoJSON features, and a
@@ -283,9 +283,9 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   a GeoJSON source sent each frame: MapLibre cuts a source's tiles again in a worker for every send, so
   what moves would lag and stutter.
 - **Trains on the map are an illustration, run by what real lines do.** The network keeps no timetable, so
-  `network`'s `trains/` works one out as an operator does, the same way for any city, and never a number
+  `engine`'s `trains/` works one out as an operator does, the same way for any city, and never a number
   tuned for one. `TRAIN_PROFILES` says how each `Mode` runs, in real units: a figure from a published source where one
-  exists, cited, and the rest fitted, each saying so (`trains.constants.ts`); a city's test (the network's
+  exists, cited, and the rest fitted, each saying so (`trains.constants.ts`); a city's test (the engine's
   `test/cities/`) holds them to its real times (Kyiv's average speed, Glasgow's lap, the Victoria line end to end). A route's ride is timed from them too,
   by the same motion rules (`RouteFinder`), so a route and the trains agree.
   Every way along a line from end to end (`routes.utils.ts`): a branch goes on past its fork towards the core,
@@ -315,7 +315,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   so a visitor's browser never loads the network to read it. That server is the build's alone: nothing
   it answers is published but in the pages. What it asks is in `cityOverview.utils.ts`, apart from the
   page's helpers, as a server knows no browser. The list of cities every page has (the menu, the landing's
-  cards) is worked out as the site is built too, each city listed summed up by `network` on the build's day
+  cards) is worked out as the site is built too, each city listed summed up by `engine` on the build's day
   (`web/modules/cities.ts`, the pages' `virtual:cities`), and bundled with them: what is prerendered says the
   build's day; the explorer, which works out its own facts in the browser, the visitor's.
 - **Stores are the one source of truth.** Every value lives in exactly one store, with all that is
@@ -351,7 +351,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 
 | Fact                                               | Owner                         | Others                               |
 | -------------------------------------------------- | ----------------------------- | ------------------------------------ |
-| The network, its plans, its history, every answer  | `NetworkFacts` (`network`)    | —                                    |
+| The network, its plans, its history, every answer  | `NetworkFacts` (`engine`)     | —                                    |
 | The clock, the cursor, playing, the step playing   | `Player` (`renderer`)         | time's store: a copy, `time`, `step` |
 | How the map is set (`MapProps`)                    | the explorer's store (`web`)  | `TransitMap`: the props last applied |
 | The camera between commands                        | MapLibre, and the user's hand | the map store: a copy, `view`        |
@@ -359,11 +359,11 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 
 ## Adding a feature
 
-| You want                                    | Do                                                                                                                                                                                             | Never                                             |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| A number, a list, an answer about a network | a method on `NetworkFacts` (or `asOf`), tested in `network`                                                                                                                                    | working it out in `web` or a command              |
-| A setting the user sees on the map          | a field in `MapProps`, its effect in `TransitMap`, a test; in the explorer store's `mapPropsOf`                                                                                                | a `setX` method; a watcher in the app             |
-| A new way to move through time              | a `Player` command, then a `TransitMap` command over it, a store action                                                                                                                        | the app driving the clock                         |
-| Something drawn over the network            | a kind of `OverlayRequest`/`OverlayResult`, in `OverlayController`                                                                                                                             | a layer the app shows and hides by hand           |
-| A new kind of change in the history         | `network`: its step in the timeline and its caption; `renderer`: its row in `CHANGE_PLAYS` and a case in `StepAnimation` (what it frames, what it asks of the network under it, what it draws) | a branch in the player, the frame or the snapshot |
-| Something a button opens or sets            | state and an action in the store; the button calls the action                                                                                                                                  | a ref in a component that another part reads      |
+| You want                                    | Do                                                                                                                                                                                            | Never                                             |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| A number, a list, an answer about a network | a method on `NetworkFacts` (or `asOf`), tested in `engine`                                                                                                                                    | working it out in `web` or a command              |
+| A setting the user sees on the map          | a field in `MapProps`, its effect in `TransitMap`, a test; in the explorer store's `mapPropsOf`                                                                                               | a `setX` method; a watcher in the app             |
+| A new way to move through time              | a `Player` command, then a `TransitMap` command over it, a store action                                                                                                                       | the app driving the clock                         |
+| Something drawn over the network            | a kind of `OverlayRequest`/`OverlayResult`, in `OverlayController`                                                                                                                            | a layer the app shows and hides by hand           |
+| A new kind of change in the history         | `engine`: its step in the timeline and its caption; `renderer`: its row in `CHANGE_PLAYS` and a case in `StepAnimation` (what it frames, what it asks of the network under it, what it draws) | a branch in the player, the frame or the snapshot |
+| Something a button opens or sets            | state and an action in the store; the button calls the action                                                                                                                                 | a ref in a component that another part reads      |

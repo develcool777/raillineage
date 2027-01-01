@@ -2,11 +2,11 @@
 
 Draws a network on a MapLibre basemap at any moment of its history, and plays that history step by
 step. It owns the map and nothing else: no buttons, no captions, no facts. Every fact about the
-network (a station's lines, a route, a caption) is `@raillineage/network`'s. Its contract (props,
+network (a station's lines, a route, a caption) is `@raillineage/engine`'s. Its contract (props,
 commands, events, lifecycle) is in `../../ARCHITECTURE.md`.
 
 ```ts
-import { NetworkFacts } from '@raillineage/network/facts.service';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { TransitMap } from '@raillineage/renderer/transitMap.service';
 import '@raillineage/renderer/transitMap.css';
 

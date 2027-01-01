@@ -15,7 +15,7 @@ here), `packages/parser` (the format and its door: `format/` its
 types, `validation/` the Zod shape and the checks between parts, `files/` where each of a city's files is
 kept and the only code that reads or writes one, checked in Node, trusted in the browser, `plan/` building a
 plan on a network),
-`packages/network` (the facts: `NetworkFacts` for everyone, every answer about the network, its history
+`packages/engine` (the facts: `NetworkFacts` for everyone, every answer about the network, its history
 and its plans; `NetworkEngine`, `engineOf(facts)`, the raw network the renderer plays and draws),
 `packages/renderer` (drawing: the MapLibre engine, `TransitMap`), `packages/tooling` (the repo's own tools:
 `pnpm test-mutation`, the house's typed lint rules, and the commands that keep the data, a folder each in
@@ -40,7 +40,7 @@ in the header as the explorer's is, which sets the plan, view, speed, size and t
 framed at the size it records at, and records, through `video`'s `RecordingJobs`,
 `web/modules/videoRecorder.ts` carrying its requests).
 `README.md` has the commands; `ARCHITECTURE.md` the contract between the parts;
-`packages/network/_README.md` steps and cursors; `packages/renderer/_README.md` the frame model.
+`packages/engine/_README.md` steps and cursors; `packages/renderer/_README.md` the frame model.
 
 The repo is being rebuilt, a step a pull request, to the shape in [docs/REDESIGN.md](docs/REDESIGN.md): read it
 before any change. A change is one of its steps, in its order and in its final form, never a patch for a later step
@@ -76,7 +76,7 @@ Read the one a change touches before writing it:
 - [docs/CONVENTIONS.md](docs/CONVENTIONS.md): how the code is written, each convention with the ESLint
   rule that checks it; files and folders, the web app's layout, Vue and Tailwind.
 - [ARCHITECTURE.md](ARCHITECTURE.md): the packages' jobs, the contract between them, where a change goes
-  (a fact is `network`'s, the renderer has no UI, pure first, steps, layers, movers, trains), the stores
+  (a fact is `engine`'s, the renderer has no UI, pure first, steps, layers, movers, trains), the stores
   and effects, and who owns what.
 - [docs/TESTING.md](docs/TESTING.md) and [docs/DATA.md](docs/DATA.md), below; each package's `_README.md`
   says what is inside it.
@@ -92,7 +92,7 @@ test.
 
 [docs/DATA.md](docs/DATA.md): a city's network as its source of truth (edited directly, never
 regenerated), what the parser holds its track, stations and plans to, hidden lines and networks, the
-dates a line comes apart that the network's city tests list, and its outline. Read it before editing anything in `data/cities/`.
+dates a line comes apart that the engine's city tests list, and its outline. Read it before editing anything in `data/cities/`.
 
 Before adding a city, auditing one, adding a plan, or acting on a report that a city's history is missing or wrong,
 invoke the `city-research` skill ([.claude/skills/city-research/](.claude/skills/city-research/SKILL.md)) and follow it:

@@ -1,4 +1,4 @@
-import type { StationChange } from '@raillineage/network/engine.types';
+import type { StationChange } from '@raillineage/engine/engine.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import type { StationLines } from './snapshot.types';
 

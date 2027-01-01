@@ -1,4 +1,4 @@
-import type { LineDirection, NamedLine } from '@raillineage/network/facts.types';
+import type { LineDirection, NamedLine } from '@raillineage/engine/facts.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { defineStore } from 'pinia';
 import { computed } from 'vue';

@@ -1,5 +1,5 @@
-import { engineOf } from '@raillineage/network/engine.utils';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { engineOf } from '@raillineage/engine/engine.utils';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { lineId } from '@raillineage/parser/testing/ids';
 import type { LayerSpecification } from 'maplibre-gl';
 import { describe, expect, test } from 'vitest';

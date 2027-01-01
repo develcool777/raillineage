@@ -1,7 +1,7 @@
-import { engineOf } from '@raillineage/network/engine.utils';
-import { NetworkFacts } from '@raillineage/network/facts.service';
-import { TINY_WITH_HOLE } from '@raillineage/network/testing/boundaries';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { engineOf } from '@raillineage/engine/engine.utils';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import { TINY_WITH_HOLE } from '@raillineage/engine/testing/boundaries';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { LineId, Network } from '@raillineage/parser/network.types';
 import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp, YEAR_MS } from '@raillineage/utils/date.utils';

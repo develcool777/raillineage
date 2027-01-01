@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { LineColor } from '@raillineage/network/facts.types';
+  import type { LineColor } from '@raillineage/engine/facts.types';
   import { computed } from 'vue';
   import type { ChangeGlyph } from '~/utils/changes.types';
   import { lineColor, lineInk } from '~/utils/format.utils';

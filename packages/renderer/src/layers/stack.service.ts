@@ -1,6 +1,6 @@
-import type { NetworkEngine } from '@raillineage/network/engine.service';
-import type { NameLead } from '@raillineage/network/facts.types';
-import { namesLed } from '@raillineage/network/names.utils';
+import type { NetworkEngine } from '@raillineage/engine/engine.service';
+import type { NameLead } from '@raillineage/engine/facts.types';
+import { namesLed } from '@raillineage/engine/names.utils';
 import type { LineId } from '@raillineage/parser/network.types';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { MotionLayer } from '../motion/motion.service';

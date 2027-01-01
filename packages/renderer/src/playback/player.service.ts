@@ -1,6 +1,6 @@
-import type { NetworkEngine } from '@raillineage/network/engine.service';
-import type { Step } from '@raillineage/network/engine.types';
-import type { Playhead } from '@raillineage/network/facts.types';
+import type { NetworkEngine } from '@raillineage/engine/engine.service';
+import type { Step } from '@raillineage/engine/engine.types';
+import type { Playhead } from '@raillineage/engine/facts.types';
 import { YEAR_MS } from '@raillineage/utils/date.utils';
 import { clamp } from '@raillineage/utils/number.utils';
 import { required } from '@raillineage/utils/required.utils';

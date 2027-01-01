@@ -1,6 +1,6 @@
-import { hiddenNetwork } from '@raillineage/network/testing/hiddenNetwork';
-import { planOnlyNetwork } from '@raillineage/network/testing/planOnlyNetwork';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { hiddenNetwork } from '@raillineage/engine/testing/hiddenNetwork';
+import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { Network } from '@raillineage/parser/network.types';
 import { lineId, networkId, planId } from '@raillineage/parser/testing/ids';
 import { createPinia, setActivePinia } from 'pinia';

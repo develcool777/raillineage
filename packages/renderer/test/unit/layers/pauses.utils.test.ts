@@ -1,5 +1,5 @@
-import type { LineSegment } from '@raillineage/network/engine.types';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import type { LineSegment } from '@raillineage/engine/engine.types';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { lineId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';

@@ -1,4 +1,4 @@
-import { NetworkFacts } from '@raillineage/network/facts.service';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { DATA_FOLDER, listedCities, readNetwork } from '@raillineage/parser/stored.utils';
 import { addTypeTemplate, addVitePlugin, defineNuxtModule } from 'nuxt/kit';
 import type { Plugin } from 'vite';

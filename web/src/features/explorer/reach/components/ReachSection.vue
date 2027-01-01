@@ -61,7 +61,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { ReachInfo } from '@raillineage/network/facts.types';
+  import type { ReachInfo } from '@raillineage/engine/facts.types';
   import type { StationId } from '@raillineage/parser/network.types';
   import { computed, ref, watch } from 'vue';
   import { formatMinutes, reachGroups } from '~/features/explorer/reach/reach.utils';

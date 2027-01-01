@@ -1,4 +1,4 @@
-import type { StationChange } from '@raillineage/network/engine.types';
+import type { StationChange } from '@raillineage/engine/engine.types';
 
 /** The colours of one theme, for the basemap and the overlay. */
 export type Palette = {

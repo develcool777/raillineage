@@ -1,4 +1,4 @@
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { arrivalSeconds, chaseAlong, chaseKmAt, frontKmAt, growthSeconds, mainPathOf, pointAlong } from '../../../src/steps/animation.utils';

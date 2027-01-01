@@ -1,5 +1,5 @@
-import { planOnlyNetwork } from '@raillineage/network/testing/planOnlyNetwork';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { lineId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { cityOverviewOf } from '~/features/overview/cityOverview.utils';

@@ -15,7 +15,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { Names } from '@raillineage/network/facts.types';
+  import type { Names } from '@raillineage/engine/facts.types';
 
   withDefaults(
     defineProps<{

@@ -1,4 +1,4 @@
-import type { NetworkEngine } from '@raillineage/network/engine.service';
+import type { NetworkEngine } from '@raillineage/engine/engine.service';
 import { StepAnimation } from '../steps/animation.service';
 import type { MapProps } from '../transitMap.types';
 import { FREE_CAMERA_PRE_SECONDS } from './player.constants';

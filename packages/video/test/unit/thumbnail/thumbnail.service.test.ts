@@ -1,4 +1,4 @@
-import { planOnlyNetwork } from '@raillineage/network/testing/planOnlyNetwork';
+import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

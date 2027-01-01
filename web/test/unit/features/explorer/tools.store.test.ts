@@ -1,4 +1,4 @@
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { openExplorer } from '@test/support/factories/explorer.utils';

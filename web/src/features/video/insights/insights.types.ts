@@ -1,4 +1,4 @@
-import type { CoverageInfo, CoverageYear, DecadeOpenings, NetworkRecords, NetworkStats } from '@raillineage/network/facts.types';
+import type { CoverageInfo, CoverageYear, DecadeOpenings, NetworkRecords, NetworkStats } from '@raillineage/engine/facts.types';
 import type { Count } from '~/utils/count.types';
 import type { YearPoint } from '~/utils/yearChart.types';
 

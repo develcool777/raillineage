@@ -1,4 +1,4 @@
-import type { Theme } from '@raillineage/network/facts.types';
+import type { Theme } from '@raillineage/engine/facts.types';
 
 /** The theme a social card is drawn in. */
 export const SOCIAL_THEME: Theme = 'dark';

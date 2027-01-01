@@ -1,4 +1,4 @@
-import type { StepKind } from '@raillineage/network/facts.types';
+import type { StepKind } from '@raillineage/engine/facts.types';
 import type { Padding, ViewMode } from '../transitMap.types';
 import type { BaseNetwork, ChangePlay, GrowthPace } from './animation.types';
 

@@ -28,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { LineDetails, NamedLine } from '@raillineage/network/facts.types';
+  import type { LineDetails, NamedLine } from '@raillineage/engine/facts.types';
   import type { StationId } from '@raillineage/parser/network.types';
   import { computed, ref } from 'vue';
   import type { NamedChange } from '~/utils/changes.types';

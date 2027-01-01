@@ -1,6 +1,6 @@
-import type { CoverageCells, RouteInfo, RouteLegInfo } from '@raillineage/network/facts.types';
-import { TINY_WITH_HOLE as CITY } from '@raillineage/network/testing/boundaries';
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import type { CoverageCells, RouteInfo, RouteLegInfo } from '@raillineage/engine/facts.types';
+import { TINY_WITH_HOLE as CITY } from '@raillineage/engine/testing/boundaries';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { StationId } from '@raillineage/parser/network.types';
 import { lineId, stationId } from '@raillineage/parser/testing/ids';
 import { channelsOf } from '@raillineage/utils/color.utils';

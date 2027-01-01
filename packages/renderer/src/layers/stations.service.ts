@@ -1,4 +1,4 @@
-import type { Names } from '@raillineage/network/facts.types';
+import type { Names } from '@raillineage/engine/facts.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { clamp } from '@raillineage/utils/number.utils';

@@ -1,4 +1,4 @@
-import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { StationId } from '@raillineage/parser/network.types';
 import { stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';

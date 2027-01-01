@@ -1,4 +1,4 @@
-import { hiddenNetwork } from '@raillineage/network/testing/hiddenNetwork';
+import { hiddenNetwork } from '@raillineage/engine/testing/hiddenNetwork';
 import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';

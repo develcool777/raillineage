@@ -1,6 +1,6 @@
 # Data
 
-The rules a city's files keep, which the parser and the network's city tests hold them to. Read it before
+The rules a city's files keep, which the parser and the engine's city tests hold them to. Read it before
 editing a city's network, plans or outline. [CONVENTIONS.md](CONVENTIONS.md) holds the code's conventions.
 
 `data/cities/<country>/<city>/<city>.json` is the city's network and its source of truth: edit
@@ -73,8 +73,8 @@ city list counts the city's own. One older than the city gives its own `start`, 
 starts while one of its lines shows; the parser refuses a line opening before its timeline starts,
 which would never play.
 
-The network's city tests list every date a city's line comes apart (`SPLITS` in
-`packages/network/test/cities/cities.test.ts`), with a comment saying why: a works closure, a stretch that
+The engine's city tests list every date a city's line comes apart (`SPLITS` in
+`packages/engine/test/cities/cities.test.ts`), with a comment saying why: a works closure, a stretch that
 opened on its own. A wrong date looks just the same and fails the test: fix the date, or, if history really
 parted the line, add it with its reason.
 

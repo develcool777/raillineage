@@ -1,5 +1,5 @@
-import type { NetworkFacts } from '@raillineage/network/facts.service';
-import type { Moment, Playhead } from '@raillineage/network/facts.types';
+import type { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { Moment, Playhead } from '@raillineage/engine/facts.types';
 import { keysOf } from '@raillineage/utils/collection.utils';
 import { toIsoDate } from '@raillineage/utils/date.utils';
 import { ADDRESS_SETTINGS } from '~/features/explorer/address/address.constants';

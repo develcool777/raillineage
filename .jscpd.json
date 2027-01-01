@@ -2,7 +2,7 @@
   "path": [
     "packages/utils/src",
     "packages/parser/src",
-    "packages/network/src",
+    "packages/engine/src",
     "packages/renderer/src",
     "packages/tooling/src",
     "packages/video/src",

@@ -1,5 +1,5 @@
-import { COVERAGE_DEFAULT_METRES } from '@raillineage/network/coverage.constants';
-import type { CoverageDistance } from '@raillineage/network/facts.types';
+import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
+import type { CoverageDistance } from '@raillineage/engine/facts.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import type { OverlayResult } from '@raillineage/renderer/transitMap.types';

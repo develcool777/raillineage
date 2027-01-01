@@ -1,5 +1,5 @@
-import { NetworkFacts } from '@raillineage/network/facts.service';
-import type { FactsAt } from '@raillineage/network/moment.service';
+import { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { FactsAt } from '@raillineage/engine/moment.service';
 import type { LineId, Network, StationId } from '@raillineage/parser/network.types';
 import type { CityStory } from '@raillineage/parser/story.types';
 import { fromEntriesOf } from '@raillineage/utils/collection.utils';

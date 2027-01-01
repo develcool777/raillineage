@@ -1,5 +1,5 @@
-import type { TrackSegment } from '@raillineage/network/engine.types';
-import type { TrainLeg, TrainPlace } from '@raillineage/network/trains.types';
+import type { TrackSegment } from '@raillineage/engine/engine.types';
+import type { TrainLeg, TrainPlace } from '@raillineage/engine/trains.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { sliceAlong } from '@raillineage/utils/geometry.utils';
 import { required } from '@raillineage/utils/required.utils';

@@ -60,7 +60,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { NetworkGrowth, NetworkRecords } from '@raillineage/network/facts.types';
+  import type { NetworkGrowth, NetworkRecords } from '@raillineage/engine/facts.types';
   import type { LineId, StationId } from '@raillineage/parser/network.types';
   import { computed, ref } from 'vue';
   import { lineColor } from '~/utils/format.utils';
