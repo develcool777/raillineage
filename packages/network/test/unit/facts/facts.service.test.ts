@@ -237,9 +237,18 @@ describe('NetworkFacts', () => {
     expect(factsOf().summary()).toMatchObject({ plans: keysOf(tinyNetwork().plans ?? {}).length, planOnly: false });
   });
 
-  test('sums a network with a history up as today counts it: its brands, when it opened, what is open, closed stations left out', () => {
+  test('sums a network with a history up as today counts it: its city, its brands, when it opened, what is open, closed stations left out', () => {
     // Blue has gone, and D closed on red with green passing it by: red, pink, green; A, B, C.
-    expect(factsOf().summary()).toEqual({ networks: ['Metro'], openedYear: 1900, planOnly: false, plans: 1, lines: 3, stations: 3 });
+    expect(factsOf().summary()).toEqual({
+      name: 'Test',
+      country: 'Testland',
+      networks: ['Metro'],
+      openedYear: 1900,
+      planOnly: false,
+      plans: 1,
+      lines: 3,
+      stations: 3,
+    });
     const { stations, lines } = factsOf().today().stats();
     expect(factsOf().summary()).toMatchObject({ stations, lines });
   });

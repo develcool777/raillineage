@@ -1,8 +1,8 @@
 # @raillineage/tooling
 
 The repo's own tools: the house's lint rules, which read types, `pnpm test-mutation`, and the commands
-that keep the data (`pnpm data:summaries`, `data:boundary`, `data:previews`). Nothing here ships; nothing
-in `src/` of another package imports it.
+that keep the data (`pnpm data:boundary`, `data:previews`). Nothing here ships; nothing in `src/` of
+another package imports it.
 
 ## The house's lint rules (`src/lint/`)
 
@@ -45,7 +45,6 @@ and writes what it makes through it, checked too, so nothing it writes is refuse
 
 ```text
 src/data/city.utils.ts   the cities a command is asked for: one, or every city kept
-src/data/summary/        pnpm data:summaries                    writeSummaries     the list of cities, summed up
 src/data/boundary/       pnpm data:boundary [city [relation]]   fetchBoundaries    each outline, from OpenStreetMap
 src/data/preview/        pnpm data:previews [city]              PreviewRenderer    each city's pictures, in Chrome
 test/unit/data/          mirrors src/data/, and checks every city's files

@@ -2,23 +2,22 @@ import { required } from '@raillineage/utils/required.utils';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { CITY_INDEX_FILE } from '../../../src/files/files.constants';
+import { CITY_LIST_FILE } from '../../../src/files/files.constants';
 import type { CityFile, StoredCity } from '../../../src/files/files.types';
-import { countryFolderOf, fileOf, formatBoundary, formatCityIndex } from '../../../src/files/files.utils';
+import { countryFolderOf, fileOf, formatBoundary, listedFolders } from '../../../src/files/files.utils';
 import {
   DATA_FOLDER,
+  listedCities,
   readBoundary,
-  readCityIndex,
   readNetwork,
   readStory,
   storedCities,
   storedCity,
   writeBoundary,
-  writeCityIndex,
   writePicture,
 } from '../../../src/files/stored.utils';
 import { plannedNetwork } from '../../support/factories/plannedNetwork.utils';
-import { cityEntry, islandOutline, twoCities } from '../../support/factories/storedFiles.utils';
+import { islandOutline } from '../../support/factories/storedFiles.utils';
 import { folderApart } from '../../support/folders.utils';
 
 /** Every city kept. */
@@ -107,14 +106,29 @@ describe('StoredUtils', () => {
     });
   });
 
-  describe('readCityIndex', () => {
-    test('reads the list of cities, checked, kept a city to a line', () => {
-      const index = required(readCityIndex() ?? undefined, 'the list of cities');
-      expect(formatCityIndex(index)).toBe(readFileSync(join(DATA_FOLDER, CITY_INDEX_FILE), 'utf8'));
+  describe('listedCities', () => {
+    test('lists the cities the list names, in its order, each where it is kept', () => {
+      const listed = listedCities();
+      expect(listed.length).toBeGreaterThan(0);
+      expect(listed.map(({ country, id }) => ({ country, id }))).toEqual(listedFolders(JSON.parse(readFileSync(join(DATA_FOLDER, CITY_LIST_FILE), 'utf8'))));
+      expect(STORED).toEqual(expect.arrayContaining(listed));
     });
 
-    test('reads none in a data folder without one', () => {
-      expect(readCityIndex(folderApart())).toBeNull();
+    test('lists a city in a data folder of its own, and none where no list is kept', () => {
+      const city = testCityIn();
+      expect(listedCities(city.root)).toEqual([]);
+      writeFileSync(join(city.root, CITY_LIST_FILE), JSON.stringify({ testland: ['test'] }));
+      expect(listedCities(city.root)).toEqual([city]);
+    });
+
+    test('refuses a list naming a city kept in no folder, or in another country, and a list the parser refuses', () => {
+      const city = testCityIn();
+      writeFileSync(join(city.root, CITY_LIST_FILE), JSON.stringify({ testland: ['test', 'atlantis'] }));
+      expect(() => listedCities(city.root)).toThrow('cities.json lists testland/atlantis, which keeps no network');
+      writeFileSync(join(city.root, CITY_LIST_FILE), JSON.stringify({ elsewhere: ['test'] }));
+      expect(() => listedCities(city.root)).toThrow('cities.json lists elsewhere/test, which keeps no network');
+      writeFileSync(join(city.root, CITY_LIST_FILE), JSON.stringify({ testland: 'test' }));
+      expect(() => listedCities(city.root)).toThrow(/expected array/);
     });
   });
 
@@ -141,21 +155,6 @@ describe('StoredUtils', () => {
       const pictures = ['dark', 'light', 'social'] as const;
       for (const picture of pictures) writePicture(city, picture, new TextEncoder().encode(`${picture} picture`));
       expect(pictures.map(picture => textOf(city, picture))).toEqual(['dark picture', 'light picture', 'social picture']);
-    });
-  });
-
-  describe('writeCityIndex', () => {
-    test('writes the list of cities a city to a line, and says where', () => {
-      const root = folderApart();
-      expect(writeCityIndex(twoCities(), root)).toBe(join(root, CITY_INDEX_FILE));
-      expect(readCityIndex(root)).toEqual(twoCities());
-      expect(readFileSync(join(root, CITY_INDEX_FILE), 'utf8')).toBe(formatCityIndex(twoCities()));
-    });
-
-    test('refuses a list the parser would refuse, and writes nothing', () => {
-      const root = folderApart();
-      expect(() => writeCityIndex({ 'North Town': cityEntry() }, root)).toThrow("expected a city's id");
-      expect(readCityIndex(root)).toBeNull();
     });
   });
 });

@@ -2,20 +2,19 @@ import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CityBoundary } from '../format/boundary.types';
-import type { CityIndex } from '../format/cities.types';
 import type { Network } from '../format/network.types';
 import type { CityStory } from '../format/story.types';
 import { parseBoundary } from '../validation/boundary.schema.ts';
-import { parseCityIndex } from '../validation/cities.schema.ts';
+import { parseCityList } from '../validation/cities.schema.ts';
 import { parseNetwork } from '../validation/network.schema.ts';
 import { parseStory } from '../validation/story.schema.ts';
-import { CITY_INDEX_FILE, FILE_ENDINGS } from './files.constants.ts';
+import { CITY_LIST_FILE, FILE_ENDINGS } from './files.constants.ts';
 import type { CityFile, CityPicture, StoredCity } from './files.types';
-import { countryFolderOf, fileOf, formatBoundary, formatCityIndex } from './files.utils.ts';
+import { countryFolderOf, fileOf, formatBoundary, listedFolders } from './files.utils.ts';
 
 // The one door for the data in Node: the commands, the tests, the video's thumbnail and the site's build
 // read every file here, checked, and the commands write here, checked, so nothing written is refused when
-// it is read.
+// it is read. The list of cities is written by hand alone.
 
 /**
  * The folder the cities are kept in, the repository's `data/cities/`: each country's folder, each of its
@@ -104,13 +103,22 @@ export const readBoundary = (city: StoredCity): CityBoundary | null => readIfKep
 export const readStory = (city: StoredCity): CityStory | null => readIfKept(pathOf(city, 'story'), parseStory);
 
 /**
- * The list of cities, read and checked.
+ * Every city the site lists, in the menu's order, each where it is kept: the list of cities, read and checked, and each
+ * city it names found in the folder it names.
  *
  * @param root - The data's folder: the repository's, unless given.
- * @returns The list, in its order; `null` where none is kept.
- * @throws Zod's error, if the parser refuses the file.
+ * @returns Each city listed, in the list's order; none where no list is kept.
+ * @throws Zod's error, if the parser refuses the list.
+ * @throws {Error} For a city listed but not kept there, in its country's folder, with its network.
  */
-export const readCityIndex = (root: string = DATA_FOLDER): CityIndex | null => readIfKept(join(root, CITY_INDEX_FILE), parseCityIndex);
+export const listedCities = (root: string = DATA_FOLDER): StoredCity[] => {
+  const kept = storedCities(root);
+  return listedFolders(readIfKept(join(root, CITY_LIST_FILE), parseCityList) ?? {}).map(folder => {
+    const city = kept.find(each => each.country === folder.country && each.id === folder.id);
+    if (!city) throw new Error(`${CITY_LIST_FILE} lists ${folder.country}/${folder.id}, which keeps no network`);
+    return city;
+  });
+};
 
 /**
  * Writes a city's outline, checked, in its file's layout, beside its network.
@@ -137,18 +145,4 @@ export const writeBoundary = (city: StoredCity, boundary: CityBoundary): boolean
  */
 export const writePicture = (city: StoredCity, picture: CityPicture, bytes: Uint8Array): void => {
   writeFileSync(pathOf(city, picture), bytes);
-};
-
-/**
- * Writes the list of cities, checked, a city to a line.
- *
- * @param index - Every city, summed up, in the list's order.
- * @param root - The data's folder: the repository's, unless given.
- * @returns Where it was written.
- * @throws Zod's error, if the parser refuses the list: then nothing is written.
- */
-export const writeCityIndex = (index: CityIndex, root: string = DATA_FOLDER): string => {
-  const path = join(root, CITY_INDEX_FILE);
-  writeFileSync(path, formatCityIndex(parseCityIndex(index)));
-  return path;
 };

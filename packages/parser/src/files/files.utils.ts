@@ -1,6 +1,6 @@
 import { slugOf } from '@raillineage/utils/text.utils';
 import type { CityBoundary } from '../format/boundary.types';
-import type { CityIndex } from '../format/cities.types';
+import type { CityList } from '../format/cities.types';
 import { FILE_ENDINGS } from './files.constants.ts';
 import type { CityFile, CityFolder } from './files.types';
 
@@ -37,12 +37,9 @@ export const formatBoundary = (boundary: CityBoundary): string => {
 };
 
 /**
- * The list of cities as its file keeps it: a city to a line, so it diffs city by city.
+ * The cities a list names, each by its folder, in the list's order: each country's cities in turn.
  *
- * @param index - Every city, summed up, in the list's order.
- * @returns The file's text.
+ * @param list - The list of cities.
+ * @returns Each city's folder.
  */
-export const formatCityIndex = (index: CityIndex): string =>
-  `{\n${Object.entries(index)
-    .map(([city, entry]) => `  ${JSON.stringify(city)}: ${JSON.stringify(entry)}`)
-    .join(',\n')}\n}\n`;
+export const listedFolders = (list: CityList): CityFolder[] => Object.entries(list).flatMap(([country, ids]) => ids.map(id => ({ country, id })));

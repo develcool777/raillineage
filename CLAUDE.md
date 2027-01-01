@@ -7,8 +7,8 @@ traps. ESLint enforces the conventions (`pnpm eslint-check` must pass), each nam
 ## What this is
 
 A pnpm monorepo, a job to each part (`ARCHITECTURE.md`): `data/` (everything stored, and no code: every
-city's files in `cities/<country>/<city>/`, its network `<city>.json`, outline, story and pictures; the index
-of them, `cities/cities.json`; their licence, kind by kind; only the parser reads or writes them),
+city's files in `cities/<country>/<city>/`, its network `<city>.json`, outline, story and pictures; the list
+of them the site shows, `cities/cities.json`, by hand; their licence, kind by kind; only the parser reads or writes them),
 `packages/utils` (helpers about nothing in
 rail, used by more than one package: dates, geometry, `required`; a helper is never copied, it moves
 here), `packages/parser` (the format and its door: `format/` its
@@ -19,7 +19,7 @@ plan on a network),
 and its plans; `NetworkEngine`, `engineOf(facts)`, the raw network the renderer plays and draws),
 `packages/renderer` (drawing: the MapLibre engine, `TransitMap`), `packages/tooling` (the repo's own tools:
 `pnpm test-mutation`, the house's typed lint rules, and the commands that keep the data, a folder each in
-`src/data/`: `summary/`, `boundary/`, `preview/`),
+`src/data/`: `boundary/`, `preview/`),
 `packages/video` (videos of the app: `pnpm video:record <city>` records its video page frame by frame,
 on a clock only it moves, into an MP4 with ffmpeg, after a rehearsal that fetches every map tile the
 camera will look at into Chrome's own cache; it knows a page by its handle alone, which starts it, says
@@ -30,7 +30,8 @@ takes a video's thumbnail, the explorer map only at 4K with its words over it, t
 YouTube streams it at 1080p and scores each frame against it, so a change to how a video looks is measured;
 `pnpm video:say "<sentence>"` says a sentence in the videos' voice, Kokoro run locally, as a recording says a page's
 sentences, each kept by its words in `.cache/voice/`) and `web` (the app: the Nuxt 4 + Nuxt UI
-explorer; each city's overview, `/<city>/overview/`, its network on one page to read, prerendered
+explorer; its list of cities, each summed up from its network as the site is built (`web/modules/cities.ts`,
+the pages' `virtual:cities`); each city's overview, `/<city>/overview/`, its network on one page to read, prerendered
 from its facts by the build's own server, `web/server/api/overviews/`, as the site is static files;
 and a city's video, under `pnpm dev` only: `/<city>/video/preview`, what is recorded, in 3D or flat
 with `?view=2d`, at another speed with `?speed=`, its Short in a tall frame (`--size 1080x1920`); `pnpm video:record <city> --query "plan=<id>"`
@@ -60,9 +61,9 @@ so the rules that need them hold too; `pnpm eslint-fix` sorts imports and fixes 
 Nothing is a warning: a rule is an error, or off with its reason, and `pnpm eslint-check` fails on a
 warning too (`--max-warnings 0`), so a plugin's rule left on `warn` cannot slip by. Nor is a rule turned
 off by a comment in the code (`noInlineConfig`): an exemption is a block in `eslint/`, with its reason.
-After adding a city or changing one's lines, stations or plans, run `pnpm data:summaries` (the landing
-page's list); after changing its track or lines' colours, `pnpm data:previews <city>` too (it draws the
-landing page's pictures in Chrome).
+After adding a city, list it in `data/cities/cities.json`, under its country (what the landing page and the
+menu show of it is worked out from its network as the site is built); after changing its track or lines'
+colours, run `pnpm data:previews <city>` (it draws the landing page's pictures in Chrome).
 
 ## Conventions
 

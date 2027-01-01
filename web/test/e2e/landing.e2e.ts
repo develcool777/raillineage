@@ -1,9 +1,8 @@
-import { readCityIndex } from '@raillineage/parser/stored.utils';
-import { required } from '@raillineage/utils/required.utils';
+import { listedCities, readNetwork } from '@raillineage/parser/stored.utils';
 import { expect, test } from '../support/browser.utils';
 
-/** Every city's name, as the list of cities has them. */
-const CITY_NAMES = Object.values(required(readCityIndex() ?? undefined, 'the list of cities')).map(entry => entry.name);
+/** Every city the site lists, by its name, as its network gives it. */
+const CITY_NAMES = listedCities().map(city => readNetwork(city).meta.city);
 
 test.describe('Landing', () => {
   test('lists every city, each a card', async ({ page }) => {

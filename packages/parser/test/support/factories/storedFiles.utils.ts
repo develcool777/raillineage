@@ -1,6 +1,6 @@
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { CityBoundary } from '../../../src/format/boundary.types';
-import type { CityIndex, CityIndexEntry } from '../../../src/format/cities.types';
+import type { CityList } from '../../../src/format/cities.types';
 
 /**
  * A closed square ring.
@@ -30,27 +30,8 @@ export const islandOutline = (): CityBoundary => ({
 });
 
 /**
- * A city as the list of cities sums it up: one with a metro.
- *
- * @returns The entry.
- */
-export const cityEntry = (): CityIndexEntry => ({
-  name: 'North Town',
-  country: 'Testland',
-  networks: ['Metro'],
-  openedYear: 1900,
-  planOnly: false,
-  plans: 1,
-  lines: 2,
-  stations: 9,
-});
-
-/**
- * A list of cities: two in one country, one built and one only planned.
+ * A list of cities: two in one country, then one in another.
  *
  * @returns The list.
  */
-export const twoCities = (): CityIndex => ({
-  'north-town': cityEntry(),
-  'south-town': { ...cityEntry(), name: 'South Town', openedYear: null, planOnly: true, lines: 1, stations: 4 },
-});
+export const threeCities = (): CityList => ({ testland: ['north-town', 'south-town'], 'south-testland': ['east-town'] });

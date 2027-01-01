@@ -1,8 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { countryFolderOf, fileOf, formatBoundary, formatCityIndex } from '../../../src/files/files.utils';
+import { countryFolderOf, fileOf, formatBoundary, listedFolders } from '../../../src/files/files.utils';
 import { parseBoundary } from '../../../src/validation/boundary.schema';
-import { parseCityIndex } from '../../../src/validation/cities.schema';
-import { islandOutline, squareRing, twoCities } from '../../support/factories/storedFiles.utils';
+import { islandOutline, squareRing, threeCities } from '../../support/factories/storedFiles.utils';
 
 describe('FilesUtils', () => {
   describe('countryFolderOf', () => {
@@ -41,18 +40,14 @@ describe('FilesUtils', () => {
     });
   });
 
-  describe('formatCityIndex', () => {
-    test('writes a city to a line, in the order given, and reads back as it was', () => {
-      const index = twoCities();
-      const text = formatCityIndex(index);
-      expect(parseCityIndex(JSON.parse(text))).toEqual(index);
-      expect(text.split('\n')).toEqual([
-        '{',
-        `  "north-town": ${JSON.stringify(index['north-town'])},`,
-        `  "south-town": ${JSON.stringify(index['south-town'])}`,
-        '}',
-        '',
+  describe('listedFolders', () => {
+    test("names each city's folder, a country's cities in turn, in the list's order", () => {
+      expect(listedFolders(threeCities())).toEqual([
+        { country: 'testland', id: 'north-town' },
+        { country: 'testland', id: 'south-town' },
+        { country: 'south-testland', id: 'east-town' },
       ]);
+      expect(listedFolders({})).toEqual([]);
     });
   });
 });

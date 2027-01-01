@@ -1,4 +1,4 @@
-import type { CityIndexEntry } from '@raillineage/parser/cityIndex.types';
+import type { NetworkSummary } from '@raillineage/network/facts.types';
 import { yearOf } from '@raillineage/utils/date.utils';
 import { PLAN_STATUSES } from '~/constants/plan.constants';
 import type { ExplorerUrlState } from '~/features/explorer/address/address.types';
@@ -13,11 +13,11 @@ import { counted, formatDay } from '~/utils/format.utils';
  * its first plan would give it, and how many it has had.
  *
  * @param name - The city's name.
- * @param entry - Its entry in the index of cities.
+ * @param entry - Its network, summed up as the site was built.
  * @param overview - Its overview.
  * @returns The paragraphs.
  */
-export const overviewIntroOf = (name: string, entry: CityIndexEntry, overview: CityOverview): string[] => {
+export const overviewIntroOf = (name: string, entry: NetworkSummary, overview: CityOverview): string[] => {
   const { stats, opening, growth, plans } = overview;
   const size = `${counted(stats.lines, 'line')}, ${counted(stats.stations, 'station')} and ${Math.round(stats.km)} km of track`;
   const [first] = plans;
@@ -45,10 +45,10 @@ export const overviewIntroOf = (name: string, entry: CityIndexEntry, overview: C
  * What a city's overview is headed with.
  *
  * @param name - The city's name.
- * @param entry - Its entry in the index of cities.
+ * @param entry - Its network, summed up as the site was built.
  * @returns Its title, and the line under it.
  */
-export const overviewHeadingOf = (name: string, entry: CityIndexEntry): { title: string; description: string } =>
+export const overviewHeadingOf = (name: string, entry: NetworkSummary): { title: string; description: string } =>
   entry.planOnly
     ? { title: `${name} metro: the network never built`, description: 'Every plan it has had, and what each would build.' }
     : { title: `${name} metro: history, lines and plans`, description: `Every line, station and opening since ${entry.openedYear}, and what could come next.` };
@@ -117,10 +117,10 @@ export const storyAnchorOf = (id: string): string => `story-${id}`;
  * The one list of them: what the page has a section for is what its contents name.
  *
  * @param overview - The overview.
- * @param entry - The city's entry in the index of cities.
+ * @param entry - The city's network, summed up as the site was built.
  * @returns Its sections, in the page's order.
  */
-export const overviewContentsOf = (overview: CityOverview, entry: CityIndexEntry): OverviewContentsEntry[] => {
+export const overviewContentsOf = (overview: CityOverview, entry: NetworkSummary): OverviewContentsEntry[] => {
   const { lines, growth, plans, story } = overview;
   let changes = 0;
   for (const group of overview.history) changes += group.changes.length;

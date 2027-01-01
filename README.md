@@ -31,7 +31,6 @@ pnpm --filter @raillineage/web test-e2e   # the built site in Chromium (Playwrig
 pnpm test-mutation packages/parser   # Stryker: which deliberate bugs the folder's tests miss (no folder: the list, with scores)
 pnpm test-bench          # how long opening London, a route, coverage and a frame take, beside the last run
 
-pnpm data:summaries  # sum up every city into data/cities/cities.json, the landing page's list
 pnpm data:previews london  # draw its card's pictures (needs Chrome)
 pnpm data:boundary london  # fetch its outline from OpenStreetMap again; add a relation id for a new city
 
@@ -64,8 +63,8 @@ stored at the root in `data/`.
 ```text
 raillineage/
 ├── data/            everything stored, no code: every city's files, by country (cities/<country>/<city>/:
-│                    its network, outline, story and pictures), the list of cities (cities/cities.json),
-│                    and their licence; only the parser reads or writes them
+│                    its network, outline, story and pictures), the list of cities the site shows
+│                    (cities/cities.json, by hand), and their licence; only the parser reads or writes them
 ├── packages/
 │   ├── utils/       helpers about nothing in rail, each written once: dates, geometry, lists, required
 │   ├── parser/      the Network format every city's network is in: format/ (its types), validation/ (the Zod
@@ -74,7 +73,7 @@ raillineage/
 │   │                its city tests (test/cities/), each city's own facts and what every city holds
 │   ├── renderer/    the engine, TransitMap: draws a network on MapLibre and plays its history; no UI
 │   ├── tooling/     the repo's own tools: the house's lint rules, pnpm test-mutation, and the data's
-│   │                commands (pnpm data:summaries, data:boundary, data:previews)
+│   │                commands (pnpm data:boundary, data:previews)
 │   └── video/       videos of the app: pnpm video:record, a page recorded frame by frame into an MP4;
 │                    pnpm video:thumbnail, the picture a video's thumbnail is made on;
 │                    pnpm video:youtube-check, a recording as YouTube streams it at 1080p;
@@ -85,8 +84,8 @@ raillineage/
 ````
 
 A city's network flows one way: `data/` → `parser` reads and checks it → `network` answers about it →
-`renderer` draws it → `web` puts controls around it. The landing page reads only the small index; a city's
-page loads its own network.
+`renderer` draws it → `web` puts controls around it. The landing page reads only the list of cities, summed up as
+the site is built; a city's page loads its own network.
 
 | What         | Used                                                                         |
 | ------------ | ---------------------------------------------------------------------------- |

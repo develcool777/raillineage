@@ -49,7 +49,7 @@ tester.run('data-files', dataFiles, {
       code: "const picture = network.replace(/\\.json$/, '.dark.webp');",
       errors: [{ messageId: 'named' }],
     },
-    { name: 'the list of cities, imported', code: "import CITY_INDEX from '../../../data/cities/cities.json';", errors: [{ messageId: 'named' }] },
+    { name: 'the list of cities, imported', code: "import CITY_LIST from '../../../data/cities/cities.json';", errors: [{ messageId: 'named' }] },
     { name: "the data's folder, from a command's", code: "const DATA = new URL('../../cities/', import.meta.url);", errors: [{ messageId: 'named' }] },
     { name: "the data's folder, from the root", code: "const SERVED = 'data/cities/';", errors: [{ messageId: 'named' }] },
   ],

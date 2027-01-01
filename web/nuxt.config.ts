@@ -1,7 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { SERVED_FOLDER } from '@raillineage/parser/files.constants';
-import { DATA_FOLDER } from '@raillineage/parser/stored.utils';
-import { CITIES } from './src/constants/city.constants';
+import { DATA_FOLDER, listedCities } from '@raillineage/parser/stored.utils';
 
 /** Where the site is published, on Cloudflare (`wrangler.jsonc`): what a page run anywhere else (under `pnpm dev`, a video recorded) names it by. */
 const SITE_URL = 'https://raillineage.com';
@@ -112,7 +111,7 @@ export default defineNuxtConfig({
     prerender: {
       // Every page is listed here, so nothing is found by following links.
       crawlLinks: false,
-      routes: ['/', '/about', '/privacy', '/terms', ...CITIES.flatMap(city => [`/${city.value}`, `/${city.value}/overview`])],
+      routes: ['/', '/about', '/privacy', '/terms', ...listedCities().flatMap(city => [`/${city.id}`, `/${city.id}/overview`])],
     },
   },
   // Icons come with the site, from @iconify-json/lucide: a visitor's browser never asks Iconify for one.

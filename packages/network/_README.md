@@ -10,7 +10,7 @@ import { NetworkFacts } from '@raillineage/network/facts.service';
 
 const facts = NetworkFacts.create(network, { plan, hidden, today }); // a plan built on it, if one is asked for; lines hidden left out
 facts.range; // { start, end, today }: end is past today when a dated change is
-facts.summary(); // the city summed up, for a list of cities: what today().stats() counts
+facts.summary(); // the city summed up, for a list of cities: its name and country, and what today().stats() counts
 facts.sketch(); // each line's track open today, for a picture
 facts.plans(); // every plan, with what it would add to the map today
 facts.lines(); // every line, its colour in both themes

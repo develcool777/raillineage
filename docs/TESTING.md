@@ -28,7 +28,7 @@ packages/renderer/
   test/bench/               a frame of the largest city kept, timed (`pnpm test-bench`)
 packages/tooling/
   test/unit/lint/           mirrors src/lint/: each house rule's own cases (RuleTester)
-  test/unit/data/<feature>/ mirrors src/data/<feature>/: summary/, boundary/, preview/ (a command each), and
+  test/unit/data/<feature>/ mirrors src/data/<feature>/: boundary/, preview/ (a command each), and
                             checks every city's files; data/city.utils.test.ts the cities a command is asked for
 web/test/unit/              mirrors web/src/ for its helpers (*.utils.ts), stores and components; they import as
                             the app does, from ~/, and test/support/ from @test/: a component's spec is named
@@ -37,7 +37,7 @@ web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, 
 ```
 
 - `utils`, `parser`, `network` and the renderer know no city: their tests use made-up networks (`tinyNetwork`),
-  and none names one, in its code, comments or tests: ESLint fails any city's id or name in the list of cities
+  and none names one, in its code, comments or tests: ESLint fails any kept city's id or name, its network's
   (`house/unnamed-cities`). A check every city keeps runs over each, naming none (the parser's, that each reads;
   the network's, that each plan builds; the renderer's, that each history and plan plays). The one place a city is
   named is the network's `test/cities/`: a check of a city's own history (the Victoria line's three stages,

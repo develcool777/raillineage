@@ -1,4 +1,4 @@
-import type { CityIndexEntry } from '@raillineage/parser/cityIndex.types';
+import type { NetworkSummary } from '@raillineage/network/facts.types';
 import { SOCIAL_CARD_SIZE } from '@raillineage/parser/files.constants';
 import { servedAddressOf } from '@raillineage/parser/served.utils';
 import { STILL_PIXEL_RATIO } from '@raillineage/renderer/basemapStill.constants';
@@ -88,10 +88,10 @@ const socialCardOf = (city: string): NonNullable<PageSeo['image']> => ({
  * What a city's page says about itself: its network in a sentence, and its social card.
  *
  * @param city - The city's id.
- * @param entry - Its entry in the index of cities.
+ * @param entry - Its network, summed up as the site was built.
  * @returns Its SEO.
  */
-export const citySeo = (city: string, entry: CityIndexEntry): PageSeo => {
+export const citySeo = (city: string, entry: NetworkSummary): PageSeo => {
   const name = cityNameOf(city);
   const networks = entry.networks.join(', ');
   const size = `${counted(entry.lines, 'line')} and ${counted(entry.stations, 'station')}`;
@@ -113,10 +113,10 @@ export const citySeo = (city: string, entry: CityIndexEntry): PageSeo => {
  * What a city's overview says about itself: its network's story in a sentence, and the city's social card.
  *
  * @param city - The city's id.
- * @param entry - Its entry in the index of cities.
+ * @param entry - Its network, summed up as the site was built.
  * @returns Its SEO.
  */
-export const cityOverviewSeo = (city: string, entry: CityIndexEntry): PageSeo => {
+export const cityOverviewSeo = (city: string, entry: NetworkSummary): PageSeo => {
   const name = cityNameOf(city);
   const size = `${counted(entry.lines, 'line')} and ${counted(entry.stations, 'station')}`;
   const plans = entry.plans > 0 ? `, and its ${counted(entry.plans, 'plan')} for what could come next` : '';

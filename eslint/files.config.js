@@ -1,13 +1,13 @@
 import checkFile from 'eslint-plugin-check-file';
-import { readCityIndex } from '../packages/parser/src/files/stored.utils.ts';
+import { readNetwork, storedCities } from '../packages/parser/src/files/stored.utils.ts';
 import { CLI_FILES, house, TEST_FILES, TOOL_CONFIGS } from './shared.js';
 
-/** The list of cities, as the parser reads it: whose ids and names the packages beneath the data never write. */
-const CITY_INDEX = readCityIndex();
-if (!CITY_INDEX) throw new Error('No list of cities: the cities the packages beneath the data never name are read from it.');
-
-/** Each city's id and its name. */
-const CITY_NAMES = Object.entries(CITY_INDEX).flatMap(([id, city]) => [id, city.name]);
+/**
+ * Every city's id and its name, as its network gives it, read by the parser: what the packages beneath the data never
+ * write. Every city kept, listed or not: one is kept while it is researched, before it is listed.
+ */
+const CITY_NAMES = storedCities().flatMap(city => [city.id, readNetwork(city).meta.city]);
+if (CITY_NAMES.length === 0) throw new Error('No city kept: the cities the packages beneath the data never name are read from their networks.');
 
 /**
  * What a source file may be called: `<camelName>.<role>.ts`, or `<camelName>.<role>.types.ts` for the

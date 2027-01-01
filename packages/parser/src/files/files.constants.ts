@@ -20,7 +20,7 @@ export const LANDING_PICTURE_SIZE: PictureSize = { width: 400, height: 170 };
 export const SOCIAL_CARD_SIZE: PictureSize = { width: 600, height: 315 };
 
 /** The list of cities, beside the countries' folders. */
-export const CITY_INDEX_FILE = 'cities.json';
+export const CITY_LIST_FILE = 'cities.json';
 
 /** Where the site serves the data, under its base URL: each file at its place in it (`data/<country>/<city>/<city>.json`). */
 export const SERVED_FOLDER = 'data';
