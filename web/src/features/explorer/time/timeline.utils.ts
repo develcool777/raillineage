@@ -1,5 +1,5 @@
-import { yearOf } from '@raillineage/core/date.utils';
-import { clamp } from '@raillineage/core/number.utils';
+import { yearOf } from '@raillineage/utils/date.utils';
+import { clamp } from '@raillineage/utils/number.utils';
 import { PLAN_SHARE, MAX_TICK_LEVEL, TIMELINE_LABEL_YEARS } from '~/features/explorer/time/time.constants';
 import type { TimelineLabel, TimelineScale, TimelineTarget, TimelineTick } from '~/features/explorer/time/timeline.types';
 import type { NamedChange } from '~/utils/changes.types';

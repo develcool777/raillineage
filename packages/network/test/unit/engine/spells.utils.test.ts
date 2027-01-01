@@ -1,6 +1,6 @@
-import { toTimestamp } from '@raillineage/core/date.utils';
-import { required } from '@raillineage/core/required.utils';
 import { lineId } from '@raillineage/schema/testing/ids';
+import { toTimestamp } from '@raillineage/utils/date.utils';
+import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
 import { NetworkIndex } from '../../../src/engine/index.service';
 import { closedForGood, closesForGood, closesForSpell, hasReturned, inLineSpell, spellStretches } from '../../../src/engine/spells.utils';

@@ -1,8 +1,8 @@
-import { fromEntriesOf } from '@raillineage/core/collection.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { FactsAt } from '@raillineage/network/moment.service';
 import type { LineId, Network, StationId } from '@raillineage/schema/network.types';
 import type { CityStory } from '@raillineage/schema/story.types';
+import { fromEntriesOf } from '@raillineage/utils/collection.utils';
 import type { CityOverview, OverviewLine } from '~/features/overview/overview.types';
 import { changesByDecade, namedChangeOf } from '~/utils/changes.utils';
 import { PAGE_NAME_LEAD } from '~/utils/stationNames.constants';

@@ -1,4 +1,4 @@
-import { required } from '@raillineage/core/required.utils';
+import { required } from '@raillineage/utils/required.utils';
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import { OVERLAY_SOURCE_MAX_ZOOM } from './ids.constants';
 import type { MapImage } from './image.types';

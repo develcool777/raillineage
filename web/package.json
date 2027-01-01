@@ -20,7 +20,7 @@
     "@nuxtjs/robots": "^7.3.0",
     "@nuxtjs/sitemap": "^9.4.0",
     "@pinia/nuxt": "^1.0.3",
-    "@raillineage/core": "workspace:*",
+    "@raillineage/utils": "workspace:*",
     "@raillineage/data": "workspace:*",
     "@raillineage/network": "workspace:*",
     "@raillineage/renderer": "workspace:*",

@@ -1,7 +1,7 @@
-import { entriesOf, fromEntriesOf } from '@raillineage/core/collection.utils';
-import type { IsoDate } from '@raillineage/core/date.types';
-import { toIsoDate, toTimestamp } from '@raillineage/core/date.utils';
 import type { Line, LineId, SegmentLine, Station, Suspension } from '@raillineage/schema/network.types';
+import { entriesOf, fromEntriesOf } from '@raillineage/utils/collection.utils';
+import type { IsoDate } from '@raillineage/utils/date.types';
+import { toIsoDate, toTimestamp } from '@raillineage/utils/date.utils';
 import type { LineGap } from '../engine/engine.types';
 import { outsideGaps } from '../engine/gaps.utils.ts';
 

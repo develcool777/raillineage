@@ -1,7 +1,7 @@
-import { fromEntriesOf } from '@raillineage/core/collection.utils';
-import { toTimestamp } from '@raillineage/core/date.utils';
 import type { Network, SegmentLine } from '@raillineage/schema/network.types';
 import { lineId, stationId } from '@raillineage/schema/testing/ids';
+import { fromEntriesOf } from '@raillineage/utils/collection.utils';
+import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { NetworkIndex } from '../../../src/engine/index.service';
 import { callDatesAt, stationStatusAt } from '../../../src/engine/stationStatus.utils';

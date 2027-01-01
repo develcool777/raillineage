@@ -1,8 +1,8 @@
-import { entriesOf, keysOf, pairsOf, pushTo } from '@raillineage/core/collection.utils';
-import type { IsoDate } from '@raillineage/core/date.types';
-import type { LngLat } from '@raillineage/core/geometry.types';
-import { cumulativeDistances, distanceKm, sliceAlong, turnDegrees } from '@raillineage/core/geometry.utils';
-import { required } from '@raillineage/core/required.utils';
+import { entriesOf, keysOf, pairsOf, pushTo } from '@raillineage/utils/collection.utils';
+import type { IsoDate } from '@raillineage/utils/date.types';
+import type { LngLat } from '@raillineage/utils/geometry.types';
+import { cumulativeDistances, distanceKm, sliceAlong, turnDegrees } from '@raillineage/utils/geometry.utils';
+import { required } from '@raillineage/utils/required.utils';
 import type { Line, LineId, Mode, Network, Segment, SegmentLine, Station, StationId, Suspension } from '../format/network.types';
 import { CURVE_SPAN_METRES, MAX_TURN_DEGREES, MIN_CURVE_RADIUS_METRES, STATION_GAP_METRES } from './checks.constants.ts';
 import type { TrackOut } from './checks.types';

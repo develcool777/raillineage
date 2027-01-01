@@ -1,6 +1,6 @@
-import { required } from '@raillineage/core/required.utils';
 import { citiesNamed, readNetwork } from '@raillineage/data/city.utils';
 import type { Network } from '@raillineage/schema/network.types';
+import { required } from '@raillineage/utils/required.utils';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';

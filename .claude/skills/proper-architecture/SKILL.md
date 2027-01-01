@@ -25,11 +25,11 @@ Answer these, from the code, and say the answers in the reply in a line or two e
    renderer, `web`, `data`'s commands, `video`. Fix them in the same change.
 4. **The reach.** Does the change make one layer act on another by side effect: a composable holding state, the app
    driving the player's clock, a store reading one that reads it back? Dependencies go one way; a lower package never
-   reaches up (`core` ← `schema` ← `network` ← `renderer` ← `web`).
+   reaches up (`utils` ← `schema` ← `network` ← `renderer` ← `web`).
 
 ## Patch signs: stop and redesign
 
-- The same guard, condition or helper copied into a second place (a helper two packages need moves to `core`; jscpd
+- The same guard, condition or helper copied into a second place (a helper two packages need moves to `utils`; jscpd
   fails a copy).
 - A condition added to an existing `if` at the line the report names, and nothing else.
 - A fact about the network worked out in `web`, `data` or the renderer, rather than asked of `NetworkFacts`.

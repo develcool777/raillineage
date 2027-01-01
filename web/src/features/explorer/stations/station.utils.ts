@@ -1,6 +1,6 @@
-import { firstDifference } from '@raillineage/core/collection.utils';
 import type { LineDirection, StopToward } from '@raillineage/network/facts.types';
 import type { StationId } from '@raillineage/schema/network.types';
+import { firstDifference } from '@raillineage/utils/collection.utils';
 import type { StationGroup, StationRow, StripStop } from '~/features/explorer/stations/station.types';
 import type { NamedSummary, StationNamer } from '~/utils/stationNames.types';
 import { byName } from '~/utils/stationNames.utils';

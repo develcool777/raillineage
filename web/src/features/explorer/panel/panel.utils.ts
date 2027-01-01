@@ -1,6 +1,6 @@
-import { toTimestamp, yearOf } from '@raillineage/core/date.utils';
-import { byCodeUnits } from '@raillineage/core/text.utils';
 import type { LineDetails, Names, PlanInfo, StationInfo } from '@raillineage/network/facts.types';
+import { toTimestamp, yearOf } from '@raillineage/utils/date.utils';
+import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { PLAN_STATUSES } from '~/constants/plan.constants';
 import { SECTIONS } from '~/features/explorer/explorer.constants';
 import type { Section, SectionEntry } from '~/features/explorer/explorer.types';

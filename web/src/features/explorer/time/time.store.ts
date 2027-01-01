@@ -1,8 +1,8 @@
-import { endOfYear, yearOf } from '@raillineage/core/date.utils';
 import type { NetworkFacts } from '@raillineage/network/facts.service';
 import type { ChangeInfo, Moment, Playhead } from '@raillineage/network/facts.types';
 import type { TimeState } from '@raillineage/renderer/transitMap.types';
 import { arrivalTimeOf } from '@raillineage/renderer/transitMap.utils';
+import { endOfYear, yearOf } from '@raillineage/utils/date.utils';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';

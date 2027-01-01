@@ -32,7 +32,7 @@
     "./testing/trains": "./test/support/trains.utils.ts"
   },
   "dependencies": {
-    "@raillineage/core": "workspace:*",
+    "@raillineage/utils": "workspace:*",
     "@raillineage/schema": "workspace:*"
   },
   "devDependencies": {

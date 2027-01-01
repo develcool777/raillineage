@@ -25,7 +25,7 @@
     "./testing/ids": "./test/support/ids.utils.ts"
   },
   "dependencies": {
-    "@raillineage/core": "workspace:*",
+    "@raillineage/utils": "workspace:*",
     "zod": "^4.1.0"
   },
   "devDependencies": {

@@ -1,5 +1,5 @@
-import { toTimestamp } from '@raillineage/core/date.utils';
 import type { LineId, StationId } from '@raillineage/schema/network.types';
+import { toTimestamp } from '@raillineage/utils/date.utils';
 import type { AwayLine, StationStatus } from './engine.types';
 import type { NetworkIndex } from './index.service';
 import { inLineSpell, returnOf } from './spells.utils.ts';

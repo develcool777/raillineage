@@ -19,7 +19,7 @@
     "./city.utils": "./src/city.utils.ts"
   },
   "dependencies": {
-    "@raillineage/core": "workspace:*",
+    "@raillineage/utils": "workspace:*",
     "@raillineage/network": "workspace:*",
     "@raillineage/schema": "workspace:*"
   },

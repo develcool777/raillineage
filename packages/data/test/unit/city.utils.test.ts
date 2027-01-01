@@ -1,6 +1,3 @@
-import { keysOf } from '@raillineage/core/collection.utils';
-import { toTimestamp } from '@raillineage/core/date.utils';
-import { required } from '@raillineage/core/required.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import { tightestHeadway } from '@raillineage/network/testing/trains';
 import type { TrainRun } from '@raillineage/network/trains.types';
@@ -8,6 +5,9 @@ import { playbackOf } from '@raillineage/renderer/testing/playback';
 import type { CityIndex } from '@raillineage/schema/cityIndex.types';
 import type { PlanId, StationId } from '@raillineage/schema/network.types';
 import { parseStory } from '@raillineage/schema/story.schema';
+import { keysOf } from '@raillineage/utils/collection.utils';
+import { toTimestamp } from '@raillineage/utils/date.utils';
+import { required } from '@raillineage/utils/required.utils';
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
@@ -127,7 +127,7 @@ describe('CityUtils', () => {
       const summaries = JSON.parse(readFileSync(SUMMARIES_PATH, 'utf8')) as CityIndex;
       const names = Object.entries(summaries).flatMap(([id, entry]) => [id, entry.name]);
       const named = new RegExp(String.raw`\b(${names.map(name => RegExp.escape(name)).join('|')})\b`, 'i');
-      const found = globSync('packages/{core,schema,network,renderer}/{src,test}/**/*.ts', { cwd: ROOT }).flatMap(path =>
+      const found = globSync('packages/{utils,schema,network,renderer}/{src,test}/**/*.ts', { cwd: ROOT }).flatMap(path =>
         readFileSync(`${ROOT}${path}`, 'utf8')
           .split('\n')
           .flatMap((line, index) => (named.test(line) ? [`${path}:${index + 1}: ${line.trim()}`] : [])),

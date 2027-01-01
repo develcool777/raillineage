@@ -1,6 +1,6 @@
-import { entriesOf } from '@raillineage/core/collection.utils';
-import { toTimestamp } from '@raillineage/core/date.utils';
 import type { Station, StationId } from '@raillineage/schema/network.types';
+import { entriesOf } from '@raillineage/utils/collection.utils';
+import { toTimestamp } from '@raillineage/utils/date.utils';
 import type { NetworkIndex } from './index.service';
 import { returnDated } from './spells.utils.ts';
 import type { StationStops } from './stops.service';

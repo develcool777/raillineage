@@ -1,6 +1,6 @@
-import { required } from '@raillineage/core/required.utils';
 import { hiddenNetwork } from '@raillineage/network/testing/hiddenNetwork';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
+import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
 import { openExplorer } from '@test/support/factories/explorer.utils';
 import { timeAt } from '@test/support/factories/timeState.utils';

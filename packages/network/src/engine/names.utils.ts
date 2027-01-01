@@ -1,5 +1,5 @@
-import { entriesOf } from '@raillineage/core/collection.utils';
 import type { Station } from '@raillineage/schema/network.types';
+import { entriesOf } from '@raillineage/utils/collection.utils';
 import type { NameLead, Names } from '../facts/facts.types';
 
 /**

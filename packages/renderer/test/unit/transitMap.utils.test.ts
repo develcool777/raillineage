@@ -1,8 +1,8 @@
-import { toTimestamp, YEAR_MS } from '@raillineage/core/date.utils';
 import { engineOf } from '@raillineage/network/engine.utils';
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import { planId } from '@raillineage/schema/testing/ids';
+import { toTimestamp, YEAR_MS } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { CHASE_FLIGHT_MAX_MS } from '../../src/playback/camera.constants';
 import { CAMERA_PRE_SECONDS, FAST_YEARS_PER_SECOND, FREE_CAMERA_PRE_SECONDS, SLOW_YEARS_PER_SECOND } from '../../src/playback/player.constants';

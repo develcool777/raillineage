@@ -66,9 +66,9 @@
 </template>
 
 <script setup lang="ts">
-  import { YEAR_MS, yearOf } from '@raillineage/core/date.utils';
-  import { clamp } from '@raillineage/core/number.utils';
   import type { TimeState } from '@raillineage/renderer/transitMap.types';
+  import { YEAR_MS, yearOf } from '@raillineage/utils/date.utils';
+  import { clamp } from '@raillineage/utils/number.utils';
   import { useElementSize } from '@vueuse/core';
   import { computed, ref, useTemplateRef } from 'vue';
   import { TICK_LOOK, TIMELINE_LABEL_GAP_PX } from '~/features/explorer/time/time.constants';

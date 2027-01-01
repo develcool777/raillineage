@@ -1,5 +1,5 @@
-import { required } from '@raillineage/core/required.utils';
 import { TransitMap } from '@raillineage/renderer/transitMap.service';
+import { required } from '@raillineage/utils/required.utils';
 import type { RecordedWindow } from '@raillineage/video/videoPage.types';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { onBeforeUnmount, onMounted, toValue, watch, type MaybeRefOrGetter } from 'vue';

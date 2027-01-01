@@ -1,6 +1,6 @@
 {
   "path": [
-    "packages/core/src",
+    "packages/utils/src",
     "packages/schema/src",
     "packages/network/src",
     "packages/renderer/src",

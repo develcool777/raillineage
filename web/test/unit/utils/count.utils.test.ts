@@ -1,4 +1,4 @@
-import { DAY_MS, toTimestamp } from '@raillineage/core/date.utils';
+import { DAY_MS, toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { COUNT_MS, LEAST_BLUR, MOST_BLUR, SHUTTER_MS } from '~/constants/count.constants';
 import type { Count, Counting, Reel, ReelMark } from '~/utils/count.types';

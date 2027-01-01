@@ -22,7 +22,7 @@
     "./testing/playback": "./test/support/playback.utils.ts"
   },
   "dependencies": {
-    "@raillineage/core": "workspace:*",
+    "@raillineage/utils": "workspace:*",
     "@raillineage/network": "workspace:*",
     "@raillineage/schema": "workspace:*",
     "maplibre-gl": "^6.22.0"

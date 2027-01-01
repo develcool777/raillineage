@@ -1,6 +1,6 @@
-import { keysOf } from '@raillineage/core/collection.utils';
-import { turnDegrees } from '@raillineage/core/geometry.utils';
-import { byCodeUnits } from '@raillineage/core/text.utils';
+import { keysOf } from '@raillineage/utils/collection.utils';
+import { turnDegrees } from '@raillineage/utils/geometry.utils';
+import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';
 import { buildPlan } from '../../../src/plan/build.utils';
 import { plannedNetwork } from '../../support/factories/plannedNetwork.utils';

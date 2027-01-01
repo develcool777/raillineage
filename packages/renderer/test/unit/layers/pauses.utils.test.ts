@@ -1,7 +1,7 @@
-import { toTimestamp } from '@raillineage/core/date.utils';
 import type { LineSegment } from '@raillineage/network/engine.types';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import { lineId, stationId } from '@raillineage/schema/testing/ids';
+import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { INTERCHANGE_PAUSE_OFFSET, PAUSE_IMAGES } from '../../../src/layers/ids.constants';
 import type { MapImage } from '../../../src/layers/image.types';

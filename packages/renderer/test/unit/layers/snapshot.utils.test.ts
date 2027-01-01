@@ -1,10 +1,10 @@
-import { fromEntriesOf } from '@raillineage/core/collection.utils';
-import { toTimestamp } from '@raillineage/core/date.utils';
-import { byCodeUnits } from '@raillineage/core/text.utils';
 import type { LineSegment } from '@raillineage/network/engine.types';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import type { Network, SegmentLine } from '@raillineage/schema/network.types';
 import { lineId, planId, stationId } from '@raillineage/schema/testing/ids';
+import { fromEntriesOf } from '@raillineage/utils/collection.utils';
+import { toTimestamp } from '@raillineage/utils/date.utils';
+import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';
 import { buildNetworkSnapshot } from '../../../src/layers/snapshot.utils';
 import { UNTOUCHED_BASE } from '../../../src/steps/animation.constants';

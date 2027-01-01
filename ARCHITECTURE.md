@@ -9,16 +9,16 @@ moves what it settles into this file; until a step lands, this file describes th
 
 ## The packages: one job each
 
-| Package    | Job                                                                           | Depends on                                 |
-| ---------- | ----------------------------------------------------------------------------- | ------------------------------------------ |
-| `core`     | **Helpers about nothing in rail**: dates, geometry, `required`, lists         | —                                          |
-| `schema`   | **The format**: a network's types, and the validation that enforces them      | core                                       |
-| `network`  | **The facts**: the network through time, and every number and answer about it | core, schema                               |
-| `renderer` | **Drawing**: a network on a map, and playing its history                      | core, network, schema, MapLibre            |
-| `data`     | **Storage**: every city's files, and the commands that keep them              | core, schema, network, renderer (pictures) |
-| `web`      | **The app**: what is open, the layout, how numbers and dates are written      | all of them                                |
-| `video`    | **Videos of the app**: a page of it recorded frame by frame, as an MP4        | core, schema, data (a thumbnail's framing) |
-| `tooling`  | **The repo's own tools**: `pnpm test-mutation`, the house's typed lint rules  | — (ESLint and Stryker read it)             |
+| Package    | Job                                                                           | Depends on                                  |
+| ---------- | ----------------------------------------------------------------------------- | ------------------------------------------- |
+| `utils`    | **Helpers about nothing in rail**: dates, geometry, `required`, lists         | —                                           |
+| `schema`   | **The format**: a network's types, and the validation that enforces them      | utils                                       |
+| `network`  | **The facts**: the network through time, and every number and answer about it | utils, schema                               |
+| `renderer` | **Drawing**: a network on a map, and playing its history                      | utils, network, schema, MapLibre            |
+| `data`     | **Storage**: every city's files, and the commands that keep them              | utils, schema, network, renderer (pictures) |
+| `web`      | **The app**: what is open, the layout, how numbers and dates are written      | all of them                                 |
+| `video`    | **Videos of the app**: a page of it recorded frame by frame, as an MP4        | utils, schema, data (a thumbnail's framing) |
+| `tooling`  | **The repo's own tools**: `pnpm test-mutation`, the house's typed lint rules  | — (ESLint and Stryker read it)              |
 
 - **A fact is asked of `network`, never worked out where it is needed.** A count, a length, a
   station's neighbours, a route, a caption, what a plan adds: `web` and `data` ask `network`. What
@@ -39,7 +39,7 @@ moves what it settles into this file; until a step lands, this file describes th
   `pnpm video:thumbnail` photographs the explorer, map only, bare and tinted, with the whole network
   fitted to one side of the picture and its words on the other: the explorer frames a network for its own panels, so `video` reads
   the city's network from `data` (with a plan built by `schema`) to frame it, and nothing more.
-- **A helper used in two packages lives once, in `core`, the bottom of the stack.** Never a copy: a
+- **A helper used in two packages lives once, in `utils`, the bottom of the stack.** Never a copy: a
   date, a distance, a bounding box, `clamp`, `pushTo`, `required`, and the coordinate and date types.
   Within one package, one helper too: the app's counts and numbers are `web/src/utils/format.utils.ts`.
 

@@ -1,4 +1,4 @@
-import { clamp } from '@raillineage/core/number.utils';
+import { clamp } from '@raillineage/utils/number.utils';
 import type { StyleImageMetadata } from 'maplibre-gl';
 import type { MapImage } from './image.types';
 

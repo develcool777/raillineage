@@ -63,8 +63,10 @@ A pnpm workspace of TypeScript packages; every package keeps its tests beside it
 ```text
 raillineage/
 ├── packages/
+│   ├── utils/       helpers about nothing in rail, each written once: dates, geometry, lists, required
 │   ├── schema/      the Network format every city's network is in: format/ (its types), validation/ (the Zod
-│   │                shape and the checks between parts), plan/ (building a plan on a network), core/
+│   │                shape and the checks between parts), plan/ (building a plan on a network)
+│   ├── network/     the facts: NetworkFacts, every answer about a network, its history and its plans
 │   ├── renderer/    the engine, TransitMap: draws a network on MapLibre and plays its history; no UI
 │   ├── data/        every city's network, by country (cities/<country>/<city>/), their summaries
 │                    (cities/cities.json), pnpm data:summaries, and a test per city
@@ -90,7 +92,7 @@ controls around it. The landing page reads only the small index; a city's page l
 
 More: [ARCHITECTURE.md](ARCHITECTURE.md) (the parts and the contract between them),
 [docs/CONVENTIONS.md](docs/CONVENTIONS.md) (how the code is written), [docs/TESTING.md](docs/TESTING.md)
-and [docs/DATA.md](docs/DATA.md); and each package's README: [schema](packages/schema/_README.md) (the format and its doors),
+and [docs/DATA.md](docs/DATA.md); and each package's README: [utils](packages/utils/_README.md) (the helpers), [schema](packages/schema/_README.md) (the format and its doors),
 [network](packages/network/_README.md) (the facts, steps and cursors),
 [renderer](packages/renderer/_README.md) (frames), [data](packages/data/README.md) (each city and its
 commands), [tooling](packages/tooling/_README.md) (the house's lint rules, mutation testing) and
