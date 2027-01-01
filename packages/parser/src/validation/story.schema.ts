@@ -16,8 +16,12 @@ const section = z.strictObject({
   note: text.exactOptional(),
 });
 
-/** A story: its chapters, the questions it answers, and where its facts come from. */
-const storySchema = z.strictObject({
+/**
+ * A story: its chapters, the questions it answers, and where its facts come from. It is exactly
+ * `CityStory`, its test tying the two so neither has a key the other lacks, and it refuses a key it does
+ * not know.
+ */
+export const storySchema = z.strictObject({
   sections: z
     .array(section)
     .min(1)

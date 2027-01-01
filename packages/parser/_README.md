@@ -50,6 +50,9 @@ Tests name their ids and write networks with `@raillineage/parser/testing/ids` (
 ## Where a rule goes
 
 - A shape a single value must have (a date's format, a colour): the Zod shape, `shape.schema.ts`.
+- A field the format gains: its type in `format/`, and the shape, strict at every depth (`z.strictObject`,
+  which ESLint holds the parser to), in the same change; each shape's test ties it to its type
+  (`expectTypeOf(...).toEqualTypeOf<...>()`), so `pnpm type-check` fails while either lacks it.
 - A rule between parts (a segment's ends on its stations, a station's `infill` after its line opens):
   `checks.utils.ts` or `plans.utils.ts`, with its numbers in `checks.constants.ts`
   (`STATION_GAP_METRES`, `MIN_CURVE_RADIUS_METRES`).

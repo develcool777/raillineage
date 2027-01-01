@@ -98,7 +98,8 @@ becomes one only where it is checked: the parser reading a city's file, `findSta
 and `planToOpen` taking an address's (`isStationIn`, `isLineIn`, `isPlanIn` beneath them). Every answer
 gives ids already typed, and every question takes them; a test names its own (`stationId('a')`,
 `@raillineage/parser/testing/ids`). A city's files have one door, the parser, which alone knows where
-each is kept. In Node it reads each checked, `readNetwork`, `readBoundary`, `readStory` and `readCityIndex`
+each is kept. In Node it reads each checked whole, a key its shape does not know refused (each shape strict, and
+tied to its type by a type test), `readNetwork`, `readBoundary`, `readStory` and `readCityIndex`
 (`@raillineage/parser/stored.utils`, a city found by `storedCity`), and writes each checked, `writeBoundary`,
 `writePicture`, `writeCityIndex`, so CI refuses what the parser does and a command never writes what it
 would refuse: the commands, every test (the city tests too), the video's thumbnail and the site's build
