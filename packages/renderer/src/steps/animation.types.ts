@@ -1,7 +1,8 @@
+import type { StretchSegment } from '@raillineage/engine/changeOnMap.types';
 import type { NetworkEngine } from '@raillineage/engine/engine.service';
-import type { Growth, SegmentPlan } from '@raillineage/engine/engine.types';
+import type { TrackSegment } from '@raillineage/engine/engine.types';
 import type { StationChange } from '@raillineage/engine/facts.types';
-import type { LineId, StationId } from '@raillineage/parser/network.types';
+import type { StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { FeatureCollection, HeadProperties, LineFeature, NetworkSnapshot, PointFeature, StationLines } from '../layers/snapshot.types';
 import type { RenderState } from '../layers/style.types';
@@ -23,10 +24,10 @@ export type BaseNetwork = {
   blend: number | null;
 };
 
-/** What a step animation knows about the network, fixed when it starts. */
+/** What a step animation draws with besides its change, fixed when it starts. */
 export type StepContext = {
+  /** The network, indexed: where its track and stations are. */
   index: NetworkEngine['index'];
-  timeline: NetworkEngine['timeline'];
   /** How the map is seen as the step plays: a stretch grows more slowly followed up close in 3D. */
   view: ViewMode;
 };
@@ -39,21 +40,8 @@ export type StepContext = {
  */
 export type ChangePlay = { ridden: true; holdSeconds: number } | { ridden: false; drawSeconds: number; holdSeconds: number };
 
-/**
- * A stretch an opening grows or a closure retracts: how its front runs, where it stops, the way a
- * camera follows, its lines by segment and station. A closure is its stretch grown backwards.
- */
-export type Stretch = {
-  growth: Growth;
-  /** Where the front stops, km along the way it runs: each station it opens, or takes off the map. */
-  stops: number[];
-  /** The one way through the stretch a camera follows. */
-  path: SegmentPlan[];
-  linesBySegment: Map<number, LineId[]>;
-  linesByStation: Map<StationId, LineId[]>;
-  /** It retracts: its front runs from the stretch's far end back to the network that stays. */
-  retracts: boolean;
-};
+/** One segment of a change's stretch as the map draws it: as the facts give it (`StretchSegment`), with its track. */
+export type StretchTrack = StretchSegment & { track: TrackSegment };
 
 /** How fast a new stretch grows: its time is its length and its stations, never squeezed or stretched. */
 export type GrowthPace = {

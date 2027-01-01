@@ -1,4 +1,5 @@
-import type { CloseStep, Growth, LineSegment, OpenStep, ResumeStep, StretchStep, SuspendStep } from './engine.types';
+import type { CloseStep, LineSegment, OpenStep, ResumeStep, StretchStep, SuspendStep } from './engine.types';
+import type { Growth } from './growth.types';
 import type { NetworkIndex } from './index.service';
 import type { Timeline } from './timeline.service';
 import { planGrowth } from './timeline.utils.ts';

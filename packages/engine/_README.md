@@ -15,6 +15,7 @@ facts.sketch(); // each line's track open today, for a picture
 facts.plans(); // every plan, with what it would add to the map today
 facts.lines(); // every line, its colour in both themes
 facts.changes(); // every change in facts (what it did, to what, until and since when), planned ones last: `core` says it
+facts.changeOnMap(index); // a change as the map plays it (a ChangeOnMap): a stretch as its front runs it, where it stops, the lines it brings, the transfers it links; a station's lines, or whether it stays served; the track of lines taking their own colour; the card at each station: what the step animation times and draws
 facts.growth(); // the network year by year, and openings by decade
 facts.scene({ cursor, stepping }); // the network as the map draws it at a moment, the change at the cursor having its say if asked (a Scene): what the renderer makes features of
 facts.playheads.on(day); // a Playhead { cursor, time, progress }: the map's position in the history
@@ -41,7 +42,7 @@ facts.coverage(boundary).stationsHeld(); // the share of its stations the outlin
 ```
 
 Behind it is `NetworkEngine` (`engineOf(facts)`; `engine.service`, `engine.types`, `engine.utils`): the
-index, the timeline and each opening's `growths`, the range. It is the raw network the renderer plays its
+index, the timeline (each opening's growth, `growths`, kept inside: the facts give it as `changeOnMap`), the range. It is the raw network the renderer plays its
 changes on, and nothing else's: `web`, `tooling` and `video` cannot import it (ESLint), and that import is the only way to it.
 What no fact says (where a line's track holds together past a junction its trains pass) is tested here, from
 within: `test/cities/` holds each city kept, the one place a package beneath the data names a city, its own
@@ -82,6 +83,7 @@ src/
 ├── facts/                     the front door
 │   ├── facts.service.ts       NetworkFacts: the whole network's answers; facts.types.ts, the answers' types, which import nothing of `engine/`
 │   ├── moment.service.ts      FactsAt: every question at a moment, as the map draws it then
+│   ├── changeOnMap.utils.ts   a change as the map plays it (`changeOnMapOf`, `NetworkFacts.changeOnMap`): a stretch's segments as its front runs them, the way a camera follows (`mainPathOf`), its stations and stops, the lines it brings or takes as drawn, whether its track is a plan's, the transfers it links; a station's lines once it opens, or whether another keeps it served as it closes; the track of lines taking their own colour; changeOnMap.types.ts, its shape, an answer's (importing nothing of `engine/`)
 │   ├── scene.utils.ts         the network as the map draws it at a moment (`sceneAt`, `NetworkFacts.scene`): each line's track and what it is, side by side; the stations, what each is, and the one rule of an interchange; those gone; the transfers linked; each stretch closed for a spell and each line away from a station, with where its mark goes; what a change does to it as it has its say (`sceneChangeOf`); scene.types.ts, the scene's shape, an answer's (importing nothing of `engine/`); sceneSource.types.ts, what working it out hands on
 │   ├── marks.utils.ts         where a spell's marks go: a stretch's pill at its middle, a line's badge the way its track leaves a station
 │   ├── closures.utils.ts      what is closed for a while at a moment: stretches cut where their return differs, ends in the line's order
@@ -93,7 +95,7 @@ src/
 │   ├── engine.utils.ts        `engineOf`: the fenced way from a network's facts to its `NetworkEngine`
 │   ├── index.service.ts       NetworkIndex: segments prepared, a LineSegment per (segment, line, period)
 │   ├── timeline.service.ts    Timeline: the history as ordered steps; the state at any cursor; what a line is drawn as, and where it calls
-│   ├── growth.service.ts      Growths: how each opening grows and each closure retracts, worked out once
+│   ├── growth.service.ts      Growths: how each opening grows and each closure retracts, worked out once; growth.types.ts, a growth's shape, the engine's own
 │   ├── stationSteps.utils.ts  a day's stations opening and closing on existing track, a step each, for `Timeline` to number
 │   ├── stationNames.service.ts StationNames: what each station is called at a cursor on a date, a rename shown once its own step has played (`timeline.names`)
 │   ├── timeline.utils.ts      a day's openings cut into stretches, and how a stretch grows (`Growths.growthOf`)
@@ -103,7 +105,7 @@ src/
 │   ├── spells.utils.ts        a line away from a segment for a spell at a cursor, or back, or gone for good, as a change playing takes it too, and its track away in stretches back on one day: the one rule, for the scene and the closures
 │   ├── stationStatus.utils.ts what a station is at a cursor, where not simply served: closed or passed for a spell until when, some of its lines away, or gone since; and each line's dates there: for the scene and the facts
 │   ├── gaps.utils.ts          a run cut at the years its line is left out
-│   ├── changes.utils.ts       a change in facts (`changeOf`): what it did, to what, an extension or not, the whole line or not, until and since when, its other lines, its line by name, by its code for a badge, and in its colour; and what it does to each station it is about (`stationChangesOf`), for the map to say at it (`engine.changes`)
+│   ├── changes.utils.ts       a change in facts (`changeOf`): what it did, to what, an extension or not, the whole line or not, until and since when, its other lines, its line by name, by its code for a badge, and in its colour; and what it does to each station it is about (`stationChangesOf`), for the map to say at it (`ChangeOnMap.stationChanges`)
 │   ├── orientation.utils.ts   a consistent direction of travel per segment
 │   ├── history.utils.ts       the network year by year, openings by decade, its size at a cursor
 │   ├── lineColor.utils.ts     a line's colour in both themes
@@ -141,7 +143,7 @@ animates `steps[k]`. On one date the order is:
    (a fast line on the stopping line's track): never a stop, no step. It comes before the day's
    closures: a station closes on its line while the line runs there.
 5. **close**: one step per line and per connected stretch, as openings. Its track retracts as one
-   front, the stretch's growth (`retreatOf`) played backwards, from its far end to the stations that
+   front, the stretch's growth (`retreatOf`, given the map as `ChangeOnMap.stretch`) played backwards, from its far end to the stations that
    stay on the map; gone for good (`closedForGood`), it stays on the map in grey. A line `suspended` on a segment is a
    **suspend** there, after the day's closures, knowing `until` when it is all back (with no date while
    nobody has said, and then only a plan brings it back, before its sections), and a resume once it is: each period is its own `LineSegment` (`previous`, `next`), and its

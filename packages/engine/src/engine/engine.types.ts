@@ -1,8 +1,8 @@
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 
-// The raw network as the renderer sees it (`NetworkEngine`): its track, the lines over it, the steps
-// its history plays, and how an opening grows.
+// The raw network as the renderer sees it (`NetworkEngine`): its track, the lines over it, and the steps
+// its history plays. What a step does on the map is the facts' (`NetworkFacts.changeOnMap`).
 
 /** Direction of travel along a segment: 1 from station A to B, -1 from B to A. */
 export type Travel = 1 | -1;
@@ -111,28 +111,6 @@ export type IdentityStep = StepBase & { kind: 'identity'; lines: LineId[]; text:
  * brief, when nothing happens between them.
  */
 export type Step = StretchStep | InfillStep | StationResumeStep | StationCloseStep | StationSuspendStep | RenameStep | IdentityStep;
-
-/** How one segment of a growing stretch draws. */
-export type SegmentPlan = {
-  segment: TrackSegment;
-  /** Draws from station A towards B (else from B towards A). */
-  fromStationA: boolean;
-  /** How far the growth front has travelled, km, when this segment starts drawing. */
-  startKm: number;
-};
-
-/** How a stretch of new track grows. */
-export type Growth = {
-  plans: SegmentPlan[];
-  /** How far the growth front travels in all. */
-  totalKm: number;
-  /**
-   * Every station of the stretch in the order the front reaches it; `isNew` if it opens with it: not
-   * on the map before, and a line of the stretch calls there once it plays (track only passing a
-   * station that opens later is no new station).
-   */
-  reach: { station: StationId; km: number; isNew: boolean }[];
-};
 
 /**
  * A stretch of time a line is left out, as timestamps: the years it was drawn as a line hidden. Its

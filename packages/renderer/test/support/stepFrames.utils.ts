@@ -1,3 +1,4 @@
+import type { ChangeOnMap, ChangeStretch } from '@raillineage/engine/changeOnMap.types';
 import type { Network } from '@raillineage/parser/network.types';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { emptyDrawing } from '../../src/steps/animation.utils';
@@ -27,4 +28,15 @@ export const stepAfter = (network: Network, date: string): StartedStep => {
     return drawing;
   };
   return { playback, animation, state, draw };
+};
+
+/**
+ * The stretch a change runs along: an opening's or a return's, a closure's or a suspension's.
+ *
+ * @param change - The change, as the map plays it.
+ * @returns Its stretch.
+ */
+export const stretchIn = (change: ChangeOnMap): ChangeStretch => {
+  if (!('stretch' in change)) throw new Error(`The ${change.kind} at ${change.index} runs along no stretch`);
+  return change.stretch;
 };

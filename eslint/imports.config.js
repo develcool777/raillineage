@@ -11,12 +11,24 @@ const ACROSS_PACKAGES = {
  * What `@raillineage/engine/engine.*` is for: the renderer's, never the app's, the repo's tools' (the data's
  * commands among them) or the video's, their tests' included, and `engineOf` is the only way to it from a
  * network's facts. No package
- * hands it on: what no fact says (which stretch a step opens, a segment's direction, a line's track holding
- * together past a junction its trains pass) is checked inside the engine, whose city tests read it from within.
+ * hands it on: what no fact says (a segment's direction, a line's track holding together past a junction
+ * its trains pass) is checked inside the engine, whose city tests read it from within.
  */
 const NETWORK_ENGINE = {
   group: ['@raillineage/engine/engine.*'],
   message: "Ask NetworkFacts (@raillineage/engine/facts.service): NetworkEngine is the renderer's.",
+};
+
+/**
+ * What the step animation takes of the engine: where the track runs (`NetworkEngine`'s index, a
+ * `TrackSegment`), never how a change is worked out (its steps, their growth, the timeline): what a
+ * change does on the map is the facts' (`NetworkFacts.changeOnMap`), and the animation times and draws it.
+ */
+const STEP_FACTS = {
+  group: ['@raillineage/engine/engine.*'],
+  allowImportNames: ['NetworkEngine', 'TrackSegment'],
+  message:
+    'Ask the facts what a change does on the map (`NetworkFacts.changeOnMap`, @raillineage/engine/changeOnMap.types): the step animation takes of the engine only where its track runs.',
 };
 
 /** The commands and the repo's tools run under Node's type stripping, which finds a file only by its whole name: a module's `.ts`, a JSON file's `.json`. */
@@ -131,7 +143,8 @@ export const importsConfig = [
 
   // Another package only through its exports; Vue only in the app, a map only in the renderer and the
   // commands that drive it; `NetworkEngine` only in the renderer
-  // (the raw network it plays and draws: every fact comes from `NetworkFacts`); nothing of Nuxt in core;
+  // (the raw network it plays and draws: every fact comes from `NetworkFacts`), and of it the step
+  // animation takes only where the track runs; nothing of Nuxt in core;
   // and in the code Node runs as it is (the commands, the repo's tools), each file by its whole name.
   {
     files: ['packages/**/*.ts', 'web/**/*.{ts,vue}'],
@@ -144,6 +157,10 @@ export const importsConfig = [
   {
     files: ['packages/renderer/src/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NO_VUE] }] },
+  },
+  {
+    files: ['packages/renderer/src/steps/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NO_VUE, STEP_FACTS] }] },
   },
   {
     files: ['packages/core/**/*.ts'],

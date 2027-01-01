@@ -1,13 +1,12 @@
-import type { Growth, LineSegment, SegmentPlan } from '@raillineage/engine/engine.types';
-import type { LineId, StationId } from '@raillineage/parser/network.types';
-import { pushTo } from '@raillineage/utils/collection.utils';
+import type { ChangeStretch, StretchSegment } from '@raillineage/engine/changeOnMap.types';
+import type { NetworkEngine } from '@raillineage/engine/engine.service';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { sliceAlong } from '@raillineage/utils/geometry.utils';
 import { clamp } from '@raillineage/utils/number.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { emptyCollection } from '../layers/snapshot.utils';
 import { CHASE_AHEAD_KM, CHASE_BEHIND_KM, CHASE_SMOOTHING_KM, CHASE_STEADY_SAMPLES, CHASE_STEADY_SECONDS } from './animation.constants';
-import type { BaseNetwork, ChaseTarget, GrowthMove, GrowthPace, StepDrawing, Stretch } from './animation.types';
+import type { BaseNetwork, ChaseTarget, GrowthMove, GrowthPace, StepDrawing, StretchTrack } from './animation.types';
 
 /**
  * A drawing with nothing in it, for a frame to fill.
@@ -144,39 +143,27 @@ export const frontKmAt = (seconds: number, stops: number[], totalKm: number, pac
 };
 
 /**
- * Where a segment's growth starts and ends: the station it grows from, and the other.
+ * Where a stretch's front stops, km along the way it runs: each station it opens, or takes off the map.
+ * A closure's front runs back from the stretch's far end, so its stops count from there.
  *
- * @param plan - The segment's plan.
- * @returns Its first and last station.
+ * @param stretch - The stretch, as the facts give it (`ChangeOnMap.stretch`).
+ * @param retracts - It is a closure's, its stretch played backwards.
+ * @returns The stops, in the order the front gets to them.
  */
-const endsOf = (plan: SegmentPlan): [string, string] =>
-  plan.fromStationA ? [plan.segment.stationA, plan.segment.stationB] : [plan.segment.stationB, plan.segment.stationA];
+export const stopsAlong = (stretch: ChangeStretch, retracts: boolean): number[] => {
+  const stops = stretch.stations.filter(station => station.stop).map(station => station.km);
+  return retracts ? stops.map(km => stretch.totalKm - km).toReversed() : stops;
+};
 
 /**
- * The one way through a stretch a camera follows: from where it starts growing, segment after
- * segment, each starting where the one before ended, as long a way as there is. A branch off it
- * grows on screen; the camera keeps to this.
+ * A stretch's segments with their track, for the map to draw along.
  *
- * @param plans - The stretch's segments, as they grow.
- * @returns The segments of the way, in order.
+ * @param parts - The segments, as the facts give them.
+ * @param index - The network, indexed: each segment's track.
+ * @returns Each with its track, in the same order.
  */
-export const mainPathOf = (plans: SegmentPlan[]): SegmentPlan[] => {
-  let first: SegmentPlan | undefined;
-  for (const plan of plans) if (!first || plan.startKm < first.startKm) first = plan;
-  if (!first) return [];
-  const path = [first];
-  // The longest segment going on from where one ends; never one already on the way.
-  const after = (plan: SegmentPlan) =>
-    plans
-      .filter(other => !path.includes(other) && endsOf(other)[0] === endsOf(plan)[1] && Math.abs(other.startKm - plan.startKm - plan.segment.lengthKm) < 1e-6)
-      .toSorted((one, other) => other.segment.lengthKm - one.segment.lengthKm)[0];
-  let next = after(first);
-  while (next) {
-    path.push(next);
-    next = after(next);
-  }
-  return path;
-};
+export const withTrack = (parts: readonly StretchSegment[], index: NetworkEngine['index']): StretchTrack[] =>
+  parts.map(part => ({ ...part, track: required(index.segments[part.segment], `segment ${part.segment}`) }));
 
 /**
  * A point some way along a path, at either end beyond it.
@@ -185,15 +172,15 @@ export const mainPathOf = (plans: SegmentPlan[]): SegmentPlan[] => {
  * @param km - How far along, from where the path starts.
  * @returns The point.
  */
-export const pointAlong = (path: SegmentPlan[], km: number): LngLat => {
+export const pointAlong = (path: readonly StretchTrack[], km: number): LngLat => {
   const startKm = path[0]?.startKm ?? 0;
-  for (const [position, plan] of path.entries()) {
-    const along = km + startKm - plan.startKm;
-    if (along > plan.segment.lengthKm && position < path.length - 1) continue;
-    const { segment } = plan;
-    const sliced = plan.fromStationA
-      ? sliceAlong(segment.coordinates, segment.distances, clamp(along, 0, segment.lengthKm))
-      : sliceAlong(segment.reversedCoordinates, segment.reversedDistances, clamp(along, 0, segment.lengthKm));
+  for (const [position, part] of path.entries()) {
+    const along = km + startKm - part.startKm;
+    if (along > part.track.lengthKm && position < path.length - 1) continue;
+    const { track } = part;
+    const sliced = part.fromStationA
+      ? sliceAlong(track.coordinates, track.distances, clamp(along, 0, track.lengthKm))
+      : sliceAlong(track.reversedCoordinates, track.reversedDistances, clamp(along, 0, track.lengthKm));
     return required(sliced.at(-1), 'a point along a segment');
   }
   return [0, 0];
@@ -224,15 +211,15 @@ export const chaseKmAt = (seconds: number, drawSeconds: number, frontAt: (second
  * little behind the front to a little ahead of it, so the camera starts turning before the bend.
  * At the path's ends the stretch shrinks to the front itself.
  *
- * @param path - The way the camera follows (`mainPathOf`).
+ * @param path - The way the camera follows (`ChangeStretch.path`).
  * @param frontKm - How far along it the front is, from the stretch's start.
  * @param backwards - The front runs back towards the start, as a closed stretch retracts.
  * @returns The point and the way.
  */
-export const chaseAlong = (path: SegmentPlan[], frontKm: number, backwards = false): ChaseTarget => {
+export const chaseAlong = (path: readonly StretchTrack[], frontKm: number, backwards = false): ChaseTarget => {
   const first = path[0];
   const last = path.at(-1);
-  const lengthKm = first && last ? last.startKm + last.segment.lengthKm - first.startKm : 0;
+  const lengthKm = first && last ? last.startKm + last.track.lengthKm - first.startKm : 0;
   const km = clamp(frontKm - (first?.startKm ?? 0), 0, lengthKm);
   const reach = Math.min(CHASE_SMOOTHING_KM, km, lengthKm - km);
   const samples = [-1, -0.5, 0, 0.5, 1].map(share => pointAlong(path, km + share * reach));
@@ -243,32 +230,4 @@ export const chaseAlong = (path: SegmentPlan[], frontKm: number, backwards = fal
   const direction = backwards ? -1 : 1;
   const along = (offsetKm: number) => pointAlong(path, clamp(km + offsetKm * direction, 0, lengthKm));
   return { center, behind: along(-CHASE_BEHIND_KM), ahead: along(CHASE_AHEAD_KM) };
-};
-
-/**
- * A stretch an opening grows or a closure retracts: where its front stops (each station it opens, or
- * takes off the map), the way a camera follows, and its lines by segment and station. A retreat runs
- * its growth backwards, so its stops count from the far end.
- *
- * @param growth - How the stretch grows (`growthOf`), or would from the network that stays (`retreatOf`).
- * @param lineSegments - Its lines' segments.
- * @param retracts - It is a closure's.
- * @returns The stretch.
- */
-export const stretchOf = (growth: Growth, lineSegments: LineSegment[], retracts: boolean): Stretch => {
-  const linesBySegment = new Map<number, LineId[]>();
-  const linesByStation = new Map<StationId, LineId[]>();
-  for (const { segment, line } of lineSegments) {
-    pushTo(linesBySegment, segment.index, line);
-    for (const station of [segment.stationA, segment.stationB]) pushTo(linesByStation, station, line);
-  }
-  const stops = growth.reach.filter(reached => reached.isNew).map(reached => reached.km);
-  return {
-    growth,
-    stops: retracts ? stops.map(km => growth.totalKm - km).toReversed() : stops,
-    path: mainPathOf(growth.plans),
-    linesBySegment,
-    linesByStation,
-    retracts,
-  };
 };

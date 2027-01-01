@@ -1,15 +1,16 @@
+import type { ChangeStretch } from '@raillineage/engine/changeOnMap.types';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { stationId } from '@raillineage/parser/testing/ids';
+import { lineId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { arrivalSeconds, chaseAlong, chaseKmAt, frontKmAt, growthSeconds, mainPathOf, pointAlong } from '../../../src/steps/animation.utils';
-import { stepAfter } from '../../support/stepFrames.utils';
+import { arrivalSeconds, chaseAlong, chaseKmAt, frontKmAt, growthSeconds, pointAlong, stopsAlong, withTrack } from '../../../src/steps/animation.utils';
+import { stepAfter, stretchIn } from '../../support/stepFrames.utils';
 
 /** 2 km a second, a second to reach it from a stop, a second at each station: 1 km to speed up, 1 to brake. */
 const PACE = { kmPerSecond: 2, rampSeconds: 1, stationSeconds: 1 };
 /**
  * Red's 1910 stretch, B – C – D, turned at C: D is 1 km north of C, not east.
  *
- * @returns The stretch's animation, its growth and the network it plays on.
+ * @returns The way a camera follows along it, with its track, and the network it plays on, indexed.
  */
 const cornered = () => {
   const network = tinyNetwork();
@@ -17,8 +18,22 @@ const cornered = () => {
   const north: [number, number] = [corner[0], corner[1] + 0.009];
   network.stations[stationId('d')]!.coordinate = north;
   network.segments[2]!.coordinates = [corner, north];
-  const animation = stepAfter(network, '1905-01-01').animation;
-  return { growth: animation.stretch!.growth, context: animation['context'] };
+  const { playback, animation } = stepAfter(network, '1905-01-01');
+  return { path: withTrack(stretchIn(animation.change).path, playback.index), index: playback.index };
+};
+
+/** A stretch of 10 km from a station on the map, opening a station 4 km along and one at its end. */
+const TEN_KM: ChangeStretch = {
+  segments: [],
+  totalKm: 10,
+  stations: [
+    { station: stationId('a'), km: 0, stop: false, lines: [lineId('red')] },
+    { station: stationId('b'), km: 4, stop: true, lines: [lineId('red')] },
+    { station: stationId('c'), km: 10, stop: true, lines: [lineId('red')] },
+  ],
+  path: [],
+  planned: false,
+  transfers: [],
 };
 
 describe('StepAnimationUtils', () => {
@@ -98,34 +113,41 @@ describe('StepAnimationUtils', () => {
     });
   });
 
-  describe('mainPathOf', () => {
-    test('runs from where the stretch starts growing, each segment on from where the last ended', () => {
-      const { growth } = stepAfter(tinyNetwork(), '1905-01-01').animation.stretch!;
-      expect(mainPathOf(growth.plans).map(plan => [plan.segment.stationA, plan.segment.stationB])).toEqual([
-        ['b', 'c'],
-        ['c', 'd'],
+  describe('stopsAlong', () => {
+    test('stops where the front gets to each station the stretch opens', () => {
+      expect(stopsAlong(TEN_KM, false)).toEqual([4, 10]);
+    });
+
+    test("counts a closure's stops from the far end, where its front starts retracting", () => {
+      expect(stopsAlong(TEN_KM, true)).toEqual([0, 6]);
+    });
+  });
+
+  describe('withTrack', () => {
+    test('gives each segment of a stretch its track, in the order it has them', () => {
+      const { path, index } = cornered();
+      expect(path.map(part => [part.segment, part.track])).toEqual([
+        [1, index.segments[1]],
+        [2, index.segments[2]],
       ]);
-      expect(mainPathOf([])).toEqual([]);
     });
   });
 
   describe('pointAlong', () => {
     test('finds a point along the way, and its ends beyond them', () => {
-      const { growth, context } = cornered();
-      const path = mainPathOf(growth.plans);
-      expect(pointAlong(path, 0)).toEqual(context.index.coordOf(stationId('b')));
-      expect(pointAlong(path, -1)).toEqual(context.index.coordOf(stationId('b')));
-      expect(pointAlong(path, 100)).toEqual(context.index.coordOf(stationId('d')));
-      expect(pointAlong(path, path[0]!.segment.lengthKm)[0]).toBeCloseTo(context.index.coordOf(stationId('c'))[0], 9);
+      const { path, index } = cornered();
+      expect(pointAlong(path, 0)).toEqual(index.coordOf(stationId('b')));
+      expect(pointAlong(path, -1)).toEqual(index.coordOf(stationId('b')));
+      expect(pointAlong(path, 100)).toEqual(index.coordOf(stationId('d')));
+      expect(pointAlong(path, path[0]!.track.lengthKm)[0]).toBeCloseTo(index.coordOf(stationId('c'))[0], 9);
     });
   });
 
   describe('chaseAlong', () => {
     test('rounds a sharp bend: the camera sits inside it, facing from before it to past it', () => {
-      const { growth, context } = cornered();
-      const path = mainPathOf(growth.plans);
-      const corner = context.index.coordOf(stationId('c'));
-      const target = chaseAlong(path, path[0]!.segment.lengthKm);
+      const { path, index } = cornered();
+      const corner = index.coordOf(stationId('c'));
+      const target = chaseAlong(path, path[0]!.track.lengthKm);
       // Inside the corner: west of C, the way it came, and north, the way it goes.
       expect(target.center[0]).toBeLessThan(corner[0]);
       expect(target.center[1]).toBeGreaterThan(corner[1]);
@@ -134,20 +156,18 @@ describe('StepAnimationUtils', () => {
     });
 
     test('faces back the way it came for a front running backwards, as a closed stretch retracts', () => {
-      const { growth, context } = cornered();
-      const path = mainPathOf(growth.plans);
-      const corner = context.index.coordOf(stationId('c'));
-      const target = chaseAlong(path, path[0]!.segment.lengthKm, true);
+      const { path, index } = cornered();
+      const corner = index.coordOf(stationId('c'));
+      const target = chaseAlong(path, path[0]!.track.lengthKm, true);
       // From past the corner, north, towards before it, west.
       expect(target.behind[1]).toBeGreaterThan(corner[1]);
       expect(target.ahead[0]).toBeLessThan(corner[0]);
     });
 
     test('sits on the front itself where the stretch starts and ends', () => {
-      const { growth, context } = cornered();
-      const path = mainPathOf(growth.plans);
-      expect(chaseAlong(path, 0).center).toEqual(context.index.coordOf(stationId('b')));
-      expect(chaseAlong(path, 100).center).toEqual(context.index.coordOf(stationId('d')));
+      const { path, index } = cornered();
+      expect(chaseAlong(path, 0).center).toEqual(index.coordOf(stationId('b')));
+      expect(chaseAlong(path, 100).center).toEqual(index.coordOf(stationId('d')));
     });
   });
 });

@@ -96,7 +96,7 @@ export class Player {
    * a planned change about to draw, which no playhead tells.
    */
   public get inPlan(): boolean {
-    return this.playheads.inPlan(this.playhead) || this.current?.animation.step.planned === true;
+    return this.playheads.inPlan(this.playhead) || this.current?.step.planned === true;
   }
 
   /** The active step's phase, or `null` between steps. */
@@ -142,7 +142,7 @@ export class Player {
     const active = this.current;
     if (!active) return;
     const [phase, fraction] = [this.phase ?? 'pre', this.phaseProgress];
-    const animation = this.createAnimation(active.animation.step);
+    const animation = this.createAnimation(active.step);
     this.current = { ...active, animation, elapsed: this.elapsedAt(animation, active.preSeconds, phase, fraction) };
   }
 
@@ -181,7 +181,7 @@ export class Player {
     if (!next || progress === 0) return;
     const animation = this.createAnimation(next);
     // Past the camera's beat, as far through drawing as it was: a step drawn whole holds.
-    this.current = { animation, elapsed: this.elapsedAt(animation, CAMERA_PRE_SECONDS, 'draw', progress), preSeconds: CAMERA_PRE_SECONDS };
+    this.current = { step: next, animation, elapsed: this.elapsedAt(animation, CAMERA_PRE_SECONDS, 'draw', progress), preSeconds: CAMERA_PRE_SECONDS };
   }
 
   /**
@@ -195,7 +195,7 @@ export class Player {
 
   /** To just before the change before the one playing (or last played): it plays again if playing. */
   public previousChange(): void {
-    const current = this.current?.animation.step.index ?? this.stepsDone - 1;
+    const current = this.current?.step.index ?? this.stepsDone - 1;
     this.seek(this.playheads.before(Math.max(current - 1, 0)));
   }
 
@@ -286,7 +286,7 @@ export class Player {
    * @param events - Filled with what happened.
    */
   private startStep(step: Step, events: PlayerEvent[]): void {
-    this.current = { animation: this.createAnimation(step), elapsed: 0, preSeconds: CAMERA_PRE_SECONDS };
+    this.current = { step, animation: this.createAnimation(step), elapsed: 0, preSeconds: CAMERA_PRE_SECONDS };
     events.push({ type: 'stepStart', playback: this.current });
   }
 
@@ -296,7 +296,7 @@ export class Player {
    * @param events - Filled with what happened.
    */
   private finishStep(events: PlayerEvent[]): void {
-    const { step } = required(this.current ?? undefined, 'the step finishing').animation;
+    const { step } = required(this.current ?? undefined, 'the step finishing');
     this.current = null;
     this.stepsDone = step.index + 1;
     events.push({ type: 'stepEnd', step });

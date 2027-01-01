@@ -26,7 +26,7 @@ import { PLAIN_TEXT } from './text.constants';
 export const playbackOf = (network: Network, { plan, hidden, view = '2d' }: PlaybackOptions = {}): Playback => {
   const facts = NetworkFacts.create(network, { ...(plan && { plan }), ...(hidden && { hidden }), today: Date.UTC(2026, 0, 1) });
   const { index, timeline } = engineOf(facts);
-  const player = playerOf(engineOf(facts), () => ({ speed: 1, viewMode: view }));
+  const player = playerOf(facts, () => ({ speed: 1, viewMode: view }));
   return { facts, index, timeline, player };
 };
 

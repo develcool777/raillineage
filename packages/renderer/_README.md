@@ -61,7 +61,7 @@ same both ways, so from a spell to its return the camera stays put. Told to drif
 paused, it keeps still. The minimap, a second map, takes the line
 growing at most thirty times a second, and outlines the camera's view with an element over it, placed every frame. A station reached is linked to those it changes to as the front
 gets there, and ringed from then as it is once the change has played (`SceneStation.interchange`). A closed stretch plays the same way backwards
-(`retreatOf`): one front retracts from its far end to the network that stays, at the same pace,
+(the facts give it as it would grow from the network that stays, `ChangeOnMap.stretch`): one front retracts from its far end to the network that stays, at the same pace,
 over what it leaves: track gone for good thin and grey under every line, in no line's colour
 (`Palette.gone`), where no line runs on, its stations shrunk to grey dots as theirs fade, there for good after (`closedForGood`). The stretch stands whole until the front starts on it, the 3D camera following it facing the way it runs, and each
 station it takes off the map fading while the front stops there. A spell's stretch, suspended or back
@@ -204,8 +204,8 @@ src/
 │   └── camera.service.ts      CameraDirector: every move of the camera: where it opens (`camera.utils.ts`), the panels
 │                              over the edges, one-off moves, framing a step; in 3D, following its line as it grows
 ├── steps/                     StepAnimation, one class for every kind of step: how long it takes, what it frames, when it
-│                              has its say over the network under it, what it draws; how a stretch grows and the camera's path
-│                              along it (`animation.utils.ts`)
+│                              has its say over the network under it, what it draws; how a stretch's front runs, and the
+│                              camera along the way it follows (`animation.utils.ts`)
 ├── layers/                    MapLayers (`stack.service.ts`): the groups in their order, installed and themed together;
 │                              MapLayer; the network's layers and the active step, the stations, a spell's pills, the buildings;
 │                              FrameRenderer, the snapshot (the facts' scene made features, `snapshot.utils.ts`), the line
@@ -221,6 +221,11 @@ src/
 
 The player and the map only ever talk to `StepAnimation`, one class for every kind of step: each kind's
 play is a row of `CHANGE_PLAYS` (ridden or not, its times: one ridden takes its stretch's), and `cameraPoints`, `baseAt` and `draw` a case each.
+What the change does is the facts' (`NetworkFacts.changeOnMap`, a `ChangeOnMap`): the stretch its front runs, its
+segments, the way a camera follows, its stations and stops, the lines it brings, the transfers it links; a station's
+lines, or whether it stays served; lines' track as they take their own colour. The player builds each animation from
+it (`playerOf`) and keeps the step it plays; the animation times it and draws it, taking of `NetworkEngine` only where
+the track runs (ESLint).
 
 ## Limits
 

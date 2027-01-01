@@ -36,7 +36,7 @@ describe('Player', () => {
     const started: boolean[] = [];
     const inPlanWhileDrawing: boolean[] = [];
     for (let frame = 0; frame < 2000 && player.playing; frame++) {
-      for (const event of player.tick(1 / 30)) if (event.type === 'stepStart') started.push(event.playback.animation.step.planned);
+      for (const event of player.tick(1 / 30)) if (event.type === 'stepStart') started.push(event.playback.step.planned);
       if (player.active) inPlanWhileDrawing.push(player.inPlan);
       expect(player.clock).toBe(player.end);
     }
@@ -96,11 +96,11 @@ describe('Player', () => {
 
   test('builds the change playing again as the map is now seen, as far through each phase as it was', () => {
     const facts = playbackOf(tinyNetwork()).facts;
-    const { index, timeline } = engineOf(facts);
+    const { index } = engineOf(facts);
     let view: ViewMode = '2d';
     const player = new Player(
       engineOf(facts),
-      step => new StepAnimation(step, { index, timeline, view }),
+      step => new StepAnimation(facts.changeOnMap(step.index), { index, view }),
       () => ({ speed: 1 }),
     );
     player.seek(facts.playheads.on(toTimestamp('1905-01-01')));
@@ -149,7 +149,7 @@ describe('Player', () => {
     expect(player.cursor).toBe(2);
     player.play();
     expect(player.tick(1 / 30).map(event => event.type)).toEqual(['stepStart']);
-    expect(player.active?.animation.step).toBe(dated);
+    expect(player.active?.step).toBe(dated);
     // A planned step stands at the end, in the plan.
     player.seek(facts.playheads.after(timeline.datedCount + 1));
     expect(player.clock).toBe(player.end);
@@ -169,7 +169,7 @@ describe('Player', () => {
       if (player.active) break;
       speeds.push((player.clock - before) / YEAR_MS / frame);
     }
-    expect(player.active?.animation.step).toBe(timeline.steps[1]);
+    expect(player.active?.step).toBe(timeline.steps[1]);
     expect(speeds[0]).toBeCloseTo(FAST_YEARS_PER_SECOND);
     expect(speeds.at(-1)).toBeCloseTo(SLOW_YEARS_PER_SECOND);
     // Frame to frame, the speed changes by a few per cent at most.
@@ -208,12 +208,12 @@ describe('Player', () => {
 
   test('plays faster at a higher speed, read as it runs, and not at all while paused', () => {
     const { facts } = playbackOf(tinyNetwork());
-    const { index, timeline } = engineOf(facts);
+    const { index } = engineOf(facts);
     const settings = { speed: 1 };
     const playerAt = (date: string) => {
       const player = new Player(
         engineOf(facts),
-        step => new StepAnimation(step, { index, timeline, view: '2d' }),
+        step => new StepAnimation(facts.changeOnMap(step.index), { index, view: '2d' }),
         () => settings,
       );
       player.seek(facts.playheads.on(toTimestamp(date)));
@@ -338,7 +338,7 @@ describe('Player', () => {
       expect(player.cursor).toBe(3);
       player.play(facts.playheads.before(4));
       player.skip();
-      expect(player.active?.animation.step.index).toBe(4);
+      expect(player.active?.step.index).toBe(4);
       player.previousChange();
       expect([player.cursor, player.active]).toEqual([3, null]);
     });

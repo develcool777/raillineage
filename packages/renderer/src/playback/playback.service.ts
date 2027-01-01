@@ -222,7 +222,7 @@ export class Playback {
     const { props, layers, minimap } = this.options;
     const engine = engineOf(facts);
     const { index, timeline, playheads } = engine;
-    const player = playerOf(engine, props);
+    const player = playerOf(facts, props);
     player.seek(arrivalPlayhead(playheads, props().arrival));
     const frames = new FrameRenderer({
       facts,
@@ -264,7 +264,7 @@ export class Playback {
     this.options.layers.stations.resetPulses();
     if (active) frames.stepStarted();
     frames.redraw(true);
-    this.options.notify('step', active ? facts.change(active.animation.step.index) : null);
+    this.options.notify('step', active ? facts.change(active.step.index) : null);
   }
 
   /** Frames the change playing, as the view and camera are set, and waits for the camera before it draws. */
@@ -291,7 +291,7 @@ export class Playback {
     frames.stepStarted();
     this.tileWait = 0;
     this.focusActive();
-    this.options.notify('step', facts.change(active.animation.step.index));
+    this.options.notify('step', facts.change(active.step.index));
   }
 
   /**

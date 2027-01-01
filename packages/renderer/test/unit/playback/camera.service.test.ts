@@ -232,7 +232,7 @@ describe('CameraDirector', () => {
 
   test('keeps room beside a renamed station for its label, written to its right, and pans to make it where it is short', () => {
     const { fake, camera, animation, coordOf } = stepAfter('1924-01-01');
-    expect(animation.step.kind).toBe('rename');
+    expect(animation.change.kind).toBe('rename');
     camera.focusStep(animation, new Set(), coordOf, 1000);
     expect(fake.moves[0]?.options.padding).toEqual({
       top: PADDING.top + STATION_CARD_ROOM.top!,
