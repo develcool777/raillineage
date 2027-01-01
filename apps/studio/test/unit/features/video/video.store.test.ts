@@ -9,18 +9,17 @@ import { dayOf } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, test, vi } from 'vitest';
+import { TALL, WIDE } from '@test/support/composition.utils';
 import { type ServedAnswer, type ServedRequest, serveRoutes } from '@test/support/server.utils';
+import { END_HOLD_MS, END_MS, SHORT_HISTORY_SECONDS, VIDEO_PLAN_PACE } from '~/features/video/composition/composition.constants';
 import { LOUDNESS, MUSIC_LEVELS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import { instrumentOf, toneOf } from '~/features/video/sound/sound.utils';
-import { END_HOLD_MS, SCENE_MS, SHORT_HISTORY_SECONDS, VIDEO_MAP_TEXT, VIDEO_PLAN_PACE, VIDEO_SPEED } from '~/features/video/video.constants';
+import { FADE_MS, VIDEO_MAP_TEXT, VIDEO_SPEED } from '~/features/video/video.constants';
 import { useVideoStore } from '~/features/video/video.store';
-import type { VideoScene, VideoSize } from '~/features/video/video.types';
+import type { VideoSize } from '~/features/video/video.types';
 import { frameAt } from '~/features/video/video.utils';
 import { NARRATION_GAPS, VOICE_ROUTE } from '~/features/video/voice/voice.constants';
 import { SAMPLE_RATE } from '~/node/recorder/soundtrack.constants';
-
-/** How long the end card shows, ms, with nothing said over it. */
-const END_MS = SCENE_MS.end ?? 0;
 
 /**
  * A sentence said, its samples at the soundtrack's rate: as long as asked, a steady quarter of full scale.
@@ -66,7 +65,7 @@ describe('VideoStore', () => {
   const readyIn = async (size: VideoSize, network: Network, plan: string | null, speed = 2) => {
     setActivePinia(createPinia());
     const store = useVideoStore();
-    store.OPEN({ network: asCity(network), size, viewMode: '3d', speed, outline: OUTLINE, plan });
+    store.OPEN({ network: asCity(network), size, outline: OUTLINE, asked: { plan, view: '3d', speed } });
     const { map } = standInMap();
     store.ATTACH(map);
     store.MAP_READY();
@@ -81,7 +80,15 @@ describe('VideoStore', () => {
    * @param plan - The plan its address names; `null` for none.
    * @returns The store.
    */
-  const readyVideo = async (network = tinyNetwork(), plan: string | null = null) => readyIn({ width: 1920, height: 1080 }, network, plan);
+  const readyVideo = async (network = tinyNetwork(), plan: string | null = null) => readyIn(WIDE, network, plan);
+
+  /**
+   * The video composed, once opened.
+   *
+   * @param store - The video's store.
+   * @returns The composition.
+   */
+  const composedIn = (store: ReturnType<typeof useVideoStore>) => required(store.composition ?? undefined, 'the video composed');
 
   /**
    * The video's film, once opened.
@@ -89,18 +96,31 @@ describe('VideoStore', () => {
    * @param store - The video's store.
    * @returns The film.
    */
-  const filmOf = (store: ReturnType<typeof useVideoStore>) => required(store.film ?? undefined, "the video's film");
+  const filmOf = (store: ReturnType<typeof useVideoStore>) => composedIn(store).film;
 
   /**
-   * When a beat of the video starts, seconds into it: its first of a scene.
+   * A clip of the video, where its film places it: the first of a name after a place.
    *
    * @param store - The video's store.
-   * @param scene - The beat's scene.
-   * @param after - Its first after this place in the script.
+   * @param label - What the clip is called.
+   * @param after - The place it comes after.
+   * @returns The clip.
+   */
+  const clipOf = (store: ReturnType<typeof useVideoStore>, label: string, after = -1) =>
+    required(
+      composedIn(store).clips.find(clip => clip.place > after && clip.label === label),
+      `the clip ${label}`,
+    );
+
+  /**
+   * When a clip of the video starts, seconds into it: the first of a name after a place.
+   *
+   * @param store - The video's store.
+   * @param label - What the clip is called.
+   * @param after - The place it comes after.
    * @returns Seconds into the video.
    */
-  const startOf = (store: ReturnType<typeof useVideoStore>, scene: VideoScene, after = -1) =>
-    filmOf(store).startOf(store.script.findIndex((beat, place) => place > after && beat.scene === scene));
+  const startOf = (store: ReturnType<typeof useVideoStore>, label: string, after = -1) => clipOf(store, label, after).start;
 
   /**
    * Moves the page's clock to a time of the video, started at the page's 0: to the microsecond the video
@@ -126,7 +146,7 @@ describe('VideoStore', () => {
 
   test("is ready once its map is and its outline has come, at its film's start: the network as the video leaves it, close in at its heart, dark, as a video's map looks", async () => {
     const store = await readyVideo();
-    expect(store.scene).toBe('ready');
+    expect([store.clipIndex, store.clip?.label]).toEqual([0, 'Title']);
     expect(store.pageState).toBe('ready');
     expect(store.boundary).toEqual(AROUND_TINY);
     const film = filmOf(store);
@@ -145,19 +165,17 @@ describe('VideoStore', () => {
     const shown = store.mapProps;
     store.MAP_READY();
     store.TICK(5000);
-    expect(store.scene).toBe('ready');
-    expect(store.seconds).toBe(0);
+    expect([store.seconds, store.pageState]).toEqual([0, 'ready']);
     expect(store.mapProps).toEqual(shown);
     expect(store.score.cues.length).toBeGreaterThan(0);
     // Started at 5 s on the page's clock: its time counts from there.
     store.START();
     store.START();
     store.TICK(6000);
-    expect(store.seconds).toBe(1);
-    expect(store.scene).toBe('title');
+    expect([store.seconds, store.pageState, store.clip?.label]).toEqual([1, 'playing', 'Title']);
   });
 
-  test("comes to each beat at its time however its clock got there: a frame at a time, as a recorder moves it, the title's end the history's first", async () => {
+  test("comes to each clip at its time however its clock got there: a frame at a time, as a recorder moves it, the title's end the history's first", async () => {
     const store = await readyVideo();
     // Its clock a sum of frames, as a recording's is, started after some of them.
     let clock = 0;
@@ -169,25 +187,24 @@ describe('VideoStore', () => {
     };
     frames(74);
     store.START();
-    const history = startOf(store, 'history');
+    const history = startOf(store, 'History');
     frames(Math.round(history * 30));
-    expect([store.seconds, store.scene]).toEqual([history, 'history']);
+    expect([store.seconds, store.clip?.label]).toEqual([history, 'History']);
   });
 
-  test("plays its film from its start, each beat at its time: the title, the history, the whole network, its numbers, the end card and the outro, then over, the map shown the film's frame at each", async () => {
+  test("plays its film from its start, each clip at its time: the title, the history, the whole network, its numbers, the end card and the outro, then over, the map shown the film's frame at each", async () => {
     const store = await startedVideo();
-    const film = filmOf(store);
-    const scenes = store.script.map((_, place) => {
-      tickTo(store, film.startOf(place) + film.secondsOf(place) / 2);
+    const { clips, film } = composedIn(store);
+    const played = clips.map(clip => {
+      tickTo(store, clip.start + clip.seconds / 2);
       expect(store.mapProps).toMatchObject(film.propsAt(store.seconds));
-      expect(store.elapsed).toBeCloseTo((film.secondsOf(place) / 2) * 1000);
-      return store.scene;
+      return [store.clipIndex, store.clip?.label];
     });
-    // Ready lasts no time: the title starts with the video.
-    expect(scenes).toEqual(['title', 'title', 'history', 'overview', 'insights', 'end', 'outro', 'done']);
-    expect(store.pageState).toBe('done');
+    expect(played).toEqual(clips.map(clip => [clip.place, clip.label]));
+    expect(clips.map(clip => clip.label)).toEqual(['Title', 'History', 'Whole network', 'Numbers', 'End card', 'Outro']);
+    expect(store.pageState).toBe('playing');
     tickTo(store, film.length + 60);
-    expect(store.scene).toBe('done');
+    expect([store.seconds, store.pageState, store.clip?.label]).toEqual([film.length, 'done', 'Outro']);
     expect(store.planFacts).toBeNull();
   });
 
@@ -195,7 +212,7 @@ describe('VideoStore', () => {
     const store = await startedVideo();
     const film = filmOf(store);
     const step = required(film.steps[1], 'a change');
-    const seen = () => ({ props: store.mapProps, scene: store.scene, elapsed: store.elapsed, caption: store.caption?.index, layers: store.layers });
+    const seen = () => ({ props: store.mapProps, clip: store.clipIndex, caption: store.caption?.index, layers: store.layers });
     for (let frame = 0; frame * 50 < (step.drawStart + 0.3) * 1000; frame++) store.TICK(frame * 50);
     tickTo(store, step.drawStart + 0.3);
     const played = { ...seen(), day: dayOf(store.time?.time ?? 0), cursor: store.time?.cursor };
@@ -209,9 +226,9 @@ describe('VideoStore', () => {
     const store = await startedVideo();
     const film = filmOf(store);
     expect(store.playing).toBe(true);
-    tickTo(store, startOf(store, 'history') + 1);
+    tickTo(store, startOf(store, 'History') + 1);
     store.PAUSE();
-    const seen = () => ({ seconds: store.seconds, props: store.mapProps, scene: store.scene, layers: store.layers });
+    const seen = () => ({ seconds: store.seconds, props: store.mapProps, clip: store.clipIndex, layers: store.layers });
     const held = seen();
     store.TICK(store.now + 5000);
     expect([store.playing, seen()]).toEqual([false, held]);
@@ -221,9 +238,9 @@ describe('VideoStore', () => {
     expect(store.seconds).toBeCloseTo(held.seconds + 0.5, 6);
     // Played to its end, it is over; played again, from its start.
     store.TICK(store.now + film.length * 1000);
-    expect([store.seconds, store.playing, store.scene]).toEqual([film.length, false, 'done']);
+    expect([store.seconds, store.playing, store.pageState]).toEqual([film.length, false, 'done']);
     store.PLAY();
-    expect([store.seconds, store.playing, store.scene]).toEqual([0, true, 'title']);
+    expect([store.seconds, store.playing, store.clip?.label]).toEqual([0, true, 'Title']);
   });
 
   test('stands at any time asked, shown as played to it: still if it stood still, playing on from there if it played, held to the video', async () => {
@@ -233,8 +250,7 @@ describe('VideoStore', () => {
     const moment = Math.ceil((step.drawStart + 0.3) * 1_000_000) / 1_000_000;
     const seen = () => ({
       props: store.mapProps,
-      scene: store.scene,
-      elapsed: store.elapsed,
+      clip: store.clipIndex,
       caption: store.caption?.index,
       layers: store.layers,
       day: dayOf(store.time?.time ?? 0),
@@ -248,32 +264,31 @@ describe('VideoStore', () => {
     store.TICK(store.now + 1000);
     expect(store.seconds).toBe(moment);
     store.PLAY();
-    store.SEEK(startOf(store, 'overview'));
+    store.SEEK(startOf(store, 'Whole network'));
     store.TICK(store.now + 250);
     expect(store.playing).toBe(true);
-    expect(store.seconds).toBeCloseTo(startOf(store, 'overview') + 0.25, 6);
+    expect(store.seconds).toBeCloseTo(startOf(store, 'Whole network') + 0.25, 6);
     store.SEEK(-5);
     expect(store.seconds).toBe(0);
     store.SEEK(film.length + 5);
-    expect([store.seconds, store.playing, store.scene]).toEqual([film.length, false, 'done']);
+    expect([store.seconds, store.playing, store.pageState]).toEqual([film.length, false, 'done']);
   });
 
-  test('stands at the very time asked, however fine: each beat from its first moment, and over at its end, so it plays again from its start', async () => {
-    // At 1.5 times as fast, its beats' times run past the microsecond.
-    const store = await readyIn({ width: 1920, height: 1080 }, tinyNetwork(), null, 1.5);
+  test('stands at the very time asked, however fine: each clip from its first moment, and over at its end, so it plays again from its start', async () => {
+    // At 1.5 times as fast, its clips' times run past the microsecond.
+    const store = await readyIn(WIDE, tinyNetwork(), null, 1.5);
     store.START();
-    const film = filmOf(store);
-    const places = store.script.map((_, place) => place).filter(place => film.secondsOf(place) > 0);
-    expect(places.map(place => film.startOf(place)).some(start => Math.round(start * 1_000_000) / 1_000_000 !== start)).toBe(true);
-    const stood = places.map(place => {
-      store.SEEK(film.startOf(place));
-      return [store.seconds, store.beatIndex];
+    const { clips, film } = composedIn(store);
+    expect(clips.map(clip => clip.start).some(start => Math.round(start * 1_000_000) / 1_000_000 !== start)).toBe(true);
+    const stood = clips.map(clip => {
+      store.SEEK(clip.start);
+      return [store.seconds, store.clipIndex];
     });
-    expect(stood).toEqual(places.map(place => [film.startOf(place), place]));
+    expect(stood).toEqual(clips.map(clip => [clip.start, clip.place]));
     store.SEEK(film.length);
-    expect([store.seconds, store.playing, store.scene]).toEqual([film.length, false, 'done']);
+    expect([store.seconds, store.playing, store.pageState]).toEqual([film.length, false, 'done']);
     store.PLAY();
-    expect([store.seconds, store.playing, store.scene]).toEqual([0, true, 'title']);
+    expect([store.seconds, store.playing, store.clip?.label]).toEqual([0, true, 'Title']);
   });
 
   test("steps a frame at a time on its recording's frames, frame n at n / fps, stood still, held to its first and its last", async () => {
@@ -300,10 +315,10 @@ describe('VideoStore', () => {
     store.SEEK(10);
     store.STEP(5, 30);
     store.TICK(5000);
-    expect([store.playback, store.seconds, store.scene, store.playing]).toEqual([null, 0, 'ready', false]);
+    expect([store.playback, store.seconds, store.pageState, store.playing]).toEqual([null, 0, 'ready', false]);
   });
 
-  test('dates each frame as the film has it: where its play stands on the history, and held where a beat holds it, kept from the frame before while it says the same', async () => {
+  test('dates each frame as the film has it: where its play stands on the history, and held where a clip holds it, kept from the frame before while it says the same', async () => {
     const store = await startedVideo();
     const film = filmOf(store);
     const facts = required(store.facts ?? undefined, 'the network');
@@ -317,7 +332,7 @@ describe('VideoStore', () => {
     // A thousandth of a second on: the same day, the change as far drawn to the hundredth.
     tickTo(store, step.drawStart + 0.201);
     expect(store.time).toBe(shown);
-    tickTo(store, startOf(store, 'overview') + 1);
+    tickTo(store, startOf(store, 'Whole network') + 1);
     expect(store.time).toEqual(clockAt(facts, facts.playheads.end()).time);
   });
 
@@ -341,18 +356,19 @@ describe('VideoStore', () => {
 
   test('plays a Short in a tall frame: its history alone, as fast as fits it in, the whole network held flat, its camera free, then its end card', async () => {
     const network = tinyNetwork();
-    const store = await readyIn({ width: 1080, height: 1920 }, network, keysOf(network.plans ?? {})[0] ?? null);
+    const store = await readyIn(TALL, network, keysOf(network.plans ?? {})[0] ?? null);
     expect(store.cut).toBe('short');
-    expect(store.planFacts).toBeNull();
+    expect([store.project?.plan, store.planFacts]).toEqual([null, null]);
     store.START();
-    const film = filmOf(store);
-    const history = store.script.findIndex(beat => beat.scene === 'history');
-    tickTo(store, film.startOf(history) + 1);
-    expect(store.scene).toBe('history');
+    const { clips, film } = composedIn(store);
+    expect(clips.map(clip => clip.label)).toEqual(['Title', 'History', 'End card']);
+    const history = clipOf(store, 'History');
+    tickTo(store, history.start + 1);
+    expect(store.clip?.label).toBe('History');
     expect(store.mapProps).toMatchObject({ viewMode: '2d', camera: 'free' });
-    expect(film.secondsOf(history)).toBeCloseTo(SHORT_HISTORY_SECONDS);
-    tickTo(store, startOf(store, 'end') + 1);
-    expect(store.scene).toBe('end');
+    expect(history.seconds).toBeCloseTo(SHORT_HISTORY_SECONDS);
+    tickTo(store, startOf(store, 'End card') + 1);
+    expect(store.clip?.label).toBe('End card');
     tickTo(store, film.length);
     expect(store.pageState).toBe('done');
   });
@@ -373,25 +389,25 @@ describe('VideoStore', () => {
     );
     expect(store.score.cues).toContainEqual({ atMs: first.drawStart * 1000, tone: toneOf('opens', 0, red), loudness: LOUDNESS[SOUND_VOICES.opens.role] });
     const cues = store.score.cues;
-    store.OPEN({ network: asCity(tinyNetwork()), size: { width: 1920, height: 1080 }, viewMode: '2d', speed: 2, outline: OUTLINE, plan: null });
+    store.OPEN({ network: asCity(tinyNetwork()), size: WIDE, outline: OUTLINE, asked: { plan: null, view: '2d', speed: 2 } });
     expect(store.score.cues).not.toBe(cues);
-    expect(store.film).not.toBe(film);
+    expect(store.composition?.film).not.toBe(film);
   });
 
   test('plays the history, the whole network, its numbers, the end card over them, and the outro, at the speed asked, playing no plan unless asked', async () => {
     const store = await startedVideo();
-    tickTo(store, startOf(store, 'history') + 1);
-    expect(store.scene).toBe('history');
+    tickTo(store, startOf(store, 'History') + 1);
+    expect(store.clip?.label).toBe('History');
     expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '3d', speed: 2, overlay: null });
-    tickTo(store, startOf(store, 'overview') + 1);
+    tickTo(store, startOf(store, 'Whole network') + 1);
     // At the history's end, all of it played, flat.
     expect(store.time).toMatchObject(required(store.facts ?? undefined, 'the network').playheads.end());
     expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '2d', overlay: null });
-    tickTo(store, startOf(store, 'insights') + 1);
+    tickTo(store, startOf(store, 'Numbers') + 1);
     expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '2d', overlay: { kind: 'coverage' } });
-    tickTo(store, startOf(store, 'end') + 1);
+    tickTo(store, startOf(store, 'End card') + 1);
     expect(store.insights?.stats).toEqual(store.facts?.today().stats());
-    tickTo(store, startOf(store, 'outro') + 1);
+    tickTo(store, startOf(store, 'Outro') + 1);
     // The outro: the whole network alone, flat, the panels and their coverage gone.
     expect(store.pageState).toBe('playing');
     expect(store.insights).toBeNull();
@@ -411,25 +427,27 @@ describe('VideoStore', () => {
     expect(laid?.plan).toBe(named);
     // It opens on it built.
     expect(store.mapProps).toMatchObject({ facts: laid, time: laid?.playheads.end() });
-    tickTo(store, startOf(store, 'history') + 1);
+    tickTo(store, startOf(store, 'History') + 1);
     expect(store.mapProps).toMatchObject({ facts: store.facts, speed: 2 });
     expect(store.plan).toBeNull();
-    tickTo(store, startOf(store, 'plan') + 0.5);
-    expect(store.scene).toBe('plan');
+    tickTo(store, startOf(store, 'Plan') + 0.5);
+    expect(store.clip?.label).toBe('Plan');
     // Named in the city's own language first, as the video names everything, English under it.
     expect(store.plan).toMatchObject({ id: named, name: 'Продовження', otherNames: ['Extension'] });
     expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '3d', overlay: null, boldPlans: true, speed: 2 * VIDEO_PLAN_PACE });
-    // Its finale: the network with it built, flat, today's coverage and what the plan gains drawn; its end card from its scene on.
-    const finale = store.script.findIndex(beat => beat.scene === 'plan');
-    tickTo(store, startOf(store, 'overview', finale) + 1);
+    // Its finale: the network with it built, flat, today's coverage and what the plan gains drawn; its end card from its clip on.
+    tickTo(store, startOf(store, 'Whole network', clipOf(store, 'Plan').place) + 1);
     expect(store.time).toMatchObject(required(laid ?? undefined, 'the plan laid').playheads.end());
     expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '2d', overlay: { kind: 'coverage', gain: true } });
     expect(store.planGain).toBeNull();
-    tickTo(store, startOf(store, 'end') + 1);
+    tickTo(store, startOf(store, 'End card') + 1);
     expect(store.planGain?.map(gain => gain.label)).toContain('Stations');
     // The plan's card stays as the outro comes, to fade there, rather than the city's taking its place.
-    tickTo(store, startOf(store, 'outro') + 1);
+    const outro = startOf(store, 'Outro');
+    tickTo(store, outro + FADE_MS / 2000);
     expect(store.planGain).not.toBeNull();
+    tickTo(store, outro + FADE_MS / 1000);
+    expect(store.planGain).toBeNull();
     expect(store.planFacts).toBe(laid);
   });
 
@@ -439,24 +457,17 @@ describe('VideoStore', () => {
     setActivePinia(createPinia());
     const store = useVideoStore();
     // No outline, so no coverage to paint on a canvas this test has not got.
-    store.OPEN({
-      network: asCity(network),
-      size: { width: 1920, height: 1080 },
-      viewMode: '2d',
-      speed: VIDEO_SPEED,
-      outline: 'http://127.0.0.1:9/outline.json',
-      plan: named,
-    });
+    store.OPEN({ network: asCity(network), size: WIDE, outline: 'http://127.0.0.1:9/outline.json', asked: { plan: named, view: '2d', speed: VIDEO_SPEED } });
     const { map, frame, ready } = mapOnStandIn(required(store.mapProps ?? undefined, 'the props'), {});
     store.ATTACH(map);
     ready();
     store.MAP_READY();
     await expect.poll(() => store.outlineSettled).toBe(true);
     store.START();
-    tickTo(store, startOf(store, 'plan') + 0.5);
+    tickTo(store, startOf(store, 'Plan') + 0.5);
     map.update(required(store.mapProps ?? undefined, 'the props'));
     frame();
-    expect(store.mapProps).toMatchObject({ facts: store.planFacts, film: { film: store.film, seconds: store.seconds } });
+    expect(store.mapProps).toMatchObject({ facts: store.planFacts, film: { film: filmOf(store), seconds: store.seconds } });
     expect(map.drawn).toBe(true);
   });
 
@@ -474,7 +485,7 @@ describe('VideoStore', () => {
         }),
     });
     const store = useVideoStore();
-    store.OPEN({ network: asCity(network), size: { width: 1920, height: 1080 }, viewMode: '3d', speed: 2, outline: OUTLINE, plan: named });
+    store.OPEN({ network: asCity(network), size: WIDE, outline: OUTLINE, asked: { plan: named, view: '3d', speed: 2 } });
     store.ATTACH(standInMap().map);
     store.MAP_READY();
     await expect.poll(() => store.outlineSettled).toBe(true);
@@ -489,14 +500,15 @@ describe('VideoStore', () => {
       { route: VOICE_ROUTE, request: { method: 'POST', body: { sentence: 'It reaches E.' } } },
     ]);
     // Each kept as said, to be heard, and as long as its samples last.
-    expect(store.clips.get('It reaches E.')).toEqual(clipLasting(3));
+    expect(store.voiceClips.get('It reaches E.')).toEqual(clipLasting(3));
     expect(store.spoken).toEqual({ '[Red](/ɹˈɛd/) runs on.': 4, 'It reaches E.': 3 });
     const film = filmOf(store);
-    const planAt = startOf(store, 'plan') * 1000;
+    const plan = clipOf(store, 'Plan');
+    const planAt = plan.start * 1000;
     const { lead } = NARRATION_GAPS;
     expect(store.score.cues.filter(cue => 'says' in cue)).toEqual([
       { atMs: planAt + lead * 1000, says: '[Red](/ɹˈɛd/) runs on.', loudness: LOUDNESS.voice },
-      { atMs: planAt + required(store.narration.said[1], 'the second sentence').atSeconds * 1000, says: 'It reaches E.', loudness: LOUDNESS.voice },
+      { atMs: planAt + required(plan.said.said[1], 'the second sentence').atSeconds * 1000, says: 'It reaches E.', loudness: LOUDNESS.voice },
     ]);
     // The music held lower from the plan's start, under every sentence alike.
     expect(store.score.cues.filter(cue => 'music' in cue)).toEqual([
@@ -504,9 +516,8 @@ describe('VideoStore', () => {
       { atMs: planAt, music: MUSIC_LEVELS.plan },
     ]);
     // So short a plan, played at its own pace, would be over before the words are: the whole of it is slowed until they fit.
-    const plan = store.script.findIndex(beat => beat.scene === 'plan');
-    expect(film.secondsOf(plan)).toBeCloseTo(store.narration.seconds, 1);
-    expect(film.propsAt(film.startOf(plan) + 0.1).speed).toBeLessThan(2 * VIDEO_PLAN_PACE);
+    expect(plan.seconds).toBeCloseTo(plan.said.seconds, 1);
+    expect(film.propsAt(plan.start + 0.1).speed).toBeLessThan(2 * VIDEO_PLAN_PACE);
     vi.unstubAllGlobals();
   });
 
@@ -523,17 +534,18 @@ describe('VideoStore', () => {
     ]);
     const asked = serveRoutes({ [VOICE_ROUTE]: request => saidLasting(lengths.get(sentenceIn(request)) ?? 0) });
     const store = useVideoStore();
-    store.OPEN({ network: asCity(network), size: { width: 1920, height: 1080 }, viewMode: '2d', speed: VIDEO_SPEED, outline: OUTLINE, plan: named });
+    store.OPEN({ network: asCity(network), size: WIDE, outline: OUTLINE, asked: { plan: named, view: '2d', speed: VIDEO_SPEED } });
     store.ATTACH(standInMap().map);
     store.MAP_READY();
     await expect.poll(() => store.pageState).toBe('ready');
     expect(asked.map(({ request }) => sentenceIn(request))).toEqual(['Red runs on.', 'Red gains a station.', 'It reaches more of the city.']);
     store.START();
-    const endAt = startOf(store, 'end') * 1000;
+    const end = clipOf(store, 'End card');
+    const endAt = end.start * 1000;
     const { lead, breath } = NARRATION_GAPS;
     expect(store.score.cues.filter(cue => 'says' in cue).slice(1)).toEqual([
       { atMs: endAt + lead * 1000, says: 'Red gains a station.', loudness: LOUDNESS.voice },
-      { atMs: endAt + required(store.closing.said[1], 'the second sentence').atSeconds * 1000, says: 'It reaches more of the city.', loudness: LOUDNESS.voice },
+      { atMs: endAt + required(end.said.said[1], 'the second sentence').atSeconds * 1000, says: 'It reaches more of the city.', loudness: LOUDNESS.voice },
     ]);
     const saidMs = (lead + 6 + breath + 7) * 1000;
     expect(saidMs + END_HOLD_MS).toBeGreaterThan(END_MS);
@@ -548,9 +560,9 @@ describe('VideoStore', () => {
     tickTo(store, (endAt + saidMs) / 1000);
     expect(store.planFigures.map(({ count }) => count.now)).toEqual(store.planFigures.map(({ gain }) => gain.to));
     tickTo(store, (endAt + saidMs + END_HOLD_MS - 1) / 1000);
-    expect(store.scene).toBe('end');
+    expect(store.clip?.label).toBe('End card');
     tickTo(store, (endAt + saidMs + END_HOLD_MS) / 1000);
-    expect(store.scene).toBe('outro');
+    expect(store.clip?.label).toBe('Outro');
     vi.unstubAllGlobals();
   });
 
@@ -558,7 +570,7 @@ describe('VideoStore', () => {
     const store = await readyVideo();
     expect(store.muted).toBe(false);
     store.MUTE();
-    store.OPEN({ network: asCity(tinyNetwork()), size: { width: 1920, height: 1080 }, viewMode: '2d', speed: VIDEO_SPEED, outline: OUTLINE, plan: null });
+    store.OPEN({ network: asCity(tinyNetwork()), size: WIDE, outline: OUTLINE, asked: { plan: null, view: '2d', speed: VIDEO_SPEED } });
     expect(store.muted).toBe(true);
     store.UNMUTE();
     expect(store.muted).toBe(false);
@@ -575,25 +587,25 @@ describe('VideoStore', () => {
     vi.unstubAllGlobals();
   });
 
-  test('lays the plan on the network once, for the beats that show it, and takes it off with the network', async () => {
+  test('lays the plan on the network once, for the clips that show it, and takes it off with the network', async () => {
     const network = tinyNetwork();
     const store = await startedVideo(network, keysOf(network.plans ?? {})[0] ?? null);
     const laid = store.planFacts;
-    const shownIn = (scene: VideoScene) => {
-      tickTo(store, startOf(store, scene) + 0.5);
+    const shownIn = (label: string) => {
+      tickTo(store, startOf(store, label) + 0.5);
       return store.mapProps?.facts;
     };
-    expect([shownIn('title'), shownIn('history'), shownIn('insights'), shownIn('plan'), shownIn('end')]).toEqual([laid, store.facts, store.facts, laid, laid]);
+    expect(['Title', 'History', 'Numbers', 'Plan', 'End card', 'Outro'].map(shownIn)).toEqual([laid, store.facts, store.facts, laid, laid, laid]);
     expect(store.planFacts).toBe(laid);
     store.RESET();
     expect(store.planFacts).toBeNull();
-    expect(store.film).toBeNull();
+    expect(store.composition).toBeNull();
     expect(store.mapProps).toBeNull();
   });
 
   test("gives the panels' charts the same numbers every frame, so none is drawn again", async () => {
     const store = await startedVideo();
-    const insightsAt = startOf(store, 'insights');
+    const insightsAt = startOf(store, 'Numbers');
     tickTo(store, insightsAt);
     const series = store.insights?.stationYears;
     expect(series?.length).toBeGreaterThan(0);
@@ -601,25 +613,26 @@ describe('VideoStore', () => {
     expect(store.insights?.stationYears).toBe(series);
   });
 
-  test("counts the end card's numbers from its scene's start, and rests on them after", async () => {
+  test("counts the end card's numbers from its clip's start, and rests on them once it has gone", async () => {
     const store = await startedVideo();
     expect(store.endCounted).toBe(Infinity);
-    tickTo(store, startOf(store, 'end') + 0.5);
+    tickTo(store, startOf(store, 'End card') + 0.5);
     expect(store.endCounted).toBeCloseTo(500);
-    tickTo(store, startOf(store, 'outro'));
+    tickTo(store, startOf(store, 'Outro') + FADE_MS / 1000);
     expect(store.endCounted).toBe(Infinity);
   });
 
   test('takes a plan the network does not have for none named', async () => {
     const store = await readyVideo(tinyNetwork(), 'nowhere');
-    expect(store.script.filter(beat => beat.plan)).toEqual([]);
+    expect(store.project?.plan).toBeNull();
+    expect(store.clips.filter(clip => clip.network === 'planned')).toEqual([]);
   });
 
   test('has numbers only while the panels show', async () => {
     const store = await startedVideo();
-    tickTo(store, startOf(store, 'overview') + 1);
+    tickTo(store, startOf(store, 'Whole network') + 1);
     expect(store.insights).toBeNull();
-    tickTo(store, startOf(store, 'insights') + 1);
+    tickTo(store, startOf(store, 'Numbers') + 1);
     expect(store.insights?.stats).toEqual(store.facts?.today().stats());
   });
 });

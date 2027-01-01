@@ -99,6 +99,7 @@
   import { computed, ref, useTemplateRef, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import VideoView from '~/features/video/components/VideoView.vue';
+  import { SHORT_HISTORY_SECONDS } from '~/features/video/composition/composition.constants';
   import VideoRecordStatus from '~/features/video/record/components/VideoRecordStatus.vue';
   import VideoSetting from '~/features/video/record/components/VideoSetting.vue';
   import { useRecorderPolling } from '~/features/video/record/record.composable';
@@ -106,7 +107,7 @@
   import { useRecordStore } from '~/features/video/record/record.store';
   import { videoNameOf } from '~/features/video/record/record.utils';
   import VideoTimeline from '~/features/video/timeline/components/VideoTimeline.vue';
-  import { SHORT_HISTORY_SECONDS, VIDEO_SPEED, VIDEO_SPEEDS } from '~/features/video/video.constants';
+  import { VIDEO_SPEED, VIDEO_SPEEDS } from '~/features/video/video.constants';
   import type { VideoAsked } from '~/features/video/video.types';
   import { videoAddressOf, videoAskedOf, videoCutOf, videoPlanOf, videoQueryOf, videoSetupAddressOf } from '~/features/video/video.utils';
   import { isVideoName } from '~/node/jobs/jobs.utils';
@@ -140,7 +141,7 @@
   /** What each setting does, on the mark beside its name. */
   const TIPS = {
     plan: 'Played after the history reaches today, the video then ending on the network with it built. A city never built plays its first plan as its history. A Short plays none.',
-    view: 'While it plays: 3D tilts the camera over the buildings; flat looks straight down. The scenes between, the whole network and its numbers, are flat either way.',
+    view: 'While it plays: 3D tilts the camera over the buildings; flat looks straight down. What comes between, the whole network and its numbers, is flat either way.',
     speed: `How fast the history plays: ${VIDEO_SPEED}× is the video's own, each change given time to be read. Faster makes a shorter video. A Short plays it as fast as fits it in ${SHORT_HISTORY_SECONDS} seconds.`,
     size: "The video's size. 4K lays the page out as 1080p and draws it twice as sharp, as a Retina screen; the others draw it a pixel to a pixel, which records faster. Custom takes any size. A tall size records the city's Short: its history in under a minute, the whole network in view.",
     custom: "The video's size, drawn a pixel to a pixel: even, as it is encoded, an odd one taken down to the next.",

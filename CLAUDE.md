@@ -41,7 +41,7 @@ studio by its import; the icons its components name, for each app's bundle, `cor
 explorer; its list of cities, core's, made as the site is built (`citiesPlugin`, in its Nuxt config); each city's overview, `/<city>/overview/`, its network on one page to read, prerendered
 from its facts by the build's own server, `apps/site/server/api/overviews/`, as the site is static files)
 and `apps/studio` (the studio, Vue and Vite, never built nor published: `pnpm studio`, port 5181; a city's video,
-a function of its time, its film made of its script, `videoFilmOf`; `/<city>/preview`, what is recorded, in 3D or flat with `?view=2d`, at another speed with `?speed=`, its Short in a
+a function of its time, its project's clips composed on a film of the map's, `compositionOf`; `/<city>/preview`, what is recorded, in 3D or flat with `?view=2d`, at another speed with `?speed=`, its Short in a
 tall frame (`--size 1080x1920`); `pnpm video:record <city> --query "plan=<id>"` records a plan of the city's as its
 ending; or open `/<city>/`, its setup page, its city picked in the header, which shows the video itself, laid out at
 the size it records at and scaled to fit, played, paused, stood at any time or a frame at a time on its timeline,

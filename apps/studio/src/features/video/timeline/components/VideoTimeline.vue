@@ -1,6 +1,6 @@
 <template>
   <!-- The video's time, under its preview: played or stood still, stepped a frame of its recording at a time,
-       its scenes along it, each as long as it plays, and where it stands, set anywhere along it. Nothing
+       its clips along it, each as long as it plays, and where it stands, set anywhere along it. Nothing
        until it starts. Its sound heard, or muted. -->
   <section class="flex flex-col gap-2" aria-label="Timeline">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -30,10 +30,10 @@
     <!-- Along the bar, each where it plays, as long as it lasts; one picked stands the video at its start. A short
          one's name, cut to its width, is whole in its tip. -->
     <div class="relative h-6">
-      <UTooltip v-for="span in spans" :key="span.place" :text="`${SCENE_LABELS[span.scene]} · ${timecodeOf(span.start)}`" :content="{ side: 'top' }" :disabled>
+      <UTooltip v-for="span in spans" :key="span.place" :text="`${span.label} · ${timecodeOf(span.start)}`" :content="{ side: 'top' }" :disabled>
         <UButton
-          :label="SCENE_LABELS[span.scene]"
-          :color="span.place === store.beatIndex ? 'primary' : 'neutral'"
+          :label="span.label"
+          :color="span.place === store.clipIndex ? 'primary' : 'neutral'"
           variant="soft"
           size="xs"
           class="absolute inset-y-0 min-w-0 justify-center px-1"
@@ -59,7 +59,6 @@
   import USlider from '@nuxt/ui/components/Slider.vue';
   import UTooltip from '@nuxt/ui/components/Tooltip.vue';
   import { computed } from 'vue';
-  import { SCENE_LABELS } from '~/features/video/timeline/timeline.constants';
   import { timecodeOf, timelineSpansOf } from '~/features/video/timeline/timeline.utils';
   import { useVideoStore } from '~/features/video/video.store';
   import { frameAt } from '~/features/video/video.utils';
@@ -72,7 +71,7 @@
   const store = useVideoStore();
   /** Until the video starts, there is nothing to play or stand anywhere. */
   const disabled = computed(() => store.playback === null);
-  const spans = computed(() => (store.film ? timelineSpansOf(store.film, store.script) : []));
+  const spans = computed(() => (store.composition ? timelineSpansOf(store.composition) : []));
   /**
    * Stands the video where the bar is set.
    *

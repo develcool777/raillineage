@@ -17,10 +17,8 @@ import {
   sharesOf,
   videoInsightsOf,
 } from '~/features/video/insights/insights.utils';
-import { FADE_MS, SCENE_MS } from '~/features/video/video.constants';
+import { FADE_MS } from '~/features/video/video.constants';
 import { narrationOf, spokenSpanOf } from '~/features/video/voice/voice.utils';
-
-const END_MS = SCENE_MS.end ?? 0;
 
 describe('InsightsUtils', () => {
   describe('videoInsightsOf', () => {
@@ -132,36 +130,33 @@ describe('InsightsUtils', () => {
   });
 
   describe('insightsMotionOf', () => {
+    // The panels over two clips, from 10 s to 28 s: the numbers', and the end card's over them.
+    const run = { from: 10, to: 28, inMs: FADE_MS, outMs: FADE_MS, clip: 3 };
     const last = INSIGHTS_START_MS + 3 * INSIGHTS_STAGGER_MS + FADE_MS / 2 + INSIGHTS_DRAW_MS;
 
-    test('shows nothing at the very start of its scene', () => {
-      expect(insightsMotionOf('insights', INSIGHTS_START_MS, null).growth).toMatchObject({ shown: 0, drawn: 0 });
+    test('shows nothing as the panels come, their first coming in a moment after', () => {
+      expect(insightsMotionOf(run, run.from).growth).toMatchObject({ shown: 0, drawn: 0 });
     });
 
     test('brings the panels in one after another', () => {
-      const { growth, lines } = insightsMotionOf('insights', INSIGHTS_START_MS + INSIGHTS_STAGGER_MS / 2, null);
+      const { growth, lines } = insightsMotionOf(run, run.from + (INSIGHTS_START_MS + INSIGHTS_STAGGER_MS / 2) / 1000);
       expect(growth.shown).toBeGreaterThan(0);
       expect(lines.shown).toBe(0);
     });
 
-    test('counts its numbers along with its chart, resting on them through a scene after it', () => {
-      expect(insightsMotionOf('insights', INSIGHTS_START_MS + FADE_MS / 2, null).growth.counted).toBe(0);
-      expect(insightsMotionOf('end', 0, null).growth.counted).toBe(Infinity);
+    test('counts its numbers along with its chart, from the panels coming, and rests on them while they are not shown', () => {
+      expect(insightsMotionOf(run, run.from + (INSIGHTS_START_MS + FADE_MS / 2) / 1000).growth.counted).toBeCloseTo(0);
+      expect(insightsMotionOf(null, 40).growth.counted).toBe(Infinity);
     });
 
-    test('has each panel whole once its time is up, and on through an end card over them', () => {
-      expect(insightsMotionOf('insights', last, null).coverage).toMatchObject({ shown: 1, drawn: 1 });
-      expect(insightsMotionOf('end', 0, END_MS).coverage).toMatchObject({ shown: 1, drawn: 1 });
+    test('has each panel whole once its time is up, and on through the clips that keep them', () => {
+      expect(insightsMotionOf(run, run.from + last / 1000).coverage).toMatchObject({ shown: 1, drawn: 1 });
+      expect(insightsMotionOf(run, 20).coverage).toMatchObject({ shown: 1, drawn: 1 });
     });
 
-    test('takes them out as their scene ends, if the next has none', () => {
-      const scene = SCENE_MS.insights ?? 0;
-      expect(insightsMotionOf('insights', scene - FADE_MS / 2, scene).growth.shown).toBe(0.5);
-      expect(insightsMotionOf('insights', scene, scene).coverage.shown).toBe(0);
-      expect(insightsMotionOf('insights', scene, null).coverage.shown).toBe(1);
-      // An end card over them: they go as it ends, for the outro, which has none.
-      expect(insightsMotionOf('end', END_MS - FADE_MS / 2, END_MS).lines.shown).toBe(0.5);
-      expect(insightsMotionOf('end', END_MS, END_MS).lines.shown).toBe(0);
+    test('takes them out all together as the last clip that keeps them ends', () => {
+      expect(insightsMotionOf(run, run.to - FADE_MS / 2000).growth.shown).toBeCloseTo(0.5);
+      expect(insightsMotionOf(run, run.to).coverage.shown).toBe(0);
     });
   });
 

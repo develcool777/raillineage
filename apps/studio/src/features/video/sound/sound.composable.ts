@@ -20,7 +20,7 @@ export const useVideoSound = (): void => {
 
   /** What the video plays, as it now plays, to its player. */
   const follow = () => {
-    player?.follow({ cues: store.score.cues, clips: store.clips, seconds: store.length, playback: store.playback, muted: store.muted }, performance.now());
+    player?.follow({ cues: store.score.cues, clips: store.voiceClips, seconds: store.length, playback: store.playback, muted: store.muted }, performance.now());
   };
 
   onMounted(() => {
@@ -30,7 +30,7 @@ export const useVideoSound = (): void => {
     audio.addEventListener('statechange', follow);
     follow();
   });
-  watch([() => store.score, () => store.clips, () => store.length, () => store.playback, () => store.muted], follow);
+  watch([() => store.score, () => store.voiceClips, () => store.length, () => store.playback, () => store.muted], follow);
   // Each frame, what is due of it put on the audio's clock.
   watch(
     () => store.now,

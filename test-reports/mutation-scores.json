@@ -73,6 +73,30 @@
       "survived": 38,
       "noCoverage": 15,
       "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 94.3,
+      "killed": 889,
+      "survived": 39,
+      "noCoverage": 15,
+      "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 95.3,
+      "killed": 892,
+      "survived": 29,
+      "noCoverage": 15,
+      "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 95.4,
+      "killed": 893,
+      "survived": 28,
+      "noCoverage": 15,
+      "fresh": true
     }
   ],
   "apps/studio/src/node/jobs": [

@@ -12,7 +12,7 @@ export const INSIGHTS_CLEAR_CQW = INSIGHTS_COLUMN_CQW + 3;
 /** The place each panel comes in at: an edge's first, the other's, then their second. */
 export const INSIGHTS_PLACES: Record<InsightsPanel, number> = { growth: 0, lines: 1, decades: 2, coverage: 3 };
 
-/** How long into the scene the first panel starts in, ms: as the camera lies flat and draws back. */
+/** How long after the panels come the first starts in, ms: as the camera lies flat and draws back. */
 export const INSIGHTS_START_MS = 900;
 
 /** How long after a panel the next starts in, ms. */

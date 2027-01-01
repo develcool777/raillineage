@@ -1,5 +1,5 @@
 <template>
-  <!-- A video's frame: the map edge to edge, and over it the scene shown, each piece as much as `layers` says.
+  <!-- A video's frame: the map edge to edge, and over it the pieces its clips lay over it, each as much as `layers` says.
        It fills what holds it, its page, or a box at the size it records at, and lays out in its own size
        (`cqw`, `cqmin`), so it is the same wherever it is shown. -->
   <div class="@container-size relative size-full overflow-hidden bg-[#0b0d10] text-white">
@@ -31,7 +31,7 @@
       :planName="store.plan?.name ?? 'Plan'"
       :size="store.cut === 'short' ? 'short' : 'video'" />
     <VideoHistoryPanels v-if="store.insights" :insights="store.insights" :motion="store.insightsMotion" />
-    <VideoPlanEnd v-if="store.plan && store.planGain" :plan="store.plan" :figures="store.planFigures" :address :shown="store.layers.end" />
+    <VideoPlanEnd v-if="store.plan && store.planGain" :plan="store.plan" :figures="store.planFigures" :address :shown="store.layers.planEnd" />
     <VideoEnd
       v-else
       :name="cityName"
@@ -85,14 +85,7 @@
     {
       // The store opens on the network at the frame's size, which the camera keeps its room in.
       open: size =>
-        store.OPEN({
-          network: props.network,
-          viewMode: props.asked.view,
-          speed: props.asked.speed,
-          outline: `${import.meta.env.BASE_URL}${servedAddressOf(props.city, 'boundary')}`,
-          plan: props.asked.plan,
-          size,
-        }),
+        store.OPEN({ network: props.network, size, outline: `${import.meta.env.BASE_URL}${servedAddressOf(props.city, 'boundary')}`, asked: props.asked }),
       // The film's frame at the video's time (`Film.propsAt`), with its outline once it comes: all the map draws.
       props: () => store.mapProps,
       on: { status: () => store.MAP_READY() },

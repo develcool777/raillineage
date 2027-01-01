@@ -702,6 +702,42 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     soundtrack's 16 bits are rounded no further, as ffmpeg's own up-mix did, the same file to the bit; the music, a
     file only a recording is given, is the MP4's alone. **Done.**
 26. The composition: tracks and clips from a video's project; the scene names' branches go.
+    A video is made of its project (`VideoProject`, `videoProjectOf`: its cut, the plan its address names, played
+    after its history but in a Short, how it is seen and how fast, and what it says over the plan and its end card,
+    each name the city gives the sounds of marked), where its store kept them apart and a script of beats named
+    what came when (`VideoBeat`: a scene, a plan, a framing, a pace; `videoScriptOf`), some thirty places branching
+    on a scene's or a framing's name for what it showed, sounded, said and framed. The project gives its clips, in
+    order (`videoClipsOf`: the title, the history, the whole network, its numbers, the end card and the outro; with
+    a plan, the plan, its finale and its end card in the end card's place; a Short its title, its history and its
+    end card), each owning all it is (`VideoClip`): whether it shows the network as built or with the plan laid on
+    it; its shots on the map's track, each framed by an object (`VideoFraming`, of `FRAMINGS`: seen as asked or
+    flat, the camera going to each change or still, the room kept clear at the frame's edges as shares of it, what
+    the map draws over the network, and how the camera comes to it as a shot that holds the network starts, a shot
+    framed as the one before going on as it was), each a hold of the network, for some time or until a while after
+    its clip's words (`ClipHold`), or a play of it at its pace, fitted in some seconds or to its clip's words,
+    captioned or not (`ClipPlay`); the pieces it lays over the map, carried from clip to clip (the minimap, the date
+    card and its totals, the panels, the end cards, the map dimmed: each coming in with the first clip of a row
+    that shows it and going as the next that does not comes, or with its last, `PIECE_MOTIONS`, one carried to the
+    last clip staying when the video is over) or its own for a while (the title, the plan's name); its sounds, from
+    its start or after its words; the music's level from its start; and its sentences, said from its start. The
+    composition (`compositionOf`) places the clips end to end on the film (`videoFilmOf`: each clip's shots in
+    turn, each fitted as it asks, `fittedOf`: a Short's history as fast as fits it, a play its clip's words are
+    said over slowed until it lasts as long as they take from where it starts in its clip, `FIT`, where the
+    plan's narration was fitted by name, and a hold its words wait for held until a while after them, the end
+    card's, where `sceneMsOf` held the end by name), runs each piece over the clips that show it (`runsOf`, a
+    `PieceRun` each: from when to when, and its fades; `shownIn`, `countedIn`), lists the changes of the plays
+    that caption theirs (`captioned`), and scores it (`scoreOf`, given the clips where the film places them: each
+    clip's sounds, music and words from its start, and each play's changes from the film). The store shows the
+    composition at its time: the clip it is in (`clipIndexAt`), each piece as its runs have it (`videoLayersOf`),
+    the panels while theirs runs, the plan's card while its own does (`layers.planEnd`, where it showed by the
+    network's card's `end`), each count from its piece's start; the timeline lays the clips out by their labels
+    (`VideoClip.label`, where `SCENE_LABELS` named the scenes), the one the video stands in lit, the title's from
+    the start and the outro's once it is over. `VideoScene`, `VideoBeat`, `videoScriptOf`, `sceneMsOf`, each
+    piece's rules by scene, `sceneMusicOf`, `sceneSoundsOf`, `narratedPaceOf` and the `ready` and `done` beats go:
+    a video opens on its title's first shot and ends on its outro's last frame. Warsaw's three videos, its 2070
+    concept's, its history's and its Short, are the same before and after: their films, changes and scores, what the
+    view shows at every tenth of a second, and their frames pixel for pixel, as near as two runs of the same code
+    come. **Done.**
 27. The videos' projects: narration, closing and pronunciations leave the networks for `data/videos/<city>/`, with the
     thumbnail's words and the YouTube title, description and chapters.
 28. Every picture of the map from the studio: the thumbnails, the landing pictures and the social cards, each a frame

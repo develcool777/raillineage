@@ -1,33 +1,29 @@
-import { NetworkFacts } from '@raillineage/engine/facts.service';
-import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { asCity } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { videoFilmOf } from '~/features/video/film.utils';
+import { composedOf, PLAN, projectOf } from '@test/support/composition.utils';
+import { TITLE_MS } from '~/features/video/composition/composition.constants';
 import { timecodeOf, timelineSpansOf } from '~/features/video/timeline/timeline.utils';
-import { SCENE_MS } from '~/features/video/video.constants';
-import { videoScriptOf } from '~/features/video/video.utils';
-import { narrationOf } from '~/features/video/voice/voice.utils';
 
 describe('TimelineUtils', () => {
   describe('timelineSpansOf', () => {
-    test('lays out each beat that lasts, in order, where its film plays it, end to end along the timeline from its start to its end: ready and over at no time', () => {
-      const script = videoScriptOf(null, 'full');
-      const silent = narrationOf([], {});
-      const built = NetworkFacts.create(asCity(tinyNetwork()));
-      const film = videoFilmOf(
-        script,
-        { built, planned: null },
-        { viewMode: '3d', size: { width: 1920, height: 1080 }, speed: 2 },
-        { narration: silent, closing: silent },
-      );
-      const spans = timelineSpansOf(film, script);
-      expect(spans.map(span => span.scene)).toEqual(['title', 'history', 'overview', 'insights', 'end', 'outro']);
-      expect(spans.map(span => span.place)).toEqual([1, 2, 3, 4, 5, 6]);
-      expect(spans[0]).toMatchObject({ start: 0, from: 0, share: (SCENE_MS.title ?? 0) / 1000 / film.length });
+    test('lays out each clip, in order, by its name, where its film plays it, end to end along the timeline from its start to its end', () => {
+      const composition = composedOf(projectOf('full'));
+      const spans = timelineSpansOf(composition);
+      expect(spans.map(span => span.label)).toEqual(['Title', 'History', 'Whole network', 'Numbers', 'End card', 'Outro']);
+      expect(spans.map(span => span.place)).toEqual([0, 1, 2, 3, 4, 5]);
+      expect(spans[0]).toMatchObject({ start: 0, from: 0, share: TITLE_MS / 1000 / composition.length });
       const ends = spans.map(span => (span.from + span.share).toFixed(12));
       expect(spans.slice(1).map(span => span.from.toFixed(12))).toEqual(ends.slice(0, -1));
       expect(ends.at(-1)).toBe((1).toFixed(12));
-      expect(spans.map(span => (span.start / film.length).toFixed(12))).toEqual(spans.map(span => span.from.toFixed(12)));
+      expect(spans.map(span => (span.start / composition.length).toFixed(12))).toEqual(spans.map(span => span.from.toFixed(12)));
+    });
+
+    test("lays out a plan's clips after the numbers, and a Short's three", () => {
+      expect(
+        timelineSpansOf(composedOf(projectOf('full', { plan: PLAN })))
+          .map(span => span.label)
+          .slice(4),
+      ).toEqual(['Plan', 'Whole network', 'End card', 'Outro']);
+      expect(timelineSpansOf(composedOf(projectOf('short'))).map(span => span.label)).toEqual(['Title', 'History', 'End card']);
     });
   });
 

@@ -54,9 +54,11 @@ apps/studio/
   test/unit/                mirrors src/ for its helpers, stores, services and pages' routes, in node; they
                             import as the app does, from ~/, and test/support/ from @test/: server.utils.ts,
                             its dev server stood in for on the browser's `fetch` (`serveRoutes`: the recorder,
-                            the voice, the data), each route answered as told, in JSON or in bytes; and
+                            the voice, the data), each route answered as told, in JSON or in bytes;
                             audio.utils.ts, the browser's audio (`standInAudio`), its clock moved by the test
-                            and what was put on it heard back, sample by sample
+                            and what was put on it heard back, sample by sample; and composition.utils.ts, a
+                            video composed on the tiny network as its project makes it (`projectOf`,
+                            `composedOf`: the whole video, with its plan or without, or a Short, in its frame)
   test/unit/node/           mirrors src/node/, its Node side, each service on stand-ins for what it drives: a
                             page's handle and the recorder's clock on a scope of their own, Chrome as
                             Playwright's context or browser given (`launch`), ffmpeg and ffprobe as scripts
