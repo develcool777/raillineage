@@ -146,15 +146,16 @@ words and RailLineage's mark.
 - **Framed to the right side.** The whole track is fitted into `NETWORK_AREA`, clear of the words on
   the left and of the edges a phone may crop. The explorer frames a network for its own panels, so this
   asks the city's facts for its extent (`NetworkFacts.extent`, its network read from `data/` through the parser, a plan
-  built on it if one is asked for, the lines the explorer opens without left out): the one thing this package asks
-  of a city. The framing goes in the address (`map=`).
+  built on it if one is asked for, the lines the explorer opens without left out), the same facts its words come
+  from (`thumbnailNetworkOf`): what this package asks of a city. The framing goes in the address (`map=`).
 - **Bold at phone size, sharp at 4K.** A small page (512 × 288) drawn at 7.5 device pixels to each: the
   lines keep their usual width, so in a 3840 × 2160 picture they stand out.
 - **Bare and navy.** The basemap's style is answered without its roads, buildings, borders and names
   (`bareStyleOf`); a layer laid over the page in `lighten` turns its dark ground navy and leaves the
   lines' colours (`THUMBNAIL_CSS`), which also hides the page's buttons and links.
 - **Its words, the city's own.** The network's name as the title (`KYIV METRO`), the year in big yellow
-  (the one in the plan's name, `Kyiv 2070`; with no plan, the year the network opened) and a hook if one
+  (the one in the plan's name, `Kyiv 2070`; with no plan, the year the network opened, the site's:
+  `NetworkSummary.openedYear`), each its facts', and a hook if one
   is given (`--hook "WHAT IF?"`); `--title` and `--year` choose others, and a long line is set smaller to
   fit (`wordsOf`, `wordsLayerOf`). They are laid out at the thumbnails' design size, 1280 × 720, and
   scaled onto the page, in Outfit, the wordmark's typeface, waited for. `--no-words` leaves the map alone,

@@ -1,5 +1,5 @@
 <template>
-  <!-- Down one side, the network given the rest: the plan, what it changes, each figure rolling on from today's as the closing says it, and where to see it for yourself. -->
+  <!-- Down one side, the network given the rest: the plan, what it changes, each figure rolling on from the network's as the plan is laid on it as the closing says it, and where to see it for yourself. -->
   <section
     v-if="shown > 0"
     class="absolute top-1/2 left-[5vmin] flex flex-col gap-[2.4vmin] rounded-[1.4vmin] bg-[#0b0d10]/92 p-[3vmin] ring-1 ring-white/10"

@@ -235,12 +235,23 @@ describe('NetworkFacts', () => {
     expect(facts.findLine('constructor')).toBeNull();
   });
 
-  test('has a history when some year has a station, and none for a network never built', () => {
-    expect(factsOf().hasHistory()).toBe(true);
+  test('grows from the year it has a station, and not at all, nor spans any years, for a network never built', () => {
+    expect(
+      factsOf()
+        .growth()
+        ?.years.some(year => year.stations > 0),
+    ).toBe(true);
     expect(factsOf().planOnly).toBe(false);
     const planOnly = NetworkFacts.create(planOnlyNetwork(), { plan: planId('first'), today: TODAY });
-    expect(planOnly.hasHistory()).toBe(false);
+    expect(planOnly.growth()).toBeNull();
+    expect(planOnly.span()).toBeNull();
     expect(planOnly.planOnly).toBe(true);
+  });
+
+  test('spans the history from the day it opened to its last dated change, a plan built on it left out', () => {
+    // Pre A was renamed before anything opened; pink became a line of its own last.
+    expect(factsOf().span()).toEqual({ from: toTimestamp('1900-01-01'), to: toTimestamp('1990-01-01') });
+    expect(factsOf(planId('extension')).span()).toEqual(factsOf().span());
   });
 
   test('lists every plan with what it would add, whichever plan is built', () => {
@@ -248,6 +259,12 @@ describe('NetworkFacts', () => {
     expect(plans).toEqual(factsOf().plans());
     expect(plans.map(plan => plan.id)).toEqual(keysOf(tinyNetwork().plans ?? {}));
     expect(plans[0]?.facts.stations).toBeGreaterThan(0);
+  });
+
+  test('counts what a plan adds to the network it is laid on, every dated change done, whatever day today is', () => {
+    // Today in 1905, C and D are yet to open: the plan, which reaches them, adds no more for it.
+    const early = NetworkFacts.create(tinyNetwork(), { today: toTimestamp('1905-01-01') });
+    expect(early.plans()).toEqual(NetworkFacts.create(tinyNetwork(), { today: TODAY }).plans());
   });
 
   test('gives a line and a plan their names in other languages, those the same as the English left out', () => {

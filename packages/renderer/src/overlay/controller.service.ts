@@ -105,8 +105,9 @@ export class OverlayController {
   }
 
   /**
-   * The city cell by cell at a moment, and what it gains if asked: on today's coverage (the moment's, if
-   * earlier), what the network gains by the moment.
+   * The city cell by cell at a moment, and what it gains if asked: on the coverage of the network its plan
+   * is laid on (`Playheads.laid`; the moment's, if earlier), what the plan gains by the moment, as its
+   * card counts what it adds.
    *
    * @param coverage - The coverage asked for.
    * @param cursor - The cursor shown.
@@ -115,7 +116,7 @@ export class OverlayController {
   private cellsOf(coverage: NonNullable<OverlayDrawing['coverage']>, cursor: number): Pick<CoverageShading, 'cells' | 'gained'> {
     const { measure, metres, gain } = coverage;
     if (!gain) return { cells: measure.cells(cursor, metres), gained: null };
-    const { before, gained } = measure.gain(Math.min(this.parts.facts().playheads.today().cursor, cursor), cursor, metres);
+    const { before, gained } = measure.gain(Math.min(this.parts.facts().playheads.laid().cursor, cursor), cursor, metres);
     return { cells: before, gained };
   }
 

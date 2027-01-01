@@ -26,16 +26,19 @@ import { connectedStretches, forkedParts, markBriefSpells, suspendedSince, suspe
  * it comes back, and its return, knowing since when, played wherever their dates fall among the rest; brief when its return is
  * the very next step (`markBriefSpells`).
  *
- * A plan built on the network follows every dated step, undated, line by line: each line's new track
- * as one, whatever sections the plan gives it, so a line grows from an end, never from the middle
- * one way and back for the other; a step per connected stretch and branch, as a day's; then its
- * stations opening on existing track. Its steps are `planned`, at time `Infinity`.
+ * A plan built on the network follows every dated step, undated: first what is closed with no return
+ * dated comes back, as a plan is laid on the network whole (`laidCount`); then its own, line by line:
+ * each line's new track as one, whatever sections the plan gives it, so a line grows from an end, never
+ * from the middle one way and back for the other; a step per connected stretch and branch, as a day's;
+ * then its stations opening on existing track. Its steps are `planned`, at time `Infinity`.
  */
 export class Timeline {
   /** Every step, in the order they play. */
   public readonly steps: Step[] = [];
   /** How many steps are dated: the planned ones follow them. */
   public readonly datedCount: number;
+  /** How many steps play before a plan's own: the dated ones, then, with a plan, the returns nobody has dated. */
+  public readonly laidCount: number;
   /** How each opening grows and each closure retracts. */
   public readonly growths: Growths;
   /** What each station is called at a cursor: a rename shows once its step has played. */
@@ -66,7 +69,10 @@ export class Timeline {
     }
     this.datedCount = this.steps.length;
     markBriefSpells(this.steps);
-    if (index.sections.length > 0) this.addPlannedSteps(undated);
+    const planned = index.sections.length > 0;
+    if (planned && undated) this.addReturnSteps(undated);
+    this.laidCount = this.steps.length;
+    if (planned) this.addPlannedSteps();
     this.indexAliasEnds();
     markLinesAfterClosure(index, this.stops);
     this.growths = new Growths(index, this);
@@ -311,17 +317,21 @@ export class Timeline {
   }
 
   /**
-   * A plan's steps. First what is closed with no return dated comes back, as a plan is laid on the
-   * network whole. Then each plan line's, in the plan's order, its sections (which come together) as one:
-   * its new track, grown as a day's openings grow; then its stations on existing track.
+   * What is closed with no return dated, back as a plan is laid on the network whole: its track, then its
+   * stations.
    *
-   * @param undated - The returns from spells nobody has dated, if any.
+   * @param undated - The returns from spells nobody has dated.
    */
-  private addPlannedSteps(undated: DayChanges | undefined): void {
-    if (undated) {
-      this.addOpenSteps(Infinity, undated.opens);
-      addStationResumeSteps(draft => this.addStep(draft), this.stops, Infinity, undated.stationResumes);
-    }
+  private addReturnSteps(undated: DayChanges): void {
+    this.addOpenSteps(Infinity, undated.opens);
+    addStationResumeSteps(draft => this.addStep(draft), this.stops, Infinity, undated.stationResumes);
+  }
+
+  /**
+   * A plan's own steps: each plan line's, in the plan's order, its sections (which come together) as one:
+   * its new track, grown as a day's openings grow; then its stations on existing track.
+   */
+  private addPlannedSteps(): void {
     const bySection = new Map<number, LineSegment[]>();
     for (const lineSegment of this.index.lineSegments) if (lineSegment.section !== null) pushTo(bySection, lineSegment.section, lineSegment);
     const lines: { line: LineId; positions: number[] }[] = [];

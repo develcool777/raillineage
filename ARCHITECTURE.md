@@ -73,9 +73,10 @@ facts.range; // { start, end, today }
 facts.plan; // the plan built, or null (none where it builds on a line hidden)
 facts.hidden; // the lines hidden
 facts.planOnly; // never built: only plans
-facts.plans(); // every plan, with what it would add
+facts.plans(); // every plan, with what it would add to the network it is laid on (playheads.laid(): every dated change done, what has no return dated back)
 facts.summary(); // the city summed up, for a list of cities: its name and country, the year it opened (opening()'s), and what today().stats() counts (a network never built: its first plan whole)
 facts.opening(); // its first opening, a change in facts: when the network opened, and with what; null for one never built
+facts.span(); // the days its history spans, the day it opened to its last dated change's; null for one never built
 facts.sketch(); // each line's track open today (a network never built: its first plan's), and the box round it, for a picture
 facts.extent; // the network's extent: the box round its track as shown, a plan built on it included, by the one rule that frames track; null for none
 facts.coordinateOf(station); // where a station is, by its id
@@ -88,16 +89,15 @@ facts.changes();
 facts.change(index);
 facts.changeOnMap(index); // the same change as the map plays it: a stretch's segments as its front runs them, the way a camera follows, its stations and where it stops, the lines it brings or takes as drawn, whether its track is a plan's, the transfers it links; a station's lines once it opens, or whether another keeps it served as it closes; lines taking their own colour, their track on the map; and the card at each station it is about
 facts.namesAt(station, playhead); // a station's names then (a playhead, or its changes done and clock alone): what a caption's stations and the map's labels are named by
-facts.growth(); // the network year by year, and how many stations opened in each decade, each by the day it opened (`StationInfo.opened`)
+facts.growth(); // the network year by year, and how many stations opened in each decade, each by the day it opened (`StationInfo.opened`); null for one never built
 facts.scene({ cursor, stepping }); // the network as the map draws it at a moment, the change at the cursor having its say if asked: each line's track and what it is, side by side; the stations, what each is, and whether an interchange; those gone; the transfers linked; each stretch closed for a spell and each line away from a station, where their marks go (the last few kept)
-facts.hasHistory();
 facts.today(); // the questions below, for today
 facts.built(); // the same, for the network as it stands: today, or one never built, its first plan whole
 const then = facts.asOf(time); // a FactsAt; time: a Playhead { cursor, time, progress }, as the map's `time` event gives it
 then.stations(); // the stations on the map, by id, with how many lines call at each and their colours
 then.names(station); // a station's names then: every answer gives a station by its id, and this names it
 then.station(id); // its lines, when each first called there (from the day the station opened on it, if later; a plan's, with the plan) and stopped; when it opened, the one day of a station's opening, the records' and the decades' too; its former names, its transfers
-then.interchanges(); // the lines to be had at each station, there or a transfer away
+then.heart(); // the station with the most lines to be had, there or a transfer away, the first the scene lists of those that tie: where a video opens
 then.line(id); // what it is then (open, closed for a spell, not open yet, gone), its stops by branch with the other lines to be had at each, its km, its changes
 then.directions(id);
 then.records(5); // the stations open longest, by the day each opened; those most lines call at; the longest lines
@@ -156,7 +156,7 @@ city's own facts, and over every city that each plan builds. What the renderer d
 which its snapshot only makes features of: what is open, planned, away for a spell or gone, each station's lines, status
 and ring, the closed stretches and where their marks go), each change as it plays (`facts.changeOnMap`: the
 stretch its front runs, where it stops, the lines it brings and the transfers it links, which the step animation only
-times and draws), a route's segments, a reach's `track` in its `bands`, coverage's `cells(cursor)` (or its `gain` on today's); it works no fact out itself.
+times and draws), a route's segments, a reach's `track` in its `bands`, coverage's `cells(cursor)` (or its `gain` on the network a plan is laid on, `playheads.laid()`); it works no fact out itself.
 
 ## `renderer`: the contract
 
@@ -176,8 +176,8 @@ its sentences: a station's status and card, a closed stretch's pill, a reach's t
 `arrival` (where the map stands on a network as it is given it), `padding`, `cover`, `theme`,
 `viewMode`, `stationLabels`, `streetLabels`, `boldPlans`, `trains`, `focusedLines`, `speed`, `camera`,
 `drift` (in 3D, the camera turning slowly while nothing else moves it), `boundary`,
-`selectedStation`, `overlay` (a route, a reach, coverage; coverage with `gain`, today's and what the network gains
-on it by the date shown, spreading over it as it comes in, on the map's own clock).
+`selectedStation`, `overlay` (a route, a reach, coverage; coverage with `gain`, the network's as its plan is laid on it
+and what the plan gains on it by the date shown, spreading over it as it comes in, on the map's own clock).
 
 - **The app owns them; the map never changes one.** It acts on them and reports facts as events;
   whether a fact changes a prop is the app's to decide.
@@ -262,7 +262,7 @@ TransitMap            facade: owns MapLibre, the frame loop and the event queue;
 │  │  ├─ Player             the clock and each step's phases, moved only by its commands; reads `speed` from the props
 │  │  └─ FrameRenderer      each frame on the layers; nothing sent when nothing changed
 │  └─ OverlayController  a route, a reach or coverage at the moment shown: drawn, framed when new, reported;
-│                         coverage brought in on the map's clock, a gain spreading over today's
+│                         coverage brought in on the map's clock, a plan's gain spreading over what it is laid on
 ├─ CameraDirector     every move of the camera: where it opens, frames steps, follows in 3D; reads its settings from the props
 └─ MapLayers, Minimap the layer groups in their order, and the inset: draw what they are given
 ```

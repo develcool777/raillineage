@@ -109,7 +109,6 @@
             <InsightsSection
               v-else-if="section === 'insights'"
               :growth
-              :hasHistory
               :records
               :names
               :year="shownYear"
@@ -291,7 +290,7 @@
 
   const { section, railSection, dialog, panelOpen, panelCover, mapOnly, viewMode, stationNames, trains, streetNames, chrome } = storeToRefs(store);
   const { phone, tabLabels, sheet, sheetHeight, panelWidth, resizing } = storeToRefs(layout);
-  const { lines, changes, plans, pickedPlan, planOnly, networkChoices, growth, hasHistory, range } = storeToRefs(networkStore);
+  const { lines, changes, plans, pickedPlan, planOnly, networkChoices, growth, range } = storeToRefs(networkStore);
   const { credits, unavailable } = storeToRefs(mapStore);
   const { timeMode, player, time, caption, shownYear } = storeToRefs(timeStore);
   const { foundRoutes, foundReach, coverage, coverageHistory, boundaryState } = storeToRefs(tools);

@@ -1,7 +1,7 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { AROUND_TINY } from '@raillineage/engine/testing/boundaries';
 import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
-import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
+import { awayWithNoReturn, tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { planId } from '@raillineage/parser/testing/ids';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
@@ -28,9 +28,10 @@ describe('InsightsUtils', () => {
 
     test('asks the network for its size, history, lines and coverage', () => {
       const insights = videoInsightsOf(facts, AROUND_TINY);
+      const growth = required(facts.growth() ?? undefined, 'its growth');
       expect(insights.stats).toEqual(facts.today().stats());
-      expect(insights.stationYears).toEqual(facts.growth().years.map(({ year, stations }) => ({ year, value: stations })));
-      expect(insights.busiest).toEqual(facts.growth().busiest);
+      expect(insights.stationYears).toEqual(growth.years.map(({ year, stations }) => ({ year, value: stations })));
+      expect(insights.busiest).toEqual(growth.busiest);
       expect(insights.lines.length).toBeGreaterThan(0);
       // Named in the city's own language first, as the video names everything.
       expect(insights.lines.find(line => line.id === 'red')).toMatchObject({ name: 'Червона лінія', otherNames: ['Red line'] });
@@ -69,16 +70,26 @@ describe('InsightsUtils', () => {
     const before = today.asOf(today.playheads.rest()).stats();
     const after = planned.asOf(planned.playheads.rest()).stats();
 
-    test('says what the plan changes, from its network by today, the network as built, to its network built', () => {
+    test('says what the plan changes, from its network as the plan is laid on it, the network as built, to its network built', () => {
       const gains = planGainOf(planned, AROUND_TINY);
       expect(gains.find(gain => gain.label === 'Stations')).toMatchObject({ from: before.stations, to: after.stations, before: String(before.stations) });
       expect(gains.find(gain => gain.label === 'Track')).toMatchObject({ from: Math.round(before.km), to: Math.round(after.km), unit: ' km' });
       expect(gains.at(-1)).toMatchObject({ label: coverageTitleOf(today.coverage(AROUND_TINY).info(0, 800)), unit: '%' });
     });
 
-    test("measures what it reaches on the plan's network, as its map shades it: today's share, and what the plan gains on it", () => {
+    test("counts from the network with what is closed with no return dated back, as the plan's card counts what it adds", () => {
+      // Red away from B – D since 2020: back as the plan is laid on the network, it is not the plan's to add.
+      const away = NetworkFacts.create(awayWithNoReturn(), { plan: planId('extension') });
+      const laid = away.asOf(away.playheads.laid()).stats();
+      expect(laid.km).toBeGreaterThan(away.today().stats().km);
+      const track = planGainOf(away, null).find(gain => gain.label === 'Track');
+      expect(track).toMatchObject({ from: Math.round(laid.km), to: Math.round(away.asOf(away.playheads.rest()).stats().km) });
+      expect((track?.to ?? 0) - (track?.from ?? 0)).toBe(Math.round(required(away.plans()[0], 'its plan').facts.km));
+    });
+
+    test("measures what it reaches on the plan's network, as its map shades it: the share as the plan is laid on it, and what the plan gains on it", () => {
       const measure = planned.coverage(AROUND_TINY);
-      const reached = measure.info(planned.playheads.today().cursor, 800).share;
+      const reached = measure.info(planned.playheads.laid().cursor, 800).share;
       expect(reached).toBe(today.coverage(AROUND_TINY).info(today.playheads.rest().cursor, 800).share);
       const coverage = planGainOf(planned, AROUND_TINY).at(-1);
       expect(coverage?.from).toBe(Math.round(reached * 100 * 10 ** (coverage?.decimals ?? 0)));
@@ -97,11 +108,11 @@ describe('InsightsUtils', () => {
     const span = required(spokenSpanOf(closing) ?? undefined, 'the words said');
     const each = (span.toMs - span.fromMs) / gains.length;
 
-    test('rolls each figure on from today one after another as the closing is said, the last landing as its last word does', () => {
+    test('rolls each figure on from where the plan is laid, one after another as the closing is said, the last landing as its last word does', () => {
       expect(gains.length).toBeGreaterThan(1);
       const nows = (counted: number) => planFiguresOf(gains, counted, closing).map(({ count }) => count.now);
       expect(nows(span.fromMs)).toEqual(gains.map(gain => gain.from));
-      // Halfway through the first one's share: it is on its way, the rest still on today's.
+      // Halfway through the first one's share: it is on its way, the rest still where they were.
       const [first, ...rest] = nows(span.fromMs + each / 2);
       expect(first).toBeGreaterThan(gains[0]?.from ?? 0);
       expect(rest).toEqual(gains.slice(1).map(gain => gain.from));

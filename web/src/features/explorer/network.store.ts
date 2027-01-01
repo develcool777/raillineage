@@ -40,10 +40,8 @@ export const useNetworkStore = defineStore(STORE_IDS.EXPLORER_NETWORK, () => {
   });
   /** The network's first opening: when it opened, with what; `null` for one never built. */
   const opening = computed(() => facts.value?.opening() ?? null);
-  /** The network year by year, and the stations each decade opened. */
+  /** The network year by year, and the stations each decade opened; `null` for one never built, which has only its plans. */
   const growth = computed(() => facts.value?.growth() ?? null);
-  /** Whether some year has a station on the map: one never built has only its plans. */
-  const hasHistory = computed(() => facts.value?.hasHistory() ?? false);
   /** The timeline's span. */
   const range = computed(() => facts.value?.range ?? null);
 
@@ -107,7 +105,6 @@ export const useNetworkStore = defineStore(STORE_IDS.EXPLORER_NETWORK, () => {
     changes,
     opening,
     growth,
-    hasHistory,
     range,
     // Actions
     OPEN,
