@@ -186,12 +186,12 @@ describe('Film', () => {
     const film = new Film([holding(facts, 2), playing(facts, {}, 2)], SIZE);
     const schedule = required(film.scheduleAt(film.startOf(1)) ?? undefined, "the play's schedule");
     const stepAt = (seconds: number) => schedule.pointAt(film.propsAt(seconds).time as number).step;
-    expect(film.steps.map(step => step.index)).toEqual(facts.changes().map(change => change.index));
+    expect(film.steps.map(step => step.change.index)).toEqual(facts.changes().map(change => change.index));
     for (const step of film.steps) {
       expect(step.start).toBeGreaterThanOrEqual(film.startOf(1));
-      expect(stepAt(step.drawStart + 1e-6)).toMatchObject({ index: step.index, phase: 'draw' });
+      expect(stepAt(step.drawStart + 1e-6)).toMatchObject({ index: step.change.index, phase: 'draw' });
       expect(stepAt(step.drawStart - 1e-6)?.phase).not.toBe('draw');
-      expect(stepAt(step.end - 1e-6)).toMatchObject({ index: step.index, phase: 'hold' });
+      expect(stepAt(step.end - 1e-6)).toMatchObject({ index: step.change.index, phase: 'hold' });
       expect(step.arrivals.every(arrival => arrival >= step.drawStart && arrival <= step.end)).toBe(true);
     }
     // Red's first stretch brings A and B on; its next, D, which it reaches through C, not yet a stop on it.
@@ -208,13 +208,13 @@ describe('Film', () => {
       const film = new Film([holding(shown, 2), { facts: shown, shows: { plays, speed: 2 }, seen: FLAT, overlay: null }], SIZE);
       const schedule = required(film.scheduleAt(film.startOf(1)) ?? undefined, "the play's schedule");
       const stepAt = (seconds: number) => schedule.pointAt(film.propsAt(seconds).time as number).step;
-      expect(film.steps.map(step => step.index)).toEqual(
+      expect(film.steps.map(step => step.change.index)).toEqual(
         shown
           .changes()
           .map(change => change.index)
           .filter(index => index >= plays.cursor),
       );
-      for (const step of film.steps) expect(stepAt(step.drawStart + 1e-6)).toMatchObject({ index: step.index, phase: 'draw' });
+      for (const step of film.steps) expect(stepAt(step.drawStart + 1e-6)).toMatchObject({ index: step.change.index, phase: 'draw' });
       expect(film.propsAt(film.length).time).toBeCloseTo(schedule.length, 9);
     }
   });

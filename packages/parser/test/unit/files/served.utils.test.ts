@@ -64,7 +64,14 @@ describe('ServedUtils', () => {
     test("takes a city's videos as the studio answers them, read and checked there", async () => {
       const videos = {
         videos: [
-          { id: 'test-extension', plan: planId('extension'), narration: ['It runs on.'], closing: [], thumbnail: { title: null, year: null, hook: null } },
+          {
+            id: 'test-extension',
+            plan: planId('extension'),
+            narration: ['It runs on.'],
+            closing: [],
+            thumbnail: { title: null, year: null, hook: null },
+            youtube: null,
+          },
         ],
         pronunciations: { Test: 'tˈɛst' },
       };

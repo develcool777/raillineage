@@ -3,14 +3,15 @@ import type { PlanInfo } from '@raillineage/engine/facts.types';
 import type { Film } from '@raillineage/map/film.service';
 import type { FilmStep } from '@raillineage/map/film.types';
 import type { CameraMode, OverlayRequest, ViewMode } from '@raillineage/map/transitMap.types';
+import type { VideoPart, YoutubeWords } from '@raillineage/parser/video.types';
 import type { VideoScore, VideoSound } from '~/features/video/sound/sound.types';
 import type { VideoCut, VideoPadding, VideoSize } from '~/features/video/video.types';
 import type { Narration } from '~/features/video/voice/voice.types';
 
 /**
  * What a video is made of, as it opens (`videoProjectOf`): its cut, the plan it plays after its history, how
- * it is seen and how fast, and the words it says, each name the city gives the sounds of marked with them
- * (`markedOf`), for the voice to say as given. Its clips come of it (`videoClipsOf`).
+ * it is seen and how fast, the words it says, each name the city gives the sounds of marked with them
+ * (`markedOf`), for the voice to say as given, and its page on YouTube. Its clips come of it (`videoClipsOf`).
  */
 export type VideoProject = {
   cut: VideoCut;
@@ -24,6 +25,8 @@ export type VideoProject = {
   narration: readonly string[];
   /** What it says over its plan's end card (its project's, `CityVideo.closing`). */
   closing: readonly string[];
+  /** Its page on YouTube (its project's, `CityVideo.youtube`); `null` for none. */
+  youtube: YoutubeWords | null;
 };
 
 /**
@@ -78,13 +81,13 @@ export type PieceMotion = { inMs: number; outMs: number; goes: 'asTheNextComes' 
 export type ClipSound = { sound: VideoSound; afterMs: number; after: 'start' | 'words' };
 
 /**
- * One clip of a video, one stretch of it (`videoClipsOf`): what the timeline calls it; whether it shows
- * the network as built or with the plan laid on it; its shots on the map's track, in order; the pieces it
- * lays over the map, carried or its own; its sounds; the music's level from its start, held from there
- * (`null` for as it was); and the sentences it says from its start.
+ * One clip of a video, one stretch of it (`videoClipsOf`): the part of the video it is, which a chapter may start
+ * at and the timeline names (`CLIP_LABELS`); whether it shows the network as built or with the plan laid on it;
+ * its shots on the map's track, in order; the pieces it lays over the map, carried or its own; its sounds; the
+ * music's level from its start, held from there (`null` for as it was); and the sentences it says from its start.
  */
 export type VideoClip = {
-  label: string;
+  part: VideoPart;
   network: 'built' | 'planned';
   shots: readonly [ClipShot, ...ClipShot[]];
   pieces: { shows: readonly CarriedPiece[]; own: readonly { piece: OwnPiece; forMs: number }[] };

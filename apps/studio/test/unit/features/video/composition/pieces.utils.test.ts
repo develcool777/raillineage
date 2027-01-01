@@ -1,6 +1,7 @@
+import type { VideoPart } from '@raillineage/parser/video.types';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
-import { composedOf, PLAN, projectOf } from '@test/support/composition.utils';
+import { clipAt, composedOf, PLAN, projectOf } from '@test/support/composition.utils';
 import { FRAMINGS, PLAN_INTRO_MS, TITLE_MS, WHOLE_FIT_MS } from '~/features/video/composition/composition.constants';
 import type { PlacedClip, VideoClip, VideoComposition } from '~/features/video/composition/composition.types';
 import { countedIn, runAt, runsOf, shownIn, videoLayersOf } from '~/features/video/composition/pieces.utils';
@@ -23,7 +24,7 @@ const HALF = expect.closeTo(0.5);
  * @returns The clip, placed.
  */
 const placedAt = (place: number, start: number, seconds: number, pieces: Partial<VideoClip['pieces']>): PlacedClip => ({
-  label: `Clip ${place}`,
+  part: 'history',
   network: 'built',
   shots: [{ framing: FRAMINGS.whole, shows: { holdsMs: seconds * 1000, afterWordsMs: null } }],
   pieces: { shows: [], own: [], ...pieces },
@@ -38,17 +39,13 @@ const placedAt = (place: number, start: number, seconds: number, pieces: Partial
 });
 
 /**
- * When a composed video's first clip of a name starts.
+ * When a part of a composed video starts.
  *
  * @param composition - The video composed.
- * @param label - What the clip is called.
+ * @param part - The part.
  * @returns Seconds into the video.
  */
-const startOf = (composition: VideoComposition, label: string): number =>
-  required(
-    composition.clips.find(clip => clip.label === label),
-    `the clip ${label}`,
-  ).start;
+const startOf = (composition: VideoComposition, part: VideoPart): number => clipAt(composition.clips, part).start;
 
 /**
  * How much of each piece over the map shows at a time of a composed video, nothing captioned.
@@ -135,28 +132,28 @@ describe('PiecesUtils', () => {
     const short = composedOf(projectOf('short'));
 
     test('shows the title over its opening alone, and names a plan as it starts to play, and not after', () => {
-      const history = startOf(plain, 'History');
+      const history = startOf(plain, 'history');
       expect([TITLE_MS / 2000, TITLE_MS / 1000, history + 1].map(seconds => layersAt(plain, seconds).title)).toEqual([1, 0, 0]);
-      const plan = startOf(planned, 'Plan');
+      const plan = startOf(planned, 'plan');
       expect([plan + PLAN_INTRO_MS / 2000, plan + PLAN_INTRO_MS / 1000].map(seconds => layersAt(planned, seconds).planIntro)).toEqual([1, 0]);
       expect(layersAt(plain, history + 1).planIntro).toBe(0);
     });
 
     test('shows the minimap while the history and the plan play, hazing the far city with it, and takes it out as the whole network comes', () => {
-      const [history, whole] = [startOf(plain, 'History'), startOf(plain, 'Whole network')];
+      const [history, whole] = [startOf(plain, 'history'), startOf(plain, 'today')];
       expect([layersAt(plain, history + FADE / 2).minimap, layersAt(plain, history + FADE / 2).haze, layersAt(plain, history + FADE, false).haze]).toEqual([
         HALF,
         HALF,
         0,
       ]);
       expect([layersAt(plain, whole + FADE / 2).minimap, layersAt(plain, whole + FADE).minimap, layersAt(plain, whole + FADE).haze]).toEqual([HALF, 0, 0]);
-      expect(layersAt(planned, startOf(planned, 'Plan') + 1).minimap).toBe(1);
-      expect([TITLE_MS / 2000, startOf(plain, 'Numbers') + 1].map(seconds => layersAt(plain, seconds).minimap)).toEqual([0, 0]);
+      expect(layersAt(planned, startOf(planned, 'plan') + 1).minimap).toBe(1);
+      expect([TITLE_MS / 2000, startOf(plain, 'numbers') + 1].map(seconds => layersAt(plain, seconds).minimap)).toEqual([0, 0]);
     });
 
     test('brings the date in with the history and keeps it to the end card, which fades in under it; the outro takes them out, dimming the map to the end', () => {
-      const [history, end, outro] = [startOf(plain, 'History'), startOf(plain, 'End card'), startOf(plain, 'Outro')];
-      expect([TITLE_MS / 2000, history + FADE / 2, startOf(plain, 'Numbers') + 1, end + 1].map(seconds => layersAt(plain, seconds).date)).toEqual([
+      const [history, end, outro] = [startOf(plain, 'history'), startOf(plain, 'end'), startOf(plain, 'outro')];
+      expect([TITLE_MS / 2000, history + FADE / 2, startOf(plain, 'numbers') + 1, end + 1].map(seconds => layersAt(plain, seconds).date)).toEqual([
         0,
         HALF,
         1,
@@ -170,17 +167,17 @@ describe('PiecesUtils', () => {
 
     test('keeps a Short on its end card and its date when it is over, with no minimap and no outro', () => {
       const history = required(
-        short.clips.find(clip => clip.label === 'History'),
+        short.clips.find(clip => clip.part === 'history'),
         "the Short's history",
       );
-      const end = startOf(short, 'End card');
+      const end = startOf(short, 'end');
       expect(layersAt(short, history.start + history.seconds / 2)).toMatchObject({ minimap: 0, date: 1, totals: 1 });
       expect(layersAt(short, end + FADE / 2)).toMatchObject({ totals: HALF, end: HALF, date: 1 });
       expect(layersAt(short, short.length)).toMatchObject({ date: 1, end: 1, totals: 0, dim: 0 });
     });
 
     test("takes the date card out as a plan's end card comes, which says all it does, its totals whole for the card to fade as one", () => {
-      const end = startOf(planned, 'End card');
+      const end = startOf(planned, 'end');
       expect(layersAt(planned, end - 1)).toMatchObject({ date: 1, planEnd: 0 });
       expect(layersAt(planned, end + FADE / 2)).toMatchObject({ date: HALF, totals: 1, planEnd: HALF, end: 0 });
       expect(layersAt(planned, end + 1)).toMatchObject({ date: 0, planEnd: 1 });
@@ -188,9 +185,9 @@ describe('PiecesUtils', () => {
     });
 
     test('takes the totals out as the panels come, which say them, and brings them back as a plan plays', () => {
-      const [numbers, plan] = [startOf(planned, 'Numbers'), startOf(planned, 'Plan')];
+      const [numbers, plan] = [startOf(planned, 'numbers'), startOf(planned, 'plan')];
       expect([numbers - 1, numbers + FADE / 2, numbers + 1].map(seconds => layersAt(planned, seconds).totals)).toEqual([1, HALF, 0]);
-      expect(layersAt(plain, startOf(plain, 'End card') + 1).totals).toBe(0);
+      expect(layersAt(plain, startOf(plain, 'end') + 1).totals).toBe(0);
       expect([plan + FADE / 2, plan + 1].map(seconds => layersAt(planned, seconds).totals)).toEqual([HALF, 1]);
     });
   });

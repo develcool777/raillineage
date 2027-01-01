@@ -77,7 +77,7 @@ const WORDS_PLAY = { framing: FRAMINGS.playing, shows: { plays: 1, fits: 'words'
  */
 const saidFilmOf = (shots: VideoClip['shots'], words: Narration, speed = 2) =>
   videoFilmOf(
-    [{ label: 'Said', network: 'built', shots, pieces: { shows: [], own: [] }, sounds: [], music: null, says: [] }],
+    [{ part: 'plan', network: 'built', shots, pieces: { shows: [], own: [] }, sounds: [], music: null, says: [] }],
     { built: BUILT, planned: null },
     { view: '3d', speed, size: WIDE },
     [words],

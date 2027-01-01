@@ -2,7 +2,8 @@
 
 A city's history as a video, to record (`pnpm video:record <city>`). The feature's top holds the frame
 and its time; `composition/` what a video is made of: its project, its clips, and their composition on the
-map's film; `insights/` is the panels round the map; `timeline/` the setup page's timeline.
+map's film; `insights/` is the panels round the map; `timeline/` the setup page's timeline; `youtube/` the
+video's page on YouTube, timed from its composition.
 
 A video is made of its project (`videoProjectOf`: its cut; the plan the city's video its address names plays
 after the history, and the words it says, its project's, `data/videos/<city>/<video>.json`, read through the
@@ -16,8 +17,9 @@ or a play of it; the pieces it lays over the map, carried from clip to clip (the
 its totals, the panels, the end cards, the map dimmed) or its own for a while (the title, the plan's name);
 its sounds; the music's level from its start; and its words. Composed (`compositionOf`), its clips are
 placed end to end on the film, each piece run over the clips that show it (`runsOf`, `PIECE_MOTIONS`), the
-changes of the plays that caption theirs listed, and the whole scored: nothing branches on a clip's name,
-which only the timeline shows.
+changes of the plays that caption theirs listed, and the whole scored: each clip is a part of the video
+(`VideoClip.part`, the parser's `VideoPart`), which a chapter may start at and the timeline names
+(`CLIP_LABELS`), and nothing branches on it.
 
 It opens where it ends: its first frame is the network as the video leaves it, the plan it plays
 built, close in at its heart, the station with the most lines to be had (the facts' `heart`, its shot's camera
@@ -105,7 +107,8 @@ clips' shots in turn, each a shot of the map's `Film`) gives the clip then (`cli
 frame by), and where the history is: `core`'s clock at that time of the play's schedule (`clockOn`), or at
 the moment a shot holds (`clockAt`), never held for tiles, as a recorder waits for each frame to draw. The
 change captioned is the last the film has started of those its clips caption (`ClipPlay.captions`,
-`VideoComposition.captioned`), its caption fading out once its step ends. So the date card is
+`VideoComposition.captioned`), the change its step plays (`FilmStep.change`) said, its caption fading out once
+its step ends. So the date card is
 `CountingDate` on where the history is, counting as the explorer's does: its day, its month and its year
 each on its own reel, on one clock, so a day goes by on the day's reel alone, a jump turns all
 three as one movement, and as the history races the day and month spin, blurred, the year rolling as
@@ -140,6 +143,7 @@ the panel mounts, long before it shows.
 | `voice/voice.utils.ts`             | What the video says, over the plan and its end card: when each sentence is said from its clip's start (`narrationOf`), and from when to when the words are said (`spokenSpanOf`)                                                             |
 | `insights/components/`             | The panels, a column each side; their charts are `core`'s (`@raillineage/core`'s `charts/`), as the explorer's                                                                                                                               |
 | `record/`                          | The setup page's (`/<city>/`): the video itself, laid out at the size it records at and scaled to fit, its timeline under it, every setting, Record and how the recording goes                                                               |
+| `youtube/youtube.utils.ts`         | Its page on YouTube (`youtubePageOf`): each chapter timed where the video comes to its point (a part, a day, a line of its plan), in its description; what YouTube would refuse; `components/` the card                                      |
 | `timeline/`                        | The setup page's timeline (`VideoTimeline`): to the start, a frame back, play or pause, a frame on, its time and frame (`timecodeOf`), its clips along the bar where each plays (`timelineSpansOf`), and the bar, set anywhere               |
 
 Two of the studio's pages (`pnpm studio`, `src/pages/`): the video, `/<city>/preview`, which a recorder
@@ -147,7 +151,9 @@ records and starts itself, and which, watched, plays as soon as it is ready; and
 (`record/components/VideoRecordSetup.vue`), which shows the video itself, as it plays there too, laid out at the
 size it records at and scaled to fit, watched, never handled, as the camera is the film's, its timeline under it;
 its city is picked in the header (`CitySelect`, `core`'s), and its video among the city's, or none, its history alone
-(`city.store.ts`: each page fetches the city's network and its videos as it is shown). What a video
+(`city.store.ts`: each page fetches the city's network and its videos as it is shown); under the timeline, its
+page on YouTube (`VideoYoutube`), timed as the video is set up, its speed, its view and its words said, the
+problems YouTube would have with it above it; none for a Short, which takes none of its project's. What a video
 shows, which of the city's videos, its view and speed (`VideoAsked`), is both pages' address, read by `videoAskedOf` and
 written by `videoQueryOf` (`videoAddressOf`, `videoSetupAddressOf`), all in `video.utils.ts`, and given the
 frame by its page: set up otherwise, or at another size, the video opens afresh. Record asks the studio's dev server to record it (`record.store.ts`), which

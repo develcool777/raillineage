@@ -1,34 +1,37 @@
 <template>
   <!-- A city's video, set up, previewed and recorded on one page: on the left, the video as it is recorded,
-       laid out at the size it records at and scaled to fit, its timeline under it; on the right, kept in view,
-       every setting, and Record. -->
+       laid out at the size it records at and scaled to fit, its timeline under it, and under them its page on
+       YouTube, timed as it is set up; on the right, kept in view, every setting, and Record. -->
   <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
-    <section class="flex min-w-0 flex-col gap-3" aria-label="Preview">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <p class="text-highlighted text-sm font-semibold">
-          Preview <span class="text-muted font-normal">· laid out at {{ size.width }} × {{ size.height }}, as it records, scaled to fit</span>
-        </p>
-        <UButton :to="previewAddress" target="_blank" label="Open on its own" icon="i-lucide-external-link" color="neutral" variant="ghost" size="sm" />
-      </div>
-      <div ref="frameBox" class="flex justify-center">
-        <!-- Watched, never handled, as it is recorded: the camera is its film's. -->
-        <div
-          class="pointer-events-none relative overflow-hidden rounded-lg bg-black"
-          :style="{ width: `${size.width * shrink}px`, height: `${size.height * shrink}px` }">
-          <div class="absolute top-0 left-0 origin-top-left" :style="{ width: `${size.width}px`, height: `${size.height}px`, transform: `scale(${shrink})` }">
-            <!-- `key`: set up otherwise, or laid out at another size, the video opens anew. -->
-            <VideoView
-              v-if="props.network && props.videos"
-              :key="`${previewAddress}-${size.width}x${size.height}`"
-              :network="props.network"
-              :videos="props.videos"
-              :city="props.city"
-              :asked />
+    <div class="flex min-w-0 flex-col gap-8">
+      <section class="flex min-w-0 flex-col gap-3" aria-label="Preview">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-highlighted text-sm font-semibold">
+            Preview <span class="text-muted font-normal">· laid out at {{ size.width }} × {{ size.height }}, as it records, scaled to fit</span>
+          </p>
+          <UButton :to="previewAddress" target="_blank" label="Open on its own" icon="i-lucide-external-link" color="neutral" variant="ghost" size="sm" />
+        </div>
+        <div ref="frameBox" class="flex justify-center">
+          <!-- Watched, never handled, as it is recorded: the camera is its film's. -->
+          <div
+            class="pointer-events-none relative overflow-hidden rounded-lg bg-black"
+            :style="{ width: `${size.width * shrink}px`, height: `${size.height * shrink}px` }">
+            <div class="absolute top-0 left-0 origin-top-left" :style="{ width: `${size.width}px`, height: `${size.height}px`, transform: `scale(${shrink})` }">
+              <!-- `key`: set up otherwise, or laid out at another size, the video opens anew. -->
+              <VideoView
+                v-if="props.network && props.videos"
+                :key="`${previewAddress}-${size.width}x${size.height}`"
+                :network="props.network"
+                :videos="props.videos"
+                :city="props.city"
+                :asked />
+            </div>
           </div>
         </div>
-      </div>
-      <VideoTimeline :fps />
-    </section>
+        <VideoTimeline :fps />
+      </section>
+      <VideoYoutube />
+    </div>
 
     <!-- Every setting, a row each, in the order a video is made: what it shows, then how it is recorded; what each does on its mark. -->
     <aside class="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--ui-header-height)+1rem)]">
@@ -116,6 +119,7 @@
   import { VIDEO_SPEED, VIDEO_SPEEDS } from '~/features/video/video.constants';
   import type { VideoAsked } from '~/features/video/video.types';
   import { videoAddressOf, videoAskedOf, videoCutOf, videoNamedOf, videoQueryOf, videoSetupAddressOf } from '~/features/video/video.utils';
+  import VideoYoutube from '~/features/video/youtube/components/VideoYoutube.vue';
   import { isVideoName } from '~/node/jobs/jobs.utils';
   import { LARGEST_SIDE, RECORDING_DEFAULTS } from '~/node/recorder/recording.constants';
   import { evenSideOf } from '~/node/recorder/recording.utils';
@@ -145,7 +149,7 @@
   /** What each setting does, on the mark beside its name. */
   const TIPS = {
     video:
-      "One of the city's videos, as its project sets it: the plan it plays after the history reaches today, the video then ending on the network with it built, and what it says over the plan. None plays the history alone, ending on today. A city never built plays its first plan as its history. A Short plays its history alone.",
+      "One of the city's videos, as its project sets it: the plan it plays after the history reaches today, the video then ending on the network with it built, what it says over the plan, and its page on YouTube, under the preview. None plays the history alone, ending on today. A city never built plays its first plan as its history. A Short plays its history alone.",
     view: 'While it plays: 3D tilts the camera over the buildings; flat looks straight down. What comes between, the whole network and its numbers, is flat either way.',
     speed: `How fast the history plays: ${VIDEO_SPEED}× is the video's own, each change given time to be read. Faster makes a shorter video. A Short plays it as fast as fits it in ${SHORT_HISTORY_SECONDS} seconds.`,
     size: "The video's size. 4K lays the page out as 1080p and draws it twice as sharp, as a Retina screen; the others draw it a pixel to a pixel, which records faster. Custom takes any size. A tall size records the city's Short: its history in under a minute, the whole network in view.",

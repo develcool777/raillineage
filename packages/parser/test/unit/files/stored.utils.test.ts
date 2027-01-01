@@ -177,8 +177,15 @@ describe('StoredUtils', () => {
       keep(root, pronunciationsFileOf(city.id), { Test: 'tˈɛst' });
       expect(readVideos(city, root)).toEqual({
         videos: [
-          { id: 'test-extension', plan: planId('extension'), narration: ['It runs on to D.'], closing: [], thumbnail: { title: null, year: null, hook: null } },
-          { id: 'test-history', plan: null, narration: [], closing: [], thumbnail: { title: null, year: null, hook: 'SINCE 1900' } },
+          {
+            id: 'test-extension',
+            plan: planId('extension'),
+            narration: ['It runs on to D.'],
+            closing: [],
+            thumbnail: { title: null, year: null, hook: null },
+            youtube: null,
+          },
+          { id: 'test-history', plan: null, narration: [], closing: [], thumbnail: { title: null, year: null, hook: 'SINCE 1900' }, youtube: null },
         ],
         pronunciations: { Test: 'tˈɛst' },
       });

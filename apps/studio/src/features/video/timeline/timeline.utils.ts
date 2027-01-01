@@ -1,4 +1,5 @@
 import type { VideoComposition } from '~/features/video/composition/composition.types';
+import { CLIP_LABELS } from '~/features/video/timeline/timeline.constants';
 import type { TimelineSpan } from '~/features/video/timeline/timeline.types';
 
 /**
@@ -9,7 +10,7 @@ import type { TimelineSpan } from '~/features/video/timeline/timeline.types';
  * @returns The clips, each with its place, what it is called, its start, seconds, and its place and share along the timeline.
  */
 export const timelineSpansOf = ({ clips, length }: Pick<VideoComposition, 'clips' | 'length'>): TimelineSpan[] =>
-  clips.map(({ place, label, start, seconds }) => ({ place, label, start, from: start / length, share: seconds / length }));
+  clips.map(({ place, part, start, seconds }) => ({ place, label: CLIP_LABELS[part], start, from: start / length, share: seconds / length }));
 
 /**
  * A time of a video as its timeline writes it: minutes, seconds and hundredths, `1:05.40`, every frame at

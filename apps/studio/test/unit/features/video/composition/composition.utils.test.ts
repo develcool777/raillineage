@@ -29,14 +29,14 @@ describe('CompositionUtils', () => {
       expect(planned.clips.map(clip => clip.said)).toEqual(
         videoClipsOf(projectOf('full', { plan: PLAN, closing })).map(clip => narrationOf(clip.says, { 'It ends here.': 3 })),
       );
-      expect(planned.clips.find(clip => clip.label === 'End card')?.said.seconds).toBeGreaterThan(3);
+      expect(planned.clips.find(clip => clip.part === 'end')?.said.seconds).toBeGreaterThan(3);
     });
 
     test('captions the changes its history and its plan play, and none of a Short, which plays them faster than one is read', () => {
-      const playedIn = (composition: typeof plain, seconds: number) => composition.clips[clipIndexAt(composition, seconds)]?.label;
+      const playedIn = (composition: typeof plain, seconds: number) => composition.clips[clipIndexAt(composition, seconds)]?.part;
       expect(plain.captioned.length).toBeGreaterThan(0);
-      expect(new Set(plain.captioned.map(step => playedIn(plain, step.start)))).toEqual(new Set(['History']));
-      expect(new Set(planned.captioned.map(step => playedIn(planned, step.start)))).toEqual(new Set(['History', 'Plan']));
+      expect(new Set(plain.captioned.map(step => playedIn(plain, step.start)))).toEqual(new Set(['history']));
+      expect(new Set(planned.captioned.map(step => playedIn(planned, step.start)))).toEqual(new Set(['history', 'plan']));
       expect(short.captioned).toEqual([]);
       expect(short.film.steps.length).toBeGreaterThan(0);
     });

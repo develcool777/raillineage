@@ -250,6 +250,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
                           server reads them through the parser;
                           its setup page's part, `record/` (`/<city>/`), sets it up beside it, framed, and
                           records it, and plays its sound as it plays there (an effect, `useVideoSound`);
+                          its page on YouTube, `youtube/`, its chapters timed from the composition;
                           what it moves itself is worked out from the page's clock each frame, never a CSS
                           transition, which no recorder can step;
                           its components in components/, the rest flat beside them

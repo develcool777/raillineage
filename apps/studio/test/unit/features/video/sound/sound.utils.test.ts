@@ -1,7 +1,8 @@
 import { lineId } from '@raillineage/parser/testing/ids';
+import type { VideoPart } from '@raillineage/parser/video.types';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
-import { BUILT, composedOf, PLAN, projectOf } from '@test/support/composition.utils';
+import { BUILT, clipAt, composedOf, PLAN, projectOf } from '@test/support/composition.utils';
 import type { PlacedClip } from '~/features/video/composition/composition.types';
 import { INSIGHTS_START_MS, INSIGHTS_STAGGER_MS } from '~/features/video/insights/insights.constants';
 import { LINE_INSTRUMENTS, LOUDNESS, MELODY, MUSIC_LEVELS, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
@@ -40,11 +41,7 @@ describe('SoundUtils', () => {
     const lines = BUILT.lines().map(line => line.id);
     const heard = (sound: keyof typeof SOUND_VOICES) => LOUDNESS[SOUND_VOICES[sound].role];
     const toned = (cues: VideoScore['cues'], sound: keyof typeof SOUND_VOICES) => cues.filter(cue => 'tone' in cue && cue.tone === SOUND_VOICES[sound].tone);
-    const startMsOf = (clips: readonly PlacedClip[], label: string) =>
-      required(
-        clips.find(clip => clip.label === label),
-        `the clip ${label}`,
-      ).start * 1000;
+    const startMsOf = (clips: readonly PlacedClip[], part: VideoPart) => clipAt(clips, part).start * 1000;
 
     test('scores a video whole from its film, each cue at its time: its title swelling as the music comes in, a tick as each year goes by, each change as it starts to draw on its line, and each of its stations as it comes, a note of the melody each', () => {
       const { clips, film } = composedOf(projectOf('full'));
@@ -74,9 +71,8 @@ describe('SoundUtils', () => {
       ]);
       expect(first.arrivals[0]).toBe(first.drawStart);
       // Blue back from its spell: two notes rising as it starts to draw.
-      const changes = BUILT.changes();
       const back = required(
-        film.steps.find(step => changes[step.index]?.kind === 'resume'),
+        film.steps.find(step => step.change.kind === 'resume'),
         "blue's return",
       );
       expect([...toned(cues, 'returnFrom'), ...toned(cues, 'returnTo')]).toEqual([
@@ -88,7 +84,7 @@ describe('SoundUtils', () => {
     test('pops each panel in as it comes, one after another, rings the end card out as it comes, and leaves the music as the title set it', () => {
       const { clips, film } = composedOf(projectOf('full'));
       const { cues } = scoreOf(clips, film, lines);
-      const [numbersAt, endAt] = [startMsOf(clips, 'Numbers'), startMsOf(clips, 'End card')];
+      const [numbersAt, endAt] = [startMsOf(clips, 'numbers'), startMsOf(clips, 'end')];
       expect(toned(cues, 'panel').map(cue => cue.atMs)).toEqual([0, 1, 2, 3].map(place => numbersAt + INSIGHTS_START_MS + place * INSIGHTS_STAGGER_MS));
       expect(toned(cues, 'end')).toEqual([{ atMs: endAt, tone: SOUND_VOICES.end.tone, loudness: heard('end') }]);
       expect(cues.filter(cue => 'music' in cue)).toEqual([{ atMs: 0, music: MUSIC_LEVELS.history }]);
@@ -100,7 +96,7 @@ describe('SoundUtils', () => {
       const [narration, closing] = [['Red runs on.', 'It reaches E.'], ['Red gains a station.']];
       const { clips, film } = composedOf(projectOf('full', { plan: PLAN, narration, closing }), spoken);
       const { cues } = scoreOf(clips, film, lines);
-      const [planAt, endAt] = [startMsOf(clips, 'Plan'), startMsOf(clips, 'End card')];
+      const [planAt, endAt] = [startMsOf(clips, 'plan'), startMsOf(clips, 'end')];
       const [told, closed] = [narrationOf(narration, spoken), narrationOf(closing, spoken)];
       const saidFrom = (atMs: number, words: typeof told) =>
         words.said.map(({ says, atSeconds }) => ({ atMs: atMs + atSeconds * 1000, says, loudness: LOUDNESS.voice }));
@@ -123,7 +119,7 @@ describe('SoundUtils', () => {
       const { clips, film } = composedOf(projectOf('short'));
       const { cues } = scoreOf(clips, film, lines);
       expect(toned(cues, 'swell').map(cue => cue.atMs)).toEqual([0]);
-      expect(toned(cues, 'end').map(cue => cue.atMs)).toEqual([startMsOf(clips, 'End card')]);
+      expect(toned(cues, 'end').map(cue => cue.atMs)).toEqual([startMsOf(clips, 'end')]);
       const first = required(film.steps[0], 'the first change');
       expect(cues).toContainEqual({ atMs: first.drawStart * 1000, tone: toneOf('opens', 0, instrumentOf(lineId('red'), lines)), loudness: heard('opens') });
       expect([toned(cues, 'panel'), toned(cues, 'planSwell')]).toEqual([[], []]);

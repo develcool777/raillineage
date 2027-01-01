@@ -137,7 +137,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   /** That change, its stations named, its line's own name first. */
   const caption = computed(() => {
     const shown = step.value;
-    return shown && namedChangeOf(shown.facts, required(shown.facts.changes()[shown.index], `change ${shown.index}`), VIDEO_NAME_LEAD);
+    return shown && namedChangeOf(shown.facts, shown.change, VIDEO_NAME_LEAD);
   });
   /** Each piece's runs over the video's clips: none until it is composed. */
   const runs = computed(() => composition.value?.runs ?? runsOf([]));

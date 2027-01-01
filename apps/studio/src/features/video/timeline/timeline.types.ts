@@ -2,7 +2,7 @@
 export type TimelineSpan = {
   /** Its place among the video's clips. */
   place: number;
-  /** What it is called (`VideoClip.label`). */
+  /** What it is called: its part's name (`CLIP_LABELS`). */
   label: string;
   /** When it starts, seconds into the video. */
   start: number;

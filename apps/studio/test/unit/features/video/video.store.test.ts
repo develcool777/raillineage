@@ -4,12 +4,13 @@ import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { mapOnStandIn, standInMap } from '@raillineage/map/testing/standInMap';
 import type { Network, PlanId } from '@raillineage/parser/network.types';
 import { asCity, lineId, planId } from '@raillineage/parser/testing/ids';
+import type { VideoPart } from '@raillineage/parser/video.types';
 import { keysOf } from '@raillineage/utils/collection.utils';
 import { dayOf } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, test, vi } from 'vitest';
-import { TALL, WIDE } from '@test/support/composition.utils';
+import { clipAt, TALL, WIDE } from '@test/support/composition.utils';
 import { type ServedAnswer, type ServedRequest, serveRoutes } from '@test/support/server.utils';
 import { videoEndingOn, videosOf } from '@test/support/videos.utils';
 import { END_HOLD_MS, END_MS, SHORT_HISTORY_SECONDS, VIDEO_PLAN_PACE } from '~/features/video/composition/composition.constants';
@@ -101,28 +102,22 @@ describe('VideoStore', () => {
   const filmOf = (store: ReturnType<typeof useVideoStore>) => composedIn(store).film;
 
   /**
-   * A clip of the video, where its film places it: the first of a name after a place.
+   * A clip of the video, where its film places it: the one that is a part of it.
    *
    * @param store - The video's store.
-   * @param label - What the clip is called.
-   * @param after - The place it comes after.
+   * @param part - The part.
    * @returns The clip.
    */
-  const clipOf = (store: ReturnType<typeof useVideoStore>, label: string, after = -1) =>
-    required(
-      composedIn(store).clips.find(clip => clip.place > after && clip.label === label),
-      `the clip ${label}`,
-    );
+  const clipOf = (store: ReturnType<typeof useVideoStore>, part: VideoPart) => clipAt(composedIn(store).clips, part);
 
   /**
-   * When a clip of the video starts, seconds into it: the first of a name after a place.
+   * When a part of the video starts, seconds into it.
    *
    * @param store - The video's store.
-   * @param label - What the clip is called.
-   * @param after - The place it comes after.
+   * @param part - The part.
    * @returns Seconds into the video.
    */
-  const startOf = (store: ReturnType<typeof useVideoStore>, label: string, after = -1) => clipOf(store, label, after).start;
+  const startOf = (store: ReturnType<typeof useVideoStore>, part: VideoPart) => clipOf(store, part).start;
 
   /**
    * Moves the page's clock to a time of the video, started at the page's 0: to the microsecond the video
@@ -148,7 +143,7 @@ describe('VideoStore', () => {
 
   test("is ready once its map is and its outline has come, at its film's start: the network as the video leaves it, close in at its heart, dark, as a video's map looks", async () => {
     const store = await readyVideo();
-    expect([store.clipIndex, store.clip?.label]).toEqual([0, 'Title']);
+    expect([store.clipIndex, store.clip?.part]).toEqual([0, 'title']);
     expect(store.pageState).toBe('ready');
     expect(store.boundary).toEqual(AROUND_TINY);
     const film = filmOf(store);
@@ -174,7 +169,7 @@ describe('VideoStore', () => {
     store.START();
     store.START();
     store.TICK(6000);
-    expect([store.seconds, store.pageState, store.clip?.label]).toEqual([1, 'playing', 'Title']);
+    expect([store.seconds, store.pageState, store.clip?.part]).toEqual([1, 'playing', 'title']);
   });
 
   test("comes to each clip at its time however its clock got there: a frame at a time, as a recorder moves it, the title's end the history's first", async () => {
@@ -189,9 +184,9 @@ describe('VideoStore', () => {
     };
     frames(74);
     store.START();
-    const history = startOf(store, 'History');
+    const history = startOf(store, 'history');
     frames(Math.round(history * 30));
-    expect([store.seconds, store.clip?.label]).toEqual([history, 'History']);
+    expect([store.seconds, store.clip?.part]).toEqual([history, 'history']);
   });
 
   test("plays its film from its start, each clip at its time: the title, the history, the whole network, its numbers, the end card and the outro, then over, the map shown the film's frame at each", async () => {
@@ -200,13 +195,13 @@ describe('VideoStore', () => {
     const played = clips.map(clip => {
       tickTo(store, clip.start + clip.seconds / 2);
       expect(store.mapProps).toMatchObject(film.propsAt(store.seconds));
-      return [store.clipIndex, store.clip?.label];
+      return [store.clipIndex, store.clip?.part];
     });
-    expect(played).toEqual(clips.map(clip => [clip.place, clip.label]));
-    expect(clips.map(clip => clip.label)).toEqual(['Title', 'History', 'Whole network', 'Numbers', 'End card', 'Outro']);
+    expect(played).toEqual(clips.map(clip => [clip.place, clip.part]));
+    expect(clips.map(clip => clip.part)).toEqual(['title', 'history', 'today', 'numbers', 'end', 'outro']);
     expect(store.pageState).toBe('playing');
     tickTo(store, film.length + 60);
-    expect([store.seconds, store.pageState, store.clip?.label]).toEqual([film.length, 'done', 'Outro']);
+    expect([store.seconds, store.pageState, store.clip?.part]).toEqual([film.length, 'done', 'outro']);
     expect(store.planFacts).toBeNull();
   });
 
@@ -221,14 +216,14 @@ describe('VideoStore', () => {
     tickTo(store, film.length - 1);
     tickTo(store, step.drawStart + 0.3);
     expect({ ...seen(), day: dayOf(store.time?.time ?? 0), cursor: store.time?.cursor }).toEqual(played);
-    expect(played.caption).toBe(step.index);
+    expect(played.caption).toBe(step.change.index);
   });
 
   test('stands still where it is paused however the clock moves, plays on from there, and from its start again once over', async () => {
     const store = await startedVideo();
     const film = filmOf(store);
     expect(store.playing).toBe(true);
-    tickTo(store, startOf(store, 'History') + 1);
+    tickTo(store, startOf(store, 'history') + 1);
     store.PAUSE();
     const seen = () => ({ seconds: store.seconds, props: store.mapProps, clip: store.clipIndex, layers: store.layers });
     const held = seen();
@@ -242,7 +237,7 @@ describe('VideoStore', () => {
     store.TICK(store.now + film.length * 1000);
     expect([store.seconds, store.playing, store.pageState]).toEqual([film.length, false, 'done']);
     store.PLAY();
-    expect([store.seconds, store.playing, store.clip?.label]).toEqual([0, true, 'Title']);
+    expect([store.seconds, store.playing, store.clip?.part]).toEqual([0, true, 'title']);
   });
 
   test('stands at any time asked, shown as played to it: still if it stood still, playing on from there if it played, held to the video', async () => {
@@ -266,10 +261,10 @@ describe('VideoStore', () => {
     store.TICK(store.now + 1000);
     expect(store.seconds).toBe(moment);
     store.PLAY();
-    store.SEEK(startOf(store, 'Whole network'));
+    store.SEEK(startOf(store, 'today'));
     store.TICK(store.now + 250);
     expect(store.playing).toBe(true);
-    expect(store.seconds).toBeCloseTo(startOf(store, 'Whole network') + 0.25, 6);
+    expect(store.seconds).toBeCloseTo(startOf(store, 'today') + 0.25, 6);
     store.SEEK(-5);
     expect(store.seconds).toBe(0);
     store.SEEK(film.length + 5);
@@ -290,7 +285,7 @@ describe('VideoStore', () => {
     store.SEEK(film.length);
     expect([store.seconds, store.playing, store.pageState]).toEqual([film.length, false, 'done']);
     store.PLAY();
-    expect([store.seconds, store.playing, store.clip?.label]).toEqual([0, true, 'Title']);
+    expect([store.seconds, store.playing, store.clip?.part]).toEqual([0, true, 'title']);
   });
 
   test("steps a frame at a time on its recording's frames, frame n at n / fps, stood still, held to its first and its last", async () => {
@@ -334,7 +329,7 @@ describe('VideoStore', () => {
     // A thousandth of a second on: the same day, the change as far drawn to the hundredth.
     tickTo(store, step.drawStart + 0.201);
     expect(store.time).toBe(shown);
-    tickTo(store, startOf(store, 'Whole network') + 1);
+    tickTo(store, startOf(store, 'today') + 1);
     expect(store.time).toEqual(clockAt(facts, facts.playheads.end()).time);
   });
 
@@ -344,15 +339,15 @@ describe('VideoStore', () => {
     expect(store.caption).toBeNull();
     const [first, second] = [required(film.steps[0], 'the first change'), required(film.steps[1], 'the second')];
     tickTo(store, first.start + 0.3);
-    expect(store.caption).toMatchObject({ index: first.index, line: lineId('red'), lineName: 'Червона лінія' });
+    expect(store.caption).toMatchObject({ index: first.change.index, line: lineId('red'), lineName: 'Червона лінія' });
     expect(store.layers.caption).toBeCloseTo(0.5);
     tickTo(store, first.end + 0.3);
     // Gone as the clock runs on to the next: half faded.
     expect(second.start).toBeGreaterThan(first.end + 0.6);
-    expect(store.caption?.index).toBe(first.index);
+    expect(store.caption?.index).toBe(first.change.index);
     expect(store.layers.caption).toBeCloseTo(0.5);
     tickTo(store, second.start);
-    expect(store.caption?.index).toBe(second.index);
+    expect(store.caption?.index).toBe(second.change.index);
     expect(store.layers.caption).toBeCloseTo(0, 5);
   });
 
@@ -363,14 +358,14 @@ describe('VideoStore', () => {
     expect([store.project?.plan, store.planFacts]).toEqual([null, null]);
     store.START();
     const { clips, film } = composedIn(store);
-    expect(clips.map(clip => clip.label)).toEqual(['Title', 'History', 'End card']);
-    const history = clipOf(store, 'History');
+    expect(clips.map(clip => clip.part)).toEqual(['title', 'history', 'end']);
+    const history = clipOf(store, 'history');
     tickTo(store, history.start + 1);
-    expect(store.clip?.label).toBe('History');
+    expect(store.clip?.part).toBe('history');
     expect(store.mapProps).toMatchObject({ viewMode: '2d', camera: 'free' });
     expect(history.seconds).toBeCloseTo(SHORT_HISTORY_SECONDS);
-    tickTo(store, startOf(store, 'End card') + 1);
-    expect(store.clip?.label).toBe('End card');
+    tickTo(store, startOf(store, 'end') + 1);
+    expect(store.clip?.part).toBe('end');
     tickTo(store, film.length);
     expect(store.pageState).toBe('done');
   });
@@ -398,18 +393,18 @@ describe('VideoStore', () => {
 
   test('plays the history, the whole network, its numbers, the end card over them, and the outro, at the speed asked, playing no plan unless asked', async () => {
     const store = await startedVideo();
-    tickTo(store, startOf(store, 'History') + 1);
-    expect(store.clip?.label).toBe('History');
+    tickTo(store, startOf(store, 'history') + 1);
+    expect(store.clip?.part).toBe('history');
     expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '3d', speed: 2, overlay: null });
-    tickTo(store, startOf(store, 'Whole network') + 1);
+    tickTo(store, startOf(store, 'today') + 1);
     // At the history's end, all of it played, flat.
     expect(store.time).toMatchObject(required(store.facts ?? undefined, 'the network').playheads.end());
     expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '2d', overlay: null });
-    tickTo(store, startOf(store, 'Numbers') + 1);
+    tickTo(store, startOf(store, 'numbers') + 1);
     expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '2d', overlay: { kind: 'coverage' } });
-    tickTo(store, startOf(store, 'End card') + 1);
+    tickTo(store, startOf(store, 'end') + 1);
     expect(store.insights?.stats).toEqual(store.facts?.today().stats());
-    tickTo(store, startOf(store, 'Outro') + 1);
+    tickTo(store, startOf(store, 'outro') + 1);
     // The outro: the whole network alone, flat, the panels and their coverage gone.
     expect(store.pageState).toBe('playing');
     expect(store.insights).toBeNull();
@@ -429,23 +424,23 @@ describe('VideoStore', () => {
     expect(laid?.plan).toBe(named);
     // It opens on it built.
     expect(store.mapProps).toMatchObject({ facts: laid, time: laid?.playheads.end() });
-    tickTo(store, startOf(store, 'History') + 1);
+    tickTo(store, startOf(store, 'history') + 1);
     expect(store.mapProps).toMatchObject({ facts: store.facts, speed: 2 });
     expect(store.plan).toBeNull();
-    tickTo(store, startOf(store, 'Plan') + 0.5);
-    expect(store.clip?.label).toBe('Plan');
+    tickTo(store, startOf(store, 'plan') + 0.5);
+    expect(store.clip?.part).toBe('plan');
     // Named in the city's own language first, as the video names everything, English under it.
     expect(store.plan).toMatchObject({ id: named, name: 'Продовження', otherNames: ['Extension'] });
     expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '3d', overlay: null, boldPlans: true, speed: 2 * VIDEO_PLAN_PACE });
     // Its finale: the network with it built, flat, today's coverage and what the plan gains drawn; its end card from its clip on.
-    tickTo(store, startOf(store, 'Whole network', clipOf(store, 'Plan').place) + 1);
+    tickTo(store, startOf(store, 'finale') + 1);
     expect(store.time).toMatchObject(required(laid ?? undefined, 'the plan laid').playheads.end());
     expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '2d', overlay: { kind: 'coverage', gain: true } });
     expect(store.planGain).toBeNull();
-    tickTo(store, startOf(store, 'End card') + 1);
+    tickTo(store, startOf(store, 'end') + 1);
     expect(store.planGain?.map(gain => gain.label)).toContain('Stations');
     // The plan's card stays as the outro comes, to fade there, rather than the city's taking its place.
-    const outro = startOf(store, 'Outro');
+    const outro = startOf(store, 'outro');
     tickTo(store, outro + FADE_MS / 2000);
     expect(store.planGain).not.toBeNull();
     tickTo(store, outro + FADE_MS / 1000);
@@ -472,7 +467,7 @@ describe('VideoStore', () => {
     store.MAP_READY();
     await expect.poll(() => store.outlineSettled).toBe(true);
     store.START();
-    tickTo(store, startOf(store, 'Plan') + 0.5);
+    tickTo(store, startOf(store, 'plan') + 0.5);
     map.update(required(store.mapProps ?? undefined, 'the props'));
     frame();
     expect(store.mapProps).toMatchObject({ facts: store.planFacts, film: { film: filmOf(store), seconds: store.seconds } });
@@ -515,7 +510,7 @@ describe('VideoStore', () => {
     expect(store.voiceClips.get('It reaches E.')).toEqual(clipLasting(3));
     expect(store.spoken).toEqual({ '[Red](/ɹˈɛd/) runs on.': 4, 'It reaches E.': 3 });
     const film = filmOf(store);
-    const plan = clipOf(store, 'Plan');
+    const plan = clipOf(store, 'plan');
     const planAt = plan.start * 1000;
     const { lead } = NARRATION_GAPS;
     expect(store.score.cues.filter(cue => 'says' in cue)).toEqual([
@@ -553,7 +548,7 @@ describe('VideoStore', () => {
     await expect.poll(() => store.pageState).toBe('ready');
     expect(asked.map(({ request }) => sentenceIn(request))).toEqual(['Red runs on.', 'Red gains a station.', 'It reaches more of the city.']);
     store.START();
-    const end = clipOf(store, 'End card');
+    const end = clipOf(store, 'end');
     const endAt = end.start * 1000;
     const { lead, breath } = NARRATION_GAPS;
     expect(store.score.cues.filter(cue => 'says' in cue).slice(1)).toEqual([
@@ -573,9 +568,9 @@ describe('VideoStore', () => {
     tickTo(store, (endAt + saidMs) / 1000);
     expect(store.planFigures.map(({ count }) => count.now)).toEqual(store.planFigures.map(({ gain }) => gain.to));
     tickTo(store, (endAt + saidMs + END_HOLD_MS - 1) / 1000);
-    expect(store.clip?.label).toBe('End card');
+    expect(store.clip?.part).toBe('end');
     tickTo(store, (endAt + saidMs + END_HOLD_MS) / 1000);
-    expect(store.clip?.label).toBe('Outro');
+    expect(store.clip?.part).toBe('outro');
     vi.unstubAllGlobals();
   });
 
@@ -610,11 +605,11 @@ describe('VideoStore', () => {
     const network = tinyNetwork();
     const store = await startedVideo(network, keysOf(network.plans ?? {})[0] ?? null);
     const laid = store.planFacts;
-    const shownIn = (label: string) => {
-      tickTo(store, startOf(store, label) + 0.5);
+    const shownIn = (part: VideoPart) => {
+      tickTo(store, startOf(store, part) + 0.5);
       return store.mapProps?.facts;
     };
-    expect(['Title', 'History', 'Numbers', 'Plan', 'End card', 'Outro'].map(shownIn)).toEqual([laid, store.facts, store.facts, laid, laid, laid]);
+    expect((['title', 'history', 'numbers', 'plan', 'end', 'outro'] as const).map(shownIn)).toEqual([laid, store.facts, store.facts, laid, laid, laid]);
     expect(store.planFacts).toBe(laid);
     store.RESET();
     expect(store.planFacts).toBeNull();
@@ -624,7 +619,7 @@ describe('VideoStore', () => {
 
   test("gives the panels' charts the same numbers every frame, so none is drawn again", async () => {
     const store = await startedVideo();
-    const insightsAt = startOf(store, 'Numbers');
+    const insightsAt = startOf(store, 'numbers');
     tickTo(store, insightsAt);
     const series = store.insights?.stationYears;
     expect(series?.length).toBeGreaterThan(0);
@@ -635,9 +630,9 @@ describe('VideoStore', () => {
   test("counts the end card's numbers from its clip's start, and rests on them once it has gone", async () => {
     const store = await startedVideo();
     expect(store.endCounted).toBe(Infinity);
-    tickTo(store, startOf(store, 'End card') + 0.5);
+    tickTo(store, startOf(store, 'end') + 0.5);
     expect(store.endCounted).toBeCloseTo(500);
-    tickTo(store, startOf(store, 'Outro') + FADE_MS / 1000);
+    tickTo(store, startOf(store, 'outro') + FADE_MS / 1000);
     expect(store.endCounted).toBe(Infinity);
   });
 
@@ -652,9 +647,9 @@ describe('VideoStore', () => {
 
   test('has numbers only while the panels show', async () => {
     const store = await startedVideo();
-    tickTo(store, startOf(store, 'Whole network') + 1);
+    tickTo(store, startOf(store, 'today') + 1);
     expect(store.insights).toBeNull();
-    tickTo(store, startOf(store, 'Numbers') + 1);
+    tickTo(store, startOf(store, 'numbers') + 1);
     expect(store.insights?.stats).toEqual(store.facts?.today().stats());
   });
 });

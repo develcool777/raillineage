@@ -48,7 +48,8 @@ tall frame (`--size 1080x1920`), one of the city's videos with `?video=<id>`, it
 history and what it says; `pnpm video:record <city> --query "video=<id>"` records it; or open `/<city>/`, its setup
 page, its city picked in the header, which shows the video itself, laid out at
 the size it records at and scaled to fit, played, paused, stood at any time or a frame at a time on its timeline,
-and heard as it plays, the recording's own mix, sets the video, view, speed, size and the rest beside it, and records,
+and heard as it plays, the recording's own mix, sets the video, view, speed, size and the rest beside it, shows its
+page on YouTube under it, its chapters timed as it is set up, ready to paste, and records,
 through its Node side's `RecordingJobs`, `recorderPlugin` in its `vite.config.ts` carrying its requests; and its Node side, `src/node/`, run by Node as it is,
 the pages taking of it only what takes nothing of Node's: `pnpm video:record <city>` records the studio's video page
 frame by frame, on a clock only it moves, into an MP4 with ffmpeg, after a rehearsal that fetches every map tile the

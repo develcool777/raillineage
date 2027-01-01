@@ -2,9 +2,10 @@ import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { PlanInfo } from '@raillineage/engine/facts.types';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { asCity, planId } from '@raillineage/parser/testing/ids';
+import type { VideoPart } from '@raillineage/parser/video.types';
 import { required } from '@raillineage/utils/required.utils';
 import { videoClipsOf } from '~/features/video/composition/clips.utils';
-import type { VideoComposition, VideoProject } from '~/features/video/composition/composition.types';
+import type { PlacedClip, VideoComposition, VideoProject } from '~/features/video/composition/composition.types';
 import { compositionOf } from '~/features/video/composition/composition.utils';
 import type { VideoCut, VideoSize } from '~/features/video/video.types';
 
@@ -37,8 +38,22 @@ export const projectOf = (cut: VideoCut, asked: Partial<VideoProject> = {}): Vid
   speed: 2,
   narration: [],
   closing: [],
+  youtube: null,
   ...asked,
 });
+
+/**
+ * A composed video's clip that is a part of it.
+ *
+ * @param clips - Its clips, where its film places them.
+ * @param part - The part.
+ * @returns The clip.
+ */
+export const clipAt = (clips: readonly PlacedClip[], part: VideoPart): PlacedClip =>
+  required(
+    clips.find(clip => clip.part === part),
+    `the clip ${part}`,
+  );
 
 /**
  * A video composed on the tiny network as its project makes it (`videoClipsOf`, `compositionOf`): with its

@@ -27,7 +27,9 @@ const videosRoute = (city: string): string => `${PROJECTS_ROUTE}/${city}`;
 
 /** A city's videos as the dev server answers them: one that ends on its plan, saying something over it. */
 const VIDEOS: CityVideos = {
-  videos: [{ id: 'test-2070', plan: planId('extension'), narration: ['It runs on.'], closing: [], thumbnail: { title: null, year: null, hook: null } }],
+  videos: [
+    { id: 'test-2070', plan: planId('extension'), narration: ['It runs on.'], closing: [], thumbnail: { title: null, year: null, hook: null }, youtube: null },
+  ],
   pronunciations: { Test: 'tˈɛst' },
 };
 
