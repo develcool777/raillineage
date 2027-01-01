@@ -23,10 +23,13 @@ and its plans, the scene the map draws at a moment among them, `facts.scene`, ea
 `facts.extent`, the map's answers as much as the app's: the raw network they come from, `NetworkEngine`, is none of its exports),
 `packages/map` (drawing: the MapLibre engine, `TransitMap`, the facts' scene made features at the time it is given,
 `MapProps.time`, its schedule, `TransitMap.schedule`, its words the app's, `MapProps.text`),
-`packages/core` (what both apps are built on, nothing of Nuxt in it: so far the wording: which name leads,
+`packages/core` (what both apps are built on, nothing of Nuxt in it: the wording: which name leads,
 `namesLed`; a line's names said, `lineNamesSaid` ("Red line"); each change said, of the engine's facts, `namedChangeOf`;
-the map's text, `mapTextOf`; the reach's and coverage's bands, of their edges; counts, shares, sizes, decades, dates
-and durations; and the clock both apps play the map with, `clock.utils`), `packages/tooling` (the repo's own tools:
+the map's text, `mapTextOf`; the reach's and coverage's bands, of their edges; a plan's status; counts, shares, sizes,
+decades, dates and durations; the clock both apps play the map with, `clock.utils`; and the Vue they share, each
+component importing what it uses, Nuxt UI's by their path: rolling numbers and dates, names, captions, the charts and
+the city picker, and the theme, `theme.css` and `THEME`, which the site takes by tag and with its own looks added,
+`web/modules/core.ts`), `packages/tooling` (the repo's own tools:
 `pnpm test-mutation`, the house's typed lint rules, and the commands that keep the data, a folder each in
 `src/data/`: `boundary/`, `preview/`),
 `packages/video` (videos of the app: `pnpm video:record <city>` records its video page frame by frame,

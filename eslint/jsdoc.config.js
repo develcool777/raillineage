@@ -31,7 +31,7 @@ export const jsdocConfig = [
   },
   // …and every JSDoc, a component's too, mirroring its signature.
   {
-    files: ['packages/*/src/**/*.ts', '**/test/support/**/*.ts', 'web/src/**/*.{ts,vue}'],
+    files: ['packages/*/src/**/*.{ts,vue}', '**/test/support/**/*.ts', 'web/src/**/*.{ts,vue}'],
     plugins: { jsdoc },
     rules: {
       // A `@param <name> - <what>` for each parameter and none for one gone; a `@returns` for a value,

@@ -565,7 +565,19 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     colours; `core` says them (`lineNamesSaid`, `reachBandSaid`, `coverageBandSaid`), and what `web` wrote of its own
     (`formatShare`, `shareNumberOf`, `formatWalk`, `formatArea`, `formatPlanFacts`, `formatStats`, `formatMetric` as
     `formatStat`, `decadeHeading`), a decade (`decadeSaid`), a length of track (`formatKm`), a count of cities, and a
-    route's minutes, said as `formatMinutes` says them ("1 h 52 min"). **Done.**
+    route's minutes, said as `formatMinutes` says them ("1 h 52 min"). **Done.** The components with the helpers and
+    the theme: the reels (`ReelNumber`, `ReelDate`, `CountingNumber`, `CountingDate` and their parts), `NameLabel`,
+    `ChangeCaption` and its glyph, the charts on `YearChart` and `CitySelect` move to `core`, a folder by subject, each
+    importing what it uses, Nuxt UI's components by their path, and given what it shows (the picker its cities, as
+    listed, as the rest of the site now reads them: `CITIES`, a copy with their fields renamed, goes);
+    the helpers they run on with them (the reels' counting, the motion, a measure's growth, a chart's ticks, a line's
+    colour as CSS), and a plan's status said (`planStatusSaid`), the last of the wording; the theme is `core`'s
+    (`theme.css`: Tailwind, Nuxt UI, the brand's palette, type and corners; `THEME`: Nuxt UI's colours, tabs and
+    dropdowns), the site's stylesheet and app config on it with their own pages' looks; the site takes core's
+    components by tag (`web/modules/core.ts`: their folders, their icons in its bundle, one Nuxt UI under both by
+    `resolve.dedupe`); core's specs render them in plain Vue on Nuxt UI's Vite plugin and Vue plugin, their icons
+    bundled; lint: no Vue below `core`, nothing of Nuxt in `core` but Nuxt UI, no tag a component does not import.
+    **Done.**
 23. `web/` moves to `apps/site/` (CI, the deploy, the tests).
 24. The video moves out: `features/video`, its pages, the recorder module and `packages/video` leave for `apps/studio`
     (Vue + Vite, on `core` and the map), so there is never a second copy of it; the recorder records the studio, and a

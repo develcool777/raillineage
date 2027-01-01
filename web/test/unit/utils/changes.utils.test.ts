@@ -1,7 +1,7 @@
 import type { NamedChange } from '@raillineage/core/changes.types';
 import { changeAt } from '@raillineage/core/testing/change';
 import { describe, expect, test } from 'vitest';
-import { changeGlyphOf, changeMarkOf, changesByDecade } from '~/utils/changes.utils';
+import { changeMarkOf, changesByDecade } from '~/utils/changes.utils';
 
 const change = (index: number, year: number | null): NamedChange => changeAt(index, year);
 
@@ -32,25 +32,6 @@ describe('ChangesUtils', () => {
         ['1930s', [2, 3]],
         ['Plan', [4]],
       ]);
-    });
-  });
-
-  describe('changeGlyphOf', () => {
-    test("samples each change's status: opening, a plan's dashed, back in service, paused, gone, renamed", () => {
-      const kinds = ['open', 'infill', 'resume', 'stationResume', 'identity', 'suspend', 'stationSuspend', 'close', 'stationClose', 'rename'] as const;
-      expect(kinds.map(kind => changeGlyphOf(changeAt(0, 1900, { kind })))).toEqual([
-        'opens',
-        'opens',
-        'service',
-        'service',
-        'service',
-        'paused',
-        'paused',
-        'gone',
-        'gone',
-        'renamed',
-      ]);
-      expect([changeGlyphOf(changeAt(0, null)), changeGlyphOf(changeAt(0, null, { kind: 'infill' }))]).toEqual(['planned', 'planned']);
     });
   });
 });

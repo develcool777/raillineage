@@ -30,11 +30,12 @@
 </template>
 
 <script setup lang="ts">
+  import { citiesByCountry } from '@raillineage/core/cities.utils';
   import { pluralOf } from '@raillineage/core/counts.utils';
+  import { LISTED_CITIES } from 'virtual:cities';
   import { computed } from 'vue';
   import type { CityFilter } from '~/features/landing/cityFilter.types';
   import { NO_FILTER, isFiltering } from '~/features/landing/cityFilter.utils';
-  import { citiesByCountry } from '~/utils/city.utils';
 
   defineProps<{
     /** How many cities the filters leave. */
@@ -46,7 +47,10 @@
 
   /** Every country, as the select offers it, before the countries themselves. */
   const ALL_COUNTRIES = 'all';
-  const countryItems = [{ label: 'All countries', value: ALL_COUNTRIES }, ...citiesByCountry().map(({ country }) => ({ label: country, value: country }))];
+  const countryItems = [
+    { label: 'All countries', value: ALL_COUNTRIES },
+    ...citiesByCountry(LISTED_CITIES).map(({ country }) => ({ label: country, value: country })),
+  ];
   const countryChoice = computed({
     get: () => filter.value.country || ALL_COUNTRIES,
     set: (value: string) => (filter.value = { ...filter.value, country: value === ALL_COUNTRIES ? '' : value }),

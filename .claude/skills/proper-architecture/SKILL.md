@@ -56,11 +56,13 @@ Answer these, from the code, and say the answers in the reply in a line or two e
 - A fact is `engine`'s, the scene the map draws at a moment among them (`NetworkFacts.scene`: the map only makes
   features of it), what each change does on it as it plays (`NetworkFacts.changeOnMap`: the step animation only
   times and draws it), and where everything is, by id (`coordinateOf`, `trackOf`, the network's `extent`, one rule
-  for framing track); drawing is the map's; the wording both apps share is `core`'s (so far, which name
-  leads, a line's names said, each change said, the map's sentences, the reach's and coverage's bands, counts,
+  for framing track); drawing is the map's; the wording both apps share is `core`'s (which name leads, a line's
+  names said, each change said, the map's sentences, the reach's and coverage's bands, a plan's status, counts,
   shares, sizes, decades, dates and durations): the engine gives a change, a line's names and a band in facts and
-  says none, and `web` writes none of it by hand; presentation is `web`'s; a city's data is `data/`'s, edited by hand
-  ([docs/DATA.md](../../../docs/DATA.md)).
+  says none, and `web` writes none of it by hand; the Vue both apps show is `core`'s too (rolling numbers and
+  dates, names, captions, the charts, the city picker, the theme), each component importing what it uses and given
+  what it shows, never a copy in each app; presentation only the site has is `web`'s; a city's data is `data/`'s,
+  edited by hand ([docs/DATA.md](../../../docs/DATA.md)).
 - Pure first: rules go in `*.utils.ts` or a map-free class, tested without a map; a map layer is tested on the stand-in
   map.
 - Conventions, with the ESLint rule that checks each: [docs/CONVENTIONS.md](../../../docs/CONVENTIONS.md).

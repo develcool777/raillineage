@@ -1,57 +1,15 @@
-@import 'tailwindcss';
-@import '@nuxt/ui';
+/* The site's styles, on the theme both apps share (core's: Tailwind, Nuxt UI, the brand's colours and type). */
+@import '@raillineage/core/theme.css';
 
-/* The page's colour scheme follows its theme, so a line's `light-dark()` colour (`lineColor`) shows the theme's. */
-@layer base {
-  :root {
-    color-scheme: light;
-  }
-
-  :root.dark {
-    color-scheme: dark;
-  }
-}
-
-/* Tailwind 4 leaves buttons with the default cursor, as browsers do: anything clickable shows the hand. */
-@layer base {
-  button:not(:disabled),
-  [role='button']:not(:disabled),
-  [role='tab']:not(:disabled),
-  [role='option']:not([aria-disabled='true']),
-  [role='menuitem']:not([aria-disabled='true']),
-  [role='checkbox']:not(:disabled),
-  [role='switch']:not(:disabled),
-  label[for],
-  summary {
-    cursor: pointer;
-  }
-}
-
-/* The brand green, as a palette: Nuxt UI's `primary` (app.config.ts), the green ui.nuxt.com itself uses. */
+/* An article's body, a city's overview: Charter, as long reads are set, where the system has it; never a font to download. */
 @theme static {
-  --font-sans: 'Inter', system-ui, sans-serif;
-  /* An article's body, a city's overview: Charter, as long reads are set, where the system has it; never a font to download. */
   --font-serif: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, ui-serif, Georgia, serif;
-
-  --color-brand-50: #effdf5;
-  --color-brand-100: #d9fbe8;
-  --color-brand-200: #b3f5d1;
-  --color-brand-300: #75edae;
-  --color-brand-400: #00dc82;
-  --color-brand-500: #00c16a;
-  --color-brand-600: #00a155;
-  --color-brand-700: #007f45;
-  --color-brand-800: #016538;
-  --color-brand-900: #0a5331;
-  --color-brand-950: #052e16;
 }
 
 /* Text, surfaces and borders are Nuxt UI's own, on its plain neutral grey, as ui.nuxt.com has them:
    white and charcoal, no tint. What is the site's own is made from them: the page, the hero's band,
    what is open or current. */
 :root {
-  --ui-radius: 0.5rem;
-
   --rt-page: var(--ui-bg);
   --rt-hero-bg: color-mix(in oklab, var(--ui-primary) 7%, var(--ui-bg));
   --rt-selected-bg: color-mix(in oklab, var(--ui-primary) 10%, var(--ui-bg));

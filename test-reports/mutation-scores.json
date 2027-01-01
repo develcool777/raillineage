@@ -1,4 +1,58 @@
 {
+  "packages/core/src/captions": [
+    {
+      "date": "2026-12-30",
+      "score": 100,
+      "killed": 30,
+      "survived": 0,
+      "noCoverage": 0,
+      "fresh": true
+    }
+  ],
+  "packages/core/src/charts": [
+    {
+      "date": "2026-12-30",
+      "score": 30.3,
+      "killed": 20,
+      "survived": 8,
+      "noCoverage": 38,
+      "fresh": true
+    },
+    {
+      "date": "2026-12-30",
+      "score": 87.9,
+      "killed": 58,
+      "survived": 7,
+      "noCoverage": 1,
+      "fresh": true
+    },
+    {
+      "date": "2026-12-30",
+      "score": 90.9,
+      "killed": 60,
+      "survived": 6,
+      "noCoverage": 0,
+      "fresh": true
+    },
+    {
+      "date": "2026-12-30",
+      "score": 92.4,
+      "killed": 61,
+      "survived": 5,
+      "noCoverage": 0,
+      "fresh": true
+    }
+  ],
+  "packages/core/src/cities": [
+    {
+      "date": "2026-12-30",
+      "score": 100,
+      "killed": 22,
+      "survived": 0,
+      "noCoverage": 0,
+      "fresh": true
+    }
+  ],
   "packages/core/src/clock": [
     {
       "date": "2026-12-30",
@@ -25,6 +79,42 @@
       "fresh": true
     }
   ],
+  "packages/core/src/reels": [
+    {
+      "date": "2026-12-30",
+      "score": 90.4,
+      "killed": 141,
+      "survived": 14,
+      "noCoverage": 1,
+      "fresh": true
+    },
+    {
+      "date": "2026-12-30",
+      "score": 96.8,
+      "killed": 151,
+      "survived": 4,
+      "noCoverage": 1,
+      "fresh": true
+    },
+    {
+      "date": "2026-12-30",
+      "score": 97.4,
+      "killed": 152,
+      "survived": 3,
+      "noCoverage": 1,
+      "fresh": true
+    }
+  ],
+  "packages/core/src/theme": [
+    {
+      "date": "2026-12-30",
+      "score": 100,
+      "killed": 4,
+      "survived": 0,
+      "noCoverage": 0,
+      "fresh": true
+    }
+  ],
   "packages/core/src/wording": [
     {
       "date": "2026-12-30",
@@ -46,6 +136,14 @@
       "date": "2026-12-30",
       "score": 99.1,
       "killed": 429,
+      "survived": 2,
+      "noCoverage": 2,
+      "fresh": true
+    },
+    {
+      "date": "2026-12-30",
+      "score": 99.1,
+      "killed": 436,
       "survived": 2,
       "noCoverage": 2,
       "fresh": true

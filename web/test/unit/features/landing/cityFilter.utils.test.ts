@@ -3,10 +3,10 @@ import { NO_FILTER, isFiltering, matchesFilter } from '~/features/landing/cityFi
 
 describe('CityFilterUtils', () => {
   describe('matchesFilter', () => {
-    const kyiv = { label: 'Kyiv', value: 'kyiv', country: 'Ukraine' };
-    const summary = {
+    const kyiv = {
+      id: 'kyiv',
       name: 'Kyiv',
-      country: 'ukraine',
+      country: 'Ukraine',
       networks: ['Kyiv Metro'],
       openedYear: 1960,
       planOnly: false,
@@ -17,24 +17,25 @@ describe('CityFilterUtils', () => {
     const all = { query: '', country: '', kind: 'all' as const, withPlans: false };
 
     test('matches the name, country or a network, in any case', () => {
-      expect(matchesFilter(kyiv, summary, { ...all, query: 'KYI' })).toBe(true);
-      expect(matchesFilter(kyiv, summary, { ...all, query: 'ukr' })).toBe(true);
-      expect(matchesFilter(kyiv, summary, { ...all, query: 'metro' })).toBe(true);
-      expect(matchesFilter(kyiv, summary, { ...all, query: 'london' })).toBe(false);
+      expect(matchesFilter(kyiv, { ...all, query: 'KYI' })).toBe(true);
+      expect(matchesFilter(kyiv, { ...all, query: 'ukr' })).toBe(true);
+      expect(matchesFilter(kyiv, { ...all, query: 'metro' })).toBe(true);
+      expect(matchesFilter(kyiv, { ...all, query: 'london' })).toBe(false);
     });
 
     test('keeps a country, a kind of city, and cities with plans', () => {
-      expect(matchesFilter(kyiv, summary, { ...all, country: 'United Kingdom' })).toBe(false);
-      expect(matchesFilter(kyiv, summary, { ...all, kind: 'history' })).toBe(true);
-      expect(matchesFilter(kyiv, summary, { ...all, kind: 'never-built' })).toBe(false);
-      expect(matchesFilter(kyiv, { ...summary, plans: 0 }, { ...all, withPlans: true })).toBe(false);
+      expect(matchesFilter(kyiv, { ...all, country: 'United Kingdom' })).toBe(false);
+      expect(matchesFilter(kyiv, { ...all, country: 'Ukraine' })).toBe(true);
+      expect(matchesFilter(kyiv, { ...all, kind: 'history' })).toBe(true);
+      expect(matchesFilter(kyiv, { ...all, kind: 'never-built' })).toBe(false);
+      expect(matchesFilter({ ...kyiv, plans: 0 }, { ...all, withPlans: true })).toBe(false);
     });
 
     test('shows every city with no filter, and a kind with a city of that kind alone', () => {
-      expect(matchesFilter(kyiv, summary, all)).toBe(true);
-      expect(matchesFilter(kyiv, { ...summary, planOnly: true }, all)).toBe(true);
-      expect(matchesFilter(kyiv, { ...summary, planOnly: true }, { ...all, kind: 'history' })).toBe(false);
-      expect(matchesFilter(kyiv, { ...summary, planOnly: true }, { ...all, kind: 'never-built' })).toBe(true);
+      expect(matchesFilter(kyiv, all)).toBe(true);
+      expect(matchesFilter({ ...kyiv, planOnly: true }, all)).toBe(true);
+      expect(matchesFilter({ ...kyiv, planOnly: true }, { ...all, kind: 'history' })).toBe(false);
+      expect(matchesFilter({ ...kyiv, planOnly: true }, { ...all, kind: 'never-built' })).toBe(true);
     });
   });
 

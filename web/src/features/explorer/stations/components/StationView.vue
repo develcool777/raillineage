@@ -49,11 +49,11 @@
 
 <script setup lang="ts">
   import { lineNamesSaid } from '@raillineage/core/lines.utils';
+  import { lineColor } from '@raillineage/core/theme.utils';
   import type { LineDirection, StationInfo } from '@raillineage/engine/facts.types';
   import type { LineId, StationId } from '@raillineage/parser/network.types';
   import { yearOf } from '@raillineage/utils/date.utils';
   import { stripAround } from '~/features/explorer/stations/station.utils';
-  import { lineColor } from '~/utils/format.utils';
   import type { StationNamer } from '~/utils/stationNames.types';
 
   defineProps<{

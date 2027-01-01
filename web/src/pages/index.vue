@@ -11,7 +11,7 @@
 
     <UMain class="min-h-0 flex-1 pb-12">
       <UContainer class="pt-8">
-        <CityFilterBar v-model:filter="filter" :shown="shownCount" :total="CITIES.length" />
+        <CityFilterBar v-model:filter="filter" :shown="shownCount" :total="LISTED_CITIES.length" />
       </UContainer>
       <!-- A country to a section, a line between each and the next. -->
       <UPageSection v-for="({ country, cities }, position) in sections" :key="country" :class="{ 'border-default border-t': position > 0 }">
@@ -22,12 +22,7 @@
           </span>
         </template>
         <UPageGrid>
-          <CityCard
-            v-for="city in cities"
-            :key="city.value"
-            :city="city.value"
-            :summary="citySummaryOf(city.value)"
-            :preload="PRELOADED_CITIES.has(city.value)" />
+          <CityCard v-for="city in cities" :key="city.id" :city :preload="PRELOADED_CITIES.has(city.id)" />
         </UPageGrid>
       </UPageSection>
       <UEmpty
@@ -45,34 +40,32 @@
 </template>
 
 <script setup lang="ts">
+  import { citiesByCountry } from '@raillineage/core/cities.utils';
   import { counted } from '@raillineage/core/counts.utils';
+  import { LISTED_CITIES } from 'virtual:cities';
   import { computed, ref } from 'vue';
   import { navigateTo, useRoute } from '#imports';
-  import { CITIES } from '~/constants/city.constants';
   import type { CityFilter } from '~/features/landing/cityFilter.types';
   import { NO_FILTER, matchesFilter } from '~/features/landing/cityFilter.utils';
   import { usePageSeo } from '~/features/seo/pageSeo.composable';
   import { landingSeo } from '~/features/seo/seo.utils';
-  import { citiesByCountry, citySummaryOf, isCity } from '~/utils/city.utils';
+  import { isCity } from '~/utils/city.utils';
 
-  usePageSeo(landingSeo(CITIES.length));
+  usePageSeo(landingSeo(LISTED_CITIES.length));
 
   // Links from before city pages (`/?city=tyne-and-wear`) still land on the city.
   const route = useRoute();
   if (isCity(route.query.city)) await navigateTo(`/${route.query.city}/`, { replace: true });
 
   /** The first row's cards: their pictures fetched at once, the rest as they are scrolled to. */
-  const PRELOADED_CITIES = new Set(CITIES.slice(0, 4).map(city => city.value));
+  const PRELOADED_CITIES = new Set(LISTED_CITIES.slice(0, 4).map(city => city.id));
 
   const filter = ref<CityFilter>({ ...NO_FILTER });
 
   /** Each country's cities that pass the filters; countries left with none are dropped. */
   const sections = computed(() =>
-    citiesByCountry()
-      .map(({ country, cities }) => ({
-        country,
-        cities: cities.filter(city => matchesFilter(city, citySummaryOf(city.value), filter.value)),
-      }))
+    citiesByCountry(LISTED_CITIES)
+      .map(({ country, cities }) => ({ country, cities: cities.filter(city => matchesFilter(city, filter.value)) }))
       .filter(section => section.cities.length > 0),
   );
   const shownCount = computed(() => sections.value.reduce((total, section) => total + section.cities.length, 0));

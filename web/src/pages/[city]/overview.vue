@@ -102,6 +102,7 @@
 </template>
 
 <script setup lang="ts">
+  import { growthSeries } from '@raillineage/core/growth.utils';
   import { LANDING_PICTURE_SIZE } from '@raillineage/parser/files.constants';
   import { servedAddressOf } from '@raillineage/parser/served.utils';
   import { required } from '@raillineage/utils/required.utils';
@@ -113,7 +114,6 @@
   import { usePageSeo } from '~/features/seo/pageSeo.composable';
   import { cityOverviewSeo } from '~/features/seo/seo.utils';
   import { cityNameOf, citySummaryOf, isCity } from '~/utils/city.utils';
-  import { growthSeries } from '~/utils/growth.utils';
 
   // Only cities with a dataset have an overview: any other address is a 404.
   definePageMeta({ validate: route => isCity(route.params.city), key: route => String(route.params.city) });

@@ -64,11 +64,11 @@
 <script setup lang="ts">
   import { formatMinutes } from '@raillineage/core/durations.utils';
   import { lineNamesSaid } from '@raillineage/core/lines.utils';
+  import { lineColor } from '@raillineage/core/theme.utils';
   import type { RouteInfo } from '@raillineage/engine/facts.types';
   import type { StationId } from '@raillineage/parser/network.types';
   import { ref, watch } from 'vue';
   import { rideSummary } from '~/features/explorer/route/route.utils';
-  import { lineColor } from '~/utils/format.utils';
   import type { StationNamer } from '~/utils/stationNames.types';
 
   const props = defineProps<{

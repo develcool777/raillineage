@@ -1,6 +1,10 @@
 import { formatNumber, formatShare, shareNumberOf } from '@raillineage/core/counts.utils';
+import { growthSeries } from '@raillineage/core/growth.utils';
 import { lineNamesSaid } from '@raillineage/core/lines.utils';
+import { easedOut, fadedIn } from '@raillineage/core/motion.utils';
 import { namesLed } from '@raillineage/core/names.utils';
+import type { Count } from '@raillineage/core/reels.types';
+import { countOf } from '@raillineage/core/reels.utils';
 import { formatKm, formatWalk } from '@raillineage/core/sizes.utils';
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
@@ -12,10 +16,6 @@ import { FADE_MS, VIDEO_NAME_LEAD } from '~/features/video/video.constants';
 import type { VideoScene } from '~/features/video/video.types';
 import type { Narration } from '~/features/video/voice/voice.types';
 import { spokenSpanOf } from '~/features/video/voice/voice.utils';
-import type { Count } from '~/utils/count.types';
-import { countOf } from '~/utils/count.utils';
-import { growthSeries } from '~/utils/growth.utils';
-import { easedOut, fadedIn } from '~/utils/motion.utils';
 
 /**
  * A network's numbers for the panels, each asked of it: its size, lines and coverage where it rests,

@@ -1,6 +1,6 @@
+import type { Count } from '@raillineage/core/reels.types';
+import type { YearPoint } from '@raillineage/core/yearChart.types';
 import type { CoverageInfo, CoverageYear, DecadeOpenings, NetworkRecords, NetworkStats } from '@raillineage/engine/facts.types';
-import type { Count } from '~/utils/count.types';
-import type { YearPoint } from '~/utils/yearChart.types';
 
 /** A panel round the map. */
 export type InsightsPanel = 'growth' | 'decades' | 'lines' | 'coverage';

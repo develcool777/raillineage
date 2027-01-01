@@ -12,10 +12,10 @@
 </template>
 
 <script setup lang="ts">
+  import { lineColor } from '@raillineage/core/theme.utils';
   import { computed } from 'vue';
   import type { PanelMotion, VideoInsights } from '~/features/video/insights/insights.types';
   import { countUp, sharesOf } from '~/features/video/insights/insights.utils';
-  import { lineColor } from '~/utils/format.utils';
 
   const props = defineProps<{
     /** The longest lines, longest first. */

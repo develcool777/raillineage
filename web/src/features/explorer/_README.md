@@ -18,7 +18,7 @@ work with: its composables, utilities, types and constants, named `<thing>.<role
 | `changes/`  | The Changes section, which follows playback and is searched by line, station or year                                                                     | `ChangesSection`, `ChangeTimeline`                                              |
 | `stations/` | The Stations section, a station's view and the walk from it along its lines; finding stations by name                                                    | `StationsSection`, `StationView`, `StationLinks`, `StationField`, `MapPickHint` |
 | `route/`    | The Route section: up to three ways between two stations, picked here or on the map, and the one drawn leg by leg                                        | `RouteSection`                                                                  |
-| `insights/` | The Insights section: how the network grew, and its records on the date shown; its charts are `~/components/ui`'s                                        | `InsightsSection`                                                               |
+| `insights/` | The Insights section: how the network grew, and its records on the date shown; its charts are `core`'s                                                   | `InsightsSection`                                                               |
 | `reach/`    | The Reach section: how far you get from a station, by time                                                                                               | `ReachSection`                                                                  |
 | `coverage/` | The Coverage section: how much of the city is near a station, its outline loaded on first opening (`LOAD_BOUNDARY`)                                      | `CoverageSection`                                                               |
 | `plans/`    | The Plans section, the plan shown and its legend                                                                                                         | `PlansSection`, `PlanLegend`                                                    |
@@ -58,8 +58,8 @@ way only (ARCHITECTURE.md, `web`):
   moment shown, and what the tools' ids are called then (`routeStops`, `reachStop`). What changes only
   with a change (`stations`) is asked at a change, never at a frame of the clock. Nothing reads it.
 - `components/ExplorerView.vue`: the frame. It opens the stores on the network and the address, starts the effects, and lays out what the stores hold; it decides nothing itself.
-  Beside it, `components/ExplorerSearch.vue`, its header's search; its city picker is the site's
-  (`components/ui/CitySelect.vue`), which the video page's header has too.
+  Beside it, `components/ExplorerSearch.vue`, its header's search; its city picker is `core`'s
+  (`CitySelect`, given the site's cities), which the video page's header has too.
 - The effects, each a composable that ties something outside Vue to the stores and holds nothing:
   `layout.composable.ts` (the screen and the theme in, full screen with map only, the panel's edge
   dragged), `map/transitMap.composable.ts` (the map made and taken down), `shortcuts.composable.ts`
@@ -100,7 +100,7 @@ map rests: today, or the plan built. Anything else opens at rest (`Playheads.mom
 
 - **The stores** hold everything; **the facts** answer every question about the network for the
   moment time's store has (`facts.asOf(time)`). A line's colour comes in both themes; `lineColor`
-  (`~/utils/format.utils.ts`, the video's too) makes it CSS that follows the page's.
+  (`@raillineage/core/theme.utils`, the video's too) makes it CSS that follows the page's.
 - **The map** is made and taken down by one effect (`useTransitMap`): it gives the map `mapProps`
   and calls the stores' actions with what the map says (a station clicked: `CLICK_STATION`), and gives the
   time store each frame (`FRAME`). Commands reach the map only through actions: the map store's camera.

@@ -98,6 +98,8 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   the type says so (`MapPropsUpdate`, the props `TransitMap.update` takes), and the code drops it,
   never spreads it over a default. Zod's `.exactOptional()` reads the files so. Web leaves this off: a
   template passes `undefined` to an optional prop to mean it is not given, as Vue and Nuxt UI read it.
+  Core keeps it on, its components' templates too: a prop a parent may give `undefined` says so
+  (`width?: string | undefined`), and one passed on to a helper is spread in only when given.
 - **Guard clauses**: an early `return` ends the case, with no `else` after it (`no-else-return`), each
   guard on its own line, never folded into one condition or a ternary.
 - **A function a reader takes in at once** (`sonarjs/cognitive-complexity`, 15, as `dataroom-ui`'s): past
@@ -179,21 +181,24 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
 
   ```text
   pages/  css/            routes, styles
-  components/ui/          components every surface uses (SiteHeader, MapCredits, the charts: GrowthChart,
-                          DecadeChart, CoverageChart, on YearChart's round years…; a number on rolling reels: ReelNumber draws a count,
-                          CountingValues counts numbers to each value on one clock, the page's, which a
-                          recorder moves, and CountingNumber is the two; a date on reels: CountingDate counts
-                          its day, month and year together, ReelDate draws them, day and month words on a ReelWindow;
-                          a line's diagram: LineDiagram, its branches forking off, each stop's row its surface's;
-                          the header's city picker, CitySelect, the explorer's and the video page's;
-                          a station's, a line's or a plan's names, NameLabel: the English, its other
-                          languages' under it or beside it, smaller, in italic and softer, as the map
-                          writes them, wherever one is named on its own;
-                          a change's caption, ChangeCaption, the site's time card's and the video's,
-                          sized by where it is shown (`CAPTION_PX`), its status sample a ChangeGlyph)
-  constants/  utils/      what more than one surface needs: the city catalogue (CITIES, city.utils,
-                          its outline fetched), plans' statuses, how a number, a share, a walk, a day
-                          or what a plan adds is written, the changes by decade, a measure's growth
+  components/ui/          components more than one surface of the site uses, and only the site
+                          (SiteHeader, SiteFooter, the logo, MapCredits; a line's diagram: LineDiagram,
+                          its branches forking off, each stop's row its surface's); those
+                          the studio shows too are core's (`packages/core/src/<subject>/components/`):
+                          a number on rolling reels (ReelNumber draws a count, CountingValues counts
+                          numbers to each value on one clock, the page's, which a recorder moves, and
+                          CountingNumber is the two), a date on reels (CountingDate counts its day,
+                          month and year together, ReelDate draws them, day and month words on a
+                          ReelWindow), the charts (GrowthChart, DecadeChart, CoverageChart, on
+                          YearChart's round years), the header's city picker (CitySelect, given the
+                          cities), a station's, a line's or a plan's names (NameLabel: the English, its
+                          other languages' under it or beside it, smaller, in italic and softer, as the
+                          map writes them), and a change's caption (ChangeCaption, sized by where it is
+                          shown, `CAPTION_PX`, its status sample a ChangeGlyph)
+  constants/  utils/      what more than one surface needs: the cities, each as the site was built
+                          (`virtual:cities`, city.utils: a city by its id, its outline fetched),
+                          plans' statuses' badge colours, the changes by decade,
+                          a line's diagram, the page's station names; how anything is written is core's
   features/<name>/        one product surface each: explorer (a city's map), landing (the city list),
                           overview (a city's network on one page to read, set as a long read, `/<city>/overview/`: its
                           story where one is written, its lines, every change and its plans, worked out as the site is built by the
@@ -220,9 +225,12 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   ```
 
   Components are used by tag, never imported (`nuxt.config.ts` scans every `components/` under
-  `features/`); anything else in a feature is imported by its path
+  `features/`, and `web/modules/core.ts` core's); anything else in a feature is imported by its path
   (`~/features/explorer/time/timeline.utils`), so what one feature or part takes from another can be
-  searched for. Something one surface uses goes in its feature; it moves to the top when a second needs it.
+  searched for. Something one surface uses goes in its feature; it moves to the top when a second needs it,
+  and to `core` when the studio shows it too. Core's components are written for Nuxt and plain Vite alike:
+  each imports what it uses, Nuxt UI's by their path (`@nuxt/ui/components/SelectMenu.vue`), and a tag
+  nothing imports fails (`vue/no-undef-components`).
 
 ## Vue
 
@@ -244,5 +252,6 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   empty state first, `v-if="!from"`, what it shows in `v-else`.
 - **A Tailwind class is its token** (`better-tailwindcss/enforce-canonical-classes`,
   `enforce-shorthand-classes`, `eslint/tailwind.config.js`): `w-5.5`, not `w-[22px]`; `size-full`, not
-  `w-full h-full`; read against the theme in `web/src/css/main.css`, Nuxt UI's included. `pnpm eslint-fix`
+  `w-full h-full`; read against the theme, core's in `packages/core/src/theme/theme.css` and the site's in
+  `web/src/css/main.css` on it, Nuxt UI's included. `pnpm eslint-fix`
   rewrites them.

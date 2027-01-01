@@ -5,7 +5,7 @@
     class="absolute top-1/2 left-[5vmin] flex flex-col gap-[2.4vmin] rounded-[1.4vmin] bg-[#0b0d10]/92 p-[3vmin] ring-1 ring-white/10"
     :style="{ width: `${PLAN_END_VW}vw`, opacity: shown, transform: `translate(${(shown - 1) * 4}vmin, -50%)` }">
     <div>
-      <p class="text-[2vmin] font-semibold tracking-[0.2em] text-white/70 uppercase">{{ PLAN_STATUSES[plan.status].label }}</p>
+      <p class="text-[2vmin] font-semibold tracking-[0.2em] text-white/70 uppercase">{{ planStatusSaid(plan.status) }}</p>
       <NameLabel :names="plan" tag="h2" :localScale="0.4" class="mt-[0.6vmin] gap-[1vmin] text-[7vmin] leading-none font-extrabold tracking-tight" />
     </div>
     <dl class="flex flex-col gap-[1.8vmin]">
@@ -25,8 +25,8 @@
 </template>
 
 <script setup lang="ts">
+  import { planStatusSaid } from '@raillineage/core/plans.utils';
   import type { PlanInfo } from '@raillineage/engine/facts.types';
-  import { PLAN_STATUSES } from '~/constants/plan.constants';
   import type { PlanFigure } from '~/features/video/insights/insights.types';
   import { PLAN_END_VW } from '~/features/video/video.constants';
 

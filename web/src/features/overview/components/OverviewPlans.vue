@@ -8,7 +8,7 @@
       </template>
       <template #footer>
         <span class="flex flex-wrap items-center gap-2">
-          <UBadge :color="PLAN_STATUSES[plan.status].color" :label="PLAN_STATUSES[plan.status].label" />
+          <UBadge :color="PLAN_STATUS_COLORS[plan.status]" :label="planStatusSaid(plan.status)" />
           <span v-if="plan.facts.lines.length > 0" class="flex flex-wrap gap-1">
             <span
               v-for="line in plan.facts.lines"
@@ -26,11 +26,12 @@
 
 <script setup lang="ts">
   import { lineNamesSaid } from '@raillineage/core/lines.utils';
+  import { planStatusSaid } from '@raillineage/core/plans.utils';
   import { formatPlanFacts } from '@raillineage/core/sizes.utils';
+  import { lineColor } from '@raillineage/core/theme.utils';
   import type { PlanInfo } from '@raillineage/engine/facts.types';
-  import { PLAN_STATUSES } from '~/constants/plan.constants';
+  import { PLAN_STATUS_COLORS } from '~/constants/plan.constants';
   import { mapLinkOf } from '~/features/overview/overview.utils';
-  import { lineColor } from '~/utils/format.utils';
 
   defineProps<{
     /** The city, by its id: where each plan's link opens. */

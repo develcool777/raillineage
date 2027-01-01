@@ -1,9 +1,9 @@
 import { counted } from '@raillineage/core/counts.utils';
 import { decadeSaid, formatDay } from '@raillineage/core/dates.utils';
+import { planStatusSaid } from '@raillineage/core/plans.utils';
 import { formatKm } from '@raillineage/core/sizes.utils';
 import type { NetworkSummary } from '@raillineage/engine/facts.types';
 import { yearOf } from '@raillineage/utils/date.utils';
-import { PLAN_STATUSES } from '~/constants/plan.constants';
 import type { ExplorerUrlState } from '~/features/explorer/address/address.types';
 import { formatExplorerQuery, parseExplorerQuery } from '~/features/explorer/address/address.utils';
 import { OVERVIEW_SECTIONS, UNFOLDED_LINES } from '~/features/overview/overview.constants';
@@ -24,7 +24,7 @@ export const overviewIntroOf = (name: string, entry: NetworkSummary, overview: C
   const size = `${counted(stats.lines, 'line')}, ${counted(stats.stations, 'station')} and ${formatKm(stats.km)} of track`;
   const [first] = plans;
   if (entry.planOnly && first) {
-    const status = PLAN_STATUSES[first.status].label.toLowerCase();
+    const status = planStatusSaid(first.status).toLowerCase();
     const others = plans.length > 1 ? [`It has had ${counted(plans.length, 'plan')} in all.`] : [];
     return [[`${name} has never built a metro.`, `The first of its plans, ${first.name} (${status}), would give it ${size}.`, ...others].join(' ')];
   }

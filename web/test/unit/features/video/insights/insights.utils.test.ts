@@ -1,3 +1,4 @@
+import { countOf } from '@raillineage/core/reels.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { AROUND_TINY } from '@raillineage/engine/testing/boundaries';
 import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
@@ -18,7 +19,6 @@ import {
 } from '~/features/video/insights/insights.utils';
 import { FADE_MS, SCENE_MS } from '~/features/video/video.constants';
 import { narrationOf, spokenSpanOf } from '~/features/video/voice/voice.utils';
-import { countOf } from '~/utils/count.utils';
 
 const END_MS = SCENE_MS.end ?? 0;
 

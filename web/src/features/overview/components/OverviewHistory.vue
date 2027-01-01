@@ -38,9 +38,9 @@
   import { changeHeadingOf, changeSubjectOf } from '@raillineage/core/changes.utils';
   import { counted } from '@raillineage/core/counts.utils';
   import { formatDay } from '@raillineage/core/dates.utils';
+  import { lineColor } from '@raillineage/core/theme.utils';
   import { mapLinkOf } from '~/features/overview/overview.utils';
   import type { ChangeGroup } from '~/utils/changes.types';
-  import { lineColor } from '~/utils/format.utils';
 
   defineProps<{
     /** The city, by its id: where each change's link opens. */

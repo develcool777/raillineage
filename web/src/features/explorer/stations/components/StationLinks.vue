@@ -18,9 +18,9 @@
 
 <script setup lang="ts">
   import { lineNamesSaid } from '@raillineage/core/lines.utils';
+  import { lineColor } from '@raillineage/core/theme.utils';
   import type { TransferInfo } from '@raillineage/engine/facts.types';
   import type { StationId } from '@raillineage/parser/network.types';
-  import { lineColor } from '~/utils/format.utils';
   import type { StationNamer } from '~/utils/stationNames.types';
 
   defineProps<{
