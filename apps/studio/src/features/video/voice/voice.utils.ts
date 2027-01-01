@@ -2,8 +2,8 @@ import { NARRATION_GAPS } from './voice.constants';
 import type { Narration } from './voice.types';
 
 /**
- * What a clip of a video says, as it says it (`VideoClip.says`): a plan's narration over the plan
- * (`PlanInfo.narration`), or its closing over its end card (`PlanInfo.closing`), the sentences one after
+ * What a clip of a video says, as it says it (`VideoClip.says`): its project's narration over its plan
+ * (`CityVideo.narration`), or its closing over the plan's end card (`CityVideo.closing`), the sentences one after
  * another from the clip's start, a breath between them (`NARRATION_GAPS`), whatever is drawn as each is
  * said; and how long the clip must last for all of them to be said. A sentence whose length is not known
  * takes none.

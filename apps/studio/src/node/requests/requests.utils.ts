@@ -1,7 +1,10 @@
+import type { StoredCity } from '@raillineage/parser/files.types';
+import { readVideos, storedCity } from '@raillineage/parser/stored.utils';
 import type { RecordingJobs } from '../jobs/jobs.service.ts';
 import { requestOf } from '../jobs/jobs.utils.ts';
 import type { Voice } from '../voice/voice.service.ts';
 import { sentenceOf } from '../voice/voice.utils.ts';
+import type { DataFolders } from './requests.types.ts';
 
 /**
  * An answer, as JSON.
@@ -58,6 +61,45 @@ export const recorderAnswerOf = async (jobs: RecordingJobs, request: Request, ro
     return refuse(405, 'GET, POST or DELETE');
   } catch (error) {
     return refuse(400, messageOf(error));
+  }
+};
+
+/**
+ * Answers a request for data that cannot be done, saying why in words, as data is served: the reason as it is,
+ * never wrapped.
+ *
+ * @param status - The HTTP status.
+ * @param reason - Why.
+ * @returns The answer.
+ */
+const refuseData = (status: number, reason: string): Response => new Response(reason, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+
+/**
+ * A city's videos' answer at their route: `GET`, then `/<city>`, its videos, each project read from the data
+ * through the parser and checked against the city's network, with the pronunciations they share (`readVideos`),
+ * as JSON, read as they are asked for, so a project edited is answered as it now is; refused with its reason, in
+ * words, for a city not kept, or a file of its the parser refuses.
+ *
+ * @param request - The request, a web one, whichever server it came through.
+ * @param route - Where a city's videos are answered.
+ * @param folders - Where the cities and the videos are kept: the data's own, unless given.
+ * @returns The answer.
+ */
+export const projectsAnswerOf = (request: Request, route: string, folders: DataFolders = {}): Response => {
+  const path = new URL(request.url).pathname;
+  const city = path.startsWith(`${route}/`) ? decodeURIComponent(path.slice(route.length + 1)) : '';
+  if (city === '' || city.includes('/')) return refuseData(404, 'nothing here: ask for a city, by its id');
+  if (request.method !== 'GET') return refuseData(405, 'GET');
+  let kept: StoredCity;
+  try {
+    kept = storedCity(city, folders.cities);
+  } catch (error) {
+    return refuseData(404, messageOf(error));
+  }
+  try {
+    return answer(readVideos(kept, folders.videos));
+  } catch (error) {
+    return refuseData(500, messageOf(error));
   }
 };
 

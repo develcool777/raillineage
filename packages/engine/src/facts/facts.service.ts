@@ -249,20 +249,8 @@ export class NetworkFacts {
       ...namesOf(plan),
       status: plan.status,
       ...(plan.description !== null && { description: plan.description }),
-      narration: plan.narration,
-      closing: plan.closing,
       facts: planFacts(plan, this.owner.built(this.hidden, id), has),
     }));
-  }
-
-  /**
-   * How the videos' voice says the names its plans' words use (`Network.pronunciations`): each
-   * one's sounds, in the voice's phonemes, by the name as written; none for a city that gives none.
-   *
-   * @returns The sounds, by name.
-   */
-  public pronunciations(): Readonly<Record<string, string>> {
-    return this.stored.pronunciations;
   }
 
   /**

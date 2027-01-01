@@ -97,23 +97,24 @@ export const mirroredTests = createRule({
 
 /**
  * What names one of a city's files or the folder they are kept in: a city file's ending, the list of
- * cities, the data's folder.
+ * cities, the pronunciations its videos share, the data's folders, the cities' and the videos'.
  */
-const DATA_FILE = /\.(?:boundary|story)\.json|\.(?:dark|light)\.webp|\.social\.jpg|\bcities\.json|^(?:\.{1,2}\/)*cities\/$|\bdata\/cities\b/;
+const DATA_FILE =
+  /\.(?:boundary|story)\.json|\.(?:dark|light)\.webp|\.social\.jpg|\bcities\.json|\bpronunciations\.json|^(?:\.{1,2}\/)*cities\/$|\bdata\/(?:cities|videos)\b/;
 
 /**
- * A city's files are named by the parser alone, which knows where each is kept and is the one to read and
- * write it: a name or a path of one written anywhere else is a second door, and a second idea of where
- * the data is.
+ * A city's files, and its videos', are named by the parser alone, which knows where each is kept and is the one
+ * to read and write it: a name or a path of one written anywhere else is a second door, and a second idea of
+ * where the data is.
  */
 export const dataFiles = createRule({
   name: 'data-files',
   meta: {
     type: 'problem',
-    docs: { description: "A city's files are named and found by the parser alone." },
+    docs: { description: "A city's files, and its videos', are named and found by the parser alone." },
     messages: {
       named:
-        "A city's files are found by the parser: `storedCity`, `readCity`, `writePicture` (`@raillineage/parser/stored.utils`) in Node, `servedAddressOf`, `fetchCity` (`@raillineage/parser/served.utils`) in the browser.",
+        "A city's files, and its videos', are found by the parser: `storedCity`, `readCity`, `readVideos`, `writePicture` (`@raillineage/parser/stored.utils`) in Node, `servedAddressOf`, `fetchCity`, `fetchVideos` (`@raillineage/parser/served.utils`) in the browser.",
     },
     schema: [],
     defaultOptions: [],

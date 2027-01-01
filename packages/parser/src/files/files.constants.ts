@@ -22,5 +22,14 @@ export const SOCIAL_CARD_SIZE: PictureSize = { width: 600, height: 315 };
 /** The list of cities, beside the countries' folders. */
 export const CITY_LIST_FILE = 'cities.json';
 
+/** How a video's project is named among its city's: its id, then this. */
+export const PROJECT_ENDING = '.json';
+
+/** How a city's pronunciations are named, beside its videos' projects, which share them: the one file there no video's. */
+export const PRONUNCIATIONS_FILE = 'pronunciations.json';
+
+/** A video's id, its project's file's name: lower-case words joined by hyphens, as an address carries it. */
+export const VIDEO_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
 /** Where the site serves the data, under its base URL: each file at its place in it (`data/<country>/<city>/<city>.json`). */
 export const SERVED_FOLDER = 'data';

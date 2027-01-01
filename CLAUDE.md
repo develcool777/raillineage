@@ -8,14 +8,16 @@ traps. ESLint enforces the conventions (`pnpm eslint-check` must pass), each nam
 
 A pnpm monorepo, a job to each part (`ARCHITECTURE.md`): `data/` (everything stored, and no code: every
 city's files in `cities/<country>/<city>/`, its network `<city>.json`, outline, story and pictures; the list
-of them the site shows, `cities/cities.json`, by hand; their licence, kind by kind; only the parser reads or writes them),
+of them the site shows, `cities/cities.json`, by hand; its videos' projects in `videos/<city>/`, the studio's alone, a
+file a video, `<video>.json` (its plan, its words, its thumbnail's), and the names' sounds they share,
+`pronunciations.json`, by hand; their licence, kind by kind; only the parser reads or writes them),
 `packages/utils` (helpers about nothing in
 rail, used by more than one package: dates, geometry, `required`; a helper is never copied, it moves
 here), `packages/parser` (the format and its door: `format/` its
 types, `validation/` the Zod shape and the checks between parts, `normalise/` a network made the `City` everything
 past the parser reads, once, the same in Node and the browser (dates as timestamps, defaults given, hiding
 resolved, each segment its id), `files/` where each of a city's files is kept and the only code that reads or
-writes one, checked in Node, trusted in the browser, `plan/` building a plan on a city),
+writes one, a city's videos among them, checked in Node, trusted in the browser, `plan/` building a plan on a city),
 `packages/engine` (the facts: `NetworkFacts` for everyone, asked of the city's one engine as a moment shows
 it, `NetworkFacts.create(city, { plan, hidden, today })`, each way it is shown made once, every answer about the network, its history
 and its plans, the scene the map draws at a moment among them, `facts.scene`, each change as it plays,
@@ -42,19 +44,21 @@ explorer; its list of cities, core's, made as the site is built (`citiesPlugin`,
 from its facts by the build's own server, `apps/site/server/api/overviews/`, as the site is static files)
 and `apps/studio` (the studio, Vue and Vite, never built nor published: `pnpm studio`, port 5181; a city's video,
 a function of its time, its project's clips composed on a film of the map's, `compositionOf`; `/<city>/preview`, what is recorded, in 3D or flat with `?view=2d`, at another speed with `?speed=`, its Short in a
-tall frame (`--size 1080x1920`); `pnpm video:record <city> --query "plan=<id>"` records a plan of the city's as its
-ending; or open `/<city>/`, its setup page, its city picked in the header, which shows the video itself, laid out at
+tall frame (`--size 1080x1920`), one of the city's videos with `?video=<id>`, its project the plan it plays after the
+history and what it says; `pnpm video:record <city> --query "video=<id>"` records it; or open `/<city>/`, its setup
+page, its city picked in the header, which shows the video itself, laid out at
 the size it records at and scaled to fit, played, paused, stood at any time or a frame at a time on its timeline,
-and heard as it plays, the recording's own mix, sets the plan, view, speed, size and the rest beside it, and records,
+and heard as it plays, the recording's own mix, sets the video, view, speed, size and the rest beside it, and records,
 through its Node side's `RecordingJobs`, `recorderPlugin` in its `vite.config.ts` carrying its requests; and its Node side, `src/node/`, run by Node as it is,
 the pages taking of it only what takes nothing of Node's: `pnpm video:record <city>` records the studio's video page
 frame by frame, on a clock only it moves, into an MP4 with ffmpeg, after a rehearsal that fetches every map tile the
 camera will look at into Chrome's own cache; it knows a page by its handle alone, which starts it, says
 when it is over, and says a frame is drawn, the map answering: the tiles in view, never motion, which
-stands still with the clock; `pnpm video:thumbnail <city> [--plan <id>]`
+stands still with the clock; `pnpm video:thumbnail <city> [--video <id>]`
 takes a video's thumbnail, the explorer map only at 4K with its words over it, the network framed by its
-facts' extent (`NetworkFacts.extent`, read from `data/` through the parser), its words the facts' too (the network's
-name, the year it opened: `NetworkFacts.summary`), what the Node side asks of a city; `pnpm video:youtube-check <video>`
+facts' extent (`NetworkFacts.extent`, with the plan its project names built, read from `data/` through the parser),
+its words the project's, or the facts' where it gives none (the network's name, the year it opened:
+`NetworkFacts.summary`), what the Node side asks of a city; `pnpm video:youtube-check <video>`
 makes a recording's copy as YouTube streams it at 1080p and scores each frame against it, so a change to how a video
 looks is measured; `pnpm video:say "<sentence>"` says a sentence in the videos' voice, Kokoro run locally, as a
 recording says a page's sentences, each kept by its words in the studio's `.cache/voice/`; the videos go in its

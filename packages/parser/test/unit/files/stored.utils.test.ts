@@ -1,24 +1,27 @@
 import { required } from '@raillineage/utils/required.utils';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { CITY_LIST_FILE } from '../../../src/files/files.constants';
+import { CITY_LIST_FILE, PRONUNCIATIONS_FILE } from '../../../src/files/files.constants';
 import type { CityFile, StoredCity } from '../../../src/files/files.types';
-import { countryFolderOf, fileOf, formatBoundary, listedFolders } from '../../../src/files/files.utils';
+import { countryFolderOf, fileOf, formatBoundary, listedFolders, projectFileOf, pronunciationsFileOf } from '../../../src/files/files.utils';
 import {
   DATA_FOLDER,
   listedCities,
   readBoundary,
   readCity,
   readStory,
+  readVideos,
   storedCities,
   storedCity,
+  PROJECTS_FOLDER,
   writeBoundary,
   writePicture,
 } from '../../../src/files/stored.utils';
 import { plannedNetwork } from '../../support/factories/plannedNetwork.utils';
 import { islandOutline } from '../../support/factories/storedFiles.utils';
 import { folderApart } from '../../support/folders.utils';
+import { planId } from '../../support/ids.utils';
 
 /** Every city kept. */
 const STORED = storedCities();
@@ -129,6 +132,77 @@ describe('StoredUtils', () => {
       expect(() => listedCities(city.root)).toThrow('cities.json lists elsewhere/test, which keeps no network');
       writeFileSync(join(city.root, CITY_LIST_FILE), JSON.stringify({ testland: 'test' }));
       expect(() => listedCities(city.root)).toThrow(/expected array/);
+    });
+  });
+
+  describe('readVideos', () => {
+    /** Every city's folder among the videos'. */
+    const FILMED = readdirSync(PROJECTS_FOLDER);
+
+    /**
+     * One of a city's videos' files, kept in a videos' folder of the test's own.
+     *
+     * @param root - The videos' folder.
+     * @param file - Its path there.
+     * @param kept - What it holds.
+     */
+    const keep = (root: string, file: string, kept: unknown): void => {
+      mkdirSync(dirname(join(root, file)), { recursive: true });
+      writeFileSync(join(root, file), JSON.stringify(kept));
+    };
+
+    test('keeps a folder only for a city kept, by its id', () => {
+      expect(FILMED.length).toBeGreaterThan(0);
+      expect(FILMED.filter(id => STORED.every(city => city.id !== id))).toEqual([]);
+    });
+
+    test.each(STORED.filter(city => FILMED.includes(city.id)))(
+      '$country/$id: its videos read, checked against its network, its pronunciations losing nothing',
+      city => {
+        const { videos, pronunciations } = readVideos(city);
+        const kept = readdirSync(join(PROJECTS_FOLDER, city.id)).filter(file => file !== PRONUNCIATIONS_FILE);
+        expect(videos.map(video => projectFileOf(city.id, video.id))).toEqual(
+          kept.map(file => `${city.id}/${file}`).toSorted((one, other) => one.localeCompare(other)),
+        );
+        const sounds = join(PROJECTS_FOLDER, pronunciationsFileOf(city.id));
+        expect(pronunciations).toEqual(existsSync(sounds) ? JSON.parse(readFileSync(sounds, 'utf8')) : {});
+      },
+    );
+
+    test("reads a city's videos in their ids' order, each as its project says, with the pronunciations they share", () => {
+      const city = testCityIn();
+      const root = folderApart();
+      keep(root, projectFileOf(city.id, 'test-extension'), { plan: 'extension', narration: ['It runs on to D.'] });
+      keep(root, projectFileOf(city.id, 'test-history'), { thumbnail: { hook: 'SINCE 1900' } });
+      keep(root, pronunciationsFileOf(city.id), { Test: 'tˈɛst' });
+      expect(readVideos(city, root)).toEqual({
+        videos: [
+          { id: 'test-extension', plan: planId('extension'), narration: ['It runs on to D.'], closing: [], thumbnail: { title: null, year: null, hook: null } },
+          { id: 'test-history', plan: null, narration: [], closing: [], thumbnail: { title: null, year: null, hook: 'SINCE 1900' } },
+        ],
+        pronunciations: { Test: 'tˈɛst' },
+      });
+    });
+
+    test('reads none for a city with no folder among the videos, and a city with only its pronunciations none but them', () => {
+      const city = testCityIn();
+      const root = folderApart();
+      expect(readVideos(city, root)).toEqual({ videos: [], pronunciations: {} });
+      keep(root, pronunciationsFileOf(city.id), { Test: 'tˈɛst' });
+      expect(readVideos(city, root)).toEqual({ videos: [], pronunciations: { Test: 'tˈɛst' } });
+    });
+
+    test('refuses a project its file names no video by, and one the parser refuses, naming the file', () => {
+      const city = testCityIn();
+      const root = folderApart();
+      keep(root, projectFileOf(city.id, 'Test 2070'), {});
+      expect(() => readVideos(city, root)).toThrow("test/Test 2070.json: a video's id, its file's name, is lower-case words joined by hyphens");
+      const apart = folderApart();
+      keep(apart, projectFileOf(city.id, 'test-elsewhere'), { plan: 'elsewhere' });
+      expect(() => readVideos(city, apart)).toThrow(/^test\/test-elsewhere\.json: .*plan elsewhere: the city has no such plan/s);
+      keep(apart, projectFileOf(city.id, 'test-elsewhere'), {});
+      keep(apart, pronunciationsFileOf(city.id), { Test: ' ' });
+      expect(() => readVideos(city, apart)).toThrow(/^test\/pronunciations\.json: .*expected string to have >=1 characters/s);
     });
   });
 

@@ -2,8 +2,7 @@ import { ThumbnailShooter } from './thumbnail.service.ts';
 import { thumbnailOf } from './thumbnail.utils.ts';
 
 /** How the command is called. */
-const USAGE =
-  'usage: pnpm video:thumbnail <city> [--plan <id>] [--title "KYIV METRO"] [--year 2070] [--hook "WHAT IF?"] [--no-words] [--origin http://localhost:5180] [--out file.jpg]';
+const USAGE = 'usage: pnpm video:thumbnail <city> [--video <id>] [--no-words] [--origin http://localhost:5180] [--out file.jpg]';
 
 try {
   // pnpm runs the command in the package's folder: a path given is read from where it was typed.

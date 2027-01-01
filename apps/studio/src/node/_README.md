@@ -12,13 +12,13 @@ server (`vite.config.ts`).
 ```bash
 pnpm studio                                      # the studio; open /kyiv/ to set it up and record it from the page
 pnpm video:record kyiv                           # or by the command: into apps/studio/videos/kyiv.mp4
-pnpm video:record kyiv --query "plan=<id>" --out kyiv-plan.mp4   # a plan of the city's as its ending; a bare name goes in videos/
+pnpm video:record kyiv --query "video=kyiv-2070" --out kyiv-plan.mp4   # one of its videos, the plan its project names as its ending; a bare name goes in videos/
 pnpm video:record kyiv --page explorer --query "mapOnly=1" --seconds 60   # the site's explorer, from pnpm dev
 pnpm video:record kyiv --query "view=2d"         # flat
 pnpm video:record kyiv --scale 1                 # 1080p a pixel to a pixel, faster, rather than 4K
 pnpm video:record kyiv --size 1080x1920          # its Short, in a tall frame
 pnpm video:record kyiv --music ~/Music/calm.mp3  # a track under the page's own sounds
-pnpm video:thumbnail kyiv --plan kyiv-2070 --hook "WHAT IF?"   # a thumbnail: videos/kyiv-kyiv-2070.thumbnail.jpg
+pnpm video:thumbnail kyiv --video kyiv-2070                     # its thumbnail, its project's words: videos/kyiv-kyiv-2070.thumbnail.jpg
 pnpm video:youtube-check kyiv.mp4 --from 120 --seconds 20       # 20 s of it as YouTube streams it: videos/kyiv.check/
 pnpm video:say "Line D runs south."                              # a sentence in the videos' voice: videos/say.wav
 ```
@@ -35,7 +35,7 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 | `recorder/cli.ts`                  | `pnpm video:record`: the arguments in, Ctrl+C as a cancel                                                                                                                                                                         |
 | `jobs/jobs.service.ts`             | `RecordingJobs`: recordings started from elsewhere (the video page, through the dev server), one at a time                                                                                                                        |
 | `jobs/jobs.utils.ts`               | Pure, the page's too: a request checked, the command's arguments for it, whether one runs, a file's range                                                                                                                         |
-| `requests/requests.utils.ts`       | The dev server's answers: a web request in (the page's), a web response out: the recorder's state, a sentence said, or why not                                                                                                    |
+| `requests/requests.utils.ts`       | The dev server's answers: a web request in (the page's), a web response out: the recorder's state, a sentence said, a city's videos read through the parser, or why not                                                           |
 | `requests/recorderPlugin.utils.ts` | `recorderPlugin`: the studio's dev server answering the page's requests, at the routes it gives, as `requests.utils.ts` answers them                                                                                              |
 | `thumbnail/thumbnail.service.ts`   | `ThumbnailShooter`: a thumbnail, the explorer photographed with its words over it                                                                                                                                                 |
 | `thumbnail/thumbnail.utils.ts`     | Pure: the arguments, the words, the track's points, the framing, the explorer's address, the bare style                                                                                                                           |
@@ -123,7 +123,7 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 - **Names by their sounds.** The voice reads English, and reads a city's names as English would
   ("Gocław" as "Gah-claw"). A sentence may give a name's sounds, as Kokoro writes them:
   `[Gocław](/ɡˈɔtswɑf/)`, in the voice's own phonemes (`SOUNDS_MARK`; `markedOf` marks a sentence's
-  names from a city's `pronunciations`). The rest of the sentence is read into phonemes as the model's
+  names from the pronunciations a city's videos share, `CityVideos.pronunciations`). The rest of the sentence is read into phonemes as the model's
   own `generate` reads it (kokoro-js's `phonemize`, exported by a patch, `patches/`), the names put in as
   given, and the whole said from them (`phonemesOf`). A sound the voice has not is refused, saying
   which (`unknownSoundsOf`), rather than left out unsaid. The marks' rules (`marks.constants.ts`, `marks.utils.ts`) take
@@ -143,8 +143,9 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 ## From the video page (`jobs/jobs.service.ts`, `RecordingJobs`)
 
 The video page's panel records through the studio's dev server (`recorderPlugin`, in its `vite.config.ts`, which
-only carries requests, at the routes the page asks at, to the `RecordingJobs` and the `Voice` the studio makes):
-`recorderAnswerOf` answers each, a web `Request` in
+only carries requests, at the routes the page asks at, to the `RecordingJobs` and the `Voice` the studio makes, and
+to the parser, which reads a city's videos as they are asked for, `projectsAnswerOf`, refusing one it refuses in its
+own words): `recorderAnswerOf` answers each, a web `Request` in
 and a `Response` out, so it holds whichever server runs it (Vite's, through srvx's `toNodeHandler`). Each recording
 is the command run as a process of its own, as one would type it (`argsOf`, which `recordingOf` reads back), its
 page where the request was sent (`--origin`), so a restart of the dev server stops none; its status file
@@ -153,25 +154,27 @@ fails; Cancel is Ctrl+C. One records at a time.
 
 ## A thumbnail (`thumbnail.service.ts`, `ThumbnailShooter`)
 
-A YouTube thumbnail, ready to upload: a city's whole network, today's or with a plan built (`--plan`), in
-the app's own explorer, map only, so its lines and stations are the app's; and over it, on the left, its
-words and RailLineage's mark.
+A YouTube thumbnail, ready to upload: a city's whole network, today's or as one of its videos ends on it
+(`--video`, the plan its project names built), in the app's own explorer, map only, so its lines and stations are
+the app's; and over it, on the left, its words and RailLineage's mark.
 
 - **Framed to the right side.** The whole track is fitted into `NETWORK_AREA`, clear of the words on
   the left and of the edges a phone may crop. The explorer frames a network for its own panels, so this
-  asks the city's facts for its extent (`NetworkFacts.extent`, its network read from `data/` through the parser, a plan
-  built on it if one is asked for, the lines the explorer opens without left out), the same facts its words come
-  from (`thumbnailNetworkOf`): what the Node side asks of a city. The framing goes in the address (`map=`).
+  asks the city's facts for its extent (`NetworkFacts.extent`, its network read from `data/` through the parser, the
+  plan its video's project names built on it, the lines the explorer opens without left out), the same facts its
+  words come from (`thumbnailNetworkOf`): what the Node side asks of a city. Its video is read through the parser
+  too, among the city's (`readVideos`, `thumbnailVideoOf`, which says which it has for one it has not). The framing
+  goes in the address (`map=`).
 - **Bold at phone size, sharp at 4K.** A small page (512 × 288) drawn at 7.5 device pixels to each: the
   lines keep their usual width, so in a 3840 × 2160 picture they stand out.
 - **Bare and navy.** The basemap's style is answered without its roads, buildings, borders and names
   (`bareStyleOf`); a layer laid over the page in `lighten` turns its dark ground navy and leaves the
   lines' colours (`THUMBNAIL_CSS`), which also hides the page's buttons and links.
-- **Its words, the city's own.** The network's name as the title (`KYIV METRO`), the year in big yellow
-  (the one in the plan's name, `Kyiv 2070`; with no plan, the year the network opened, the site's:
-  `NetworkSummary.openedYear`), each its facts', and a hook if one
-  is given (`--hook "WHAT IF?"`); `--title` and `--year` choose others, and a long line is set smaller to
-  fit (`wordsOf`, `wordsLayerOf`). They are laid out at the thumbnails' design size, 1280 × 720, and
+- **Its words, its video's.** Its project's (`thumbnail`: `title`, `year`, `hook`), each the city's own where it
+  gives none: the network's name as the title (`KYIV METRO`), the year in big yellow (the one in the plan's name,
+  `Kyiv 2070`; with no plan, the year the network opened, the site's: `NetworkSummary.openedYear`), each its facts',
+  and a hook only where its project gives one (`WHAT IF?`); a long line is set smaller to fit (`wordsOf`,
+  `wordsLayerOf`). Other words are a change to the project, reviewed as any. They are laid out at the thumbnails' design size, 1280 × 720, and
   scaled onto the page, in Outfit, the wordmark's typeface, waited for. `--no-words` leaves the map alone,
   for a design of one's own.
 - **Taken once drawn.** The explorer's handle says when the map is ready and drawn, as for a recording.

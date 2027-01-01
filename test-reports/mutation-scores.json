@@ -97,6 +97,14 @@
       "survived": 28,
       "noCoverage": 15,
       "fresh": true
+    },
+    {
+      "date": "2027-01-01",
+      "score": 95.4,
+      "killed": 901,
+      "survived": 28,
+      "noCoverage": 15,
+      "fresh": true
     }
   ],
   "apps/studio/src/node/jobs": [
@@ -175,6 +183,40 @@
       "survived": 2,
       "noCoverage": 1,
       "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 96.2,
+      "killed": 101,
+      "survived": 3,
+      "noCoverage": 1,
+      "fresh": true
+    },
+    {
+      "date": "2027-01-01",
+      "score": 97.1,
+      "killed": 102,
+      "survived": 2,
+      "noCoverage": 1,
+      "fresh": true
+    }
+  ],
+  "apps/studio/src/node/thumbnail": [
+    {
+      "date": "2027-01-01",
+      "score": 83.7,
+      "killed": 220,
+      "survived": 30,
+      "noCoverage": 13,
+      "fresh": true
+    },
+    {
+      "date": "2027-01-01",
+      "score": 84,
+      "killed": 221,
+      "survived": 29,
+      "noCoverage": 13,
+      "fresh": true
     }
   ],
   "apps/studio/src/node/voice": [
@@ -725,6 +767,26 @@
       "fresh": true
     }
   ],
+  "packages/parser/src/files": [
+    {
+      "date": "2027-01-01",
+      "score": 91.7,
+      "killed": 133,
+      "survived": 10,
+      "noCoverage": 2,
+      "fresh": true
+    }
+  ],
+  "packages/parser/src/normalise": [
+    {
+      "date": "2027-01-01",
+      "score": 95.8,
+      "killed": 91,
+      "survived": 3,
+      "noCoverage": 1,
+      "fresh": true
+    }
+  ],
   "packages/parser/src/validation": [
     {
       "date": "2026-10-31",
@@ -733,6 +795,14 @@
       "survived": 9,
       "noCoverage": 0,
       "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 88,
+      "killed": 763,
+      "survived": 94,
+      "noCoverage": 10,
+      "fresh": true
     }
   ],
   "packages/tooling/src": [
@@ -795,6 +865,22 @@
       "survived": 227,
       "noCoverage": 9,
       "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 77.1,
+      "killed": 812,
+      "survived": 232,
+      "noCoverage": 9,
+      "fresh": true
+    },
+    {
+      "date": "2027-01-01",
+      "score": 77.6,
+      "killed": 817,
+      "survived": 227,
+      "noCoverage": 9,
+      "fresh": true
     }
   ],
   "packages/tooling/src/mutation": [

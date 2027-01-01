@@ -11,7 +11,7 @@
           <h1 class="text-highlighted text-2xl font-bold">Record a video of {{ cityName }}</h1>
           <p class="text-muted text-sm">Set it up beside its preview, then record it into apps/studio/videos/.</p>
         </div>
-        <VideoRecordSetup :city="props.city" :network="network.network" :plans :planOnly="entry.planOnly" />
+        <VideoRecordSetup :city="props.city" :network="shown.network" :videos="shown.videos" />
       </UContainer>
     </UMain>
   </div>
@@ -22,12 +22,11 @@
   import UMain from '@nuxt/ui/components/Main.vue';
   import CitySelect from '@raillineage/core/CitySelect.vue';
   import { LISTED_CITIES } from '@raillineage/core/listed.constants';
-  import { cityNameOf, citySummaryOf } from '@raillineage/core/listed.utils';
-  import { NetworkFacts } from '@raillineage/engine/facts.service';
+  import { cityNameOf } from '@raillineage/core/listed.utils';
   import { computed, ref, watch } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import StudioHeader from '~/components/StudioHeader.vue';
-  import { useNetworkStore } from '~/features/video/network.store';
+  import { useCityStore } from '~/features/video/city.store';
   import VideoRecordSetup from '~/features/video/record/components/VideoRecordSetup.vue';
   import { useVideoSound } from '~/features/video/sound/sound.composable';
   import { videoAskedOf, videoSetupAddressOf } from '~/features/video/video.utils';
@@ -40,27 +39,25 @@
   const route = useRoute();
   const router = useRouter();
   const cityName = computed(() => cityNameOf(props.city));
-  const entry = computed(() => citySummaryOf(props.city));
-  // Its plans, to pick one to play after its history: asked of its network, fetched in the browser as its city is shown.
-  const network = useNetworkStore();
+  // The city shown: its network, which its video plays, and its videos, to pick one, fetched in the browser as it is shown.
+  const shown = useCityStore();
   watch(
     () => props.city,
     city => {
-      void network.LOAD(city);
+      void shown.LOAD(city);
     },
     { immediate: true },
   );
-  const plans = computed(() => (network.network ? NetworkFacts.create(network.network).plans() : null));
 
   /** Whether the city menu is open. */
   const pickingCity = ref(false);
   /**
-   * Sets up another city's video, seen and paced as this one is, with no plan: its plans are its own.
+   * Sets up another city's video, seen and paced as this one is, as none of its videos: its videos are its own.
    *
    * @param next - The city, by its id.
    */
   const openCity = async (next: string) => {
-    await router.push(videoSetupAddressOf(next, { ...videoAskedOf(route.query), plan: null }));
+    await router.push(videoSetupAddressOf(next, { ...videoAskedOf(route.query), video: null }));
   };
 
   // The page the video is watched on: its sound, heard as it plays.

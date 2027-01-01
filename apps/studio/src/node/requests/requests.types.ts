@@ -7,7 +7,12 @@ export type RecorderRoutes = {
   record: string;
   /** Where each of its sentences is asked said (`voiceAnswerOf`). */
   voice: string;
+  /** Where a city's videos are asked for, then the city's id (`projectsAnswerOf`). */
+  projects: string;
 };
+
+/** Where the data is kept, for a city's videos: the cities' folder and the videos', each the data's own unless given. */
+export type DataFolders = { cities?: string; videos?: string };
 
 /** What the dev server carries the pages' requests to: the app's. */
 export type RecorderServed = {

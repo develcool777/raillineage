@@ -51,7 +51,14 @@ type Network = { stations: Record<string, number> };
 type City = { stations: Record<string, number> };
 type CityBoundary = { name: string };
 type CityStory = { title: string };
+type CityList = Record<string, string[]>;
+type Project = { plan?: string };
+type CityVideo = { id: string };
+type CityVideos = { videos: CityVideo[] };
+type Pronunciations = Record<string, string>;
 type Summary = { name: string };
+declare const ofetch: <Data>(url: string) => Data;
+declare const $fetch: <Data>(url: string) => Data;
 declare const json: unknown;
 declare const useFetch: <Data>(url: string) => Data;
 declare const elsewhere: <Data>(url: string) => Data;
@@ -123,6 +130,13 @@ describe('IdRules', () => {
         { name: 'a story asserted', code: `${FILES}\nconst story = json as CityStory;`, errors: [{ messageId: 'asserted' }] },
         { name: 'one or nothing, asserted', code: `${FILES}\nconst outline = json as CityBoundary | null;`, errors: [{ messageId: 'asserted' }] },
         { name: 'a fetch told a network', code: `${FILES}\nconst network = useFetch<Network>('/network');`, errors: [{ messageId: 'asserted' }] },
+        { name: 'the list of cities asserted', code: `${FILES}\nconst cities = json as CityList;`, errors: [{ messageId: 'asserted' }] },
+        { name: "a city's videos asserted", code: `${FILES}\nconst videos = json as CityVideos;`, errors: [{ messageId: 'asserted' }] },
+        { name: 'one video asserted', code: `${FILES}\nconst video = json as CityVideo;`, errors: [{ messageId: 'asserted' }] },
+        { name: 'a project asserted, as written', code: `${FILES}\nconst project = json as Project;`, errors: [{ messageId: 'asserted' }] },
+        { name: "a city's pronunciations asserted", code: `${FILES}\nconst sounds = json as Pronunciations;`, errors: [{ messageId: 'asserted' }] },
+        { name: "a fetch told a city's videos", code: `${FILES}\nconst videos = ofetch<CityVideos>('/videos');`, errors: [{ messageId: 'asserted' }] },
+        { name: "Nuxt's fetch told a network", code: `${FILES}\nconst network = $fetch<Network>('/network');`, errors: [{ messageId: 'asserted' }] },
       ],
     });
   });

@@ -4,8 +4,9 @@ A city's history as a video, to record (`pnpm video:record <city>`). The feature
 and its time; `composition/` what a video is made of: its project, its clips, and their composition on the
 map's film; `insights/` is the panels round the map; `timeline/` the setup page's timeline.
 
-A video is made of its project (`videoProjectOf`: its cut, the plan its address names, how it is seen and
-how fast, the words it says), which gives its clips, in order (`videoClipsOf`): the title, the history, the
+A video is made of its project (`videoProjectOf`: its cut; the plan the city's video its address names plays
+after the history, and the words it says, its project's, `data/videos/<city>/<video>.json`, read through the
+parser; how it is seen and how fast, as its address asks), which gives its clips, in order (`videoClipsOf`): the title, the history, the
 whole network, its numbers, the end card, the outro, and, with a plan, the plan, its finale and its end card
 in the end card's place. Each clip owns all it is (`VideoClip`): whether it shows the network as built or
 with the plan laid on it; its shots on the map's track, each framed as the map is then (a `VideoFraming`, of
@@ -73,8 +74,8 @@ where it then stands; muted by the timeline's button (`MUTE`), the next video op
 again. A browser lets a page sound only once it is clicked or typed in, so the setup page is heard from
 its first click or key on; the music, a file only a recording is given, is the MP4's alone.
 
-It says its plan (`voice/`), where the plan has a narration (`PlanInfo.narration`), each name the city
-gives the sounds of marked with them (`NetworkFacts.pronunciations`, the studio's Node side's `markedOf`),
+It says its plan (`voice/`), where its project has a narration (`CityVideo.narration`), each name its city's
+videos give the sounds of marked with them (`CityVideos.pronunciations`, the studio's Node side's `markedOf`),
 so the voice says it as the city does: as it opens, the store asks the studio's dev server for each sentence said (`VOICE_ROUTE`,
 the Node side's `recorderPlugin`, which says each in the videos' voice, its `Voice`, and keeps it for the recording), all
 together, the voice saying one at a time: its samples at the soundtrack's rate (`voiceClips`), which say how long it takes to say
@@ -86,8 +87,8 @@ lowered under them, whatever is drawn meanwhile: the words are about the plan as
 change's. If they would outlast the plan at its own pace, the whole plan plays slower, evenly, until they
 fit (`fittedPaceOf`), its length its film's, its camera's every move planned ahead from where the shot
 before left it, measured again at the pace each measure asks, as the camera's shortest moves do not slow
-with it (`videoFilmOf`, `FIT`), so the words end as the plan does; no change is held for them. As the plan's end card comes, it says its closing
-(`PlanInfo.closing`) the same way, the card's figures rolling on from today's one after another, each over
+with it (`videoFilmOf`, `FIT`), so the words end as the plan does; no change is held for them. As the plan's end card comes, it says its project's closing
+(`CityVideo.closing`) the same way, the card's figures rolling on from today's one after another, each over
 its share of the words, so the last lands as the voice does (`planFiguresOf`); then the card holds,
 a summary to read, nothing moving but the camera's drift (`END_HOLD_MS`), its own time at the least
 (`ClipHold.afterWordsMs`), so the outro is never talked over.
@@ -124,12 +125,13 @@ the panel mounts, long before it shows.
 
 | Where                              | What                                                                                                                                                                                                                                         |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `video.utils.ts`                   | The rules: the cut (`videoCutOf`), the plan it plays (`videoPlanOf`), its time (`videoSecondsOf`) and frames, what it tells a recorder (`pageStateOf`), its address                                                                          |
+| `video.utils.ts`                   | The rules: the cut (`videoCutOf`), the video its address names (`videoNamedOf`) and the plan it plays (`videoPlanOf`), its time (`videoSecondsOf`) and frames, what it tells a recorder (`pageStateOf`), its address                         |
 | `composition/clips.utils.ts`       | What a video is made of: its project, as its address asks (`videoProjectOf`), and its clips (`videoClipsOf`); `composition.constants.ts` how each frames the map (`FRAMINGS`), how long each holds, how each piece comes and goes            |
 | `composition/film.utils.ts`        | The film: the clips' shots on the map's `Film`, each seen as its framing has it, a play as fast as fits a Short's history or its clip's words, a hold waiting for its words (`videoFilmOf`)                                                  |
 | `composition/pieces.utils.ts`      | What shows over the map when: each piece's runs over the clips that show it (`runsOf`), and how much of each shows at a time (`videoLayersOf`)                                                                                               |
 | `composition/composition.utils.ts` | The composition: the clips placed on the film, their pieces' runs, the changes captioned and the score (`compositionOf`); the clip at a time (`clipIndexAt`)                                                                                 |
 | `video.store.ts`                   | The state: the video at its time, its project and its composition, the clip it is in, its map's props, its caption, its panels, its score, its words said and whether it is heard                                                            |
+| `city.store.ts`                    | The city shown: its network, fetched where the studio serves the data, and its videos, each project as its dev server reads it through the parser (`fetchVideos`, `PROJECTS_ROUTE`), with the pronunciations they share                      |
 | `recorded.composable.ts`           | The effect: the handle a recorder knows the page by (`VideoPageHandle`), offered through `core`'s `useRecordedPage` by the page recorded alone (`PreviewPage`); the map is `core`'s (`useTransitMap`), given the store by the frame          |
 | `components/`                      | The frame (`VideoView`, given what it shows by its page, `VideoAsked`), and what shows over the map: title, minimap, date, caption, the plan's name, the end cards                                                                           |
 | `insights/insights.utils.ts`       | The panels' numbers, asked of the network, and how each panel comes in                                                                                                                                                                       |
@@ -144,12 +146,13 @@ Two of the studio's pages (`pnpm studio`, `src/pages/`): the video, `/<city>/pre
 records and starts itself, and which, watched, plays as soon as it is ready; and its setup, `/<city>/`
 (`record/components/VideoRecordSetup.vue`), which shows the video itself, as it plays there too, laid out at the
 size it records at and scaled to fit, watched, never handled, as the camera is the film's, its timeline under it;
-its city is picked in the header (`CitySelect`, `core`'s). What a video
-shows, its plan, view and speed (`VideoAsked`), is both pages' address, read by `videoAskedOf` and
+its city is picked in the header (`CitySelect`, `core`'s), and its video among the city's, or none, its history alone
+(`city.store.ts`: each page fetches the city's network and its videos as it is shown). What a video
+shows, which of the city's videos, its view and speed (`VideoAsked`), is both pages' address, read by `videoAskedOf` and
 written by `videoQueryOf` (`videoAddressOf`, `videoSetupAddressOf`), all in `video.utils.ts`, and given the
 frame by its page: set up otherwise, or at another size, the video opens afresh. Record asks the studio's dev server to record it (`record.store.ts`), which
 the studio's Node side's `RecordingJobs` does (`src/node/`), through its `recorderPlugin`, recording the page where the studio serves it; the page asks how it
-goes each second while it records. What it sends is the city and the query, never a plan or a view:
+goes each second while it records. What it sends is the city and the query, never a video or a view:
 those are the video's address, which only the app reads. The recorder's own rules, its sizes and
 longest, its defaults and where the video is, come from the Node side's `recording.constants.ts`
 and `recording.utils.ts` (`~/node/recorder/`), which take nothing of Node's.

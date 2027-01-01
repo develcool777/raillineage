@@ -135,7 +135,7 @@ export const requestOf = (body: unknown): RecordingRequest => {
   const largest = Math.floor(LARGEST_SIDE / scale);
   return {
     city: textOf(given.city, CITY_ID, 'the city is an id, as an address names it'),
-    query: textOf(given.query, QUERY, "the query is an address's, plan=…&view=…"),
+    query: textOf(given.query, QUERY, "the query is an address's, video=…&view=…"),
     fps: wholeOf(given.fps, 'the frame rate', MOST_FPS),
     width: sideOf(given.width, 'the width', largest),
     height: sideOf(given.height, 'the height', largest),

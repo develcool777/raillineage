@@ -106,10 +106,6 @@ export type CityPlan = {
   names: Names;
   status: PlanStatus;
   description: string | null;
-  /** What a video says over it as it plays, sentence by sentence; none where it says nothing. */
-  narration: string[];
-  /** What a video says as it ends on it, sentence by sentence; none where it says nothing. */
-  closing: string[];
   lines: Record<LineId, CityLine>;
   stations: Record<StationId, CityStation>;
   sections: PlanSection[];
@@ -138,6 +134,4 @@ export type City = {
   plans: Record<PlanId, CityPlan>;
   /** The lines hidden when the city opens, in its order: those of its networks hidden at first. */
   hiddenAtFirst: LineId[];
-  /** How the videos' voice says the names its plans' words use, by the name as written there. */
-  pronunciations: Record<string, string>;
 };

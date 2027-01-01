@@ -52,6 +52,7 @@
   import type { RecordedWindow } from '@raillineage/core/videoPage.types';
   import type { City } from '@raillineage/parser/city.types';
   import { servedAddressOf } from '@raillineage/parser/served.utils';
+  import type { CityVideos } from '@raillineage/parser/video.types';
   import { computed, useTemplateRef, watch } from 'vue';
   import VideoCaption from '~/features/video/components/VideoCaption.vue';
   import VideoDate from '~/features/video/components/VideoDate.vue';
@@ -69,6 +70,8 @@
   const props = defineProps<{
     /** The city's network. */
     network: City;
+    /** Its videos, one of which it plays if its address names it, and how the voice says their names. */
+    videos: CityVideos;
     /** The city, by its id. */
     city: string;
     /** What it is asked to show, as its page's address says it (`videoAskedOf`): read as it opens. */
@@ -78,14 +81,21 @@
   const store = useVideoStore();
   const container = useTemplateRef<HTMLElement>('container');
   const minimapContainer = useTemplateRef<HTMLElement>('minimapContainer');
-  // The video opens on the city's network, as asked: in 3D, or flat; at its own speed, or another; on past
-  // today to a plan, if it names one. A tall frame plays the city's Short (`videoCutOf`).
+  // The video opens on the city's network, as asked: in 3D, or flat; at its own speed, or another; as one of the
+  // city's videos, on past today to the plan its project names, if it names one. A tall frame plays the city's Short
+  // (`videoCutOf`).
   useTransitMap(
     { container, minimapContainer },
     {
       // The store opens on the network at the frame's size, which the camera keeps its room in.
       open: size =>
-        store.OPEN({ network: props.network, size, outline: `${import.meta.env.BASE_URL}${servedAddressOf(props.city, 'boundary')}`, asked: props.asked }),
+        store.OPEN({
+          network: props.network,
+          videos: props.videos,
+          size,
+          outline: `${import.meta.env.BASE_URL}${servedAddressOf(props.city, 'boundary')}`,
+          asked: props.asked,
+        }),
       // The film's frame at the video's time (`Film.propsAt`), with its outline once it comes: all the map draws.
       props: () => store.mapProps,
       on: { status: () => store.MAP_READY() },

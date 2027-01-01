@@ -1,7 +1,7 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { asCity, planId } from '@raillineage/parser/testing/ids';
-import { required } from '@raillineage/utils/required.utils';
+import type { CityVideos } from '@raillineage/parser/video.types';
 import { describe, expect, test } from 'vitest';
 import { PLAN, projectOf } from '@test/support/composition.utils';
 import { videoClipsOf, videoProjectOf } from '~/features/video/composition/clips.utils';
@@ -29,15 +29,25 @@ import { MUSIC_LEVELS } from '~/features/video/sound/sound.constants';
  */
 const namesOf = (clips: readonly VideoClip[]): string[] => clips.map(({ label, network }) => `${label} (${network})`);
 
+/** The tiny network's videos: one of its history alone, and one that ends on its plan saying something over it and over its end card, a name in its words given its sounds. */
+const VIDEOS: CityVideos = {
+  videos: [
+    { id: 'history', plan: null, narration: [], closing: [], thumbnail: { title: null, year: null, hook: null } },
+    {
+      id: 'extension',
+      plan: planId('extension'),
+      narration: ['Red runs on.'],
+      closing: ['Red gains a station.'],
+      thumbnail: { title: null, year: null, hook: null },
+    },
+  ],
+  pronunciations: { Red: 'ɹˈɛd' },
+};
+
 describe('ClipsUtils', () => {
   describe('videoProjectOf', () => {
-    test("takes what its address asks, the plan it names, and that plan's words, each name the city gives the sounds of marked for the voice", () => {
-      const network = tinyNetwork();
-      const plan = required(network.plans?.[planId('extension')], 'the plan');
-      plan.narration = ['Red runs on.'];
-      plan.closing = ['Red gains a station.'];
-      network.pronunciations = { Red: 'ɹˈɛd' };
-      const project = videoProjectOf({ plan: 'extension', view: '2d', speed: 1.25 }, NetworkFacts.create(asCity(network)), 'full');
+    test("takes what its address asks, the video it names among the city's, the plan its project names and its words, each name the city gives the sounds of marked for the voice", () => {
+      const project = videoProjectOf({ video: 'extension', view: '2d', speed: 1.25 }, VIDEOS, NetworkFacts.create(asCity(tinyNetwork())), 'full');
       expect(project).toMatchObject({
         cut: 'full',
         view: '2d',
@@ -48,10 +58,11 @@ describe('ClipsUtils', () => {
       expect(project.plan?.id).toBe('extension');
     });
 
-    test('plays no plan in a Short, which plays its history alone, nor one the network does not have, and says nothing then', () => {
+    test('plays no plan in a Short, which plays its history alone, nor for a video of its history alone, none, or one the city does not have, and says nothing then', () => {
       const facts = NetworkFacts.create(asCity(tinyNetwork()));
-      expect(videoProjectOf({ plan: 'extension', view: '3d', speed: 2 }, facts, 'short')).toMatchObject({ plan: null, narration: [], closing: [] });
-      expect(videoProjectOf({ plan: 'nowhere', view: '3d', speed: 2 }, facts, 'full')).toMatchObject({ plan: null, narration: [], closing: [] });
+      const silent = { plan: null, narration: [], closing: [] };
+      expect(videoProjectOf({ video: 'extension', view: '3d', speed: 2 }, VIDEOS, facts, 'short')).toMatchObject(silent);
+      for (const video of ['history', null, 'nowhere']) expect(videoProjectOf({ video, view: '3d', speed: 2 }, VIDEOS, facts, 'full')).toMatchObject(silent);
     });
   });
 

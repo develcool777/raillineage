@@ -26,8 +26,8 @@ folder it leads to, whatever it is written as (`import-x/no-restricted-paths`, t
 each `package.json` to what its package imports, so a dependency outside its row fails either way. The table
 names every package of the workspace, by its folder, or the lint does not start.
 
-- **`data/` holds everything stored, and no code.** Every city's files and the list of cities, at the root,
-  beside the packages, not one of them: the parser alone reads or writes them (`house/data-files`), so the
+- **`data/` holds everything stored, and no code.** Every city's files, the list of cities and the videos'
+  projects, at the root, beside the packages, not one of them: the parser alone reads or writes them (`house/data-files`), so the
   day they move to a backend, the parser's readers and writers change and nothing above them does.
 - **A fact is asked of `engine`, never worked out where it is needed.** A count, a length, a
   station's neighbours, a route, a change in the history, what a plan adds: `site` and the data's commands ask
@@ -95,7 +95,9 @@ names every package of the workspace, by its folder, or the lint does not start.
 - **A video's thumbnail is the Node side's too, and the one thing it asks of a city is its network's extent.**
   `pnpm video:thumbnail` photographs the explorer, map only, bare and tinted, with the whole network
   fitted to one side of the picture and its words on the other: the explorer frames a network for its own panels, so it asks
-  the city's facts for the extent the explorer frames (`NetworkFacts.extent`, a plan built on it if asked for) to frame it there, and nothing more.
+  the city's facts for the extent the explorer frames (`NetworkFacts.extent`, with the plan its video's project
+  names built on it) to frame it there, and nothing more; its words are the project's, or the facts' where it
+  gives none.
 - **A helper used in two packages lives once, in `utils`, the bottom of the stack.** Never a copy: a
   date, a distance, a bounding box, `clamp`, `pushTo`, `required`, and the coordinate and date types.
   Within one package, one helper too; and what both apps write or show is written once, in `core`: counts,
@@ -168,15 +170,17 @@ gives ids already typed, and every question takes them; a test names its own (`s
 `@raillineage/parser/testing/ids`). A city's files have one door, the parser, which alone knows where
 each is kept. In Node it reads each checked whole, a key its shape does not know refused (each shape strict, and
 tied to its type by a type test), `readCity`, `readBoundary` and `readStory` (`@raillineage/parser/stored.utils`,
-a city found by `storedCity`, the cities the site lists by `listedCities`), and writes each checked, `writeBoundary`
-and `writePicture`, so CI refuses what the parser does and a command never writes what it would refuse: the
-commands, every test (the city tests too), the video's thumbnail and the site's build read through it. The list of
-cities is written by hand alone. The browser takes what we serve at the door's other side, `servedAddressOf`
-(each city's folder from the list it is built with), `fetchCity` and `fetchBoundary`
-(`@raillineage/parser/served.utils`): checked in CI, trusted there, as
-parsing the largest city again would take a visitor 110 to 160 ms and Zod's 97 KB (gzipped). No other code
-names a city's file or the folder they are kept in (`house/data-files`), and a page takes no Node reader
-(`house/browser-imports`).
+a city found by `storedCity`, the cities the site lists by `listedCities`), and a city's videos, each project
+checked against its network, with the pronunciations they share (`readVideos`, `CityVideos`), and writes each
+checked, `writeBoundary` and `writePicture`, so CI refuses what the parser does and a command never writes what it
+would refuse: the commands, every test (the city tests too), the video's thumbnail, the studio's dev server and the
+site's build read through it. The list of cities is written by hand alone, and so are the videos' projects. The
+browser takes what we serve at the door's other side, `servedAddressOf` (each city's folder from the list it is
+built with), `fetchCity` and `fetchBoundary` (`@raillineage/parser/served.utils`): checked in CI, trusted there, as
+parsing the largest city again would take a visitor 110 to 160 ms and Zod's 97 KB (gzipped); and, in the studio, a
+city's videos as its dev server answers them, read through the parser as they are asked for (`fetchVideos`). No
+other code names a city's file, its videos' or the folders they are kept in (`house/data-files`), no assertion
+types one (`house/served-files`), and a page takes no Node reader (`house/browser-imports`).
 
 A city's network comes through either door as a `City` (`@raillineage/parser/city.types`), its file
 (`Network`) normalised once, by one function, `cityOf`, in Node after its check and in the browser as it is
@@ -482,12 +486,14 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   set up beside it, played on its timeline (`/<city>/`), and as it is recorded (`/<city>/preview`,
   `videoPagePathOf`), each only for a city listed (its route matches their ids), the missing page at any other
   address; each page loaded as it opens. Its dev server serves the data where the site serves it (`/data/`), the list of cities as the site's
-  build makes it (`citiesPlugin`), and the recorder and the voice (`recorderPlugin`, its Node side's, `src/node/`,
-  which records its pages); Nuxt UI is its Vite plugin,
+  build makes it (`citiesPlugin`), the recorder, the voice and a city's videos (`recorderPlugin`, its Node side's,
+  `src/node/`, which records its pages and reads each city's projects through the parser as they are asked for,
+  `projectsAnswerOf`), the page opened again as a project changes; Nuxt UI is its Vite plugin,
   its fonts fetched as the site's are (fontless, which the site's Nuxt Fonts is built on, with core's `THEME_FONTS`),
   so a video's words are drawn as the site draws them.
-- **Stores and effects as the site's.** The video's state, `features/video/video.store.ts`; the city's
-  network, `network.store.ts`, which the setup page asks its plans of and the preview plays; the recorder,
+- **Stores and effects as the site's.** The video's state, `features/video/video.store.ts`; the city shown,
+  `city.store.ts`, its network and its videos, which the setup page lists its videos of and the preview plays, as
+  the one its address names (`video=<id>`); the recorder,
   `record/record.store.ts`. The map is core's (`useTransitMap`), given the video store's props and frames; the
   video's handle for a recorder is an effect of its own (`useRecordedVideo`), offered through core's
   (`useRecordedPage`), as the explorer's is, by the page recorded alone (`PreviewPage`), as the setup page shows
@@ -495,8 +501,9 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   the video store's score, words and playback to its player (`SoundPlayer`), which plays the soundtrack on the
   browser's audio clock, and moves nothing of the store's. Each id from the studio's own `STORE_IDS`, every store's
   (`house/store-ids`).
-- **A video is a function of its time.** It is made of its project's clips, worked out as it opens
-  (`features/video/composition/`: `videoProjectOf`, `videoClipsOf`), each owning all it is: its shots on the map's
+- **A video is a function of its time.** It is made of its project's clips, worked out as it opens, its project
+  the city's video its address names (`data/videos/`: the plan it plays, its words), seen and paced as the address
+  asks (`features/video/composition/`: `videoProjectOf`, `videoClipsOf`), each owning all it is: its shots on the map's
   track, each framed (`FRAMINGS`), the pieces it lays over the map, carried from clip to clip or its own for a
   while, its sounds, its music's level and its words; nothing branches on a clip's name. Composed
   (`compositionOf`), its clips are placed end to end on a film of the map's (`videoFilmOf`, on `Film`), each piece

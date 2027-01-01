@@ -24,6 +24,7 @@
     "./stored.utils": "./src/files/stored.utils.ts",
     "./story.types": "./src/format/story.types.ts",
     "./track.utils": "./src/plan/track.utils.ts",
+    "./video.types": "./src/format/video.types.ts",
     "./testing/ids": "./test/support/ids.utils.ts",
     "./testing/folders": "./test/support/folders.utils.ts"
   },

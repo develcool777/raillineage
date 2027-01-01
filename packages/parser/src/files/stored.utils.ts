@@ -1,20 +1,22 @@
-import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, globSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CityBoundary } from '../format/boundary.types';
 import type { City } from '../format/city.types';
 import type { CityStory } from '../format/story.types';
+import type { CityVideos } from '../format/video.types';
 import { parseBoundary } from '../validation/boundary.schema.ts';
 import { parseCityList } from '../validation/cities.schema.ts';
 import { parseCity } from '../validation/network.schema.ts';
+import { parseProject, parsePronunciations } from '../validation/project.schema.ts';
 import { parseStory } from '../validation/story.schema.ts';
-import { CITY_LIST_FILE, FILE_ENDINGS } from './files.constants.ts';
+import { CITY_LIST_FILE, FILE_ENDINGS, PROJECT_ENDING, PRONUNCIATIONS_FILE, VIDEO_ID } from './files.constants.ts';
 import type { CityFile, CityPicture, StoredCity } from './files.types';
-import { countryFolderOf, fileOf, formatBoundary, listedFolders } from './files.utils.ts';
+import { countryFolderOf, fileOf, formatBoundary, listedFolders, projectFileOf, pronunciationsFileOf } from './files.utils.ts';
 
-// The one door for the data in Node: the commands, the tests, the video's thumbnail and the site's build
-// read every file here, checked, and the commands write here, checked, so nothing written is refused when
-// it is read. The list of cities is written by hand alone.
+// The one door for the data in Node: the commands, the tests, the studio and the site's build read every
+// file here, checked, and the commands write here, checked, so nothing written is refused when it is read.
+// The list of cities, and the videos' projects, are written by hand alone.
 
 /**
  * The folder the cities are kept in, the repository's `data/cities/`: each country's folder, each of its
@@ -22,6 +24,12 @@ import { countryFolderOf, fileOf, formatBoundary, listedFolders } from './files.
  * site serving it) asks here; the browser's list of cities is bundled from the same folder (`served.utils`).
  */
 export const DATA_FOLDER = fileURLToPath(new URL('../../../../data/cities/', import.meta.url));
+
+/**
+ * The folder the videos' projects are kept in, the repository's `data/videos/`: a folder a city, by its id,
+ * holding its videos' projects and the pronunciations they share. The studio's alone: the site serves none of it.
+ */
+export const PROJECTS_FOLDER = fileURLToPath(new URL('../../../../data/videos/', import.meta.url));
 
 /**
  * Every city kept, by country then city: each folder that holds a network named after it.
@@ -101,6 +109,44 @@ export const readBoundary = (city: StoredCity): CityBoundary | null => readIfKep
  * @throws Zod's error, if the parser refuses the file.
  */
 export const readStory = (city: StoredCity): CityStory | null => readIfKept(pathOf(city, 'story'), parseStory);
+
+/**
+ * One of the videos' files, read and checked, the file named in what is refused.
+ *
+ * @param root - The videos' folder.
+ * @param file - Its path there.
+ * @param parse - The check it must pass, which types it.
+ * @returns What it holds, typed.
+ * @throws {Error} What the parser refused in it, after its path.
+ */
+const readVideoFile = <Kept>(root: string, file: string, parse: (input: unknown) => Kept): Kept => {
+  try {
+    return parse(JSON.parse(readFileSync(join(root, file), 'utf8')));
+  } catch (error) {
+    throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+  }
+};
+
+/**
+ * A city's videos: each project kept in its folder among the videos', read, checked against the city's network
+ * and made a video (`CityVideo`), in their ids' order; and how the voice says the names they say.
+ *
+ * @param city - The city kept.
+ * @param root - The videos' folder: the repository's, unless given.
+ * @returns Its videos and their pronunciations; none of either for a city with no folder there, or none kept in it.
+ * @throws {Error} For a project whose file's name is no video's id, or a file the parser refuses, saying which and why.
+ */
+export const readVideos = (city: StoredCity, root: string = PROJECTS_FOLDER): CityVideos => {
+  const folder = join(root, city.id);
+  const kept = existsSync(folder) ? readdirSync(folder).filter(file => file.endsWith(PROJECT_ENDING) && file !== PRONUNCIATIONS_FILE) : [];
+  const ids = kept.map(file => file.slice(0, -PROJECT_ENDING.length)).toSorted((one, other) => one.localeCompare(other));
+  const misnamed = ids.find(id => !VIDEO_ID.test(id));
+  if (misnamed !== undefined) throw new Error(`${projectFileOf(city.id, misnamed)}: a video's id, its file's name, is lower-case words joined by hyphens`);
+  const pronunciations = existsSync(join(root, pronunciationsFileOf(city.id))) ? readVideoFile(root, pronunciationsFileOf(city.id), parsePronunciations) : {};
+  if (ids.length === 0) return { videos: [], pronunciations };
+  const network = readCity(city);
+  return { videos: ids.map(id => readVideoFile(root, projectFileOf(city.id, id), input => parseProject(input, network, id))), pronunciations };
+};
 
 /**
  * Every city the site lists, in the menu's order, each where it is kept: the list of cities, read and checked, and each

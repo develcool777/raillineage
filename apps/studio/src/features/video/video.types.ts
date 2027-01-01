@@ -1,6 +1,7 @@
 import type { FilmStep } from '@raillineage/map/film.types';
 import type { ViewMode } from '@raillineage/map/transitMap.types';
 import type { City } from '@raillineage/parser/city.types';
+import type { CityVideos } from '@raillineage/parser/video.types';
 
 /**
  * Which video it is: the whole one, in a wide frame, the camera close in on what plays, the network's
@@ -56,15 +57,18 @@ export type VideoLayers = {
   dim: number;
 };
 
-/** What a video is asked to show, as its address says it: the plan after its history, the view, the speed. */
+/** What a video is asked to show, as its address says it: which of its city's videos, the view, the speed. */
 export type VideoAsked = {
-  /** The plan, by its id; `null` for none. */
-  plan: string | null;
+  /** The video, by its id among its city's (`CityVideo.id`), its project what it plays and says; `null` for none, its history alone. */
+  video: string | null;
   /** In 3D, or flat. */
   view: ViewMode;
   /** How fast the history plays. */
   speed: number;
 };
 
-/** What a video opens with: the city's network, the frame's size, where its outline is served, and what its address asks it to show (`videoProjectOf`). */
-export type VideoOpening = { network: City; size: VideoSize; outline: string; asked: VideoAsked };
+/**
+ * What a video opens with: the city's network and its videos, the frame's size, where its outline is served, and
+ * what its address asks it to show (`videoProjectOf`).
+ */
+export type VideoOpening = { network: City; videos: CityVideos; size: VideoSize; outline: string; asked: VideoAsked };

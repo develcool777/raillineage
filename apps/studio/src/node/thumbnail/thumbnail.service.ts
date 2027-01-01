@@ -1,6 +1,7 @@
 import type { RecordedWindow } from '@raillineage/core/videoPage.types';
 import type { City } from '@raillineage/parser/city.types';
-import { readCity, storedCity } from '@raillineage/parser/stored.utils';
+import { readCity, readVideos, storedCity } from '@raillineage/parser/stored.utils';
+import type { CityVideos } from '@raillineage/parser/video.types';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -18,12 +19,12 @@ import {
   WORDS_FONT_STYLESHEET,
 } from './thumbnail.constants.ts';
 import type { BasemapStyle, Thumbnail, ThumbnailOptions } from './thumbnail.types.ts';
-import { bareStyleOf, framingOf, thumbnailAddressOf, thumbnailNetworkOf, wordsLayerOf, wordsOf } from './thumbnail.utils.ts';
+import { bareStyleOf, framingOf, thumbnailAddressOf, thumbnailNetworkOf, thumbnailVideoOf, wordsLayerOf, wordsOf } from './thumbnail.utils.ts';
 
 /**
- * Takes a video's thumbnail: a city's whole network, today's or with one of its plans built, in the app's
- * own explorer, map only, at 4K, with its words and RailLineage's mark laid over it (`wordsLayerOf`), or
- * the map alone, for a design of its own. The network is fitted to the picture's right
+ * Takes a video's thumbnail: a city's whole network, today's or with the plan one of its videos ends on built, in
+ * the app's own explorer, map only, at 4K, with its words, its video's project's or the city's own, and
+ * RailLineage's mark laid over it (`wordsLayerOf`), or the map alone, for a design of its own. The network is fitted to the picture's right
  * side (`NETWORK_AREA`), clear of the words a thumbnail puts on its left; the basemap is bare, land and
  * water only (`bareStyleOf`), and tinted deep navy (`THUMBNAIL_CSS`), so the lines are all that stands
  * out. The framing is the one thing it asks of the city: its network's extent, as its facts frame the
@@ -38,23 +39,27 @@ export class ThumbnailShooter {
   private readonly launch: () => Promise<Browser>;
   /** A city's network. */
   private readonly networkOf: (city: string) => City;
+  /** A city's videos. */
+  private readonly videosOf: (city: string) => CityVideos;
 
   public constructor(options: ThumbnailOptions) {
     this.report = options.report;
     this.launch = options.launch ?? (() => chromium.launch({ channel: 'chrome' }));
     this.networkOf = options.networkOf ?? (city => readCity(storedCity(city)));
+    this.videosOf = options.videosOf ?? (city => readVideos(storedCity(city)));
   }
 
   /**
    * Takes the picture and writes it.
    *
-   * @param thumbnail - The city, the plan, the app and the file.
-   * @throws {Error} For no such city or plan, no app at the origin, or a page that never draws; Chrome is closed either way.
+   * @param thumbnail - The city, the video, the app and the file.
+   * @throws {Error} For no such city or video, no app at the origin, or a page that never draws; Chrome is closed either way.
    */
   public async shoot(thumbnail: Thumbnail): Promise<void> {
-    const { facts, extent } = thumbnailNetworkOf(this.networkOf(thumbnail.city), thumbnail.plan);
+    const video = thumbnailVideoOf(this.videosOf(thumbnail.city), thumbnail.video);
+    const { facts, extent } = thumbnailNetworkOf(this.networkOf(thumbnail.city), video?.plan ?? null);
     const framing = framingOf(extent, THUMBNAIL_PAGE, NETWORK_AREA);
-    const words = thumbnail.words && wordsLayerOf(wordsOf(facts, thumbnail.words), THUMBNAIL_PAGE);
+    const words = thumbnail.words ? wordsLayerOf(wordsOf(facts, video), THUMBNAIL_PAGE) : null;
     await assertServed(thumbnail.origin);
     const browser = await this.launch();
     try {
@@ -67,13 +72,13 @@ export class ThumbnailShooter {
         const response = await route.fetch();
         await route.fulfill({ response, json: bareStyleOf((await response.json()) as BasemapStyle) });
       });
-      await page.goto(thumbnailAddressOf(thumbnail, framing), { waitUntil: 'networkidle' });
+      await page.goto(thumbnailAddressOf(thumbnail, facts.plan, framing), { waitUntil: 'networkidle' });
       await page.addStyleTag({ content: THUMBNAIL_CSS });
       await page.waitForFunction(() => {
         const handle = (window as RecordedWindow).raillineageVideo;
         return handle !== undefined && handle.state() !== 'loading' && handle.drawn();
       });
-      if (words) await this.write(page, words);
+      if (words !== null) await this.write(page, words);
       await sleep(THUMBNAIL_SETTLE_MS);
       mkdirSync(dirname(thumbnail.out), { recursive: true });
       await page.screenshot({ path: thumbnail.out, type: 'jpeg', quality: THUMBNAIL_QUALITY });

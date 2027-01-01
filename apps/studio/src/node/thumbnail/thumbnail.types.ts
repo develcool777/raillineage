@@ -1,29 +1,20 @@
 import type { City } from '@raillineage/parser/city.types';
+import type { CityVideos } from '@raillineage/parser/video.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { Browser } from 'playwright-core';
 
-/** One thumbnail's picture: a city's network, today's or with a plan built, from the app, and where it goes. */
+/** One thumbnail's picture: a city's network, today's or as one of its videos ends on it, from the app, and where it goes. */
 export type Thumbnail = {
   /** The city, by its id in the address (`kyiv`). */
   city: string;
-  /** A plan of the city's built on its network, by id; `null` for the network today. */
-  plan: string | null;
+  /** One of the city's videos, by its id, its project the plan built on the network and the words; `null` for the network today, in the city's own words. */
+  video: string | null;
   /** Where the app is served. */
   origin: string;
   /** The JPEG written. */
   out: string;
-  /** The words asked for over the map, each left `null` for the city's own; `null` for the map alone. */
-  words: ThumbnailWords | null;
-};
-
-/** A thumbnail's words, top to bottom: what the network is, the year in big yellow, and a short hook. */
-export type ThumbnailWords = {
-  /** `KYIV METRO`: the network's name, as its data has it, unless one is given. */
-  title: string | null;
-  /** `2070`: the year in the plan's name, or the year the network opened, unless one is given; none for a plan with none. */
-  year: string | null;
-  /** `WHAT IF?`: none unless one is given. */
-  hook: string | null;
+  /** Whether its words are laid over the map: `false` for the map alone, for a design of its own. */
+  words: boolean;
 };
 
 /** A page's size, in its own pixels (CSS's). */
@@ -46,4 +37,6 @@ export type ThumbnailOptions = {
   launch?: () => Promise<Browser>;
   /** A city's network, by its id: read from the data by the parser, unless a test gives a stand-in. */
   networkOf?: (city: string) => City;
+  /** A city's videos, by its id: read from the data by the parser, unless a test gives a stand-in. */
+  videosOf?: (city: string) => CityVideos;
 };

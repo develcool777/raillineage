@@ -236,8 +236,6 @@ describe('PanelUtils', () => {
       name: 'Extension',
       otherNames: [],
       status: 'planned',
-      narration: [],
-      closing: [],
       facts: {
         stations: 2,
         km: 1.6,

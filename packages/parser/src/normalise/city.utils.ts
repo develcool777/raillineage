@@ -94,8 +94,6 @@ const planOf = (plan: Plan): CityPlan => ({
   names: plan.names ?? {},
   status: plan.status,
   description: plan.description ?? null,
-  narration: plan.narration ?? [],
-  closing: plan.closing ?? [],
   lines: mapped(plan.lines ?? {}, lineOf),
   stations: mapped(plan.stations ?? {}, stationOf),
   sections: plan.sections,
@@ -143,6 +141,5 @@ export const cityOf = (network: Network): City => {
     transfers: network.transfers ?? [],
     plans: mapped(network.plans ?? {}, planOf),
     hiddenAtFirst: keysOf(lines).filter(line => hidden.has(line)),
-    pronunciations: network.pronunciations ?? {},
   };
 };

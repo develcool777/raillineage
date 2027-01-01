@@ -20,9 +20,9 @@ export type VideoProject = {
   view: ViewMode;
   /** How fast its plays play, each times its own pace. */
   speed: number;
-  /** What it says over its plan (`PlanInfo.narration`). */
+  /** What it says over its plan (its project's, `CityVideo.narration`). */
   narration: readonly string[];
-  /** What it says over its plan's end card (`PlanInfo.closing`). */
+  /** What it says over its plan's end card (its project's, `CityVideo.closing`). */
   closing: readonly string[];
 };
 

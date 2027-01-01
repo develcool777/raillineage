@@ -1,7 +1,8 @@
 # Data
 
-The rules a city's files keep, which the parser and the engine's city tests hold them to. Read it before
-editing a city's network, plans or outline. [CONVENTIONS.md](CONVENTIONS.md) holds the code's conventions.
+The rules a city's files keep, and its videos' projects, which the parser and the engine's city tests hold them to.
+Read it before editing a city's network, plans or outline, or a video's project. [CONVENTIONS.md](CONVENTIONS.md)
+holds the code's conventions.
 
 `data/cities/<country>/<city>/<city>.json` is the city's network and its source of truth: edit
 it directly (a date, a station name), keeping its layout (one station or segment per line), never
@@ -34,20 +35,6 @@ A plan plays in its order, line by line: a line's sections go together and play 
 growing from an end, never from its middle one way and back, a branch after the way it leaves, built whole
 before the next, and its track unbroken, a section adding only stations on it before or after the
 sections laying it, never between (the parser refuses either).
-A plan may say what a video says over it as it plays (`narration`, in English, sentence by sentence):
-the plan as a whole, who drew it up and how far it got, where its lines run and what for; the city's plan
-as it was planned, a concept's as we draw it, never the one for the other. The sentences are said one
-after another from the plan's start, whatever is drawn as each is said, and the plan is slowed, the whole
-of it evenly, if they would outlast it. A plan with none plays as before, with nothing said.
-It may say what the video says as it ends on it, over its end card (`closing`, the same way): what building
-it would take and what it would reach, by the card's own figures, in the card's order (its lines, stations and
-track, then how much of the city is within a walk of a station, as the map shades it). The figures roll in
-one after another as it is said, the last as its last word does; then the card holds a few seconds, its chord
-ringing out, before the outro.
-The voice reads English: a city gives the sounds of the names its words use (`pronunciations`, by the
-name as written there, in the voice's phonemes: `"Gocław": "ɡˈɔtswɑf"`), an English speaker's sounds for
-the city's own word, each tried with `pnpm video:say "[Gocław](/ɡˈɔtswɑf/)"` and kept once it sounds as the
-city says it. A name not given is read as English reads it.
 A station's `infill` on a line is dated once the line runs there (dated after the line has left, it
 says the line never called there); its `closed` while the line runs there; its `suspended`, spells it
 closed for a while and reopened, each while the line runs there and calls, in order. The parser refuses
@@ -99,6 +86,29 @@ source it lists, never from a template or to fill a page; a city with none shows
 stations as its network does, with their own name after where theirs is better known, and says what a figure was
 counted from (`note`). A figure the network can give (its stations, its track) or a date still to come goes stale
 when the network changes: read the story again with every change to the city's lines or plans.
+
+A city's videos keep their projects in `data/videos/<city>/`, the studio's alone (the site serves none of it):
+a file a video, `<video>.json`, its name the video's id, lower-case words joined by hyphens (`warsaw-2070`), which
+the studio opens it by (`video=<id>`), and the city's `pronunciations.json`, which they share. What a video says is
+its own, never its network's. A project names the plan the video plays after its history (`plan`, by its id among
+the city's plans, whatever its status); with none, it plays its history alone. It may say what the video says over
+the plan as it plays (`narration`, in English, sentence by sentence): the plan as a whole, who drew it up and how
+far it got, where its lines run and what for; the city's plan as it was planned, a concept's as we draw it, never
+the one for the other. The sentences are said one after another from the plan's start, whatever is drawn as each
+is said, and the plan is slowed, the whole of it evenly, if they would outlast it. A project with none plays its
+plan with nothing said. It may say what the video says as it ends on the plan, over its end card (`closing`, the
+same way): what building it would take and what it would reach, by the card's own figures, in the card's order (its
+lines, stations and track, then how much of the city is within a walk of a station, as the map shades it). The
+figures roll in one after another as it is said, the last as its last word does; then the card holds a few seconds,
+its chord ringing out, before the outro. A project that plays no plan says nothing: the parser refuses its words.
+Its thumbnail's words (`thumbnail`: `title`, `year`, `hook`) stand in for the city's own, each where it gives one:
+the network's name, the year in the plan's name (or, with no plan, the year the network opened), and no hook;
+`pnpm video:thumbnail <city> --video <id>` lays them over the map. The voice reads English: the city gives the
+sounds of the names its videos' words use (`pronunciations.json`, by the name as written there, in the voice's
+phonemes: `"Gocław": "ɡˈɔtswɑf"`), an English speaker's sounds for the city's own word, each tried with
+`pnpm video:say "[Gocław](/ɡˈɔtswɑf/)"` and kept once it sounds as the city says it. A name not given is read as
+English reads it. The tests read every project through the parser, checked against its city: one naming a plan the
+city has not, or a key it does not know, fails them.
 
 There is no importer: London was imported from OpenStreetMap once and is curated from here. Its
 dates are checked against Wikipedia's line, station and railway-company articles; a correction

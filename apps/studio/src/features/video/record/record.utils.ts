@@ -3,19 +3,19 @@ import type { VideoCut } from '~/features/video/video.types';
 import type { RecordingStatus } from '~/node/recorder/recorder.types';
 
 /**
- * The file a video is saved as: the city, the plan (named once where its id starts with the city's), or
- * `-short` for a Short, which plays none; and `-2d` for a flat one.
+ * The file a video is saved as: the city, the video (named once where its id starts with the city's), or
+ * `-short` for a Short, which plays its history alone; and `-2d` for a flat one.
  *
  * @param city - The city, by its id.
- * @param plan - The plan, by its id; `null` for none.
+ * @param video - The video, by its id among the city's; `null` for none, the history alone.
  * @param view - In 3D, or flat.
  * @param cut - The whole video, or a Short.
  * @returns The file name (`kyiv-2070.mp4`).
  */
-export const videoNameOf = (city: string, plan: string | null, view: ViewMode, cut: VideoCut): string => {
+export const videoNameOf = (city: string, video: string | null, view: ViewMode, cut: VideoCut): string => {
   let base = city;
   if (cut === 'short') base = `${city}-short`;
-  else if (plan !== null) base = plan.startsWith(`${city}-`) ? plan : `${city}-${plan}`;
+  else if (video !== null) base = video.startsWith(`${city}-`) ? video : `${city}-${video}`;
   return `${base}${view === '2d' ? '-2d' : ''}.mp4`;
 };
 

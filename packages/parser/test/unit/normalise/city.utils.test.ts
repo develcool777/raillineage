@@ -83,12 +83,10 @@ describe('CityUtils', () => {
         lines: { red: { open: toTimestamp('1900-01-01'), close: null, suspended: [] } },
         tracks: [],
       });
-      expect(city).toMatchObject({ transfers: [], pronunciations: {} });
+      expect(city).toMatchObject({ transfers: [] });
       expect(city.plans[planId('extension')]).toMatchObject({
         names: {},
         description: null,
-        narration: [],
-        closing: [],
         track: [],
         transfers: [{ stationA: 'c', stationB: 'd' }],
       });
@@ -110,7 +108,6 @@ describe('CityUtils', () => {
       const network = plannedNetwork();
       network.lines.red = { ...network.lines.red!, fullName: 'Red Light Railway', names: { uk: 'Червона' }, darkColor: '#ff8888', way: 'clockwise' };
       network.segments[0]!.tracks = [['red']];
-      network.pronunciations = { Test: 'Tesst' };
       const city = cityFrom(network);
       expect(city.lines[lineId('red')]).toMatchObject({
         fullName: 'Red Light Railway',
@@ -120,7 +117,6 @@ describe('CityUtils', () => {
         way: 'clockwise',
       });
       expect(city.segments[0]?.tracks).toEqual([['red']]);
-      expect(city.pronunciations).toEqual({ Test: 'Tesst' });
     });
 
     test("lists under each network the lines a person may show or hide, in the lines' order, and names those hidden at first", () => {
