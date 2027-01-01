@@ -58,8 +58,8 @@ describe('ReachLayer', () => {
     const layer = new ReachLayer(fake.map);
     layer.install(['Font']);
     const { playback, reach, names } = reachFromA();
-    const track = reachTrack(playback.index, reach);
-    layer.update(track, reachStops(playback.index, names, reach, PLAIN_TEXT.reached));
+    const track = reachTrack(playback.facts, reach);
+    layer.update(track, reachStops(playback.facts, names, reach, PLAIN_TEXT.reached));
     // The stand-in map checked what it was sent.
     expect(fake.sends.get(SOURCES.reachTrack)).toBe(1);
   });

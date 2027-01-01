@@ -1,7 +1,6 @@
 import type { LineIdentity, Scene, SceneTrack, TrackState } from '@raillineage/engine/scene.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
-import { required } from '@raillineage/utils/required.utils';
 import type { MapText } from '../transitMap.types';
 import { interchangePauseFeatures, pillFeatures } from './pauses.utils';
 import type { FeatureCollection, LineFeature, NetworkSnapshot, PointFeature, StationLines } from './snapshot.types';
@@ -20,7 +19,7 @@ import { colorsAsDrawn, offsetFor } from './style.utils';
  */
 const trackFeature = (state: RenderState, scene: Scene, colorOf: LineColors, track: SceneTrack): LineFeature => {
   const { line } = track;
-  const segment = required(state.index.segments[track.segment], `segment ${track.segment}`);
+  const segment = state.geometry.trackOf(track.segment);
   if (track.state === 'gone') return lineFeature(segment.coordinates, '', 0, 0, line.id);
   return lineFeature(segment.coordinates, colorOf(line), offsetFor(scene.sideBySide, segment, line.id), 0, line.id, track.state === 'planned');
 };
@@ -74,7 +73,7 @@ const stationsOf = (
  * @returns The snapshot.
  */
 export const buildNetworkSnapshot = (state: RenderState, scene: Scene, text: MapText): NetworkSnapshot => {
-  const { index } = state;
+  const { geometry, index } = state;
   const colorOf = colorsAsDrawn(state);
   const track: Record<TrackState, LineFeature[]> = { open: [], planned: [], paused: [], gone: [] };
   for (const each of scene.track) track[each.state].push(trackFeature(state, scene, colorOf, each));
@@ -86,7 +85,7 @@ export const buildNetworkSnapshot = (state: RenderState, scene: Scene, text: Map
     gone: { type: 'FeatureCollection', features: track.gone },
     goneStations: {
       type: 'FeatureCollection',
-      features: scene.gone.map(({ station, line }) => pointFeature(index.coordOf(station), { id: station, line: line.id })),
+      features: scene.gone.map(({ station, line }) => pointFeature(geometry.coordinateOf(station), { id: station, line: line.id })),
     },
     // A station closed with its stretch says nothing of it: the stretch's pill says it, once.
     statuses: new Map(
@@ -97,7 +96,10 @@ export const buildNetworkSnapshot = (state: RenderState, scene: Scene, text: Map
     paused: { type: 'FeatureCollection', features: track.paused },
     interchangePauses: { type: 'FeatureCollection', features: interchangePauseFeatures(scene.badges, colorOf) },
     pills: { type: 'FeatureCollection', features: pillFeatures(scene.closures, colorOf, text.closed) },
-    transfers: { type: 'FeatureCollection', features: scene.transfers.map(([from, to]) => lineFeature([index.coordOf(from), index.coordOf(to)], '', 0)) },
+    transfers: {
+      type: 'FeatureCollection',
+      features: scene.transfers.map(([from, to]) => lineFeature([geometry.coordinateOf(from), geometry.coordinateOf(to)], '', 0)),
+    },
     linked: new Set(scene.transfers.flat()),
     ...stationLines,
   };

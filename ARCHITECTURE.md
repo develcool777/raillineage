@@ -17,7 +17,7 @@ moves what it settles into this file; until a step lands, this file describes th
 | `renderer` | **Drawing**: a network on a map, and playing its history                                                                              | utils, engine, parser, MapLibre                |
 | `core`     | **What both apps are built on**: so far, the wording: which name leads, the changes, the map's sentences, counts, dates and durations | utils, parser, engine, renderer                |
 | `web`      | **The app**: what is open, the layout, how its pages present the facts                                                                | all of them                                    |
-| `video`    | **Videos of the app**: a page of it recorded frame by frame, as an MP4                                                                | utils, parser (a thumbnail's framing)          |
+| `video`    | **Videos of the app**: a page of it recorded frame by frame, as an MP4                                                                | utils, parser, engine (a thumbnail's framing)  |
 | `tooling`  | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                       | utils, parser, engine, renderer (its commands) |
 
 - **`data/` holds everything stored, and no code.** Every city's files and the list of cities, at the root,
@@ -51,10 +51,10 @@ moves what it settles into this file; until a step lands, this file describes th
   only, carries its requests to `RecordingJobs`, which runs each recording as the command, a process of
   its own. `video` owns recording whole, its arguments, defaults, checks and status; `web` sends a city
   and its page's query. Beside the app, served, it takes Chrome and ffmpeg.
-- **A video's thumbnail is `video`'s too, and the one thing it knows of a city is its track's extent.**
+- **A video's thumbnail is `video`'s too, and the one thing it asks of a city is its network's extent.**
   `pnpm video:thumbnail` photographs the explorer, map only, bare and tinted, with the whole network
-  fitted to one side of the picture and its words on the other: the explorer frames a network for its own panels, so `video` reads
-  the city's network through the parser (with a plan built by it) to frame it, and nothing more.
+  fitted to one side of the picture and its words on the other: the explorer frames a network for its own panels, so `video` asks
+  the city's facts for the extent the explorer frames (`NetworkFacts.extent`, a plan built on it if asked for) to frame it there, and nothing more.
 - **A helper used in two packages lives once, in `utils`, the bottom of the stack.** Never a copy: a
   date, a distance, a bounding box, `clamp`, `pushTo`, `required`, and the coordinate and date types.
   Within one package, one helper too; and what both apps write is written once, in `core`: counts, dates
@@ -75,7 +75,10 @@ facts.hidden; // the lines hidden
 facts.planOnly; // never built: only plans
 facts.plans(); // every plan, with what it would add
 facts.summary(); // the city summed up, for a list of cities: its name and country, and what today().stats() counts (a network never built: its first plan whole)
-facts.sketch(); // each line's track open today (a network never built: its first plan's), for a picture
+facts.sketch(); // each line's track open today (a network never built: its first plan's), and the box round it, for a picture
+facts.extent; // the network's extent: the box round its track as shown, a plan built on it included, by the one rule that frames track; null for none
+facts.coordinateOf(station); // where a station is, by its id
+facts.trackOf(segment); // where a segment's track runs, by the id the answers name it by (the scene's, a change on the map's, a route's, a reach's): measured both ways
 facts.findStation(id); // a string from outside as a station's id, or null
 facts.findLine(id); // a string from outside (an address) as an id: { id, name }, or null
 facts.stationOfCity(id); // the same among what the city has, whatever is hidden now: what a link is kept by
@@ -141,8 +144,10 @@ something re-runs. No answer depends on the theme: a line's colour comes in both
 The package has two doors, an object behind each. `NetworkFacts` (`facts.service`, `facts.types`) is
 for everyone. `NetworkEngine` (`engine.service`, `engine.types`), which `NetworkFacts` builds on and
 hands over only through `engineOf(facts)` (`engine.utils`), is the raw network the renderer plays its
-changes on: the index (track, stations), the timeline (its steps) and the dates it
-runs between. ESLint keeps `web`, `tooling` and `video`, their tests too, from importing it, and that import
+changes on: the timeline (its steps), the trains, the dates it runs between, and the index for what no answer
+says yet (its lines' order and names); where a station is, where a segment's track runs and what frames the
+network are the facts' answers, by id (`coordinateOf`, `trackOf`, `extent`), which the renderer reads none of off
+the index (`house/facts-geometry`). ESLint keeps `web`, `tooling` and `video`, their tests too, from importing it, and that import
 is the only way to it; no package hands it on. What no fact says (where a line's track holds together past a
 junction its trains pass) is checked inside the engine: its city tests
 (`test/cities/`, the one place a package beneath the data names a city) read `NetworkEngine` from within, each
@@ -304,7 +309,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   (`steps/animation.service.ts`): one class for every kind, its pure parts in `animation.utils.ts`. What it
   does to the scene under it as it has its say is the engine's (`sceneChangeOf`, `facts/scene.utils.ts`), and so
   is what it does on the map as it plays (`changeOnMapOf`, `facts/changeOnMap.utils.ts`): the animation times it
-  and draws it, and takes of `NetworkEngine` only where the track runs (ESLint).
+  and draws it, and takes nothing of `NetworkEngine`: where the track runs is the facts' too (`trackOf`, ESLint).
 - **A new group of map layers** is a `MapLayer` subclass installed by `MapLayers` (`layers/stack.service.ts`).
 - **Something that moves every frame** (the trains, and whatever comes to move) is a kind of mover: a
   `MoverKind` with its `MoverStyle`, its movers given each frame to `MotionLayer.show`

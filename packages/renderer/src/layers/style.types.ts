@@ -1,10 +1,14 @@
 import type { NetworkEngine } from '@raillineage/engine/engine.service';
+import type { NetworkGeometry } from '@raillineage/engine/geometry.types';
 import type { LineIdentity } from '@raillineage/engine/scene.types';
 import type { LineId } from '@raillineage/parser/network.types';
 import type { BaseNetwork } from '../steps/animation.types';
 
 /** Everything that decides how a line looks in a frame. */
 export type RenderState = {
+  /** Where the network's track and stations are, by id (the facts'). */
+  geometry: NetworkGeometry;
+  /** The network, for its lines' names. */
   index: NetworkEngine['index'];
   timeline: NetworkEngine['timeline'];
   cursor: number;

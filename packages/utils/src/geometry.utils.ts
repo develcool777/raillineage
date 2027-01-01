@@ -1,5 +1,6 @@
 import { KM_PER_DEGREE_LATITUDE, KM_PER_DEGREE_LONGITUDE_AT_EQUATOR, RADIANS_PER_DEGREE } from './geometry.constants.ts';
-import type { Bounds, LngLat } from './geometry.types';
+import type { Bounds, LngLat, MeasuredPolyline } from './geometry.types';
+import { required } from './required.utils.ts';
 
 /**
  * How far east and north one point is of another, by an equirectangular approximation at their own
@@ -56,7 +57,7 @@ const interpolate = (from: LngLat, to: LngLat, fraction: number): LngLat => [fro
  * @param coordinates - The polyline.
  * @returns The distance from the first point to each point, in km.
  */
-export const cumulativeDistances = (coordinates: LngLat[]): number[] => {
+export const cumulativeDistances = (coordinates: readonly LngLat[]): number[] => {
   const distances: number[] = [];
   let travelled = 0;
   for (const [index, point] of coordinates.entries()) {
@@ -75,7 +76,7 @@ export const cumulativeDistances = (coordinates: LngLat[]): number[] => {
  * @param lengthKm - How much of it to keep.
  * @returns The polyline's first `lengthKm`.
  */
-export const sliceAlong = (coordinates: LngLat[], distances: number[], lengthKm: number): LngLat[] => {
+export const sliceAlong = (coordinates: readonly LngLat[], distances: readonly number[], lengthKm: number): LngLat[] => {
   const kept = coordinates.slice(0, 1);
   // Within bounds: the loop's, and `distances` has one entry per coordinate.
   for (let index = 1; index < coordinates.length; index++) {
@@ -92,6 +93,41 @@ export const sliceAlong = (coordinates: LngLat[], distances: number[], lengthKm:
   }
   return kept;
 };
+
+/**
+ * The point a distance along a polyline (the last of `sliceAlong`'s): its first point at 0 or before,
+ * its last at its length or past it.
+ *
+ * @param coordinates - The polyline.
+ * @param distances - Its `cumulativeDistances`.
+ * @param km - How far along.
+ * @returns The point.
+ */
+export const pointAt = (coordinates: readonly LngLat[], distances: readonly number[], km: number): LngLat =>
+  required(sliceAlong(coordinates, distances, km).at(-1), 'a point of the polyline');
+
+/**
+ * The first stretch of a polyline from either of its ends, ending on an interpolated point (`sliceAlong`).
+ *
+ * @param polyline - The polyline, measured both ways.
+ * @param fromStart - From its first point; else from its last, its points in reverse.
+ * @param lengthKm - How much of it to keep.
+ * @returns The stretch's points, from the end it is taken from.
+ */
+export const sliceFrom = (polyline: MeasuredPolyline, fromStart: boolean, lengthKm: number): LngLat[] =>
+  fromStart ? sliceAlong(polyline.coordinates, polyline.distances, lengthKm) : sliceAlong(polyline.reversedCoordinates, polyline.reversedDistances, lengthKm);
+
+/**
+ * The point a distance along a polyline from either of its ends (`pointAt`): the end it is taken from,
+ * at 0 or before; the other, at its length or past it.
+ *
+ * @param polyline - The polyline, measured both ways.
+ * @param fromStart - From its first point; else from its last.
+ * @param km - How far along.
+ * @returns The point.
+ */
+export const pointFrom = (polyline: MeasuredPolyline, fromStart: boolean, km: number): LngLat =>
+  fromStart ? pointAt(polyline.coordinates, polyline.distances, km) : pointAt(polyline.reversedCoordinates, polyline.reversedDistances, km);
 
 /**
  * The bounding box of some points.

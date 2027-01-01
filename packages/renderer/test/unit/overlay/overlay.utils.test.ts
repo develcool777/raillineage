@@ -92,39 +92,39 @@ describe('OverlayUtils', () => {
     const playback = playbackOf(tinyNetwork());
     playback.player.seek(playback.facts.playheads.on(toTimestamp('1935-01-01')));
     const now = networkNow(playback);
-    return { index: playback.index, route: now.routes(stationId('a'), stationId('d'))[0]!, names: (station: StationId) => now.names(station) };
+    return { facts: playback.facts, route: now.routes(stationId('a'), stationId('d'))[0]!, names: (station: StationId) => now.names(station) };
   };
 
   describe('routeTrack', () => {
     test("draws each ride along its segments in its line's colour, a walk straight, and nothing without a route", () => {
-      const { index, route } = routeAtoD();
-      expect(routeTrack(index, route, 'light').map(feature => [feature.properties, feature.geometry.coordinates])).toEqual(
-        [0, 1, 2].map(segment => [{ color: '#ff0000', walk: false }, index.segments[segment]!.coordinates]),
+      const { facts, route } = routeAtoD();
+      expect(routeTrack(facts, route, 'light').map(feature => [feature.properties, feature.geometry.coordinates])).toEqual(
+        [0, 1, 2].map(segment => [{ color: '#ff0000', walk: false }, facts.trackOf(segment).coordinates]),
       );
       const walk = { ...route, legs: [{ kind: 'walk' as const, from: route.from, to: route.to, minutes: 5 }], segments: [[]] };
-      expect(routeTrack(index, walk, 'light')).toEqual([
+      expect(routeTrack(facts, walk, 'light')).toEqual([
         {
           type: 'Feature',
           properties: { color: '', walk: true },
-          geometry: { type: 'LineString', coordinates: [index.coordOf(stationId('a')), index.coordOf(stationId('d'))] },
+          geometry: { type: 'LineString', coordinates: [facts.coordinateOf(stationId('a')), facts.coordinateOf(stationId('d'))] },
         },
       ]);
-      expect(routeTrack(index, null, 'light')).toEqual([]);
+      expect(routeTrack(facts, null, 'light')).toEqual([]);
     });
   });
 
   describe('routeStops', () => {
     test('marks each stop where it is, named as at the moment, and none without a route', () => {
-      const { index, route, names } = routeAtoD();
-      const stops = routeStops(index, names, route, 'light');
+      const { facts, route, names } = routeAtoD();
+      const stops = routeStops(facts, names, route, 'light');
       expect(stops.map(stop => [stop.properties.name, stop.properties.others, stop.properties.kind])).toEqual([
         ['A', '', 'board'],
         ['B', '', 'pass'],
         ['C', '', 'pass'],
         ['D', 'Д', 'end'],
       ]);
-      expect(stops[0]?.geometry.coordinates).toEqual(index.coordOf(stationId('a')));
-      expect(routeStops(index, names, null, 'light')).toEqual([]);
+      expect(stops[0]?.geometry.coordinates).toEqual(facts.coordinateOf(stationId('a')));
+      expect(routeStops(facts, names, null, 'light')).toEqual([]);
     });
   });
 
@@ -160,17 +160,17 @@ describe('OverlayUtils', () => {
   describe('reachTrack', () => {
     test("draws each segment the reach colours along its track, in its band's colour, and nothing without a reach", () => {
       const { playback, reach } = reachFromA();
-      const track = reachTrack(playback.index, reach);
-      expect(track.map(feature => feature.geometry.coordinates)).toEqual(reach.track.map(({ segment }) => playback.index.segments[segment]!.coordinates));
+      const track = reachTrack(playback.facts, reach);
+      expect(track.map(feature => feature.geometry.coordinates)).toEqual(reach.track.map(({ segment }) => playback.facts.trackOf(segment).coordinates));
       expect(track.map(feature => feature.properties.color)).toEqual(reach.track.map(({ band }) => reach.bands[band]!.color));
-      expect(reachTrack(playback.index, null)).toEqual([]);
+      expect(reachTrack(playback.facts, null)).toEqual([]);
     });
   });
 
   describe('reachStops', () => {
     test('names the start apart and every other station with its time, and nothing without a reach', () => {
       const { playback, reach, names } = reachFromA();
-      const stops = reachStops(playback.index, names, reach, PLAIN_TEXT.reached);
+      const stops = reachStops(playback.facts, names, reach, PLAIN_TEXT.reached);
       expect(stops[0]?.properties).toEqual({ color: reach.bands[0]!.color, label: 'A', others: '', minutes: 0, origin: true });
       expect(stops.slice(1).map(stop => stop.properties.label)).toEqual(
         reach.stations.map(station => `${names(station.id).name} · ${Math.round(station.minutes)} min`),
@@ -178,7 +178,7 @@ describe('OverlayUtils', () => {
       // D is named in another language too: under its label.
       expect(stops.find(stop => stop.properties.label.startsWith('D '))?.properties.others).toBe('Д');
       expect(stops.every(stop => !stop.properties.origin || stop === stops[0])).toBe(true);
-      expect(reachStops(playback.index, names, null, PLAIN_TEXT.reached)).toEqual([]);
+      expect(reachStops(playback.facts, names, null, PLAIN_TEXT.reached)).toEqual([]);
     });
   });
 

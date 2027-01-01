@@ -2,9 +2,10 @@ import type { StationId } from '@raillineage/parser/network.types';
 import { stationId } from '@raillineage/parser/testing/ids';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { describe, expect, test } from 'vitest';
-import type { TrackSegment, Travel } from '../../../src/engine/engine.types';
+import type { TrackSegment } from '../../../src/engine/engine.types';
 import { NetworkIndex } from '../../../src/engine/index.service';
 import { orientSegments } from '../../../src/engine/orientation.utils';
+import type { Travel } from '../../../src/facts/geometry.types';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
 
 /** Where made-up stations stand: east (x) and north (y), in degrees. */

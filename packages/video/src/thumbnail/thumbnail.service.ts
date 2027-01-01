@@ -18,7 +18,7 @@ import {
   WORDS_FONT_STYLESHEET,
 } from './thumbnail.constants.ts';
 import type { BasemapStyle, Thumbnail, ThumbnailOptions } from './thumbnail.types.ts';
-import { bareStyleOf, framingOf, networkPointsOf, thumbnailAddressOf, wordsLayerOf, wordsOf } from './thumbnail.utils.ts';
+import { bareStyleOf, framingOf, networkExtentOf, thumbnailAddressOf, wordsLayerOf, wordsOf } from './thumbnail.utils.ts';
 
 /**
  * A city's network as the data keeps it, read and checked by the parser.
@@ -35,9 +35,10 @@ const storedNetworkOf = (city: string): Network => readNetwork(storedCity(city))
  * the map alone, for a design of its own. The network is fitted to the picture's right
  * side (`NETWORK_AREA`), clear of the words a thumbnail puts on its left; the basemap is bare, land and
  * water only (`bareStyleOf`), and tinted deep navy (`THUMBNAIL_CSS`), so the lines are all that stands
- * out. The framing is the one thing it knows of the city: its track's extent, read from the
- * data by the parser, as the explorer, framing for its own panels, would not fit it there. It waits for
- * the explorer's handle to say the map is drawn (`VideoPageHandle`), as a recording does.
+ * out. The framing is the one thing it asks of the city: its network's extent, as its facts frame the
+ * explorer's map (`NetworkFacts.extent`), fitted to that side as the explorer, framing for its own panels,
+ * would not fit it. It waits for the explorer's handle to say the map is drawn (`VideoPageHandle`), as a
+ * recording does.
  */
 export class ThumbnailShooter {
   /** What it says as it goes. */
@@ -61,7 +62,7 @@ export class ThumbnailShooter {
    */
   public async shoot(thumbnail: Thumbnail): Promise<void> {
     const network = this.networkOf(thumbnail.city);
-    const framing = framingOf(networkPointsOf(network, thumbnail.plan), THUMBNAIL_PAGE, NETWORK_AREA);
+    const framing = framingOf(networkExtentOf(network, thumbnail.plan), THUMBNAIL_PAGE, NETWORK_AREA);
     const words = thumbnail.words && wordsLayerOf(wordsOf(network, thumbnail.plan, thumbnail.words), THUMBNAIL_PAGE);
     await assertServed(thumbnail.origin);
     const browser = await this.launch();

@@ -111,8 +111,43 @@ describe('NetworkFacts', () => {
   });
 
   test("sketches the track open today, a segment by its first line, in both themes' colours", () => {
-    expect(factsOf().sketch()).toEqual([{ line: 'red', color: { light: '#ff0000', dark: '#ff6666' }, paths: expect.any(Array), dashed: false }]);
-    expect(factsOf().sketch()[0]?.paths).toHaveLength(3);
+    expect(factsOf().sketch().lines).toEqual([{ line: 'red', color: { light: '#ff0000', dark: '#ff6666' }, paths: expect.any(Array), dashed: false }]);
+    expect(factsOf().sketch().lines[0]?.paths).toHaveLength(3);
+  });
+
+  test('frames the network by its track as shown: a plan built on it, but no line hidden', () => {
+    const network = tinyNetwork();
+    const coordinate = (station: string) => network.stations[stationId(station)]!.coordinate;
+    expect(factsOf().extent).toEqual([coordinate('a'), coordinate('d')]);
+    expect(factsOf(planId('extension')).extent).toEqual([coordinate('a'), network.plans![planId('extension')]!.stations![stationId('e')]!.coordinate]);
+    expect(NetworkFacts.create(hiddenNetwork(), { today: TODAY }).extent).toEqual([coordinate('a'), coordinate('d')]);
+    expect(NetworkFacts.create(hiddenNetwork(), { today: TODAY, hidden: [] }).extent).toEqual([coordinate('a'), [0.0576, 51.5]]);
+  });
+
+  test("says where a station is, and where a segment's track runs, by its id", () => {
+    const network = tinyNetwork();
+    const facts = factsOf();
+    expect(facts.coordinateOf(stationId('c'))).toEqual(network.stations[stationId('c')]!.coordinate);
+    const segment = network.segments[1]!;
+    expect(facts.trackOf(1)).toMatchObject({
+      index: 1,
+      stationA: segment.stationA,
+      stationB: segment.stationB,
+      coordinates: segment.coordinates,
+      reversedCoordinates: segment.coordinates.toReversed(),
+    });
+    expect(facts.trackOf(1).lengthKm).toBeCloseTo(1, 1);
+    expect(() => facts.trackOf(9)).toThrow('Missing segment 9');
+  });
+
+  test('frames a sketch by the track it draws today, not the network that was', () => {
+    const network = tinyNetwork();
+    // In 2026 only A – B is open: B – C and C – D closed in 1950.
+    network.segments[1]!.lines = { [lineId('red')]: { open: '1900-01-01', close: '1950-01-01' } };
+    network.segments[2]!.lines = { [lineId('red')]: { open: '1900-01-01', close: '1950-01-01' } };
+    const facts = NetworkFacts.create(network, { today: TODAY });
+    expect(facts.sketch().extent).toEqual([network.stations[stationId('a')]!.coordinate, network.stations[stationId('b')]!.coordinate]);
+    expect(facts.extent).toEqual([network.stations[stationId('a')]!.coordinate, network.stations[stationId('d')]!.coordinate]);
   });
 
   test('sketches what is open today, its own today: not a line closed, nor one away for a spell, nor one yet to open', () => {
@@ -122,7 +157,7 @@ describe('NetworkFacts', () => {
     first!.lines = { [lineId('red')]: { open: '1900-01-01' } };
     second!.lines = { [lineId('red')]: { open: '1900-01-01', close: '1950-01-01' } };
     third!.lines = { [lineId('red')]: { open: '1900-01-01', suspended: [{ from: '2020-01-01', until: '2030-01-01' }] } };
-    const paths = (today: string) => NetworkFacts.create(network, { today: toTimestamp(today) }).sketch()[0]?.paths;
+    const paths = (today: string) => NetworkFacts.create(network, { today: toTimestamp(today) }).sketch().lines[0]?.paths;
     expect(paths('2026-01-01')).toEqual([first!.coordinates]);
     expect(paths('2031-01-01')).toEqual([first!.coordinates, third!.coordinates]);
     expect(paths('1940-01-01')).toEqual([first!.coordinates, second!.coordinates, third!.coordinates]);
@@ -134,16 +169,23 @@ describe('NetworkFacts', () => {
     const drawn = (today: string) =>
       NetworkFacts.create(network, { today: toTimestamp(today) })
         .sketch()
-        .map(sketch => sketch.line);
+        .lines.map(sketch => sketch.line);
     expect(drawn('1950-01-01')).toEqual(['red']);
     expect(drawn('2026-01-01')).toEqual(['pink', 'red']);
   });
 
-  test('sketches a network never built by its first plan, dashed', () => {
-    const [red, ...others] = NetworkFacts.create(planOnlyNetwork(), { today: TODAY }).sketch();
+  test('sketches a network never built by its first plan, dashed, and frames it, the network itself having no track to', () => {
+    const facts = NetworkFacts.create(planOnlyNetwork(), { today: TODAY });
+    const [red, ...others] = facts.sketch().lines;
     expect(others).toEqual([]);
     expect(red).toMatchObject({ line: 'red', dashed: true });
     expect(red?.paths).toHaveLength(2);
+    // The plan's track curves through B, a hair south of A: its box is its track's, not its stations'.
+    const [[west, south], [east, north]] = facts.sketch().extent!;
+    expect([west, east, north]).toEqual([30, 30.02, 50.01]);
+    expect(south).toBeLessThan(50);
+    expect(south).toBeCloseTo(50, 3);
+    expect(facts.extent).toBeNull();
   });
 
   test('counts no station closed for a while today among those a plan adds', () => {

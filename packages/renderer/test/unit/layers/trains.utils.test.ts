@@ -1,6 +1,6 @@
-import type { TrackSegment } from '@raillineage/engine/engine.types';
 import { engineOf } from '@raillineage/engine/engine.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { SegmentTrack } from '@raillineage/engine/geometry.types';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { TrainRun } from '@raillineage/engine/trains.types';
 import { lineId, stationId } from '@raillineage/parser/testing/ids';
@@ -13,19 +13,14 @@ import { UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
 import { PLAIN_TEXT } from '../../support/text.constants';
 
 /** One km of straight track, A to B, as far along it at each point. */
-const SEGMENT = {
-  index: 0,
-  stationA: stationId('a'),
-  stationB: stationId('b'),
+const SEGMENT: Pick<SegmentTrack, 'coordinates' | 'distances'> = {
   coordinates: [
     [0, 0],
     [1, 0],
     [2, 0],
   ],
   distances: [0, 0.5, 1],
-  lengthKm: 1,
-  travel: 1,
-} as unknown as TrackSegment;
+};
 
 /** A run three km long. */
 const RUN: TrainRun = { line: lineId('red'), mode: 'metro', ends: [stationId('a'), stationId('b')], legs: [], lengthKm: 3, stopsKm: [] };
@@ -57,7 +52,7 @@ describe('TrainUtils', () => {
     const facts = NetworkFacts.create(tinyNetwork());
     const { index, timeline } = engineOf(facts);
     const cursor = timeline.cursorAt(Date.UTC(1935, 0, 1));
-    const state: RenderState = { index, timeline, cursor, base: UNTOUCHED_BASE, baseColor: line => facts.colorOf(line).dark };
+    const state: RenderState = { geometry: facts, index, timeline, cursor, base: UNTOUCHED_BASE, baseColor: line => facts.colorOf(line).dark };
     const snapshot = buildNetworkSnapshot(state, facts.scene({ cursor, stepping: false }), PLAIN_TEXT);
     const places = engineOf(facts).trainService(cursor).placesAt(3);
 

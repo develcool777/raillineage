@@ -1,7 +1,7 @@
 import type { StationId } from '@raillineage/parser/network.types';
 import { pushTo } from '@raillineage/utils/collection.utils';
 import type { LngLat } from '@raillineage/utils/geometry.types';
-import { offsetKm, sliceAlong } from '@raillineage/utils/geometry.utils';
+import { offsetKm, pointFrom, sliceFrom } from '@raillineage/utils/geometry.utils';
 import { required } from '@raillineage/utils/required.utils';
 import type { LineSegment, TrackSegment } from '../engine/engine.types';
 
@@ -71,8 +71,7 @@ const middleOf = (walk: Walk): { point: LngLat; lengthKm: number } => {
     walked += segment.lengthKm;
     if (walked >= lengthKm / 2) break;
   }
-  const { coordinates, distances, lengthKm: segmentKm } = middle;
-  return { point: required(sliceAlong(coordinates, distances, segmentKm / 2).at(-1), 'a point on the segment'), lengthKm };
+  return { point: pointFrom(middle, true, middle.lengthKm / 2), lengthKm };
 };
 
 /**
@@ -98,12 +97,7 @@ export const pillAt = (lineSegments: readonly LineSegment[]): LngLat =>
  * @returns The station's point on it, and the way.
  */
 export const leavingAt = (segment: TrackSegment, station: StationId): { at: LngLat; way: [number, number] } => {
-  const forwards = segment.stationA === station;
-  const ahead = sliceAlong(
-    forwards ? segment.coordinates : segment.reversedCoordinates,
-    forwards ? segment.distances : segment.reversedDistances,
-    Math.min(LEAVING_KM, segment.lengthKm / 2),
-  );
+  const ahead = sliceFrom(segment, segment.stationA === station, Math.min(LEAVING_KM, segment.lengthKm / 2));
   const point = required(ahead[0], 'the station');
   const [east, north] = offsetKm(point, required(ahead.at(-1), 'a point along'));
   const length = Math.hypot(east, north);

@@ -35,7 +35,7 @@ const framesOn = (date: string, plan?: PlanId) => {
   const activeStep = new ActiveStepLayer(fake.map);
   const stations = new StationLayer(
     fake.map,
-    station => playback.index.coordOf(station),
+    station => playback.facts.coordinateOf(station),
     station => ({ name: station, otherNames: [] }),
     (first, second) => first.localeCompare(second),
   );

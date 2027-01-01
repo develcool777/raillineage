@@ -29,9 +29,12 @@ export class NetworkIndex {
   public readonly lineSegments: LineSegment[] = [];
   /** Lines a user can see and toggle: every line but pseudo lines (alias targets). */
   public readonly lineIds: LineId[];
-  /** The bounding box of every station. */
-  public readonly bounds: Bounds;
-  /** The middle of `bounds`: where a network with nothing on the map yet grows from. */
+  /**
+   * The network's extent: the box round its track (`extentOf`), every segment's, a plan's built on it
+   * included; `null` for a network with none, never built and no plan built on it.
+   */
+  public readonly extent: Bounds | null;
+  /** The middle of `extent`: where a network with nothing on the map yet grows from; one with no track grows nothing, and has the origin. */
   public readonly centre: LngLat;
   /** The plan built on the network, section by section; none without one. */
   public readonly sections: BuiltSection[];
@@ -71,11 +74,12 @@ export class NetworkIndex {
       }
     }
     for (const [segment, travel] of orientSegments(this.segments)) segment.travel = travel;
-    this.bounds = boundsOf(Object.values(network.stations).map(station => station.coordinate)) ?? [
+    this.extent = this.extentOf(this.segments.map(segment => segment.index));
+    const [[west, south], [east, north]] = this.extent ?? [
       [0, 0],
       [0, 0],
     ];
-    this.centre = [(this.bounds[0][0] + this.bounds[1][0]) / 2, (this.bounds[0][1] + this.bounds[1][1]) / 2];
+    this.centre = [(west + east) / 2, (south + north) / 2];
     for (const { stationA, stationB } of network.transfers ?? []) {
       pushTo(this.transfersByStation, stationA, stationB);
       pushTo(this.transfersByStation, stationB, stationA);
@@ -99,6 +103,17 @@ export class NetworkIndex {
    */
   public coordOf(station: StationId): LngLat {
     return this.stationOf(station).coordinate;
+  }
+
+  /**
+   * The box round some of the network's track, every point of it: the one rule for what frames track,
+   * the network's extent all of it (`extent`), a picture of the network today the track it draws.
+   *
+   * @param segments - The segments, by id.
+   * @returns The box, or `null` for none.
+   */
+  public extentOf(segments: Iterable<number>): Bounds | null {
+    return boundsOf([...segments].flatMap(segment => required(this.segments[segment], `segment ${segment}`).coordinates));
   }
 
   /**

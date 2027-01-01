@@ -121,12 +121,13 @@ export class Playback {
   }
 
   /**
-   * Fits the whole network in view.
+   * Fits the whole network in view, its extent: one with no track leaves the camera where it is.
    *
    * @param durationMs - How long the move takes.
    */
   public fitNetwork(durationMs: number): void {
-    this.options.camera.fit(engineOf(this.parts.facts).index.bounds, Infinity, durationMs);
+    const { extent } = this.parts.facts;
+    if (extent) this.options.camera.fit(extent, Infinity, durationMs);
   }
 
   /**
@@ -137,7 +138,7 @@ export class Playback {
    * @param durationMs - How long the move takes.
    */
   public closeUp(station: StationId, durationMs: number): void {
-    this.options.camera.flyTo(engineOf(this.partsNow().facts).index.coordOf(station), CLOSE_UP_ZOOM, durationMs);
+    this.options.camera.flyTo(this.partsNow().facts.coordinateOf(station), CLOSE_UP_ZOOM, durationMs);
   }
 
   /** The `facts` prop changed: draws the network it gives on the same map, where `arrival` says, the camera where it is, its overlay worked out on it. */
@@ -194,7 +195,7 @@ export class Playback {
   public select(station: StationId | null): void {
     this.selectionAway = false;
     this.options.layers.stations.select(station);
-    if (station) this.options.camera.flyTo(engineOf(this.parts.facts).index.coordOf(station), SELECTED_STATION_ZOOM, SELECT_FLY_MS);
+    if (station) this.options.camera.flyTo(this.parts.facts.coordinateOf(station), SELECTED_STATION_ZOOM, SELECT_FLY_MS);
   }
 
   /**
@@ -207,7 +208,7 @@ export class Playback {
     const { facts } = this.options.props();
     if (facts !== this.parts.facts) {
       this.parts = this.partsFor(facts);
-      this.options.minimap?.frame(engineOf(facts).index.bounds);
+      this.options.minimap?.frame(facts.extent);
     }
     return this.parts;
   }
@@ -272,11 +273,10 @@ export class Playback {
     const { player, facts } = this.parts;
     const active = player.active;
     if (!active) return;
-    const { index, timeline } = engineOf(facts);
     const moveMs = this.options.camera.focusStep(
       active.animation,
-      timeline.stationsOnMap(player.cursor),
-      station => index.coordOf(station),
+      engineOf(facts).timeline.stationsOnMap(player.cursor),
+      facts.coordinateOf,
       (active.preSeconds * 1000) / player.speed,
     );
     // At once, after a beat, where it stays.

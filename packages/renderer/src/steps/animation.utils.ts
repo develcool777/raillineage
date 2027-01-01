@@ -1,9 +1,8 @@
 import type { ChangeStretch, StretchSegment } from '@raillineage/engine/changeOnMap.types';
-import type { NetworkEngine } from '@raillineage/engine/engine.service';
+import type { NetworkGeometry } from '@raillineage/engine/geometry.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
-import { sliceAlong } from '@raillineage/utils/geometry.utils';
+import { pointFrom } from '@raillineage/utils/geometry.utils';
 import { clamp } from '@raillineage/utils/number.utils';
-import { required } from '@raillineage/utils/required.utils';
 import { emptyCollection } from '../layers/snapshot.utils';
 import { CHASE_AHEAD_KM, CHASE_BEHIND_KM, CHASE_SMOOTHING_KM, CHASE_STEADY_SAMPLES, CHASE_STEADY_SECONDS } from './animation.constants';
 import type { BaseNetwork, ChaseTarget, GrowthMove, GrowthPace, StepDrawing, StretchTrack } from './animation.types';
@@ -159,11 +158,11 @@ export const stopsAlong = (stretch: ChangeStretch, retracts: boolean): number[] 
  * A stretch's segments with their track, for the map to draw along.
  *
  * @param parts - The segments, as the facts give them.
- * @param index - The network, indexed: each segment's track.
+ * @param geometry - Where the network's track runs, by id.
  * @returns Each with its track, in the same order.
  */
-export const withTrack = (parts: readonly StretchSegment[], index: NetworkEngine['index']): StretchTrack[] =>
-  parts.map(part => ({ ...part, track: required(index.segments[part.segment], `segment ${part.segment}`) }));
+export const withTrack = (parts: readonly StretchSegment[], geometry: NetworkGeometry): StretchTrack[] =>
+  parts.map(part => ({ ...part, track: geometry.trackOf(part.segment) }));
 
 /**
  * A point some way along a path, at either end beyond it.
@@ -177,11 +176,7 @@ export const pointAlong = (path: readonly StretchTrack[], km: number): LngLat =>
   for (const [position, part] of path.entries()) {
     const along = km + startKm - part.startKm;
     if (along > part.track.lengthKm && position < path.length - 1) continue;
-    const { track } = part;
-    const sliced = part.fromStationA
-      ? sliceAlong(track.coordinates, track.distances, clamp(along, 0, track.lengthKm))
-      : sliceAlong(track.reversedCoordinates, track.reversedDistances, clamp(along, 0, track.lengthKm));
-    return required(sliced.at(-1), 'a point along a segment');
+    return pointFrom(part.track, part.fromStationA, clamp(along, 0, part.track.lengthKm));
   }
   return [0, 0];
 };

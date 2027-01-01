@@ -15,6 +15,7 @@
     "./facts.types": "./src/facts/facts.types.ts",
     "./scene.types": "./src/facts/scene.types.ts",
     "./changeOnMap.types": "./src/facts/changeOnMap.types.ts",
+    "./geometry.types": "./src/facts/geometry.types.ts",
     "./moment.service": "./src/facts/moment.service.ts",
     "./coverage.constants": "./src/coverage/coverage.constants.ts",
     "./coverage.service": "./src/coverage/coverage.service.ts",

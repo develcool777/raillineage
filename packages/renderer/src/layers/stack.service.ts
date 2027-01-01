@@ -59,7 +59,7 @@ export class MapLayers {
     // facts' answer at the moment shown, or the one asked, as the app's text writes them.
     this.stations = new StationLayer(
       map,
-      station => engineOf(facts()).index.coordOf(station),
+      station => facts().coordinateOf(station),
       (station, moment = shown()) => text().names(facts().namesAt(station, moment)),
       (first, second) => engineOf(facts()).index.compareLines(first, second),
     );

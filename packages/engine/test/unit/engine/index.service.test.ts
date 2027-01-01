@@ -80,11 +80,31 @@ describe('NetworkIndex', () => {
     expect(index.lineOpens(lineId('purple'))).toBe(Infinity);
   });
 
-  test("centres on the middle of its stations' box", () => {
+  test('centres on the middle of its extent', () => {
     const index = new NetworkIndex(tinyNetwork());
     // A to D: 0 to 3 km east, on one latitude.
     expect(index.centre[0]).toBeCloseTo(1.5 * 0.0144, 9);
     expect(index.centre[1]).toBeCloseTo(51.5, 9);
+  });
+
+  test('frames its track, a curve past its stations included, and has nothing to frame without track', () => {
+    const network = tinyNetwork();
+    network.segments[2]!.coordinates = [
+      [2 * 0.0144, 51.5],
+      [2.5 * 0.0144, 51.51],
+      [3 * 0.0144, 51.5],
+    ];
+    expect(new NetworkIndex(network).extent).toEqual([
+      [0, 51.5],
+      [3 * 0.0144, 51.51],
+    ]);
+    expect(new NetworkIndex(network).extentOf([0])).toEqual([
+      [0, 51.5],
+      [0.0144, 51.5],
+    ]);
+    const bare = new NetworkIndex({ ...network, segments: [] });
+    expect(bare.extent).toBeNull();
+    expect(bare.centre).toEqual([0, 0]);
   });
 
   test('measures a segment along all its points, and reverses it without turning the original round', () => {

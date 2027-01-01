@@ -1,9 +1,8 @@
 import type { ChangeOnMap, ChangeStretch } from '@raillineage/engine/changeOnMap.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
-import { sliceAlong } from '@raillineage/utils/geometry.utils';
+import { pointFrom, sliceFrom } from '@raillineage/utils/geometry.utils';
 import { clamp } from '@raillineage/utils/number.utils';
-import { required } from '@raillineage/utils/required.utils';
 import { lineFeature, pointFeature } from '../layers/snapshot.utils';
 import { offsetFor } from '../layers/style.utils';
 import { easeInOut } from '../support/drawing.utils';
@@ -60,8 +59,8 @@ export class StepAnimation {
     this.context = context;
     this.stretch = 'stretch' in change ? change.stretch : null;
     this.retracts = change.kind === 'close' || change.kind === 'suspend';
-    this.segments = withTrack(this.stretch?.segments ?? [], context.index);
-    this.path = withTrack(this.stretch?.path ?? [], context.index);
+    this.segments = withTrack(this.stretch?.segments ?? [], context.geometry);
+    this.path = withTrack(this.stretch?.path ?? [], context.geometry);
     this.stops = this.stretch ? stopsAlong(this.stretch, this.retracts) : [];
     const play = CHANGE_PLAYS[change.kind];
     this.ridden = play.ridden;
@@ -119,7 +118,7 @@ export class StepAnimation {
    */
   public cameraPoints(): LngLat[] {
     const { change } = this;
-    const { index } = this.context;
+    const { geometry } = this.context;
     switch (change.kind) {
       case 'open':
       case 'resume':
@@ -128,14 +127,14 @@ export class StepAnimation {
         return this.segments.flatMap(part => part.track.coordinates);
       }
       case 'identity': {
-        return change.track.flatMap(segment => required(index.segments[segment], `segment ${segment}`).coordinates);
+        return change.track.flatMap(segment => geometry.trackOf(segment).coordinates);
       }
       case 'infill':
       case 'stationResume':
       case 'stationClose':
       case 'stationSuspend':
       case 'rename': {
-        return [index.coordOf(change.station)];
+        return [geometry.coordinateOf(change.station)];
       }
     }
   }
@@ -148,10 +147,9 @@ export class StepAnimation {
    */
   public startPoint(): LngLat | null {
     if (!this.stretch) return this.cameraPoints()[0] ?? null;
+    // A retreat starts where the way ends: its last segment's far end, as the way runs it.
     const part = this.retracts ? this.path.at(-1) : this.path[0];
-    if (!part) return null;
-    const points = part.fromStationA ? part.track.coordinates : part.track.reversedCoordinates;
-    return (this.retracts ? points.at(-1) : points[0]) ?? null;
+    return part ? pointFrom(part.track, part.fromStationA !== this.retracts, 0) : null;
   }
 
   /**
@@ -162,10 +160,9 @@ export class StepAnimation {
    */
   public endPoint(): LngLat | null {
     if (!this.stretch) return null;
+    // A growth ends where the way ends, its last segment's far end; a retreat where it starts.
     const part = this.retracts ? this.path[0] : this.path.at(-1);
-    if (!part) return null;
-    const points = part.fromStationA ? part.track.coordinates : part.track.reversedCoordinates;
-    return (this.retracts ? points[0] : points.at(-1)) ?? null;
+    return part ? pointFrom(part.track, part.fromStationA === this.retracts, 0) : null;
   }
 
   /**
@@ -288,9 +285,7 @@ export class StepAnimation {
     const { track, lines } = part;
     const drawnKm = Math.min(track.lengthKm, frontKm - part.startKm);
     if (lines.length === 0 || drawnKm <= 0) return;
-    const coordinates = part.fromStationA
-      ? sliceAlong(track.coordinates, track.distances, drawnKm)
-      : sliceAlong(track.reversedCoordinates, track.reversedDistances, drawnKm);
+    const coordinates = sliceFrom(track, part.fromStationA, drawnKm);
     // Offsets are relative to the direction the points run, so a segment drawn B→A flips its side.
     const direction = part.fromStationA ? 1 : -1;
     if (!this.retracts) drawing.highlight = 1 - frame.holdProgress;
@@ -312,11 +307,11 @@ export class StepAnimation {
    * @param drawing - Filled in place.
    */
   private linkTransfers(stretch: ChangeStretch, frame: StepFrame, drawing: StepDrawing): void {
-    const { index } = this.context;
+    const { geometry } = this.context;
     const onMap = (station: StationId) => frame.snapshot.stations.has(station) || drawing.reached.has(station);
     for (const [station, other] of stretch.transfers) {
       if (!onMap(station) || !onMap(other)) continue;
-      drawing.links.features.push(lineFeature([index.coordOf(station), index.coordOf(other)], '', 0));
+      drawing.links.features.push(lineFeature([geometry.coordinateOf(station), geometry.coordinateOf(other)], '', 0));
       drawing.linked.add(station).add(other);
     }
   }

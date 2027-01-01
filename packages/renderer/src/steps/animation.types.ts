@@ -1,7 +1,6 @@
 import type { StretchSegment } from '@raillineage/engine/changeOnMap.types';
-import type { NetworkEngine } from '@raillineage/engine/engine.service';
-import type { TrackSegment } from '@raillineage/engine/engine.types';
 import type { StationChange } from '@raillineage/engine/facts.types';
+import type { NetworkGeometry, SegmentTrack } from '@raillineage/engine/geometry.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { FeatureCollection, HeadProperties, LineFeature, NetworkSnapshot, PointFeature, StationLines } from '../layers/snapshot.types';
@@ -26,8 +25,8 @@ export type BaseNetwork = {
 
 /** What a step animation draws with besides its change, fixed when it starts. */
 export type StepContext = {
-  /** The network, indexed: where its track and stations are. */
-  index: NetworkEngine['index'];
+  /** Where the network's track and stations are, by id (the facts'). */
+  geometry: NetworkGeometry;
   /** How the map is seen as the step plays: a stretch grows more slowly followed up close in 3D. */
   view: ViewMode;
 };
@@ -41,7 +40,7 @@ export type StepContext = {
 export type ChangePlay = { ridden: true; holdSeconds: number } | { ridden: false; drawSeconds: number; holdSeconds: number };
 
 /** One segment of a change's stretch as the map draws it: as the facts give it (`StretchSegment`), with its track. */
-export type StretchTrack = StretchSegment & { track: TrackSegment };
+export type StretchTrack = StretchSegment & { track: SegmentTrack };
 
 /** How fast a new stretch grows: its time is its length and its stations, never squeezed or stretched. */
 export type GrowthPace = {

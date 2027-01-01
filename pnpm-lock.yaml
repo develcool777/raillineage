@@ -221,6 +221,9 @@ importers:
       '@huggingface/transformers':
         specifier: ^3.8.1
         version: 3.8.1(@types/node@26.6.12)
+      '@raillineage/engine':
+        specifier: workspace:*
+        version: link:../engine
       '@raillineage/parser':
         specifier: workspace:*
         version: link:../parser
@@ -231,9 +234,6 @@ importers:
         specifier: ^1.2.1
         version: 1.2.1(patch_hash=c94a80e8ed0c551bc537849a8a910ecd516af5c51e38dafef858f68b9cceb090)(@types/node@26.6.12)
     devDependencies:
-      '@raillineage/engine':
-        specifier: workspace:*
-        version: link:../engine
       playwright-core:
         specifier: ^1.66.0
         version: 1.66.0

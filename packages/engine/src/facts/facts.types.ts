@@ -1,6 +1,6 @@
 import type { LineId, NetworkId, PlanId, PlanStatus, StationId } from '@raillineage/parser/network.types';
 import type { IsoDate } from '@raillineage/utils/date.types';
-import type { LngLat } from '@raillineage/utils/geometry.types';
+import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 
 // The shapes of the answers: what the engine works out and everyone reads. Nothing here imports the
 // engine, so the engine can say what it answers with.
@@ -16,6 +16,14 @@ export type LineColor = Record<Theme, string>;
  * first plan's, drawn dashed.
  */
 export type LineSketch = { line: LineId; color: LineColor; paths: LngLat[][]; dashed: boolean };
+
+/** The network at a glance, for a picture of it (`NetworkFacts.sketch`): each line's track, and what frames it. */
+export type NetworkSketch = {
+  /** Each line's track, bottom first. */
+  lines: LineSketch[];
+  /** The box round that track, by the rule all track is framed by (`NetworkIndex.extentOf`); `null` for none. */
+  extent: Bounds | null;
+};
 
 /** What is on the map. */
 export type NetworkStats = { stations: number; km: number; lines: number };

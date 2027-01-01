@@ -107,7 +107,8 @@ export class TransitMap {
     this.props.update(given);
     const props = this.props.current;
 
-    const { network, bounds } = engineOf(props.facts).index;
+    const { network } = engineOf(props.facts).index;
+    const { extent } = props.facts;
     const createMap = sayingUnavailable(options.createMap ?? (mapOptions => new MapLibreMap(mapOptions)));
     this.map = createMap({
       container: options.container,
@@ -115,7 +116,7 @@ export class TransitMap {
       // Every frame places its labels anew, so what it shows is that frame's alone: a name that changes,
       // or moves from a step's label to its own, shows in the frame it does, however the camera moves.
       fadeDuration: 0,
-      ...openingOf(options.view, bounds, props.padding, props.cover),
+      ...openingOf(options.view, extent, props.padding, props.cover),
       attributionControl: options.attributionControl === false ? false : { compact: true, customAttribution: network.meta.attribution },
     });
     this.camera = new CameraDirector(this.map, () => this.props.current);
@@ -128,7 +129,7 @@ export class TransitMap {
     );
     const { minimapContainer } = options;
     this.minimap = minimapContainer
-      ? new Minimap({ container: minimapContainer, main: this.map, createMap, style: DEFAULT_BASEMAP, bounds, palette: PALETTES[props.theme] })
+      ? new Minimap({ container: minimapContainer, main: this.map, createMap, style: DEFAULT_BASEMAP, extent, palette: PALETTES[props.theme] })
       : null;
     this.playback = new Playback({
       props: () => this.props.current,

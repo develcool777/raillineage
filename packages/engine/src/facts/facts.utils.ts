@@ -11,7 +11,7 @@ import { lineLengthKm } from '../engine/lineDetails.utils.ts';
 import { namesOf } from '../engine/names.utils.ts';
 import type { Timeline } from '../engine/timeline.service';
 import { REACH_BANDS } from './facts.constants.ts';
-import type { LineInfo, LineSketch, NetworkRecords, Playhead, PlanFacts, ReachedSegment, StationLineInfo } from './facts.types';
+import type { LineInfo, NetworkRecords, NetworkSketch, Playhead, PlanFacts, ReachedSegment, StationLineInfo } from './facts.types';
 import type { DatedLine, RecordsSource } from './moment.types';
 
 /**
@@ -56,15 +56,16 @@ export const lineInfoOf = (index: NetworkIndex, id: LineId): LineInfo => {
 
 /**
  * A network at a glance, as it stands at a cursor: each line's track as the map draws it (a segment
- * shared by several, its first line's), the network's first line last, to lie on top.
+ * shared by several, its first line's), the network's first line last, to lie on top; and the box round
+ * that track (`NetworkIndex.extentOf`), what a picture of it frames.
  *
  * @param index - The network, indexed.
  * @param timeline - Its history.
  * @param cursor - The cursor.
  * @param dashed - Whether it is drawn dashed.
- * @returns The track by line, bottom first.
+ * @returns The track by line, bottom first, and its extent.
  */
-export const sketchOf = (index: NetworkIndex, timeline: Timeline, cursor: number, dashed: boolean): LineSketch[] => {
+export const sketchOf = (index: NetworkIndex, timeline: Timeline, cursor: number, dashed: boolean): NetworkSketch => {
   const firstLines = new Map<number, LineId>();
   for (const lineSegment of index.lineSegments) {
     if (!timeline.isOpen(lineSegment, cursor)) continue;
@@ -75,7 +76,10 @@ export const sketchOf = (index: NetworkIndex, timeline: Timeline, cursor: number
   const byLine = new Map<LineId, LngLat[][]>();
   // Within bounds: each key is a segment's index.
   for (const [segment, line] of firstLines) pushTo(byLine, line, index.segments[segment]!.coordinates);
-  return [...byLine].toSorted(([one], [other]) => index.compareLines(other, one)).map(([line, paths]) => ({ line, color: index.colorOf(line), paths, dashed }));
+  const lines = [...byLine]
+    .toSorted(([one], [other]) => index.compareLines(other, one))
+    .map(([line, paths]) => ({ line, color: index.colorOf(line), paths, dashed }));
+  return { lines, extent: index.extentOf(firstLines.keys()) };
 };
 
 /**

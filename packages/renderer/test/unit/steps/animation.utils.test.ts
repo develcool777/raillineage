@@ -10,7 +10,7 @@ const PACE = { kmPerSecond: 2, rampSeconds: 1, stationSeconds: 1 };
 /**
  * Red's 1910 stretch, B – C – D, turned at C: D is 1 km north of C, not east.
  *
- * @returns The way a camera follows along it, with its track, and the network it plays on, indexed.
+ * @returns The way a camera follows along it, with its track, and the facts of the network it plays on.
  */
 const cornered = () => {
   const network = tinyNetwork();
@@ -19,7 +19,7 @@ const cornered = () => {
   network.stations[stationId('d')]!.coordinate = north;
   network.segments[2]!.coordinates = [corner, north];
   const { playback, animation } = stepAfter(network, '1905-01-01');
-  return { path: withTrack(stretchIn(animation.change).path, playback.index), index: playback.index };
+  return { path: withTrack(stretchIn(animation.change).path, playback.facts), facts: playback.facts };
 };
 
 /** A stretch of 10 km from a station on the map, opening a station 4 km along and one at its end. */
@@ -125,28 +125,28 @@ describe('StepAnimationUtils', () => {
 
   describe('withTrack', () => {
     test('gives each segment of a stretch its track, in the order it has them', () => {
-      const { path, index } = cornered();
+      const { path, facts } = cornered();
       expect(path.map(part => [part.segment, part.track])).toEqual([
-        [1, index.segments[1]],
-        [2, index.segments[2]],
+        [1, facts.trackOf(1)],
+        [2, facts.trackOf(2)],
       ]);
     });
   });
 
   describe('pointAlong', () => {
     test('finds a point along the way, and its ends beyond them', () => {
-      const { path, index } = cornered();
-      expect(pointAlong(path, 0)).toEqual(index.coordOf(stationId('b')));
-      expect(pointAlong(path, -1)).toEqual(index.coordOf(stationId('b')));
-      expect(pointAlong(path, 100)).toEqual(index.coordOf(stationId('d')));
-      expect(pointAlong(path, path[0]!.track.lengthKm)[0]).toBeCloseTo(index.coordOf(stationId('c'))[0], 9);
+      const { path, facts } = cornered();
+      expect(pointAlong(path, 0)).toEqual(facts.coordinateOf(stationId('b')));
+      expect(pointAlong(path, -1)).toEqual(facts.coordinateOf(stationId('b')));
+      expect(pointAlong(path, 100)).toEqual(facts.coordinateOf(stationId('d')));
+      expect(pointAlong(path, path[0]!.track.lengthKm)[0]).toBeCloseTo(facts.coordinateOf(stationId('c'))[0], 9);
     });
   });
 
   describe('chaseAlong', () => {
     test('rounds a sharp bend: the camera sits inside it, facing from before it to past it', () => {
-      const { path, index } = cornered();
-      const corner = index.coordOf(stationId('c'));
+      const { path, facts } = cornered();
+      const corner = facts.coordinateOf(stationId('c'));
       const target = chaseAlong(path, path[0]!.track.lengthKm);
       // Inside the corner: west of C, the way it came, and north, the way it goes.
       expect(target.center[0]).toBeLessThan(corner[0]);
@@ -156,8 +156,8 @@ describe('StepAnimationUtils', () => {
     });
 
     test('faces back the way it came for a front running backwards, as a closed stretch retracts', () => {
-      const { path, index } = cornered();
-      const corner = index.coordOf(stationId('c'));
+      const { path, facts } = cornered();
+      const corner = facts.coordinateOf(stationId('c'));
       const target = chaseAlong(path, path[0]!.track.lengthKm, true);
       // From past the corner, north, towards before it, west.
       expect(target.behind[1]).toBeGreaterThan(corner[1]);
@@ -165,9 +165,9 @@ describe('StepAnimationUtils', () => {
     });
 
     test('sits on the front itself where the stretch starts and ends', () => {
-      const { path, index } = cornered();
-      expect(chaseAlong(path, 0).center).toEqual(index.coordOf(stationId('b')));
-      expect(chaseAlong(path, 100).center).toEqual(index.coordOf(stationId('d')));
+      const { path, facts } = cornered();
+      expect(chaseAlong(path, 0).center).toEqual(facts.coordinateOf(stationId('b')));
+      expect(chaseAlong(path, 100).center).toEqual(facts.coordinateOf(stationId('d')));
     });
   });
 });

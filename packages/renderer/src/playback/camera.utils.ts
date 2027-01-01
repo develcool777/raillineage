@@ -19,35 +19,37 @@ import type { CameraSettings, Chase, Drift } from './camera.types';
 
 /**
  * Where the map opens: a view the app linked to, or the whole network, fitted clear of the title, the
- * playback bar and the panels laid over the map.
+ * playback bar and the panels laid over the map; a network with no track, and no view, where the map
+ * itself opens.
  *
  * @param view - The view linked to, if any.
- * @param bounds - The network's bounds.
+ * @param extent - The network's extent (`NetworkFacts.extent`); `null` for one with no track.
  * @param padding - The room the app's panels take up.
  * @param cover - The panels laid over the map's edges.
  * @returns The map's opening camera.
  */
 export const openingOf = (
   view: MapView | undefined,
-  bounds: Bounds,
+  extent: Bounds | null,
   padding: Padding,
   cover: Padding,
-): Pick<MapOptions, 'center' | 'zoom' | 'bounds' | 'fitBoundsOptions'> =>
-  view
-    ? { center: view.center, zoom: view.zoom }
-    : {
-        bounds,
-        // Clear of the title and playback bar; the sides stay narrow, as their panels are small until playback.
-        fitBoundsOptions: {
-          padding: {
-            top: padding.top + cover.top,
-            bottom: padding.bottom + cover.bottom,
-            left: OPENING_SIDE_PADDING + cover.left,
-            right: OPENING_SIDE_PADDING + cover.right,
-          },
-          maxZoom: OPENING_MAX_ZOOM,
-        },
-      };
+): Pick<MapOptions, 'center' | 'zoom' | 'bounds' | 'fitBoundsOptions'> => {
+  if (view) return { center: view.center, zoom: view.zoom };
+  if (!extent) return {};
+  return {
+    bounds: extent,
+    // Clear of the title and playback bar; the sides stay narrow, as their panels are small until playback.
+    fitBoundsOptions: {
+      padding: {
+        top: padding.top + cover.top,
+        bottom: padding.bottom + cover.bottom,
+        left: OPENING_SIDE_PADDING + cover.left,
+        right: OPENING_SIDE_PADDING + cover.right,
+      },
+      maxZoom: OPENING_MAX_ZOOM,
+    },
+  };
+};
 
 /**
  * The way from one point to another.

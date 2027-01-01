@@ -1,31 +1,18 @@
 import type { LineId, StationId } from '@raillineage/parser/network.types';
-import type { LngLat } from '@raillineage/utils/geometry.types';
+import type { SegmentTrack } from '../facts/geometry.types';
 
-// The raw network as the renderer sees it (`NetworkEngine`): its track, the lines over it, and the steps
-// its history plays. What a step does on the map is the facts' (`NetworkFacts.changeOnMap`).
+// The raw network as the renderer sees it (`NetworkEngine`): the lines over its track, and the steps
+// its history plays. What a step does on the map is the facts' (`NetworkFacts.changeOnMap`), and where
+// its track runs too (`NetworkFacts.trackOf`).
 
-/** Direction of travel along a segment: 1 from station A to B, -1 from B to A. */
-export type Travel = 1 | -1;
-
-/** Track between two adjacent stations, with its geometry prepared for drawing part of it in either direction. */
-export type TrackSegment = {
-  /** Position in the network's segment list: a stable id. */
-  index: number;
-  stationA: StationId;
-  stationB: StationId;
-  /** From station A to station B. */
-  coordinates: LngLat[];
-  /** From station B to station A. */
-  reversedCoordinates: LngLat[];
-  /** Distance along `coordinates` to each point, km. */
-  distances: number[];
-  /** Distance along `reversedCoordinates` to each point, km. */
-  reversedDistances: number[];
-  lengthKm: number;
+/**
+ * Track between two adjacent stations, with its geometry prepared for drawing part of it in either
+ * direction (`SegmentTrack`, its direction along its route worked out in `orientation.utils.ts`), and
+ * the tracks its lines keep to.
+ */
+export type TrackSegment = SegmentTrack & {
   /** Its lines on each track, where they do not all share one (`Segment.tracks`); none where they do. */
   tracks: readonly (readonly LineId[])[];
-  /** The segment's direction along its route, consistent with its neighbours': see `orientation.utils.ts`. */
-  travel: Travel;
 };
 
 /** One line running over one segment for one period, with its dates as timestamps. */

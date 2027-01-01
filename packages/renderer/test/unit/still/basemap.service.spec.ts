@@ -6,9 +6,9 @@ import type { StillRequest } from '../../../src/still/basemap.types';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { LAND_LAYER } from '../../support/fakeMap.constants';
 
-/** A still of a small view: two points either side of its middle. */
+/** A still of a small view: a box round its middle. */
 const REQUEST: StillRequest = {
-  points: [
+  bounds: [
     [0.4, 51.4],
     [0.6, 51.6],
   ],
@@ -69,7 +69,7 @@ describe('BasemapStill', () => {
     expect([...fake.layers.keys()]).toEqual([LAND_LAYER.id, STILL_TRACK.solid, STILL_TRACK.dashed]);
   });
 
-  test('frames its points inside the padding asked for, no closer than its `maxZoom`', async () => {
+  test('frames its box inside the padding asked for, no closer than its `maxZoom`', async () => {
     const zoomOf = async (request: Partial<StillRequest>) => {
       const { still, fake } = stillOf();
       fake.fire('style.load');
@@ -100,7 +100,14 @@ describe('BasemapStill', () => {
         },
       ],
     });
-    const second = still.take({ ...REQUEST, points: [[0.2, 51.2]], format: 'image/jpeg' });
+    const second = still.take({
+      ...REQUEST,
+      bounds: [
+        [0.2, 51.2],
+        [0.2, 51.2],
+      ],
+      format: 'image/jpeg',
+    });
     await expect(Promise.all([first, second])).resolves.toEqual([`data:${STILL_FORMAT};quality=${STILL_QUALITY}`, `data:image/jpeg;quality=${STILL_QUALITY}`]);
     expect(fake.moves.map(move => move.target)).toEqual([
       [expect.closeTo(0.5), expect.closeTo(51.5)],

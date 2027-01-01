@@ -154,14 +154,14 @@ export class CameraDirector {
    *
    * @param animation - The step's animation.
    * @param stationsOnMap - Stations already on the map, for `overview`.
-   * @param coordOf - Where a station is.
+   * @param coordinateOf - Where a station is (`NetworkFacts.coordinateOf`).
    * @param durationMs - How long the move should take; it takes at least `MIN_MOVE_MS`.
    * @returns How long the move takes, ms; 0 when the camera stays.
    */
-  public focusStep(animation: StepAnimation, stationsOnMap: Set<StationId>, coordOf: (station: StationId) => LngLat, durationMs: number): number {
+  public focusStep(animation: StepAnimation, stationsOnMap: Set<StationId>, coordinateOf: (station: StationId) => LngLat, durationMs: number): number {
     if (this.mode === 'free') return 0;
     const points = animation.cameraPoints();
-    if (this.mode === 'overview') for (const station of stationsOnMap) points.push(coordOf(station));
+    if (this.mode === 'overview') for (const station of stationsOnMap) points.push(coordinateOf(station));
     const bounds = boundsOf(points);
     if (!bounds) return 0;
     if (ridesAlong(this.settings(), animation)) return this.flyToStart(animation, bounds, durationMs);

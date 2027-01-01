@@ -1,7 +1,7 @@
 import { entriesOf, keysOf, pairsOf, pushTo } from '@raillineage/utils/collection.utils';
 import type { IsoDate } from '@raillineage/utils/date.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
-import { cumulativeDistances, distanceKm, sliceAlong, turnDegrees } from '@raillineage/utils/geometry.utils';
+import { cumulativeDistances, distanceKm, pointAt, turnDegrees } from '@raillineage/utils/geometry.utils';
 import { required } from '@raillineage/utils/required.utils';
 import type { Line, LineId, Mode, Network, Segment, SegmentLine, Station, StationId, Suspension } from '../format/network.types';
 import { CURVE_SPAN_METRES, MAX_TURN_DEGREES, MIN_CURVE_RADIUS_METRES, STATION_GAP_METRES } from './checks.constants.ts';
@@ -15,16 +15,6 @@ import type { TrackOut } from './checks.types';
  * @returns The turn, degrees.
  */
 const maxTurnOf = (mode: Mode): number => Math.min(MAX_TURN_DEGREES, ((2 * CURVE_SPAN_METRES) / MIN_CURVE_RADIUS_METRES[mode]) * (180 / Math.PI));
-
-/**
- * The point a distance along a track.
- *
- * @param track - The track.
- * @param distances - Its `cumulativeDistances`.
- * @param atKm - How far along.
- * @returns The point.
- */
-const pointAt = (track: LngLat[], distances: number[], atKm: number): LngLat => required(sliceAlong(track, distances, atKm).at(-1), 'a point on the track');
 
 /**
  * Whether dates that should each come after the last do not.

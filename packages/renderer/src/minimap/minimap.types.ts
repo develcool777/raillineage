@@ -13,8 +13,8 @@ export type MinimapOptions = {
   createMap: CreateMap;
   /** The basemap's style. */
   style: string;
-  /** What it frames: the network's bounds. */
-  bounds: Bounds;
+  /** What it frames: the network's extent (`NetworkFacts.extent`); `null` for one with no track, nothing to frame. */
+  extent: Bounds | null;
   /** The theme's colours. */
   palette: Palette;
 };

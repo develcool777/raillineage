@@ -1,4 +1,4 @@
-import type { TrackSegment } from '@raillineage/engine/engine.types';
+import type { SegmentTrack } from '@raillineage/engine/geometry.types';
 import type { LineIdentity } from '@raillineage/engine/scene.types';
 import type { LineId } from '@raillineage/parser/network.types';
 import { channelsOf } from '@raillineage/utils/color.utils';
@@ -162,7 +162,7 @@ export const resolveLine = (state: RenderState, line: LineId): ResolvedLine => {
  * @param lineId - The (effective) line.
  * @returns The offset slot.
  */
-export const offsetFor = (sideBySide: SideBySide, segment: TrackSegment, lineId: LineId): number => {
+export const offsetFor = (sideBySide: SideBySide, segment: Pick<SegmentTrack, 'index' | 'travel'>, lineId: LineId): number => {
   const lines = sideBySide.get(segment.index);
   return lines ? (lines.indexOf(lineId) - (lines.length - 1) / 2) * segment.travel : 0;
 };

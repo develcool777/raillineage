@@ -44,7 +44,7 @@ describe('London', () => {
   test('sketches a line where it runs today, not one that left that track', () => {
     const lines = NetworkFacts.create(london, { today: toTimestamp('2026-11-01') })
       .sketch()
-      .map(sketch => sketch.line);
+      .lines.map(sketch => sketch.line);
     expect(lines).not.toContain('east-london');
   });
 

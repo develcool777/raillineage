@@ -4,6 +4,7 @@ import type { LineId, Network, PlanId, StationId } from '@raillineage/parser/net
 import { buildPlan } from '@raillineage/parser/plan.utils';
 import { entriesOf, keysOf } from '@raillineage/utils/collection.utils';
 import { todayTimestamp, yearOf } from '@raillineage/utils/date.utils';
+import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import { required } from '@raillineage/utils/required.utils';
 import { CoverageMeasure } from '../coverage/coverage.service.ts';
 import { changeOf } from '../engine/changes.utils.ts';
@@ -23,16 +24,17 @@ import type {
   ChangeInfo,
   LineColor,
   LineInfo,
-  LineSketch,
   Names,
   NetworkFactsOptions,
   NetworkGrowth,
   Playhead,
   NetworkChoice,
+  NetworkSketch,
   NetworkSummary,
   PlanInfo,
 } from './facts.types';
 import { lineInfoOf, planFacts, sketchOf } from './facts.utils.ts';
+import type { SegmentTrack } from './geometry.types';
 import { FactsAt } from './moment.service.ts';
 import type { MomentSource } from './moment.types';
 import type { ShownNetwork } from './networks.types';
@@ -59,6 +61,12 @@ export class NetworkFacts {
   public readonly range: { start: number; end: number; today: number };
   /** Where in its history the map can be: on a day, after or before a change, today, at the end. */
   public readonly playheads: NetworkEngine['playheads'];
+  /**
+   * The network's extent: the box round its track as shown, its plan's included, by the rule all
+   * track is framed by (`NetworkIndex.extentOf`); `null` for one with none, never built and no plan
+   * built on it. What the map frames the whole network at, and a thumbnail of it.
+   */
+  public readonly extent: Bounds | null;
   /** The network, indexed. */
   private readonly index: NetworkIndex;
   /** Its history as steps. */
@@ -91,6 +99,7 @@ export class NetworkFacts {
     this.timeline = engine.timeline;
     this.range = engine.range;
     this.playheads = engine.playheads;
+    this.extent = engine.index.extent;
     this.moments = {
       index: this.index,
       timeline: this.timeline,
@@ -139,12 +148,28 @@ export class NetworkFacts {
   }
 
   /**
-   * The network at a glance, for a picture of it: each line's track today, or a network never
-   * built, its first plan's, dashed.
+   * Where a station of the network is.
    *
-   * @returns The track by line, bottom first.
+   * @param station - The station.
+   * @returns Its coordinate.
    */
-  public sketch(): LineSketch[] {
+  public readonly coordinateOf = (station: StationId): LngLat => this.index.coordOf(station);
+
+  /**
+   * A segment's track, by the id an answer names it by: the scene's, a change on the map's, a route's or a reach's.
+   *
+   * @param segment - The segment's id.
+   * @returns Its track.
+   */
+  public readonly trackOf = (segment: number): SegmentTrack => required(this.index.segments[segment], `segment ${segment}`);
+
+  /**
+   * The network at a glance, for a picture of it: each line's track today, or a network never
+   * built, its first plan's, dashed; and the box round it, what the picture frames.
+   *
+   * @returns The track by line, bottom first, and its extent.
+   */
+  public sketch(): NetworkSketch {
     const { engine, cursor } = this.asBuilt();
     return sketchOf(engine.index, engine.timeline, cursor, this.planOnly);
   }
