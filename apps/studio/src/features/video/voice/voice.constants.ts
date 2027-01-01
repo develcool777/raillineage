@@ -1,7 +1,8 @@
 /**
- * Where the video page asks the studio's dev server how long each of its sentences takes to say (`POST`
- * `{ sentences }`, answered `{ seconds }` by sentence), which the studio's Node side's
- * `recorderPlugin` answers there (`vite.config.ts`): it says each in the videos' voice (`Voice`) and keeps it for the recording.
+ * Where the video page asks the studio's dev server for a sentence said (`POST` `{ sentence }`, answered
+ * with its samples at the soundtrack's rate, `application/octet-stream`; a refusal as JSON), which the
+ * studio's Node side's `recorderPlugin` answers there (`vite.config.ts`, `voiceAnswerOf`): it says it in
+ * the videos' voice (`Voice`) and keeps it for the recording.
  */
 export const VOICE_ROUTE = '/_video/voice';
 

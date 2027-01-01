@@ -3,8 +3,8 @@ import { vi } from 'vitest';
 /** A request the page sent one of the dev server's routes, as the server reads it: how, and what it sent. */
 export type ServedRequest = { method: string; body?: unknown };
 
-/** What the dev server answers a request: a body, sent as JSON, and its status. */
-export type ServedAnswer = { status?: number; body: unknown };
+/** What the dev server answers a request: a body, sent as JSON, or bytes, sent as they are (a sentence said); and its status. */
+export type ServedAnswer = { status?: number } & ({ body: unknown } | { bytes: Uint8Array<ArrayBuffer> });
 
 /**
  * The studio's dev server, stood in for on the browser's `fetch`: each of its routes answered as told, at once or
@@ -24,8 +24,10 @@ export const serveRoutes = (
     if (!answer) return browser(route, init);
     const request: ServedRequest = { method: init.method ?? 'GET', ...(typeof init.body === 'string' && { body: JSON.parse(init.body) as unknown }) };
     asked.push({ route, request });
-    const { status = 200, body } = await answer(request);
-    return Response.json(body, { status });
+    const answered = await answer(request);
+    const status = answered.status ?? 200;
+    if (!('bytes' in answered)) return Response.json(answered.body, { status });
+    return new Response(answered.bytes, { status, headers: { 'content-type': 'application/octet-stream' } });
   });
   return asked;
 };

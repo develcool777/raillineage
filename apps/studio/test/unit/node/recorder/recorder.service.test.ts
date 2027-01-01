@@ -5,10 +5,11 @@ import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { BrowserContext } from 'playwright-core';
 import { describe, expect, onTestFinished, test, vi } from 'vitest';
-import { OPEN_TIMEOUT_MS, SAMPLE_RATE, WARM_UP_SECONDS } from '~/node/recorder/recorder.constants';
+import { OPEN_TIMEOUT_MS, WARM_UP_SECONDS } from '~/node/recorder/recorder.constants';
 import { VideoRecorder } from '~/node/recorder/recorder.service';
 import type { Recording, RecordingPhase, RecordingStatus } from '~/node/recorder/recorder.types';
 import { drawnOnceHeld, pageUrlOf, recordingOf, soundFilesOf, writingOf } from '~/node/recorder/recorder.utils';
+import { SAMPLE_RATE } from '~/node/recorder/soundtrack.constants';
 import { Voice } from '~/node/voice/voice.service';
 import type { Speaker } from '~/node/voice/voice.types';
 

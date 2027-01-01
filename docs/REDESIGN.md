@@ -676,7 +676,31 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     recorder records alone offers it its handle (`useRecordedVideo`, the preview's, where the frame offered it), and
     the recorder takes frame n of the page at n / fps, the first as it starts, where it took the first a frame in,
     so the soundtrack is timed as the page is, where it was shifted a frame earlier; lint: no window units in the
-    video's frame nor in `core` (`house/frame-units`). **Done.**
+    video's frame nor in `core` (`house/frame-units`). **Done.** Its sound in the browser: the setup page plays the
+    video's soundtrack as the video plays there, the recorder's own mix, where only the recorder made it, of the whole
+    video once recorded, and the page knew of its words only how long each took. The mix makes any stretch of the
+    soundtrack alone, sample for sample as the whole has it (`soundtrackOf`, given a `SoundtrackStretch`: from a
+    sample to another, at a rate): each tone's phase worked out where the stretch finds it, a glide's too, where it
+    was summed sample by sample from the tone's start; each sentence measured only where the stretch says it, the
+    words' ducking over them all (`duckOf`, given the stretch); the music's levels made apart, the recorder's alone
+    (`musicOf`), the `Soundtrack` they were made in together gone; its constants in a module of their own, which takes
+    nothing of Node's (`soundtrack.constants.ts`: its rate, its levels and its share in each channel, `STEREO_SHARE`),
+    the page's as `recording.*` is (`house/browser-imports`), where they were the recorder's, beside `node:url`. The
+    voice answers a sentence said (`POST /_video/voice`, its samples as kept, at the soundtrack's rate,
+    `application/octet-stream`), where it answered how long each of the sentences asked took to say (`Voice.secondsOf`
+    and `SENTENCES_ASKED` go); the store asks for them all at once and keeps their samples (`clips`), how long each
+    takes worked out of them (`spoken`); the voice says one at a time, whoever asks (`Voice.clipOf`, a queue of its
+    own), one its model failed to say leaving the next to be said. The setup page's sound is a player (`SoundPlayer`,
+    `sound/player.service.ts`): the video's time put on the browser's audio clock as its playback is set, then half a
+    second of the soundtrack at a time, a second ahead (`SOUND_PLAYED`), each stretch laid in both channels at the
+    share the MP4 lays it in, all taken off as the video is paused, sought or stepped and played again from where it
+    then stands; an effect gives it the store's score, words, length and playback, and takes nothing back
+    (`useVideoSound`, the setup page's alone: a recorder mixes the page it records itself), the audio started by the
+    page's first click or key, as a browser lets a page sound only then; the timeline mutes it and lets it be heard
+    again (`MUTE`, `UNMUTE`), kept as the next video opens. The MP4 lays its soundtrack in both channels at that share
+    by name (`STEREO_SHARE`, -3 dB, ffmpeg's `pan`), in floats, as its encoder takes them (`fltp`), so the
+    soundtrack's 16 bits are rounded no further, as ffmpeg's own up-mix did, the same file to the bit; the music, a
+    file only a recording is given, is the MP4's alone. **Done.**
 26. The composition: tracks and clips from a video's project; the scene names' branches go.
 27. The videos' projects: narration, closing and pronunciations leave the networks for `data/videos/<city>/`, with the
     thumbnail's words and the YouTube title, description and chapters.

@@ -49,12 +49,21 @@ the video's start, and the page's handle gives them to the recorder (`sounds`), 
 them into the video's soundtrack and lays any music asked for under them (`pnpm video:record --music`), at
 the level the page asks for each part (`sceneMusicOf`, `MUSIC_LEVELS`, a `MusicCue` each): half the track's
 own through the history, a fifth from a plan's start to the end, under its voice, held rather than dipping
-under each sentence.
+under each sentence. The setup page plays the same soundtrack as the video plays there (`useVideoSound`, the
+effect that gives the store's score, words and playback to the `SoundPlayer`): the Node side's mix itself
+(`soundtrackOf`, shared with the page), made half a second at a time a second ahead of the video's time and
+put on the browser's audio clock where that time falls, in both channels at the share the recording lays
+it in (`STEREO_SHARE`), all taken off as the video is paused, sought or stepped, and played again from
+where it then stands; muted by the timeline's button (`MUTE`), the next video opened muted too until heard
+again. A browser lets a page sound only once it is clicked or typed in, so the setup page is heard from
+its first click or key on; the music, a file only a recording is given, is the MP4's alone.
 
 It says its plan (`voice/`), where the plan has a narration (`PlanInfo.narration`), each name the city
 gives the sounds of marked with them (`NetworkFacts.pronunciations`, the studio's Node side's `markedOf`),
-so the voice says it as the city does: as it opens, the store asks the studio's dev server how long each sentence takes to say (`VOICE_ROUTE`,
-the Node side's `recorderPlugin`, which says each in the videos' voice, its `Voice`, and keeps it for the recording); it
+so the voice says it as the city does: as it opens, the store asks the studio's dev server for each sentence said (`VOICE_ROUTE`,
+the Node side's `recorderPlugin`, which says each in the videos' voice, its `Voice`, and keeps it for the recording), all
+together, the voice saying one at a time: its samples at the soundtrack's rate (`clips`), which say how long it takes to say
+(`spoken`) and are what the setup page plays; it
 is ready only once they have come, and stays loading if they cannot, so a video meant to say its plan is
 never recorded without it. As the plan starts, it asks the recorder for each sentence, one after another
 with a breath between (`narrationOf`, `saidIn`, a `SpokenCue` each), which says them, the tones
@@ -98,19 +107,20 @@ minimap's own measures (`PLAN_INTRO_TOP_CQMIN`); the right-hand panels start whe
 as they follow it in one column; and a chart measures what its panel leaves (`VideoPanelChart`), as
 the panel mounts, long before it shows.
 
-| Where                        | What                                                                                                                                                                                                                                |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `video.utils.ts`             | The rules: the script (`videoScriptOf`, each beat's scene, plan and framing), its time (`videoSecondsOf`), what shows when                                                                                                          |
-| `film.utils.ts`              | The film: each beat a shot of the map's `Film` (`videoShotsOf`), each play as fast as fits a Short's history or a plan's words (`videoFilmOf`)                                                                                      |
-| `video.store.ts`             | The state: the video at its time, its film's beat, its map's props, its caption, its panels and its score                                                                                                                           |
-| `recorded.composable.ts`     | The effect: the handle a recorder knows the page by (`VideoPageHandle`), offered through `core`'s `useRecordedPage` by the page recorded alone (`PreviewPage`); the map is `core`'s (`useTransitMap`), given the store by the frame |
-| `components/`                | The frame (`VideoView`, given what it shows by its page, `VideoAsked`), and what shows over the map: title, minimap, date, caption, the plan's name, the end cards                                                                  |
-| `insights/insights.utils.ts` | The panels' numbers, asked of the network, and how each panel comes in                                                                                                                                                              |
-| `sound/sound.utils.ts`       | The score, the whole video's from its film (`scoreOf`): which sounds a scene and a change make, a melody's note on a line's instrument, when one is heard again; `sound.constants.ts` their tones                                   |
-| `voice/voice.utils.ts`       | What the video says, over the plan and its end card: when each sentence is said, and how fast the plan plays for all of them                                                                                                        |
-| `insights/components/`       | The panels, a column each side; their charts are `core`'s (`@raillineage/core`'s `charts/`), as the explorer's                                                                                                                      |
-| `record/`                    | The setup page's (`/<city>/`): the video itself, laid out at the size it records at and scaled to fit, its timeline under it, every setting, Record and how the recording goes                                                      |
-| `timeline/`                  | The setup page's timeline (`VideoTimeline`): to the start, a frame back, play or pause, a frame on, its time and frame (`timecodeOf`), its beats along the bar where each plays (`timelineSpansOf`), and the bar, set anywhere      |
+| Where                        | What                                                                                                                                                                                                                                         |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `video.utils.ts`             | The rules: the script (`videoScriptOf`, each beat's scene, plan and framing), its time (`videoSecondsOf`), what shows when                                                                                                                   |
+| `film.utils.ts`              | The film: each beat a shot of the map's `Film` (`videoShotsOf`), each play as fast as fits a Short's history or a plan's words (`videoFilmOf`)                                                                                               |
+| `video.store.ts`             | The state: the video at its time, its film's beat, its map's props, its caption, its panels, its score, its words said and whether it is heard                                                                                               |
+| `recorded.composable.ts`     | The effect: the handle a recorder knows the page by (`VideoPageHandle`), offered through `core`'s `useRecordedPage` by the page recorded alone (`PreviewPage`); the map is `core`'s (`useTransitMap`), given the store by the frame          |
+| `components/`                | The frame (`VideoView`, given what it shows by its page, `VideoAsked`), and what shows over the map: title, minimap, date, caption, the plan's name, the end cards                                                                           |
+| `insights/insights.utils.ts` | The panels' numbers, asked of the network, and how each panel comes in                                                                                                                                                                       |
+| `sound/sound.utils.ts`       | The score, the whole video's from its film (`scoreOf`): which sounds a scene and a change make, a melody's note on a line's instrument, when one is heard again; `sound.constants.ts` their tones                                            |
+| `sound/player.service.ts`    | `SoundPlayer`: the soundtrack heard as the video plays, a stretch at a time on the browser's audio clock, a second ahead of the video's time; `sound.composable.ts` the effect that gives it the store's (`useVideoSound`), the setup page's |
+| `voice/voice.utils.ts`       | What the video says, over the plan and its end card: when each sentence is said, and how fast the plan plays for all of them                                                                                                                 |
+| `insights/components/`       | The panels, a column each side; their charts are `core`'s (`@raillineage/core`'s `charts/`), as the explorer's                                                                                                                               |
+| `record/`                    | The setup page's (`/<city>/`): the video itself, laid out at the size it records at and scaled to fit, its timeline under it, every setting, Record and how the recording goes                                                               |
+| `timeline/`                  | The setup page's timeline (`VideoTimeline`): to the start, a frame back, play or pause, a frame on, its time and frame (`timecodeOf`), its beats along the bar where each plays (`timelineSpansOf`), and the bar, set anywhere               |
 
 Two of the studio's pages (`pnpm studio`, `src/pages/`): the video, `/<city>/preview`, which a recorder
 records and starts itself, and which, watched, plays as soon as it is ready; and its setup, `/<city>/`

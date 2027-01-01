@@ -2,8 +2,8 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { VIDEOS_FOLDER } from '~/node/recorder/recorder.constants';
 import { levelOf } from '~/node/recorder/soundtrack.utils';
-import { SENTENCES_ASKED } from '~/node/voice/voice.constants';
-import { clipNameOf, resampledOf, sayingOf, sentencesOf } from '~/node/voice/voice.utils';
+import { LONGEST_SENTENCE } from '~/node/voice/voice.constants';
+import { clipNameOf, resampledOf, sayingOf, sentenceOf } from '~/node/voice/voice.utils';
 
 /**
  * A sine, a second long.
@@ -49,19 +49,21 @@ describe('VoiceUtils', () => {
     });
   });
 
-  describe('sentencesOf', () => {
-    test('takes the sentences a request asks the length of, each once', () => {
-      expect(sentencesOf({ sentences: ['Line D runs south.', 'And on.', 'Line D runs south.'] })).toEqual(['Line D runs south.', 'And on.']);
-      expect(sentencesOf({ sentences: [] })).toEqual([]);
+  describe('sentenceOf', () => {
+    test('takes the sentence a request asks said, as long as the longest', () => {
+      expect(sentenceOf({ sentence: 'Line D runs south.' })).toBe('Line D runs south.');
+      expect(sentenceOf({ sentence: 'A'.repeat(LONGEST_SENTENCE) })).toHaveLength(LONGEST_SENTENCE);
     });
 
-    test('refuses anything but words: no list, too many, a blank one, one too long, one not a string', () => {
-      expect(() => sentencesOf(null)).toThrow('say up to');
-      expect(() => sentencesOf({ sentences: 'Line D' })).toThrow('say up to');
-      expect(() => sentencesOf({ sentences: Array.from({ length: SENTENCES_ASKED.most + 1 }, () => 'A.') })).toThrow('say up to');
-      expect(() => sentencesOf({ sentences: [' '] })).toThrow('each sentence is words');
-      expect(() => sentencesOf({ sentences: ['A'.repeat(SENTENCES_ASKED.longest + 1)] })).toThrow('each sentence is words');
-      expect(() => sentencesOf({ sentences: [7] })).toThrow('each sentence is words');
+    test('refuses anything but words: no body, a body not an object, no sentence, sentences, a blank one, one too long, one not a string', () => {
+      const refusal = `say a sentence: words, up to ${LONGEST_SENTENCE} characters`;
+      expect(() => sentenceOf(null)).toThrow(refusal);
+      expect(() => sentenceOf('Line D runs south.')).toThrow(refusal);
+      expect(() => sentenceOf(7)).toThrow(refusal);
+      expect(() => sentenceOf({ sentences: ['Line D runs south.'] })).toThrow(refusal);
+      expect(() => sentenceOf({ sentence: ' ' })).toThrow(refusal);
+      expect(() => sentenceOf({ sentence: 'A'.repeat(LONGEST_SENTENCE + 1) })).toThrow(refusal);
+      expect(() => sentenceOf({ sentence: 7 })).toThrow(refusal);
     });
   });
 

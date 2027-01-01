@@ -139,10 +139,14 @@ const PLANNING_ALONE = [
 ];
 
 /**
- * The modules of the studio's Node side its pages run as well as the recorder: they take nothing of Node's,
- * which the browser has none of (Vite leaves a stub there that throws the moment the page starts).
+ * The modules of the studio's Node side its pages run as well as the recorder, by name: they take nothing of
+ * Node's, which the browser has none of (Vite leaves a stub there that throws the moment the page starts).
+ * The soundtrack's mix among them, which the setup page plays as the recorder writes it.
  */
-const PAGE_SHARED = String.raw`(recording|jobs|marks)\.(constants|utils)`;
+const PAGE_SHARED_NAMES = ['recording', 'jobs', 'marks', 'soundtrack'];
+
+/** Those modules' constants and helpers, as a path names them. */
+const PAGE_SHARED = String.raw`(${PAGE_SHARED_NAMES.join('|')})\.(constants|utils)`;
 
 /**
  * What the studio's pages take of its Node side at run time (`~/node/`, or a path there): only what it shares with
@@ -152,7 +156,7 @@ const NODE_IN_PAGE = {
   regex: String.raw`^(~|\.{1,2})/(\.\./)*node/(?![a-z]+/${PAGE_SHARED}(\.ts)?$)`,
   allowTypeImports: true,
   message:
-    "A page runs in the browser: take of the studio's Node side (`~/node/`) at run time only what takes nothing of Node's (`recording.*`, `jobs.utils`, `marks.utils`).",
+    "A page runs in the browser: take of the studio's Node side (`~/node/`) at run time only what takes nothing of Node's (`recording.*`, `jobs.utils`, `marks.utils`, `soundtrack.*`).",
 };
 
 /** What runs in the browser takes of the parser at run time, a page or core's own: its browser door, never the one that reads the disk. Its types are erased, so any. */
@@ -330,7 +334,7 @@ export const importsConfig = [
     rules: { 'house/browser-imports': ['error', { patterns: [STORED_IN_PAGE, BUILD_IN_BROWSER] }] },
   },
   {
-    files: ['apps/studio/src/node/{recorder,jobs,voice}/{recording,jobs,marks}.{constants,utils}.ts'],
+    files: [`apps/studio/src/node/{recorder,jobs,voice}/{${PAGE_SHARED_NAMES.join(',')}}.{constants,utils}.ts`],
     plugins: { house },
     rules: { 'house/browser-imports': ['error', { patterns: [SHARED_WITH_PAGE] }] },
   },

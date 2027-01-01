@@ -1,5 +1,6 @@
 import type { MusicCue, SoundCue, Tone } from '@raillineage/core/videoPage.types';
-import { A_WEIGHTING, MUSIC_GAIN, MUSIC_RAMP_MS, TONE_FLOOR, VOICE_DUCK } from './recorder.constants.ts';
+import { A_WEIGHTING, MUSIC_GAIN, MUSIC_RAMP_MS, TONE_FLOOR, VOICE_DUCK } from './soundtrack.constants.ts';
+import type { SoundtrackStretch } from './soundtrack.types.ts';
 
 /**
  * How long a tone sounds, seconds: its rise, its hold and its dying away.
@@ -26,30 +27,45 @@ export const envelopeAt = (tone: Tone, seconds: number): number => {
 };
 
 /**
- * Adds a tone into a soundtrack, from a sample on: its partials, each a sine that glides if it says so,
- * summed under its envelope at a gain. What would fall before the soundtrack's start or past its end is
- * left out: a tone started before it is heard from as far in as it has got.
+ * Adds a tone into a stretch of a soundtrack, from a sample on: its partials, each a sine that glides
+ * evenly to its other frequency over the tone if it says so, summed under its envelope at a gain. Each
+ * sample is worked out where it falls, its phase as far round as the partial has gone since the tone
+ * started (2π times the time, times its frequency on average till then), never from the sample before,
+ * so a stretch that starts or ends in the tone has what the whole would have there. What falls before the
+ * stretch or past it is left out: a tone started before it is heard from as far in as it has got.
  *
- * @param into - The soundtrack's samples.
- * @param from - The sample it starts at: before the first, for one started before the soundtrack.
+ * @param into - The stretch's samples.
+ * @param from - The sample it starts at, counted from the stretch's first: before it, for one started before.
  * @param tone - The tone.
  * @param gain - How loud, 0 to 1.
  * @param sampleRate - Samples a second.
  */
 const addTone = (into: Float32Array, from: number, tone: Tone, gain: number, sampleRate: number): void => {
-  const length = Math.min(Math.round(lengthOf(tone) * sampleRate), into.length - from);
-  const phases = tone.partials.map(() => 0);
-  for (let sample = 0; sample < length; sample++) {
-    const seconds = sample / sampleRate;
-    const share = seconds / lengthOf(tone);
+  const seconds = lengthOf(tone);
+  const length = Math.min(Math.round(seconds * sampleRate), into.length - from);
+  // How fast each partial's frequency on average rises with time into the tone: half as fast as its own, gliding evenly.
+  const rises = tone.partials.map(partial => ((partial.toHz ?? partial.hz) - partial.hz) / (2 * seconds));
+  for (let sample = Math.max(0, -from); sample < length; sample++) {
+    const time = sample / sampleRate;
     let sum = 0;
-    for (const [index, partial] of tone.partials.entries()) {
-      const frequency = partial.hz + ((partial.toHz ?? partial.hz) - partial.hz) * share;
-      phases[index] = ((phases[index] ?? 0) + (2 * Math.PI * frequency) / sampleRate) % (2 * Math.PI);
-      sum += partial.level * Math.sin(phases[index] ?? 0);
-    }
+    for (const [index, partial] of tone.partials.entries()) sum += partial.level * Math.sin(2 * Math.PI * time * (partial.hz + (rises[index] ?? 0) * time));
     const place = from + sample;
-    if (place >= 0) into[place] = (into[place] ?? 0) + gain * envelopeAt(tone, seconds) * sum;
+    into[place] = (into[place] ?? 0) + gain * envelopeAt(tone, time) * sum;
+  }
+};
+
+/**
+ * Adds a sentence said into a stretch of a soundtrack, from a sample on, at a gain: what falls before the
+ * stretch or past it left out.
+ *
+ * @param into - The stretch's samples.
+ * @param from - The sample it starts at, counted from the stretch's first: before it, for one started before.
+ * @param clip - The sentence's samples.
+ * @param gain - How loud, as a share of the clip.
+ */
+const addClip = (into: Float32Array, from: number, clip: Float32Array, gain: number): void => {
+  for (let index = Math.max(0, -from); index < Math.min(clip.length, into.length - from); index++) {
+    into[from + index] = (into[from + index] ?? 0) + gain * (clip[index] ?? 0);
   }
 };
 
@@ -96,29 +112,29 @@ export const levelOf = (clip: Float32Array): number => {
 };
 
 /**
- * How much of the page's tones is heard, sample by sample, while sentences are said: all of it, but
- * for each sentence's span, lowered to `VOICE_DUCK.gain` over its ramp before the words start and
- * back over as long after they end. Sentences closer than the two ramps are one span: what is under
- * them stays down between them, rather than rising for a moment and falling again.
+ * How much of the page's tones is heard, sample by sample, over a stretch, while sentences are said: all
+ * of it, but for each sentence's span, lowered to `VOICE_DUCK.gain` over its ramp before the words start
+ * and back over as long after they end. Sentences closer than the two ramps are one span: what is under
+ * them stays down between them, rather than rising for a moment and falling again. Every sentence's span
+ * is given, wherever it falls, so a stretch is joined as the whole is.
  *
- * @param spans - Each sentence's first sample and its last, past it.
- * @param length - The soundtrack's samples.
- * @param sampleRate - Samples a second.
- * @returns Each sample's share, `VOICE_DUCK.gain` to 1.
+ * @param spans - Each sentence's first sample and its last, past it, counted from the soundtrack's start.
+ * @param stretch - The stretch, and the soundtrack's samples a second.
+ * @returns Each of its samples' share, `VOICE_DUCK.gain` to 1.
  */
-export const duckOf = (spans: { from: number; to: number }[], length: number, sampleRate: number): Float32Array => {
-  const ramp = Math.max(1, Math.round((VOICE_DUCK.rampMs / 1000) * sampleRate));
+export const duckOf = (spans: readonly { from: number; to: number }[], stretch: SoundtrackStretch): Float32Array => {
+  const ramp = Math.max(1, Math.round((VOICE_DUCK.rampMs / 1000) * stretch.sampleRate));
   const joined: { from: number; to: number }[] = [];
   for (const span of spans.toSorted((one, other) => one.from - other.from)) {
     const last = joined.at(-1);
     if (last && span.from - last.to < 2 * ramp) last.to = Math.max(last.to, span.to);
     else joined.push({ ...span });
   }
-  const shares = new Float32Array(length).fill(1);
+  const shares = new Float32Array(Math.max(0, stretch.to - stretch.from)).fill(1);
   for (const { from, to } of joined) {
-    for (let sample = Math.max(0, from - ramp); sample < Math.min(length, to + ramp); sample++) {
+    for (let sample = Math.max(stretch.from, from - ramp); sample < Math.min(stretch.to, to + ramp); sample++) {
       const down = Math.min(1, (sample - (from - ramp)) / ramp, (to + ramp - sample) / ramp);
-      shares[sample] = Math.min(shares[sample] ?? 1, 1 - down * (1 - VOICE_DUCK.gain));
+      shares[sample - stretch.from] = Math.min(shares[sample - stretch.from] ?? 1, 1 - down * (1 - VOICE_DUCK.gain));
     }
   }
   return shares;
@@ -150,53 +166,41 @@ export const musicOf = (cues: SoundCue[], length: number, sampleRate: number): F
   return shares;
 };
 
-/** A page's sounds made into a soundtrack: its samples, and the share of the music's own level heard under them (`musicOf`). */
-type Soundtrack = { samples: Float32Array; music: Float32Array };
-
 /**
- * A page's sounds made into one soundtrack, as long as its video, each from its time, the page's time its
- * video's (frame n of it the page at n / fps): each tone as loud as it asks (`gainOf`), lowered under the
- * sentences said (`duckOf`), and each sentence, its clip at the gain that brings it to its loudness
- * (`levelOf`); summed, and kept within full scale by a soft limit that leaves quiet sound as it is and rounds
- * loud peaks off rather than clipping them.
+ * A stretch of the soundtrack a page's sounds make, its video's (frame n of it the page at n / fps), each
+ * sound from its time: each tone as loud as it asks (`gainOf`), lowered under the sentences said (`duckOf`),
+ * and each sentence, its clip at the gain that brings it to its loudness (`levelOf`); summed, and kept
+ * within full scale by a soft limit that leaves quiet sound as it is and rounds loud peaks off rather than
+ * clipping them. Each sample is the same whatever stretch it is made in, so the recorder's soundtrack,
+ * made whole, and the setup page's, made a stretch at a time as it plays, are one. The music it is laid
+ * over is the recorder's (`musicOf`).
  *
  * @param cues - The page's sounds.
  * @param clips - Each sentence said, by its words, at the soundtrack's rate.
- * @param timing - The video's length, seconds, and its samples a second.
- * @param timing.seconds - The video's length.
- * @param timing.sampleRate - Samples a second.
- * @returns Its samples, mono, -1 to 1, and the share of the music's level heard under them.
+ * @param stretch - The stretch, by its samples, and the soundtrack's samples a second.
+ * @returns Its samples, mono, -1 to 1.
  * @throws {Error} For a sentence with no clip.
  */
-export const soundtrackOf = (
-  cues: SoundCue[],
-  clips: ReadonlyMap<string, Float32Array>,
-  { seconds, sampleRate }: { seconds: number; sampleRate: number },
-): Soundtrack => {
-  const tones = new Float32Array(Math.round(seconds * sampleRate));
+export const soundtrackOf = (cues: readonly SoundCue[], clips: ReadonlyMap<string, Float32Array>, stretch: SoundtrackStretch): Float32Array<ArrayBuffer> => {
+  const { from, to, sampleRate } = stretch;
+  const tones = new Float32Array(Math.max(0, to - from));
   const voice = new Float32Array(tones.length);
   const spans: { from: number; to: number }[] = [];
   for (const cue of cues) {
-    const from = Math.round((cue.atMs / 1000) * sampleRate);
-    if (from >= tones.length || 'music' in cue) continue;
+    if ('music' in cue) continue;
+    const start = Math.round((cue.atMs / 1000) * sampleRate);
     if ('tone' in cue) {
-      addTone(tones, from, cue.tone, gainOf(cue.tone, cue.loudness), sampleRate);
+      addTone(tones, start - from, cue.tone, gainOf(cue.tone, cue.loudness), sampleRate);
       continue;
     }
     const clip = clips.get(cue.says);
     if (!clip) throw new Error(`no clip said for "${cue.says}"`);
-    const gain = 10 ** ((cue.loudness - levelOf(clip)) / 20);
-    for (const [index, sample] of clip.entries()) {
-      const place = from + index;
-      if (place >= 0 && place < voice.length) voice[place] = (voice[place] ?? 0) + gain * sample;
-    }
-    spans.push({ from, to: from + clip.length });
+    spans.push({ from: start, to: start + clip.length });
+    // Only a sentence said in the stretch is measured for its gain: every other is a span to duck under.
+    if (start < to && start + clip.length > from) addClip(voice, start - from, clip, 10 ** ((cue.loudness - levelOf(clip)) / 20));
   }
-  const duck = duckOf(spans, tones.length, sampleRate);
-  return {
-    samples: tones.map((tone, index) => Math.tanh(tone * (duck[index] ?? 1) + (voice[index] ?? 0))),
-    music: musicOf(cues, tones.length, sampleRate),
-  };
+  const duck = duckOf(spans, stretch);
+  return tones.map((tone, index) => Math.tanh(tone * (duck[index] ?? 1) + (voice[index] ?? 0)));
 };
 
 /**

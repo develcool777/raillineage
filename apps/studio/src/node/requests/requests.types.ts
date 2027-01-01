@@ -5,7 +5,7 @@ import type { Voice } from '../voice/voice.service.ts';
 export type RecorderRoutes = {
   /** Where a recording is started, asked how it goes and stopped (`recorderAnswerOf`). */
   record: string;
-  /** Where its sentences are asked how long each takes to say (`voiceAnswerOf`). */
+  /** Where each of its sentences is asked said (`voiceAnswerOf`). */
   voice: string;
 };
 

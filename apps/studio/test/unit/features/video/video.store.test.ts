@@ -9,7 +9,7 @@ import { dayOf } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, test, vi } from 'vitest';
-import { serveRoutes } from '@test/support/server.utils';
+import { type ServedAnswer, type ServedRequest, serveRoutes } from '@test/support/server.utils';
 import { LOUDNESS, MUSIC_LEVELS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import { instrumentOf, toneOf } from '~/features/video/sound/sound.utils';
 import { END_HOLD_MS, SCENE_MS, SHORT_HISTORY_SECONDS, VIDEO_MAP_TEXT, VIDEO_PLAN_PACE, VIDEO_SPEED } from '~/features/video/video.constants';
@@ -17,9 +17,38 @@ import { useVideoStore } from '~/features/video/video.store';
 import type { VideoScene, VideoSize } from '~/features/video/video.types';
 import { frameAt } from '~/features/video/video.utils';
 import { NARRATION_GAPS, VOICE_ROUTE } from '~/features/video/voice/voice.constants';
+import { SAMPLE_RATE } from '~/node/recorder/soundtrack.constants';
 
 /** How long the end card shows, ms, with nothing said over it. */
 const END_MS = SCENE_MS.end ?? 0;
+
+/**
+ * A sentence said, its samples at the soundtrack's rate: as long as asked, a steady quarter of full scale.
+ *
+ * @param seconds - How long it takes to say.
+ * @returns Its samples.
+ */
+const clipLasting = (seconds: number): Float32Array<ArrayBuffer> => new Float32Array(Math.round(seconds * SAMPLE_RATE)).fill(0.25);
+
+/**
+ * A sentence said, as the dev server answers it: its samples' bytes.
+ *
+ * @param seconds - How long it takes to say.
+ * @returns The answer.
+ */
+const saidLasting = (seconds: number): ServedAnswer => {
+  const clip = clipLasting(seconds);
+  return { bytes: new Uint8Array(clip.buffer, clip.byteOffset, clip.byteLength) };
+};
+
+/**
+ * The sentence a request to the voice asks said.
+ *
+ * @param request - The request.
+ * @returns The sentence; none for a request not so.
+ */
+const sentenceIn = ({ body }: ServedRequest): string =>
+  typeof body === 'object' && body !== null && 'sentence' in body && typeof body.sentence === 'string' ? body.sentence : '';
 
 describe('VideoStore', () => {
   /** The test network's outline, served as a fetch reads one. */
@@ -431,17 +460,17 @@ describe('VideoStore', () => {
     expect(map.drawn).toBe(true);
   });
 
-  test("asks how long its plan's narration takes to say before it is ready, each name the city gives the sounds of marked with them, says it sentence by sentence from the plan's start, and slows the whole plan evenly to say it all", async () => {
+  test("has its plan's narration said before it is ready, one sentence at a time, each name the city gives the sounds of marked with them, kept to be heard, says it sentence by sentence from the plan's start, and slows the whole plan evenly to say it all", async () => {
     const network = tinyNetwork();
     const named = required(keysOf(network.plans ?? {})[0], 'a plan');
     required(network.plans?.[named], 'the plan').narration = ['Red runs on.', 'It reaches E.'];
     network.pronunciations = { Red: 'ɹˈɛd' };
     setActivePinia(createPinia());
-    let answer: (seconds: Record<string, number>) => void = () => {};
+    const answers: ((seconds: number) => void)[] = [];
     const asked = serveRoutes({
       [VOICE_ROUTE]: () =>
         new Promise(resolve => {
-          answer = seconds => resolve({ body: { seconds } });
+          answers.push(seconds => resolve(saidLasting(seconds)));
         }),
     });
     const store = useVideoStore();
@@ -449,10 +478,19 @@ describe('VideoStore', () => {
     store.ATTACH(standInMap().map);
     store.MAP_READY();
     await expect.poll(() => store.outlineSettled).toBe(true);
+    // Its sentences asked all at once, the voice saying them one after another: loading till the last is said.
+    await expect.poll(() => answers.length).toBe(2);
+    answers[0]?.(4);
     expect(store.pageState).toBe('loading');
-    expect(asked).toEqual([{ route: VOICE_ROUTE, request: { method: 'POST', body: { sentences: ['[Red](/ɹˈɛd/) runs on.', 'It reaches E.'] } } }]);
-    answer({ '[Red](/ɹˈɛd/) runs on.': 4, 'It reaches E.': 3 });
+    answers[1]?.(3);
     await expect.poll(() => store.pageState).toBe('ready');
+    expect(asked).toEqual([
+      { route: VOICE_ROUTE, request: { method: 'POST', body: { sentence: '[Red](/ɹˈɛd/) runs on.' } } },
+      { route: VOICE_ROUTE, request: { method: 'POST', body: { sentence: 'It reaches E.' } } },
+    ]);
+    // Each kept as said, to be heard, and as long as its samples last.
+    expect(store.clips.get('It reaches E.')).toEqual(clipLasting(3));
+    expect(store.spoken).toEqual({ '[Red](/ɹˈɛd/) runs on.': 4, 'It reaches E.': 3 });
     const film = filmOf(store);
     const planAt = startOf(store, 'plan') * 1000;
     const { lead } = NARRATION_GAPS;
@@ -478,17 +516,18 @@ describe('VideoStore', () => {
     required(network.plans?.[named], 'the plan').narration = ['Red runs on.'];
     required(network.plans?.[named], 'the plan').closing = ['Red gains a station.', 'It reaches more of the city.'];
     setActivePinia(createPinia());
-    const asked = serveRoutes({
-      [VOICE_ROUTE]: () => ({ body: { seconds: { 'Red runs on.': 2, 'Red gains a station.': 6, 'It reaches more of the city.': 7 } } }),
-    });
+    const lengths = new Map([
+      ['Red runs on.', 2],
+      ['Red gains a station.', 6],
+      ['It reaches more of the city.', 7],
+    ]);
+    const asked = serveRoutes({ [VOICE_ROUTE]: request => saidLasting(lengths.get(sentenceIn(request)) ?? 0) });
     const store = useVideoStore();
     store.OPEN({ network: asCity(network), size: { width: 1920, height: 1080 }, viewMode: '2d', speed: VIDEO_SPEED, outline: OUTLINE, plan: named });
     store.ATTACH(standInMap().map);
     store.MAP_READY();
     await expect.poll(() => store.pageState).toBe('ready');
-    expect(asked).toEqual([
-      { route: VOICE_ROUTE, request: { method: 'POST', body: { sentences: ['Red runs on.', 'Red gains a station.', 'It reaches more of the city.'] } } },
-    ]);
+    expect(asked.map(({ request }) => sentenceIn(request))).toEqual(['Red runs on.', 'Red gains a station.', 'It reaches more of the city.']);
     store.START();
     const endAt = startOf(store, 'end') * 1000;
     const { lead, breath } = NARRATION_GAPS;
@@ -513,6 +552,16 @@ describe('VideoStore', () => {
     tickTo(store, (endAt + saidMs + END_HOLD_MS) / 1000);
     expect(store.scene).toBe('outro');
     vi.unstubAllGlobals();
+  });
+
+  test('is heard where it is watched until muted, and the next video opened stays muted until it is heard again', async () => {
+    const store = await readyVideo();
+    expect(store.muted).toBe(false);
+    store.MUTE();
+    store.OPEN({ network: asCity(tinyNetwork()), size: { width: 1920, height: 1080 }, viewMode: '2d', speed: VIDEO_SPEED, outline: OUTLINE, plan: null });
+    expect(store.muted).toBe(true);
+    store.UNMUTE();
+    expect(store.muted).toBe(false);
   });
 
   test('stays loading when the dev server cannot say its sentences, so it is never recorded without them', async () => {

@@ -117,7 +117,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   MapLibre, its types neither, and at run time only its own modules and the packages beneath the map,
   never the drawing (`house/planning-imports`), so it runs and is tested anywhere.
   A page takes of the studio's Node side (`~/node/`) at run time only the modules it shares with the recorder
-  (`recording.*`, `jobs.utils`, `marks.utils`), and of the parser's door only its browser side
+  (`recording.*`, `soundtrack.*`, `jobs.utils`, `marks.utils`), and of the parser's door only its browser side
   (`served.utils`, never `stored.utils`), which take nothing of Node's, nor any module that does: the
   browser has none of it (`house/browser-imports`).
 - **Every class member has an access modifier** (`public`, `protected`, `private`), and every class,
@@ -245,14 +245,16 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
                           effect, `recorded.composable.ts`, offered through core's (`useRecordedPage`); the
                           city's network a store, `network.store.ts`;
                           its setup page's part, `record/` (`/<city>/`), sets it up beside it, framed, and
-                          records it; what it moves itself is worked out from the page's clock each frame,
-                          never a CSS transition, which no recorder can step;
+                          records it, and plays its sound as it plays there (an effect, `useVideoSound`);
+                          what it moves itself is worked out from the page's clock each frame, never a CSS
+                          transition, which no recorder can step;
                           its components in components/, the rest flat beside them
   node/                   its Node side, run by Node as it is, never in a page: the recorder (recorder/: its
-                          command, the page on a clock only it moves, the soundtrack, and the rules the page
-                          shares, `recording.*`), the recordings the dev server starts (jobs/), the dev
-                          server's routes for them and for the voice (requests/: `recorderPlugin`), the voice
-                          (voice/: Kokoro, and the names marked by their sounds, `marks.*`, the page's too), a
+                          command, the page on a clock only it moves, and what the page shares of it, its
+                          rules, `recording.*`, and its soundtrack, `soundtrack.*`, which the setup page
+                          plays too), the recordings the dev server starts (jobs/), the dev server's routes
+                          for them and for the voice (requests/: `recorderPlugin`), the voice (voice/:
+                          Kokoro, and the names marked by their sounds, `marks.*`, the page's too), a
                           video's thumbnail (thumbnail/) and the check as YouTube streams it (youtube/); a
                           feature's command its `cli.ts`, as tooling's are
   ```

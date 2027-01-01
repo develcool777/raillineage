@@ -32,6 +32,7 @@ import {
 } from '~/features/video/video.utils';
 import { VOICE_ROUTE } from '~/features/video/voice/voice.constants';
 import { narrationOf } from '~/features/video/voice/voice.utils';
+import { SAMPLE_RATE } from '~/node/recorder/soundtrack.constants';
 import { markedOf } from '~/node/voice/marks.utils';
 
 /**
@@ -53,11 +54,11 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const facts = shallowRef<NetworkFacts | null>(null);
   /** The video, beat by beat, once opened. */
   const script = shallowRef<VideoBeat[]>([]);
-  /** How long each sentence the video says takes to say, seconds by its words, once the dev server has said them. */
-  const spoken = shallowRef<Readonly<Record<string, number>>>({});
-  /** The sentences whose lengths were asked for: an answer for any others is dropped. */
+  /** Each sentence the video says, said in the videos' voice, by its words: its samples at the soundtrack's rate, once the dev server has said them all. */
+  const clips = shallowRef<ReadonlyMap<string, Float32Array>>(new Map());
+  /** The sentences asked said: an answer for any others is dropped. */
   const voiceAsked = shallowRef<readonly string[] | null>(null);
-  /** The sentences' lengths have come, or there are none to ask. */
+  /** The sentences have been said, or there are none to ask. */
   const voiceSettled = ref(false);
   /** The city's outline, which coverage is measured within; `null` until it comes, or for none. */
   const boundary = shallowRef<CityBoundary | null>(null);
@@ -79,6 +80,8 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const map = shallowRef<TransitMap | null>(null);
   /** The map is ready, and with it the video, to start. */
   const mapReady = ref(false);
+  /** Its sound left unheard where it is watched (`useVideoSound`), kept from one video to the next; a recording mixes its own. */
+  const muted = ref(false);
   /** How the video plays on the page's clock, which its time is read from (`videoSecondsOf`); `null` until started. */
   const playback = shallowRef<VideoPlayback | null>(null);
 
@@ -101,6 +104,8 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   });
   /** Every sentence the video says, in order, which the dev server is asked to say. */
   const sentences = computed(() => [...words.value.narration, ...words.value.closing]);
+  /** How long each sentence the video says takes to say, seconds by its words: its samples at the soundtrack's rate. */
+  const spoken = computed(() => Object.fromEntries([...clips.value].map(([says, clip]) => [says, clip.length / SAMPLE_RATE])));
   /** When each sentence over the plan is said, and how long the plan must play for them, once their lengths are known. */
   const narration = computed(() => narrationOf(words.value.narration, spoken.value));
   /** When each sentence over its end card is said, and how long the card must show for them. */
@@ -214,7 +219,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     network.value = null;
     facts.value = null;
     script.value = [];
-    spoken.value = {};
+    clips.value = new Map();
     voiceAsked.value = null;
     voiceSettled.value = false;
     boundary.value = null;
@@ -244,21 +249,28 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     );
   };
   /**
-   * Asks the dev server how long each of the plan's sentences takes to say, which says each in the
-   * videos' voice and keeps it for the recording; an answer once another video is open is dropped. With
-   * none to ask, it is settled at once. One it cannot have is thrown, for the recorder to say, and the
-   * video stays loading: a video meant to say its plan is never recorded without it.
+   * Asks the dev server to say each of the plan's sentences, all at once, which says each in the videos'
+   * voice, one after another, and keeps it for the recording: how long each takes is how
+   * long it lasts said (`spoken`), and the page where the video is watched plays it; an answer once another
+   * video is open is dropped. With none to ask, it is settled at once. One it cannot have is thrown, for the
+   * recorder to say, and the video stays loading: a video meant to say its plan is never recorded without it.
    *
    * @param said - The sentences.
-   * @throws {Error} For the dev server failing to say them.
+   * @throws {Error} For the dev server failing to say one.
    */
   const LOAD_VOICE = async (said: readonly string[]) => {
     voiceAsked.value = said;
     voiceSettled.value = said.length === 0;
     if (said.length === 0) return;
-    const answer = await ofetch<{ seconds: Record<string, number> }>(VOICE_ROUTE, { method: 'POST', body: { sentences: said } });
+    const saying = await Promise.all(
+      [...new Set(said)].map(async sentence => {
+        // Its samples' bytes, as the route types them (`application/octet-stream`); a refusal, as JSON.
+        const samples = await ofetch<Blob>(VOICE_ROUTE, { method: 'POST', body: { sentence } });
+        return [sentence, new Float32Array(await samples.arrayBuffer())] as const;
+      }),
+    );
     if (voiceAsked.value !== said) return;
-    spoken.value = answer.seconds;
+    clips.value = markRaw(new Map(saying));
     voiceSettled.value = true;
   };
   /**
@@ -341,13 +353,21 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const TICK = (frameTime: number) => {
     now.value = frameTime;
   };
+  /** Leaves its sound unheard where it is watched. */
+  const MUTE = () => {
+    muted.value = true;
+  };
+  /** Lets its sound be heard where it is watched again. */
+  const UNMUTE = () => {
+    muted.value = false;
+  };
 
   return {
     // State
     network,
     facts,
     script,
-    spoken,
+    clips,
     voiceAsked,
     voiceSettled,
     boundary,
@@ -360,6 +380,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     credits,
     map,
     mapReady,
+    muted,
     playback,
     // Getters
     cut,
@@ -367,6 +388,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     planFacts,
     words,
     sentences,
+    spoken,
     narration,
     closing,
     film,
@@ -409,5 +431,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     SEEK,
     STEP,
     TICK,
+    MUTE,
+    UNMUTE,
   };
 });

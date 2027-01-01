@@ -257,3 +257,11 @@ export const SOUND_VOICES: Record<VideoSound, SoundVoice> = {
 
 /** How long the second of two notes comes after the first, ms: a change coming back, or stations renamed. */
 export const SECOND_NOTE_MS = 180;
+
+/**
+ * How a video's sound is played where it is watched (`SoundPlayer`): mixed a stretch at a time
+ * (`stretchSeconds`), each put on the audio's clock while what is heard is at least `aheadSeconds` before
+ * it, so a slow frame never leaves it silent; and from no sooner than `leadSeconds` after the audio's
+ * time, what can still be put on its clock before it is due, so none of it is ever heard late.
+ */
+export const SOUND_PLAYED = { stretchSeconds: 0.5, aheadSeconds: 1, leadSeconds: 0.05 } as const;

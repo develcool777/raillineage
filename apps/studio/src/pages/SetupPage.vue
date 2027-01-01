@@ -29,6 +29,7 @@
   import StudioHeader from '~/components/StudioHeader.vue';
   import { useNetworkStore } from '~/features/video/network.store';
   import VideoRecordSetup from '~/features/video/record/components/VideoRecordSetup.vue';
+  import { useVideoSound } from '~/features/video/sound/sound.composable';
   import { videoAskedOf, videoSetupAddressOf } from '~/features/video/video.utils';
 
   const props = defineProps<{
@@ -61,4 +62,7 @@
   const openCity = async (next: string) => {
     await router.push(videoSetupAddressOf(next, { ...videoAskedOf(route.query), plan: null }));
   };
+
+  // The page the video is watched on: its sound, heard as it plays.
+  useVideoSound();
 </script>

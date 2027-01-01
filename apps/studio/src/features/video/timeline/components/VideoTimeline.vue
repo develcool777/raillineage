@@ -1,7 +1,7 @@
 <template>
   <!-- The video's time, under its preview: played or stood still, stepped a frame of its recording at a time,
        its scenes along it, each as long as it plays, and where it stands, set anywhere along it. Nothing
-       until it starts. -->
+       until it starts. Its sound heard, or muted. -->
   <section class="flex flex-col gap-2" aria-label="Timeline">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
       <div class="flex items-center">
@@ -15,6 +15,17 @@
         {{ timecodeOf(store.seconds) }} <span class="text-muted">/ {{ timecodeOf(store.length) }}</span>
       </p>
       <p class="text-muted text-xs tabular-nums">Frame {{ frameAt(store.seconds, props.fps) }} / {{ frameAt(store.length, props.fps) }}</p>
+      <UButton
+        v-if="store.muted"
+        key="muted"
+        icon="i-lucide-volume-x"
+        aria-label="Unmute"
+        color="neutral"
+        variant="ghost"
+        size="sm"
+        class="ms-auto"
+        @click="store.UNMUTE()" />
+      <UButton v-else key="heard" icon="i-lucide-volume-2" aria-label="Mute" color="neutral" variant="ghost" size="sm" class="ms-auto" @click="store.MUTE()" />
     </div>
     <!-- Along the bar, each where it plays, as long as it lasts; one picked stands the video at its start. A short
          one's name, cut to its width, is whole in its tip. -->

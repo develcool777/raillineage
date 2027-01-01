@@ -82,21 +82,43 @@ describe('RequestsUtils', () => {
   });
 
   describe('voiceAnswerOf', () => {
-    test('answers how long each sentence takes to say, and refuses sentences not so, another method and a voice that cannot say them, saying why', async () => {
+    /**
+     * A voice whose model says each sentence in a tenth of a second at 24 kHz, rising through it, or fails.
+     *
+     * @param fails - Whether the model fails.
+     * @returns The voice.
+     */
+    const voiceApart = (fails = false): Voice => {
+      const samples = Float32Array.from({ length: 2400 }, (_, index) => index / 4800);
+      return new Voice({
+        speaker: () => (fails ? Promise.reject(new Error('no model')) : Promise.resolve({ samples, sampleRate: 24_000 })),
+        folder: folderApart(),
+      });
+    };
+
+    test("answers a sentence said, its samples as the voice keeps them, at the soundtrack's rate", async () => {
+      const voice = voiceApart();
+      const answer = await voiceAnswerOf(voice, requestTo(VOICE_ROUTE, 'POST', { sentence: 'Red runs on.' }), VOICE_ROUTE);
+      expect([answer.status, answer.headers.get('content-type')]).toEqual([200, 'application/octet-stream']);
+      expect(new Float32Array(await answer.arrayBuffer())).toEqual(await voice.clipOf('Red runs on.'));
+    });
+
+    test('refuses a sentence not so, another method, a path under its route and a voice that cannot say it, saying why', async () => {
       /**
-       * The answer of a voice whose model says each sentence in a tenth of a second at 24 kHz, or fails.
+       * The voice's answer to a request.
        *
        * @param request - The request.
-       * @param fails - Whether the model fails.
+       * @param fails - Whether its model fails.
        * @returns What it says.
        */
-      const answered = async (request: Request, fails = false): Promise<{ status: number; body: unknown }> => {
-        const speaker = () => (fails ? Promise.reject(new Error('no model')) : Promise.resolve({ samples: new Float32Array(2400), sampleRate: 24_000 }));
-        return said(await voiceAnswerOf(new Voice({ speaker, folder: folderApart() }), request, VOICE_ROUTE));
-      };
-      const asked = { sentences: ['Red runs on.'] };
-      await expect(answered(requestTo(VOICE_ROUTE, 'POST', asked))).resolves.toEqual({ status: 200, body: { seconds: { 'Red runs on.': 0.1 } } });
-      await expect(answered(requestTo(VOICE_ROUTE, 'POST', { sentences: [''] }))).resolves.toEqual({ status: 400, body: { error: expect.any(String) } });
+      const answered = async (request: Request, fails = false): Promise<{ status: number; body: unknown }> =>
+        said(await voiceAnswerOf(voiceApart(fails), request, VOICE_ROUTE));
+      const asked = { sentence: 'Red runs on.' };
+      await expect(answered(requestTo(VOICE_ROUTE, 'POST', { sentence: '' }))).resolves.toEqual({ status: 400, body: { error: expect.any(String) } });
+      await expect(answered(requestTo(VOICE_ROUTE, 'POST', { sentences: ['Red runs on.'] }))).resolves.toEqual({
+        status: 400,
+        body: { error: expect.any(String) },
+      });
       await expect(answered(requestTo(VOICE_ROUTE))).resolves.toEqual({ status: 405, body: { error: 'POST' } });
       await expect(answered(requestTo(`${VOICE_ROUTE}/other`, 'POST', asked))).resolves.toEqual({ status: 404, body: { error: 'nothing here' } });
       await expect(answered(requestTo(VOICE_ROUTE, 'POST', asked), true)).resolves.toEqual({
