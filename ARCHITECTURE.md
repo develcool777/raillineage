@@ -74,7 +74,8 @@ facts.plan; // the plan built, or null (none where it builds on a line hidden)
 facts.hidden; // the lines hidden
 facts.planOnly; // never built: only plans
 facts.plans(); // every plan, with what it would add
-facts.summary(); // the city summed up, for a list of cities: its name and country, and what today().stats() counts (a network never built: its first plan whole)
+facts.summary(); // the city summed up, for a list of cities: its name and country, the year it opened (opening()'s), and what today().stats() counts (a network never built: its first plan whole)
+facts.opening(); // its first opening, a change in facts: when the network opened, and with what; null for one never built
 facts.sketch(); // each line's track open today (a network never built: its first plan's), and the box round it, for a picture
 facts.extent; // the network's extent: the box round its track as shown, a plan built on it included, by the one rule that frames track; null for none
 facts.coordinateOf(station); // where a station is, by its id
@@ -87,19 +88,19 @@ facts.changes();
 facts.change(index);
 facts.changeOnMap(index); // the same change as the map plays it: a stretch's segments as its front runs them, the way a camera follows, its stations and where it stops, the lines it brings or takes as drawn, whether its track is a plan's, the transfers it links; a station's lines once it opens, or whether another keeps it served as it closes; lines taking their own colour, their track on the map; and the card at each station it is about
 facts.namesAt(station, playhead); // a station's names then (a playhead, or its changes done and clock alone): what a caption's stations and the map's labels are named by
-facts.growth();
+facts.growth(); // the network year by year, and how many stations opened in each decade, each by the day it opened (`StationInfo.opened`)
 facts.scene({ cursor, stepping }); // the network as the map draws it at a moment, the change at the cursor having its say if asked: each line's track and what it is, side by side; the stations, what each is, and whether an interchange; those gone; the transfers linked; each stretch closed for a spell and each line away from a station, where their marks go (the last few kept)
 facts.hasHistory();
 facts.today(); // the questions below, for today
 facts.built(); // the same, for the network as it stands: today, or one never built, its first plan whole
 const then = facts.asOf(time); // a FactsAt; time: a Playhead { cursor, time, progress }, as the map's `time` event gives it
-then.stations(); // the stations on the map, by id, with their lines' colours
+then.stations(); // the stations on the map, by id, with how many lines call at each and their colours
 then.names(station); // a station's names then: every answer gives a station by its id, and this names it
-then.station(id);
+then.station(id); // its lines, when each first called there (from the day the station opened on it, if later; a plan's, with the plan) and stopped; when it opened, the one day of a station's opening, the records' and the decades' too; its former names, its transfers
 then.interchanges(); // the lines to be had at each station, there or a transfer away
-then.line(id);
+then.line(id); // what it is then (open, closed for a spell, not open yet, gone), its stops by branch with the other lines to be had at each, its km, its changes
 then.directions(id);
-then.records(5);
+then.records(5); // the stations open longest, by the day each opened; those most lines call at; the longest lines
 then.stats(); // how many stations, km and lines: a change partway counted as far as it is drawn, what the map's `time` says too
 then.routes(from, to);
 then.reach(from);

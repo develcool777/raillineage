@@ -1,12 +1,14 @@
 import type { Network, SegmentLine } from '@raillineage/parser/network.types';
-import { lineId, stationId } from '@raillineage/parser/testing/ids';
+import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { fromEntriesOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
+import { engineOf } from '../../../src/engine/engine.utils';
 import { NetworkIndex } from '../../../src/engine/index.service';
-import { callDatesAt, stationStatusAt } from '../../../src/engine/stationStatus.utils';
+import { callDatesAt, stationOpenings, stationStatusAt } from '../../../src/engine/stationStatus.utils';
 import { Timeline } from '../../../src/engine/timeline.service';
 import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
+import { factsOf } from '../../support/facts.utils';
 
 /**
  * The tiny network with green also on a branch from D to a station E of its own, from 1970.
@@ -86,5 +88,29 @@ describe('stationStatus.utils', () => {
     });
     expect(callDatesAt(index, timeline, stationId('d')).get(lineId('red'))).toEqual({ opened: toTimestamp('1910-01-01'), closed: toTimestamp('1960-01-01') });
     expect(callDatesAt(index, timeline, stationId('a')).get(lineId('red'))?.closed).toBeNull();
+  });
+
+  test('dates each station from the day its first line called there, a closed one too, and none a plan opens', () => {
+    const network = tinyNetwork();
+    // Red alone on B – C, where the plan stands F.
+    network.segments[1]!.lines = { [lineId('red')]: { open: '1910-01-01' } };
+    const { index, timeline } = engineOf(factsOf(network, planId('extension')));
+    const openings = stationOpenings(index, timeline);
+    // D closed on red in 1960, which it had opened with in 1910.
+    expect(fromEntriesOf(openings)).toEqual({
+      a: toTimestamp('1900-01-01'),
+      b: toTimestamp('1900-01-01'),
+      c: toTimestamp('1920-06-01'),
+      d: toTimestamp('1910-01-01'),
+    });
+  });
+
+  test('dates a line at a station opened on it later from that day, and one a plan opens on its track from none', () => {
+    const index = new NetworkIndex(tinyNetwork());
+    // Red's track through C opened in 1910; C, on it, in 1920.
+    expect(callDatesAt(index, new Timeline(index), stationId('c')).get(lineId('red'))?.opened).toBe(toTimestamp('1920-06-01'));
+    const planned = engineOf(factsOf(tinyNetwork(), planId('extension')));
+    // F is the plan's, on red's track between B and C.
+    expect(callDatesAt(planned.index, planned.timeline, stationId('f')).get(lineId('red'))?.opened).toBe(Infinity);
   });
 });

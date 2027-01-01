@@ -1,4 +1,5 @@
 import type { LineId, StationId } from '@raillineage/parser/network.types';
+import { keysOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import type { AwayLine, StationStatus } from '../facts/facts.types';
 import type { NetworkIndex } from './index.service';
@@ -9,13 +10,15 @@ import type { Timeline } from './timeline.service';
 // the map to write it under the station's name and the facts to list each line's dates there.
 
 /**
- * When each line that ever called at a station first did, and when it stopped: the day the station
- * closed on it, or the last of its track there closing, once every piece of it has.
+ * When each line that ever called at a station first did, and when it stopped. It first called when
+ * its track there opened, or, where the station opened on it later (`infill`), then: a plan's, with
+ * the plan. It stopped on the day the station closed on it, or the last of its track there closed,
+ * once every piece of it has.
  *
  * @param index - The network, indexed.
  * @param timeline - Its history.
  * @param station - The station.
- * @returns Each line's dates there, as timestamps: `Infinity` opened for a plan's undated line; `null` closed while it still calls, or will.
+ * @returns Each line's dates there, as timestamps: `Infinity` opened for a plan's, which has no date; `null` closed while it still calls, or will.
  */
 export const callDatesAt = (index: NetworkIndex, timeline: Timeline, station: StationId): Map<LineId, { opened: number; closed: number | null }> => {
   const byLine = new Map<LineId, { opened: number; lastClosed: number; allClosed: boolean }>();
@@ -35,9 +38,29 @@ export const callDatesAt = (index: NetworkIndex, timeline: Timeline, station: St
       // The station closed on it while it ran on, or its track there did.
       const stationClosed = closedOn[line];
       const trackClosed = allClosed ? lastClosed : null;
-      return [line, { opened, closed: stationClosed === undefined ? trackClosed : toTimestamp(stationClosed) }];
+      return [
+        line,
+        { opened: Math.max(opened, timeline.servesFrom(station, line)), closed: stationClosed === undefined ? trackClosed : toTimestamp(stationClosed) },
+      ];
     }),
   );
+};
+
+/**
+ * When each station opened: the day its first line called there (`callDatesAt`). The one date of a
+ * station's opening, whoever asks: its panel, the records, the decades the network grew in.
+ *
+ * @param index - The network, indexed.
+ * @param timeline - Its history.
+ * @returns The day each opened, as a timestamp, by id; a station only a plan opens is not in it.
+ */
+export const stationOpenings = (index: NetworkIndex, timeline: Timeline): Map<StationId, number> => {
+  const openings = new Map<StationId, number>();
+  for (const station of keysOf(index.network.stations)) {
+    const opened = Math.min(...[...callDatesAt(index, timeline, station).values()].map(dates => dates.opened));
+    if (Number.isFinite(opened)) openings.set(station, opened);
+  }
+  return openings;
 };
 
 /**

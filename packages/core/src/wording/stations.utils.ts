@@ -18,7 +18,7 @@ const CLOSES = 'closes';
  * @param until - The day it is back; `Infinity` while nobody has said.
  * @returns "closed until August 2006", or "closed".
  */
-const closedUntil = (what: string, until: number): string => (Number.isFinite(until) ? `${what} until ${monthYearOf(until)}` : what);
+export const closedUntil = (what: string, until: number): string => (Number.isFinite(until) ? `${what} until ${monthYearOf(until)}` : what);
 
 /**
  * Track or a station closed for a spell, as the map says it: on a stretch's pill, under a station's name.

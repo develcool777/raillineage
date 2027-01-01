@@ -110,6 +110,13 @@ export type AwayLine = { line: LineId; until: number };
 export type StationStatus = { kind: 'closed' | 'passing'; until: number } | { kind: 'partly'; away: AwayLine[] } | { kind: 'gone'; since: number };
 
 /**
+ * What a line is at a moment: open, some of its track at least; closed for a spell, all of it, its
+ * trains back on `until` (`Infinity` while nobody has said); not open yet, a plan's line before its plan
+ * plays among them; or gone for good, since the day the last of its track closed. Whoever shows it says it.
+ */
+export type LineStatus = { kind: 'open' } | { kind: 'closed'; until: number } | { kind: 'notYet' } | { kind: 'gone'; since: number };
+
+/**
  * Something's names: in English, and in the network's other languages, by language code, those the
  * same as the English left out. Which leads, and how the others are written beside it, is for whoever
  * shows them. A station is given by its id in every answer; its names at a moment are one answer of
@@ -123,7 +130,7 @@ export type Names = {
 
 /** One line at a station, for a station panel. */
 export type StationLineInfo = NamedLine & {
-  /** When it opened here; `null` for a plan's line, which has no date. */
+  /** When it first called here: its track here opening, or the station on it, if later (`infill`); `null` for a plan's, which has no date. */
   opened: IsoDate | null;
   closed?: IsoDate;
   /** Whether it calls here at the moment asked for: its track here open, the station open on it, and not closed for a spell. */
@@ -133,6 +140,8 @@ export type StationLineInfo = NamedLine & {
 /** A station, for a station panel. */
 export type StationInfo = {
   id: StationId;
+  /** When it opened: the day its first line called there, the earliest of its lines' (`lines`); `null` for a station only a plan's lines reach. */
+  opened: IsoDate | null;
   lines: StationLineInfo[];
   /** The names it had before the date shown, oldest first. */
   formerNames: FormerNameInfo[];
@@ -181,12 +190,16 @@ export type LineInfo = Names & {
 /** A station as a search lists it: on the map on the date shown. */
 export type StationSummary = {
   id: StationId;
-  /** The colours of the lines that call there, in line order. */
+  /** How many lines call there, as drawn. */
+  lines: number;
+  /** The colours of the lines that call there, in line order, each once: lines sharing a colour show it once. */
   colors: LineColor[];
 };
 
 /** A line on the date shown, for a line's panel. */
 export type LineDetails = LineInfo & {
+  /** What it is on the date shown: open, closed for a spell, not open yet, or gone for good. */
+  status: LineStatus;
   /** Its stops on the date shown. */
   stations: number;
   /** Its open track on the date shown, km. */
@@ -196,6 +209,12 @@ export type LineDetails = LineInfo & {
    * first stop is the station it leaves from. Empty when it is not open.
    */
   branches: StationId[][];
+  /**
+   * The other lines to be had at each of its stops, there or a transfer away, by the one rule of an
+   * interchange (`FactsAt.interchanges`): those to change for, as drawn, those at the stop first, in the
+   * network's order, then those a transfer away. A stop on it alone is left out.
+   */
+  interchanges: Partial<Record<StationId, NamedLine[]>>;
   /** The changes that are part of its story, by their position in the timeline (`ChangeInfo.index`). */
   changes: number[];
 };
@@ -342,7 +361,7 @@ export type NetworkGrowth = { years: YearStats[]; decades: DecadeOpenings[]; bus
 
 /** The network's records on the date shown, each list longest or oldest first. */
 export type NetworkRecords = {
-  /** The stations open longest, with the year each first opened. */
+  /** The stations open longest, by the day each opened (`StationInfo.opened`), with its year. */
   oldest: { id: StationId; year: number }[];
   /** The stations most lines call at. */
   busiest: { id: StationId; lines: NamedLine[] }[];

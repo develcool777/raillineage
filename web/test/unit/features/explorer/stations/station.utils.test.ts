@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { findStations, foldName, stationChoices, stationRows, stationsByLetter, stripAround } from '~/features/explorer/stations/station.utils';
 
 /**
- * A station as the map lists it, red.
+ * A station as the map lists it: one line calls there, red.
  *
  * @param name - Its English name.
  * @param otherNames - Its names in other languages.
@@ -14,6 +14,7 @@ const station = (name: string, otherNames: string[] = []) => ({
   id: stationId(foldName(name).replaceAll(' ', '-')),
   name,
   otherNames,
+  lines: 1,
   colors: [{ light: '#ff0000', dark: '#ff0000' }],
 });
 

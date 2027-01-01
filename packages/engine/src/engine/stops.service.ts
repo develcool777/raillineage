@@ -59,6 +59,17 @@ export class StationStops {
   }
 
   /**
+   * The step a station opens on a line already running there at (`infill`), a plan's among them.
+   *
+   * @param station - The station id.
+   * @param line - The line id.
+   * @returns The step; -1 where it was a stop from the line's first day there.
+   */
+  public opensAt(station: StationId, line: LineId): number {
+    return this.stops.get(station)?.get(line)?.opens ?? -1;
+  }
+
+  /**
    * Whether a line ever calls at a station.
    *
    * @param station - The station id.

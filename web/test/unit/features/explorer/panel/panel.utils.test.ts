@@ -40,6 +40,7 @@ const sectionInput = (overrides: Partial<SectionTopInput>): SectionTopInput => (
   lines: [line('red', 1900), line('blue', 1950), line('green', null)],
   hidden: 1,
   changes: [change(0, 1900), change(1, 1950), change(2, null)],
+  opened: Date.UTC(1900, 0, 1),
   currentChange: null,
   time: timeAt({}),
   planCount: 2,
@@ -49,6 +50,7 @@ const sectionInput = (overrides: Partial<SectionTopInput>): SectionTopInput => (
 
 const STATION: StationInfo = {
   id: stationId('centre'),
+  opened: '1900-06-01',
   lines: [
     { id: lineId('blue'), name: 'Blue', otherNames: [], color: { light: '#0000ff', dark: '#0000ff' }, opened: '1950-03-01', calls: true },
     { id: lineId('red'), name: 'Red', otherNames: [], color: { light: '#ff0000', dark: '#ff0000' }, opened: '1900-06-01', calls: true },
@@ -59,7 +61,7 @@ const STATION: StationInfo = {
 
 describe('PanelUtils', () => {
   describe('stationTop', () => {
-    test('says when its first line called there, and its lines’ colours', () => {
+    test('says when it opened, the day its first line called there, and its lines’ colours', () => {
       expect(stationTop(STATION, { name: 'Centre', otherNames: [] }, 'Lines')).toEqual({
         title: { name: 'Centre', otherNames: [] },
         context: 'opened 1900',
@@ -77,6 +79,7 @@ describe('PanelUtils', () => {
     test('is planned when no line has called there yet', () => {
       const planned = {
         ...STATION,
+        opened: null,
         lines: [{ id: lineId('green'), name: 'Green', otherNames: [], color: { light: '#00ff00', dark: '#00ff00' }, opened: null, calls: false }],
       };
       expect(stationTop(planned, { name: 'Centre', otherNames: [] }, 'Plans').context).toBe('planned');
@@ -84,7 +87,15 @@ describe('PanelUtils', () => {
   });
 
   describe('lineTop', () => {
-    const details: LineDetails = { ...line('red', 1900), stations: 12, km: 9.6, branches: [[stationId('a')]], changes: [] };
+    const details: LineDetails = {
+      ...line('red', 1900),
+      status: { kind: 'open' },
+      stations: 12,
+      km: 9.6,
+      branches: [[stationId('a')]],
+      interchanges: {},
+      changes: [],
+    };
 
     test('gives its size while it is open', () => {
       expect(lineTop(details, 'Lines')).toEqual({
@@ -96,8 +107,9 @@ describe('PanelUtils', () => {
     });
 
     test('leaves the size out when it is not open, and a plan’s line is planned', () => {
-      expect(lineTop({ ...details, branches: [] }, 'Lines').context).toBe('opened 1900');
-      expect(lineTop({ ...details, opened: null, branches: [] }, 'Lines').context).toBe('planned');
+      expect(lineTop({ ...details, status: { kind: 'gone', since: Date.UTC(1975, 9, 4) }, branches: [] }, 'Lines').context).toBe('opened 1900');
+      expect(lineTop({ ...details, status: { kind: 'closed', until: Infinity }, branches: [] }, 'Lines').context).toBe('opened 1900');
+      expect(lineTop({ ...details, opened: null, status: { kind: 'notYet' }, branches: [] }, 'Lines').context).toBe('planned');
     });
 
     test('titles it with its names in other languages too, the context its own', () => {
@@ -113,7 +125,7 @@ describe('PanelUtils', () => {
       expect(sectionTop(sectionInput({ hidden: 0 }))).toEqual({ title: { name: 'Lines', otherNames: [] }, context: '3 lines' });
     });
 
-    test('counts the changes since the first dated one', () => {
+    test('counts the changes since the network opened', () => {
       expect(sectionTop(sectionInput({ section: 'changes', label: 'Changes' }))).toEqual({
         title: { name: 'Changes', otherNames: [] },
         context: '3 changes since 1900',
@@ -129,8 +141,8 @@ describe('PanelUtils', () => {
       expect(sectionTop(sectionInput({ section: 'changes', label: 'Changes', playing: true, hasPlan: true })).title.name).toBe('Playing the plan');
     });
 
-    test('counts the changes alone when none is dated, and while playing between changes', () => {
-      expect(sectionTop(sectionInput({ section: 'changes', label: 'Changes', changes: [change(0, null)] })).context).toBe('1 change');
+    test('counts the changes alone for a network never built, and while playing between changes', () => {
+      expect(sectionTop(sectionInput({ section: 'changes', label: 'Changes', changes: [change(0, null)], opened: null })).context).toBe('1 change');
       expect(sectionTop(sectionInput({ section: 'changes', label: 'Changes', playing: true, currentChange: null }))).toEqual({
         title: { name: 'Playing history', otherNames: [] },
         context: '3 changes since 1900',

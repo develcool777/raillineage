@@ -1,4 +1,4 @@
-import type { LineDirection, NamedLine } from '@raillineage/engine/facts.types';
+import type { LineDirection } from '@raillineage/engine/facts.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { defineStore } from 'pinia';
 import { computed } from 'vue';
@@ -57,8 +57,6 @@ export const usePanelStore = defineStore(STORE_IDS.EXPLORER_PANEL, () => {
   const linesOpened = computed(() => now.value?.linesOpened() ?? null);
   /** The stations on the map at the moment shown, for the sections and the search, playing too. */
   const stations = computed(() => namedSummaries(names.value, settled.value?.stations() ?? []));
-  /** The lines to be had at each station on the map, there or a transfer away, to mark a line's interchanges. */
-  const interchanges = computed(() => settled.value?.interchanges() ?? new Map<StationId, NamedLine[]>());
   /**
    * A station named on the date shown.
    *
@@ -100,6 +98,7 @@ export const usePanelStore = defineStore(STORE_IDS.EXPLORER_PANEL, () => {
       lines: network.lines,
       hidden: network.hidden.length,
       changes: network.changes,
+      opened: network.opening?.time ?? null,
       currentChange: currentChange.value,
       time: timeStore.time,
       planCount: network.plans.length,
@@ -129,7 +128,6 @@ export const usePanelStore = defineStore(STORE_IDS.EXPLORER_PANEL, () => {
     stationDirections,
     linesOpened,
     stations,
-    interchanges,
     routeStops,
     reachStop,
     currentChange,

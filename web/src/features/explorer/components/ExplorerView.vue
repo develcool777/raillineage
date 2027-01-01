@@ -61,7 +61,6 @@
               :line="lineDetails"
               :names
               :changes="lineChanges"
-              :interchanges
               @station="store.PICK_STATION"
               @pickChange="timeStore.PICK({ kind: 'change', index: $event })" />
             <StationsSection v-else-if="section === 'stations'" :stations @open="store.PICK_STATION" />
@@ -303,7 +302,6 @@
     lineChanges,
     station,
     stations,
-    interchanges,
     stationDirections,
     linesOpened,
     routeStops,

@@ -18,19 +18,19 @@ export type MomentSource = {
   statsAt: (cursor: number) => NetworkStats;
   /** The trains the network runs at a cursor. */
   trains: (cursor: number) => TrainService;
-  /** The year each station was first on the map, worked out the first time it is asked for. */
-  firstYears: () => ReadonlyMap<StationId, number>;
+  /** The day each station opened (`stationOpenings`), worked out the first time it is asked for. */
+  openings: () => ReadonlyMap<StationId, number>;
   /** The network as the map draws it at a moment, kept for the moments last asked for (`NetworkFacts.scene`). */
   scene: (moment: SceneMoment) => Scene;
 };
 
-/** What the records are worked out from: the network, and its history. */
-export type RecordsSource = Pick<MomentSource, 'index' | 'timeline'> & { firstYears: ReadonlyMap<StationId, number> };
+/** What the records are worked out from: the network, its history, and the day each station opened. */
+export type RecordsSource = Pick<MomentSource, 'index' | 'timeline'> & { openings: ReadonlyMap<StationId, number> };
 
 /** A line's dates at a station, for the line the map draws it as at the moment. */
 export type DatedLine = {
   drawn: LineId;
-  /** When it opened here; `null` for a plan's line, which has no date. */
+  /** When it first called here (`callDatesAt`); `null` for a plan's, which has no date. */
   opened: IsoDate | null;
   /** When it closed here, if it has. */
   closed: IsoDate | undefined;
