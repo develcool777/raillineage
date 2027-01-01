@@ -27,6 +27,7 @@ import {
   routeTrack,
 } from '../../../src/overlay/overlay.utils';
 import { networkNow, playbackOf } from '../../support/playback.utils';
+import { PLAIN_TEXT } from '../../support/text.constants';
 /** How far one gets from A in 1955, when red runs A–B–C–D, the network it is found on, and its stations' names then. */
 const reachFromA = () => {
   const playback = playbackOf(tinyNetwork());
@@ -169,7 +170,7 @@ describe('OverlayUtils', () => {
   describe('reachStops', () => {
     test('names the start apart and every other station with its time, and nothing without a reach', () => {
       const { playback, reach, names } = reachFromA();
-      const stops = reachStops(playback.index, names, reach);
+      const stops = reachStops(playback.index, names, reach, PLAIN_TEXT.reached);
       expect(stops[0]?.properties).toEqual({ color: reach.bands[0]!.color, label: 'A', others: '', minutes: 0, origin: true });
       expect(stops.slice(1).map(stop => stop.properties.label)).toEqual(
         reach.stations.map(station => `${names(station.id).name} · ${Math.round(station.minutes)} min`),
@@ -177,7 +178,7 @@ describe('OverlayUtils', () => {
       // D is named in another language too: under its label.
       expect(stops.find(stop => stop.properties.label.startsWith('D '))?.properties.others).toBe('Д');
       expect(stops.every(stop => !stop.properties.origin || stop === stops[0])).toBe(true);
-      expect(reachStops(playback.index, names, null)).toEqual([]);
+      expect(reachStops(playback.index, names, null, PLAIN_TEXT.reached)).toEqual([]);
     });
   });
 

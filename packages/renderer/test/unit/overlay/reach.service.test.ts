@@ -12,6 +12,7 @@ import { ReachLayer } from '../../../src/overlay/reach.service';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { labelSections, mapColor, sectionLooks } from '../../support/label.utils';
 import { networkNow, playbackOf } from '../../support/playback.utils';
+import { PLAIN_TEXT } from '../../support/text.constants';
 
 /** How far one gets from A in 1955, when red runs A–B–C–D, the network it is found on, and its stations' names then. */
 const reachFromA = () => {
@@ -58,7 +59,7 @@ describe('ReachLayer', () => {
     layer.install(['Font']);
     const { playback, reach, names } = reachFromA();
     const track = reachTrack(playback.index, reach);
-    layer.update(track, reachStops(playback.index, names, reach));
+    layer.update(track, reachStops(playback.index, names, reach, PLAIN_TEXT.reached));
     // The stand-in map checked what it was sent.
     expect(fake.sends.get(SOURCES.reachTrack)).toBe(1);
   });

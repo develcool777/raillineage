@@ -28,10 +28,10 @@
 </template>
 
 <script setup lang="ts">
+  import type { NamedChange } from '@raillineage/core/changes.types';
   import type { LineDetails, NamedLine } from '@raillineage/engine/facts.types';
   import type { StationId } from '@raillineage/parser/network.types';
   import { computed, ref } from 'vue';
-  import type { NamedChange } from '~/utils/changes.types';
   import { lineColor } from '~/utils/format.utils';
   import type { StationNamer } from '~/utils/stationNames.types';
   import { namedStation } from '~/utils/stationNames.utils';

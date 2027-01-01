@@ -238,6 +238,7 @@ export class Playback {
       showTrains: () => props().trains,
       minimap,
       baseColor: line => facts.colorOf(line)[props().theme],
+      text: () => props().text,
     });
     return { facts, player, frames };
   }

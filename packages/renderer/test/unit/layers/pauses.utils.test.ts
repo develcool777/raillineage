@@ -7,6 +7,7 @@ import { INTERCHANGE_PAUSE_OFFSET, PAUSE_IMAGES } from '../../../src/layers/ids.
 import type { MapImage } from '../../../src/layers/image.types';
 import { interchangePauseFeatures, pauseBadgeImage, pauseBarsImage, pillFeatures } from '../../../src/layers/pauses.utils';
 import { playbackOf } from '../../support/playback.utils';
+import { PLAIN_TEXT } from '../../support/text.constants';
 
 /** About 1 km of longitude on the tiny network's line. */
 const ONE_KM = 0.0144;
@@ -42,18 +43,18 @@ describe('PausesUtils', () => {
       until,
     });
     const pillsOf = (lineSegments: LineSegment[], pausing = new Set<LineSegment>()) =>
-      pillFeatures([stretchOf(lineSegments)], new Map([[lineId('red'), red]]), pausing);
+      pillFeatures([stretchOf(lineSegments)], new Map([[lineId('red'), red]]), pausing, PLAIN_TEXT.closed);
 
     test("says once for a stretch that it is closed, and until when, in its line's colour with ink that reads on it", () => {
       const track = redTrack();
       expect(pillsOf([track.get(2)!, track.get(0)!, track.get(1)!]).map(feature => feature.properties)).toEqual([
-        { color: '#e2231a', ink: '#ffffff', label: 'closed until March 1945', line: 'red', stepping: false },
+        { color: '#e2231a', ink: '#ffffff', label: 'closed until 1945-03-01', line: 'red', stepping: false },
       ]);
     });
 
-    test('says it is closed alone, while nobody has said when it is back', () => {
-      const pills = pillFeatures([stretchOf([redTrack().get(0)!], Infinity)], new Map([[lineId('red'), red]]), new Set());
-      expect(pills.map(({ properties }) => properties.label)).toEqual(['closed']);
+    test('gives its text no day for its return, while nobody has said when it is back', () => {
+      const pills = pillFeatures([stretchOf([redTrack().get(0)!], Infinity)], new Map([[lineId('red'), red]]), new Set(), PLAIN_TEXT.closed);
+      expect(pills.map(({ properties }) => properties.label)).toEqual(['closed until undated']);
     });
 
     test('writes its pill between two stations at its middle, so it covers none: on the segment its middle falls on', () => {

@@ -27,7 +27,10 @@ packages/renderer/
   test/support/             fakeMap, playback.utils.ts (a player wired as the map wires it, and what the map draws)
   test/bench/               a frame of the largest city kept, timed (`pnpm test-bench`)
 packages/core/
-  test/unit/                mirrors src/, as engine's: wording/names.utils.test.ts, which name leads
+  test/unit/                mirrors src/, as engine's: wording/changes.utils.test.ts says each kind of change of
+                            the tiny network's facts
+  test/support/             factories/change.utils.ts, a change said (`changeAt`), web's tests' too
+                            (`@raillineage/core/testing/change`)
 packages/tooling/
   test/unit/lint/           mirrors src/lint/: each house rule's own cases (RuleTester)
   test/unit/data/<feature>/ mirrors src/data/<feature>/: boundary/, preview/ (a command each), and

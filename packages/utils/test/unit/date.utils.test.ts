@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { DAY_MS, YEAR_MS, dayMonthOf, decadeOf, endOfYear, monthYearOf, toIsoDate, toTimestamp, todayTimestamp, yearOf } from '../../src/date.utils';
+import { DAY_MS, YEAR_MS, decadeOf, endOfYear, toIsoDate, toTimestamp, todayTimestamp, yearOf } from '../../src/date.utils';
 
 describe('DateUtils', () => {
   describe('toTimestamp', () => {
@@ -35,26 +35,6 @@ describe('DateUtils', () => {
     test("gives a timestamp's year in UTC, whatever the hour", () => {
       expect(yearOf(Date.UTC(1999, 11, 31, 23, 59))).toBe(1999);
       expect(yearOf(Date.UTC(2000, 0, 1))).toBe(2000);
-    });
-  });
-
-  describe('dayMonthOf', () => {
-    test('writes the day and the month of a day, in UTC', () => {
-      expect([toTimestamp('2006-08-20'), toTimestamp('1896-01-01'), Date.UTC(1999, 11, 31, 23, 59)].map(dayMonthOf)).toEqual([
-        '20 August',
-        '1 January',
-        '31 December',
-      ]);
-    });
-  });
-
-  describe('monthYearOf', () => {
-    test('writes the month and the year of a day, in UTC', () => {
-      expect([toTimestamp('2006-08-20'), toTimestamp('1896-01-01'), Date.UTC(1999, 11, 31, 23, 59)].map(monthYearOf)).toEqual([
-        'August 2006',
-        'January 1896',
-        'December 1999',
-      ]);
     });
   });
 

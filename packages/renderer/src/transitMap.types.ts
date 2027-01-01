@@ -9,6 +9,8 @@ import type {
   Playhead,
   ReachInfo,
   RouteInfo,
+  StationChange,
+  StationStatus,
   Theme,
 } from '@raillineage/engine/facts.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
@@ -35,6 +37,14 @@ export type MapView = { center: LngLat; zoom: number };
 export type MapText = {
   /** A station's names as its label shows them, a card's, a route's stop's or a reach's: the one leading as `name`, the others after it, in order. */
   names: (names: Names) => Names;
+  /** What a station is, where it is not simply served, under its names: its lines by their own short names, as `lineName` gives them. */
+  status: (status: StationStatus, lineName: (line: LineId) => string) => string;
+  /** Track closed for a spell, on its pill: until the day it is back (`Infinity` while nobody has said). */
+  closed: (until: number) => string;
+  /** What a change does to a station of its own, on its card. */
+  change: (change: StationChange) => string;
+  /** A station a reach gets to: by its name leading, and how long it takes there. */
+  reached: (name: string, minutes: number) => string;
 };
 
 /**
@@ -48,7 +58,7 @@ export type MapProps = {
    * (the network with a plan, or without) is drawn on the same map, where `arrival` says, the camera left where it is.
    */
   facts: NetworkFacts;
-  /** The words it draws, the app's (`MapText`): a new one names every label again. */
+  /** The words it draws, the app's (`MapText`): a new one says every label, status, pill and card again. */
   text: MapText;
   /**
    * Where the map stands on a network as it is given it, read then and at no other time, so the two are

@@ -1,4 +1,4 @@
-import type { NamedChange } from '~/utils/changes.types';
+import type { NamedChange } from '@raillineage/core/changes.types';
 
 /** How a change's row is drawn: done, the current one, or still ahead (none), as Nuxt UI's timeline marks its items. */
 export type ChangeState = 'completed' | 'active' | undefined;

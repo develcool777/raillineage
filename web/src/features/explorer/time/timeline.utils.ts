@@ -1,9 +1,10 @@
+import type { NamedChange } from '@raillineage/core/changes.types';
+import { changeHeadingOf } from '@raillineage/core/changes.utils';
 import { yearOf } from '@raillineage/utils/date.utils';
 import { clamp } from '@raillineage/utils/number.utils';
 import { PLAN_SHARE, MAX_TICK_LEVEL, TIMELINE_LABEL_YEARS } from '~/features/explorer/time/time.constants';
 import type { TimelineLabel, TimelineScale, TimelineTarget, TimelineTick } from '~/features/explorer/time/timeline.types';
-import type { NamedChange } from '~/utils/changes.types';
-import { changeHeadingOf, changeMarkOf } from '~/utils/changes.utils';
+import { changeMarkOf } from '~/utils/changes.utils';
 import { lineColor } from '~/utils/format.utils';
 
 /**

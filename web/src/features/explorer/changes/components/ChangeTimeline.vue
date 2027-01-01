@@ -13,8 +13,8 @@
 </template>
 
 <script setup lang="ts">
+  import type { NamedChange } from '@raillineage/core/changes.types';
   import { changeState } from '~/features/explorer/changes/changes.utils';
-  import type { NamedChange } from '~/utils/changes.types';
 
   defineProps<{
     /** The run of changes, in order. */

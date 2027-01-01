@@ -39,22 +39,26 @@ export type ChangeSubject =
   | { kind: 'words'; text: string };
 
 /**
- * A change, as its caption says it: what happened (`kicker`), to what (`subject`), and how long it
- * lasted or anything else worth a word (`detail`); its line, by name and in its colour. Its dates are
- * said where it is shown, from `time` and `until`; its stations named there, from their ids.
+ * A change in facts: what it does (`kind`), to what (`subject`), when, and what else is so of it; its
+ * line, by name and in its colour. Whoever shows it says it (`core`'s `namedChangeOf`): its words, its
+ * dates and how long it lasted, from `time`, `until` and `since`; its stations' names, from their ids.
  */
 export type StepInfo = {
   kind: StepKind;
   /** Its date; `null` for a planned step, which has none. */
   time: number | null;
-  /** What happened, in a word or two: "Opens", "Extended", "Temporarily closed · whole line", "Back in service", "Renamed". */
-  kicker: string;
   /** What it happened to. */
   subject: ChangeSubject;
-  /** How long, or what else it says: "9 weeks", "after 5 years", "return not announced", "now B, C and D"; `null` for nothing more. */
-  detail: string | null;
-  /** The day trains return, for a closure for a spell whose return is dated: its dates are a span; else `null`. */
+  /** An opening's: whether its line already ran before it, so it extends it rather than opening; `false` for any other change. */
+  extension: boolean;
+  /** A closure for a spell of a line's track: whether it leaves the line nothing open; `false` for any other change. */
+  wholeLine: boolean;
+  /** A closure for a spell's: the day trains return, its dates a span; `null` for one whose return is not dated, and for any other change. */
   until: number | null;
+  /** A return's after a spell: the day it closed, how long it was closed counted from there; `null` for any other change. */
+  since: number | null;
+  /** A station's change's: the other lines it is on, as drawn then, after its first (`line`); none for a line's change. */
+  alsoOn: Names[];
   color: LineColor;
   /** The line it is about, its colour's: a station's first, as drawn then. */
   line: LineId;
@@ -66,11 +70,36 @@ export type StepInfo = {
   stations: StationId[];
 };
 
-/** One change in the timeline, for a list of changes: its caption and where it plays. */
+/** One change in the timeline, for a list of changes: its facts and where it plays. */
 export type ChangeInfo = StepInfo & {
   /** Its position in the timeline: what `showChange` and `playFrom` take. */
   index: number;
 };
+
+/**
+ * A change a station has of its own, as the map's card at the station shows it: it closes on lines
+ * running through it, for good, or for a spell (back by `until`, `null` while nobody has said;
+ * `brief` when back at the very next change); it comes back, closed since a day (on `time`, `null`
+ * for a plan's return, undated); or it is renamed, the name it had read where `formerAt` says, its
+ * change's own cursor and date, before the rename plays. A station opening has none, its name new on
+ * the map; nor have a stretch's stations: theirs is a line's change. Whoever shows it says it.
+ */
+export type StationChange =
+  | { kind: 'stationClose'; station: StationId }
+  | { kind: 'stationSuspend'; station: StationId; time: number; until: number | null; brief: boolean }
+  | { kind: 'stationResume'; station: StationId; time: number | null; since: number }
+  | { kind: 'rename'; station: StationId; formerAt: { cursor: number; time: number } };
+
+/** A line away from a station for a spell, as drawn at the moment, and the day it calls there again (`Infinity` while nobody has said). */
+export type AwayLine = { line: LineId; until: number };
+
+/**
+ * What a station on the map is at a moment, where it is not simply served: closed for a spell, its
+ * lines' trains away from its track or running through without calling (`passing`); some of its lines
+ * away while the rest call (`partly`); or every line gone from it for good, since a day. Whoever shows
+ * it says it.
+ */
+export type StationStatus = { kind: 'closed' | 'passing'; until: number } | { kind: 'partly'; away: AwayLine[] } | { kind: 'gone'; since: number };
 
 /**
  * Something's names: in English, and in the network's other languages, by language code, those the

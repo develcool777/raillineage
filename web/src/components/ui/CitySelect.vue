@@ -29,8 +29,8 @@
 </template>
 
 <script setup lang="ts">
+  import { counted } from '@raillineage/core/counts.utils';
   import { cityMenu, citySummaryOf } from '~/utils/city.utils';
-  import { counted } from '~/utils/format.utils';
 
   defineProps<{
     /** The city shown, by its id. */

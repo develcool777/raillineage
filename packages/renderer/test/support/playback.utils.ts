@@ -11,6 +11,7 @@ import { playerOf } from '../../src/playback/player.utils';
 import type { StepDrawing } from '../../src/steps/animation.types';
 import { emptyDrawing } from '../../src/steps/animation.utils';
 import type { Playback, PlaybackOptions, PlayedHistory } from './playback.types';
+import { PLAIN_TEXT } from './text.constants';
 
 /**
  * A network's facts, its index and timeline, and a player at today, 1 January 2026, wired as `TransitMap` wires them.
@@ -57,7 +58,7 @@ export const renderStateOf = (playback: Playback): RenderState => ({
  * @param playback - The pieces from `playbackOf`.
  * @returns The snapshot.
  */
-export const snapshotOf = (playback: Playback): NetworkSnapshot => buildNetworkSnapshot(renderStateOf(playback));
+export const snapshotOf = (playback: Playback): NetworkSnapshot => buildNetworkSnapshot(renderStateOf(playback), PLAIN_TEXT);
 
 /**
  * The trains on the map at the player's position, at a moment, as a frame draws them.
@@ -82,7 +83,10 @@ const drawnStep = (playback: Playback): StepDrawing | null => {
   if (!player.active) return null;
   const state = renderStateOf(playback);
   const drawing = emptyDrawing();
-  player.active.animation.draw({ state, snapshot: buildNetworkSnapshot(state), progress: player.progress, holdProgress: player.holdProgress }, drawing);
+  player.active.animation.draw(
+    { state, snapshot: buildNetworkSnapshot(state, PLAIN_TEXT), progress: player.progress, holdProgress: player.holdProgress },
+    drawing,
+  );
   return drawing;
 };
 

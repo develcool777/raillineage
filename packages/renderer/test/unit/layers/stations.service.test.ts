@@ -50,6 +50,7 @@ const frameOf = (overrides: Partial<StationFrame>): StationFrame => ({
   statuses: new Map(),
   gone: [],
   changed: new Map(),
+  cards: new Map(),
   newLabelOpacity: 1,
   instant: false,
   stepPlaying: false,
@@ -255,9 +256,13 @@ describe('StationLayer', () => {
       stations,
       highlighted: new Set([stationId('a')]),
       changed: new Map([
-        [stationId('a'), { station: stationId('a'), kind: 'rename' as const, said: 'renamed', formerAt: { cursor: 0, time: 0 } }],
+        [stationId('a'), { kind: 'rename' as const, station: stationId('a'), formerAt: { cursor: 0, time: 0 } }],
         // Closing on one line, another still calling: its dot stays, its card says it closes.
-        [stationId('ccc'), { station: stationId('ccc'), kind: 'stationClose' as const, said: 'closes', formerAt: null }],
+        [stationId('ccc'), { kind: 'stationClose' as const, station: stationId('ccc') }],
+      ]),
+      cards: new Map([
+        [stationId('a'), 'renamed'],
+        [stationId('ccc'), 'closes'],
       ]),
       fading: new Map([[stationId('bb'), 0]]),
       stepPlaying: true,

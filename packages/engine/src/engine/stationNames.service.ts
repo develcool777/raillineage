@@ -6,8 +6,8 @@ import type { NetworkIndex } from './index.service';
 
 /**
  * What each station is called at a cursor on a date: by the date, but a rename of that date waits for
- * its own step, as a day's renames come one at a time. The map's labels, the captions and the facts
- * all name a station by it.
+ * its own step, as a day's renames come one at a time. The facts name a station by it (`FactsAt.names`,
+ * `NetworkFacts.namesAt`), and the map's labels and the captions through them.
  */
 export class StationNames {
   /** The network, indexed. */

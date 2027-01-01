@@ -381,7 +381,7 @@ export class StationLayer extends MapLayer {
       const opacity = clamp(age * 3, 0, 1) * (frame.fading.get(station) ?? 1);
       const out = frame.outOfService.get(station) ?? 0;
       const names = this.namesOf(station);
-      const former = change?.formerAt ? this.namesOf(station, change.formerAt) : null;
+      const former = change?.kind === 'rename' ? this.namesOf(station, change.formerAt) : null;
       features.push({
         feature: pointFeature(this.coordOf(station), {
           id: station,
@@ -390,7 +390,7 @@ export class StationLayer extends MapLayer {
           interchange: lines.size > 1 || frame.linked.has(station) || frame.partlyServed.has(station),
           color: this.colorOf(lines),
           highlighted,
-          change: change?.said ?? '',
+          change: frame.cards.get(station) ?? '',
           changeKind: change?.kind ?? '',
           formerName: former?.name ?? '',
           formerOthers: former ? othersOf(former) : '',

@@ -100,9 +100,15 @@ importers:
       '@raillineage/engine':
         specifier: workspace:*
         version: link:../engine
+      '@raillineage/parser':
+        specifier: workspace:*
+        version: link:../parser
       '@raillineage/renderer':
         specifier: workspace:*
         version: link:../renderer
+      '@raillineage/utils':
+        specifier: workspace:*
+        version: link:../utils
     devDependencies:
       vitest:
         specifier: ^5.1.2

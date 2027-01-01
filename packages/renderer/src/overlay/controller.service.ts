@@ -67,7 +67,7 @@ export class OverlayController {
     const names = (station: StationId) => text().names(then.names(station));
     const { route, reach, coverage } = drawing;
     const routeLine = routeTrack(index, route, theme);
-    const reachStations = reachStops(index, names, reach);
+    const reachStations = reachStops(index, names, reach, text().reached);
     this.overNetwork = routeLine.length > 0 || reachStations.length > 0;
     routeLayer.update(routeLine, routeStops(index, names, route, theme));
     reachLayer.update(reachTrack(index, reach), reachStations);

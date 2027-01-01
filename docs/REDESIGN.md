@@ -376,8 +376,10 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
 8. `network` renamed `engine`. **Done.**
 9. `core` made, starting with the wording: names through the engine's one door, which name leads said by `core`; the
    renderer takes its names' text from the app; the engine's `names.utils` export goes. **Done.**
-10. Captions: the engine describes each change in facts; `core` says it; the site, the renderer (through its text) and
-    the video take their sentences from `core`; `caption.utils` leaves the engine.
+10. Captions: the engine describes each change in facts, and a station's own change and status; `core` says them,
+    with what saying them needs moved there, never copied (counts, dates and months, durations, the reach's minutes);
+    the site, the renderer (through its text: statuses, pills, cards, a reach's times) and the video take their
+    sentences from `core`; `caption.utils` leaves the engine. **Done.**
 11. The scene at a moment is the engine's: segment and station states, statuses, closed stretches, one rule for an
     interchange; the renderer's snapshot only makes features of it (measured on the London benchmark).
 12. What each step does is the engine's: its paths, its stops, what it reaches and keeps served.
@@ -402,7 +404,9 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
 
 ### What both apps share, and the studio
 
-22. `core` takes the Vue: the shared components, one map composable, the helpers, the theme; the site uses it.
+22. `core` takes the Vue: the shared components, one map composable, the helpers, the theme; the site uses it. The
+    wording still elsewhere comes with it: `web`'s (shares, walks, a plan's facts, decades, a route's minutes) and the
+    engine's English (a line's "<name> line", the reach's and the coverage's bands).
 23. `web/` moves to `apps/site/` (CI, the deploy, the tests).
 24. The video moves out: `features/video`, its pages, the recorder module and `packages/video` leave for `apps/studio`
     (Vue + Vite, on `core` and the map), so there is never a second copy of it; the recorder records the studio, and a

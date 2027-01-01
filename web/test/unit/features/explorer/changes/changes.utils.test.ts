@@ -1,8 +1,8 @@
+import type { NamedChange } from '@raillineage/core/changes.types';
+import { changeAt } from '@raillineage/core/testing/change';
 import { describe, expect, test } from 'vitest';
-import { changeAt } from '@test/support/factories/change.utils';
 import { timeAt } from '@test/support/factories/timeState.utils';
 import { changeRows, changeState, currentChangeIndex, findChanges } from '~/features/explorer/changes/changes.utils';
-import type { NamedChange } from '~/utils/changes.types';
 import { changesByDecade } from '~/utils/changes.utils';
 
 const change = (index: number, year: number | null): NamedChange => changeAt(index, year);

@@ -14,7 +14,7 @@ import { rgbOf } from '../../../src/motion/motion.utils';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { LAND_LAYER } from '../../support/fakeMap.constants';
 import { playbackOf } from '../../support/playback.utils';
-import { NAMES_AS_GIVEN } from '../../support/text.constants';
+import { PLAIN_TEXT } from '../../support/text.constants';
 
 /** A basemap with land and buildings, as the default one has. */
 const BASEMAP: LayerSpecification[] = [
@@ -45,7 +45,7 @@ const installed = () => {
     fake.map,
     () => facts,
     () => player.shownAt,
-    () => NAMES_AS_GIVEN,
+    () => PLAIN_TEXT,
   );
   layers.install();
   return { fake, layers };

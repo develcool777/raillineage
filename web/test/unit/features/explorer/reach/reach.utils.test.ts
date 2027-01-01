@@ -1,7 +1,7 @@
 import type { ReachInfo } from '@raillineage/engine/facts.types';
 import { stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
-import { formatMinutes, reachGroups } from '~/features/explorer/reach/reach.utils';
+import { reachGroups } from '~/features/explorer/reach/reach.utils';
 
 /** A reach from A: B and C in the first band, D in the third, the second empty. */
 const reach: ReachInfo = {
@@ -31,17 +31,6 @@ describe('ReachUtils', () => {
         [1, '15–30 min'],
         [2, 'Over 30 min'],
       ]);
-    });
-  });
-
-  describe('formatMinutes', () => {
-    test('says minutes under an hour, rounded', () => {
-      expect(formatMinutes(44.6)).toBe('45 min');
-    });
-
-    test('says hours and the minutes over', () => {
-      expect(formatMinutes(60)).toBe('1 h');
-      expect(formatMinutes(112)).toBe('1 h 52 min');
     });
   });
 });

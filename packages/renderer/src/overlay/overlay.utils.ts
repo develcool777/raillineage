@@ -9,6 +9,7 @@ import { othersOf } from '../layers/label.utils';
 import type { PointFeature, ReachStopProperties, ReachTrackFeature, RouteFeature, RouteStopProperties } from '../layers/snapshot.types';
 import { pointFeature } from '../layers/snapshot.utils';
 import { easeInOut } from '../support/drawing.utils';
+import type { MapText } from '../transitMap.types';
 import {
   COVERAGE_ALPHA,
   COVERAGE_FADE_SECONDS,
@@ -123,9 +124,15 @@ export const reachTrack = (index: NetworkEngine['index'], reach: ReachInfo | nul
  * @param index - The network.
  * @param names - Each station's names at the moment drawn.
  * @param reach - The reach, or `null`.
+ * @param reached - A station named with its time, the app's words (`MapText.reached`).
  * @returns The stations; none without a reach.
  */
-export const reachStops = (index: NetworkEngine['index'], names: StationNamer, reach: ReachInfo | null): PointFeature<ReachStopProperties>[] => {
+export const reachStops = (
+  index: NetworkEngine['index'],
+  names: StationNamer,
+  reach: ReachInfo | null,
+  reached: MapText['reached'],
+): PointFeature<ReachStopProperties>[] => {
   if (!reach) return [];
   const from = names(reach.from);
   return [
@@ -134,7 +141,7 @@ export const reachStops = (index: NetworkEngine['index'], names: StationNamer, r
       const named = names(station.id);
       return pointFeature(index.coordOf(station.id), {
         color: bandColor(reach, station.band),
-        label: `${named.name} · ${Math.round(station.minutes)} min`,
+        label: reached(named.name, station.minutes),
         others: othersOf(named),
         minutes: station.minutes,
         origin: false,

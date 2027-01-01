@@ -1,10 +1,11 @@
+import { namedChangeOf } from '@raillineage/core/changes.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { FactsAt } from '@raillineage/engine/moment.service';
 import type { LineId, Network, StationId } from '@raillineage/parser/network.types';
 import type { CityStory } from '@raillineage/parser/story.types';
 import { fromEntriesOf } from '@raillineage/utils/collection.utils';
 import type { CityOverview, OverviewLine } from '~/features/overview/overview.types';
-import { changesByDecade, namedChangeOf } from '~/utils/changes.utils';
+import { changesByDecade } from '~/utils/changes.utils';
 import { PAGE_NAME_LEAD } from '~/utils/stationNames.constants';
 import { namedStation, stationNamerOf } from '~/utils/stationNames.utils';
 

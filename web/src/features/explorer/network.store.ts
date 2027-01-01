@@ -1,9 +1,9 @@
+import { namedChangeOf } from '@raillineage/core/changes.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { LineId, Network, PlanId } from '@raillineage/parser/network.types';
 import { defineStore } from 'pinia';
 import { computed, markRaw, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';
-import { namedChangeOf } from '~/utils/changes.utils';
 import { PAGE_NAME_LEAD } from '~/utils/stationNames.constants';
 
 /**

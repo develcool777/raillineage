@@ -19,7 +19,7 @@ import { FIT_NETWORK_MS } from '../../src/transitMap.constants';
 import { MapUnavailableError, TransitMap } from '../../src/transitMap.service';
 import type { MapProps, MapPropsUpdate, TransitMapListeners, TransitMapOptions } from '../../src/transitMap.types';
 import { fakeMap } from '../support/factories/fakeMap.utils';
-import { NAMES_AS_GIVEN } from '../support/text.constants';
+import { PLAIN_TEXT } from '../support/text.constants';
 
 /**
  * The tiny network's map on a stand-in, with frames stepped by hand, and every event it delivers.
@@ -62,7 +62,7 @@ const mapOf = ({
   const facts = props.facts ?? NetworkFacts.create(tinyNetwork(), { today: toTimestamp('2026-01-01') });
   const map = new TransitMap({
     container: {} as HTMLElement,
-    props: { ...props, facts, text: props.text ?? NAMES_AS_GIVEN },
+    props: { ...props, facts, text: props.text ?? PLAIN_TEXT },
     on: recordAll,
     ...options,
     ...(minimapContainer && { minimapContainer }),
@@ -173,7 +173,7 @@ describe('TransitMap', () => {
     const failing = (error: Error) => () =>
       new TransitMap({
         container: {} as HTMLElement,
-        props: { facts, text: NAMES_AS_GIVEN },
+        props: { facts, text: PLAIN_TEXT },
         createMap: () => {
           throw error;
         },
@@ -222,7 +222,7 @@ describe('TransitMap', () => {
     ];
     expect(named()).toEqual([expect.objectContaining({ name: 'D', others: 'Д' }), expect.objectContaining({ label: 'D', others: 'Д' })]);
     // A text that names a station by its other names, its English one after them.
-    map.update({ text: { names: ({ name, otherNames }) => ({ name: otherNames.join(' / '), otherNames: [name] }) } });
+    map.update({ text: { ...PLAIN_TEXT, names: ({ name, otherNames }) => ({ name: otherNames.join(' / '), otherNames: [name] }) } });
     frame();
     expect(named()).toEqual([expect.objectContaining({ name: 'Д', others: 'D' }), expect.objectContaining({ label: 'Д', others: 'D' })]);
   });

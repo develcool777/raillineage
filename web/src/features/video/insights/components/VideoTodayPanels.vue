@@ -18,12 +18,12 @@
 </template>
 
 <script setup lang="ts">
+  import { pluralOf } from '@raillineage/core/counts.utils';
   import { computed } from 'vue';
   import { INSIGHTS_COLUMN_VW } from '~/features/video/insights/insights.constants';
   import type { InsightsPanel, PanelMotion, VideoInsights } from '~/features/video/insights/insights.types';
   import { countUp, coverageTitleOf, linesTitleOf } from '~/features/video/insights/insights.utils';
   import { shareNumberOf } from '~/utils/count.utils';
-  import { pluralOf } from '~/utils/format.utils';
 
   const props = defineProps<{
     /** The network's numbers. */

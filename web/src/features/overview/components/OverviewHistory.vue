@@ -35,10 +35,12 @@
 </template>
 
 <script setup lang="ts">
+  import { changeHeadingOf, changeSubjectOf } from '@raillineage/core/changes.utils';
+  import { counted } from '@raillineage/core/counts.utils';
+  import { formatDay } from '@raillineage/core/dates.utils';
   import { mapLinkOf } from '~/features/overview/overview.utils';
   import type { ChangeGroup } from '~/utils/changes.types';
-  import { changeHeadingOf, changeSubjectOf } from '~/utils/changes.utils';
-  import { counted, formatDay, lineColor } from '~/utils/format.utils';
+  import { lineColor } from '~/utils/format.utils';
 
   defineProps<{
     /** The city, by its id: where each change's link opens. */

@@ -10,6 +10,7 @@ import type { RenderState } from '../../../src/layers/style.types';
 import { TRAIN_LENGTH_KM } from '../../../src/layers/trains.constants';
 import { stretchOf, trainsAt, trainStretchOf } from '../../../src/layers/trains.utils';
 import { UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
+import { PLAIN_TEXT } from '../../support/text.constants';
 
 /** One km of straight track, A to B, as far along it at each point. */
 const SEGMENT = {
@@ -57,7 +58,7 @@ describe('TrainUtils', () => {
     const { index, timeline } = engineOf(facts);
     const cursor = timeline.cursorAt(Date.UTC(1935, 0, 1));
     const state: RenderState = { index, timeline, cursor, base: UNTOUCHED_BASE, baseColor: line => facts.colorOf(line).dark };
-    const snapshot = buildNetworkSnapshot(state);
+    const snapshot = buildNetworkSnapshot(state, PLAIN_TEXT);
     const places = engineOf(facts).trainService(cursor).placesAt(3);
 
     test('draws each train on track of its line', () => {
@@ -72,7 +73,7 @@ describe('TrainUtils', () => {
       const stateThen: RenderState = { ...state, cursor: pinkAsRed };
       const placesThen = engineOf(facts).trainService(pinkAsRed).placesAt(3);
       expect(placesThen.map(({ run }) => run.line)).toContain('pink');
-      const trains = trainsAt(placesThen, stateThen, buildNetworkSnapshot(stateThen).sideBySide);
+      const trains = trainsAt(placesThen, stateThen, buildNetworkSnapshot(stateThen, PLAIN_TEXT).sideBySide);
       expect(trains.map(train => train.group)).not.toContain('pink');
     });
 

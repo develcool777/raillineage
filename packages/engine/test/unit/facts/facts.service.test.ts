@@ -75,9 +75,12 @@ describe('NetworkFacts', () => {
       facts
         .changes()
         .filter(change => change.time !== null && new Date(change.time).getUTCFullYear() === year)
-        .map(change => `${change.lineNames.name} · ${change.kicker}`);
-    expect(titlesIn(1975)).toEqual(['Red line · Closed for good']);
-    expect(titlesIn(1990)).toEqual(['Pink line · Lines redrawn', 'Green line · Opens']);
+        .map(change => [change.lineNames.name, change.kind, change.extension]);
+    expect(titlesIn(1975)).toEqual([['Red line', 'close', false]]);
+    expect(titlesIn(1990)).toEqual([
+      ['Pink line', 'identity', false],
+      ['Green line', 'open', false],
+    ]);
     expect(facts.lines().find(line => line.id === 'green')?.opened).toBe(toTimestamp('1990-01-01'));
   });
 
@@ -298,14 +301,14 @@ describe('NetworkFacts', () => {
     expect(changes[0]).toMatchObject({
       kind: 'open',
       time: toTimestamp('1900-01-01'),
-      kicker: 'Opens',
+      extension: false,
       lineNames: { name: 'Red line' },
       color: { light: '#ff0000' },
     });
     expect(changes.slice(-2).map(change => change.time)).toEqual([null, null]);
     // Red runs on from D, where it has stopped calling: the extension is named from C, its last stop.
     expect(changes.at(-2)).toMatchObject({
-      kicker: 'Extended',
+      extension: true,
       lineNames: { name: 'Red line' },
       subject: { kind: 'stretch', from: stationId('c'), to: stationId('e') },
     });

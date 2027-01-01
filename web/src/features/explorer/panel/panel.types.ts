@@ -1,8 +1,8 @@
+import type { NamedChange } from '@raillineage/core/changes.types';
 import type { LineInfo, Names } from '@raillineage/engine/facts.types';
 import type { TimeState } from '@raillineage/renderer/transitMap.types';
 import type { Section } from '~/features/explorer/explorer.types';
 import type { RouteStops } from '~/features/explorer/tools.types';
-import type { NamedChange } from '~/utils/changes.types';
 import type { NamedStation } from '~/utils/stationNames.types';
 
 /** What the panel's top says: the view's title, a line of context, and the way back from a pushed view. */

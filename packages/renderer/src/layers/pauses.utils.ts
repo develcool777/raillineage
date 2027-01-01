@@ -1,11 +1,12 @@
-import { closedSaid } from '@raillineage/engine/caption.utils';
-import type { AwayLine, LineSegment, SpellStretch, TrackSegment } from '@raillineage/engine/engine.types';
+import type { LineSegment, SpellStretch, TrackSegment } from '@raillineage/engine/engine.types';
+import type { AwayLine } from '@raillineage/engine/facts.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { pushTo } from '@raillineage/utils/collection.utils';
 import { inkOn } from '@raillineage/utils/color.utils';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { offsetKm, sliceAlong } from '@raillineage/utils/geometry.utils';
 import { required } from '@raillineage/utils/required.utils';
+import type { MapText } from '../transitMap.types';
 import { INTERCHANGE_PAUSE_OFFSET, PAUSE_IMAGES } from './ids.constants';
 import type { MapImage } from './image.types';
 import { outsideBox, SDF_RADIUS, sdfImage } from './sdf.utils';
@@ -118,12 +119,14 @@ const middleOf = (walk: Walk): { point: LngLat; lengthKm: number } => {
  * @param stretches - The stretches.
  * @param resolved - Each line as drawn.
  * @param pausing - Track whose spell the step playing starts or ends.
+ * @param closed - What a pill says, the app's words (`MapText.closed`).
  * @returns The pills.
  */
 export const pillFeatures = (
   stretches: readonly SpellStretch[],
   resolved: ReadonlyMap<LineId, ResolvedLine>,
   pausing: ReadonlySet<LineSegment>,
+  closed: MapText['closed'],
 ): PointFeature<PauseProperties>[] =>
   stretches.map(({ lineSegments, until }) => {
     const line = required(resolved.get(required(lineSegments[0], 'a stretch of track').line), 'a line as drawn');
@@ -138,7 +141,7 @@ export const pillFeatures = (
       properties: {
         color: line.color,
         ink: inkOn(line.color),
-        label: closedSaid(until),
+        label: closed(until),
         line: line.id,
         stepping: lineSegments.some(lineSegment => pausing.has(lineSegment)),
       },

@@ -9,6 +9,7 @@ import { marksOpacity } from '../../../src/layers/style.utils';
 import { PALETTES } from '../../../src/layers/theme.constants';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { playbackOf, renderStateOf } from '../../support/playback.utils';
+import { PLAIN_TEXT } from '../../support/text.constants';
 
 /**
  * A pill layer installed on a stand-in map, in the dark theme.
@@ -28,7 +29,7 @@ describe('PillLayer', () => {
     const { fake, layer } = installed();
     const playback = playbackOf(tinyNetwork());
     playback.player.seek(playback.facts.playheads.on(toTimestamp('1942-01-01')));
-    const snapshot = buildNetworkSnapshot(renderStateOf(playback));
+    const snapshot = buildNetworkSnapshot(renderStateOf(playback), PLAIN_TEXT);
     layer.update(snapshot);
     expect(fake.data.get(SOURCES.pills)).toBe(snapshot.pills);
     const pills = fake.layers.get(LAYERS.pills);

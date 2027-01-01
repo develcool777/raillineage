@@ -1,3 +1,5 @@
+import { counted } from '@raillineage/core/counts.utils';
+import { formatDay } from '@raillineage/core/dates.utils';
 import type { NetworkSummary } from '@raillineage/engine/facts.types';
 import { yearOf } from '@raillineage/utils/date.utils';
 import { PLAN_STATUSES } from '~/constants/plan.constants';
@@ -5,7 +7,6 @@ import type { ExplorerUrlState } from '~/features/explorer/address/address.types
 import { formatExplorerQuery, parseExplorerQuery } from '~/features/explorer/address/address.utils';
 import { OVERVIEW_SECTIONS, UNFOLDED_LINES } from '~/features/overview/overview.constants';
 import type { CityOverview, MapLink, OverviewContentsEntry, OverviewLine } from '~/features/overview/overview.types';
-import { counted, formatDay } from '~/utils/format.utils';
 
 /**
  * What a city's overview says first, as an article's opening paragraphs: when its network opened and

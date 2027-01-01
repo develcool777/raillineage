@@ -61,10 +61,11 @@
 </template>
 
 <script setup lang="ts">
+  import { formatMinutes } from '@raillineage/core/durations.utils';
   import type { ReachInfo } from '@raillineage/engine/facts.types';
   import type { StationId } from '@raillineage/parser/network.types';
   import { computed, ref, watch } from 'vue';
-  import { formatMinutes, reachGroups } from '~/features/explorer/reach/reach.utils';
+  import { reachGroups } from '~/features/explorer/reach/reach.utils';
   import type { NamedStation, NamedSummary, StationNamer } from '~/utils/stationNames.types';
 
   const props = defineProps<{

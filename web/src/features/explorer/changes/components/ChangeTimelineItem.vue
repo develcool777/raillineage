@@ -24,14 +24,15 @@
 
 <script setup lang="ts">
   import { tv } from '@nuxt/ui/utils/tv';
+  import type { NamedChange } from '@raillineage/core/changes.types';
+  import { changeHeadingOf, changeSubjectOf } from '@raillineage/core/changes.utils';
   import { yearOf } from '@raillineage/utils/date.utils';
   import { computed } from 'vue';
   import theme from '#build/ui/timeline';
   import { useAppConfig } from '#imports';
   import { TIMELINE_GAP, TIMELINE_SIZE } from '~/features/explorer/changes/changes.constants';
   import type { ChangeState } from '~/features/explorer/changes/changes.types';
-  import type { NamedChange } from '~/utils/changes.types';
-  import { changeHeadingOf, changeMarkOf, changeSubjectOf } from '~/utils/changes.utils';
+  import { changeMarkOf } from '~/utils/changes.utils';
   import { lineColor } from '~/utils/format.utils';
 
   defineProps<{

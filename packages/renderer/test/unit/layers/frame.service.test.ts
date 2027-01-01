@@ -16,6 +16,7 @@ import { MotionLayer } from '../../../src/motion/motion.service';
 import { PAUSE_MARKS_FADE } from '../../../src/steps/animation.constants';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { playbackOf } from '../../support/playback.utils';
+import { PLAIN_TEXT } from '../../support/text.constants';
 
 /**
  * The tiny network's frames drawn on a stand-in map, on a date, with a minimap that keeps what it is sent.
@@ -64,6 +65,7 @@ const framesOn = (date: string, plan?: PlanId) => {
       },
     },
     baseColor: line => playback.index.lineOf(line).color,
+    text: () => PLAIN_TEXT,
   });
   return { frames, fake, playback, minimap, trainsOn };
 };
@@ -271,7 +273,7 @@ describe('FrameRenderer', () => {
     for (let tick = 0; tick < 400 && (player.phase !== 'hold' || player.holdProgress < PAUSE_MARKS_FADE); tick++) player.tick(1 / 60);
     frames.draw(32, null);
     expect(shown()).toEqual(['*', 1, ['case', ['get', 'stepping'], 1, 1]]);
-    expect(fake.featuresIn<PointFeature<PauseProperties>>(SOURCES.pills).map(feature => feature.properties.label)).toEqual(['closed until January 1945']);
+    expect(fake.featuresIn<PointFeature<PauseProperties>>(SOURCES.pills).map(feature => feature.properties.label)).toEqual(['closed until 1945-01-01']);
   });
 
   test('builds the map again only as a step asks something new of it: a rename, a station, asks nothing', () => {

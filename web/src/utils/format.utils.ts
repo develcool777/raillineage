@@ -1,33 +1,8 @@
+import { counted } from '@raillineage/core/counts.utils';
 import type { LineColor, NetworkStats } from '@raillineage/engine/facts.types';
 import { inkOn } from '@raillineage/utils/color.utils';
-import { dayMonthOf, decadeOf, yearOf } from '@raillineage/utils/date.utils';
+import { decadeOf, yearOf } from '@raillineage/utils/date.utils';
 import { shareNumberOf } from '~/utils/count.utils';
-
-/**
- * A number as the site writes it: whole, with thousands marked.
- *
- * @param value - The value.
- * @returns "1,284".
- */
-export const formatNumber = (value: number): string => Math.round(value).toLocaleString('en-GB');
-
-/**
- * A noun as a count of it reads.
- *
- * @param count - The count.
- * @param noun - The noun: "station".
- * @returns "station", or "stations".
- */
-export const pluralOf = (count: number, noun: string): string => `${noun}${Math.round(count) === 1 ? '' : 's'}`;
-
-/**
- * A count of something, the noun in the plural but for one.
- *
- * @param count - How many.
- * @param noun - What, in the singular.
- * @returns "1 line", "12 lines", "1,284 stations".
- */
-export const counted = (count: number, noun: string): string => `${formatNumber(count)} ${pluralOf(count, noun)}`;
 
 /**
  * A line's colour as CSS, in whichever theme the page is in: the browser picks by the page's
@@ -79,24 +54,6 @@ export const formatPlanFacts = (stations: number, km: number): string => {
   if (Math.round(km) > 0) facts.push(`${Math.round(km)} km`);
   return facts.length > 0 ? `adds ${facts.join(' · ')}` : '';
 };
-
-/**
- * A day as people write it.
- *
- * @param time - A timestamp.
- * @returns "1 December 1968".
- */
-export const formatDay = (time: number): string => `${dayMonthOf(time)} ${yearOf(time)}`;
-
-/**
- * Two days as people write a span between them: the year once where they share it.
- *
- * @param from - The first day, a timestamp.
- * @param until - The last, a timestamp.
- * @returns "12 June – 20 August 2006", or "7 November 2020 – 14 May 2022".
- */
-export const formatDays = (from: number, until: number): string =>
-  `${yearOf(from) === yearOf(until) ? dayMonthOf(from) : formatDay(from)} – ${formatDay(until)}`;
 
 /**
  * What is on the map, in a line.

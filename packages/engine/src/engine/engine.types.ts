@@ -101,23 +101,6 @@ export type StationRename = { station: StationId };
 /** A station takes a new name: each one renamed is a change of its own, so a city renaming many on one day has as many. */
 export type RenameStep = StepBase & StationRename & { kind: 'rename' };
 
-/**
- * A change a station has of its own, in words, as the map's card at the station says it: it closes on
- * lines running through it, for good or for a spell, or comes back, or it is renamed. A station opening
- * has none, its name new on the map; nor have a stretch's stations: theirs is a line's change, which its caption tells.
- */
-export type StationChange = {
-  station: StationId;
-  kind: (StationResumeStep | StationCloseStep | StationSuspendStep | RenameStep)['kind'];
-  /** What it does, as its card says it: "reopens after 11 years", "closes until 1926", "renamed". */
-  said: string;
-  /**
-   * Where the name it had is read, renamed: its step's own cursor and date, before the rename plays
-   * (`StationNames.ofStation`); `null` for any other change.
-   */
-  formerAt: { cursor: number; time: number } | null;
-};
-
 /** Lines stop being drawn as another line (a branch becoming its own line, one line splitting into several). */
 export type IdentityStep = StepBase & { kind: 'identity'; lines: LineId[]; text: string };
 
@@ -170,13 +153,3 @@ export type SpellStretch = {
   /** The day they are back; `Infinity` while nobody has said. */
   until: number;
 };
-
-/** A line away from a station for a spell, as drawn at the moment, and the day it calls there again (`Infinity` while nobody has said). */
-export type AwayLine = { line: LineId; until: number };
-
-/**
- * What a station on the map is at a moment, where it is not simply served: closed for a spell, its
- * lines' trains away from its track or running through without calling (`passing`); some of its lines
- * away while the rest call (`partly`); or every line gone from it for good, since a day.
- */
-export type StationStatus = { kind: 'closed' | 'passing'; until: number } | { kind: 'partly'; away: AwayLine[] } | { kind: 'gone'; since: number };

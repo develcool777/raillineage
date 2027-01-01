@@ -1,6 +1,6 @@
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { toTimestamp } from '@raillineage/utils/date.utils';
-import type { AwayLine, StationStatus } from './engine.types';
+import type { AwayLine, StationStatus } from '../facts/facts.types';
 import type { NetworkIndex } from './index.service';
 import { inLineSpell, returnOf } from './spells.utils.ts';
 import type { Timeline } from './timeline.service';

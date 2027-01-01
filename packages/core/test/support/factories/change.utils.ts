@@ -1,8 +1,8 @@
 import { lineId } from '@raillineage/parser/testing/ids';
-import type { NamedChange } from '~/utils/changes.types';
+import type { NamedChange } from '../../../src/wording/changes.types';
 
 /**
- * A change in the timeline, named: a red line opening, in June of its year.
+ * A change in the timeline, said: a red line opening, in June of its year.
  *
  * @param index - Its position.
  * @param year - Its year; `null` for a plan's.
@@ -13,17 +13,21 @@ export const changeAt = (index: number, year: number | null, change: Partial<Nam
   index,
   kind: 'open',
   time: year === null ? null : Date.UTC(year, 5, 1),
-  kicker: 'Opens',
   subject: { kind: 'words', text: `Change ${index}` },
-  title: `Change ${index}`,
-  detail: null,
+  extension: false,
+  wholeLine: false,
   until: null,
+  since: null,
+  alsoOn: [],
   color: { light: '#000000', dark: '#000000' },
   line: lineId('red'),
   lineNames: { name: 'Red line', otherNames: [] },
-  lineName: 'Red line',
   badge: null,
   stations: [],
+  kicker: 'Opens',
+  detail: null,
+  lineName: 'Red line',
+  title: `Change ${index}`,
   stationNames: [],
   ...change,
 });

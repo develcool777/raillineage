@@ -1,3 +1,4 @@
+import { formatNumber } from '@raillineage/core/counts.utils';
 import { namesLed } from '@raillineage/core/names.utils';
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
@@ -11,7 +12,7 @@ import type { Narration } from '~/features/video/voice/voice.types';
 import { spokenSpanOf } from '~/features/video/voice/voice.utils';
 import type { Count } from '~/utils/count.types';
 import { countOf, shareNumberOf } from '~/utils/count.utils';
-import { formatNumber, formatShare, formatWalk } from '~/utils/format.utils';
+import { formatShare, formatWalk } from '~/utils/format.utils';
 import { growthSeries } from '~/utils/growth.utils';
 import { easedOut, fadedIn } from '~/utils/motion.utils';
 

@@ -1,4 +1,4 @@
-import type { StationChange } from '@raillineage/engine/engine.types';
+import type { StationChange } from '@raillineage/engine/facts.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { RouteStopKind } from '../overlay/overlay.types';
@@ -19,8 +19,8 @@ export type NetworkSnapshot = {
   goneStations: FeatureCollection<PointFeature<GoneStationProperties>>;
   /**
    * What the stations on the map, those out of service and those gone are, where they are not simply
-   * served, as written under their names (`stationStatusSaid`): "trains pass until May 2022", "Red closed
-   * until August 2006", "closed 1973". One closed with its stretch has none: the stretch's pill says it.
+   * served, as written under their names, in the app's words (`MapText.status`). One closed with its
+   * stretch has none: the stretch's pill says it.
    */
   statuses: Map<StationId, string>;
   /** Track closed for a spell, or closing for one as the step playing takes it: its line's colour, faded, where it stands. */
