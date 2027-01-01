@@ -495,13 +495,17 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   the video store's score, words and playback to its player (`SoundPlayer`), which plays the soundtrack on the
   browser's audio clock, and moves nothing of the store's. Each id from the studio's own `STORE_IDS`, every store's
   (`house/store-ids`).
-- **A video is a function of its time.** Its film is made of its script, beat by beat (`videoFilmOf`,
-  `features/video/film.utils.ts`, on the map's `Film`), and all it shows is the film's at the time it stands at
+- **A video is a function of its time.** It is made of its project's clips, worked out as it opens
+  (`features/video/composition/`: `videoProjectOf`, `videoClipsOf`), each owning all it is: its shots on the map's
+  track, each framed (`FRAMINGS`), the pieces it lays over the map, carried from clip to clip or its own for a
+  while, its sounds, its music's level and its words; nothing branches on a clip's name. Composed
+  (`compositionOf`), its clips are placed end to end on a film of the map's (`videoFilmOf`, on `Film`), each piece
+  run over the clips that show it (`runsOf`), and all it shows is the composition's at the time it stands at
   (`VideoPlayback`: the time it was set at, kept whole, and, playing, the page's clock since, read to the
   microsecond, so the same however that clock got there, `videoSecondsOf`), played, paused, stood at any time, or a
   frame of its recording at a time, frame n at n / fps (`frameAt`), which its timeline sets: the map's props
-  (`Film.propsAt`), the beat, the change captioned, the date card's figures (`core`'s `clockOn`), the panels, and
-  its whole score, each cue at its time (`scoreOf`), which a recorder mixes and the setup page plays, the same mix
+  (`Film.propsAt`), the clip, the change captioned, the date card's figures (`core`'s `clockOn`), each piece as its
+  runs have it (`videoLayersOf`), the panels, and its whole score, each cue at its time (`scoreOf`), which a recorder mixes and the setup page plays, the same mix
   a stretch at a time (`soundtrackOf`, the studio's Node side's, shared with its pages: any stretch of it as the
   whole has it), so what is heard at a time is the recording's there, however the page got to it. The page's clock moves it, a frame at a
   time; nothing the map says does. Its numbers roll to their figures on `core`'s reels, from the figures before, on
@@ -512,19 +516,19 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 
 ## Ownership
 
-| Fact                                                                                  | Owner                                                           | Others                                                                       |
-| ------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| The network, its plans, its history, every answer                                     | `NetworkFacts` (`engine`)                                       | —                                                                            |
-| Which of a name leads; a change, a station and the map said; counts, dates, durations | `core` (`namesLed`, `namedChangeOf`, `mapTextOf`)               | each page: its lead                                                          |
-| The clock, the cursor, playing, the step playing                                      | the app's clock (`core`), on the map's `Schedule`               | the map: the time last given                                                 |
-| The look both apps share: the theme, the components both show                         | `core` (`theme.css`, `THEME`, its `components/`)                | each app: its own pages' looks                                               |
-| The cities listed, each summed up as the app is built; where the site is published    | `core` (`LISTED_CITIES`, made by `citiesPlugin`; `SITE_URL`)    | each app's build: the plugin                                                 |
-| A page recorded and the recorder: the page's handle, the recorder's clock             | `core` (`videoPage.types`, `useRecordedPage`)                   | each app: its handle; the recorder                                           |
-| How the map is set (`MapProps`)                                                       | the explorer's store (`site`)                                   | `TransitMap`: the props last applied                                         |
-| Where the camera is                                                                   | `CameraPlan` (`map`), until a hand or a command; a video's film | the map store: a copy, `view`                                                |
-| What a video shows at a time: its frame, its caption, its panels, its sounds          | its film (`Film`, `map`), made of its script (`videoFilmOf`)    | the studio's store: the seconds                                              |
-| A video's sound: its mix, any stretch of it                                           | the studio's Node side (`soundtrackOf`, `soundtrack.*`)         | the recorder: the whole; the setup page: a stretch at a time (`SoundPlayer`) |
-| What is open: tabs, panels, dialogs, the time card                                    | the explorer's and time's                                       | the address                                                                  |
+| Fact                                                                                  | Owner                                                                                  | Others                                                                       |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| The network, its plans, its history, every answer                                     | `NetworkFacts` (`engine`)                                                              | —                                                                            |
+| Which of a name leads; a change, a station and the map said; counts, dates, durations | `core` (`namesLed`, `namedChangeOf`, `mapTextOf`)                                      | each page: its lead                                                          |
+| The clock, the cursor, playing, the step playing                                      | the app's clock (`core`), on the map's `Schedule`                                      | the map: the time last given                                                 |
+| The look both apps share: the theme, the components both show                         | `core` (`theme.css`, `THEME`, its `components/`)                                       | each app: its own pages' looks                                               |
+| The cities listed, each summed up as the app is built; where the site is published    | `core` (`LISTED_CITIES`, made by `citiesPlugin`; `SITE_URL`)                           | each app's build: the plugin                                                 |
+| A page recorded and the recorder: the page's handle, the recorder's clock             | `core` (`videoPage.types`, `useRecordedPage`)                                          | each app: its handle; the recorder                                           |
+| How the map is set (`MapProps`)                                                       | the explorer's store (`site`)                                                          | `TransitMap`: the props last applied                                         |
+| Where the camera is                                                                   | `CameraPlan` (`map`), until a hand or a command; a video's film                        | the map store: a copy, `view`                                                |
+| What a video shows at a time: its frame, its caption, its panels, its sounds          | its composition (`compositionOf`): its project's clips on a film of the map's (`Film`) | the studio's store: the seconds                                              |
+| A video's sound: its mix, any stretch of it                                           | the studio's Node side (`soundtrackOf`, `soundtrack.*`)                                | the recorder: the whole; the setup page: a stretch at a time (`SoundPlayer`) |
+| What is open: tabs, panels, dialogs, the time card                                    | the explorer's and time's                                                              | the address                                                                  |
 
 ## Adding a feature
 
@@ -537,3 +541,4 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 | A new kind of change in the history         | `engine`: its step in the timeline, its facts (`changeOf`), what it does to the scene as it plays (`sceneChangeOf`) and on the map (`changeOnMapOf`); `core`: how it is said (`namedChangeOf`, and `stationChangeSaid` for a station's own); `map`: its row in `CHANGE_PLAYS` and a case in `StepAnimation` (what it frames, when it has its say over the network under it, what it draws) | a branch in the play position, the frame or the snapshot |
 | Something a button opens or sets            | state and an action in the store; the button calls the action                                                                                                                                                                                                                                                                                                                              | a ref in a component that another part reads             |
 | A component both apps show                  | in `core`, its subject's `components/`, importing what it uses (Nuxt UI's components by their path), its spec rendered in plain Vue (`renderInApp`); the site takes it by tag, the studio by its import                                                                                                                                                                                    | a copy in each app; a tag Nuxt finds for it in `core`    |
+| A new kind of stretch in a video            | the studio's `composition/`: a clip in `videoClipsOf`, framed as one of `FRAMINGS` or a framing of its own, with the pieces it lays over the map, its sounds, its music and its words                                                                                                                                                                                                      | a branch on a clip's name; a piece shown by hand         |

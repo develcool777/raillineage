@@ -5,7 +5,7 @@ import { namesLed } from '@raillineage/core/names.utils';
 import { fetchAskedBoundary } from '@raillineage/core/outline.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { TransitMap } from '@raillineage/map/transitMap.service';
-import type { Credit, TransitMapOptions, ViewMode } from '@raillineage/map/transitMap.types';
+import type { Credit, TransitMapOptions } from '@raillineage/map/transitMap.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import { clamp } from '@raillineage/utils/number.utils';
 import { required } from '@raillineage/utils/required.utils';
@@ -13,38 +13,28 @@ import { ofetch } from 'ofetch';
 import { defineStore } from 'pinia';
 import { computed, markRaw, ref, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';
-import { videoFilmOf } from '~/features/video/film.utils';
+import { videoClipsOf, videoProjectOf } from '~/features/video/composition/clips.utils';
+import type { VideoProject } from '~/features/video/composition/composition.types';
+import { clipIndexAt, compositionOf } from '~/features/video/composition/composition.utils';
+import { countedIn, runAt, runsOf, videoLayersOf } from '~/features/video/composition/pieces.utils';
 import { insightsMotionOf, planFiguresOf, planGainOf, videoInsightsOf } from '~/features/video/insights/insights.utils';
-import { emptyScore, scoreOf } from '~/features/video/sound/sound.utils';
-import { VIDEO_MAP_TEXT, VIDEO_NAME_LEAD, VIDEO_SPEED } from '~/features/video/video.constants';
-import type { VideoBeat, VideoOpening, VideoPlayback, VideoSize } from '~/features/video/video.types';
-import {
-  frameAt,
-  frameSecondsOf,
-  historySpan,
-  pageStateOf,
-  sceneMsOf,
-  videoCutOf,
-  videoLayersOf,
-  videoPlanOf,
-  videoScriptOf,
-  videoSecondsOf,
-} from '~/features/video/video.utils';
+import { emptyScore } from '~/features/video/sound/sound.utils';
+import { VIDEO_MAP_TEXT, VIDEO_NAME_LEAD } from '~/features/video/video.constants';
+import type { VideoOpening, VideoPlayback, VideoSize } from '~/features/video/video.types';
+import { frameAt, frameSecondsOf, historySpan, pageStateOf, videoCutOf, videoSecondsOf } from '~/features/video/video.utils';
 import { VOICE_ROUTE } from '~/features/video/voice/voice.constants';
-import { narrationOf } from '~/features/video/voice/voice.utils';
 import { SAMPLE_RATE } from '~/node/recorder/soundtrack.constants';
-import { markedOf } from '~/node/voice/marks.utils';
 
 /**
- * A video's state: the city's network and how it is seen, the script it follows, the city's outline, the
- * words it says, the page's clock, read each frame, and how the video plays on it, started, paused or stood
- * at a time. All it shows is a function of its time, seconds into it: its film (`videoFilmOf`), every shot
- * of the script planned whole as it is opened, says
- * what the map shows then (`Film.propsAt`), the beat and how long it has shown, the change captioned and
- * the network's date and size there (`clock.utils`); what shows over the map (`layers`, `insights`) is
- * worked out from them by the rules in `video.utils.ts` and `insights/insights.utils.ts`, and its sounds,
- * every cue at its time, from the film (`scoreOf`). The view makes the map with core's `useTransitMap`,
- * which gives it each change of `mapProps`, and calls these actions with what the map says and each frame.
+ * A video's state: the city's network, the project it is made of, the city's outline, its words said, the
+ * page's clock, read each frame, and how the video plays on it, started, paused or stood at a time. All it
+ * shows is a function of its time, seconds into it: its composition (`compositionOf`), its project's clips
+ * placed on its film, every shot planned whole as it is opened, says what the map shows then
+ * (`Film.propsAt`), the clip it is in, the change captioned and the network's date and size there
+ * (`clock.utils`); what shows over the map (`layers`, `insights`) is each piece's runs over the clips
+ * (`composition/pieces.utils.ts`, `insights/insights.utils.ts`), and its sounds, every cue at its time, the
+ * composition's score. The view makes the map with core's `useTransitMap`, which gives it each change of
+ * `mapProps`, and calls these actions with what the map says and each frame.
  */
 export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   // ---- State
@@ -52,10 +42,10 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const network = shallowRef<VideoOpening['network'] | null>(null);
   /** The city's network today, once opened. */
   const facts = shallowRef<NetworkFacts | null>(null);
-  /** The video, beat by beat, once opened. */
-  const script = shallowRef<VideoBeat[]>([]);
+  /** What the video is made of, once opened: its cut, its plan, how it is seen and how fast, and its words. */
+  const project = shallowRef<VideoProject | null>(null);
   /** Each sentence the video says, said in the videos' voice, by its words: its samples at the soundtrack's rate, once the dev server has said them all. */
-  const clips = shallowRef<ReadonlyMap<string, Float32Array>>(new Map());
+  const voiceClips = shallowRef<ReadonlyMap<string, Float32Array>>(new Map());
   /** The sentences asked said: an answer for any others is dropped. */
   const voiceAsked = shallowRef<readonly string[] | null>(null);
   /** The sentences have been said, or there are none to ask. */
@@ -68,10 +58,6 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   const outlineSettled = ref(false);
   /** The video's size, once its frame is laid out. */
   const size = ref<VideoSize>({ width: 0, height: 0 });
-  /** In 3D, or flat, while it plays. */
-  const viewMode = ref<ViewMode>('3d');
-  /** How fast its history plays, as asked: its film plays a Short's as fast as fits it in. */
-  const speed = ref(VIDEO_SPEED);
   /** The page's clock, ms: moved on each frame, by the recorder when one records it. */
   const now = ref(0);
   /** What the map owes credit to, once it is ready. */
@@ -87,64 +73,44 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
 
   // ---- Getters
   /** The whole video, or a Short, as its frame is wide or tall. */
-  const cut = computed(() => videoCutOf(size.value));
-  /** The plan the video plays after its history; `null` for none. */
-  const played = computed(() => script.value.find(beat => beat.plan)?.plan ?? null);
-  /** The city's network with that plan laid on it, made once for the beats that show it; `null` for none. */
-  const planFacts = computed(() => (network.value && played.value ? markRaw(NetworkFacts.create(network.value, { plan: played.value.id })) : null));
-  /**
-   * What the video says of the plan it plays: over it (`PlanInfo.narration`), and over its end card
-   * (`PlanInfo.closing`), each name the city gives the sounds of marked with them, for the voice to say as
-   * given (`markedOf`); none for no plan, or one that says nothing.
-   */
-  const words = computed(() => {
-    const sounds = facts.value?.pronunciations() ?? {};
-    const marked = (said: readonly string[]) => said.map(sentence => markedOf(sentence, sounds));
-    return { narration: marked(played.value?.narration ?? []), closing: marked(played.value?.closing ?? []) };
+  const cut = computed(() => project.value?.cut ?? 'full');
+  /** The city's network with the plan it plays laid on it, made once for the clips that show it; `null` for none. */
+  const planFacts = computed(() => {
+    const plan = project.value?.plan;
+    return network.value && plan ? markRaw(NetworkFacts.create(network.value, { plan: plan.id })) : null;
   });
+  /** The video's clips, in order, as its project makes it (`videoClipsOf`). */
+  const clips = computed(() => (project.value ? videoClipsOf(project.value) : []));
   /** Every sentence the video says, in order, which the dev server is asked to say. */
-  const sentences = computed(() => [...words.value.narration, ...words.value.closing]);
+  const sentences = computed(() => clips.value.flatMap(clip => clip.says));
   /** How long each sentence the video says takes to say, seconds by its words: its samples at the soundtrack's rate. */
-  const spoken = computed(() => Object.fromEntries([...clips.value].map(([says, clip]) => [says, clip.length / SAMPLE_RATE])));
-  /** When each sentence over the plan is said, and how long the plan must play for them, once their lengths are known. */
-  const narration = computed(() => narrationOf(words.value.narration, spoken.value));
-  /** When each sentence over its end card is said, and how long the card must show for them. */
-  const closing = computed(() => narrationOf(words.value.closing, spoken.value));
-  /** The video as a film, every frame of it known at once, once opened (`videoFilmOf`). */
-  const film = computed(() => {
-    if (!facts.value) return null;
-    const networks = { built: facts.value, planned: planFacts.value };
-    const asked = { viewMode: viewMode.value, size: size.value, speed: speed.value };
-    return markRaw(videoFilmOf(script.value, networks, asked, { narration: narration.value, closing: closing.value }));
+  const spoken = computed(() => Object.fromEntries([...voiceClips.value].map(([says, clip]) => [says, clip.length / SAMPLE_RATE])));
+  /** The video composed of its clips, once opened (`compositionOf`): made again once the voice says how long its words take. */
+  const composition = computed(() => {
+    if (!facts.value || !project.value) return null;
+    const seen = { view: project.value.view, speed: project.value.speed, size: size.value };
+    return markRaw(compositionOf(clips.value, { built: facts.value, planned: planFacts.value }, seen, spoken.value));
   });
   /** How long the video lasts, seconds: none until it is opened. */
-  const length = computed(() => film.value?.length ?? 0);
+  const length = computed(() => composition.value?.length ?? 0);
   /** The video's time, seconds into it (`videoSecondsOf`): none before it is started. */
   const seconds = computed(() => videoSecondsOf(now.value, playback.value, length.value));
   /** Whether it plays on: started, not stood still, and not over. */
   const playing = computed(() => playback.value?.playing === true && seconds.value < length.value);
-  /** The beat the video is at, by its place in the script: ready until started; -1 while its map loads. */
-  const beatIndex = computed(() => {
-    if (!film.value || !mapReady.value) return -1;
-    return playback.value === null ? 0 : film.value.indexAt(seconds.value);
+  /** The clip the video is at, by its place: the first until started; -1 while its map loads. */
+  const clipIndex = computed(() => {
+    if (!composition.value || !mapReady.value) return -1;
+    return playback.value === null ? 0 : clipIndexAt(composition.value, seconds.value);
   });
-  /** The beat the video is at; `null` while its map loads. */
-  const beat = computed(() => script.value[beatIndex.value] ?? null);
-  /** The scene shown. */
-  const scene = computed(() => beat.value?.scene ?? 'loading');
-  /** How the map is seen. */
-  const framing = computed(() => beat.value?.framing ?? 'playing');
+  /** The clip the video is at; `null` while its map loads. */
+  const clip = computed(() => composition.value?.clips[clipIndex.value] ?? null);
   /** The plan laid on the network, named as the video names it, its own language first; `null` while none is. */
   const plan = computed(() => {
-    const laid = beat.value?.plan;
-    return laid ? namesLed(laid, VIDEO_NAME_LEAD) : null;
+    const laid = project.value?.plan;
+    return laid && clip.value?.network === 'planned' ? namesLed(laid, VIDEO_NAME_LEAD) : null;
   });
-  /** How long the scene shown shows, ms (`sceneMsOf`); `undefined` for one that lasts as long as its play. */
-  const sceneMs = computed(() => sceneMsOf(scene.value, closing.value));
-  /** How long the scene has shown, ms. */
-  const elapsed = computed(() => (film.value && beatIndex.value >= 0 ? (seconds.value - film.value.startOf(beatIndex.value)) * 1000 : 0));
   /** What the film shows at the video's time: its network, where its play stands and how it is seen. */
-  const shot = computed(() => film.value?.propsAt(seconds.value) ?? null);
+  const shot = computed(() => composition.value?.film.propsAt(seconds.value) ?? null);
   /** What the map shows, once there is a film: the film's frame at the video's time, dark, as a video's map looks. */
   const mapProps = computed((): TransitMapOptions['props'] | null =>
     shot.value ? { text: VIDEO_MAP_TEXT, theme: 'dark', boundary: boundary.value, streetLabels: false, boldPlans: true, ...shot.value } : null,
@@ -157,69 +123,65 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
    */
   const clock = computed<ShownClock | null>(previous => {
     const shown = shot.value;
-    if (!shown || !film.value) return null;
+    const film = composition.value?.film;
+    if (!shown || !film) return null;
     const { facts: on, time } = shown;
     const before = previous?.facts === on ? previous.clock : null;
     if (typeof time !== 'number') return { facts: on, clock: clockAt(on, time, false, before?.time ?? null) };
-    return { facts: on, clock: clockOn(on, required(film.value.scheduleAt(seconds.value) ?? undefined, 'the play shown'), time, before) };
+    return { facts: on, clock: clockOn(on, required(film.scheduleAt(seconds.value) ?? undefined, 'the play shown'), time, before) };
   });
   /** Where the history is, as the clock says it, and the network's size there. */
   const time = computed(() => clock.value?.clock.time ?? null);
-  /** The change last captioned, as the film plays it: the last to have started, kept while its caption fades out. */
-  const step = computed(() => film.value?.steps.findLast(each => each.start <= seconds.value) ?? null);
+  /** The change last captioned, as the film plays it: the last to have started of those its shots caption, kept while its caption fades out. */
+  const step = computed(() => composition.value?.captioned.findLast(each => each.start <= seconds.value) ?? null);
   /** That change, its stations named, its line's own name first. */
   const caption = computed(() => {
     const shown = step.value;
     return shown && namedChangeOf(shown.facts, required(shown.facts.changes()[shown.index], `change ${shown.index}`), VIDEO_NAME_LEAD);
   });
+  /** Each piece's runs over the video's clips: none until it is composed. */
+  const runs = computed(() => composition.value?.runs ?? runsOf([]));
   /** How much of each piece over the map shows this frame. */
-  const layers = computed(() => {
-    const shown = step.value;
-    return videoLayersOf({
-      scene: scene.value,
-      cut: cut.value,
-      planned: plan.value !== null,
-      tilted: viewMode.value === '3d',
-      elapsed: elapsed.value,
-      sinceCaption: shown ? (seconds.value - shown.start) * 1000 : 0,
-      sinceCaptionGone: shown && seconds.value >= shown.end ? (seconds.value - shown.end) * 1000 : null,
-    });
-  });
+  const layers = computed(() => videoLayersOf(runs.value, { seconds: seconds.value, tilted: project.value?.view === '3d', captioned: step.value }));
+  /** The panels' run at the video's time, the same from frame to frame while they show; `null` while they do not. */
+  const panelsRun = computed(() => runAt(runs.value.panels, seconds.value));
   /** The network's numbers for the panels, while they show. */
-  const insights = computed(() => (framing.value === 'insights' && facts.value ? videoInsightsOf(facts.value, boundary.value) : null));
-  /** What the plan changes, for its end card, from its scene on: shown, then going as the outro comes. */
-  const planGain = computed(() => (['end', 'outro', 'done'].includes(scene.value) && planFacts.value ? planGainOf(planFacts.value, boundary.value) : null));
-  /** How far each panel has come this frame: they go with their scene if the next beat has none. */
-  const insightsMotion = computed(() =>
-    insightsMotionOf(scene.value, elapsed.value, script.value[beatIndex.value + 1]?.framing === 'insights' ? null : (sceneMs.value ?? 0)),
-  );
-  /** How long the end card's numbers have counted, ms: rested on once its scene is over. */
-  const endCounted = computed(() => (scene.value === 'end' ? elapsed.value : Infinity));
-  /** The plan's end card's figures this frame, rolling on one after another as its closing is said (`planFiguresOf`). */
-  const planFigures = computed(() => (planGain.value ? planFiguresOf(planGain.value, endCounted.value, closing.value) : []));
+  const insights = computed(() => (panelsRun.value && facts.value ? videoInsightsOf(facts.value, boundary.value) : null));
+  /** How far each panel has come this frame. */
+  const insightsMotion = computed(() => insightsMotionOf(panelsRun.value, seconds.value));
+  /** The plan's end card's run at the video's time; `null` while it does not show. */
+  const planEndRun = computed(() => runAt(runs.value.planEnd, seconds.value));
+  /** What the plan changes, for its end card, while it shows. */
+  const planGain = computed(() => (planEndRun.value && planFacts.value ? planGainOf(planFacts.value, boundary.value) : null));
+  /** How long the end card's numbers have counted, ms (`countedIn`): rested on while it does not show. */
+  const endCounted = computed(() => countedIn(runs.value.end, seconds.value));
+  /** The plan's end card's figures this frame, rolling on one after another as the words said over it are (`planFiguresOf`). */
+  const planFigures = computed(() => {
+    const run = planEndRun.value;
+    const said = run && composition.value?.clips[run.clip]?.said;
+    return planGain.value && said ? planFiguresOf(planGain.value, countedIn(runs.value.planEnd, seconds.value), said) : [];
+  });
   /** Where the video is, as the page tells a recorder. */
-  const pageState = computed(() => pageStateOf(scene.value, outlineSettled.value && voiceSettled.value));
+  const pageState = computed(() =>
+    pageStateOf({
+      loaded: clipIndex.value >= 0,
+      started: playback.value !== null,
+      over: seconds.value >= length.value,
+      settled: outlineSettled.value && voiceSettled.value,
+    }),
+  );
   /** The years the city's history spans, for the title. */
   const span = computed(() => historySpan(facts.value?.span() ?? null));
-  /** Every sound the video makes, each at its time on its film (`scoreOf`): its cues for the recorder (`VideoPageHandle.sounds`). */
-  const score = computed(() =>
-    film.value && facts.value
-      ? scoreOf(
-          film.value,
-          script.value,
-          { narration: narration.value, closing: closing.value },
-          facts.value.lines().map(line => line.id),
-        )
-      : emptyScore([]),
-  );
+  /** Every sound the video makes, each at its time on its film: its cues for the recorder (`VideoPageHandle.sounds`). */
+  const score = computed(() => composition.value?.score ?? emptyScore([]));
 
   // ---- Actions
-  /** Back to nothing open: no network, no script, no outline, no map. */
+  /** Back to nothing open: no network, no project, no outline, no map. */
   const RESET = () => {
     network.value = null;
     facts.value = null;
-    script.value = [];
-    clips.value = new Map();
+    project.value = null;
+    voiceClips.value = new Map();
     voiceAsked.value = null;
     voiceSettled.value = false;
     boundary.value = null;
@@ -249,7 +211,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     );
   };
   /**
-   * Asks the dev server to say each of the plan's sentences, all at once, which says each in the videos'
+   * Asks the dev server to say each of the video's sentences, all at once, which says each in the videos'
    * voice, one after another, and keeps it for the recording: how long each takes is how
    * long it lasts said (`spoken`), and the page where the video is watched plays it; an answer once another
    * video is open is dropped. With none to ask, it is settled at once. One it cannot have is thrown, for the
@@ -270,24 +232,23 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
       }),
     );
     if (voiceAsked.value !== said) return;
-    clips.value = markRaw(new Map(saying));
+    voiceClips.value = markRaw(new Map(saying));
     voiceSettled.value = true;
   };
   /**
-   * Opens a city's network, the video not started, and asks for its outline: the whole video, or a
-   * Short in a tall frame (`videoCutOf`); its script goes on past today to the plan its address names,
-   * if the network has it and the video is not a Short.
+   * Opens a city's network, the video not started, and asks for its outline and its words said: its
+   * project as its address asks (`videoProjectOf`), the whole video, or a Short in a tall frame
+   * (`videoCutOf`), going on past today to the plan its address names, if the network has it and the video
+   * is not a Short.
    *
-   * @param opening - The network, the frame's size, how the map is seen, where the outline is served, and the plan named.
+   * @param opening - The network, the frame's size, where the outline is served, and what its address asks.
    */
   const OPEN = (opening: VideoOpening) => {
     RESET();
     network.value = markRaw(opening.network);
     facts.value = markRaw(NetworkFacts.create(opening.network));
     size.value = opening.size;
-    script.value = videoScriptOf(videoPlanOf(facts.value.plans(), facts.value.planOnly, opening.plan), cut.value);
-    viewMode.value = opening.viewMode;
-    speed.value = opening.speed;
+    project.value = videoProjectOf(opening.asked, facts.value, videoCutOf(opening.size));
     void LOAD_BOUNDARY(opening.outline);
     void LOAD_VOICE(sentences.value);
   };
@@ -309,9 +270,9 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     credits.value = map.value.credits;
     mapReady.value = true;
   };
-  /** Starts the video, once ready: from its start, playing on from now. */
+  /** Starts the video, once it is composed and its map ready: from its start, playing on from now. */
   const START = () => {
-    if (scene.value !== 'ready') return;
+    if (!composition.value || !mapReady.value || playback.value) return;
     playback.value = { since: now.value, seconds: 0, playing: true };
   };
   /** Plays the video on from where it stands, once started: from its start again once it is over. */
@@ -366,16 +327,14 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     // State
     network,
     facts,
-    script,
-    clips,
+    project,
+    voiceClips,
     voiceAsked,
     voiceSettled,
     boundary,
     outlineAsked,
     outlineSettled,
     size,
-    viewMode,
-    speed,
     now,
     credits,
     map,
@@ -384,34 +343,30 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
     playback,
     // Getters
     cut,
-    played,
     planFacts,
-    words,
+    clips,
     sentences,
     spoken,
-    narration,
-    closing,
-    film,
+    composition,
     length,
     seconds,
     playing,
-    beatIndex,
-    beat,
-    scene,
-    framing,
+    clipIndex,
+    clip,
     plan,
-    sceneMs,
-    elapsed,
     shot,
     mapProps,
     clock,
     time,
     step,
     caption,
+    runs,
     layers,
+    panelsRun,
     insights,
-    planGain,
     insightsMotion,
+    planEndRun,
+    planGain,
     endCounted,
     planFigures,
     pageState,

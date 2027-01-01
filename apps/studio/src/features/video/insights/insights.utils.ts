@@ -10,10 +10,10 @@ import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants'
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { CoverageInfo } from '@raillineage/engine/facts.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
+import type { PieceRun } from '~/features/video/composition/composition.types';
 import { INSIGHTS_DRAW_MS, INSIGHTS_LINES, INSIGHTS_PLACES, INSIGHTS_STAGGER_MS, INSIGHTS_START_MS } from '~/features/video/insights/insights.constants';
 import type { InsightsPanel, PanelMotion, PlanFigure, PlanGain, VideoInsights } from '~/features/video/insights/insights.types';
 import { FADE_MS, VIDEO_NAME_LEAD } from '~/features/video/video.constants';
-import type { VideoScene } from '~/features/video/video.types';
 import type { Narration } from '~/features/video/voice/voice.types';
 import { spokenSpanOf } from '~/features/video/voice/voice.utils';
 
@@ -60,7 +60,7 @@ export const linesTitleOf = ({ lines, stats }: Pick<VideoInsights, 'lines' | 'st
 /**
  * What a plan changes, each thing asked of its network as the plan is laid on it (`Playheads.laid`, what
  * its card counts from) and once it is built: its lines, stations and track, and how much of the city it
- * reaches, as its map shades them (`coverageShownIn`). What it leaves as it is goes unsaid.
+ * reaches, as its map shades them (`FRAMINGS.finale`). What it leaves as it is goes unsaid.
  *
  * @param planned - The network with the plan laid on it.
  * @param boundary - The city's outline; `null` for none, which leaves out what it reaches.
@@ -95,7 +95,7 @@ export const planGainOf = (planned: NetworkFacts, boundary: CityBoundary | null)
 };
 
 /**
- * Where a plan's end card's figures are as they count, ms into its scene: rolling on from the network's
+ * Where a plan's end card's figures are as they count, ms since it came in: rolling on from the network's
  * as the plan is laid on it, one after another as its closing is said, each over its share of the words,
  * from the first sentence's start to the last one's end, so the card lands as the voice does; with
  * nothing said, all together as it comes in.
@@ -113,17 +113,16 @@ export const planFiguresOf = (gains: readonly PlanGain[], counted: number, closi
 };
 
 /**
- * How far each panel has come at a moment: in from its edge one after another, a moment into its
- * scene; whole in a scene after it, which it stays in; out as the scene it is in ends, if the next has none.
+ * How far each panel has come at a time: in from its edge one after another, a moment after the panels
+ * come; whole on through the clips that keep them; out as the last of those ends, all together.
  *
- * @param scene - The scene shown.
- * @param elapsed - How long it has shown, ms.
- * @param leavingAtMs - How long the scene shows, ms (`sceneMsOf`), if the panels go with it; `null` if they stay.
+ * @param run - The panels' run over the video's clips at the time (`runAt`); `null` while they are not shown.
+ * @param seconds - Seconds into the video.
  * @returns Each panel's motion.
  */
-export const insightsMotionOf = (scene: VideoScene, elapsed: number, leavingAtMs: number | null): Record<InsightsPanel, PanelMotion> => {
-  const since = scene === 'insights' ? elapsed - INSIGHTS_START_MS : Infinity;
-  const staying = leavingAtMs === null ? 1 : fadedIn(leavingAtMs - elapsed, FADE_MS);
+export const insightsMotionOf = (run: PieceRun | null, seconds: number): Record<InsightsPanel, PanelMotion> => {
+  const since = run ? (seconds - run.from) * 1000 - INSIGHTS_START_MS : Infinity;
+  const staying = run ? fadedIn((run.to - seconds) * 1000, run.outMs) : 1;
   const motionAt = (place: number): PanelMotion => {
     const own = since - place * INSIGHTS_STAGGER_MS;
     const counted = own - FADE_MS / 2;

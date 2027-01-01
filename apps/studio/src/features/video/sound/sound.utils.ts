@@ -4,11 +4,9 @@ import type { ChangeInfo, StepKind } from '@raillineage/engine/facts.types';
 import type { Film } from '@raillineage/map/film.service';
 import type { LineId } from '@raillineage/parser/network.types';
 import { required } from '@raillineage/utils/required.utils';
-import { INSIGHTS_PLACES, INSIGHTS_START_MS, INSIGHTS_STAGGER_MS } from '~/features/video/insights/insights.constants';
-import { LINE_INSTRUMENTS, LOUDNESS, MELODY, MUSIC_LEVELS, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
+import type { PlacedClip } from '~/features/video/composition/composition.types';
+import { LINE_INSTRUMENTS, LOUDNESS, MELODY, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import type { LineInstrument, TimedSound, VideoScore, VideoSound } from '~/features/video/sound/sound.types';
-import type { VideoBeat, VideoSaid, VideoScene } from '~/features/video/video.types';
-import type { Narration } from '~/features/video/voice/voice.types';
 import { spokenSpanOf } from '~/features/video/voice/voice.utils';
 
 /**
@@ -82,69 +80,6 @@ export const stationsSound = (kind: StepKind): boolean => {
 };
 
 /**
- * How loud the music is from a scene's start (`MUSIC_LEVELS`): the history's level as the title rises,
- * the plan's as a plan starts, held from there to the end; any other scene leaves it as it was.
- *
- * @param scene - The scene starting.
- * @returns The music's level from it; `null` for as it was.
- */
-export const sceneMusicOf = (scene: VideoScene): number | null => {
-  switch (scene) {
-    case 'title': {
-      return MUSIC_LEVELS.history;
-    }
-    case 'plan': {
-      return MUSIC_LEVELS.plan;
-    }
-    case 'loading':
-    case 'ready':
-    case 'history':
-    case 'insights':
-    case 'overview':
-    case 'end':
-    case 'outro':
-    case 'done': {
-      return null;
-    }
-  }
-};
-
-/**
- * The sounds a scene makes as it starts: the title's swell as the camera rises, a plan's as it starts
- * to play, each panel's as it comes in (`INSIGHTS_PLACES`), and the end card's chord, as it comes in, or
- * once the closing said over it is done, as its figures land, never under the words. The history and
- * the plan make theirs as they play, change by change.
- *
- * @param scene - The scene starting.
- * @param closing - What the video says over its end card: nothing, unless it ends on a plan with a closing.
- * @returns Its sounds, each with how long after the start.
- */
-export const sceneSoundsOf = (scene: VideoScene, closing: Narration): TimedSound[] => {
-  switch (scene) {
-    case 'title': {
-      return [{ sound: 'swell', afterMs: 0 }];
-    }
-    case 'plan': {
-      return [{ sound: 'planSwell', afterMs: 0 }];
-    }
-    case 'insights': {
-      return Object.values(INSIGHTS_PLACES).map(place => ({ sound: 'panel', afterMs: INSIGHTS_START_MS + place * INSIGHTS_STAGGER_MS }));
-    }
-    case 'end': {
-      return [{ sound: 'end', afterMs: spokenSpanOf(closing)?.toMs ?? 0 }];
-    }
-    case 'loading':
-    case 'ready':
-    case 'history':
-    case 'overview':
-    case 'outro':
-    case 'done': {
-      return [];
-    }
-  }
-};
-
-/**
  * The instrument a line plays its stations on: the one in its place among the city's lines, round
  * again after the last (`LINE_INSTRUMENTS`); the first for a line not among them.
  *
@@ -201,7 +136,7 @@ export const saidIn = (score: VideoScore, says: string, atMs: number): VideoScor
 });
 
 /**
- * The score with the music under the video at a level from a time (`sceneMusicOf`): asked of the
+ * The score with the music under the video at a level from a time (`VideoClip.music`): asked of the
  * recorder, which lays any music it is given under the video so.
  *
  * @param score - The score.
@@ -237,18 +172,6 @@ export const heardIn = (score: VideoScore, sound: VideoSound, atMs: number, line
   };
 };
 
-/**
- * What a video says over a scene: its plan's narration over the plan, its closing over the end card.
- *
- * @param scene - The scene.
- * @param said - What the video says.
- * @returns The words; none over any other scene.
- */
-const saidOver = (scene: VideoScene, said: VideoSaid): Narration['said'] => {
-  if (scene === 'plan') return said.narration.said;
-  return scene === 'end' ? said.closing.said : [];
-};
-
 /** A cue of a video's score at its time, and what it makes of the score as it comes (`heardIn`, `saidIn`, `musicIn`). */
 type ScoredCue = { atMs: number; play: (score: VideoScore) => VideoScore };
 
@@ -263,22 +186,21 @@ type ScoredCue = { atMs: number; play: (score: VideoScore) => VideoScore };
 const heardAt = (sound: VideoSound, atMs: number, line: LineId | null): ScoredCue => ({ atMs, play: score => heardIn(score, sound, atMs, line) });
 
 /**
- * What each scene of a video plays from its start on its film: its sounds, the music's level and the words
- * said over it (`sceneSoundsOf`, `sceneMusicOf`, `saidOver`).
+ * What each clip of a video plays from its start, where its film places it: its sounds, each some time after
+ * its start or after its words (`ClipSound`), so an end card's chord rings once what is said over it is done,
+ * never under the words; the music's level from it, if it sets one; and its words, each sentence as it says it.
  *
- * @param film - The video's film.
- * @param script - Its beats, one a shot.
- * @param said - What it says over its plan and over its end card.
- * @returns The cues, scene by scene.
+ * @param clips - The video's clips, placed.
+ * @returns The cues, clip by clip.
  */
-const scenesPlayed = (film: Film, script: readonly VideoBeat[], said: VideoSaid): ScoredCue[] =>
-  script.flatMap(({ scene }, place) => {
-    const fromMs = film.startOf(place) * 1000;
-    const music = sceneMusicOf(scene);
+const clipsPlayed = (clips: readonly PlacedClip[]): ScoredCue[] =>
+  clips.flatMap(({ start, sounds, music, said }) => {
+    const fromMs = start * 1000;
+    const wordsMs = spokenSpanOf(said)?.toMs ?? 0;
     return [
-      ...sceneSoundsOf(scene, said.closing).map(({ sound, afterMs }) => heardAt(sound, fromMs + afterMs, null)),
+      ...sounds.map(({ sound, afterMs, after }) => heardAt(sound, fromMs + (after === 'words' ? wordsMs : 0) + afterMs, null)),
       ...(music === null ? [] : [{ atMs: fromMs, play: (score: VideoScore) => musicIn(score, music, fromMs) }]),
-      ...saidOver(scene, said).map(({ says, atSeconds }) => {
+      ...said.said.map(({ says, atSeconds }) => {
         const atMs = fromMs + atSeconds * 1000;
         return { atMs, play: (score: VideoScore) => saidIn(score, says, atMs) };
       }),
@@ -308,19 +230,18 @@ const playsPlayed = (film: Film): ScoredCue[] => {
 };
 
 /**
- * A video's whole score, each cue at its time on its film: what each scene plays from its start
- * (`scenesPlayed`) and what its plays sound (`playsPlayed`), heard in time order, a year before a change at
- * the same moment and a change before its stations, so the melody moves on note by note, and a sound heard
- * too lately is not heard (`heardIn`): stations coming at once are one note.
+ * A video's whole score, each cue at its time on its film: what each clip plays from its start
+ * (`clipsPlayed`) and what its plays sound (`playsPlayed`), heard in time order, a clip's cues before a
+ * play's at the same moment, a year before a change and a change before its stations, so the melody moves
+ * on note by note, and a sound heard too lately is not heard (`heardIn`): stations coming at once are one note.
  *
+ * @param clips - The video's clips, where its film places them.
  * @param film - The video's film.
- * @param script - Its beats, one a shot.
- * @param said - What it says over its plan and over its end card.
  * @param lines - The city's lines, in order: each plays the instrument in its place.
  * @returns The score.
  */
-export const scoreOf = (film: Film, script: readonly VideoBeat[], said: VideoSaid, lines: readonly LineId[]): VideoScore => {
-  const cues = [...scenesPlayed(film, script, said), ...playsPlayed(film)].toSorted((one, other) => one.atMs - other.atMs);
+export const scoreOf = (clips: readonly PlacedClip[], film: Film, lines: readonly LineId[]): VideoScore => {
+  const cues = [...clipsPlayed(clips), ...playsPlayed(film)].toSorted((one, other) => one.atMs - other.atMs);
   let score = emptyScore(lines);
   for (const cue of cues) score = cue.play(score);
   return score;

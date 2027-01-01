@@ -232,16 +232,18 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
                           and their addresses, `pages.constants.ts`, vue-router's routes
   components/  css/       what more than one page uses (StudioHeader: the mark and the city picker); styles
   constants/              its store ids
-  features/video/         a city's history as a video, to record, a script of beats worked out up front,
-                          `videoScriptOf`: its title, the history to today, the whole network flat, its
-                          numbers on `insights/` panels round it, its coverage drawn, and the end card over
-                          them; with `?plan=<id>` on past them, the plan played from today, the network with
-                          it built flat, its coverage as the plan is laid on it shaded and what the plan
-                          gains spreading over it, and its end card beside it, what it changes rolling on
-                          from the figures it is laid on, the same measures', one after another as its
-                          closing is said; the beats made a film of the map's, `film.utils.ts`, all it shows
-                          the film's at its time; its state a store, `video.store.ts`, its rules in
-                          `video.utils.ts`, its map core's, as the explorer's, its handle for a recorder an
+  features/video/         a city's history as a video, to record, made of its project's clips, worked out
+                          up front (composition/: `videoProjectOf`, `videoClipsOf`): its title, the history
+                          to today, the whole network flat, its numbers on `insights/` panels round it, its
+                          coverage drawn, and the end card over them; with `?plan=<id>` on past them, the
+                          plan played from today, the network with it built flat, its coverage as the plan
+                          is laid on it shaded and what the plan gains spreading over it, and its end card
+                          beside it, what it changes rolling on from the figures it is laid on, the same
+                          measures', one after another as its closing is said; each clip its shots, framed
+                          (`FRAMINGS`), the pieces it lays over the map, its sounds, music and words, composed
+                          on a film of the map's (`compositionOf`), all it shows the composition's at its
+                          time; its state a store, `video.store.ts`, its rules in `video.utils.ts`, its map
+                          core's, as the explorer's, its handle for a recorder an
                           effect, `recorded.composable.ts`, offered through core's (`useRecordedPage`); the
                           city's network a store, `network.store.ts`;
                           its setup page's part, `record/` (`/<city>/`), sets it up beside it, framed, and

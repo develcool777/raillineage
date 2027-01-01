@@ -1,23 +1,15 @@
-import type { Film } from '@raillineage/map/film.service';
+import type { VideoComposition } from '~/features/video/composition/composition.types';
 import type { TimelineSpan } from '~/features/video/timeline/timeline.types';
-import type { VideoBeat } from '~/features/video/video.types';
 
 /**
- * The beats a video's timeline lays out, in order: each that lasts, where its film plays it, and where that
- * lies along the timeline, end to end from its start to its end. Ready and over last no time, so neither is
- * along it.
+ * A video's clips as its timeline lays them out, in order: each where its film plays it, and where that lies
+ * along the timeline, end to end from its start to its end.
  *
- * @param film - The video's film.
- * @param script - Its script, beat by beat: a shot of the film each.
- * @returns The beats, each with its place in the script, its scene, its start, seconds, and its place and share along the timeline.
+ * @param composition - The video composed: its clips, placed, and its length.
+ * @returns The clips, each with its place, what it is called, its start, seconds, and its place and share along the timeline.
  */
-export const timelineSpansOf = (film: Film, script: readonly VideoBeat[]): TimelineSpan[] =>
-  script.flatMap(({ scene }, place) => {
-    const seconds = film.secondsOf(place);
-    if (seconds <= 0) return [];
-    const start = film.startOf(place);
-    return [{ place, scene, start, from: start / film.length, share: seconds / film.length }];
-  });
+export const timelineSpansOf = ({ clips, length }: Pick<VideoComposition, 'clips' | 'length'>): TimelineSpan[] =>
+  clips.map(({ place, label, start, seconds }) => ({ place, label, start, from: start / length, share: seconds / length }));
 
 /**
  * A time of a video as its timeline writes it: minutes, seconds and hundredths, `1:05.40`, every frame at
