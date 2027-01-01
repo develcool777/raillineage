@@ -577,7 +577,16 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     components by tag (`web/modules/core.ts`: their folders, their icons in its bundle, one Nuxt UI under both by
     `resolve.dedupe`); core's specs render them in plain Vue on Nuxt UI's Vite plugin and Vue plugin, their icons
     bundled; lint: no Vue below `core`, nothing of Nuxt in `core` but Nuxt UI, no tag a component does not import.
-    **Done.**
+    **Done.** The map composable: one for both apps (`useTransitMap`, `core`'s `map/`), where the explorer and the
+    video each made the map their own way: on mount the app opens at the map's size, the map is made with its props,
+    their words among them, and its listeners, and handed to it; a browser that cannot draw it is said to an app with
+    something in its place (the explorer), the error left standing for one with nothing (the video); each frame the
+    page's clock goes to the app; on unmount the map is let go and taken down; it holds nothing (`TransitMapBinding`,
+    each a store's value or action). MapLibre is the map's alone: its worker the map's (`WORKER_URL`), which the
+    composable passes, and `web`'s own dependency and its pre-bundling gone (Vite's scan finds it through the map's
+    source); `MapCredits` is `core`'s, the site's link to its About page in its slot; the video's handle for a recorder
+    an effect of its own (`useRecordedVideo`), as the explorer's is; lint: no MapLibre in `web`, no state in `core`'s
+    composables. **Done.**
 23. `web/` moves to `apps/site/` (CI, the deploy, the tests).
 24. The video moves out: `features/video`, its pages, the recorder module and `packages/video` leave for `apps/studio`
     (Vue + Vite, on `core` and the map), so there is never a second copy of it; the recorder records the studio, and a

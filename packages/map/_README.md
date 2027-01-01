@@ -6,13 +6,18 @@ no facts, no words, no clock. Every fact about the
 network (a station's lines, a route, a change) is `@raillineage/engine`'s, and every word it draws is the
 app's (`MapProps.text`, from `@raillineage/core`): a station's names, what it is, its card, a closed
 stretch's pill, a reach's times. Its contract (props,
-commands, events, lifecycle) is in `../../ARCHITECTURE.md`.
+commands, events, lifecycle) is in `../../ARCHITECTURE.md`. It owns MapLibre whole, its dependency, its CSS
+(`transitMap.css`) and its worker: in a Vite app, the URL Vite serves the worker at (`WORKER_URL`,
+`@raillineage/map/worker.constants`, a module of its own, so only a Vite build loads it). An app mounts the
+map with `@raillineage/core`'s composable (`useTransitMap`), which makes it with that worker and takes it
+down; made by hand, it is:
 
 ```ts
 import { clockAt, clockMoved } from '@raillineage/core/clock.utils';
 import { mapTextOf } from '@raillineage/core/mapText.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { TransitMap } from '@raillineage/map/transitMap.service';
+import { WORKER_URL } from '@raillineage/map/worker.constants';
 import '@raillineage/map/transitMap.css';
 
 const facts = NetworkFacts.create(network, { plan });
@@ -23,6 +28,7 @@ const map = new TransitMap({
   props: { facts, text, time: clock.at, theme: 'dark', selectedStation: 'north-square' }, // the network, its words, the time it draws and how it is set; the rest, DEFAULT_MAP_PROPS
   on: { stationClick: id => …, stepProgress: appeared => …, overlay: result => … },
   minimapContainer,
+  workerUrl: WORKER_URL, // MapLibre's worker, where Vite serves it
 });
 map.update({ viewMode: '3d', overlay: { kind: 'route', from: 'north-square', to: 'riverside', option: 0 } });
 map.update({ time: facts.playheads.on(Date.UTC(1950, 0, 1)) }); // a jump: any Playhead, .after(cursor, progress), .before(cursor), .today(), .end()
@@ -263,6 +269,8 @@ src/
 │                              and hands each command and effect to the part whose job it is
 ├── transitMap.utils.ts        How long a play lasts, every camera move in it planned ahead from where it opens
 │                              (`playSecondsOf`); no map
+├── worker.constants.ts        WORKER_URL: where a Vite app serves MapLibre's worker, which core's composable gives
+│                              the map
 ├── minimap/                   Minimap: the overview inset, and the box over it following the main camera's view
 │                              (`minimap.utils.ts` places it)
 ├── playback/

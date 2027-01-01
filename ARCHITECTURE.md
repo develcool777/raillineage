@@ -9,16 +9,16 @@ moves what it settles into this file; until a step lands, this file describes th
 
 ## The packages: one job each
 
-| Package   | Job                                                                                                                                                                                    | Depends on                                    |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `utils`   | **Helpers about nothing in rail**: dates, geometry, `required`, lists                                                                                                                  | —                                             |
-| `parser`  | **The format and its door**: the files' types, their checks, where each is kept                                                                                                        | utils                                         |
-| `engine`  | **The facts**: the network through time, and every number and answer about it                                                                                                          | utils, parser                                 |
-| `map`     | **Drawing**: a network on a map at the time it is given, and the schedule its history plays on                                                                                         | utils, engine, parser, MapLibre               |
-| `core`    | **What both apps are built on**: the Vue they share (its components, the theme), the wording (which name leads, a line's names, the changes, sizes, dates and durations) and the clock | utils, parser, engine, map, Vue, Nuxt UI      |
-| `web`     | **The app**: what is open, the layout, how its pages present the facts                                                                                                                 | all but tooling                               |
-| `video`   | **Videos of the app**: a page of it recorded frame by frame, as an MP4                                                                                                                 | utils, parser, engine (a thumbnail's framing) |
-| `tooling` | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                                                                        | utils, parser, engine, map (its commands)     |
+| Package   | Job                                                                                                                                                                                                  | Depends on                                    |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `utils`   | **Helpers about nothing in rail**: dates, geometry, `required`, lists                                                                                                                                | —                                             |
+| `parser`  | **The format and its door**: the files' types, their checks, where each is kept                                                                                                                      | utils                                         |
+| `engine`  | **The facts**: the network through time, and every number and answer about it                                                                                                                        | utils, parser                                 |
+| `map`     | **Drawing**: a network on a map at the time it is given, and the schedule its history plays on                                                                                                       | utils, engine, parser, MapLibre               |
+| `core`    | **What both apps are built on**: the Vue they share (its components, the map mounted, the theme), the wording (which name leads, a line's names, the changes, sizes, dates, durations) and the clock | utils, parser, engine, map, Vue, Nuxt UI      |
+| `web`     | **The app**: what is open, the layout, how its pages present the facts                                                                                                                               | all but tooling                               |
+| `video`   | **Videos of the app**: a page of it recorded frame by frame, as an MP4                                                                                                                               | utils, parser, engine (a thumbnail's framing) |
+| `tooling` | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                                                                                      | utils, parser, engine, map (its commands)     |
 
 Each takes only those its row names, one way, and another only by its exports. ESLint judges an import by the
 folder it leads to, whatever it is written as (`import-x/no-restricted-paths`, the rows in
@@ -63,7 +63,13 @@ names every package of the workspace, by its folder, or the lint does not start.
   given the cities); the helpers they run on (the reels' counting and its motion, a line's colour as CSS,
   `lineColor`); and the theme, Tailwind and Nuxt UI with the brand's palette, type and corners (`theme.css`),
   and Nuxt UI's colours, tabs and dropdowns (`THEME`), which each app takes and adds its own pages' looks to.
-  The map in Vue, one composable, comes to it next (`docs/REDESIGN.md`). Each of its modules imports what it
+  And the map in Vue, one composable both apps mount it with (`map/map.composable.ts`, `useTransitMap`): on
+  mount the app opens what it shows at the map's size, the map is made with the app's props, its words among
+  them, and listeners, its MapLibre worker the map's own (`WORKER_URL`), and handed to the app; a browser that
+  cannot draw it is said to an app with something to show in its place (`unavailable`); each frame the page's
+  clock goes to the app, which moves its clock and with it the map's time; on unmount the map is let go and
+  taken down. It holds nothing: every value is the app's stores' (`TransitMapBinding`). The credits it leaves
+  off the map, the app shows (`MapCredits`, the app's own link after them). Each of its modules imports what it
   uses, a component Nuxt UI's by their path, so it runs under Nuxt and plain Vite alike: ESLint keeps out
   Nuxt (`#imports`, `#components`, its modules; Nuxt UI is both apps') and MapLibre, and a tag no import
   names (`vue/no-undef-components`). The site takes its components by tag as its own
@@ -298,8 +304,10 @@ can be settled: what it draws is its time's, and moves only as its time does.
 
 A browser that cannot draw a map (no WebGL2: its graphics acceleration off, or given up after its
 graphics crashed) makes the constructor throw `MapUnavailableError`, the map's own, so the app
-never reads MapLibre's errors: the explorer's map store holds it (`unavailable`), and the page says so
-where the map would be, with what fixes it, its panel kept and the map's own controls gone.
+never reads MapLibre's errors: core's composable says it to an app with something to show in its place
+(`unavailable`). The explorer's map store holds it, and the page says so where the map would be, with what
+fixes it, its panel kept and the map's own controls gone; a video, which has nothing to show without its
+map, leaves the error standing.
 
 ### Inside
 
@@ -436,9 +444,9 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   browser (`features/explorer/_README.md`).
 - **A composable is an effect, and nothing else**: it ties something outside Vue to the stores (the
   map, the browser, the keys, the address bar), reading stores and calling their actions; it holds no
-  state and works nothing out (ESLint refuses a `ref`, `computed` or `reactive` in one).
-  `map/transitMap.composable.ts` makes the map with `mapProps` and listeners that call the stores'
-  actions, gives it each change of `mapProps`, gives the time store each frame (`FRAME`), and destroys it;
+  state and works nothing out (ESLint refuses a `ref`, `computed` or `reactive` in one, core's as the app's).
+  The map is core's (`useTransitMap`), given by the explorer's view `mapProps`, where the map store says
+  it looks, listeners that call the stores' actions, and the time store's `FRAME` for each frame;
   `layout.composable.ts` gives the stores the screen and the theme, and drags the panel;
   `shortcuts.composable.ts` the keys; `address/address.composable.ts` writes the explorer's `address`
   to the address bar, its only writer; `recorded.composable.ts` gives a recorder its handle, under

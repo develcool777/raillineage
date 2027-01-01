@@ -11,7 +11,7 @@ work with: its composables, utilities, types and constants, named `<thing>.<role
 
 | Part        | What                                                                                                                                                     | Components                                                                      |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `map/`      | The map: its store (`useMapStore`: the map, its credits, where it looks, its camera), and `useTransitMap`, which makes it and takes it down              | `MapTools`                                                                      |
+| `map/`      | The map: its store (`useMapStore`: the map, its credits, where it looks, its camera), made and taken down by `core`'s `useTransitMap`                    | `MapTools`                                                                      |
 | `time/`     | Time: its store (`useTimeStore`), and the time control: one card, the timeline or the player, the player's settings; the scale                           | `TimeControl`, `TimelineBar`, `PlayerSettings`                                  |
 | `panel/`    | The panel's frame, and its store (`usePanelStore`, getters only): the station or line open, the panel's top, records, the plan shown, each section's dot | `PanelTop`, `ExplorerRail`, `ExplorerPanel`, `PanelSearch`                      |
 | `lines/`    | The Lines section, and a line's view                                                                                                                     | `LinesSection`, `LineView`                                                      |
@@ -57,13 +57,15 @@ way only (ARCHITECTURE.md, `web`):
 - `panel/panel.store.ts` (`usePanelStore`): getters only, what the panel shows: every fact for the
   moment shown, and what the tools' ids are called then (`routeStops`, `reachStop`). What changes only
   with a change (`stations`) is asked at a change, never at a frame of the clock. Nothing reads it.
-- `components/ExplorerView.vue`: the frame. It opens the stores on the network and the address, starts the effects, and lays out what the stores hold; it decides nothing itself.
+- `components/ExplorerView.vue`: the frame. It opens the stores on the network and the address, starts the effects, mounts the map with `core`'s
+  (`useTransitMap`, given the stores), and lays out what the stores hold, the map's credits with the About page's link after them
+  (`MapCredits`, `core`'s); it decides nothing itself.
   Beside it, `components/ExplorerSearch.vue`, its header's search; its city picker is `core`'s
   (`CitySelect`, given the site's cities), which the video page's header has too.
 - The effects, each a composable that ties something outside Vue to the stores and holds nothing:
   `layout.composable.ts` (the screen and the theme in, full screen with map only, the panel's edge
-  dragged), `map/transitMap.composable.ts` (the map made and taken down), `shortcuts.composable.ts`
-  (the keys), `address/address.composable.ts` (the address bar, written from `address`),
+  dragged), `shortcuts.composable.ts` (the keys), `address/address.composable.ts` (the address bar,
+  written from `address`),
   `recorded.composable.ts` (under `pnpm dev`, the handle a recorder knows the page by: `VideoPageHandle`).
 - `shortcuts.constants.ts`: the keys, each the action a button elsewhere does; the keys listen for
   them (`shortcuts.composable.ts`) and the help lists them, from the one list.
@@ -101,9 +103,10 @@ map rests: today, or the plan built. Anything else opens at rest (`Playheads.mom
 - **The stores** hold everything; **the facts** answer every question about the network for the
   moment time's store has (`facts.asOf(time)`). A line's colour comes in both themes; `lineColor`
   (`@raillineage/core/theme.utils`, the video's too) makes it CSS that follows the page's.
-- **The map** is made and taken down by one effect (`useTransitMap`): it gives the map `mapProps`
-  and calls the stores' actions with what the map says (a station clicked: `CLICK_STATION`), and gives the
-  time store each frame (`FRAME`). Commands reach the map only through actions: the map store's camera.
+- **The map** is made and taken down by `core`'s one effect (`useTransitMap`), which the frame gives the
+  stores: it gives the map `mapProps`, opening where the map store says it looks, and calls the stores' actions
+  with what the map says (a station clicked: `CLICK_STATION`; a browser that cannot draw it, `MARK_UNAVAILABLE`),
+  and gives the time store each frame (`FRAME`). Commands reach the map only through actions: the map store's camera.
 - **Time** is the time store's clock, which the map draws (`mapProps.time`, the clock's `at`): a playhead
   where it was put (a jump, the camera left where it is), or seconds into the map's schedule while it plays
   on. Seen in 3D or flat, the clock stands where it was on the schedule as now seen (`SEE`, from

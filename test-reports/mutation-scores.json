@@ -79,6 +79,24 @@
       "fresh": true
     }
   ],
+  "packages/core/src/map": [
+    {
+      "date": "2026-12-30",
+      "score": 40.4,
+      "killed": 19,
+      "survived": 17,
+      "noCoverage": 11,
+      "fresh": true
+    },
+    {
+      "date": "2026-12-30",
+      "score": 44.7,
+      "killed": 21,
+      "survived": 15,
+      "noCoverage": 11,
+      "fresh": true
+    }
+  ],
   "packages/core/src/reels": [
     {
       "date": "2026-12-30",

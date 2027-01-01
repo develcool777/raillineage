@@ -60,9 +60,10 @@ Answer these, from the code, and say the answers in the reply in a line or two e
   names said, each change said, the map's sentences, the reach's and coverage's bands, a plan's status, counts,
   shares, sizes, decades, dates and durations): the engine gives a change, a line's names and a band in facts and
   says none, and `web` writes none of it by hand; the Vue both apps show is `core`'s too (rolling numbers and
-  dates, names, captions, the charts, the city picker, the theme), each component importing what it uses and given
-  what it shows, never a copy in each app; presentation only the site has is `web`'s; a city's data is `data/`'s,
-  edited by hand ([docs/DATA.md](../../../docs/DATA.md)).
+  dates, names, captions, the charts, the city picker, the map's credits, the theme), each component importing what
+  it uses and given what it shows, never a copy in each app, and so is mounting the map (`useTransitMap`, its
+  MapLibre worker the map's: no app takes MapLibre), each app giving it its stores; presentation only the site has
+  is `web`'s; a city's data is `data/`'s, edited by hand ([docs/DATA.md](../../../docs/DATA.md)).
 - Pure first: rules go in `*.utils.ts` or a map-free class, tested without a map; a map layer is tested on the stand-in
   map.
 - Conventions, with the ESLint rule that checks each: [docs/CONVENTIONS.md](../../../docs/CONVENTIONS.md).

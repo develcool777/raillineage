@@ -208,8 +208,10 @@
               @settings="timeStore.SET_PLAYER" />
           </div>
 
-          <!-- The map's credits stay on it: its tiles' licences ask for them; the rest are on the About page. On a phone they fold into a button. -->
-          <MapCredits v-if="chrome.credits === 'line'" :credits about class="absolute right-2 bottom-1 max-w-[40%] text-right leading-4" />
+          <!-- The map's credits stay on it: its tiles' licences ask for them; the rest, the networks' sources, are on the About page. On a phone they fold into a button. -->
+          <MapCredits v-if="chrome.credits === 'line'" :credits class="absolute right-2 bottom-1 max-w-[40%] text-right leading-4">
+            <NuxtLink to="/about" class="text-primary hover:underline">About</NuxtLink>
+          </MapCredits>
           <UPopover v-else-if="chrome.credits === 'button'">
             <UButton
               icon="i-lucide-info"
@@ -220,7 +222,9 @@
               :class="{ 'top-14': planLegend }"
               aria-label="Credits" />
             <template #content>
-              <MapCredits :credits about class="max-w-72 p-3" />
+              <MapCredits :credits class="max-w-72 p-3">
+                <NuxtLink to="/about" class="text-primary hover:underline">About</NuxtLink>
+              </MapCredits>
             </template>
           </UPopover>
         </main>
@@ -241,6 +245,7 @@
 </template>
 
 <script setup lang="ts">
+  import { useTransitMap } from '@raillineage/core/map.composable';
   import type { City } from '@raillineage/parser/city.types';
   import { servedAddressOf } from '@raillineage/parser/served.utils';
   import { storeToRefs } from 'pinia';
@@ -253,7 +258,6 @@
   import { useExplorerLayout } from '~/features/explorer/layout.composable';
   import { useLayoutStore } from '~/features/explorer/layout.store';
   import { useMapStore } from '~/features/explorer/map/map.store';
-  import { useTransitMap } from '~/features/explorer/map/transitMap.composable';
   import { useNetworkStore } from '~/features/explorer/network.store';
   import { usePanelStore } from '~/features/explorer/panel/panel.store';
   import { useRecordedExplorer } from '~/features/explorer/recorded.composable';
@@ -318,7 +322,25 @@
 
   // The effects: the browser, the map, the address bar and the keys, each tied to the stores.
   const { startResize } = useExplorerLayout(explorer);
-  useTransitMap({ container: mapElement, minimapContainer: minimapElement });
+  useTransitMap(
+    { container: mapElement, minimapContainer: minimapElement },
+    {
+      props: () => store.mapProps,
+      view: () => mapStore.view,
+      on: {
+        overlay: result => tools.SET_OVERLAY_RESULT(result),
+        view: view => mapStore.SET_VIEW(view),
+        stationClick: id => store.CLICK_STATION(id),
+        // The station open left the map on another date: its view closes.
+        selectionGone: () => store.CLOSE_STATION(),
+      },
+      attach: map => mapStore.ATTACH(map),
+      detach: () => mapStore.DETACH(),
+      // The page's clock, which a recorder moves itself: the time store's moves on by it.
+      frame: now => timeStore.FRAME(now),
+      unavailable: () => mapStore.MARK_UNAVAILABLE(),
+    },
+  );
   // On the page's own path: the router's own would drop its slash, which the site redirects back to.
   useExplorerAddress({ query: () => route.query, replace: query => void router.replace({ path: route.path, query }) });
   useExplorerShortcuts();

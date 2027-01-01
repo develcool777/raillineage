@@ -28,8 +28,9 @@ and its plans, the scene the map draws at a moment among them, `facts.scene`, ea
 the map's text, `mapTextOf`; the reach's and coverage's bands, of their edges; a plan's status; counts, shares, sizes,
 decades, dates and durations; the clock both apps play the map with, `clock.utils`; and the Vue they share, each
 component importing what it uses, Nuxt UI's by their path: rolling numbers and dates, names, captions, the charts and
-the city picker, and the theme, `theme.css` and `THEME`, which the site takes by tag and with its own looks added,
-`web/modules/core.ts`), `packages/tooling` (the repo's own tools:
+the city picker; the map, made and taken down by the one composable both apps mount it with, `useTransitMap`, its
+MapLibre worker the map's own, `WORKER_URL`, so no app takes MapLibre, and its credits, `MapCredits`; and the theme,
+`theme.css` and `THEME`, which the site takes by tag and with its own looks added, `web/modules/core.ts`), `packages/tooling` (the repo's own tools:
 `pnpm test-mutation`, the house's typed lint rules, and the commands that keep the data, a folder each in
 `src/data/`: `boundary/`, `preview/`),
 `packages/video` (videos of the app: `pnpm video:record <city>` records its video page frame by frame,

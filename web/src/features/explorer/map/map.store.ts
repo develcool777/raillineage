@@ -5,9 +5,10 @@ import { markRaw, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';
 
 /**
- * The map, once mounted (`useTransitMap` makes it and hands it here), or that the browser cannot draw
- * one: what it owes credit to, where it looks, and the commands that move its camera. No command moves
- * it through time: the time store's clock gives it its time, through its props. It reads no other store.
+ * The map, once mounted (core's `useTransitMap` makes it, and the explorer's view hands it here), or
+ * that the browser cannot draw one: what it owes credit to, where it looks, and the commands that move
+ * its camera. No command moves it through time: the time store's clock gives it its time, through its
+ * props. It reads no other store.
  */
 export const useMapStore = defineStore(STORE_IDS.EXPLORER_MAP, () => {
   // ---- State

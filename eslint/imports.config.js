@@ -81,10 +81,11 @@ const NO_VUE = {
   message: "The packages below core know no Vue: the map takes props, commands and listeners, and the Vue both apps share is core's.",
 };
 
-/** Only the map takes MapLibre: what it is built from runs anywhere, and what is built on it draws through it. */
+/** Only the map takes MapLibre, its worker too: what it is built from runs anywhere, and what is built on it draws through it. */
 const NO_MAPLIBRE = {
   group: ['maplibre-gl', 'maplibre-gl/*'],
-  message: 'Only the map package takes MapLibre: utils, parser and engine run and are tested anywhere, and core mounts the map, never MapLibre itself.',
+  message:
+    'Only the map package takes MapLibre, its worker too: utils, parser and engine run and are tested anywhere, and an app mounts the map with core (`useTransitMap`), never MapLibre itself.',
 };
 
 /**
@@ -215,9 +216,10 @@ export const importsConfig = [
       'house/package-doors': ['error', { root: ROOT, packages: Object.keys(PACKAGES) }],
     },
   },
-  // Vue only in core and the app, MapLibre only in the map and the commands that drive it; nothing of Nuxt
-  // in core; past the parser, a city's network as the parser reads it, never as its file is written; and in
-  // the code Node runs as it is (the commands, the repo's tools), each file by its whole name.
+  // Vue only in core and the app, MapLibre only in the map (an app mounts it with core) and the commands
+  // that drive it; nothing of Nuxt in core; past the parser, a city's network as the parser reads it, never
+  // as its file is written; and in the code Node runs as it is (the commands, the repo's tools), each file
+  // by its whole name.
   {
     files: ['packages/{utils,parser}/src/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [NAMED_FILE, NO_VUE, NO_MAPLIBRE] }] },
@@ -246,7 +248,7 @@ export const importsConfig = [
   },
   {
     files: ['web/{src,server,modules}/**/*.{ts,vue}'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [WRITTEN_FORMAT] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [NO_MAPLIBRE, WRITTEN_FORMAT] }] },
   },
   {
     files: ['packages/{tooling,video}/src/**/*.ts'],
