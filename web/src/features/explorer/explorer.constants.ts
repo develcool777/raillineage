@@ -1,4 +1,10 @@
+import { mapTextOf } from '@raillineage/core/mapText.utils';
+import type { MapText } from '@raillineage/renderer/transitMap.types';
 import type { SectionEntry, SheetSnap } from '~/features/explorer/explorer.types';
+import { PAGE_NAME_LEAD } from '~/utils/stationNames.constants';
+
+/** The words the explorer's map draws, said by core: each station by its English name first, as the site's pages name it (`PAGE_NAME_LEAD`). */
+export const EXPLORER_MAP_TEXT: MapText = mapTextOf(PAGE_NAME_LEAD);
 
 /** The panel's sections, in the rail's order, each with its icon and what it is for. Plans shows only for a city with plans. */
 export const SECTIONS: SectionEntry[] = [

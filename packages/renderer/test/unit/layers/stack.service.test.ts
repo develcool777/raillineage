@@ -1,4 +1,3 @@
-import { engineOf } from '@raillineage/engine/engine.utils';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { lineId } from '@raillineage/parser/testing/ids';
 import type { LayerSpecification } from 'maplibre-gl';
@@ -15,6 +14,7 @@ import { rgbOf } from '../../../src/motion/motion.utils';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { LAND_LAYER } from '../../support/fakeMap.constants';
 import { playbackOf } from '../../support/playback.utils';
+import { NAMES_AS_GIVEN } from '../../support/text.constants';
 
 /** A basemap with land and buildings, as the default one has. */
 const BASEMAP: LayerSpecification[] = [
@@ -43,9 +43,9 @@ const installed = () => {
   const { facts, player } = playbackOf(tinyNetwork());
   const layers = new MapLayers(
     fake.map,
-    () => engineOf(facts),
+    () => facts,
     () => player.shownAt,
-    () => 'english',
+    () => NAMES_AS_GIVEN,
   );
   layers.install();
   return { fake, layers };

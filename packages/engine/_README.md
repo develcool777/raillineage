@@ -54,9 +54,10 @@ Whatever names a station, a line or a plan does it as `Names`: its English `name
 `otherNames`, the network's other languages (`names`) by language code, those the same as the English
 left out (`namesOf`, `engine/names.utils.ts`, the one rule; `index.stationNames` and `index.namedLine`
 give it on a date). An answer about stations gives each by its id, and decides nothing by a name: a
-station's names at a moment are an answer of their own (`FactsAt.names`, `NetworkFacts.namesAt`, both
-`timeline.names.ofStation`), and whoever shows it names it, and orders a list by name. Which name
-leads is the shower's too: `namesLed` puts English first or the city's own first, English then last.
+station's names at a moment are an answer of their own, the one door to them (`FactsAt.names`, and
+`NetworkFacts.namesAt` for a playhead or a cursor and clock, both `timeline.names.ofStation`): the app and the
+map ask there, and whoever shows a station names it, and orders a list by name. Which name leads is the
+shower's too, worded by `core` (`namesLed`), never here.
 A rename step says only its station; the name it had is read at its own cursor and date, before it
 plays (`StationChange.formerAt`).
 
@@ -146,7 +147,7 @@ animates `steps[k]`. On one date the order is:
    there for a spell, "trains pass until May 2022" while they run through without calling, "Red closed
    until August 2006" while only some of its lines are away, or "closed 1973" once every line has left it for good.
 6. **rename**: a station taking a new name that day (`formerNames`), with the name it had (`from`): a
-   step each, so a day renaming many has as many, one after another in the network's order. Labels, captions and the facts name a station at a cursor (`timeline.names`): by the date shown, but a rename of that date waits for its own step, so one later in the day's keeps its old name until it plays.
+   step each, so a day renaming many has as many, one after another in the network's order. A station is named at a cursor (`timeline.names`, which only the facts read: their one door, `FactsAt.names` and `NetworkFacts.namesAt`, is where the map's labels and the app ask): by the date shown, but a rename of that date waits for its own step, so one later in the day's keeps its old name until it plays.
 
 A station's own change, opening or closing on lines running through it or renamed, is said of the
 station too (`stationChangesOf`, a `StationChange` each), in its caption's words, for the map to say

@@ -3,7 +3,7 @@ import { house } from './shared.js';
 
 /** A package is reached through its door (`exports`), never by a path into its folders. */
 const ACROSS_PACKAGES = {
-  regex: '(^|/)(utils|parser|engine|renderer|tooling|video)/(src|test)/',
+  regex: '(^|/)(utils|parser|engine|renderer|core|tooling|video)/(src|test)/',
   message: "Import another package by its exports (`@raillineage/<package>/…`, its tests' helpers from `@raillineage/<package>/testing/…`).",
 };
 
@@ -32,10 +32,16 @@ const NO_VUE = {
   message: 'The packages know no Vue: the renderer takes props, commands and listeners, and the app (web) ties them to its stores.',
 };
 
-/** The engine and what it is built from take no map: the renderer is the one package that draws. */
+/** Only the renderer takes a map: what it is built from runs anywhere, and what is built on it draws through it. */
 const NO_MAP = {
   group: ['maplibre-gl', 'maplibre-gl/*'],
-  message: "Pure first: utils, parser and engine take no map, so they run and are tested anywhere. Drawing is the renderer's.",
+  message: 'Only the renderer takes a map: utils, parser and engine run and are tested anywhere, and core mounts the renderer, never MapLibre itself.',
+};
+
+/** What both apps are built on takes nothing of Nuxt: each module imports what it uses, so it runs under Nuxt and plain Vite alike. */
+const NO_NUXT = {
+  regex: '^(#|nuxt($|/)|@nuxt/|@nuxtjs/)',
+  message: "core is both apps': nothing of Nuxt (`#imports`, `#app`, its modules), so it runs under Nuxt and plain Vite alike. Import what it uses.",
 };
 
 /** What a `*.utils.ts` may not take at run time: a store, a composable, Vue, the map. Its types are erased, so they may. */
@@ -125,7 +131,7 @@ export const importsConfig = [
 
   // Another package only through its exports; Vue only in the app, a map only in the renderer and the
   // commands that drive it; `NetworkEngine` only in the renderer
-  // (the raw network it plays and draws: every fact comes from `NetworkFacts`);
+  // (the raw network it plays and draws: every fact comes from `NetworkFacts`); nothing of Nuxt in core;
   // and in the code Node runs as it is (the commands, the repo's tools), each file by its whole name.
   {
     files: ['packages/**/*.ts', 'web/**/*.{ts,vue}'],
@@ -138,6 +144,10 @@ export const importsConfig = [
   {
     files: ['packages/renderer/src/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NO_VUE] }] },
+  },
+  {
+    files: ['packages/core/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NETWORK_ENGINE, NO_MAP, NO_NUXT] }] },
   },
   {
     files: ['web/**/*.{ts,vue}', 'packages/{tooling,video}/test/**/*.ts'],

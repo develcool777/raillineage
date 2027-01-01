@@ -5,8 +5,8 @@ import type { LineId, PlanId, StationId } from '@raillineage/parser/network.type
 import type { TransitMap } from '@raillineage/renderer/transitMap.service';
 import type { MapProps, OverlayRequest, Padding, ViewMode } from '@raillineage/renderer/transitMap.types';
 import type { VideoPageState } from '@raillineage/video/videoPage.types';
+import { EXPLORER_MAP_TEXT } from '~/features/explorer/explorer.constants';
 import type { Chrome, PanelView, PlayerSettings, Section, SheetSnap, TimeMode } from '~/features/explorer/explorer.types';
-import { PAGE_NAME_LEAD } from '~/utils/stationNames.constants';
 
 /**
  * Opens a station's view: over a line's view, if one is open, in place of any stations walked before.
@@ -146,11 +146,11 @@ type MapPropsInput = {
  */
 export const mapPropsOf = (input: MapPropsInput): MapProps => ({
   facts: input.facts,
+  text: EXPLORER_MAP_TEXT,
   arrival: input.arrival,
   theme: input.theme,
   viewMode: input.viewMode,
   stationLabels: input.stationNames,
-  nameLead: PAGE_NAME_LEAD,
   streetLabels: input.streetNames,
   boldPlans: false,
   trains: input.trains && input.timeMode !== 'playing',

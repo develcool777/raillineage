@@ -15,6 +15,7 @@ export default {
     'packages/parser': { entry: [TESTS], project: PROJECT },
     'packages/engine': { entry: [TESTS], project: PROJECT },
     'packages/renderer': { entry: [TESTS], project: PROJECT },
+    'packages/core': { entry: [TESTS], project: PROJECT },
     web: {
       entry: ['src/pages/**/*.vue', TESTS],
       project: ['src/**/*.{ts,vue,css}', 'test/**/*.ts'],

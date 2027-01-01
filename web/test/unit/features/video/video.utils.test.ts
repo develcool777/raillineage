@@ -17,6 +17,7 @@ import {
   PLAN_INTRO_MS,
   SCENE_MS,
   SHORT_HISTORY_SECONDS,
+  VIDEO_MAP_TEXT,
   VIDEO_PLAN_PACE,
   VIDEO_SPEED,
 } from '~/features/video/video.constants';
@@ -363,8 +364,10 @@ describe('VideoUtils', () => {
     const input = { facts, size, viewMode: '3d' as const, speed: VIDEO_SPEED, boundary: AROUND_TINY };
 
     test("shows the network dark, seen as asked while it plays, following every change, never still, at the beat's pace, without street names, each station by its own name first, a plan bold, framing clear of what lies over it", () => {
-      expect(videoMapPropsOf({ ...input, framing: 'playing' })).toEqual({
+      const props = videoMapPropsOf({ ...input, framing: 'playing' });
+      expect(props).toEqual({
         facts,
+        text: VIDEO_MAP_TEXT,
         theme: 'dark',
         viewMode: '3d',
         overlay: null,
@@ -373,10 +376,10 @@ describe('VideoUtils', () => {
         camera: 'follow',
         drift: true,
         streetLabels: false,
-        nameLead: 'local',
         boldPlans: true,
         padding: videoPaddingOf(size, 'playing'),
       });
+      expect(props.text.names({ name: 'D', otherNames: ['Д'] })).toEqual({ name: 'Д', otherNames: ['D'] });
     });
 
     test("lies flat between the panels, the city's coverage drawn within its outline, where it has one", () => {

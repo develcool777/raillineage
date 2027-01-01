@@ -14,7 +14,7 @@ import {
   PLAN_INTRO_MS,
   SCENE_MS,
   SHORT_HISTORY_SECONDS,
-  VIDEO_NAME_LEAD,
+  VIDEO_MAP_TEXT,
   VIDEO_PADDING_SHARES,
   VIDEO_PLAN_PACE,
   VIDEO_SPEED,
@@ -441,8 +441,9 @@ const coverageShownIn = (framing: VideoFraming): MapProps['overlay'] => {
  * @param input - The network shown, the frame's size, how it was asked to be seen, the beat's framing, the outline.
  * @returns The map's props.
  */
-export const videoMapPropsOf = (input: VideoMapInput): Pick<MapProps, 'facts'> & Partial<MapProps> => ({
+export const videoMapPropsOf = (input: VideoMapInput): Pick<MapProps, 'facts' | 'text'> & Partial<MapProps> => ({
   facts: input.facts,
+  text: VIDEO_MAP_TEXT,
   theme: 'dark',
   ...framedSeenOf(input.framing, input.viewMode),
   overlay: input.boundary ? coverageShownIn(input.framing) : null,
@@ -450,7 +451,6 @@ export const videoMapPropsOf = (input: VideoMapInput): Pick<MapProps, 'facts'> &
   speed: input.speed,
   drift: true,
   streetLabels: false,
-  nameLead: VIDEO_NAME_LEAD,
   boldPlans: true,
   padding: videoPaddingOf(input.size, input.framing),
 });

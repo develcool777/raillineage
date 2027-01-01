@@ -132,14 +132,16 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   `utils`, `parser`, `engine`, `tooling` and `video`) a runtime import names its file, `.ts` included (ESLint).
 - **A package through its door**: another package is imported by its `exports` (`@raillineage/<package>/…`),
   never by a path into its folders (ESLint); what its tests share, from `@raillineage/<package>/testing/…`.
-  `@raillineage/engine/engine.*` is the renderer's alone, `web`'s, `tooling`'s and `video`'s code and tests kept out
+  `@raillineage/engine/engine.*` is the renderer's alone, `core`'s, `web`'s, `tooling`'s and `video`'s code and tests kept out
   (ESLint): `engineOf(facts)` is the one way from a network's facts to `NetworkEngine`, and no package hands it on. What
   no fact says (which stretch a step opens, a segment's direction, a line's track holding together past a junction
   its trains pass) is checked inside the engine, whose city tests read `NetworkEngine` from within.
   No package takes Vue (its stores, Nuxt), and `utils`, `parser` and `engine` take no map either: the
-  renderer is the one that draws (ESLint).
-- **The packages beneath the data know no city**: `utils`, `parser`, `engine` and the renderer draw, play and
-  answer for any network, and name none, by its id or its name, in their code, comments or tests
+  renderer is the one that draws (ESLint). `core`, what both apps are built on, takes no MapLibre and nothing of
+  Nuxt (`#imports`, its modules): each of its modules imports what it uses, so it runs under Nuxt and plain
+  Vite alike (ESLint).
+- **The packages beneath the data know no city**: `utils`, `parser`, `engine`, the renderer and `core` draw,
+  play, word and answer for any network, and name none, by its id or its name, in their code, comments or tests
   (`house/unnamed-cities`, every city kept, by its id and its network's name): a rule for one city is the network's, read from the data.
   The one place a city is named is the engine's `test/cities/`, each city's own facts
   ([TESTING.md](TESTING.md)).

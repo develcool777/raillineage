@@ -107,11 +107,11 @@ export const filesConfig = [
     plugins: { house },
     rules: { 'house/data-files': 'error' },
   },
-  // The packages beneath the data know no city (`house/unnamed-cities`): they draw, play and answer for any
-  // network, in their code, comments and tests. The engine's city tests are the one place a city is named:
+  // The packages beneath the data know no city (`house/unnamed-cities`): they draw, play, word and answer for
+  // any network, in their code, comments and tests. The engine's city tests are the one place a city is named:
   // each city's own facts, read from inside the engine.
   {
-    files: ['packages/{utils,parser,engine,renderer}/**/*.ts'],
+    files: ['packages/{utils,parser,engine,renderer,core}/**/*.ts'],
     ignores: ['packages/engine/test/cities/**'],
     plugins: { house },
     rules: { 'house/unnamed-cities': ['error', { names: CITY_NAMES }] },

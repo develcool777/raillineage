@@ -11,8 +11,8 @@ import type { Palette } from './theme.types';
 type LabelText = NonNullable<NonNullable<SymbolLayerSpecification['layout']>['text-field']>;
 
 /**
- * Something's names but the one leading (`MapProps.nameLead`), as a feature carries them for its label
- * under it: one to a line.
+ * Something's names but the one leading (as the app's text puts them, `MapProps.text`), as a feature
+ * carries them for its label under it: one to a line.
  *
  * @param names - Its names, the one leading as `name`.
  * @returns Its other names; `''` for none.
