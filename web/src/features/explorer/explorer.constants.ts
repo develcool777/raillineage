@@ -1,5 +1,5 @@
 import { mapTextOf } from '@raillineage/core/mapText.utils';
-import type { MapText } from '@raillineage/renderer/transitMap.types';
+import type { MapText } from '@raillineage/map/transitMap.types';
 import type { SectionEntry, SheetSnap } from '~/features/explorer/explorer.types';
 import { PAGE_NAME_LEAD } from '~/utils/stationNames.constants';
 

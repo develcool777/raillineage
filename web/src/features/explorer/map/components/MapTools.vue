@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { ViewMode } from '@raillineage/renderer/transitMap.types';
+  import type { ViewMode } from '@raillineage/map/transitMap.types';
   import { computed } from 'vue';
   import type { MapTool } from '~/features/explorer/map/map.types';
 

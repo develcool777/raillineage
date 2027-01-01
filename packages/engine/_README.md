@@ -2,7 +2,7 @@
 
 A city's network through time, and every fact about it: what it is and was on any date, its lines,
 stations, routes, how far one gets, how much of the city is near a station, how it grew, and each
-change in facts, for whoever shows it to say (`core`). Pure: no map, no clock; the renderer, the app, the data's commands and the tests all ask
+change in facts, for whoever shows it to say (`core`). Pure: no map, no clock; `map`, the app, the data's commands and the tests all ask
 it (`../../ARCHITECTURE.md`).
 
 ```ts
@@ -25,7 +25,7 @@ facts.compareLines(first, second); // which of two lines comes first in the netw
 facts.changes(); // every change in facts (what it did, to what, until and since when), planned ones last: `core` says it
 facts.changeOnMap(index); // a change as the map plays it (a ChangeOnMap): a stretch as its front runs it, where it stops, the lines it brings, the transfers it links; a station's lines, or whether it stays served; the track of lines taking their own colour; the card at each station: what the step animation times and draws
 facts.growth(); // the network year by year, and openings by decade, each station by the day it opened; null for one never built
-facts.scene({ cursor, stepping }); // the network as the map draws it at a moment, the change at the cursor having its say if asked (a Scene): who each line is, its track, its stations, what is closed for a spell; what the renderer makes features of
+facts.scene({ cursor, stepping }); // the network as the map draws it at a moment, the change at the cursor having its say if asked (a Scene): who each line is, its track, its stations, what is closed for a spell; what the map makes features of
 facts.playheads.on(day); // a Playhead { cursor, time, progress }: the map's position in the history
 facts.playheads.after(cursor, progress); // after so many changes, the next drawn so far; .before(cursor), .today(), .start(), .rest(), .end()
 facts.playheads.laid(); // a plan laid on the network: every dated change done, what is closed with no return dated back, its own changes to come
@@ -58,7 +58,7 @@ lines hidden, a plan built on it or none), and each plan's build, the first time
 keeps them while the city is: every `NetworkFacts.create` of the city shares them. It is what the answers
 come from, and no other package's: it is none of the package's exports, which are the facts, the types of what
 they say and the services they hand out (`FactsAt`, `CoverageMeasure`, `TrainService`), nor any answer, the
-facts keeping theirs to themselves; the renderer plays the facts' changes, draws their scenes and runs their
+facts keeping theirs to themselves; the map plays the facts' changes, draws their scenes and runs their
 trains, as the app shows them. An answer is tested on the answers alone, what it should say written out or
 another answer's; what is inside is tested built: an index and a timeline by their constructors, the raw
 network of a city shown some way by the city's engine (`CityEngine.for(city).engine(hidden, plan)`). What no

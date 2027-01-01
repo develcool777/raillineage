@@ -1,8 +1,8 @@
 import type { Theme } from '@raillineage/engine/facts.types';
+import type { StillRequest } from '@raillineage/map/basemapStill.types';
 import { LANDING_PICTURE_SIZE, LANDING_PICTURES, SOCIAL_CARD_SIZE } from '@raillineage/parser/files.constants';
 import type { StoredCity } from '@raillineage/parser/files.types';
 import { readCity, writePicture } from '@raillineage/parser/stored.utils';
-import type { StillRequest } from '@raillineage/renderer/basemapStill.types';
 import { build } from 'esbuild';
 import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
@@ -19,7 +19,7 @@ import { previewRequestOf } from './preview.utils.ts';
 /**
  * Draws cities' pictures and writes them beside each city's network: its card's preview in each
  * theme, the map's own basemap in the theme's colours with the track over it, as WebP; and its social
- * card, the picture a link to its page shows, as JPEG. They are drawn by the renderer's
+ * card, the picture a link to its page shows, as JPEG. They are drawn by the map's
  * `BasemapStill`, bundled for the browser, in a page of the Chrome installed on this machine
  * (Playwright drives it; it downloads no browser); a small local server gives the page its script and
  * MapLibre its worker.
@@ -138,12 +138,12 @@ export class PreviewRenderer {
       write: false,
       logLevel: 'error',
     });
-    // MapLibre is the renderer's: its worker is found from there.
-    const fromRenderer = createRequire(fileURLToPath(import.meta.resolve('@raillineage/renderer/basemapStill.service')));
+    // MapLibre is the map's: its worker is found from there.
+    const fromMap = createRequire(fileURLToPath(import.meta.resolve('@raillineage/map/basemapStill.service')));
     return {
       '/': { type: 'text/html', body: '<!doctype html><html><body><script src="/preview.js"></script></body></html>' },
       '/preview.js': { type: 'text/javascript', body: bundled.outputFiles[0]?.text ?? '' },
-      '/worker.mjs': { type: 'text/javascript', body: readFileSync(fromRenderer.resolve('maplibre-gl/dist/maplibre-gl-worker.mjs'), 'utf8') },
+      '/worker.mjs': { type: 'text/javascript', body: readFileSync(fromMap.resolve('maplibre-gl/dist/maplibre-gl-worker.mjs'), 'utf8') },
       // Asked for by every page; there is none.
       '/favicon.ico': { type: 'image/x-icon', body: '' },
     };

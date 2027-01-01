@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 /**
  * Every project's tests in one run. Each package keeps its tests beside its code, in `test/`, with a
- * `vitest.config.ts` of its own (`pnpm --filter @raillineage/renderer test-unit` runs one), `packages/engine`
+ * `vitest.config.ts` of its own (`pnpm --filter @raillineage/map test-unit` runs one), `packages/engine`
  * among them with each city's own facts (`test/cities/`); and `web/` its own, which each take their
  * projects from `projectsOf`, so a file's name picks its environment in all of them.
  */

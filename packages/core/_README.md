@@ -1,7 +1,7 @@
 # @raillineage/core
 
 What both apps are built on: the site, and the studio once it exists (`../../docs/REDESIGN.md`). It sits
-above the map and below the apps (`utils ← parser ← engine ← renderer ← core ← web`), and takes nothing of
+above the map and below the apps (`utils ← parser ← engine ← map ← core ← web`), and takes nothing of
 Nuxt, each module importing what it uses, so it runs under Nuxt and plain Vite alike (ESLint: no
 `#imports`, no Nuxt module, no MapLibre). So far it holds the wording: which of a name
 leads, each change in the history said, the words a map draws, and how counts, dates and durations are

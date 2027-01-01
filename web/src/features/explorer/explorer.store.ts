@@ -1,7 +1,7 @@
 import type { Moment, Theme } from '@raillineage/engine/facts.types';
+import type { ViewMode } from '@raillineage/map/transitMap.types';
 import type { City } from '@raillineage/parser/city.types';
 import type { LineId, PlanId, StationId } from '@raillineage/parser/network.types';
-import type { ViewMode } from '@raillineage/renderer/transitMap.types';
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';

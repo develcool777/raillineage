@@ -1,8 +1,8 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { NetworkSketch, Theme } from '@raillineage/engine/facts.types';
+import type { StillRequest, StillTrack } from '@raillineage/map/basemapStill.types';
 import type { City } from '@raillineage/parser/city.types';
 import type { PictureSize } from '@raillineage/parser/files.types';
-import type { StillRequest, StillTrack } from '@raillineage/renderer/basemapStill.types';
 import { MAX_PREVIEW_ZOOM, PREVIEW_PADDING } from './preview.constants.ts';
 
 /**

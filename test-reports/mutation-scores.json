@@ -1,33 +1,5 @@
 {
-  "packages/parser/src": [
-    {
-      "date": "2026-10-31",
-      "score": 88.5,
-      "killed": 408,
-      "survived": 53,
-      "noCoverage": 0,
-      "fresh": false
-    },
-    {
-      "date": "2026-10-31",
-      "score": 96.1,
-      "killed": 443,
-      "survived": 18,
-      "noCoverage": 0,
-      "fresh": true
-    }
-  ],
-  "packages/parser/src/validation": [
-    {
-      "date": "2026-10-31",
-      "score": 96.9,
-      "killed": 279,
-      "survived": 9,
-      "noCoverage": 0,
-      "fresh": false
-    }
-  ],
-  "packages/renderer/src": [
+  "packages/map/src": [
     {
       "date": "2026-10-31",
       "score": 62,
@@ -61,7 +33,7 @@
       "fresh": true
     }
   ],
-  "packages/renderer/src/core": [
+  "packages/map/src/core": [
     {
       "date": "2026-10-31",
       "score": 90.3,
@@ -71,7 +43,7 @@
       "fresh": false
     }
   ],
-  "packages/renderer/src/coverage": [
+  "packages/map/src/coverage": [
     {
       "date": "2026-10-31",
       "score": 81.1,
@@ -97,7 +69,7 @@
       "fresh": false
     }
   ],
-  "packages/renderer/src/network": [
+  "packages/map/src/network": [
     {
       "date": "2026-10-31",
       "score": 87.7,
@@ -107,7 +79,7 @@
       "fresh": false
     }
   ],
-  "packages/renderer/src/playback": [
+  "packages/map/src/playback": [
     {
       "date": "2026-10-31",
       "score": 93.1,
@@ -117,7 +89,7 @@
       "fresh": false
     }
   ],
-  "packages/renderer/src/reach": [
+  "packages/map/src/reach": [
     {
       "date": "2026-10-31",
       "score": 91.8,
@@ -127,13 +99,41 @@
       "fresh": true
     }
   ],
-  "packages/renderer/src/steps": [
+  "packages/map/src/steps": [
     {
       "date": "2026-10-31",
       "score": 90.8,
       "killed": 217,
       "survived": 19,
       "noCoverage": 3,
+      "fresh": false
+    }
+  ],
+  "packages/parser/src": [
+    {
+      "date": "2026-10-31",
+      "score": 88.5,
+      "killed": 408,
+      "survived": 53,
+      "noCoverage": 0,
+      "fresh": false
+    },
+    {
+      "date": "2026-10-31",
+      "score": 96.1,
+      "killed": 443,
+      "survived": 18,
+      "noCoverage": 0,
+      "fresh": true
+    }
+  ],
+  "packages/parser/src/validation": [
+    {
+      "date": "2026-10-31",
+      "score": 96.9,
+      "killed": 279,
+      "survived": 9,
+      "noCoverage": 0,
       "fresh": false
     }
   ],

@@ -1,6 +1,6 @@
-import { fakeMap } from '@raillineage/renderer/testing/fakeMap';
-import { TransitMap } from '@raillineage/renderer/transitMap.service';
-import type { TransitMapListeners, TransitMapOptions } from '@raillineage/renderer/transitMap.types';
+import { fakeMap } from '@raillineage/map/testing/fakeMap';
+import { TransitMap } from '@raillineage/map/transitMap.service';
+import type { TransitMapListeners, TransitMapOptions } from '@raillineage/map/transitMap.types';
 
 /** A command a stand-in map was given: its name and what it was given. */
 export type MapCommand = { name: string; args: unknown[] };
@@ -28,7 +28,7 @@ export const standInMap = (): { map: TransitMap; commands: MapCommand[] } => {
 };
 
 /**
- * The renderer's own map on its stand-in for MapLibre, as a store drives it: its frames stepped by hand.
+ * `TransitMap` on its stand-in for MapLibre, as a store drives it: its frames stepped by hand.
  *
  * @param props - What it is made with.
  * @param on - Its listeners.

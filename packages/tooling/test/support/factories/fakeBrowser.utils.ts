@@ -1,5 +1,5 @@
 import type { Theme } from '@raillineage/engine/facts.types';
-import type { StillRequest } from '@raillineage/renderer/basemapStill.types';
+import type { StillRequest } from '@raillineage/map/basemapStill.types';
 import type { Browser } from 'playwright-core';
 import type { FakeBrowser } from '../fakeBrowser.types.ts';
 

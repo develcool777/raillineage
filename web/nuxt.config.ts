@@ -29,7 +29,7 @@ export default defineNuxtConfig({
       });
     },
   ],
-  css: ['~/css/main.css', '@raillineage/renderer/transitMap.css'],
+  css: ['~/css/main.css', '@raillineage/map/transitMap.css'],
   // The map follows the system theme until the user picks one.
   colorMode: { preference: 'system', fallback: 'dark' },
   // Components are used by tag, without an import: the shared ones in components/, and each feature's
@@ -119,7 +119,7 @@ export default defineNuxtConfig({
   icon: { provider: 'none', clientBundle: { scan: { globInclude: ['**/*.{vue,ts}'] } }, fallbackToApi: false },
   // Links end with a slash, as the pages' canonical addresses do: no redirect on the way.
   experimental: { defaults: { nuxtLink: { trailingSlash: 'append' } } },
-  // The map's engine, found only through the renderer's source: bundled up front, so the dev server
+  // MapLibre, found only through the map package's source: bundled up front, so the dev server
   // does not find it on the first page and reload.
   vite: { optimizeDeps: { include: ['maplibre-gl'] } },
   devtools: { enabled: true },

@@ -14,7 +14,7 @@ export default {
     'packages/utils': { entry: [TESTS], project: PROJECT },
     'packages/parser': { entry: [TESTS], project: PROJECT },
     'packages/engine': { entry: [TESTS], project: PROJECT },
-    'packages/renderer': { entry: [TESTS], project: PROJECT },
+    'packages/map': { entry: [TESTS], project: PROJECT },
     'packages/core': { entry: [TESTS], project: PROJECT },
     web: {
       entry: ['src/pages/**/*.vue', TESTS],

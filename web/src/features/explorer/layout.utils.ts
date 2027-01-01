@@ -1,4 +1,4 @@
-import type { Padding } from '@raillineage/renderer/transitMap.types';
+import type { Padding } from '@raillineage/map/transitMap.types';
 import { clamp } from '@raillineage/utils/number.utils';
 import { PANEL_WIDTH, SHEET_HEIGHTS, TAB_LABELS_HEIGHT } from '~/features/explorer/explorer.constants';
 import type { SheetSnap } from '~/features/explorer/explorer.types';

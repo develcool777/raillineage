@@ -19,14 +19,14 @@ describe('RepoUtils', () => {
     test("reads none before the first run, then adds each after the target's earlier ones, targets in order", () => {
       expect(readScores(root)).toEqual({});
       recordScore(root, 'packages/utils/src', run('2026-10-30', 90));
-      recordScore(root, 'packages/renderer/src/core', run('2026-10-30', 80));
+      recordScore(root, 'packages/map/src/steps', run('2026-10-30', 80));
       recordScore(root, 'packages/utils/src', run('2026-10-31', 95));
       expect(readScores(root)).toEqual({
-        'packages/renderer/src/core': [run('2026-10-30', 80)],
+        'packages/map/src/steps': [run('2026-10-30', 80)],
         'packages/utils/src': [run('2026-10-30', 90), run('2026-10-31', 95)],
       });
       expect(Object.keys(JSON.parse(readFileSync(join(root, 'test-reports/mutation-scores.json'), 'utf8')))).toEqual([
-        'packages/renderer/src/core',
+        'packages/map/src/steps',
         'packages/utils/src',
       ]);
     });

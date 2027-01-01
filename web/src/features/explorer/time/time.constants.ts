@@ -1,4 +1,4 @@
-import type { CameraMode } from '@raillineage/renderer/transitMap.types';
+import type { CameraMode } from '@raillineage/map/transitMap.types';
 import type { PlayerSettings } from '~/features/explorer/explorer.types';
 import type { ChangeMark } from '~/utils/changes.types';
 

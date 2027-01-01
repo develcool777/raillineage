@@ -52,7 +52,7 @@ export type NetworkSnapshot = {
   outOfService: Map<StationId, StationLines>;
 };
 
-/** Minimal GeoJSON, so the renderer needs no `@types/geojson`. */
+/** Minimal GeoJSON, the snapshot's own: the map's code imports nothing of `@types/geojson`, which only MapLibre's types read. */
 type Feature<Geometry, Properties> = { type: 'Feature'; properties: Properties; geometry: Geometry };
 
 /** A GeoJSON feature collection. */

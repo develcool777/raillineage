@@ -1,5 +1,5 @@
+import type { CameraMode } from '@raillineage/map/transitMap.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
-import type { CameraMode } from '@raillineage/renderer/transitMap.types';
 
 /** One of the panel's sections, as the rail lists them. */
 export type Section = 'lines' | 'stations' | 'changes' | 'route' | 'reach' | 'coverage' | 'insights' | 'plans';

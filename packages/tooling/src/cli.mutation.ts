@@ -3,12 +3,12 @@
 // tests against each change. A change no test notices is a gap: the code is run, but not checked.
 //
 //   pnpm test-mutation                                   # the folders it can run, with each one's last score
-//   pnpm test-mutation packages/renderer/src/route       # against packages/renderer/test/unit/route
+//   pnpm test-mutation packages/map/src/steps            # against packages/map/test/unit/steps
 //   pnpm test-mutation packages/parser                   # a whole package
 //   pnpm test-mutation packages/parser/src/plan packages/parser/src/validation   # both, against both folders' tests
 //   pnpm test-mutation packages/parser --fresh           # reuse nothing from the last run
 //   pnpm test-mutation packages/parser --disable-bail    # every test against every mutant
-//   pnpm test-mutation packages/renderer --concurrency=8 # more test runners
+//   pnpm test-mutation packages/map --concurrency=8      # more test runners
 //
 // The report: test-reports/mutation/<folder with - for />/index.html. A rerun retests only what changed
 // since the last; a run stopped by Ctrl+C saves what it tested. Every finished run adds its score to
@@ -27,7 +27,7 @@ const options = optionsOf(process.argv.slice(2));
 /** Lists the folders it can run, each with its last score. */
 const listFolders = (): void => {
   const scores = readScores(root);
-  console.log('Name one or more folders, e.g. pnpm test-mutation packages/renderer/src/route. Each one, with its last score:\n');
+  console.log('Name one or more folders, e.g. pnpm test-mutation packages/map/src/steps. Each one, with its last score:\n');
   for (const dir of testedFolders(root)) {
     const last = scores[dir]?.at(-1);
     const lastRun = last ? `${last.score ?? '-'}% · ${last.date}` : 'not run yet';

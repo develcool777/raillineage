@@ -1,8 +1,8 @@
 import { namedChangeOf } from '@raillineage/core/changes.utils';
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { ChangeInfo, Moment, Playhead } from '@raillineage/engine/facts.types';
-import type { TimeState } from '@raillineage/renderer/transitMap.types';
-import { arrivalTimeOf } from '@raillineage/renderer/transitMap.utils';
+import type { TimeState } from '@raillineage/map/transitMap.types';
+import { arrivalTimeOf } from '@raillineage/map/transitMap.utils';
 import { endOfYear, yearOf } from '@raillineage/utils/date.utils';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';

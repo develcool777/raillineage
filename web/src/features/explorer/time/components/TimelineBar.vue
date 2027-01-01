@@ -68,7 +68,7 @@
 <script setup lang="ts">
   import type { NamedChange } from '@raillineage/core/changes.types';
   import { formatDay } from '@raillineage/core/dates.utils';
-  import type { TimeState } from '@raillineage/renderer/transitMap.types';
+  import type { TimeState } from '@raillineage/map/transitMap.types';
   import { YEAR_MS, yearOf } from '@raillineage/utils/date.utils';
   import { clamp } from '@raillineage/utils/number.utils';
   import { useElementSize } from '@vueuse/core';

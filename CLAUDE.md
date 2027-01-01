@@ -20,8 +20,8 @@ writes one, checked in Node, trusted in the browser, `plan/` building a plan on 
 it, `NetworkFacts.create(city, { plan, hidden, today })`, each way it is shown made once, every answer about the network, its history
 and its plans, the scene the map draws at a moment among them, `facts.scene`, each change as it plays,
 `facts.changeOnMap`, and where everything is, by id, `facts.coordinateOf`, `trackOf` and the network's extent,
-`facts.extent`, the renderer's answers as much as the app's: the raw network they come from, `NetworkEngine`, is none of its exports),
-`packages/renderer` (drawing: the MapLibre engine, `TransitMap`, the facts' scene made features, its words the app's, `MapProps.text`),
+`facts.extent`, the map's answers as much as the app's: the raw network they come from, `NetworkEngine`, is none of its exports),
+`packages/map` (drawing: the MapLibre engine, `TransitMap`, the facts' scene made features, its words the app's, `MapProps.text`),
 `packages/core` (what both apps are built on, nothing of Nuxt in it: so far the wording: which name leads,
 `namesLed`; each change said, of the engine's facts, `namedChangeOf`; the map's text, `mapTextOf`; counts, dates
 and durations), `packages/tooling` (the repo's own tools:
@@ -47,7 +47,7 @@ in the header as the explorer's is, which sets the plan, view, speed, size and t
 framed at the size it records at, and records, through `video`'s `RecordingJobs`,
 `web/modules/videoRecorder.ts` carrying its requests).
 `README.md` has the commands; `ARCHITECTURE.md` the contract between the parts;
-`packages/engine/_README.md` steps and cursors; `packages/renderer/_README.md` the frame model.
+`packages/engine/_README.md` steps and cursors; `packages/map/_README.md` the frame model.
 
 The repo is being rebuilt, a step a pull request, to the shape in [docs/REDESIGN.md](docs/REDESIGN.md): read it
 before any change. A change is one of its steps, in its order and in its final form, never a patch for a later step
@@ -83,7 +83,7 @@ Read the one a change touches before writing it:
 - [docs/CONVENTIONS.md](docs/CONVENTIONS.md): how the code is written, each convention with the ESLint
   rule that checks it; files and folders, the web app's layout, Vue and Tailwind.
 - [ARCHITECTURE.md](ARCHITECTURE.md): the packages' jobs, the contract between them, where a change goes
-  (a fact is `engine`'s, the renderer has no UI, pure first, steps, layers, movers, trains), the stores
+  (a fact is `engine`'s, the map has no UI, pure first, steps, layers, movers, trains), the stores
   and effects, and who owns what.
 - [docs/TESTING.md](docs/TESTING.md) and [docs/DATA.md](docs/DATA.md), below; each package's `_README.md`
   says what is inside it.

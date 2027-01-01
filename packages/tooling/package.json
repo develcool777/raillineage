@@ -13,8 +13,8 @@
   },
   "devDependencies": {
     "@raillineage/engine": "workspace:*",
+    "@raillineage/map": "workspace:*",
     "@raillineage/parser": "workspace:*",
-    "@raillineage/renderer": "workspace:*",
     "@raillineage/utils": "workspace:*",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",

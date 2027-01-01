@@ -1,4 +1,4 @@
-# @raillineage/renderer
+# @raillineage/map
 
 Draws a network on a MapLibre basemap at any moment of its history, and plays that history step by
 step. It owns the map and nothing else: no buttons, no captions, no facts, no words. Every fact about the
@@ -10,8 +10,8 @@ commands, events, lifecycle) is in `../../ARCHITECTURE.md`.
 ```ts
 import { mapTextOf } from '@raillineage/core/mapText.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
-import { TransitMap } from '@raillineage/renderer/transitMap.service';
-import '@raillineage/renderer/transitMap.css';
+import { TransitMap } from '@raillineage/map/transitMap.service';
+import '@raillineage/map/transitMap.css';
 
 const facts = NetworkFacts.create(network, { plan });
 const text = mapTextOf('english'); // the words it draws (`MapText`), the app's: core's, for the lead a page gives
@@ -225,7 +225,7 @@ What the change does is the facts' (`NetworkFacts.changeOnMap`, a `ChangeOnMap`)
 segments, the way a camera follows, its stations and stops, the lines it brings, the transfers it links; a station's
 lines, or whether it stays served; lines' track as they take their own colour. The player plays the facts' changes
 (`NetworkFacts.changes`), builds each one's animation from what it does on the map (`playerOf`) and keeps the change it
-plays; the animation times it and draws it. All the renderer knows of the network is what the facts answer, what they
+plays; the animation times it and draws it. All the map knows of the network is what the facts answer, what they
 answer from none of the engine's exports: where things are, by the ids every answer names them by (`NetworkGeometry`:
 `facts.coordinateOf`, `trackOf`, `extent`); the stations an overview frames a change with, the scene's before the change
 has its say; the lines' order (`compareLines`) and names (`line`); the trains at a moment (`facts.asOf(moment).trains()`).

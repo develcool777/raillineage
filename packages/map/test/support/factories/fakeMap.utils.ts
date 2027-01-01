@@ -255,7 +255,7 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
     isMoving: () => view.moving,
     areTilesLoaded: () => view.tilesLoaded,
     isStyleLoaded: () => view.styleLoaded,
-    // What the renderer needs of a whole map: its events, its canvas, and where it looks.
+    // What the package needs of a whole map: its events, its canvas, and where it looks.
     on: (event: string, ...rest: unknown[]) => {
       const handler = rest.at(-1) as (payload: unknown) => void;
       handlers.set(event, [...(handlers.get(event) ?? []), handler]);

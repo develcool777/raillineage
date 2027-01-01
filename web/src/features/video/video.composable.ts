@@ -1,4 +1,4 @@
-import { TransitMap } from '@raillineage/renderer/transitMap.service';
+import { TransitMap } from '@raillineage/map/transitMap.service';
 import { required } from '@raillineage/utils/required.utils';
 import type { RecordedWindow } from '@raillineage/video/videoPage.types';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';

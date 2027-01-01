@@ -24,7 +24,7 @@ data/
 
 What each city's history holds is tested where it is read: the engine's `test/cities/`
 (`@raillineage/engine`), each line in one piece but where its history parts it, every plan built, its
-trains and its sums, and each city's own facts; the renderer's, every history and plan played to its end.
+trains and its sums, and each city's own facts; the map's, every history and plan played to its end.
 
 The site serves `cities/` as the parser keeps it, at `/data/`: `/data/united-kingdom/london/london.json`.
 
@@ -47,7 +47,7 @@ Each city's card shows a picture of its network: the map's own basemap in the th
 today's track over it (a network never built: its first plan, dashed). `pnpm data:previews [city]`
 draws them, `<city>.dark.webp` and `<city>.light.webp` beside the network, and its social card,
 `<city>.social.jpg`, the picture a link to its page shows, in the Chrome installed on the machine
-(Playwright drives it) with the renderer's `BasemapStill`, in a page bundled from
+(Playwright drives it) with `map`'s `BasemapStill`, in a page bundled from
 `packages/tooling/src/data/preview/page.entry.ts`, which frames what it is given as the map frames a
 network; it needs the network for the basemap's tiles. Run it after changing a city's track or its lines'
 colours. The pictures are committed, as the networks are; a test fails while a city has none.

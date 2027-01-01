@@ -1,8 +1,8 @@
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { PlanInfo } from '@raillineage/engine/facts.types';
+import type { ViewMode } from '@raillineage/map/transitMap.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { City } from '@raillineage/parser/city.types';
-import type { ViewMode } from '@raillineage/renderer/transitMap.types';
 
 /**
  * What a moment of the video is: loading its map, ready to start, its title, the history playing; the

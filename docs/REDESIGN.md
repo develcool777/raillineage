@@ -501,14 +501,14 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
 
 ### Time as a function
 
-17. `renderer` renamed `map`.
+17. `renderer` renamed `map`. **Done.**
 18. The schedule of a play (each step's draw and hold, the growth, the stations reached, the years), closed-form, in the
     map's planning folder; its player takes its times from it; the lead-ins stay as they are until 19.
 19. The camera plan, from a pure Mercator fit; each frame's camera set from it; the explorer plans move by move; the
     schedule's length includes every move, and `playbackSeconds` and `moveToChangeOf` go.
 20. Everything else from t: station pop-ins and pulses, the coverage's spread, the buildings, the captions' life.
 21. The map draws the time it is given: the clock moves to `core`; seeking is exact; ARCHITECTURE.md's "time is the
-    renderer's" becomes "the app's"; the explorer's time bar takes where it stands as the playheads name a moment
+    map's" becomes "the app's"; the explorer's time bar takes where it stands as the playheads name a moment
     (`Playheads.moment`, `atMoment`: a day, or how far through a plan's changes), where it works out a plan's place
     itself, from the cursor and its own count of the dated changes (`web`'s `timeline.utils`).
 
@@ -541,7 +541,7 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
 - CI builds the site once (the end-to-end tests reuse the Checks build).
 - The pictures' check against the track and the colours.
 - The overview and the explorer share their diagrams, change lists and plan cards (after 14).
-- The renderer's leftovers: one dash for planned track, `jumpTo` and `./animation.constants` gone.
+- The map's leftovers: one dash for planned track, `jumpTo` and `./animation.constants` gone.
 
 ## The hard parts
 

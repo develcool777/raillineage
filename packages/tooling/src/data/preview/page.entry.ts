@@ -1,5 +1,5 @@
 import type { Theme } from '@raillineage/engine/facts.types';
-import { BasemapStill } from '@raillineage/renderer/basemapStill.service';
+import { BasemapStill } from '@raillineage/map/basemapStill.service';
 import type { PreviewWindow } from './preview.types.ts';
 
 // The page Chrome draws previews in, bundled by esbuild (`PreviewRenderer`): one `BasemapStill` per

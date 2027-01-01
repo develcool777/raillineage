@@ -1,9 +1,9 @@
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { Theme } from '@raillineage/engine/facts.types';
+import type { TransitMap } from '@raillineage/map/transitMap.service';
+import type { MapProps, OverlayRequest, Padding, ViewMode } from '@raillineage/map/transitMap.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { LineId, PlanId, StationId } from '@raillineage/parser/network.types';
-import type { TransitMap } from '@raillineage/renderer/transitMap.service';
-import type { MapProps, OverlayRequest, Padding, ViewMode } from '@raillineage/renderer/transitMap.types';
 import type { VideoPageState } from '@raillineage/video/videoPage.types';
 import { EXPLORER_MAP_TEXT } from '~/features/explorer/explorer.constants';
 import type { Chrome, PanelView, PlayerSettings, Section, SheetSnap, TimeMode } from '~/features/explorer/explorer.types';
