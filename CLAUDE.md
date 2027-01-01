@@ -37,6 +37,10 @@ framed at the size it records at, and records, through `video`'s `RecordingJobs`
 `README.md` has the commands; `ARCHITECTURE.md` the contract between the parts;
 `packages/network/_README.md` steps and cursors; `packages/renderer/_README.md` the frame model.
 
+The repo is being rebuilt, a step a pull request, to the shape in [docs/REDESIGN.md](docs/REDESIGN.md): read it
+before any change. A change is one of its steps, in its order and in its final form, never a patch for a later step
+to undo. Until a step lands, this file describes the code as it is.
+
 ## Checks
 
 `pnpm type-check` (each package's own, by `pnpm -r`: a new package gives itself one), `pnpm test-unit-ci`,

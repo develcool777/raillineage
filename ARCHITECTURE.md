@@ -4,6 +4,9 @@ How the code is divided, the contract between its parts, and the rules a change 
 says how to run things; each package's `_README.md` says what is inside it. A feature that needs a
 rule here broken changes this file first.
 
+The repo is being rebuilt to the shape in [docs/REDESIGN.md](docs/REDESIGN.md), a step a pull request. Each step
+moves what it settles into this file; until a step lands, this file describes the code as it is.
+
 ## The packages: one job each
 
 | Package    | Job                                                                           | Depends on                                 |
