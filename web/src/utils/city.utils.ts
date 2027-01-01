@@ -1,9 +1,8 @@
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { CityIndexEntry } from '@raillineage/parser/cityIndex.types';
-import { servedBoundary } from '@raillineage/parser/served.utils';
+import { CITY_INDEX, fetchBoundary } from '@raillineage/parser/served.utils';
 import { required } from '@raillineage/utils/required.utils';
-import { slugOf } from '@raillineage/utils/text.utils';
-import { CITIES, CITY_SUMMARIES } from '~/constants/city.constants';
+import { CITIES } from '~/constants/city.constants';
 
 /**
  * Whether a city has a dataset: what a city page's address must name.
@@ -37,66 +36,6 @@ export const cityMenu = (): { type?: 'label'; label: string; value?: string }[][
   citiesByCountry().map(({ country, cities }) => [{ type: 'label' as const, label: country }, ...cities.map(({ label, value }) => ({ label, value }))]);
 
 /**
- * Where a city's dataset is kept, among the cities' files (`packages/data/cities/`).
- *
- * @param city - A city id.
- * @returns Its path there: `<country>/<city>/<city>.json`.
- * @throws {Error} For a city not in the catalogue.
- */
-export const networkFileOf = (city: string): string => {
-  const { country } = required(
-    CITIES.find(candidate => candidate.value === city),
-    `city ${city}`,
-  );
-  return `${slugOf(country)}/${city}/${city}.json`;
-};
-
-/**
- * Where a city's story is kept, among the cities' files: beside its dataset, if it has one.
- *
- * @param city - A city id.
- * @returns Its path there: `<country>/<city>/<city>.story.json`.
- * @throws {Error} For a city not in the catalogue.
- */
-export const storyFileOf = (city: string): string => networkFileOf(city).replace(/\.json$/, '.story.json');
-
-/**
- * Where a city's dataset is served, under the site's base URL: the cities' files are served under `data/`.
- *
- * @param city - A city id.
- * @returns Its path, relative to the base URL: `data/<country>/<city>/<city>.json`.
- * @throws {Error} For a city not in the catalogue.
- */
-export const networkUrlOf = (city: string): string => `data/${networkFileOf(city)}`;
-
-/**
- * Where a city's outline is served, under the site's base URL: beside its dataset, if it has one.
- *
- * @param city - A city id.
- * @returns The path, relative to the base URL.
- */
-export const boundaryUrlOf = (city: string): string => networkUrlOf(city).replace(/\.json$/, '.boundary.json');
-
-/**
- * Where a city's preview is served, under the site's base URL: the picture `pnpm data:previews`
- * draws beside its dataset, in a theme.
- *
- * @param city - A city id.
- * @param theme - The site's colour theme.
- * @returns Its path, relative to the base URL: `data/<country>/<city>/<city>.<theme>.webp`.
- */
-export const previewUrlOf = (city: string, theme: 'dark' | 'light'): string => networkUrlOf(city).replace(/\.json$/, () => `.${theme}.webp`);
-
-/**
- * Where a city's social card is served, under the site's base URL: the picture `pnpm data:previews`
- * draws beside its dataset.
- *
- * @param city - A city id.
- * @returns Its path, relative to the base URL: `data/<country>/<city>/<city>.social.jpg`.
- */
-export const socialUrlOf = (city: string): string => networkUrlOf(city).replace(/\.json$/, '.social.jpg');
-
-/**
  * A city's name for display.
  *
  * @param city - A city id.
@@ -116,36 +55,16 @@ export const overviewPathOf = (city: string): string => `/${city}/overview/`;
  * A city's summary: its lines, stations, plans, when it began.
  *
  * @param city - A city in `CITIES`.
- * @returns Its entry in `cities.json`.
+ * @returns Its entry in the list of cities.
  * @throws {Error} If it has none.
  */
-export const citySummaryOf = (city: string): CityIndexEntry => {
-  const entry = CITY_SUMMARIES[city];
-  if (!entry) throw new Error(`${city} is not in cities.json`);
-  return entry;
-};
-
-/**
- * A city's outline, fetched.
- *
- * @param url - Where it is served.
- * @returns The outline, or `null` where there is none: not every city has one yet.
- */
-export const fetchBoundary = async (url: string): Promise<CityBoundary | null> => {
-  try {
-    const response = await fetch(url);
-    if (!response.ok) return null;
-    return servedBoundary(await response.json());
-  } catch {
-    return null;
-  }
-};
+export const citySummaryOf = (city: string): CityIndexEntry => required(CITY_INDEX[city], `${city} in the list of cities`);
 
 /**
  * A city's outline, fetched for whoever asked for it, and handed over only if that is still what they
  * ask: one that comes once another city is open is dropped, as that city fetches its own.
  *
- * @param url - Where it is served.
+ * @param url - Where it is served: the base URL, then the parser's `servedAddressOf`.
  * @param asked - Where the outline is wanted now, as the answer comes.
  * @param take - What is done with the outline, or `null` where there is none.
  */

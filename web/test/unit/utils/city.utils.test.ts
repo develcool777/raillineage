@@ -1,26 +1,5 @@
-import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
-import { CITIES } from '~/constants/city.constants';
-import {
-  boundaryUrlOf,
-  citiesByCountry,
-  cityMenu,
-  cityNameOf,
-  citySummaryOf,
-  fetchAskedBoundary,
-  fetchBoundary,
-  isCity,
-  networkFileOf,
-  networkUrlOf,
-  overviewPathOf,
-  previewUrlOf,
-  socialUrlOf,
-  storyFileOf,
-} from '~/utils/city.utils';
-
-/** What the site serves at `/data/`. */
-const SERVED = fileURLToPath(new URL('../../../../packages/data/cities/', import.meta.url));
+import { citiesByCountry, cityMenu, cityNameOf, citySummaryOf, fetchAskedBoundary, isCity, overviewPathOf } from '~/utils/city.utils';
 
 describe('CityUtils', () => {
   describe('isCity', () => {
@@ -44,44 +23,9 @@ describe('CityUtils', () => {
     });
   });
 
-  describe('networkFileOf', () => {
-    test("finds every city's dataset in its country's folder", () => {
-      expect(networkFileOf('tyne-and-wear')).toBe('united-kingdom/tyne-and-wear/tyne-and-wear.json');
-      for (const city of CITIES) expect(existsSync(`${SERVED}${networkFileOf(city.value)}`), city.value).toBe(true);
-    });
-  });
-
-  describe('storyFileOf', () => {
-    test("is beside the city's dataset", () => {
-      expect(storyFileOf('kyiv')).toBe('ukraine/kyiv/kyiv.story.json');
-    });
-  });
-
   describe('overviewPathOf', () => {
     test("publishes a city's overview under its page, with a slash", () => {
       expect(overviewPathOf('kyiv')).toBe('/kyiv/overview/');
-    });
-  });
-
-  describe('networkUrlOf', () => {
-    test('serves a dataset under data/', () => {
-      expect(networkUrlOf('tyne-and-wear')).toBe('data/united-kingdom/tyne-and-wear/tyne-and-wear.json');
-    });
-
-    test('refuses a city it does not know, rather than give a path to nothing', () => {
-      expect(() => networkUrlOf('atlantis')).toThrow('atlantis');
-    });
-
-    test("finds every city's previews beside its dataset", () => {
-      expect(previewUrlOf('kyiv', 'dark')).toBe('data/ukraine/kyiv/kyiv.dark.webp');
-      for (const city of CITIES) expect(existsSync(`${SERVED}${previewUrlOf(city.value, 'light').replace(/^data\//, '')}`), city.value).toBe(true);
-    });
-  });
-
-  describe('boundaryUrlOf', () => {
-    test("finds every city's outline beside its dataset", () => {
-      expect(boundaryUrlOf('kyiv')).toBe('data/ukraine/kyiv/kyiv.boundary.json');
-      for (const city of CITIES) expect(existsSync(`${SERVED}${boundaryUrlOf(city.value).replace(/^data\//, '')}`), city.value).toBe(true);
     });
   });
 
@@ -92,29 +36,13 @@ describe('CityUtils', () => {
     });
   });
 
-  describe('socialUrlOf', () => {
-    test("is beside the city's dataset, and every city built has one", () => {
-      expect(socialUrlOf('kyiv')).toBe('data/ukraine/kyiv/kyiv.social.jpg');
-      expect(CITIES.filter(city => !existsSync(`${SERVED}${socialUrlOf(city.value).replace(/^data\//, '')}`))).toEqual([]);
-    });
-  });
-
   describe('citySummaryOf', () => {
-    test("gives a city's entry in cities.json", () => {
+    test("gives a city's entry in the list of cities", () => {
       expect(citySummaryOf('kyiv')).toMatchObject({ name: 'Kyiv', country: 'Ukraine' });
     });
 
-    test('refuses a city not in cities.json', () => {
-      expect(() => citySummaryOf('atlantis')).toThrow('atlantis is not in cities.json');
-    });
-  });
-
-  describe('fetchBoundary', () => {
-    test('gives the outline served, and none for an address that serves something else or nothing', async () => {
-      const outline = { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [] } };
-      await expect(fetchBoundary(`data:application/json,${encodeURIComponent(JSON.stringify(outline))}`)).resolves.toEqual(outline);
-      await expect(fetchBoundary('data:application/json,not%20an%20outline')).resolves.toBeNull();
-      await expect(fetchBoundary('http://127.0.0.1:9/outline.json')).resolves.toBeNull();
+    test('refuses a city not in the list', () => {
+      expect(() => citySummaryOf('atlantis')).toThrow('Missing atlantis in the list of cities');
     });
   });
 

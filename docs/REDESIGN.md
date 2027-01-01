@@ -356,8 +356,9 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
 
 1. `core` renamed `utils`, so the name is free for what both apps share. **Done.**
 2. `schema` renamed `parser`. **Done.**
-3. The parser knows where every file lives, and reads it: in Node (checked), in the browser, in the build; the nine
-   places and the city tests read through it; lint: nobody else reads a city's file.
+3. The parser knows where every file lives, and reads and writes it: in Node (checked), in the browser, in the
+   build; the nine places, the city tests and the commands' writes go through it; lint: nobody else names a city's
+   file. **Done.**
 4. The strict shape for the network and the outline (a misspelt key fails), tied to the types by a type test.
 5. The city tests go to their owners, and the generic ones become one test over every city: the parser's, that each
    parses; the engine's, that every plan builds (Kraków's third included), with each city's own facts (where its lines

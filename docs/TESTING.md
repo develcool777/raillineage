@@ -19,7 +19,7 @@ packages/renderer/
                             the map draws: `@raillineage/renderer/testing/playback` for data's city tests)
 packages/data/
   test/unit/<feature>/      mirrors src/<feature>/: summary/, boundary/, preview/ (a command each)
-  test/unit/city.utils.test.ts  finding the cities and reading their files
+  test/unit/city.utils.test.ts  the cities a command is asked for; over every city, its trains, its sums, its name
   test/unit/cities/         one test per city: unitedKingdom/london.test.ts checks
                             cities/united-kingdom/london/london.json, played through the renderer
   test/bench/               the work a visitor waits on, timed on the largest city (`pnpm test-bench`)
@@ -33,7 +33,7 @@ web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, 
   history (the Victoria line's three stages, London's size today) goes in
   `packages/data/test/unit/cities/<country>/<city>.test.ts`. Nor do `utils`, `parser`, `network` or the
   renderer name one, in their code, comments or tests: `data`'s `city.utils.test.ts` reads every city's
-  name in `cities.json` and fails on any it finds there.
+  name in the list of cities and fails on any it finds there.
 
 - `pnpm test-unit` at the root runs every project (`vitest.config.ts`); options shared by all are in
   `vitest.shared.ts`: mocks reset between tests, random order, node.
@@ -55,7 +55,7 @@ web/test/e2e/               the built site in Chromium (Playwright, `*.e2e.ts`, 
 - **A test and its file are named for each other**, suffix and all, as in dataroom-ui: `trains.service.ts` is
   tested in `trains.service.test.ts`, `trains.utils.ts` in `trains.utils.test.ts`. A test names a source file that
   is there, and every service, utils and store has its test (`house/mirrored-tests`); a city's test names its
-  city (`vitest.shared.ts`). `*.test.ts` and `*.spec.ts` only in `test/unit/`, helpers only in `test/support/` (ESLint).
+  city (`packages/data/vitest.config.ts`, from the parser's `storedCities`). `*.test.ts` and `*.spec.ts` only in `test/unit/`, helpers only in `test/support/` (ESLint).
 - `describe('<Module>')` (`Timeline`, `GrowthUtils`), a nested `describe` per function for a utils
   module, then `test('does what, when')`; never `it`, nor a test left `.only`, `.skip` or `.todo`, nor
   one only some runs make (`@vitest/eslint-plugin`, `vitest/no-conditional-tests`). A throw is

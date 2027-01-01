@@ -1,19 +1,18 @@
 import type { Network } from '@raillineage/parser/network.types';
-import { servedNetwork } from '@raillineage/parser/served.utils';
+import { fetchNetwork, servedAddressOf } from '@raillineage/parser/served.utils';
 import type { Ref } from 'vue';
-import { useFetch, useRuntimeConfig } from '#imports';
-import { networkUrlOf } from '~/utils/city.utils';
+import { useAsyncData, useRuntimeConfig } from '#imports';
 
 /**
  * A city's network, fetched in the browser, where the map that draws it runs: the explorer's and a
- * video's. The base URL is joined here, as for the pictures: ofetch leaves a relative path as it is
- * when the base is `/`, and the browser would resolve it against the page's own address (/london/data/…).
+ * video's. The base URL is joined here, as for the pictures: the browser would resolve a relative path
+ * against the page's own address (/london/data/…).
  *
  * @param city - The city, by its id: the page's, which is mounted afresh for each.
  * @returns The network once fetched, and what went wrong, if anything.
  */
 export const useCityNetwork = (city: string): { network: Ref<Network | undefined>; error: Ref<Error | undefined> } => {
   const baseURL = useRuntimeConfig().app.baseURL;
-  const { data, error } = useFetch(() => `${baseURL}${networkUrlOf(city)}`, { server: false, transform: servedNetwork });
+  const { data, error } = useAsyncData(`network:${city}`, () => fetchNetwork(`${baseURL}${servedAddressOf(city, 'network')}`), { server: false });
   return { network: data, error };
 };

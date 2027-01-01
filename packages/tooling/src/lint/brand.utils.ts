@@ -52,7 +52,7 @@ const partsOf = (checker: TypeChecker, type: Type): readonly Type[] => [
 /**
  * Whether a type is a brand or holds one: `StationId`, `LineId[] | null`, `Map<StationId, number>`,
  * `Record<LineId, Line>`. An object's properties are not looked into: a `Network` holds ids, but is
- * made by `parseNetwork`, which checks them.
+ * made by the parser's `readNetwork`, which checks them.
  *
  * @param checker - The program's type checker.
  * @param type - The type.

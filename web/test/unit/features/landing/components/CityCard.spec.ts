@@ -1,8 +1,9 @@
+import { servedAddressOf } from '@raillineage/parser/served.utils';
 import { screen, waitFor } from '@testing-library/vue';
 import { describe, expect, test } from 'vitest';
 import { renderInApp } from '@test/support/component.utils';
 import CityCard from '~/features/landing/components/CityCard.vue';
-import { citySummaryOf, previewUrlOf } from '~/utils/city.utils';
+import { citySummaryOf } from '~/utils/city.utils';
 
 /** A city with a history to play, and its entry in the index of cities. */
 const KYIV = citySummaryOf('kyiv');
@@ -60,8 +61,8 @@ describe('CityCard', () => {
     });
     const pictures = screen.getAllByRole('img', { name: 'Map of the Kyiv network' }).map(image => image.getAttribute('src'));
     expect(preloads).toEqual([
-      ['(prefers-color-scheme: dark)', previewUrlOf('kyiv', 'dark')],
-      ['(prefers-color-scheme: light)', previewUrlOf('kyiv', 'light')],
+      ['(prefers-color-scheme: dark)', servedAddressOf('kyiv', 'dark')],
+      ['(prefers-color-scheme: light)', servedAddressOf('kyiv', 'light')],
     ]);
     // Each preload is a picture's, so the picture shown takes what its preload fetched.
     expect(new Set(pictures)).toEqual(new Set(preloads.map(([, href]) => href)));

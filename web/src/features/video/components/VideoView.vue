@@ -44,6 +44,7 @@
 
 <script setup lang="ts">
   import type { Network } from '@raillineage/parser/network.types';
+  import { servedAddressOf } from '@raillineage/parser/served.utils';
   import type { RecordedWindow } from '@raillineage/video/videoPage.types';
   import { computed, useTemplateRef, watch } from 'vue';
   import { useRoute, useRuntimeConfig } from '#imports';
@@ -51,7 +52,7 @@
   import { END_CLEAR_VW, MINIMAP_HEIGHT_VMIN, MINIMAP_TOP_VMIN, OUTRO_DIM } from '~/features/video/video.constants';
   import { useVideoStore } from '~/features/video/video.store';
   import { spokenAddress, videoAskedOf } from '~/features/video/video.utils';
-  import { boundaryUrlOf, cityNameOf, citySummaryOf } from '~/utils/city.utils';
+  import { cityNameOf, citySummaryOf } from '~/utils/city.utils';
 
   const props = defineProps<{
     /** The city's network. */
@@ -73,7 +74,7 @@
     network: props.network,
     viewMode: asked.value.view,
     speed: asked.value.speed,
-    outline: `${baseURL}${boundaryUrlOf(props.city)}`,
+    outline: `${baseURL}${servedAddressOf(props.city, 'boundary')}`,
     plan: asked.value.plan,
   }));
 

@@ -1,11 +1,10 @@
-import { existsSync, statSync } from 'node:fs';
+import { fileOf } from '@raillineage/parser/files.utils';
+import { readNetwork, storedCities, storedCity } from '@raillineage/parser/stored.utils';
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { cities, readNetwork } from '../../../src/city.utils.ts';
 import { MAX_PREVIEW_ZOOM, PREVIEW_PADDING, PREVIEW_SIZE, PREVIEW_THEMES } from '../../../src/preview/preview.constants.ts';
-import { previewPathOf, previewRequestOf, previewTrackOf, socialPathOf } from '../../../src/preview/preview.utils.ts';
-
-/** Every city. */
-const CITIES = cities();
+import { previewRequestOf, previewTrackOf } from '../../../src/preview/preview.utils.ts';
 
 /**
  * A city's network, by its id.
@@ -13,11 +12,7 @@ const CITIES = cities();
  * @param id - The city's folder.
  * @returns Its network.
  */
-const networkOf = (id: string) => {
-  const found = CITIES.find(city => city.id === id);
-  if (!found) throw new Error(`No city ${id}`);
-  return readNetwork(found);
-};
+const networkOf = (id: string) => readNetwork(storedCity(id));
 
 describe('PreviewUtils', () => {
   describe('previewTrackOf', () => {
@@ -51,16 +46,11 @@ describe('PreviewUtils', () => {
     });
   });
 
-  describe('previewPathOf', () => {
-    test('keeps each theme, and the social card, beside the network', () => {
-      expect(previewPathOf('/cities/ukraine/kyiv/kyiv.json', 'dark')).toBe('/cities/ukraine/kyiv/kyiv.dark.webp');
-      expect(socialPathOf('/cities/ukraine/kyiv/kyiv.json')).toBe('/cities/ukraine/kyiv/kyiv.social.jpg');
-    });
-
-    test.each(CITIES.map(city => ({ id: city.id, path: city.networkPath })))('$id has a preview in every theme (pnpm data:previews <city>)', ({ path }) => {
-      for (const picture of [...PREVIEW_THEMES.map(theme => previewPathOf(path, theme)), socialPathOf(path)]) {
-        expect(existsSync(picture), picture).toBe(true);
-        expect(statSync(picture).size).toBeGreaterThan(2048);
+  describe('every city', () => {
+    test.each(storedCities())('$id has its pictures drawn, a preview in every theme and its social card (pnpm data:previews <city>)', city => {
+      for (const picture of [...PREVIEW_THEMES, 'social' as const]) {
+        const file = fileOf(city, picture);
+        expect(statSync(join(city.root, file), { throwIfNoEntry: false })?.size ?? 0, file).toBeGreaterThan(2048);
       }
     });
   });

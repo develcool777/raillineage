@@ -1,5 +1,3 @@
-import { globSync } from 'node:fs';
-import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { TestProjectInlineConfiguration } from 'vitest/config';
 
@@ -42,28 +40,3 @@ export const projectsOf = (name: string, extra: TestProjectInlineConfiguration =
     },
   },
 ];
-
-/**
- * A camelCase name in kebab case: `tyneAndWear` as `tyne-and-wear`.
- *
- * @param name - The name.
- * @returns It, in kebab case.
- */
-const kebab = (name: string): string => name.replaceAll(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
-
-/**
- * Refuses to start while a city's test has no city: `test/unit/cities/unitedKingdom/tyneAndWear.test.ts`
- * checks `cities/united-kingdom/tyne-and-wear/tyne-and-wear.json`.
- *
- * @param root - The data package's folder.
- */
-export const assertTestsMirrorCities = (root: string): void => {
-  const orphans = globSync('*/*.test.ts', { cwd: join(root, 'test/unit/cities') }).filter(testPath => {
-    const [country = '', city = ''] = testPath
-      .replace(/\.test\.ts$/, '')
-      .split('/')
-      .map(kebab);
-    return globSync(`${country}/${city}/${city}.json`, { cwd: join(root, 'cities') }).length === 0;
-  });
-  if (orphans.length > 0) throw new Error(`A city's test checks cities/<country>/<city>/<city>.json; these have none:\n${orphans.join('\n')}`);
-};

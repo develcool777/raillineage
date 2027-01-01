@@ -1,17 +1,19 @@
 import type { Theme } from '@raillineage/network/facts.types';
+import type { StoredCity } from '@raillineage/parser/files.types';
+import { readNetwork, writePicture } from '@raillineage/parser/stored.utils';
 import type { StillRequest } from '@raillineage/renderer/basemapStill.types';
 import { build } from 'esbuild';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { type Browser, chromium, type Page } from 'playwright-core';
-import type { City, Report } from '../city.types.ts';
-import { citiesNamed, readNetwork } from '../city.utils.ts';
+import type { Report } from '../city.types.ts';
+import { citiesNamed } from '../city.utils.ts';
 import { PREVIEW_SIZE, PREVIEW_THEMES, PREVIEW_TIMEOUT_MS, SOCIAL_SIZE, SOCIAL_THEME } from './preview.constants.ts';
 import type { PreviewOptions, PreviewWindow, Served } from './preview.types.ts';
-import { previewPathOf, previewRequestOf, socialPathOf } from './preview.utils.ts';
+import { previewRequestOf } from './preview.utils.ts';
 
 /**
  * Draws cities' pictures and writes them beside each city's network: its card's preview in each
@@ -45,9 +47,7 @@ export class PreviewRenderer {
    * @throws {Error} For no such city, or a picture Chrome did not draw; Chrome and the server are closed either way.
    */
   public async draw(cityId: string | undefined): Promise<void> {
-    const chosen = citiesNamed(cityId);
-    if (chosen.length === 0) throw new Error(`no city ${cityId}`);
-    await this.drawCities(chosen);
+    await this.drawCities(citiesNamed(cityId));
   }
 
   /**
@@ -56,7 +56,7 @@ export class PreviewRenderer {
    * @param chosen - The cities.
    * @throws {Error} For a picture Chrome did not draw; Chrome and the server are closed either way.
    */
-  public async drawCities(chosen: City[]): Promise<void> {
+  public async drawCities(chosen: StoredCity[]): Promise<void> {
     try {
       await this.start();
       for (const city of chosen) {
@@ -65,13 +65,13 @@ export class PreviewRenderer {
           const request = previewRequestOf(network, theme, PREVIEW_SIZE);
           if (!request) continue;
           const picture = await this.render(theme, request);
-          writeFileSync(previewPathOf(city.networkPath, theme), picture);
+          writePicture(city, theme, picture);
           this.report(`${city.id} ${theme}: ${Math.round(picture.length / 1024)} KB`);
         }
         const social = previewRequestOf(network, SOCIAL_THEME, SOCIAL_SIZE);
         if (!social) continue;
         const card = await this.render(SOCIAL_THEME, { ...social, format: 'image/jpeg' });
-        writeFileSync(socialPathOf(city.networkPath), card);
+        writePicture(city, 'social', card);
         this.report(`${city.id} social: ${Math.round(card.length / 1024)} KB`);
       }
     } finally {

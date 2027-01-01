@@ -1,26 +1,26 @@
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import { tinyNetwork } from '@raillineage/network/testing/tinyNetwork';
 import type { CityIndex } from '@raillineage/parser/cityIndex.types';
+import { fileOf } from '@raillineage/parser/files.utils';
+import { readCityIndex, readNetwork, storedCities, storedCity, writeCityIndex } from '@raillineage/parser/stored.utils';
+import { folderApart } from '@raillineage/parser/testing/folders';
 import { keysOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
-import { slugOf } from '@raillineage/utils/text.utils';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { copyFileSync, mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { describe, expect, onTestFinished, test, vi } from 'vitest';
-import { SUMMARIES_PATH, cities, citiesNamed, readNetwork } from '../../../src/city.utils.ts';
 import { SUMMARY_DAY } from '../../../src/summary/summary.constants.ts';
-import { formatSummaries, inListOrder, summaryOf, writeSummaries } from '../../../src/summary/summary.utils.ts';
-import { folderApart } from '../../support/folders.utils.ts';
+import { inListOrder, summaryOf, writeSummaries } from '../../../src/summary/summary.utils.ts';
 
-/** Every city's network, with its country. */
-const CITIES = cities().map(city => ({ country: city.country, city: city.id, network: readNetwork(city) }));
+/** Every city's network. */
+const CITIES = storedCities().map(city => ({ city: city.id, network: readNetwork(city) }));
 
 /**
  * A city's network, by its id.
  *
  * @param id - The city's folder.
- * @returns Its network and country.
+ * @returns Its network.
  */
 const cityOf = (id: string) => {
   const found = CITIES.find(candidate => candidate.city === id);
@@ -75,52 +75,40 @@ describe('SummaryUtils', () => {
     });
   });
 
-  describe('formatSummaries', () => {
-    test('cities/cities.json is the index of every city as they are, in its own order (pnpm data:summaries)', () => {
-      const index = Object.fromEntries(CITIES.map(({ city, network }) => [city, summaryOf(network)]));
-      const text = readFileSync(SUMMARIES_PATH, 'utf8');
-      expect(text).toBe(formatSummaries(inListOrder(index, JSON.parse(text))));
-    });
-
-    test("keeps each city in its country's folder", () => {
-      for (const { country, city, network } of CITIES) expect(slugOf(network.meta.country), city).toBe(country);
-    });
-  });
-
   describe('writeSummaries', () => {
     /** Two cities, in the order they are found. */
-    const FOUND = ['kyiv', 'london'].map(id => required(citiesNamed(id)[0], id));
+    const FOUND = ['kyiv', 'london'].map(id => storedCity(id));
 
-    /**
-     * Where a test's list is written, in a folder of its own.
-     *
-     * @returns The file's path.
-     */
-    const listApart = () => {
-      return join(folderApart(), 'cities.json');
-    };
+    test('the list of cities sums up every city as it is, in its own order (pnpm data:summaries)', () => {
+      const kept = required(readCityIndex() ?? undefined, 'the list of cities');
+      const index: CityIndex = Object.fromEntries(CITIES.map(({ city, network }) => [city, summaryOf(network)]));
+      expect(JSON.stringify(inListOrder(index, kept))).toBe(JSON.stringify(kept));
+    });
 
     test('writes every city summed up, in the order found, and says how many', () => {
-      const path = listApart();
+      const root = folderApart();
       const said = vi.fn();
-      writeSummaries(said, FOUND, path);
-      expect(readFileSync(path, 'utf8')).toBe(formatSummaries({ kyiv: summaryOf(cityOf('kyiv').network), london: summaryOf(cityOf('london').network) }));
-      expect(said).toHaveBeenCalledWith(`${path}: 2 cities`);
+      writeSummaries(said, FOUND, root);
+      expect(readCityIndex(root)).toEqual({ kyiv: summaryOf(cityOf('kyiv').network), london: summaryOf(cityOf('london').network) });
+      expect(said).toHaveBeenCalledWith(expect.stringMatching(/: 2 cities$/));
     });
 
     test('keeps the order the list had', () => {
-      const path = listApart();
-      writeFileSync(path, formatSummaries({ london: summaryOf(cityOf('london').network), kyiv: summaryOf(cityOf('kyiv').network) }));
-      writeSummaries(vi.fn(), FOUND, path);
-      expect(keysOf(JSON.parse(readFileSync(path, 'utf8')))).toEqual(['london', 'kyiv']);
+      const root = folderApart();
+      writeCityIndex({ london: summaryOf(cityOf('london').network), kyiv: summaryOf(cityOf('kyiv').network) }, root);
+      writeSummaries(vi.fn(), FOUND, root);
+      expect(keysOf(required(readCityIndex(root) ?? undefined, 'the list written'))).toEqual(['london', 'kyiv']);
     });
 
     test("refuses a city outside its country's folder, and writes nothing", () => {
-      const path = listApart();
-      const [kyiv] = FOUND;
-      const astray = { ...required(kyiv, 'kyiv'), country: 'poland' };
-      expect(() => writeSummaries(vi.fn(), [astray], path)).toThrow(`${astray.networkPath}: its country, Ukraine, is not its folder's`);
-      expect(existsSync(path)).toBe(false);
+      const root = folderApart();
+      const kyiv = storedCity('kyiv');
+      const astray = { root, country: 'poland', id: kyiv.id };
+      const network = join(root, fileOf(astray, 'network'));
+      mkdirSync(dirname(network), { recursive: true });
+      copyFileSync(join(kyiv.root, fileOf(kyiv, 'network')), network);
+      expect(() => writeSummaries(vi.fn(), [astray], root)).toThrow("poland/kyiv/kyiv.json: its country, Ukraine, is not its folder's");
+      expect(readCityIndex(root)).toBeNull();
     });
   });
 });

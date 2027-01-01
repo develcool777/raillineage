@@ -4,7 +4,10 @@ Every city's files, grouped by country, their summaries, the commands that keep 
 tests. Each command is a folder, `src/<feature>/`: a `cli.ts` that hands its arguments to the
 feature and says what it reports, a function in its utils (or a service where it holds state: the
 previews' Chrome), and one types and one constants file. A city is a folder, `cities/<country>/<city>/`: its network (`<city>.json`, its lines,
-stations, track and history), its outline and its pictures.
+stations, track and history), its outline and its pictures. Only the parser knows that layout, and
+only it reads or writes the files (`@raillineage/parser/stored.utils`): a command asks it for the cities
+and their files, checked, and writes what it makes through it, checked too, so nothing it writes is
+refused when it is read.
 
 ```text
 packages/data/
@@ -15,7 +18,7 @@ packages/data/
     united-kingdom/london/london.dark.webp, london.light.webp, london.social.jpg   its pictures
     ukraine/kyiv/kyiv.json
     …
-  src/city.utils.ts                      finding the cities and reading their networks
+  src/city.utils.ts                      the cities a command is asked for: one, or every city kept
   src/summary/                           pnpm data:summaries                    writeSummaries
   src/boundary/                          pnpm data:boundary [city [relation]]   fetchBoundaries
   src/preview/                           pnpm data:previews [city]              PreviewRenderer
@@ -23,7 +26,7 @@ packages/data/
   test/unit/cities/<country>/<city>.test.ts   plays a city's history; lists where its lines come apart
 ```
 
-The app serves `cities/` as it is, at `/data/`: `/data/united-kingdom/london/london.json`.
+The site serves `cities/` as the parser keeps it, at `/data/`: `/data/united-kingdom/london/london.json`.
 
 ## The summaries
 

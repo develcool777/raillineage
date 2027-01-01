@@ -19,8 +19,8 @@
               <section :id="OVERVIEW_SECTIONS.overview" class="flex scroll-mt-20 flex-col gap-8">
                 <figure class="flex flex-col gap-2">
                   <UColorModeImage
-                    :light="`${baseURL}${previewUrlOf(city, 'light')}`"
-                    :dark="`${baseURL}${previewUrlOf(city, 'dark')}`"
+                    :light="`${baseURL}${servedAddressOf(city, 'light')}`"
+                    :dark="`${baseURL}${servedAddressOf(city, 'dark')}`"
                     :alt="`Map of the ${cityName} network`"
                     :width="PREVIEW_SIZE.width"
                     :height="PREVIEW_SIZE.height"
@@ -103,6 +103,7 @@
 
 <script setup lang="ts">
   import { PREVIEW_SIZE } from '@raillineage/data/preview.constants';
+  import { servedAddressOf } from '@raillineage/parser/served.utils';
   import { required } from '@raillineage/utils/required.utils';
   import { ref } from 'vue';
   import { createError, definePageMeta, navigateTo, useRoute, useRuntimeConfig } from '#imports';
@@ -111,7 +112,7 @@
   import { mapLinkOf, overviewContentsOf, overviewHeadingOf, overviewIntroOf, storyAnchorOf, yearLinkOf } from '~/features/overview/overview.utils';
   import { usePageSeo } from '~/features/seo/pageSeo.composable';
   import { cityOverviewSeo } from '~/features/seo/seo.utils';
-  import { cityNameOf, citySummaryOf, isCity, previewUrlOf } from '~/utils/city.utils';
+  import { cityNameOf, citySummaryOf, isCity } from '~/utils/city.utils';
   import { growthSeries } from '~/utils/growth.utils';
 
   // Only cities with a dataset have an overview: any other address is a 404.

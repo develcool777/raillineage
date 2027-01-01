@@ -1,12 +1,11 @@
 import { NetworkFacts } from '@raillineage/network/facts.service';
 import type { CityIndex, CityIndexEntry } from '@raillineage/parser/cityIndex.types';
+import type { StoredCity } from '@raillineage/parser/files.types';
 import type { Network } from '@raillineage/parser/network.types';
+import { DATA_FOLDER, readCityIndex, readNetwork, storedCities, writeCityIndex } from '@raillineage/parser/stored.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
-import { slugOf } from '@raillineage/utils/text.utils';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import type { City, Report } from '../city.types.ts';
-import { SUMMARIES_PATH, cities, readNetwork } from '../city.utils.ts';
+import type { Report } from '../city.types.ts';
 import { SUMMARY_DAY } from './summary.constants.ts';
 
 /**
@@ -24,7 +23,7 @@ export const summaryOf = (network: Network): CityIndexEntry => ({
 });
 
 /**
- * The cities in the order the list had them, which is the site's (hand-ordered, in `cities.json`):
+ * The cities in the order the list had them, which is the site's (hand-ordered, in the list of cities):
  * a city new to it goes after the last of its country, or last of all; one gone leaves it.
  *
  * @param summaries - Each city's summary, by id.
@@ -42,34 +41,16 @@ export const inListOrder = (summaries: CityIndex, previous: CityIndex): CityInde
 };
 
 /**
- * The summaries as `cities/cities.json` keeps them: one city per line, so it diffs city by city.
- *
- * @param summaries - Each city's summary, by id.
- * @returns The file's text.
- */
-export const formatSummaries = (summaries: CityIndex): string =>
-  `{\n${Object.entries(summaries)
-    .map(([city, entry]) => `  ${JSON.stringify(city)}: ${JSON.stringify(entry)}`)
-    .join(',\n')}\n}\n`;
-
-/**
- * Sums up every city and writes `cities/cities.json`, the list the site shows, keeping its order.
+ * Sums up every city and writes the list of cities the site shows, keeping its order.
  *
  * @param report - Says what was written.
  * @param found - The cities: every city kept, unless given.
- * @param path - Where the list is kept: `cities/cities.json`, unless given.
+ * @param root - The data's folder, where the list is kept beside the countries: the repository's, unless given.
  * @throws Zod's error, if the parser refuses a city's network.
- * @throws {Error} If a city is not in its country's folder.
+ * @throws {Error} If a city is not in its country's folder: then nothing is written.
  */
-export const writeSummaries = (report: Report, found: City[] = cities(), path = SUMMARIES_PATH): void => {
-  const summaries = Object.fromEntries(
-    found.map(city => {
-      const network = readNetwork(city);
-      if (slugOf(network.meta.country) !== city.country) throw new Error(`${city.networkPath}: its country, ${network.meta.country}, is not its folder's`);
-      return [city.id, summaryOf(network)];
-    }),
-  );
-  const previous = existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as CityIndex) : {};
-  writeFileSync(path, formatSummaries(inListOrder(summaries, previous)));
-  report(`${path}: ${Object.keys(summaries).length} cities`);
+export const writeSummaries = (report: Report, found: StoredCity[] = storedCities(), root: string = DATA_FOLDER): void => {
+  const summaries: CityIndex = Object.fromEntries(found.map(city => [city.id, summaryOf(readNetwork(city))]));
+  const written = writeCityIndex(inListOrder(summaries, readCityIndex(root) ?? {}), root);
+  report(`${written}: ${Object.keys(summaries).length} cities`);
 };

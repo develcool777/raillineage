@@ -243,6 +243,7 @@
 
 <script setup lang="ts">
   import type { Network } from '@raillineage/parser/network.types';
+  import { servedAddressOf } from '@raillineage/parser/served.utils';
   import { storeToRefs } from 'pinia';
   import { useTemplateRef } from 'vue';
   import { useRoute, useRouter, useRuntimeConfig } from '#imports';
@@ -259,7 +260,7 @@
   import { useExplorerShortcuts } from '~/features/explorer/shortcuts.composable';
   import { useTimeStore } from '~/features/explorer/time/time.store';
   import { useToolsStore } from '~/features/explorer/tools.store';
-  import { boundaryUrlOf, overviewPathOf } from '~/utils/city.utils';
+  import { overviewPathOf } from '~/utils/city.utils';
 
   const props = defineProps<{
     /** The city's network, as its file holds it. */
@@ -286,7 +287,7 @@
   const route = useRoute();
   const router = useRouter();
   const baseURL = useRuntimeConfig().app.baseURL;
-  const opening = () => ({ stored: props.network, asked: parseExplorerQuery(route.query), outline: `${baseURL}${boundaryUrlOf(props.city)}` });
+  const opening = () => ({ stored: props.network, asked: parseExplorerQuery(route.query), outline: `${baseURL}${servedAddressOf(props.city, 'boundary')}` });
   store.OPEN(opening());
 
   const { section, railSection, dialog, panelOpen, panelCover, mapOnly, viewMode, stationNames, trains, streetNames, chrome } = storeToRefs(store);

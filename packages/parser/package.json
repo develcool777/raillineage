@@ -10,19 +10,21 @@
     "test-unit-ci": "vitest run"
   },
   "exports": {
-    "./boundary.schema": "./src/validation/boundary.schema.ts",
     "./boundary.types": "./src/format/boundary.types.ts",
     "./cityIndex.types": "./src/format/cities.types.ts",
+    "./files.constants": "./src/files/files.constants.ts",
+    "./files.types": "./src/files/files.types.ts",
+    "./files.utils": "./src/files/files.utils.ts",
     "./ids.utils": "./src/validation/ids.utils.ts",
-    "./network.schema": "./src/validation/network.schema.ts",
     "./network.types": "./src/format/network.types.ts",
     "./plan.types": "./src/plan/build.types.ts",
     "./plan.utils": "./src/plan/build.utils.ts",
-    "./served.utils": "./src/validation/served.utils.ts",
-    "./story.schema": "./src/validation/story.schema.ts",
+    "./served.utils": "./src/files/served.utils.ts",
+    "./stored.utils": "./src/files/stored.utils.ts",
     "./story.types": "./src/format/story.types.ts",
     "./track.utils": "./src/plan/track.utils.ts",
-    "./testing/ids": "./test/support/ids.utils.ts"
+    "./testing/ids": "./test/support/ids.utils.ts",
+    "./testing/folders": "./test/support/folders.utils.ts"
   },
   "dependencies": {
     "@raillineage/utils": "workspace:*",
