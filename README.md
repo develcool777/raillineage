@@ -66,10 +66,11 @@ raillineage/
 │   ├── utils/       helpers about nothing in rail, each written once: dates, geometry, lists, required
 │   ├── parser/      the Network format every city's network is in: format/ (its types), validation/ (the Zod
 │   │                shape and the checks between parts), plan/ (building a plan on a network)
-│   ├── network/     the facts: NetworkFacts, every answer about a network, its history and its plans
+│   ├── network/     the facts: NetworkFacts, every answer about a network, its history and its plans;
+│   │                its city tests (test/cities/), each city's own facts and what every city holds
 │   ├── renderer/    the engine, TransitMap: draws a network on MapLibre and plays its history; no UI
 │   ├── data/        every city's network, by country (cities/<country>/<city>/), their summaries
-│                    (cities/cities.json), pnpm data:summaries, and a test per city
+│   │                (cities/cities.json) and pnpm data:summaries
 │   ├── tooling/     the repo's own tools: the house's lint rules, pnpm test-mutation
 │   └── video/       videos of the app: pnpm video:record, a page recorded frame by frame into an MP4;
 │                    pnpm video:thumbnail, the picture a video's thumbnail is made on;

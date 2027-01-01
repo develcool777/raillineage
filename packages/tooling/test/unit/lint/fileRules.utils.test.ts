@@ -40,7 +40,7 @@ tester.run('data-files', dataFiles, {
   valid: [
     { name: 'an address the parser gives', code: "const address = servedAddressOf(city, 'boundary');" },
     { name: 'a JSON file of something else', code: "const scores = 'test-reports/mutation-scores.json';" },
-    { name: 'the folder of the tests named for the cities', code: "const tests = new URL('test/unit/cities/', import.meta.url);" },
+    { name: 'the folder of the tests named for the cities', code: "const tests = new URL('test/cities/', import.meta.url);" },
   ],
   invalid: [
     { name: "a city's outline, its path made", code: `const path = \`\${folder}/\${id}.boundary.json\`;`, errors: [{ messageId: 'named' }] },

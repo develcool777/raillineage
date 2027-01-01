@@ -7,7 +7,8 @@
   "scripts": {
     "type-check": "tsc --noEmit",
     "test-unit": "vitest",
-    "test-unit-ci": "vitest run"
+    "test-unit-ci": "vitest run",
+    "test-bench": "vitest bench --run --reporter=verbose"
   },
   "exports": {
     "./facts.service": "./src/facts/facts.service.ts",
@@ -28,8 +29,7 @@
     "./testing/hiddenNetwork": "./test/support/factories/hiddenNetwork.utils.ts",
     "./testing/boundaries": "./test/support/factories/boundaries.utils.ts",
     "./testing/planOnlyNetwork": "./test/support/factories/planOnlyNetwork.utils.ts",
-    "./testing/routeNetwork": "./test/support/factories/routeNetwork.utils.ts",
-    "./testing/trains": "./test/support/trains.utils.ts"
+    "./testing/routeNetwork": "./test/support/factories/routeNetwork.utils.ts"
   },
   "dependencies": {
     "@raillineage/utils": "workspace:*",

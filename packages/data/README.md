@@ -1,7 +1,7 @@
 # @raillineage/data
 
-Every city's files, grouped by country, their summaries, the commands that keep them, and their
-tests. Each command is a folder, `src/<feature>/`: a `cli.ts` that hands its arguments to the
+Every city's files, grouped by country, their summaries, and the commands that keep them, with the
+commands' tests. Each command is a folder, `src/<feature>/`: a `cli.ts` that hands its arguments to the
 feature and says what it reports, a function in its utils (or a service where it holds state: the
 previews' Chrome), and one types and one constants file. A city is a folder, `cities/<country>/<city>/`: its network (`<city>.json`, its lines,
 stations, track and history), its outline and its pictures. Only the parser knows that layout, and
@@ -23,8 +23,11 @@ packages/data/
   src/boundary/                          pnpm data:boundary [city [relation]]   fetchBoundaries
   src/preview/                           pnpm data:previews [city]              PreviewRenderer
   test/unit/<feature>/                   mirrors src/<feature>/, and checks every city's files
-  test/unit/cities/<country>/<city>.test.ts   plays a city's history; lists where its lines come apart
 ```
+
+What each city's history holds is tested where it is read: the network's `test/cities/`
+(`@raillineage/network`), each line in one piece but where its history parts it, every plan built, its
+trains and its sums, and each city's own facts; the renderer's, every history and plan played to its end.
 
 The site serves `cities/` as the parser keeps it, at `/data/`: `/data/united-kingdom/london/london.json`.
 
@@ -84,11 +87,11 @@ Track and stations come from OpenStreetMap.
 A new city is a new network in the same format, in `cities/<country>/<city>/` (its `meta.country` as a
 slug: `United Kingdom`, `united-kingdom`), then `pnpm data:summaries` to add it to the site's list,
 `pnpm data:previews <city>` to draw its card's pictures and `pnpm data:boundary <city> <relation>` for
-its outline: it gets a card on the landing page and its own page at `/<city>`. Its history gets a test of its own,
-`test/unit/cities/<country>/<city>.test.ts` (camelCase), which plays it through the renderer and
-lists each date a line comes apart, with why: a works closure or a stretch opening on its own is
-history, but a wrong date parts a line just the same, so a new one fails the test until it is
-fixed or explained.
+its outline: it gets a card on the landing page and its own page at `/<city>`. Its history is tested with
+every city's (`packages/network/test/cities/cities.test.ts`), which lists each date a line comes apart, with
+why (`SPLITS`): a works closure or a stretch opening on its own is history, but a wrong date parts a line just
+the same, so a new one fails the test until it is fixed or explained. What is its own (a closure, a rename, its
+trains' real times) gets a test of its own, `packages/network/test/cities/<country>/<city>.test.ts` (camelCase).
 
 ## The cities
 

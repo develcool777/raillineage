@@ -28,7 +28,7 @@
     "video:thumbnail": "pnpm --filter @raillineage/video thumbnail",
     "video:youtube-check": "pnpm --filter @raillineage/video youtube-check",
     "test-unit-coverage": "vitest run --coverage",
-    "test-bench": "pnpm --filter @raillineage/data test-bench",
+    "test-bench": "pnpm -r test-bench",
     "test-mutation": "node packages/tooling/src/cli.mutation.ts"
   },
   "devDependencies": {
