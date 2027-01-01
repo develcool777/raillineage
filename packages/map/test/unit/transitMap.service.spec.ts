@@ -352,6 +352,24 @@ describe('TransitMap', () => {
     expect(fake.layers.get('street-names')?.layout.visibility).toBe('visible');
   });
 
+  test("shows the city's land and water alone from the start on a bare basemap, a theme and its street names keeping it bare, and all of it once full", () => {
+    const style = [
+      { id: 'street-names', type: 'symbol', source: 'tiles', 'source-layer': 'transportation_name' },
+      { id: 'roads', type: 'line', source: 'tiles', 'source-layer': 'transportation' },
+      { id: 'water', type: 'fill', source: 'tiles', 'source-layer': 'water' },
+    ] as LayerSpecification[];
+    const { map, fake, ready } = mapOf({ props: { basemap: 'bare' }, style });
+    ready();
+    const visibility = () => ['street-names', 'roads', 'water'].map(id => fake.layers.get(id)?.layout.visibility);
+    expect(visibility()).toEqual(['none', 'none', undefined]);
+    map.update({ theme: 'light' });
+    map.update({ streetLabels: false });
+    map.update({ streetLabels: true });
+    expect(visibility()).toEqual(['none', 'none', undefined]);
+    map.update({ basemap: 'full' });
+    expect(visibility()).toEqual(['visible', 'visible', undefined]);
+  });
+
   test('keeps the default of a prop it is made with as undefined, as an update does', () => {
     const style = [{ id: 'street-names', type: 'symbol', source: 'tiles', 'source-layer': 'transportation_name' }] as LayerSpecification[];
     const { fake, ready } = mapOf({ props: { streetLabels: undefined }, style });

@@ -46,9 +46,9 @@ pnpm video:record kyiv     # record its video (/kyiv/preview, from pnpm studio, 
                            # page itself says; --fps, --size 1080x1920, --scale 1 for a pixel to a pixel rather than
                            # 4K's twice, --seconds, --out)
 pnpm video:thumbnail kyiv --video kyiv-2070  # a video's thumbnail, ready to upload: the whole network, the plan
-                           # its project names built, in the explorer, bare and navy, on the right; KYIV METRO,
-                           # 2070 (the plan's year) and its project's hook, WHAT IF?, on the left, each word its
-                           # project's where it gives one; 4K, from pnpm dev, into
+                           # its project names built, bare and navy, on the right; KYIV METRO, 2070 (the plan's
+                           # year) and its project's hook, WHAT IF?, on the left, each word its project's where
+                           # it gives one; the studio's /kyiv/thumbnail, taken at 4K from pnpm studio, into
                            # apps/studio/videos/kyiv-kyiv-2070.thumbnail.jpg (no --video: today's network, its
                            # opening year; --no-words: the map alone)
 pnpm video:youtube-check kyiv.mp4 --from 120 --seconds 20  # a recording as YouTube streams it at 1080p:
@@ -92,7 +92,7 @@ raillineage/
 │   └── studio/      the video studio: Vue and Vite, Nuxt UI on its Vite plugin, on core and the map; a city's
 │                    video set up beside its preview and recorded (features/video), under pnpm studio; and
 │                    its Node side (src/node/): pnpm video:record, a page recorded frame by frame into an
-│                    MP4; pnpm video:thumbnail, the picture a video's thumbnail is made on;
+│                    MP4; pnpm video:thumbnail, a video's thumbnail, its page taken in the same Chrome;
 │                    pnpm video:youtube-check, a recording as YouTube streams it at 1080p;
 │                    pnpm video:say, a sentence in the videos' voice
 └── .github/         CI (checks on every pull request) and the Cloudflare deploy

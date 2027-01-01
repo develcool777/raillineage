@@ -79,8 +79,8 @@ names every package of the workspace, by its folder, or the lint does not start.
   apps' builds ask), so a visitor's browser never asks Iconify for one; and each app's build resolves Nuxt UI from its own folder alone (`RESOLVED_ONCE`), so
   core's components run on the copy the app's own do, where pnpm may install core another.
 - **The studio's Node side records, and knows nothing of what it records.** It takes a page of an app by its
-  address, on a clock it moves a frame at a time; what a video shows is the studio's pages', the explorer the
-  site's. They meet on the page's `window`, in one contract, `core`'s as both apps keep a side of it
+  address, in the studio's one Chrome (`src/node/chrome/`, `StudioChrome`), on a clock it moves a frame at a time;
+  what a video shows is the studio's pages', the explorer the site's. They meet on the page's `window`, in one contract, `core`'s as both apps keep a side of it
   (`@raillineage/core/videoPage.types`): the recorder's clock, and the page's handle saying where it is, starting
   it, and saying when a frame is drawn. The studio's video page and the site's explorer each offer one, through
   core's one effect for it (`useRecordedPage`), so `--page` only picks an address, served where its app serves it
@@ -92,12 +92,13 @@ names every package of the workspace, by its folder, or the lint does not start.
   of it the pages run as well (the defaults, a request's checks, a sentence's names marked) takes nothing of
   Node's, and the pages take nothing else of it (`house/browser-imports`). Beside the app, served, it takes
   Chrome and ffmpeg, and keeps what it keeps in the studio's `.cache/`, the videos in its `videos/`.
-- **A video's thumbnail is the Node side's too, and the one thing it asks of a city is its network's extent.**
-  `pnpm video:thumbnail` photographs the explorer, map only, bare and tinted, with the whole network
-  fitted to one side of the picture and its words on the other: the explorer frames a network for its own panels, so it asks
-  the city's facts for the extent the explorer frames (`NetworkFacts.extent`, with the plan its video's project
-  names built on it) to frame it there, and nothing more; its words are the project's, or the facts' where it
-  gives none.
+- **A video's thumbnail is a page of the studio's, taken in the same Chrome.** `pnpm video:thumbnail` opens the
+  studio's thumbnail page (`/<city>/thumbnail`) in the Chrome a recording plays in, its clock and its handle the
+  same, and takes its one frame once the page says it is drawn: a still, with nothing to start. The page draws the
+  network at rest as the engine opens it (`NetworkFacts.planToOpen`, the plan its video's project names built),
+  fitted whole to one side of the picture by the map's own rule (the room its padding keeps, `fitNetwork`, by the
+  facts' extent), its basemap bare (`MapProps.basemap`) and tinted, its words on the other side, the project's or
+  the facts' where it gives none. The command asks a city only for its videos, to refuse one it has not.
 - **A helper used in two packages lives once, in `utils`, the bottom of the stack.** Never a copy: a
   date, a distance, a bounding box, `clamp`, `pushTo`, `required`, and the coordinate and date types.
   Within one package, one helper too; and what both apps write or show is written once, in `core`: counts,
@@ -242,7 +243,8 @@ what it is.
 `facts`, `text` (the words it draws, the app's, `MapText`: each station's names as its labels show them, and
 its sentences: a station's status and card, a closed stretch's pill, a reach's times),
 `time` (where its play stands, the app's clock's), `padding`, `cover`, `theme`,
-`viewMode`, `stationLabels`, `streetLabels`, `boldPlans`, `trains`, `focusedLines`, `speed`, `camera`,
+`viewMode`, `stationLabels`, `streetLabels`, `basemap` (all of the city, or its land and water alone, `bare`: a
+thumbnail's), `boldPlans`, `trains`, `focusedLines`, `speed`, `camera`,
 `drift` (in 3D, the camera turning slowly while nothing else moves it), `boundary`,
 `selectedStation`, `overlay` (a route, a reach, coverage; coverage with `gain`, the network's as its plan is laid on it
 and what the plan gains on it by the date shown, spreading over it as it comes in, on the frames' clock or a film's

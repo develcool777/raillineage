@@ -12,6 +12,7 @@ import { SEGMENT_CORNERS, STROKE_VERTEX_FLOATS } from '../../../src/motion/motio
 import type { Mover } from '../../../src/motion/motion.types';
 import { rgbOf } from '../../../src/motion/motion.utils';
 import { VIEW_TILT_MS } from '../../../src/planning/camera.constants';
+import { DEFAULT_MAP_PROPS } from '../../../src/transitMap.constants';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { LAND_LAYER } from '../../support/fakeMap.constants';
 import { playbackOf } from '../../support/playback.utils';
@@ -71,7 +72,7 @@ describe('MapLayers', () => {
 
   test('colours the basemap and every group for a theme', () => {
     const { fake, layers } = installed();
-    layers.applyTheme(PALETTES.light, true);
+    layers.applyTheme(PALETTES.light, DEFAULT_MAP_PROPS);
     expect(fake.layers.get(LAND_LAYER.id)?.paint['background-color']).toBe(PALETTES.light.background);
     expect(fake.layers.get(LAYERS.buildings)?.paint['fill-extrusion-color']).toBe(PALETTES.light.standingBuilding);
     expect(fake.light.current).toMatchObject({ color: PALETTES.light.buildingLight, intensity: PALETTES.light.buildingLightIntensity });
@@ -80,9 +81,18 @@ describe('MapLayers', () => {
     expect((fake.webgl.draws.at(-1)?.uniforms.u_colors as number[]).slice(-3)).toEqual(rgbOf(PALETTES.light.trainBody));
   });
 
+  test("shows the basemap bare and whole, the map's own buildings, drawn from its tiles, left as they stand", () => {
+    const { fake, layers } = installed();
+    const visibility = () => ['building', LAYERS.buildings].map(id => fake.layers.get(id)?.layout.visibility);
+    layers.showBasemap({ streetLabels: true, basemap: 'bare' });
+    expect(visibility()).toEqual(['none', 'none']);
+    layers.showBasemap({ streetLabels: true, basemap: 'full' });
+    expect(visibility()).toEqual(['visible', 'none']);
+  });
+
   test('stands the buildings and the trains up and lays them down', () => {
     const { fake, layers } = installed();
-    layers.applyTheme(PALETTES.dark, true);
+    layers.applyTheme(PALETTES.dark, DEFAULT_MAP_PROPS);
     layers.motion.show('trains', [TRAIN]);
     /**
      * The buildings' opacity, and how high the trains' roofs are drawn next.
@@ -112,7 +122,7 @@ describe('MapLayers', () => {
 
   test('fades the network and its stations behind what is over it, whatever the lines in focus; else brings those forward', () => {
     const { fake, layers } = installed();
-    layers.applyTheme(PALETTES.dark, true);
+    layers.applyTheme(PALETTES.dark, DEFAULT_MAP_PROPS);
     layers.motion.show('trains', [TRAIN, { ...TRAIN, group: 'blue' }]);
     /**
      * How many trains the map draws next.

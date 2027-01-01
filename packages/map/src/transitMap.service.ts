@@ -270,16 +270,17 @@ export class TransitMap {
       // Each frame stands the play where it says (`Playback.frame`): a playhead, a jump, lets the camera go.
       time: () => this.playback.showTime(),
       theme: () => {
-        const { theme, streetLabels } = this.props.current;
+        const { theme } = this.props.current;
         this.minimap?.setPalette(PALETTES[theme]);
-        this.layers.applyTheme(PALETTES[theme], streetLabels);
+        this.layers.applyTheme(PALETTES[theme], this.props.current);
         this.playback.redraw();
         // A route's and a reach's colours are the theme's.
         this.playback.drawOverlay();
       },
       viewMode: () => this.playback.showView(),
       stationLabels: () => this.layers.stations.showLabels(this.props.current.stationLabels),
-      streetLabels: () => this.layers.showStreetLabels(this.props.current.streetLabels),
+      streetLabels: () => this.layers.showBasemap(this.props.current),
+      basemap: () => this.layers.showBasemap(this.props.current),
       boldPlans: () => this.layers.network.boldPlans(this.props.current.boldPlans),
       // Each frame reads it: they run on the frames' clock.
       trains: () => {},

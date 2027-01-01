@@ -11,8 +11,8 @@ export const LONGEST_SECONDS = 60 * 60;
 
 /**
  * Where each page a video is made of is served in development, the recorder's origin where none is
- * given: the video page by the studio (`pnpm studio`, which takes its port from here), the explorer by
- * the site (`pnpm dev`).
+ * given: the video page by the studio (`pnpm studio`, which takes its port from here), as it serves a
+ * video's thumbnail too (the thumbnail's command's origin), the explorer by the site (`pnpm dev`).
  */
 export const PAGE_ORIGINS: Readonly<Record<RecordedPageKind, string>> = {
   video: 'http://localhost:5181',

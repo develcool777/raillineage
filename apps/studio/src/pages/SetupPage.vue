@@ -23,10 +23,10 @@
   import CitySelect from '@raillineage/core/CitySelect.vue';
   import { LISTED_CITIES } from '@raillineage/core/listed.constants';
   import { cityNameOf } from '@raillineage/core/listed.utils';
-  import { computed, ref, watch } from 'vue';
+  import { computed, ref } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import StudioHeader from '~/components/StudioHeader.vue';
-  import { useCityStore } from '~/features/video/city.store';
+  import { useShownCity } from '~/features/video/city.composable';
   import VideoRecordSetup from '~/features/video/record/components/VideoRecordSetup.vue';
   import { useVideoSound } from '~/features/video/sound/sound.composable';
   import { videoAskedOf, videoSetupAddressOf } from '~/features/video/video.utils';
@@ -40,14 +40,7 @@
   const router = useRouter();
   const cityName = computed(() => cityNameOf(props.city));
   // The city shown: its network, which its video plays, and its videos, to pick one, fetched in the browser as it is shown.
-  const shown = useCityStore();
-  watch(
-    () => props.city,
-    city => {
-      void shown.LOAD(city);
-    },
-    { immediate: true },
-  );
+  const shown = useShownCity(() => props.city);
 
   /** Whether the city menu is open. */
   const pickingCity = ref(false);

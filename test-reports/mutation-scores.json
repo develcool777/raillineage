@@ -123,6 +123,58 @@
       "fresh": true
     }
   ],
+  "apps/studio/src/features/video/thumbnail": [
+    {
+      "date": "2027-01-01",
+      "score": 91.7,
+      "killed": 33,
+      "survived": 2,
+      "noCoverage": 1,
+      "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 97.2,
+      "killed": 35,
+      "survived": 0,
+      "noCoverage": 1,
+      "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 97.2,
+      "killed": 35,
+      "survived": 0,
+      "noCoverage": 1,
+      "fresh": true
+    }
+  ],
+  "apps/studio/src/node/chrome": [
+    {
+      "date": "2027-01-01",
+      "score": 82,
+      "killed": 100,
+      "survived": 19,
+      "noCoverage": 3,
+      "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 88.5,
+      "killed": 108,
+      "survived": 12,
+      "noCoverage": 2,
+      "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 88.5,
+      "killed": 108,
+      "survived": 12,
+      "noCoverage": 2,
+      "fresh": true
+    }
+  ],
   "apps/studio/src/node/jobs": [
     {
       "date": "2026-12-31",
@@ -173,6 +225,30 @@
       "survived": 106,
       "noCoverage": 5,
       "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 87.5,
+      "killed": 586,
+      "survived": 81,
+      "noCoverage": 3,
+      "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 87.5,
+      "killed": 586,
+      "survived": 81,
+      "noCoverage": 3,
+      "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 87.5,
+      "killed": 586,
+      "survived": 81,
+      "noCoverage": 3,
+      "fresh": true
     }
   ],
   "apps/studio/src/node/requests": [
@@ -232,6 +308,30 @@
       "killed": 221,
       "survived": 29,
       "noCoverage": 13,
+      "fresh": true
+    },
+    {
+      "date": "2027-01-01",
+      "score": 96.7,
+      "killed": 89,
+      "survived": 2,
+      "noCoverage": 1,
+      "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 96.7,
+      "killed": 89,
+      "survived": 2,
+      "noCoverage": 1,
+      "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 98.9,
+      "killed": 91,
+      "survived": 0,
+      "noCoverage": 1,
       "fresh": true
     }
   ],
@@ -372,6 +472,22 @@
       "killed": 21,
       "survived": 15,
       "noCoverage": 11,
+      "fresh": true
+    },
+    {
+      "date": "2027-01-01",
+      "score": 46,
+      "killed": 23,
+      "survived": 14,
+      "noCoverage": 13,
+      "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 46,
+      "killed": 23,
+      "survived": 14,
+      "noCoverage": 13,
       "fresh": true
     }
   ],
@@ -541,6 +657,22 @@
       "survived": 159,
       "noCoverage": 20,
       "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 88.5,
+      "killed": 1294,
+      "survived": 150,
+      "noCoverage": 18,
+      "fresh": false
+    },
+    {
+      "date": "2027-01-01",
+      "score": 89,
+      "killed": 1292,
+      "survived": 144,
+      "noCoverage": 15,
+      "fresh": true
     }
   ],
   "packages/map/src/network": [

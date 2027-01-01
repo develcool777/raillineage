@@ -1,40 +1,27 @@
-import type { RecordedWindow, SoundCue, VideoPageState } from '@raillineage/core/videoPage.types';
+import type { SoundCue } from '@raillineage/core/videoPage.types';
 import { type ChildProcessByStdio, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { Readable, Writable } from 'node:stream';
-import { setTimeout as sleep } from 'node:timers/promises';
-import { type BrowserContext, chromium, type Page } from 'playwright-core';
+import { StudioChrome } from '../chrome/chrome.service.ts';
+import type { ChromeLauncher } from '../chrome/chrome.types.ts';
+import { assertServed } from '../chrome/chrome.utils.ts';
 import { Voice } from '../voice/voice.service.ts';
-import { BROWSER_PROFILE, DRAWN_POLL_MS, DRAWN_TIMEOUT_MS, FRAME_QUALITY, OPEN_TIMEOUT_MS, WARM_UP_SECONDS } from './recorder.constants.ts';
+import { BROWSER_PROFILE, FRAME_QUALITY } from './recorder.constants.ts';
 import type { RecorderOptions, Recording, RecordingPhase } from './recorder.types.ts';
-import {
-  assertServed,
-  drawnOnceHeld,
-  ffmpegArgsOf,
-  ffmpegPathOf,
-  installRecordingClock,
-  launchOptionsOf,
-  muxArgsOf,
-  pageUrlOf,
-  soundFilesOf,
-  statusOf,
-  untilDrawn,
-  writingOf,
-} from './recorder.utils.ts';
+import { ffmpegArgsOf, ffmpegPathOf, muxArgsOf, pageUrlOf, soundFilesOf, statusOf, writingOf } from './recorder.utils.ts';
 import { SAMPLE_RATE } from './soundtrack.constants.ts';
 import { musicOf, soundtrackOf, wavOf } from './soundtrack.utils.ts';
 import { StatusFile } from './statusFile.service.ts';
 import { runToEnd } from './tool.service.ts';
 
 /**
- * Records a city's page playing its history as a video: the page, in the Chrome installed on this
- * machine, runs on a clock only the recorder moves (`installRecordingClock`); each frame it is moved
- * on by one frame's time, held until the page says it is drawn, and taken as a picture, which ffmpeg
- * encodes. A slow frame makes the recording slower, never the video uneven. It records from the app as
- * it is served, and knows a page only by its handle (`VideoPageHandle`): from when it
- * starts it until the page says it is over.
+ * Records a city's page playing its history as a video: the page, in the studio's Chrome (`StudioChrome`),
+ * runs on a clock only the Chrome moves; each frame it is moved on by one frame's time, held until the page
+ * says it is drawn, and taken as a picture, which ffmpeg encodes. A slow frame makes the recording slower,
+ * never the video uneven. It records from the app as it is served, and knows a page only by its handle
+ * (`VideoPageHandle`): from when it starts it until the page says it is over.
  *
  * Before the take it rehearses: the page plays through once, no frame taken, so every tile the
  * camera will look at is fetched. The clock moves the same way both times, so the camera takes the
@@ -53,16 +40,14 @@ import { runToEnd } from './tool.service.ts';
  * under it if given. A page that asks for none, and no music, makes a video without sound.
  */
 export class VideoRecorder {
-  /** Starts the browser. */
-  private readonly launch: (recording: Recording) => Promise<BrowserContext>;
+  /** Starts the browser: the Chrome installed, unless a test gives a stand-in. */
+  private readonly launch: ChromeLauncher | undefined;
   /** Finds ffmpeg, or says how to install it. */
   private readonly ffmpegPath: () => string;
   /** Says the page's sentences. */
   private readonly voice: Voice;
   /** What it says as it goes. */
   private readonly report: RecorderOptions['report'];
-  /** The browser, once started: Chrome on its own profile, which keeps its cache. */
-  private context: BrowserContext | null = null;
   /** ffmpeg, while it encodes. */
   private encoder: ChildProcessByStdio<Writable, null, Readable> | null = null;
   /** Settles when ffmpeg is done: its exit code, or what kept it from starting. */
@@ -71,14 +56,10 @@ export class VideoRecorder {
   private encoderSaid: string[] = [];
   /** Asked to stop: it does at the next frame. */
   private cancelled = false;
-  /** Loads of the page the recorder asked for, not yet come: a document loaded beyond them is a reload it did not ask for. */
-  private loadsAsked = 0;
-  /** The page loaded again when not asked to: what it showed is gone. */
-  private reloaded = false;
 
   public constructor(options: RecorderOptions) {
     this.report = options.report;
-    this.launch = options.launch ?? (recording => chromium.launchPersistentContext(BROWSER_PROFILE, launchOptionsOf(recording)));
+    this.launch = options.launch;
     this.ffmpegPath = () => options.ffmpeg ?? ffmpegPathOf(existsSync);
     this.voice = options.voice ?? new Voice();
   }
@@ -117,25 +98,27 @@ export class VideoRecorder {
     await assertServed(recording.origin);
     if (recording.music !== null && !existsSync(recording.music)) throw new Error(`no music at ${recording.music}`);
     const ffmpeg = this.ffmpegPath();
+    const chrome = new StudioChrome({ pageError: message => this.report(`recorded page: ${message}`), stopped: () => this.cancelled, launch: this.launch });
     try {
-      const page = await this.open(recording);
+      // On its own profile, which keeps the tiles it fetched, a city recorded again finding them there.
+      await chrome.open({ viewport: { width: recording.width, height: recording.height, scale: recording.scale }, profile: BROWSER_PROFILE });
       if (recording.rehearse) {
         this.report('rehearsing, to fetch the tiles the camera will look at');
         this.tell(recording, 'rehearsing', 0);
-        await this.load(page, recording);
-        const rehearsed = await this.play(page, recording, null);
+        await chrome.load(pageUrlOf(recording), recording.fps);
+        const rehearsed = await this.play(chrome, recording, null);
         this.report(`rehearsed ${(rehearsed / recording.fps).toFixed(0)} s; recording`);
       }
       this.tell(recording, 'recording', 0);
-      await this.load(page, recording);
+      await chrome.load(pageUrlOf(recording), recording.fps);
       const encoder = this.startEncoder({ ...recording, out: writingOf(recording.out) }, ffmpeg);
-      const frames = await this.play(page, recording, async frame => {
+      const frames = await this.play(chrome, recording, async frame => {
         // ffmpeg gone (not installed, or failed) is said by `finish`.
         if (encoder.stdin.destroyed) return false;
         if (!encoder.stdin.write(frame)) await Promise.race([this.drained(encoder.stdin), this.encoded]);
         return true;
       });
-      const sounds = await this.soundsOf(page);
+      const sounds = await chrome.sounds();
       this.tell(recording, 'encoding', frames / recording.fps);
       await this.finish();
       if (sounds.length > 0 || recording.music !== null) await this.sound(recording, ffmpeg, sounds, frames / recording.fps);
@@ -153,8 +136,7 @@ export class VideoRecorder {
         await this.encoded;
       }
       this.encoder = null;
-      await this.context?.close();
-      this.context = null;
+      await chrome.close();
     }
   }
 
@@ -172,71 +154,24 @@ export class VideoRecorder {
   }
 
   /**
-   * Starts Chrome, with a page that runs on the recording clock.
-   *
-   * @param recording - The recording.
-   * @returns The page.
-   */
-  private async open(recording: Recording): Promise<Page> {
-    this.context = await this.launch(recording);
-    const page = this.context.pages()[0] ?? (await this.context.newPage());
-    page.setDefaultTimeout(OPEN_TIMEOUT_MS);
-    page.on('pageerror', error => this.report(`recorded page: ${error.message}`));
-    // A document loaded, not the page changing its own address, which it may as it starts.
-    page.on('domcontentloaded', () => {
-      if (this.loadsAsked > 0) this.loadsAsked -= 1;
-      else this.reloaded = true;
-    });
-    // Its live connections to the server are answered by nothing: a dev server tells a page to reload
-    // when a file it serves changes, which would lose the take.
-    await page.routeWebSocket(
-      () => true,
-      () => {},
-    );
-    // Run in the page as written, on its own `window`, before any of its scripts, each time it loads.
-    await page.addInitScript({ content: `(${installRecordingClock.toString()})(window);` });
-    return page;
-  }
-
-  /**
-   * Loads the city's page afresh, and runs it until it can play.
-   *
-   * @param page - The page.
-   * @param recording - The recording.
-   * @throws {Error} For a page that never gets ready.
-   */
-  private async load(page: Page, recording: Recording): Promise<void> {
-    this.loadsAsked += 1;
-    await page.goto(pageUrlOf(recording), { waitUntil: 'domcontentloaded' });
-    // Its frames run only as the clock moves: moved on until it is ready, then a little more.
-    const frameMs = 1000 / recording.fps;
-    const deadline = Date.now() + OPEN_TIMEOUT_MS;
-    while ((await this.stateOf(page)) !== 'ready') {
-      if (Date.now() > deadline) throw new Error(`the page never got ready to play: ${pageUrlOf(recording)}`);
-      await this.step(page, frameMs);
-    }
-    for (let frame = 0; frame < WARM_UP_SECONDS * recording.fps; frame++) await this.step(page, frameMs);
-  }
-
-  /**
    * Plays the page a frame at each step of the clock, until it says it is over, or the longest the
    * recording runs: each frame taken, or, rehearsing, only drawn. Frame n is the page at n / fps: the
    * first as it is started, each after it a frame on.
    *
-   * @param page - The page, ready to play.
+   * @param chrome - Chrome, its page ready to play.
    * @param recording - The recording.
    * @param take - What is done with each frame's picture, saying whether to go on; `null` to take none.
    * @returns How many frames it played.
    */
-  private async play(page: Page, recording: Recording, take: ((frame: Buffer) => Promise<boolean>) | null): Promise<number> {
+  private async play(chrome: StudioChrome, recording: Recording, take: ((frame: Buffer) => Promise<boolean>) | null): Promise<number> {
     const frameMs = 1000 / recording.fps;
-    await page.evaluate(() => (window as RecordedWindow).raillineageVideo?.start());
+    await chrome.start();
     let played = 0;
     while (played < recording.seconds * recording.fps) {
       // The first drawn where it was started, its clock where it stood.
-      await this.step(page, played === 0 ? 0 : frameMs);
-      if (played > 0 && played % recording.fps === 0 && !(await this.playsOn(page, recording, played, take !== null))) break;
-      if (take && !(await take(await page.screenshot({ type: 'jpeg', quality: FRAME_QUALITY })))) break;
+      await chrome.step(played === 0 ? 0 : frameMs);
+      if (played > 0 && played % recording.fps === 0 && !(await this.playsOn(chrome, recording, played, take !== null))) break;
+      if (take && !(await take(await chrome.frame(FRAME_QUALITY)))) break;
       played++;
     }
     return played;
@@ -246,16 +181,16 @@ export class VideoRecorder {
    * Each second of the play, before its frame is taken: says how far it has got, every ten in the log too,
    * and asks whether the page still plays.
    *
-   * @param page - The page.
+   * @param chrome - Chrome, its page playing.
    * @param recording - The recording.
    * @param played - How many frames it has played.
    * @param taking - Whether its frames are taken, or only drawn, rehearsing.
    * @returns Whether it plays on: not over.
    */
-  private async playsOn(page: Page, recording: Recording, played: number, taking: boolean): Promise<boolean> {
+  private async playsOn(chrome: StudioChrome, recording: Recording, played: number, taking: boolean): Promise<boolean> {
     const seconds = played / recording.fps;
     this.tell(recording, taking ? 'recording' : 'rehearsing', seconds);
-    if ((await this.stateOf(page)) === 'done') return false;
+    if ((await chrome.state()) === 'done') return false;
     if (played % (recording.fps * 10) === 0) this.report(`${seconds.toFixed(0)} s ${taking ? 'recorded' : 'rehearsed'}`);
     return true;
   }
@@ -314,16 +249,6 @@ export class VideoRecorder {
   }
 
   /**
-   * Every sound the page asked for, as its handle says once it is over.
-   *
-   * @param page - The page.
-   * @returns Its sounds: none for a page that asks for none.
-   */
-  private soundsOf(page: Page): Promise<SoundCue[]> {
-    return page.evaluate(() => (window as RecordedWindow).raillineageVideo?.sounds?.() ?? []);
-  }
-
-  /**
    * Gives the video written its sound: the page's sentences said, its sounds made into a soundtrack, laid
    * beside its picture with music under it if given, at the levels the page asked for (`muxArgsOf`),
    * in the written video's place: its time the page's, as its frames' are.
@@ -351,35 +276,5 @@ export class VideoRecorder {
     } finally {
       for (const file of Object.values(files)) rmSync(file, { force: true });
     }
-  }
-
-  /**
-   * Where the page is, as its handle says.
-   *
-   * @param page - The page.
-   * @returns Where it is, or `null` before it has a handle.
-   */
-  private stateOf(page: Page): Promise<VideoPageState | null> {
-    return page.evaluate(() => (window as RecordedWindow).raillineageVideo?.state() ?? null);
-  }
-
-  /**
-   * Moves the page's clock on by one frame, then holds it there until the page says all of it is drawn:
-   * asked with the clock held, so what the page waits on is what comes by itself, its tiles, never what
-   * only the clock can finish.
-   *
-   * @param page - The page.
-   * @param milliseconds - The frame's time.
-   */
-  private async step(page: Page, milliseconds: number): Promise<void> {
-    if (this.cancelled) throw new Error('cancelled');
-    if (this.reloaded) throw new Error('the page loaded again while it was recorded, so what it showed is gone: record it again');
-    await page.evaluate(time => (window as RecordedWindow).raillineageRecorder?.advance(time), milliseconds);
-    const deadline = Date.now() + DRAWN_TIMEOUT_MS;
-    await untilDrawn(
-      () => page.evaluate(`(${drawnOnceHeld.toString()})(window)`),
-      () => sleep(DRAWN_POLL_MS),
-      () => Date.now() > deadline,
-    );
   }
 }

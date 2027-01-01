@@ -775,8 +775,29 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     studio, the intro, six seconds long, under YouTube's ten, joined to the first. **Done.**
 28. Every picture of the map from the studio: the thumbnails, the landing pictures and the social cards, each a frame
     drawn with one Chrome harness; the explorer's recording hook, `--page explorer` and the pictures' own command go,
-    and the recorder no longer knows the site: the contract between a page recorded and the recorder returns from
-    `core` to the studio, the one app recorded, with its effect (`videoPage.types`, `useRecordedPage`).
+    and the recorder no longer knows the site: the contract between a page recorded and the recorder returns from `core`
+    to the studio, the one app recorded, with its effect (`videoPage.types`, `useRecordedPage`). In three pull requests:
+    the harness and the thumbnail, the recorder without the site, and the landing pictures and the social cards. The
+    harness and the thumbnail: the Chrome the recorder drove becomes the studio's one (`src/node/chrome/`,
+    `StudioChrome`: started on its profile or a fresh one, its page on the clock only it moves, loaded until its handle
+    says it is ready, each frame held until drawn, and taken), which the recorder plays a video on and the thumbnail
+    takes its one frame with, a still's handle asking for no start (`VideoPageHandle.start`, optional); the thumbnail is
+    a page of the studio's (`/<city>/thumbnail?video=<id>`, `words=0` for the map alone: `thumbnailPagePathOf`,
+    `thumbnailQueryOf` and `thumbnailAskedOf`, the page's too), the network at rest as the engine opens it
+    (`NetworkFacts.planToOpen`), fitted whole to the picture's right side by the map's own rule (the room its padding
+    keeps, `roomAround`, and `fitNetwork`), on a bare basemap by the map's own prop (`MapProps.basemap`: its land and
+    water alone), tinted navy, its words a component over it (`ThumbnailWords`) in the studio's own cached type
+    (`THUMBNAIL_TYPE`, through fontless), RailLineage's mark core's (`LogoMark`, `LogoWordmark`), saying through its
+    handle when it is drawn (`useRecordedThumbnail`); core's map composable mounts a map with no minimap and no clock of
+    its own, as a still's; the command opens that page where it opened the explorer, where it framed the network itself,
+    swapped the basemap's style through Playwright, tinted it with CSS laid over the page and wrote its words over it as
+    HTML, its type fetched from Google; a network never built shows its first plan, where it was refused. Every
+    recording the same, frame for frame, and every thumbnail but for its framing, exact where the explorer's address
+    rounded its zoom, and the name in its corner drawn as the logo draws it. **Done.** The recorder without the site:
+    the explorer's hook (`useRecordedExplorer`), `--page explorer` and the site's origin go, and the contract returns
+    from `core` to the studio. The landing pictures and the social cards: each a page of the studio's, drawn by the map
+    in it, written through the parser (`writePicture`) by a command of the studio's, where `pnpm data:previews` drew
+    them in its own Chrome (`tooling`'s `preview/`).
 
 ### Edits and figures
 

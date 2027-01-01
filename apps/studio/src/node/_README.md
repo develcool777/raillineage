@@ -4,10 +4,10 @@ What of the studio runs in Node, never in a page: a city's video page (the studi
 `pnpm studio`) recorded frame by frame into an MP4, from its setup page's Record button (`/<city>/`), or from the
 command. What a video shows is the studio's pages' (`../features/video/`); its Node side only records a page, by
 its city and its address's query, where the app that has it serves it (`PAGE_ORIGINS`: the video page the studio's,
-the explorer the site's). And a video's thumbnail (`pnpm video:thumbnail`), the explorer photographed with its
-words over it; and a recording checked as YouTube streams it (`pnpm video:youtube-check`). What it keeps between
-runs is in the studio's `.cache/`, and the videos in its `videos/`, both left out of git and unwatched by its dev
-server (`vite.config.ts`).
+the explorer the site's). And a video's thumbnail (`pnpm video:thumbnail`), the studio's thumbnail page
+(`/<city>/thumbnail`) taken once; a page of each drawn in the studio's one Chrome (`chrome/`); and a recording
+checked as YouTube streams it (`pnpm video:youtube-check`). What it keeps between runs is in the studio's
+`.cache/`, and the videos in its `videos/`, both left out of git and unwatched by its dev server (`vite.config.ts`).
 
 ```bash
 pnpm studio                                      # the studio; open /kyiv/ to set it up and record it from the page
@@ -28,7 +28,9 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 
 | Where                              | What                                                                                                                                                                                                                              |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `recorder/recorder.service.ts`     | `VideoRecorder`: records one video, the page on a clock only it moves                                                                                                                                                             |
+| `chrome/chrome.service.ts`         | `StudioChrome`: the Chrome the studio draws its pages in, on a clock only it moves, each frame held until drawn; `launchChrome`, the one installed                                                                                |
+| `chrome/chrome.utils.ts`           | Pure, or run in the page: the clock (`installRecordingClock`), a frame drawn once held (`drawnOnceHeld`, `untilDrawn`), how Chrome starts, whether the app is served                                                              |
+| `recorder/recorder.service.ts`     | `VideoRecorder`: records one video, in the studio's Chrome                                                                                                                                                                        |
 | `recorder/soundtrack.utils.ts`     | Pure, and the page's too: the page's sounds made into one soundtrack, any stretch of it as the whole has it (`soundtrackOf`), the music's levels (`musicOf`), a WAV file (`wavOf`); `soundtrack.constants.ts` its rate and levels |
 | `recorder/tool.service.ts`         | `runToEnd`: ffmpeg or ffprobe run to its end, failing with what it said, the one way the Node side runs a tool                                                                                                                    |
 | `recorder/statusFile.service.ts`   | `StatusFile`: the one way a recording's status file is written and read                                                                                                                                                           |
@@ -37,8 +39,9 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 | `jobs/jobs.utils.ts`               | Pure, the page's too: a request checked, the command's arguments for it, whether one runs, a file's range                                                                                                                         |
 | `requests/requests.utils.ts`       | The dev server's answers: a web request in (the page's), a web response out: the recorder's state, a sentence said, a city's videos read through the parser, or why not                                                           |
 | `requests/recorderPlugin.utils.ts` | `recorderPlugin`: the studio's dev server answering the page's requests, at the routes it gives, as `requests.utils.ts` answers them                                                                                              |
-| `thumbnail/thumbnail.service.ts`   | `ThumbnailShooter`: a thumbnail, the explorer photographed with its words over it                                                                                                                                                 |
-| `thumbnail/thumbnail.utils.ts`     | Pure: the arguments, the words, the track's points, the framing, the explorer's address, the bare style                                                                                                                           |
+| `thumbnail/thumbnail.service.ts`   | `ThumbnailShooter`: a thumbnail, the studio's thumbnail page taken once drawn, in its Chrome                                                                                                                                      |
+| `thumbnail/thumbnail.utils.ts`     | Pure: the arguments, a video the city has not refused before the page would draw it, the page's address                                                                                                                           |
+| `thumbnail/thumbnailPage.utils.ts` | Pure, and the page's too: where the thumbnail page is, and what its address asks it to draw                                                                                                                                       |
 | `thumbnail/cli.ts`                 | `pnpm video:thumbnail`: the arguments in                                                                                                                                                                                          |
 | `youtube/check.service.ts`         | `YouTubeChecker`: a recording's copy made as YouTube streams it at 1080p, each frame scored against it                                                                                                                            |
 | `youtube/check.utils.ts`           | Pure: the arguments, ffmpeg's for each step, the scores read, the findings and what is said of them                                                                                                                               |
@@ -48,16 +51,31 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 | `voice/marks.utils.ts`             | Pure, and the page's too: a sentence's names marked by their sounds, read back into its stretches and phonemes, the sounds the voice has not                                                                                      |
 | `voice/cli.ts`                     | `pnpm video:say`: a sentence into a WAV file, to hear before a video says it                                                                                                                                                      |
 
+## The studio's Chrome (`chrome/chrome.service.ts`, `StudioChrome`)
+
+Every page the studio takes a picture of is drawn in one Chrome, the one installed on this machine: each frame of
+a video (`VideoRecorder`), a thumbnail's one (`ThumbnailShooter`).
+
+- **A clock only it moves.** The page runs on a clock it installs before any of the page's scripts
+  (`installRecordingClock`): its time stands still, and the frames it asks for wait, until the clock is moved on by
+  one frame's time (`step`), and each frame is held there until the page says all of it is drawn (`drawnOnceHeld`).
+  A slow frame takes longer to take, and comes out as every other does.
+- **A page by its handle alone.** It knows a page only by `VideoPageHandle` (core's `videoPage.types.ts`, each
+  page offering its handle through core's `useRecordedPage`): loaded until it says it is ready, then a little more
+  (`WARM_UP_SECONDS`), started if it plays (a still has nothing to start), drawn, and the sounds it asked for: the
+  map answering for the tiles in view, never for motion, which stands still with the clock.
+- **Never reloaded.** The page's live connections to the server are answered by nothing, so a file saved under the
+  dev server does not reload it; a page that loads again by itself anyway is said, at its next frame, rather than
+  left waiting on a page that has started over.
+- **Its profile, or a fresh one.** A recording keeps Chrome's profile between runs (the studio's `.cache/`), its
+  cache the map's tiles; a thumbnail starts on a fresh one, thrown away as it closes, which never waits for the
+  profile a recording has open.
+
 ## How it records (`recorder.service.ts`, `VideoRecorder`)
 
-- **A clock only it moves.** The page runs on a clock the recorder installs, and frame n is the page at
-  n / fps: the first as it starts, then, each frame, it moves the clock on by one frame's time, waits for the
-  page to say the frame is drawn, takes the picture, and hands it to ffmpeg. A slow frame makes the recording
-  slower, never the video uneven.
-- **A page by its handle alone.** It knows the page only by `VideoPageHandle` (core's `videoPage.types.ts`, as
-  both apps keep a side of it, each offering its handle through core's `useRecordedPage`): it
-  starts the page, says when it is over, and says when a frame is drawn: the map answering for the
-  tiles in view, never for motion, which stands still with the clock.
+- **Frame n at n / fps.** In the studio's Chrome, on its clock: the first frame as the page starts, then, each
+  frame, the clock moved on by one frame's time and held until the frame is drawn, the picture taken and handed
+  to ffmpeg. A slow frame makes the recording slower, never the video uneven.
 - **A rehearsal first.** The page plays through once with no frame taken, so every tile the camera will
   look at is in Chrome's cache; the clock moves the same way both times, so the take finds them there.
   Chrome's profile is kept between recordings (the studio's `.cache/`), so a city recorded again
@@ -70,8 +88,9 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
   (an hour, only a runaway's stop: a video ends itself, its length known only as it plays), where a
   city's video is (`videoPagePathOf`), and that a side is even (`isEvenSide`), as the video is encoded:
   the command and a request both refuse an odd one. What a page takes of the Node side at run time is only
-  these, the soundtrack's (`soundtrack.constants.ts`, `soundtrack.utils.ts`, below), `jobs.utils.ts` and
-  `marks.utils.ts`, and they take only one another (`house/browser-imports`):
+  these, the soundtrack's (`soundtrack.constants.ts`, `soundtrack.utils.ts`, below), `jobs.utils.ts`,
+  `marks.utils.ts` and the thumbnail page's address (`thumbnailPage.utils.ts`), and they take only one another
+  (`house/browser-imports`):
   the browser has nothing of Node's, and a page that imports it stops as it starts.
 - **HD's colour.** ffmpeg writes BT.709, video range, and says so in the file (`ffmpegArgsOf`): a JPEG's
   own colour, kept, is full range by an older standard, which players guess at, many wrongly.
@@ -104,6 +123,9 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
   music stays at the level the page asked for, which a page that speaks holds low under all its words
   rather than moving with each: written beside the soundtrack, a share of it sample by sample, which
   ffmpeg multiplies the music by.
+- **Saying how it goes.** With `--status <file>` it writes how far it has got (`RecordingStatus`:
+  starting, rehearsing, recording, encoding; done, failed or cancelled) to that file as it goes.
+- **Cancelled** by Ctrl+C (or a stop signal): at the next frame, Chrome closed, ffmpeg killed, nothing written.
 
 ## The videos' voice (`voice/voice.service.ts`, `Voice`)
 
@@ -133,12 +155,6 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 - **Heard first.** `pnpm video:say "<sentence>"` says one into `videos/say.wav`, as a recording would:
   for hearing how a sentence, or a name in it, comes out before a video says it, its names marked by
   their sounds or not: `pnpm video:say "On to [Gocław](/ɡˈɔtswɑf/)."`.
-- **Saying how it goes.** With `--status <file>` it writes how far it has got (`RecordingStatus`:
-  starting, rehearsing, recording, encoding; done, failed or cancelled) to that file as it goes.
-- **Cancelled** by Ctrl+C (or a stop signal): at the next frame, Chrome closed, ffmpeg killed, nothing written.
-- **Never reloaded.** The page's live connections to the server are answered by nothing, so a file
-  saved under the dev server mid-take does not reload it; a page that loads again by itself anyway stops
-  the recording, saying so, rather than leaving it waiting on a page that has started over.
 
 ## From the video page (`jobs/jobs.service.ts`, `RecordingJobs`)
 
@@ -154,30 +170,34 @@ fails; Cancel is Ctrl+C. One records at a time.
 
 ## A thumbnail (`thumbnail.service.ts`, `ThumbnailShooter`)
 
-A YouTube thumbnail, ready to upload: a city's whole network, today's or as one of its videos ends on it
-(`--video`, the plan its project names built), in the app's own explorer, map only, so its lines and stations are
-the app's; and over it, on the left, its words and RailLineage's mark.
+A YouTube thumbnail, ready to upload: the studio's thumbnail page (`/<city>/thumbnail`, `ThumbnailView`, in
+`../features/video/thumbnail/`), a city's whole network, today's or as one of its videos ends on it (`--video`, the
+plan its project names built), and over it, on the left, its words and RailLineage's mark, taken once in the
+studio's Chrome. What it shows is the page's: the command reads the city's videos through the parser, to refuse one
+the city has not before the page would draw the network today for it (`readVideos`, `thumbnailVideoOf`, which says
+which it has), and asks the page by its address (`thumbnailQueryOf`: `video=`, and `words=0` for none, which the
+page reads back, `thumbnailAskedOf`).
 
-- **Framed to the right side.** The whole track is fitted into `NETWORK_AREA`, clear of the words on
-  the left and of the edges a phone may crop. The explorer frames a network for its own panels, so this
-  asks the city's facts for its extent (`NetworkFacts.extent`, its network read from `data/` through the parser, the
-  plan its video's project names built on it, the lines the explorer opens without left out), the same facts its
-  words come from (`thumbnailNetworkOf`): what the Node side asks of a city. Its video is read through the parser
-  too, among the city's (`readVideos`, `thumbnailVideoOf`, which says which it has for one it has not). The framing
-  goes in the address (`map=`).
-- **Bold at phone size, sharp at 4K.** A small page (512 × 288) drawn at 7.5 device pixels to each: the
-  lines keep their usual width, so in a 3840 × 2160 picture they stand out.
-- **Bare and navy.** The basemap's style is answered without its roads, buildings, borders and names
-  (`bareStyleOf`); a layer laid over the page in `lighten` turns its dark ground navy and leaves the
-  lines' colours (`THUMBNAIL_CSS`), which also hides the page's buttons and links.
+- **Framed to the right side.** The page's map keeps clear all of the picture outside `NETWORK_AREA` (its padding,
+  `roomAround`), clear of the words on the left and of the edges a phone may crop, and fits the whole network in it
+  as it is ready (`TransitMap.fitNetwork`), by its facts' extent, the map's own rule. The network is at rest, as the
+  engine opens the city (`NetworkFacts.planToOpen`): the plan its video ends on built, or today's, or a network never
+  built on its first plan.
+- **Bold at phone size, sharp at 4K.** A small window (512 × 288, `THUMBNAIL_VIEWPORT`) drawn at 7.5 device pixels
+  to each: the lines keep their usual width, so in a 3840 × 2160 picture they stand out.
+- **Bare and navy.** The map draws its basemap bare (`MapProps.basemap`: its land and water alone, no roads,
+  buildings, borders or names), and a layer laid over it in `lighten` turns its dark ground navy and leaves the
+  lines' colours.
 - **Its words, its video's.** Its project's (`thumbnail`: `title`, `year`, `hook`), each the city's own where it
   gives none: the network's name as the title (`KYIV METRO`), the year in big yellow (the one in the plan's name,
   `Kyiv 2070`; with no plan, the year the network opened, the site's: `NetworkSummary.openedYear`), each its facts',
   and a hook only where its project gives one (`WHAT IF?`); a long line is set smaller to fit (`wordsOf`,
-  `wordsLayerOf`). Other words are a change to the project, reviewed as any. They are laid out at the thumbnails' design size, 1280 × 720, and
-  scaled onto the page, in Outfit, the wordmark's typeface, waited for. `--no-words` leaves the map alone,
-  for a design of one's own.
-- **Taken once drawn.** The explorer's handle says when the map is ready and drawn, as for a recording.
+  `fittingSizeOf`). Other words are a change to the project, reviewed as any. They are laid out at the thumbnails'
+  design size, 1280 × 720, and scaled onto the picture (`ThumbnailWords`), in Outfit, the wordmark's typeface,
+  served by the studio from its own cache as the theme's type is (`THUMBNAIL_TYPE`), and waited for; the mark is
+  core's (`LogoMark`, `LogoWordmark`). `--no-words` leaves the map alone, for a design of one's own.
+- **Taken once drawn.** The page's handle (`useRecordedThumbnail`) says it is ready once its map is, the network
+  framed, and its words' type loaded, and when it is drawn, as a video's does; a still, it has nothing to start.
 
 ## A check as YouTube streams it (`check.service.ts`, `YouTubeChecker`)
 

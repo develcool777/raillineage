@@ -71,6 +71,13 @@ export const DEFAULT_BASEMAP_CREDITS: Credit[] = [
 /** The map's data, track and streets alike: credited on every map and still. */
 export const OPENSTREETMAP_CREDIT: Credit = { text: '© OpenStreetMap contributors', url: 'https://www.openstreetmap.org/copyright' };
 
+/**
+ * The basemap's tile layers a bare basemap hides (OpenMapTiles' names, `MapProps.basemap`): its roads and
+ * rails, buildings, borders and airports, so only its land and water stay under the network. It writes no
+ * name either (`showBasemap`).
+ */
+export const BARE_HIDDEN: ReadonlySet<string> = new Set(['transportation', 'building', 'boundary', 'aeroway']);
+
 /** Used when the basemap has no font of its own to offer. */
 export const FALLBACK_FONT = ['Noto Sans Regular'];
 

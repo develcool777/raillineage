@@ -13,6 +13,7 @@ import type { Plugin } from 'vite';
 import { defineConfig } from 'vite';
 import { PROJECTS_ROUTE } from './src/features/video/city.constants.ts';
 import { RECORD_ROUTE } from './src/features/video/record/record.constants.ts';
+import { THUMBNAIL_TYPE } from './src/features/video/thumbnail/thumbnail.constants.ts';
 import { VOICE_ROUTE } from './src/features/video/voice/voice.constants.ts';
 import { RecordingJobs } from './src/node/jobs/jobs.service.ts';
 import { CACHE_FOLDER, VIDEOS_FOLDER } from './src/node/recorder/recorder.constants.ts';
@@ -60,7 +61,8 @@ const projectsWatched = (): Plugin => ({
  * The studio, on plain Vite: Vue, and Nuxt UI on its Vite plugin, as core's specs render on it, with the theme
  * both apps share and every icon bundled, the studio's and core's components' (`coreIconsOf`), its code read for
  * them as core's is (`ICON_SCAN`), none fetched from Iconify; the theme's type, as the site fetches it (`THEME_FONTS`,
- * through fontless, which the site's Nuxt Fonts is built on), so a video's words are drawn as the site's are; the list of
+ * through fontless, which the site's Nuxt Fonts is built on), so a video's words are drawn as the site's are, and a
+ * thumbnail's at its one weight (`THUMBNAIL_TYPE`); the list of
  * cities, as each app's build makes it (`citiesPlugin`); the data, and the videos' projects, watched; the recordings,
  * the voice and a city's videos, where the video's pages ask for them (`recorderPlugin`, the studio's Node side's,
  * with its recordings and its voice); and Nuxt UI
@@ -72,7 +74,7 @@ export default defineConfig(async () => ({
   plugins: [
     vue(),
     ui({ ui: THEME, icon: { clientBundle: { scan: ICON_SCAN, icons: await coreIconsOf(ROOT) } }, autoImport: false, components: false, colorMode: false }),
-    fontless(THEME_FONTS),
+    fontless({ ...THEME_FONTS, families: [{ name: THUMBNAIL_TYPE.name, weights: [THUMBNAIL_TYPE.weight] }] }),
     citiesPlugin(),
     dataServed(),
     projectsWatched(),

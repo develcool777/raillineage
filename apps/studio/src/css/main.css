@@ -2,6 +2,11 @@
 @import '@raillineage/core/theme.css';
 @import '@raillineage/map/transitMap.css';
 
+/* A thumbnail's words, in RailLineage's wordmark's type (`THUMBNAIL_TYPE`, the weight the studio serves of it): `font-thumbnail`. */
+@theme {
+  --font-thumbnail: 'Outfit', system-ui, sans-serif;
+}
+
 /* The page fills the window, on the theme's background. */
 html,
 body,

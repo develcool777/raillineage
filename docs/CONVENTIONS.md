@@ -251,16 +251,19 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
                           its setup page's part, `record/` (`/<city>/`), sets it up beside it, framed, and
                           records it, and plays its sound as it plays there (an effect, `useVideoSound`);
                           its page on YouTube, `youtube/`, its chapters timed from the composition;
+                          its thumbnail, `thumbnail/`, a still of its own (`/<city>/thumbnail`);
                           what it moves itself is worked out from the page's clock each frame, never a CSS
                           transition, which no recorder can step;
                           its components in components/, the rest flat beside them
-  node/                   its Node side, run by Node as it is, never in a page: the recorder (recorder/: its
-                          command, the page on a clock only it moves, and what the page shares of it, its
+  node/                   its Node side, run by Node as it is, never in a page: the Chrome its pages are
+                          drawn in, on a clock only it moves (chrome/), the recorder (recorder/: its
+                          command, and what the page shares of it, its
                           rules, `recording.*`, and its soundtrack, `soundtrack.*`, which the setup page
                           plays too), the recordings the dev server starts (jobs/), the dev server's routes
                           for them, for the voice and for a city's videos (requests/: `recorderPlugin`), the voice (voice/:
                           Kokoro, and the names marked by their sounds, `marks.*`, the page's too), a
-                          video's thumbnail (thumbnail/) and the check as YouTube streams it (youtube/); a
+                          video's thumbnail (thumbnail/: its command, and its page's address,
+                          `thumbnailPage.utils`, the page's too) and the check as YouTube streams it (youtube/); a
                           feature's command its `cli.ts`, as tooling's are
   ```
 

@@ -1,3 +1,5 @@
+import type { BasemapShown } from '../layers/theme.types';
+
 /** The minimap's GeoJSON sources. */
 export const MINIMAP_SOURCES = {
   lines: 'mm-lines',
@@ -15,6 +17,9 @@ export const MINIMAP_LAYERS = {
 
 /** How wide the minimap draws every line, pixels: a line growing as wide as it stays, so it never swells and shrinks back. */
 export const MINIMAP_LINE_WIDTH = 1.2;
+
+/** How the minimap shows the basemap: the whole city, its streets and places unnamed, too small to read. */
+export const MINIMAP_BASEMAP: BasemapShown = { streetLabels: false, basemap: 'full' };
 
 /** Room around the city in the minimap, pixels. */
 export const MINIMAP_PADDING = 8;

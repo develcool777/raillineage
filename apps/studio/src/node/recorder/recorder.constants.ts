@@ -24,18 +24,6 @@ export const STATUS_FILE = `${CACHE_FOLDER}/recording.json`;
 /** Where the video page's recording says what it says as it goes, for when one fails: in the studio's `.cache/`. */
 export const LOG_FILE = `${CACHE_FOLDER}/recording.log`;
 
-/** Virtual seconds the page runs before playback starts: its map drawn, the camera settled. */
-export const WARM_UP_SECONDS = 2;
-
-/** Real milliseconds between looks at whether a frame is drawn. */
-export const DRAWN_POLL_MS = 16;
-
-/** The longest one frame waits to be drawn, real milliseconds: a tile that never comes is drawn without. */
-export const DRAWN_TIMEOUT_MS = 15_000;
-
-/** How long the page may take to open, real milliseconds. */
-export const OPEN_TIMEOUT_MS = 60_000;
-
 /** Where ffmpeg is installed, looked for in this order: Homebrew's, on Apple silicon and on Intel; the system's. */
 export const FFMPEG_LOCATIONS = ['/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg', '/usr/bin/ffmpeg'];
 

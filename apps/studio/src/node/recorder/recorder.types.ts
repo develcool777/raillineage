@@ -1,5 +1,4 @@
-import type { RecordedWindow } from '@raillineage/core/videoPage.types';
-import type { BrowserContext } from 'playwright-core';
+import type { ChromeLauncher } from '../chrome/chrome.types.ts';
 import type { Voice } from '../voice/voice.service.ts';
 
 /** The page a video is made of: the one made for it, or the explorer as anyone sees it. */
@@ -54,20 +53,6 @@ export type RecordingStatus = {
   error: string | null;
 };
 
-/**
- * The page's globals the recording clock takes over: its time and its frames. A stand-in in tests;
- * the page's `window` when recording.
- */
-export type RecordingScope = {
-  performance: { now: () => number };
-  Date: { now: () => number };
-  requestAnimationFrame: (callback: (time: number) => void) => number;
-  cancelAnimationFrame: (handle: number) => void;
-} & Pick<RecordedWindow, 'raillineageRecorder'>;
-
-/** What the recorder reads of a page's `window` to know a frame is drawn. A stand-in in tests. */
-export type DrawnScope = Pick<RecordedWindow, 'raillineageRecorder' | 'raillineageVideo'>;
-
 /** What a `VideoRecorder` is made with. */
 export type RecorderOptions = {
   /** What it says as it goes: how far it has got, and what goes wrong in the page. */
@@ -76,7 +61,7 @@ export type RecorderOptions = {
    * Starts the browser the page is recorded in, at the recording's size: the Chrome installed on this
    * machine, with its own profile (`BROWSER_PROFILE`), unless a test gives a stand-in.
    */
-  launch?: (recording: Recording) => Promise<BrowserContext>;
+  launch?: ChromeLauncher;
   /** Where ffmpeg is: the first of `FFMPEG_LOCATIONS` that has it, unless a test gives a stand-in. */
   ffmpeg?: string;
   /** Says the page's sentences: the videos' own voice (`Voice`, Kokoro), unless a test gives one with a stand-in speaker. */

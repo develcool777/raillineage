@@ -3,7 +3,8 @@
 A city's history as a video, to record (`pnpm video:record <city>`). The feature's top holds the frame
 and its time; `composition/` what a video is made of: its project, its clips, and their composition on the
 map's film; `insights/` is the panels round the map; `timeline/` the setup page's timeline; `youtube/` the
-video's page on YouTube, timed from its composition.
+video's page on YouTube, timed from its composition; `thumbnail/` its thumbnail, a still of its own
+(`/<city>/thumbnail`), which `pnpm video:thumbnail` takes.
 
 A video is made of its project (`videoProjectOf`: its cut; the plan the city's video its address names plays
 after the history, and the words it says, its project's, `data/videos/<city>/<video>.json`, read through the
@@ -135,6 +136,7 @@ the panel mounts, long before it shows.
 | `composition/composition.utils.ts` | The composition: the clips placed on the film, their pieces' runs, the changes captioned and the score (`compositionOf`); the clip at a time (`clipIndexAt`)                                                                                 |
 | `video.store.ts`                   | The state: the video at its time, its project and its composition, the clip it is in, its map's props, its caption, its panels, its score, its words said and whether it is heard                                                            |
 | `city.store.ts`                    | The city shown: its network, fetched where the studio serves the data, and its videos, each project as its dev server reads it through the parser (`fetchVideos`, `PROJECTS_ROUTE`), with the pronunciations they share                      |
+| `city.composable.ts`               | The effect: the city a page shows, fetched as its address names it (`useShownCity`), the setup, preview and thumbnail pages'; `components/CityLoading` in its place until then                                                               |
 | `recorded.composable.ts`           | The effect: the handle a recorder knows the page by (`VideoPageHandle`), offered through `core`'s `useRecordedPage` by the page recorded alone (`PreviewPage`); the map is `core`'s (`useTransitMap`), given the store by the frame          |
 | `components/`                      | The frame (`VideoView`, given what it shows by its page, `VideoAsked`), and what shows over the map: title, minimap, date, caption, the plan's name, the end cards                                                                           |
 | `insights/insights.utils.ts`       | The panels' numbers, asked of the network, and how each panel comes in                                                                                                                                                                       |
@@ -144,6 +146,7 @@ the panel mounts, long before it shows.
 | `insights/components/`             | The panels, a column each side; their charts are `core`'s (`@raillineage/core`'s `charts/`), as the explorer's                                                                                                                               |
 | `record/`                          | The setup page's (`/<city>/`): the video itself, laid out at the size it records at and scaled to fit, its timeline under it, every setting, Record and how the recording goes                                                               |
 | `youtube/youtube.utils.ts`         | Its page on YouTube (`youtubePageOf`): each chapter timed where the video comes to its point (a part, a day, a line of its plan), in its description; what YouTube would refuse; `components/` the card                                      |
+| `thumbnail/`                       | A video's thumbnail, a still (`/<city>/thumbnail`, `ThumbnailView`): the network at rest, framed in the picture's right side on a bare basemap tinted navy, its words over it (`wordsOf`); its store, its handle                             |
 | `timeline/`                        | The setup page's timeline (`VideoTimeline`): to the start, a frame back, play or pause, a frame on, its time and frame (`timecodeOf`), its clips along the bar where each plays (`timelineSpansOf`), and the bar, set anywhere               |
 
 Two of the studio's pages (`pnpm studio`, `src/pages/`): the video, `/<city>/preview`, which a recorder

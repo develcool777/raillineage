@@ -1,4 +1,5 @@
 import type { StationChange } from '@raillineage/engine/facts.types';
+import type { MapProps } from '../transitMap.types';
 
 /** The colours of one theme, for the basemap and the overlay. */
 export type Palette = {
@@ -38,3 +39,6 @@ export type Palette = {
   trainBody: string;
   trainShadow: string;
 };
+
+/** How the basemap is shown, as a map's props set it: naming its streets and places or not, all of the city or its land and water alone. */
+export type BasemapShown = Pick<MapProps, 'streetLabels' | 'basemap'>;
