@@ -1,4 +1,4 @@
-import type { MusicCue, SoundCue, Tone } from '@raillineage/core/videoPage.types';
+import type { MusicCue, SoundCue, Tone } from '../chrome/page.types.ts';
 import { A_WEIGHTING, MUSIC_GAIN, MUSIC_RAMP_MS, TONE_FLOOR, VOICE_DUCK } from './soundtrack.constants.ts';
 import type { SoundtrackStretch } from './soundtrack.types.ts';
 

@@ -1,5 +1,5 @@
-import type { Tone } from '@raillineage/core/videoPage.types';
 import { describe, expect, test } from 'vitest';
+import type { Tone } from '~/node/chrome/page.types';
 import { MUSIC_GAIN, MUSIC_RAMP_MS, TONE_FLOOR, VOICE_DUCK } from '~/node/recorder/soundtrack.constants';
 import type { SoundtrackStretch } from '~/node/recorder/soundtrack.types';
 import { aWeightOf, duckOf, envelopeAt, gainOf, levelOf, musicOf, soundtrackOf, wavOf } from '~/node/recorder/soundtrack.utils';

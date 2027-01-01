@@ -1,17 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { FFMPEG_LOCATIONS, MUSIC_FADE_SECONDS, VIDEOS_FOLDER } from '~/node/recorder/recorder.constants';
-import {
-  ffmpegArgsOf,
-  ffmpegPathOf,
-  fileIn,
-  muxArgsOf,
-  originOf,
-  pageUrlOf,
-  recordingOf,
-  soundFilesOf,
-  statusOf,
-  writingOf,
-} from '~/node/recorder/recorder.utils';
+import { ffmpegArgsOf, ffmpegPathOf, fileIn, muxArgsOf, pageUrlOf, recordingOf, soundFilesOf, statusOf, writingOf } from '~/node/recorder/recorder.utils';
 import { SAMPLE_RATE, STEREO_SHARE } from '~/node/recorder/soundtrack.constants';
 
 /** The folder the command was typed in, which a path given is read from. */
@@ -22,7 +11,6 @@ describe('RecorderUtils', () => {
     test("records the city's video page laid out at 1080p and drawn at twice it (4K), 60 frames a second, for up to an hour, from the studio run by pnpm studio, into videos/", () => {
       expect(recordingOf(['kyiv'], TYPED_IN)).toEqual({
         city: 'kyiv',
-        page: 'video',
         rehearse: true,
         fps: 60,
         width: 1920,
@@ -40,8 +28,6 @@ describe('RecorderUtils', () => {
     test('takes each option, a query with or without its ?, an origin with or without its /', () => {
       const args = [
         'london',
-        '--page',
-        'explorer',
         '--no-rehearse',
         '--fps',
         '30',
@@ -52,13 +38,12 @@ describe('RecorderUtils', () => {
         '--seconds',
         '45',
         '--query',
-        '?mapOnly=1',
+        '?view=2d',
         '--origin',
         'http://localhost:3000/',
       ];
       expect(recordingOf([...args, '--out', 'short.mp4'], TYPED_IN)).toEqual({
         city: 'london',
-        page: 'explorer',
         rehearse: false,
         fps: 30,
         width: 1080,
@@ -66,7 +51,7 @@ describe('RecorderUtils', () => {
         scale: 1,
         seconds: 45,
         origin: 'http://localhost:3000',
-        query: 'mapOnly=1',
+        query: 'view=2d',
         out: `${VIDEOS_FOLDER}/short.mp4`,
         status: null,
         music: null,
@@ -81,17 +66,17 @@ describe('RecorderUtils', () => {
       expect(recordingOf(['kyiv', '--music', 'tracks/calm.mp3'], TYPED_IN).music).toBe(`${TYPED_IN}/tracks/calm.mp3`);
     });
 
-    test('says what is wrong for no city, two, an option it does not know, or a value it cannot read', () => {
+    test('says what is wrong for no city, two, an option it does not know, a page of another app among them, or a value it cannot read', () => {
       expect(() => recordingOf([], TYPED_IN)).toThrow('name one city');
       expect(() => recordingOf(['kyiv', 'london'], TYPED_IN)).toThrow('name one city');
       expect(() => recordingOf(['kyiv', '--speed', '2'], TYPED_IN)).toThrow("Unknown option '--speed'");
+      expect(() => recordingOf(['kyiv', '--page', 'explorer'], TYPED_IN)).toThrow("Unknown option '--page'");
       expect(() => recordingOf(['kyiv', '--fps', '0'], TYPED_IN)).toThrow('--fps takes a whole number, not 0');
       expect(() => recordingOf(['kyiv', '--seconds', '1.5'], TYPED_IN)).toThrow('--seconds takes a whole number');
       expect(() => recordingOf(['kyiv', '--size', '1920'], TYPED_IN)).toThrow('--size takes width x height');
       expect(() => recordingOf(['kyiv', '--size', '1281x720'], TYPED_IN)).toThrow('--size takes even sides, as the video is encoded, not 1281x720');
       expect(() => recordingOf(['kyiv', '--scale', '1.5'], TYPED_IN)).toThrow('--scale takes a whole number, not 1.5');
       expect(() => recordingOf(['kyiv', '--origin', 'localhost'], TYPED_IN)).toThrow('--origin takes an address');
-      expect(() => recordingOf(['kyiv', '--page', 'landing'], TYPED_IN)).toThrow('--page takes video or explorer, not landing');
     });
   });
 
@@ -119,13 +104,6 @@ describe('RecorderUtils', () => {
     });
   });
 
-  describe('originOf', () => {
-    test('reads where the app is served, whatever path follows it, and says what it takes otherwise', () => {
-      expect(originOf('http://localhost:3000/kyiv/')).toBe('http://localhost:3000');
-      expect(() => originOf('localhost')).toThrow('--origin takes an address (http://localhost:5181), not localhost');
-    });
-  });
-
   describe('writingOf', () => {
     test('writes a video beside its file, hidden, until it is whole', () => {
       expect(writingOf('/videos/kyiv-2070.mp4')).toBe('/videos/.kyiv-2070.mp4');
@@ -143,11 +121,10 @@ describe('RecorderUtils', () => {
   });
 
   describe('pageUrlOf', () => {
-    test("opens the city's video page in the studio, or its explorer on the site, with the query given", () => {
+    test("opens the city's video page in the studio, where it is served, with the query given", () => {
       expect(pageUrlOf(recordingOf(['kyiv'], TYPED_IN))).toBe('http://localhost:5181/kyiv/preview');
-      expect(pageUrlOf(recordingOf(['kyiv', '--page', 'explorer'], TYPED_IN))).toBe('http://localhost:5180/kyiv');
-      expect(pageUrlOf(recordingOf(['kyiv', '--page', 'explorer', '--query', 'mapOnly=1&speed=2'], TYPED_IN))).toBe(
-        'http://localhost:5180/kyiv?mapOnly=1&speed=2',
+      expect(pageUrlOf(recordingOf(['kyiv', '--origin', 'http://localhost:5182', '--query', 'video=kyiv-2070&view=2d'], TYPED_IN))).toBe(
+        'http://localhost:5182/kyiv/preview?video=kyiv-2070&view=2d',
       );
     });
   });

@@ -1,15 +1,10 @@
 import type { ChromeLauncher } from '../chrome/chrome.types.ts';
 import type { Voice } from '../voice/voice.service.ts';
 
-/** The page a video is made of: the one made for it, or the explorer as anyone sees it. */
-export type RecordedPageKind = 'video' | 'explorer';
-
-/** What one video records: which page, how big, how smooth, for how long at most, and where it goes. */
+/** What one video records: which city's, how big, how smooth, for how long at most, and where it goes. */
 export type Recording = {
   /** The city, by its id in the address (`kyiv`). */
   city: string;
-  /** Which of its pages. */
-  page: RecordedPageKind;
   /** Played through once first, no frame taken, so the take finds every tile in the cache. */
   rehearse: boolean;
   /** Frames a second. */
@@ -21,9 +16,9 @@ export type Recording = {
   scale: number;
   /** The longest it runs, seconds: it ends with the playback before then. */
   seconds: number;
-  /** Where the app is served. */
+  /** Where the studio is served. */
   origin: string;
-  /** More of the page's address (`mapOnly=1&speed=2`), or empty. */
+  /** More of the video page's address (`video=kyiv-2070&view=2d`), or empty. */
   query: string;
   /** The MP4 written. */
   out: string;

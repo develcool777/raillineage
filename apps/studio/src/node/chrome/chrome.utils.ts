@@ -1,17 +1,35 @@
 import type { BrowserType } from 'playwright-core';
+import { STUDIO_ORIGIN } from './chrome.constants.ts';
 import type { ChromeViewport, DrawnScope, RecordingScope } from './chrome.types.ts';
+
+/**
+ * Where the studio's pages are served, from a command's `--origin`: the studio's own where none is given
+ * (`STUDIO_ORIGIN`).
+ *
+ * @param text - What was given, if anything.
+ * @returns Its origin (`http://localhost:5181`), whatever path followed it.
+ * @throws {Error} For anything that is not an address.
+ */
+export const originOf = (text: string | undefined): string => {
+  if (text === undefined) return STUDIO_ORIGIN;
+  try {
+    return new URL(text).origin;
+  } catch (error) {
+    throw new Error(`--origin takes an address (${STUDIO_ORIGIN}), not ${text}`, { cause: error });
+  }
+};
 
 /**
  * Fails at once, and says what to do, when nothing serves the page.
  *
- * @param origin - Where the app with the page should be served.
+ * @param origin - Where the studio should be served.
  * @throws {Error} When nothing answers there.
  */
 export const assertServed = async (origin: string): Promise<void> => {
   try {
     await fetch(origin, { method: 'HEAD' });
   } catch (error) {
-    throw new Error(`nothing serves the app at ${origin}: start it, or give another origin`, { cause: error });
+    throw new Error(`nothing serves the studio at ${origin}: start it, or give another origin`, { cause: error });
   }
 };
 
@@ -58,7 +76,7 @@ export const installRecordingClock = (scope: RecordingScope): void => {
  */
 export const drawnOnceHeld = (scope: DrawnScope): boolean => {
   scope.raillineageRecorder?.advance(0);
-  return scope.raillineageVideo?.drawn() ?? true;
+  return scope.raillineagePage?.drawn() ?? true;
 };
 
 /**

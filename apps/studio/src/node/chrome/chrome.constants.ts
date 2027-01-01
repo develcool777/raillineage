@@ -1,3 +1,9 @@
+/**
+ * Where the studio is served in development, so where its Chrome opens its pages unless a command is given another
+ * origin (`--origin`): by `pnpm studio`, which takes its port from here, and no other.
+ */
+export const STUDIO_ORIGIN = 'http://localhost:5181';
+
 /** Virtual seconds a page runs once it is ready, before its frames are taken: its map drawn, the camera settled. */
 export const WARM_UP_SECONDS = 2;
 

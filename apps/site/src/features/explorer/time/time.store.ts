@@ -34,8 +34,6 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
   const clock = shallowRef<PlayClock | null>(null);
   /** When the last frame ran, ms on the page's clock; `null` before the first. */
   const frameAt = ref<number | null>(null);
-  /** The clock played to its end, and has not played since. */
-  const playedOut = ref(false);
 
   // ---- Getters
   /** Where the history is, as the clock says it; `null` with no network open. */
@@ -73,7 +71,6 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
    */
   const OPEN = (address: ExplorerUrlState) => {
     player.value = { speed: address.speed, camera: address.camera, minimap: address.minimap };
-    playedOut.value = false;
     ARRIVE(address.at ?? null);
   };
   /**
@@ -89,7 +86,6 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
    * The clock played to its end: the whole network back in view, as the camera comes to rest on it.
    */
   const END_PLAYBACK = () => {
-    playedOut.value = true;
     mapStore.FIT_NETWORK(END_OVERVIEW_MS);
   };
   /**
@@ -122,7 +118,6 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
   const PLAY = () => {
     const { map } = mapStore;
     if (!clock.value || !map || !network.facts) return;
-    playedOut.value = false;
     clock.value = clockPlayed(network.facts, clock.value, map.schedule);
   };
   /** Pauses where it is: the timeline, at the date reached. */
@@ -222,7 +217,6 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
     player,
     clock,
     frameAt,
-    playedOut,
     // Getters
     time,
     timeMode,

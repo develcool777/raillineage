@@ -260,7 +260,6 @@
   import { useMapStore } from '~/features/explorer/map/map.store';
   import { useNetworkStore } from '~/features/explorer/network.store';
   import { usePanelStore } from '~/features/explorer/panel/panel.store';
-  import { useRecordedExplorer } from '~/features/explorer/recorded.composable';
   import { useExplorerShortcuts } from '~/features/explorer/shortcuts.composable';
   import { useTimeStore } from '~/features/explorer/time/time.store';
   import { useToolsStore } from '~/features/explorer/tools.store';
@@ -336,7 +335,7 @@
       },
       attach: map => mapStore.ATTACH(map),
       detach: () => mapStore.DETACH(),
-      // The page's clock, which a recorder moves itself: the time store's moves on by it.
+      // Each frame, the page's clock: the time store's moves on by it.
       frame: now => timeStore.FRAME(now),
       unavailable: () => mapStore.MARK_UNAVAILABLE(),
     },
@@ -344,5 +343,4 @@
   // On the page's own path: the router's own would drop its slash, which the site redirects back to.
   useExplorerAddress({ query: () => route.query, replace: query => void router.replace({ path: route.path, query }) });
   useExplorerShortcuts();
-  useRecordedExplorer();
 </script>

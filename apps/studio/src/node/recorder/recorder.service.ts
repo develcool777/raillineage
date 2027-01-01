@@ -1,4 +1,3 @@
-import type { SoundCue } from '@raillineage/core/videoPage.types';
 import { type ChildProcessByStdio, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -7,6 +6,7 @@ import type { Readable, Writable } from 'node:stream';
 import { StudioChrome } from '../chrome/chrome.service.ts';
 import type { ChromeLauncher } from '../chrome/chrome.types.ts';
 import { assertServed } from '../chrome/chrome.utils.ts';
+import type { SoundCue } from '../chrome/page.types.ts';
 import { Voice } from '../voice/voice.service.ts';
 import { BROWSER_PROFILE, FRAME_QUALITY } from './recorder.constants.ts';
 import type { RecorderOptions, Recording, RecordingPhase } from './recorder.types.ts';
@@ -21,7 +21,7 @@ import { runToEnd } from './tool.service.ts';
  * runs on a clock only the Chrome moves; each frame it is moved on by one frame's time, held until the page
  * says it is drawn, and taken as a picture, which ffmpeg encodes. A slow frame makes the recording slower,
  * never the video uneven. It records from the app as it is served, and knows a page only by its handle
- * (`VideoPageHandle`): from when it starts it until the page says it is over.
+ * (`PageHandle`): from when it starts it until the page says it is over.
  *
  * Before the take it rehearses: the page plays through once, no frame taken, so every tile the
  * camera will look at is fetched. The clock moves the same way both times, so the camera takes the

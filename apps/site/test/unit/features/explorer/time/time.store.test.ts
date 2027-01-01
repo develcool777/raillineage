@@ -117,16 +117,14 @@ describe('TimeStore', () => {
     expect(timeStore.timeMode).toBe('timeline');
   });
 
-  test('stands at the end once played to it, played out, the whole network back in view, and plays again from the start', () => {
+  test('stands at the end once played to it, the whole network back in view, and plays again from the start', () => {
     const { timeStore, facts, commands } = withMap();
     timeStore.SEEK(playheads => playheads.before(facts.changes().length - 1));
     timeStore.PLAY();
-    for (let frame = 0; frame < 60 * 600 && !timeStore.playedOut; frame++) playFor(timeStore, 1 / 60);
-    expect(timeStore.playedOut).toBe(true);
+    for (let frame = 0; frame < 60 * 600 && timeStore.clock?.playing; frame++) playFor(timeStore, 1 / 60);
     expect(timeStore.clock).toMatchObject({ at: facts.playheads.end(), playing: false, step: null });
     expect(commands).toContainEqual({ name: 'fitNetwork', args: [END_OVERVIEW_MS] });
     timeStore.PLAY();
-    expect(timeStore.playedOut).toBe(false);
     expect(timeStore.clock).toMatchObject({ at: facts.playheads.start(), playing: true });
   });
 

@@ -172,7 +172,7 @@ export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   );
   /** The years the city's history spans, for the title. */
   const span = computed(() => historySpan(facts.value?.span() ?? null));
-  /** Every sound the video makes, each at its time on its film: its cues for the recorder (`VideoPageHandle.sounds`). */
+  /** Every sound the video makes, each at its time on its film: its cues for the recorder (`PageHandle.sounds`). */
   const score = computed(() => composition.value?.score ?? emptyScore([]));
 
   // ---- Actions

@@ -1,9 +1,9 @@
-import { PAGE_ORIGINS } from '../recorder/recording.constants.ts';
+import { STUDIO_ORIGIN } from '../chrome/chrome.constants.ts';
 import { ThumbnailShooter } from './thumbnail.service.ts';
 import { thumbnailOf } from './thumbnail.utils.ts';
 
 /** How the command is called. */
-const USAGE = `usage: pnpm video:thumbnail <city> [--video <id>] [--no-words] [--origin ${PAGE_ORIGINS.video}] [--out file.jpg]`;
+const USAGE = `usage: pnpm video:thumbnail <city> [--video <id>] [--no-words] [--origin ${STUDIO_ORIGIN}] [--out file.jpg]`;
 
 try {
   // pnpm runs the command in the package's folder: a path given is read from where it was typed.
@@ -11,6 +11,6 @@ try {
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   console.error(USAGE);
-  console.error(`Its page is served by pnpm studio (${PAGE_ORIGINS.video}).`);
+  console.error(`Its page is served by pnpm studio (${STUDIO_ORIGIN}).`);
   process.exitCode = 1;
 }

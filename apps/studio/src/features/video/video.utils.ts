@@ -1,4 +1,3 @@
-import type { VideoPageState } from '@raillineage/core/videoPage.types';
 import type { HistorySpan, PlanInfo } from '@raillineage/engine/facts.types';
 import type { PlanId } from '@raillineage/parser/network.types';
 import type { CityVideo, CityVideos } from '@raillineage/parser/video.types';
@@ -6,6 +5,7 @@ import { yearOf } from '@raillineage/utils/date.utils';
 import { clamp } from '@raillineage/utils/number.utils';
 import { VIDEO_SPEED, VIDEO_SPEEDS } from '~/features/video/video.constants';
 import type { VideoAsked, VideoCut, VideoPlayback, VideoSize } from '~/features/video/video.types';
+import type { PageState } from '~/node/chrome/page.types';
 import { videoPagePathOf } from '~/node/recorder/recording.utils';
 
 /**
@@ -83,7 +83,7 @@ export const videoPlanOf = (plans: PlanInfo[], planOnly: boolean, named: PlanId 
 export const videoNamedOf = (videos: CityVideos, named: string | null): CityVideo | null => videos.videos.find(video => video.id === named) ?? null;
 
 /**
- * Where the video is, as the page tells a recorder (`VideoPageHandle`): loading until it is composed and
+ * Where the video is, as the page tells a recorder (`PageHandle`): loading until it is composed and
  * its map is ready; then, until started, ready only once all it waits for has come, the city's outline (or
  * the news it is missing) and its sentences' lengths, so the panels' coverage is never left out of a take,
  * nor a sentence said over a change too short for it; started, playing, and over at its end.
@@ -91,7 +91,7 @@ export const videoNamedOf = (videos: CityVideos, named: string | null): CityVide
  * @param video - Whether it is composed and its map ready, whether it is started, whether it stands at its end, and whether all it waits for has come.
  * @returns Loading, ready, playing, or over.
  */
-export const pageStateOf = (video: { loaded: boolean; started: boolean; over: boolean; settled: boolean }): VideoPageState => {
+export const pageStateOf = (video: { loaded: boolean; started: boolean; over: boolean; settled: boolean }): PageState => {
   if (!video.loaded) return 'loading';
   if (!video.started) return video.settled ? 'ready' : 'loading';
   return video.over ? 'done' : 'playing';

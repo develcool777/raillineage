@@ -1,6 +1,6 @@
-import type { SoundCue, Tone, TonePartial } from '@raillineage/core/videoPage.types';
 import type { LineId } from '@raillineage/parser/network.types';
 import type { VideoPlayback } from '~/features/video/video.types';
+import type { SoundCue, Tone, TonePartial } from '~/node/chrome/page.types';
 
 /**
  * A sound a video makes: a swell as its title rises, and as a plan starts; a change as it starts to
@@ -53,7 +53,7 @@ export type TimedSound = { sound: VideoSound; afterMs: number };
 
 /**
  * What the video plays, all its sound is worked out from (`scoreOf`): the cues asked of the recorder
- * (`VideoPageHandle.sounds`), when each sound was last heard, ms since the start, how many notes of the
+ * (`PageHandle.sounds`), when each sound was last heard, ms since the start, how many notes of the
  * melody have played, the city's lines in order, each playing the instrument in its place
  * (`LINE_INSTRUMENTS`).
  */

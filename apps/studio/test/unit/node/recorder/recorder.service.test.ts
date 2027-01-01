@@ -1,10 +1,10 @@
-import type { SoundCue } from '@raillineage/core/videoPage.types';
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, onTestFinished, test, vi } from 'vitest';
 import { chromeWith, FRAME } from '@test/support/chrome.utils';
 import { OPEN_TIMEOUT_MS, WARM_UP_SECONDS } from '~/node/chrome/chrome.constants';
+import type { SoundCue } from '~/node/chrome/page.types';
 import { BROWSER_PROFILE } from '~/node/recorder/recorder.constants';
 import { VideoRecorder } from '~/node/recorder/recorder.service';
 import type { Recording, RecordingPhase, RecordingStatus } from '~/node/recorder/recorder.types';
@@ -110,7 +110,7 @@ describe('VideoRecorder', () => {
     const launch = vi.fn();
     // Port 9 (discard) has nothing listening on it.
     const recording = recordingOf(['kyiv', '--origin', 'http://127.0.0.1:9'], TYPED_IN);
-    await expect(new VideoRecorder({ launch, report: vi.fn() }).record(recording)).rejects.toThrow('nothing serves the app at http://127.0.0.1:9: start it');
+    await expect(new VideoRecorder({ launch, report: vi.fn() }).record(recording)).rejects.toThrow('nothing serves the studio at http://127.0.0.1:9: start it');
     expect(launch).not.toHaveBeenCalled();
   });
 
@@ -347,8 +347,8 @@ describe('VideoRecorder', () => {
   test('says in its status file why it failed', async () => {
     // Port 9 (discard) has nothing listening on it.
     const recording = { ...recordingOf(['kyiv', '--origin', 'http://127.0.0.1:9'], TYPED_IN), status: join(folderApart(), 'status.json') };
-    await expect(new VideoRecorder({ launch: vi.fn(), report: vi.fn() }).record(recording)).rejects.toThrow('nothing serves the app');
-    expect(statusNow(recording)).toMatchObject({ phase: 'failed', error: expect.stringContaining('nothing serves the app at http://127.0.0.1:9') });
+    await expect(new VideoRecorder({ launch: vi.fn(), report: vi.fn() }).record(recording)).rejects.toThrow('nothing serves the studio');
+    expect(statusNow(recording)).toMatchObject({ phase: 'failed', error: expect.stringContaining('nothing serves the studio at http://127.0.0.1:9') });
   });
 
   test('stops at the next frame when cancelled, Chrome and ffmpeg closed, nothing written, a video of its name kept, and says so', async () => {

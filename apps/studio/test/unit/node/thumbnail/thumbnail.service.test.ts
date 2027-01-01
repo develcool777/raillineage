@@ -81,7 +81,7 @@ describe('ThumbnailShooter', () => {
     const { shooter } = shooterWith(launch);
     await expect(shooter.shoot({ ...thumbnailInFolder(), video: 'test-2070' })).rejects.toThrow('no video test-2070 here: its videos are test-video');
     vi.stubGlobal('fetch', () => Promise.reject(new TypeError('fetch failed')));
-    await expect(shooter.shoot(thumbnailInFolder())).rejects.toThrow('nothing serves the app at http://localhost:5181: start it');
+    await expect(shooter.shoot(thumbnailInFolder())).rejects.toThrow('nothing serves the studio at http://localhost:5181: start it');
     expect(launch).not.toHaveBeenCalled();
   });
 

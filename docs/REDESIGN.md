@@ -793,11 +793,20 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     swapped the basemap's style through Playwright, tinted it with CSS laid over the page and wrote its words over it as
     HTML, its type fetched from Google; a network never built shows its first plan, where it was refused. Every
     recording the same, frame for frame, and every thumbnail but for its framing, exact where the explorer's address
-    rounded its zoom, and the name in its corner drawn as the logo draws it. **Done.** The recorder without the site:
-    the explorer's hook (`useRecordedExplorer`), `--page explorer` and the site's origin go, and the contract returns
-    from `core` to the studio. The landing pictures and the social cards: each a page of the studio's, drawn by the map
-    in it, written through the parser (`writePicture`) by a command of the studio's, where `pnpm data:previews` drew
-    them in its own Chrome (`tooling`'s `preview/`).
+    rounded its zoom, and the name in its corner drawn as the logo draws it. **Done.** The recorder without the site: it
+    records the studio's video page alone (`Recording`: the city, where the studio is served and the page's query),
+    where it recorded the explorer too, on the site's dev server (`--page explorer`, `RecordedPageKind`,
+    `PAGE_ORIGINS`); where the studio is served is one constant (`STUDIO_ORIGIN`, the port `pnpm studio` serves on), or
+    the origin a command is given (`--origin`, read by the Chrome's `originOf` for the recorder and the thumbnail
+    alike); the explorer's hook goes, and what it told a recorder (`useRecordedExplorer`, `recordedStateOf`, the time
+    store's `playedOut`); the contract between a page the Chrome draws and the Chrome is the studio's
+    (`src/node/chrome/page.types.ts`: `PageHandle`, `PageState`, `RecordedWindow`, the page's handle on its window
+    `raillineagePage`, where `core` held it as `videoPage.types`, `VideoPageHandle` and `raillineageVideo`), with the
+    effect every page the Chrome draws offers its handle with (`useRecordedPage`, the studio's `src/utils/`), tested in
+    a DOM, the studio's first (happy-dom, in plain Vue); `core` keeps nothing of recording. Every recording the same,
+    frame for frame and in its sound, and the thumbnail byte for byte. **Done.** The landing pictures and the social
+    cards: each a page of the studio's, drawn by the map in it, written through the parser (`writePicture`) by a command
+    of the studio's, where `pnpm data:previews` drew them in its own Chrome (`tooling`'s `preview/`).
 
 ### Edits and figures
 

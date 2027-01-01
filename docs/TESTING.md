@@ -51,7 +51,9 @@ apps/site/
                             for it, features/lines/components/LinesSection.spec.ts
   test/e2e/                 the built site in Chromium (Playwright, `*.e2e.ts`, a file per surface: landing, explorer, overview)
 apps/studio/
-  test/unit/                mirrors src/ for its helpers, stores, services and pages' routes, in node; they
+  test/unit/                mirrors src/ for its helpers, stores, services and pages' routes, in node, and the
+                            effect its pages offer the Chrome their handles with in happy-dom
+                            (utils/recorded.composable.spec.ts, mounted in plain Vue); they
                             import as the app does, from ~/, and test/support/ from @test/: server.utils.ts,
                             its dev server stood in for on the browser's `fetch` (`serveRoutes`: the recorder,
                             the voice, the data), each route answered as told, in JSON or in bytes;

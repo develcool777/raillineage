@@ -117,9 +117,10 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   MapLibre, its types neither, and at run time only its own modules and the packages beneath the map,
   never the drawing (`house/planning-imports`), so it runs and is tested anywhere.
   A page takes of the studio's Node side (`~/node/`) at run time only the modules it shares with the recorder
-  (`recording.*`, `soundtrack.*`, `jobs.utils`, `marks.utils`), and of the parser's door only its browser side
-  (`served.utils`, never `stored.utils`), which take nothing of Node's, nor any module that does: the
-  browser has none of it (`house/browser-imports`).
+  (`recording.*`, `soundtrack.*`, `jobs.utils`, `marks.utils`, `thumbnailPage.utils`), and of the parser's door only
+  its browser side (`served.utils`, never `stored.utils`), which take nothing of Node's, nor any module that does: the
+  browser has none of it (`house/browser-imports`). Its types it takes of any, erased: the Chrome's contract with
+  the pages it draws among them (`node/chrome/page.types.ts`).
 - **Every class member has an access modifier** (`public`, `protected`, `private`), and every class,
   member, function, constant and type at a module's top has a JSDoc comment (`jsdoc/require-jsdoc`).
   A JSDoc mirrors its signature, a component's functions' too: a `@param name - what` for each
@@ -228,10 +229,12 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
 - **The studio** is laid out as the site, on plain Vue and Vite, in `apps/studio/src/`:
 
   ```text
-  pages/                  its pages, a component each (CitiesPage, SetupPage, PreviewPage, MissingPage),
-                          and their addresses, `pages.constants.ts`, vue-router's routes
+  pages/                  its pages, a component each (CitiesPage, SetupPage, PreviewPage, ThumbnailPage,
+                          MissingPage), and their addresses, `pages.constants.ts`, vue-router's routes
   components/  css/       what more than one page uses (StudioHeader: the mark and the city picker); styles
   constants/              its store ids
+  utils/                  what more than one page uses besides: the effect every page the studio's Chrome
+                          draws offers it its handle with (`useRecordedPage`)
   features/video/         a city's history as a video, to record, made of its project's clips, worked out
                           up front (composition/: `videoProjectOf`, `videoClipsOf`): its title, the history
                           to today, the whole network flat, its numbers on `insights/` panels round it, its
@@ -245,7 +248,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
                           on a film of the map's (`compositionOf`), all it shows the composition's at its
                           time; its state a store, `video.store.ts`, its rules in `video.utils.ts`, its map
                           core's, as the explorer's, its handle for a recorder an
-                          effect, `recorded.composable.ts`, offered through core's (`useRecordedPage`); the
+                          effect, `recorded.composable.ts`, offered through the studio's (`useRecordedPage`); the
                           city shown a store, `city.store.ts`: its network, and its videos as the dev
                           server reads them through the parser;
                           its setup page's part, `record/` (`/<city>/`), sets it up beside it, framed, and
@@ -256,7 +259,8 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
                           transition, which no recorder can step;
                           its components in components/, the rest flat beside them
   node/                   its Node side, run by Node as it is, never in a page: the Chrome its pages are
-                          drawn in, on a clock only it moves (chrome/), the recorder (recorder/: its
+                          drawn in, on a clock only it moves, and its contract with them, a page's handle
+                          (chrome/: `page.types`, the pages' too), the recorder (recorder/: its
                           command, and what the page shares of it, its
                           rules, `recording.*`, and its soundtrack, `soundtrack.*`, which the setup page
                           plays too), the recordings the dev server starts (jobs/), the dev server's routes

@@ -1,5 +1,5 @@
-import type { RecordedWindow } from '@raillineage/core/videoPage.types';
 import type { BrowserContext } from 'playwright-core';
+import type { RecordedWindow } from './page.types.ts';
 
 /** The window a page is drawn in: its size in its own pixels (CSS's), what it lays out for, and the pixels drawn to each of them, each way. */
 export type ChromeViewport = { width: number; height: number; scale: number };
@@ -39,4 +39,4 @@ export type RecordingScope = {
 } & Pick<RecordedWindow, 'raillineageRecorder'>;
 
 /** What the Chrome reads of a page's `window` to know a frame is drawn. A stand-in in tests. */
-export type DrawnScope = Pick<RecordedWindow, 'raillineageRecorder' | 'raillineageVideo'>;
+export type DrawnScope = Pick<RecordedWindow, 'raillineageRecorder' | 'raillineagePage'>;

@@ -1,5 +1,5 @@
-import type { TonePartial } from '@raillineage/core/videoPage.types';
 import type { LineInstrument, SoundRole, SoundVoice, VideoSound } from '~/features/video/sound/sound.types';
+import type { TonePartial } from '~/node/chrome/page.types';
 
 /** The notes the video plays, Hz: C major's, on its pentatonic scale, which no two notes of clash on. */
 const NOTE = {

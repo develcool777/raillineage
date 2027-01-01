@@ -1,10 +1,10 @@
-import type { SoundCue } from '@raillineage/core/videoPage.types';
 import { describe, expect, test, vi } from 'vitest';
 import { chromeWith, FRAME } from '@test/support/chrome.utils';
 import { DRAWN_TIMEOUT_MS, OPEN_TIMEOUT_MS, WARM_UP_SECONDS } from '~/node/chrome/chrome.constants';
 import { StudioChrome } from '~/node/chrome/chrome.service';
 import type { ChromeSetup } from '~/node/chrome/chrome.types';
 import { installRecordingClock } from '~/node/chrome/chrome.utils';
+import type { SoundCue } from '~/node/chrome/page.types';
 
 /** A page's address. */
 const ADDRESS = 'http://localhost:5181/kyiv/thumbnail';

@@ -1,4 +1,3 @@
-import type { VideoPageState } from '@raillineage/core/videoPage.types';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { TransitMap } from '@raillineage/map/transitMap.service';
 import type { TransitMapOptions } from '@raillineage/map/transitMap.types';
@@ -12,6 +11,7 @@ import { roomAround, wordsOf } from '~/features/video/thumbnail/thumbnail.utils'
 import { VIDEO_MAP_TEXT } from '~/features/video/video.constants';
 import type { VideoSize } from '~/features/video/video.types';
 import { videoNamedOf } from '~/features/video/video.utils';
+import type { PageState } from '~/node/chrome/page.types';
 
 /**
  * A video's thumbnail: the city's whole network at rest, as the engine opens it (`NetworkFacts.planToOpen`), the
@@ -53,7 +53,7 @@ export const useThumbnailStore = defineStore(STORE_IDS.VIDEO_THUMBNAIL, () => {
       : null,
   );
   /** Where the thumbnail is, as its page tells the Chrome that draws it: a still, it plays nothing, ready once its map is and its words' type has loaded. */
-  const pageState = computed((): VideoPageState => (mapReady.value && (words.value === null || typed.value) ? 'ready' : 'loading'));
+  const pageState = computed((): PageState => (mapReady.value && (words.value === null || typed.value) ? 'ready' : 'loading'));
 
   // ---- Actions
   /**

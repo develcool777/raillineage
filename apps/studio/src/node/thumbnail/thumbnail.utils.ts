@@ -1,7 +1,7 @@
 import type { CityVideo, CityVideos } from '@raillineage/parser/video.types';
 import { parseArgs } from 'node:util';
-import { fileIn, originOf } from '../recorder/recorder.utils.ts';
-import { PAGE_ORIGINS } from '../recorder/recording.constants.ts';
+import { originOf } from '../chrome/chrome.utils.ts';
+import { fileIn } from '../recorder/recorder.utils.ts';
 import type { Thumbnail } from './thumbnail.types.ts';
 import { thumbnailPagePathOf, thumbnailQueryOf } from './thumbnailPage.utils.ts';
 
@@ -32,7 +32,7 @@ export const thumbnailOf = (args: string[], cwd: string): Thumbnail => {
   return {
     city,
     video,
-    origin: originOf(values.origin ?? PAGE_ORIGINS.video),
+    origin: originOf(values.origin),
     out: fileIn(values.out, `${name}.thumbnail.jpg`, cwd),
     words: values.words !== false,
   };
