@@ -1,45 +1,37 @@
 import type { City } from '@raillineage/parser/city.types';
-import type { LineId, PlanId } from '@raillineage/parser/network.types';
-import { buildPlan } from '@raillineage/parser/plan.utils';
+import type { LineId } from '@raillineage/parser/network.types';
+import type { BuiltPlan } from '@raillineage/parser/plan.types';
 import type { NetworkStats } from '../facts/facts.types';
 import { trainRunsAt } from '../trains/routes.utils.ts';
 import { TrainService } from '../trains/trains.service.ts';
 import type { LineGap } from './engine.types';
 import { statsAt } from './history.utils.ts';
 import { NetworkIndex } from './index.service.ts';
-import { Playheads } from './playheads.service.ts';
 import { Timeline } from './timeline.service.ts';
 
 /**
- * The raw network through time, as the renderer plays and draws it: its track and stations indexed
- * (`index`), its history as steps (`timeline`, each opening's growth with them), and the dates it
- * runs between. `NetworkFacts` makes one and answers every question from it; the app never touches
- * it (ESLint).
+ * The raw network through time, of one way its city is shown (its lines hidden, a plan built on it or
+ * none), as the renderer plays and draws it: its track and stations indexed (`index`) and its history
+ * as steps (`timeline`, each opening's growth with them), whatever day it is asked about. The city's
+ * engine makes one for each way it is shown, once (`CityEngine`), and `NetworkFacts` answers every
+ * question from it; the app never touches it (ESLint).
  */
 export class NetworkEngine {
-  /** The network, indexed: its plan built on it, if one was asked for. */
+  /** The network, indexed: its plan built on it, if one is. */
   public readonly index: NetworkIndex;
   /** Its history as steps, planned ones last. */
   public readonly timeline: Timeline;
-  /** The timeline's first date, its end (today, or a dated step after it) and today, as timestamps. A plan's changes play at `end`. */
-  public readonly range: { start: number; end: number; today: number };
-  /** Where in its history the map can be, and the rules of it: what the player seeks and runs its clock to. */
-  public readonly playheads: Playheads;
   /** The network's size at each cursor asked about: a change drawn is asked for at every hundredth of it. */
   private readonly sizes = new Map<number, NetworkStats>();
 
   /**
    * @param city - The city: with its lines hidden left out (`withLinesHidden`).
-   * @param plan - One of its plans to build on it, or none.
-   * @param today - Today, as a timestamp.
+   * @param built - One of its plans built on it (`buildPlan`), or none.
    * @param gaps - The stretches of time each line is left out: the years it was drawn as a line hidden.
    */
-  public constructor(city: City, plan: PlanId | null, today: number, gaps: ReadonlyMap<LineId, readonly LineGap[]> = new Map()) {
-    const built = plan ? buildPlan(city, plan) : null;
+  public constructor(city: City, built: BuiltPlan | null, gaps: ReadonlyMap<LineId, readonly LineGap[]> = new Map()) {
     this.index = new NetworkIndex(built?.city ?? city, { sections: built?.sections, gaps });
     this.timeline = new Timeline(this.index);
-    this.range = { start: this.timeline.start, end: Math.max(today, this.timeline.lastDate), today };
-    this.playheads = new Playheads(this.timeline, this.range);
   }
 
   /**

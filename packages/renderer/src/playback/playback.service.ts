@@ -222,9 +222,9 @@ export class Playback {
   private partsFor(facts: NetworkFacts): NetworkParts {
     const { props, layers, minimap } = this.options;
     const engine = engineOf(facts);
-    const { index, timeline, playheads } = engine;
+    const { index, timeline } = engine;
     const player = playerOf(facts, props);
-    player.seek(arrivalPlayhead(playheads, props().arrival));
+    player.seek(arrivalPlayhead(facts.playheads, props().arrival));
     const frames = new FrameRenderer({
       facts,
       index,

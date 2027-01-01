@@ -98,7 +98,8 @@ describe('Player', () => {
     const facts = playbackOf(asCity(tinyNetwork())).facts;
     let view: ViewMode = '2d';
     const player = new Player(
-      engineOf(facts),
+      facts,
+      engineOf(facts).timeline,
       step => new StepAnimation(facts.changeOnMap(step.index), { geometry: facts, view }),
       () => ({ speed: 1 }),
     );
@@ -210,7 +211,8 @@ describe('Player', () => {
     const settings = { speed: 1 };
     const playerAt = (date: string) => {
       const player = new Player(
-        engineOf(facts),
+        facts,
+        engineOf(facts).timeline,
         step => new StepAnimation(facts.changeOnMap(step.index), { geometry: facts, view: '2d' }),
         () => settings,
       );

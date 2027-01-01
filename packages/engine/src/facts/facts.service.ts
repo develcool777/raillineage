@@ -2,7 +2,6 @@ import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { City } from '@raillineage/parser/city.types';
 import { isLineIn, isPlanIn, isStationIn } from '@raillineage/parser/ids.utils';
 import type { LineId, PlanId, SegmentId, StationId } from '@raillineage/parser/network.types';
-import { buildPlan } from '@raillineage/parser/plan.utils';
 import { entriesOf, keysOf } from '@raillineage/utils/collection.utils';
 import { todayTimestamp, yearOf } from '@raillineage/utils/date.utils';
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
@@ -10,15 +9,17 @@ import { required } from '@raillineage/utils/required.utils';
 import { CoverageMeasure } from '../coverage/coverage.service.ts';
 import { changeOf } from '../engine/changes.utils.ts';
 import { ENGINE } from '../engine/engine.constants.ts';
-import { NetworkEngine } from '../engine/engine.service.ts';
+import type { NetworkEngine } from '../engine/engine.service';
 import { busiestDecade, networkAt, networkHistory, openingsByDecade } from '../engine/history.utils.ts';
 import type { NetworkIndex } from '../engine/index.service';
 import { namesOf } from '../engine/names.utils.ts';
+import { Playheads } from '../engine/playheads.service.ts';
 import { stationOpenings, stationStatusAt } from '../engine/stationStatus.utils.ts';
 import type { Timeline } from '../engine/timeline.service';
 import { RouteFinder } from '../route/finder.service.ts';
 import type { ChangeOnMap } from './changeOnMap.types';
 import { changeOnMapOf } from './changeOnMap.utils.ts';
+import { CityEngine } from './city.service.ts';
 import { SCENES_KEPT } from './facts.constants.ts';
 import type {
   ChangeInfo,
@@ -40,15 +41,17 @@ import type { SegmentTrack } from './geometry.types';
 import { FactsAt } from './moment.service.ts';
 import type { MomentSource } from './moment.types';
 import type { ShownCity } from './networks.types';
-import { firstPlanOf, isPlanOnly, linesNamed, networkChoicesOf, withLinesHidden } from './networks.utils.ts';
+import { firstPlanOf, isPlanOnly, linesNamed, networkChoicesOf } from './networks.utils.ts';
 import type { Scene, SceneMoment } from './scene.types';
 import { sceneAt } from './scene.utils.ts';
 
 /**
  * A city's network, its history and its plans, and every fact about them: what it is and was on any
- * date, what a plan would add, how it sums up. Pure: no map, no clock. Made once, from the network as
- * stored, and asked by the map, the app, the data commands and the tests; nothing else works a fact
- * out. A line's colour comes in both themes (`LineColor`): what shows it picks one.
+ * date, what a plan would add, how it sums up. Pure: no map, no clock. Made for a moment as it shows
+ * the city (`NetworkFacts.create`: a plan built on it or none, its lines hidden, its day), and asked of
+ * the city's one engine (`CityEngine`), which makes each way of showing it once and shares it, whoever
+ * asks: the map, the app, the data commands and the tests. Nothing else works a fact out. A line's
+ * colour comes in both themes (`LineColor`): what shows it picks one.
  */
 export class NetworkFacts {
   /** The plan built on the network, if one was asked for. */
@@ -63,8 +66,8 @@ export class NetworkFacts {
   public readonly [ENGINE]: NetworkEngine;
   /** The timeline's first date, its end (today, or a dated step after it) and today, as timestamps. A plan's changes play at `end`. */
   public readonly range: { start: number; end: number; today: number };
-  /** Where in its history the map can be: on a day, after or before a change, today, at the end. */
-  public readonly playheads: NetworkEngine['playheads'];
+  /** Where in its history the map can be: on a day, after or before a change, today, at the end; and the rules of it, what the player seeks and runs its clock to. */
+  public readonly playheads: Playheads;
   /**
    * The network's extent: the box round its track as shown, its plan's included, by the rule all
    * track is framed by (`NetworkIndex.extentOf`); `null` for one with none, never built and no plan
@@ -91,21 +94,30 @@ export class NetworkFacts {
   private readonly shown: ShownCity;
   /** The city as stored, every line in it. */
   private readonly stored: City;
+  /** The city's one engine, which makes each way of showing it once: what these facts are asked of. */
+  private readonly owner: CityEngine;
 
-  private constructor(stored: City, hidden: LineId[], plan: PlanId | null, today: number) {
-    this.stored = stored;
-    this.attribution = stored.meta.attribution;
+  /**
+   * @param owner - The city's engine.
+   * @param hidden - The lines hidden, in the city's order.
+   * @param plan - A plan built on it, or none.
+   * @param today - Today, as a timestamp.
+   */
+  private constructor(owner: CityEngine, hidden: LineId[], plan: PlanId | null, today: number) {
+    this.owner = owner;
+    this.stored = owner.city;
+    this.attribution = this.stored.meta.attribution;
     this.hidden = hidden;
-    this.shown = withLinesHidden(stored, hidden);
+    this.shown = owner.shown(hidden);
     // A plan building on a line hidden goes with it: the network is shown as built.
     this.plan = plan !== null && this.shown.city.plans[plan] ? plan : null;
     this.planOnly = isPlanOnly(this.shown.city);
-    const engine = new NetworkEngine(this.shown.city, this.plan, today, this.shown.gaps);
+    const engine = owner.engine(hidden, this.plan);
     this[ENGINE] = engine;
     this.index = engine.index;
     this.timeline = engine.timeline;
-    this.range = engine.range;
-    this.playheads = engine.playheads;
+    this.range = { start: engine.timeline.start, end: Math.max(today, engine.timeline.lastDate), today };
+    this.playheads = new Playheads(engine.timeline, this.range);
     this.extent = engine.index.extent;
     this.moments = {
       index: this.index,
@@ -121,7 +133,9 @@ export class NetworkFacts {
   }
 
   /**
-   * A city's facts.
+   * A city's facts as a moment shows it, a new set each call, asked of the city's one engine
+   * (`CityEngine.for`): the network shown is the one it made the first time it was asked for, whoever
+   * asked; the day is the asker's.
    *
    * @param city - The city, as the parser reads it.
    * @param options - A plan to build on it, its lines hidden (those hidden at first, unless said), and today.
@@ -129,7 +143,7 @@ export class NetworkFacts {
    */
   public static create(city: City, options: NetworkFactsOptions = {}): NetworkFacts {
     const hidden = options.hidden ? linesNamed(city, options.hidden) : city.hiddenAtFirst;
-    return new NetworkFacts(city, hidden, options.plan ?? null, options.today ?? todayTimestamp());
+    return new NetworkFacts(CityEngine.for(city), hidden, options.plan ?? null, options.today ?? todayTimestamp());
   }
 
   /**
@@ -249,7 +263,7 @@ export class NetworkFacts {
       ...(plan.description !== null && { description: plan.description }),
       narration: plan.narration,
       closing: plan.closing,
-      facts: planFacts(plan, buildPlan(city, id), has),
+      facts: planFacts(plan, this.owner.built(this.hidden, id), has),
     }));
   }
 
@@ -447,7 +461,7 @@ export class NetworkFacts {
   private asBuilt(): { engine: NetworkEngine; cursor: number } {
     const first = this.planOnly ? firstPlanOf(this.shown.city) : undefined;
     if (first === undefined) return { engine: this[ENGINE], cursor: this.playheads.today().cursor };
-    const engine = first === this.plan ? this[ENGINE] : new NetworkEngine(this.shown.city, first, this.range.today, this.shown.gaps);
+    const engine = first === this.plan ? this[ENGINE] : this.owner.engine(this.hidden, first);
     return { engine, cursor: engine.timeline.steps.length };
   }
 

@@ -8,7 +8,7 @@ it (`../../ARCHITECTURE.md`).
 ```ts
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 
-const facts = NetworkFacts.create(city, { plan, hidden, today }); // a City, as the parser reads it; a plan built on it, if one is asked for; lines hidden left out (those hidden at first, unless told)
+const facts = NetworkFacts.create(city, { plan, hidden, today }); // a City, as the parser reads it, as a moment shows it: a plan built on it, if one is asked for; lines hidden left out (those hidden at first, unless told); today the asker's
 facts.range; // { start, end, today }: end is past today when a dated change is
 facts.summary(); // the city summed up, for a list of cities: its name and country, the year it opened, and what today().stats() counts
 facts.opening(); // its first opening, in facts: when the network opened, and with what (null for one never built); the summary's year is its
@@ -49,7 +49,11 @@ facts.coverage(boundary).stationsHeld(); // the share of its stations the outlin
 ```
 
 Behind it is `NetworkEngine` (`engineOf(facts)`; `engine.service`, `engine.types`, `engine.utils`): the
-index, the timeline (each opening's growth, `growths`, kept inside: the facts give it as `changeOnMap`), the range. It is the raw network the renderer plays its
+index and the timeline (each opening's growth, `growths`, kept inside: the facts give it as `changeOnMap`),
+whatever day it is asked about; the range and the playheads, which are where today stands, are the facts'.
+The city's one engine (`CityEngine`, `facts/city.service`) makes one for each way the city is shown (its
+lines hidden, a plan built on it or none), and each plan's build, the first time it is asked for, and
+keeps them while the city is: every `NetworkFacts.create` of the city shares them. It is the raw network the renderer plays its
 changes on (where things are, it asks of the facts, by id: `coordinateOf`, `trackOf`, `extent`, `house/facts-geometry`), and nothing else's: `web`, `tooling` and `video` cannot import it (ESLint), and that import is the only way to it.
 What no fact says (where a line's track holds together past a junction its trains pass) is tested here, from
 within: `test/cities/` holds each city kept, the one place a package beneath the data names a city, its own
@@ -78,12 +82,17 @@ A rename step says only its station; the name it had is read at its own cursor a
 plays (`StationChange.formerAt`).
 
 **Plans.** `NetworkFacts.create(city, { plan })` builds one of the city's `plans` on it
-(`buildPlan` in `@raillineage/parser`). A plan is undated: the timeline puts its sections after every
+(`buildPlan` in `@raillineage/parser`), once for the city, whoever asks. A plan is undated: the timeline puts its sections after every
 dated step, as `planned` steps at time `Infinity`, and the player plays them one by one once the
 clock reaches its end, the clock standing there. Their track is drawn dashed in its line's colour, growing too, a
 station only they reach is a ring, their `StepInfo.time` is `null`, and `TimeState.inPlan` is true
-while one plays or once one has. A different plan is a new `NetworkFacts`; `plans()` and `summary()`
-are of the network shown, its lines hidden left out, whichever plan is built.
+while one plays or once one has. A different plan is another `NetworkFacts` of the same city; `plans()` and `summary()`
+are of the network shown, its lines hidden left out, whichever plan is built. A plan plays on the
+network's own history, change for change, so a cursor means the same with it or without (`cities.test.ts`
+checks every plan of every city): the network's centre, which its history plays out from (a line's
+stretches of one day nearest it first, one that meets nothing on the map growing from its end nearest
+it), is the middle of its own track (`NetworkIndex.centre`), a plan's left out; a network never built,
+its plan's.
 
 **As the map draws it.** Every answer at a moment (`FactsAt`, `then` above) says what the map draws
 then. A line drawn as another (`LineAlias`) is that line: `then.station(id)` lists it once, dated from
@@ -103,10 +112,11 @@ src/
 │   ├── marks.utils.ts         where a spell's marks go: a stretch's pill at its middle, a line's badge the way its track leaves a station
 │   ├── closures.utils.ts      what is closed for a while at a moment: stretches cut where their return differs, ends in the line's order
 │   ├── facts.utils.ts         what a plan adds, a sketch, a reach's bands and track, the records; facts.constants.ts, the reach's bands
+│   ├── city.service.ts        CityEngine: the city's one engine, each way it is shown (its lines hidden, a plan built on it) made once and shared
 │   ├── networks.utils.ts      a network with lines hidden (`withLinesHidden`), the lines to show or hide, a network never built
 │   └── aliases.utils.ts       the years a line was drawn as a line hidden: its gaps, and what they cut
 ├── engine/                    the network through time: what NetworkEngine holds
-│   ├── engine.service.ts      NetworkEngine: the index, the timeline, the range; engine.types.ts, the shapes the renderer sees
+│   ├── engine.service.ts      NetworkEngine: the index and the timeline of one way the city is shown; engine.types.ts, the shapes the renderer sees
 │   ├── engine.utils.ts        `engineOf`: the fenced way from a network's facts to its `NetworkEngine`
 │   ├── index.service.ts       NetworkIndex: segments prepared, a LineSegment per (segment, line, period); the network's extent, by the one rule that frames track (`extentOf`)
 │   ├── timeline.service.ts    Timeline: the history as ordered steps; the state at any cursor; what a line is drawn as, and where it calls

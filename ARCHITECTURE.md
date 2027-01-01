@@ -64,13 +64,16 @@ moves what it settles into this file; until a step lands, this file describes th
 
 ## `engine`: the facts
 
-`NetworkFacts.create(network, { plan, today })` is a city's network as stored, its history, its plans
-and every fact about them: made once, and asked by everyone. Pure: no map, no clock, so the app,
-the data's commands and the tests use it alike, before any map exists.
+`NetworkFacts.create(network, { plan, hidden, today })` is a city's network as a moment shows it (a plan
+built on it or none, its lines hidden, its day), its history, its plans and every fact about them,
+asked of the city's one engine (`CityEngine`), which makes each way of showing the city once and shares
+it, whoever asks: a plan is built once, and a plan plays on the network's own history, change for
+change, so a cursor means the same with it or without. Pure: no map, no clock, so the app, the data's
+commands and the tests use it alike, before any map exists.
 
 ```ts
 NetworkFacts.planToOpen(network, asked); // the plan a city opens on, before its facts are made with it
-const facts = NetworkFacts.create(network, { plan, hidden, today }); // the network as stored; a plan built on it, if asked for; lines hidden left out
+const facts = NetworkFacts.create(network, { plan, hidden, today }); // the city as shown: a plan built on it, if asked for; lines hidden left out; today the asker's
 facts.range; // { start, end, today }
 facts.plan; // the plan built, or null (none where it builds on a line hidden)
 facts.hidden; // the lines hidden
