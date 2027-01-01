@@ -15,6 +15,7 @@ export const videoEndingOn = (plan: PlanId | null, said: Partial<Pick<CityVideo,
   narration: [],
   closing: [],
   thumbnail: { title: null, year: null, hook: null },
+  youtube: null,
   ...said,
 });
 

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { LineId, NetworkId, PlanId, SegmentId, StationId } from '../format/network.types';
 
 /** A date, `YYYY-MM-DD`. */
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected YYYY-MM-DD');
+export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected YYYY-MM-DD');
 /** A point: its longitude, then its latitude. */
 export const lngLat = z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]);
 /** A colour, `#rrggbb`. */
@@ -10,7 +10,7 @@ const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'expected #rrggbb');
 /** A station's id: what the file names a station by. The references between parts are checked after (`checkNetwork`). */
 const stationId = z.string().transform(id => id as StationId);
 /** A line's id: what the file names a line by. */
-const lineId = z.string().transform(id => id as LineId);
+export const lineId = z.string().transform(id => id as LineId);
 /** A network's id: what the file names a network by. */
 const networkId = z.string().transform(id => id as NetworkId);
 /** A plan's id: what the file names a plan by. */

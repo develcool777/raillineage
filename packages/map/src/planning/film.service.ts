@@ -125,8 +125,8 @@ const plannedOf = (shot: FilmShot, start: number, opening: ShotOpening, frame: C
 };
 
 /**
- * The changes a shot plays, seconds into its film: each from where its play starts on, its times and its
- * stations' its schedule's.
+ * The changes a shot plays, seconds into its film: each of its network's (`NetworkFacts.changes`) from where its
+ * play starts on, its times and its stations' its schedule's.
  *
  * @param facts - The shot's network.
  * @param start - When the shot starts, seconds into the film.
@@ -137,11 +137,11 @@ const playedStepsOf = (facts: NetworkFacts, start: number, play: ShotPlay): Film
   const { schedule } = play;
   const inFilm = (time: number): number => start + play.secondsAt(time);
   const steps: FilmStep[] = [];
-  for (let index = 0; index < facts.playheads.end().cursor; index++) {
-    const times = schedule.timesOf(index);
+  for (const change of facts.changes()) {
+    const times = schedule.timesOf(change.index);
     if (times.start < play.from) continue;
-    const arrivals = arrivalsOf(facts.changeOnMap(index), schedule.timing(index)).map(seconds => inFilm(times.drawStart + seconds));
-    steps.push({ facts, index, start: inFilm(times.start), drawStart: inFilm(times.drawStart), end: inFilm(times.end), arrivals });
+    const arrivals = arrivalsOf(facts.changeOnMap(change.index), schedule.timing(change.index)).map(seconds => inFilm(times.drawStart + seconds));
+    steps.push({ facts, change, start: inFilm(times.start), drawStart: inFilm(times.drawStart), end: inFilm(times.end), arrivals });
   }
   return steps;
 };

@@ -22,9 +22,10 @@ import { markedOf } from '~/node/voice/marks.utils';
 /**
  * A video's project, as it opens on a network: the one of the city's videos its address names (`videoNamedOf`),
  * none for an id none of them has, the history alone; as its address asks it to be seen and how fast; the plan its project
- * names played after the history (`videoPlanOf`), but in a Short, which plays its history alone; and what its
+ * names played after the history (`videoPlanOf`), but in a Short, which plays its history alone; what its
  * project says over the plan and over the plan's end card, said only as a plan plays, each name the city gives the
- * sounds of marked with them, for the voice to say as given (`markedOf`).
+ * sounds of marked with them, for the voice to say as given (`markedOf`); and its page on YouTube, but a Short's,
+ * which is none of its project's.
  *
  * @param asked - What its address asks it to show (`videoAskedOf`).
  * @param videos - The city's videos, and how the voice says their names.
@@ -37,7 +38,8 @@ export const videoProjectOf = (asked: VideoAsked, videos: CityVideos, facts: Net
   const plan = cut === 'short' ? null : videoPlanOf(facts.plans(), facts.planOnly, video?.plan ?? null);
   const said = plan && video ? video : { narration: [], closing: [] };
   const marked = (sentences: readonly string[]) => sentences.map(sentence => markedOf(sentence, videos.pronunciations));
-  return { cut, plan, view: asked.view, speed: asked.speed, narration: marked(said.narration), closing: marked(said.closing) };
+  const youtube = cut === 'short' ? null : (video?.youtube ?? null);
+  return { cut, plan, view: asked.view, speed: asked.speed, narration: marked(said.narration), closing: marked(said.closing), youtube };
 };
 
 /**
@@ -61,7 +63,7 @@ const SILENT = { sounds: [], music: null, says: [] } as const satisfies Pick<Vid
  * @returns The clip.
  */
 const openingOf = ({ plan, cut }: VideoProject): VideoClip => ({
-  label: 'Title',
+  part: 'title',
   network: plan ? 'planned' : 'built',
   shots: [
     { framing: FRAMINGS.closeUp, shows: held(0) },
@@ -85,14 +87,14 @@ const openingOf = ({ plan, cut }: VideoProject): VideoClip => ({
 const historyOf = ({ cut }: VideoProject): VideoClip =>
   cut === 'short'
     ? {
-        label: 'History',
+        part: 'history',
         network: 'built',
         shots: [{ framing: FRAMINGS.timelapse, shows: { plays: 1, fits: { within: SHORT_HISTORY_SECONDS }, captions: false } }],
         pieces: { shows: ['date', 'totals'], own: [] },
         ...SILENT,
       }
     : {
-        label: 'History',
+        part: 'history',
         network: 'built',
         shots: [{ framing: FRAMINGS.playing, shows: { plays: 1, fits: null, captions: true } }],
         pieces: { shows: ['minimap', 'date', 'totals'], own: [] },
@@ -101,7 +103,7 @@ const historyOf = ({ cut }: VideoProject): VideoClip =>
 
 /** The whole network after its history: the camera lying flat and drawing back to it, the date over it, its minimap going. */
 const WHOLE: VideoClip = {
-  label: 'Whole network',
+  part: 'today',
   network: 'built',
   shots: [{ framing: FRAMINGS.whole, shows: held(WHOLE_MS) }],
   pieces: { shows: ['date', 'totals'], own: [] },
@@ -113,7 +115,7 @@ const WHOLE: VideoClip = {
  * coming in round it one after another, each with a pop, and the date card's totals going, as the panels say them.
  */
 const NUMBERS: VideoClip = {
-  label: 'Numbers',
+  part: 'numbers',
   network: 'built',
   shots: [{ framing: FRAMINGS.insights, shows: held(NUMBERS_MS) }],
   pieces: { shows: ['date', 'panels'], own: [] },
@@ -134,7 +136,7 @@ const NUMBERS: VideoClip = {
  * @returns The clip.
  */
 const endOf = ({ cut }: VideoProject): VideoClip => ({
-  label: 'End card',
+  part: 'end',
   network: 'built',
   shots: [{ framing: cut === 'short' ? FRAMINGS.timelapse : FRAMINGS.insights, shows: held(END_MS) }],
   pieces: { shows: cut === 'short' ? ['date', 'end'] : ['date', 'panels', 'end'], own: [] },
@@ -153,7 +155,7 @@ const endOf = ({ cut }: VideoProject): VideoClip => ({
  * @returns The clip.
  */
 const planOf = ({ narration }: VideoProject): VideoClip => ({
-  label: 'Plan',
+  part: 'plan',
   network: 'planned',
   shots: [{ framing: FRAMINGS.playing, shows: { plays: VIDEO_PLAN_PACE, fits: 'words', captions: true } }],
   pieces: { shows: ['minimap', 'date', 'totals'], own: [{ piece: 'planIntro', forMs: PLAN_INTRO_MS }] },
@@ -164,7 +166,7 @@ const planOf = ({ narration }: VideoProject): VideoClip => ({
 
 /** The plan's finale: without a cut, the camera rising from its last change to the whole network with it built, lying flat as it goes. */
 const FINALE: VideoClip = {
-  label: 'Whole network',
+  part: 'finale',
   network: 'planned',
   shots: [{ framing: FRAMINGS.finale, shows: held(WHOLE_MS) }],
   pieces: { shows: ['date', 'totals'], own: [] },
@@ -180,7 +182,7 @@ const FINALE: VideoClip = {
  * @returns The clip.
  */
 const planEndOf = ({ closing }: VideoProject): VideoClip => ({
-  label: 'End card',
+  part: 'end',
   network: 'planned',
   shots: [{ framing: FRAMINGS.finale, shows: { holdsMs: END_MS, afterWordsMs: END_HOLD_MS } }],
   pieces: { shows: ['totals', 'planEnd'], own: [] },
@@ -197,7 +199,7 @@ const planEndOf = ({ closing }: VideoProject): VideoClip => ({
  * @returns The clip.
  */
 const outroOf = ({ plan }: VideoProject): VideoClip => ({
-  label: 'Outro',
+  part: 'outro',
   network: plan ? 'planned' : 'built',
   shots: [{ framing: plan ? FRAMINGS.finale : FRAMINGS.whole, shows: held(OUTRO_MS) }],
   pieces: { shows: ['dim'], own: [] },

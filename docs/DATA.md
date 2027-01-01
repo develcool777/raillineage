@@ -103,7 +103,17 @@ figures roll in one after another as it is said, the last as its last word does;
 its chord ringing out, before the outro. A project that plays no plan says nothing: the parser refuses its words.
 Its thumbnail's words (`thumbnail`: `title`, `year`, `hook`) stand in for the city's own, each where it gives one:
 the network's name, the year in the plan's name (or, with no plan, the year the network opened), and no hook;
-`pnpm video:thumbnail <city> --video <id>` lays them over the map. The voice reads English: the city gives the
+`pnpm video:thumbnail <city> --video <id>` lays them over the map. Its page on YouTube (`youtube`) is what it is
+published with: its `titles`, one, or up to three for YouTube to test against each other, the first its own; its
+`description`, paragraph by paragraph, each its text or its lines, one under another, with its chapters listed once
+where they stand (`{ "chapters": [...] }`); and its `tags`. A chapter is its `title` and the one point it starts at:
+a `part` of the video (`title`, `history`, `today`, `numbers`, `plan`, `finale`, `end` or `outro`, the plan's two
+only in a video that plays one), a `day`, the first of its history's changes on it or after it, or a `line`, the
+first of its plan's changes on it, a line the plan builds on. The studio times each where the video, as it is set
+up, comes to it, and writes the description with them, ready to paste (the setup page's YouTube card), saying what
+YouTube would refuse or drop: a title over 100 characters, a description over 5,000, tags over 500 in all or one over
+100, a `<` or a `>`, more than three titles, fewer than three chapters, the first not at 0:00, or one under ten
+seconds, as a chapter after a short one may be, flat or faster. The voice reads English: the city gives the
 sounds of the names its videos' words use (`pronunciations.json`, by the name as written there, in the voice's
 phonemes: `"Gocław": "ɡˈɔtswɑf"`), an English speaker's sounds for the city's own word, each tried with
 `pnpm video:say "[Gocław](/ɡˈɔtswɑf/)"` and kept once it sounds as the city says it. A name not given is read as

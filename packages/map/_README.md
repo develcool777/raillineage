@@ -124,8 +124,9 @@ camera follows, its drift, its room) with what is over it. So every frame of it 
 the time was reached: where the camera is (`poseAt`, each move holding at its end), how far the buildings stand
 (`standingAt`: rising from the shot that tilts the map, lying down from the one that lays it flat, over the
 tilt's time, from wherever they stood), the schedule its play stands on (`scheduleAt`), and the props it gives
-the map there (`propsAt`); and so is what it cues: each change it plays, when its step starts, starts to draw
-and ends, and when each station it brings on comes (`steps`, `arrivalsOf`), and each turn of the year as it
+the map there (`propsAt`); and so is what it cues: each change it plays (`FilmStep.change`, as its network lists
+it), when its step starts, starts to draw and ends, and when each station it brings on comes (`steps`,
+`arrivalsOf`), and each turn of the year as it
 plays (`years`). The app gives the map its film and the seconds into it (`MapProps.film`) with the props there:
 the map sets its camera where the film has it, its buildings as far as they stand, and coverage as far as it
 has come in since the shot that first showed it, its play on the film's schedule, and sends the minimap every

@@ -1,9 +1,7 @@
 import type { Tone } from '@raillineage/core/videoPage.types';
-import type { NetworkFacts } from '@raillineage/engine/facts.service';
-import type { ChangeInfo, StepKind } from '@raillineage/engine/facts.types';
+import type { StepKind } from '@raillineage/engine/facts.types';
 import type { Film } from '@raillineage/map/film.service';
 import type { LineId } from '@raillineage/parser/network.types';
-import { required } from '@raillineage/utils/required.utils';
 import type { PlacedClip } from '~/features/video/composition/composition.types';
 import { LINE_INSTRUMENTS, LOUDNESS, MELODY, SECOND_NOTE_MS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import type { LineInstrument, TimedSound, VideoScore, VideoSound } from '~/features/video/sound/sound.types';
@@ -217,12 +215,11 @@ const clipsPlayed = (clips: readonly PlacedClip[]): ScoredCue[] =>
  */
 const playsPlayed = (film: Film): ScoredCue[] => {
   const cues = film.years.map(year => heardAt('year', year * 1000, null));
-  // Each network's changes, listed once.
-  const changes = new Map<NetworkFacts, readonly ChangeInfo[]>();
-  for (const { facts, index, drawStart, arrivals } of film.steps) {
-    const listed = changes.get(facts) ?? facts.changes();
-    changes.set(facts, listed);
-    const { kind, line } = required(listed[index], `change ${index}`);
+  for (const {
+    change: { kind, line },
+    drawStart,
+    arrivals,
+  } of film.steps) {
     for (const { sound, afterMs } of stepSoundsOf(kind)) cues.push(heardAt(sound, drawStart * 1000 + afterMs, line));
     for (const arrival of stationsSound(kind) ? arrivals : []) cues.push(heardAt('station', arrival * 1000, line));
   }

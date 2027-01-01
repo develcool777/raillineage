@@ -505,7 +505,8 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   the city's video its address names (`data/videos/`: the plan it plays, its words), seen and paced as the address
   asks (`features/video/composition/`: `videoProjectOf`, `videoClipsOf`), each owning all it is: its shots on the map's
   track, each framed (`FRAMINGS`), the pieces it lays over the map, carried from clip to clip or its own for a
-  while, its sounds, its music's level and its words; nothing branches on a clip's name. Composed
+  while, its sounds, its music's level and its words; each is a part of the video (`VideoPart`), which a chapter
+  may start at and the timeline names, and nothing branches on it. Composed
   (`compositionOf`), its clips are placed end to end on a film of the map's (`videoFilmOf`, on `Film`), each piece
   run over the clips that show it (`runsOf`), and all it shows is the composition's at the time it stands at
   (`VideoPlayback`: the time it was set at, kept whole, and, playing, the page's clock since, read to the
@@ -516,7 +517,10 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   a stretch at a time (`soundtrackOf`, the studio's Node side's, shared with its pages: any stretch of it as the
   whole has it), so what is heard at a time is the recording's there, however the page got to it. The page's clock moves it, a frame at a
   time; nothing the map says does. Its numbers roll to their figures on `core`'s reels, from the figures before, on
-  the page's clock.
+  the page's clock. Its page on YouTube is its composition's too (`features/video/youtube/`, `youtubePageOf`): each
+  chapter its project lists timed where the video comes to its point, a part's start or the step of a change
+  (`FilmStep.change`, the change the map's film plays there, which its caption and its score read too), at the
+  speed and view it is set up at, once its words are said.
 - **A video's frame is laid out in its own size**, in container units (`cqw`, `cqmin`), never the window's
   (`house/frame-units`): on its own page the window is its size, and on the setup page it is laid out at the size it
   records at, scaled to fit, the same frame.

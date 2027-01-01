@@ -11,18 +11,23 @@ src/
   format/       the types: network.types.ts (Network: the file as written, its stations, lines, segments
                 and plans, the ids' brands), city.types.ts (City: the network as everything past the
                 parser reads it), boundary.types.ts (CityBoundary), cities.types.ts (CityList:
-                cities.json), story.types.ts (CityStory), project.types.ts (Project: a video's project
-                as written), video.types.ts (CityVideo, CityVideos, Pronunciations, ThumbnailWords: a
-                city's videos as everything past the parser reads them)
+                cities.json), story.types.ts (CityStory), project.types.ts (Project, ProjectChapter,
+                ProjectBlock: a video's project as written), video.types.ts (CityVideo, CityVideos,
+                Pronunciations, ThumbnailWords, YoutubeWords, VideoChapter, VideoPoint, VideoPart: a
+                city's videos as everything past the parser reads them, and a video's parts and the
+                points its chapters start at)
   validation/   the Zod shape (shape.schema.ts) and the checks between its parts, each a problem in words
                 (checks.utils.ts: track ends on its stations, no turn sharper than its trains can, an
                 id where two stations are joined twice; plans.utils.ts: a plan's sections in order, its
                 track unbroken, two stations joined once); each file's check
-                (network, boundary, story, cities, project .schema.ts: a project's plan its city's, and
-                words said only over a plan), which only files/ calls
+                (network, boundary, story, cities, project .schema.ts: a project's plan its city's,
+                words said only over a plan, and its chapters each at a point the video comes to: a
+                plan's parts and lines only in one that plays a plan, a line its plan builds on), which
+                only files/ calls
   normalise/    cityOf (city.utils.ts): a network made a City, once, the same in Node and the browser;
                 segmentIdOf (segmentIds.utils.ts): a segment's id, made of its stations'; videoOf
-                (video.utils.ts): a project made a CityVideo, its defaults given
+                (video.utils.ts): a project made a CityVideo, its defaults given, its page's paragraphs
+                as they read, a chapter's day a timestamp
   files/        where each file is kept (files.utils.ts: fileOf, a city's file at <country>/<city>/;
                 projectFileOf and pronunciationsFileOf, a city's videos' at <city>/ among the videos';
                 an outline's layout, a ring to a line; the folders a list names), and the door below:

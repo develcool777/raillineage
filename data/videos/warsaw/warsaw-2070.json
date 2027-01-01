@@ -27,5 +27,72 @@
   ],
   "thumbnail": {
     "hook": "WHAT IF?"
+  },
+  "youtube": {
+    "titles": [
+      "Warsaw Metro 2070: What If? From 1995 to 6 Lines",
+      "Warsaw Metro Today vs 2070: 2 Lines to 6?",
+      "Could Warsaw Have 6 Metro Lines by 2070? (Concept)"
+    ],
+    "description": [
+      "What if Warsaw's metro had six lines? Watch it grow from its first line in 1995 to the two lines of today, then on into Warsaw 2070: a concept with 112 stations and 140 km of track, putting almost a third of the city within 800 m of a station.",
+      "Every line and station appears on the date it opened, on the real city map in 3D. You'll also see Ratusz become Ratusz Arsenał in 2006, and each time a stretch of line closed for works.",
+      "Warsaw 2070 is a concept, not an official plan. It starts from everything the city is building or has planned, then goes further:",
+      [
+        "🔴 M2: west past Karolin to Ursus-Niedźwiadek, and from Bródno under the Vistula to Marymont",
+        "🔵 M1: Plac Konstytucji and Muranów, the two stations dropped in 1989",
+        "🟢 M3: from Stadion Narodowy through Grochów to Gocław, back under the Vistula to Żwirki i Wigury, and on past Rakowiec to Modularna in Okęcie",
+        "🟡 M4: from Wilanów to Tarchomin, as the city is designing it, then north into Nowodwory",
+        "🟣 M5: from Posag 7 Panien in Ursus through the centre and under the Vistula to Gocławek",
+        "🟠 M6 (new): from Pułkowa down the west side of the city, linking M1, M2 and M5 without the centre, past Chopin Airport to Rondo WOŚP in Ursynów"
+      ],
+      {
+        "chapters": [
+          { "title": "1995: M1 opens, Politechnika to Kabaty", "part": "title" },
+          { "title": "1998–2001: M1 reaches the centre", "day": "1998-05-26" },
+          { "title": "2003–2006: M1 heads north", "day": "2003-12-20" },
+          { "title": "2008: M1 reaches Młociny", "day": "2008-04-23" },
+          { "title": "2015: M2 opens", "day": "2015-03-08" },
+          { "title": "2019: M2 east to Trocka", "day": "2019-09-15" },
+          { "title": "2020: M2 west to Księcia Janusza", "day": "2020-04-04" },
+          { "title": "2022: M2 reaches Bemowo and Bródno", "day": "2022-06-30" },
+          { "title": "Warsaw's metro today", "part": "today" },
+          { "title": "Warsaw 2070: M2 at both ends", "part": "plan" },
+          { "title": "M1's lost stations, and M3", "line": "m1" },
+          { "title": "M4: Wilanów to Nowodwory", "line": "m4" },
+          { "title": "M5: Ursus to Gocławek", "line": "m5" },
+          { "title": "M6: the west side and the airport", "line": "m6" },
+          { "title": "2070 in numbers", "part": "end" }
+        ]
+      },
+      "Today → 2070: 2 → 6 lines, 38 → 112 stations, 40 → 140 km of track, 11% → 31% of the city within 800 m of a station. Interchange stations are counted once.",
+      "Play Warsaw's history yourself: https://raillineage.com/warsaw/",
+      ["Map data © OpenStreetMap contributors · OpenFreeMap · OpenMapTiles", "Music: \"Moonlight Magic\" by Asher Fulero"],
+      "Which line would you build first? Tell me in the comments.",
+      "#Warsaw #Metro #UrbanPlanning"
+    ],
+    "tags": [
+      "warsaw metro",
+      "warsaw 2070",
+      "warsaw metro history",
+      "warsaw metro map",
+      "metro warszawskie",
+      "metro warszawa",
+      "warszawa 2070",
+      "linia M3",
+      "linia M4",
+      "M5",
+      "metro M2",
+      "ztm warszawa",
+      "warsaw public transport",
+      "metro concept",
+      "future metro",
+      "fantasy metro map",
+      "transit map",
+      "urban planning",
+      "metro expansion",
+      "poland",
+      "raillineage"
+    ]
   }
 }

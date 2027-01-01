@@ -22,23 +22,24 @@ import { INSIGHTS_STAGGER_MS, INSIGHTS_START_MS } from '~/features/video/insight
 import { MUSIC_LEVELS } from '~/features/video/sound/sound.constants';
 
 /**
- * What each of a video's clips is called, and the network it shows.
+ * The part of the video each of its clips is, and the network it shows.
  *
  * @param clips - The clips.
- * @returns "Title (built)" and so on, in order.
+ * @returns "title (built)" and so on, in order.
  */
-const namesOf = (clips: readonly VideoClip[]): string[] => clips.map(({ label, network }) => `${label} (${network})`);
+const namesOf = (clips: readonly VideoClip[]): string[] => clips.map(({ part, network }) => `${part} (${network})`);
 
 /** The tiny network's videos: one of its history alone, and one that ends on its plan saying something over it and over its end card, a name in its words given its sounds. */
 const VIDEOS: CityVideos = {
   videos: [
-    { id: 'history', plan: null, narration: [], closing: [], thumbnail: { title: null, year: null, hook: null } },
+    { id: 'history', plan: null, narration: [], closing: [], thumbnail: { title: null, year: null, hook: null }, youtube: null },
     {
       id: 'extension',
       plan: planId('extension'),
       narration: ['Red runs on.'],
       closing: ['Red gains a station.'],
       thumbnail: { title: null, year: null, hook: null },
+      youtube: { titles: ['Test Metro 2070'], description: ['What if?'], tags: [] },
     },
   ],
   pronunciations: { Red: 'ɹˈɛd' },
@@ -58,6 +59,14 @@ describe('ClipsUtils', () => {
       expect(project.plan?.id).toBe('extension');
     });
 
+    test("takes its project's page on YouTube as it is, but in a Short, which takes none of it, and none for a video with none", () => {
+      const facts = NetworkFacts.create(asCity(tinyNetwork()));
+      const page = { titles: ['Test Metro 2070'], description: ['What if?'], tags: [] };
+      expect(videoProjectOf({ video: 'extension', view: '3d', speed: 2 }, VIDEOS, facts, 'full').youtube).toEqual(page);
+      expect(videoProjectOf({ video: 'extension', view: '3d', speed: 2 }, VIDEOS, facts, 'short').youtube).toBeNull();
+      expect(videoProjectOf({ video: 'history', view: '3d', speed: 2 }, VIDEOS, facts, 'full').youtube).toBeNull();
+    });
+
     test('plays no plan in a Short, which plays its history alone, nor for a video of its history alone, none, or one the city does not have, and says nothing then', () => {
       const facts = NetworkFacts.create(asCity(tinyNetwork()));
       const silent = { plan: null, narration: [], closing: [] };
@@ -69,7 +78,7 @@ describe('ClipsUtils', () => {
   describe('videoClipsOf', () => {
     test('makes the whole video on the network as built: its opening, the history, the whole network, its numbers, the end card over them and the outro', () => {
       const clips = videoClipsOf(projectOf('full'));
-      expect(namesOf(clips)).toEqual(['Title (built)', 'History (built)', 'Whole network (built)', 'Numbers (built)', 'End card (built)', 'Outro (built)']);
+      expect(namesOf(clips)).toEqual(['title (built)', 'history (built)', 'today (built)', 'numbers (built)', 'end (built)', 'outro (built)']);
       // It opens close in at the network's heart, as asked, and rises to the whole of it, flat, as the title shows.
       expect(clips[0]?.shots).toEqual([
         { framing: FRAMINGS.closeUp, shows: { holdsMs: 0, afterWordsMs: null } },
@@ -111,14 +120,14 @@ describe('ClipsUtils', () => {
     test('goes on past its numbers with a plan: played faster, its words said over it, its finale and its end card holding for its closing; it opens on it built, and ends on it', () => {
       const clips = videoClipsOf(projectOf('full', { plan: PLAN, narration: ['Red runs on.'], closing: ['Red gains a station.'] }));
       expect(namesOf(clips)).toEqual([
-        'Title (planned)',
-        'History (built)',
-        'Whole network (built)',
-        'Numbers (built)',
-        'Plan (planned)',
-        'Whole network (planned)',
-        'End card (planned)',
-        'Outro (planned)',
+        'title (planned)',
+        'history (built)',
+        'today (built)',
+        'numbers (built)',
+        'plan (planned)',
+        'finale (planned)',
+        'end (planned)',
+        'outro (planned)',
       ]);
       const [plan, finale, end, outro] = clips.slice(4);
       expect(plan).toMatchObject({
@@ -154,7 +163,7 @@ describe('ClipsUtils', () => {
 
     test('makes a Short its opening, its history as fast as fits it in its tall frame, uncaptioned, and its end card: no numbers, no plan, no outro', () => {
       const clips = videoClipsOf(projectOf('short'));
-      expect(namesOf(clips)).toEqual(['Title (built)', 'History (built)', 'End card (built)']);
+      expect(namesOf(clips)).toEqual(['title (built)', 'history (built)', 'end (built)']);
       expect(clips.map(clip => clip.shots.map(shot => shot.framing))).toEqual([
         [FRAMINGS.closeUp, FRAMINGS.timelapse],
         [FRAMINGS.timelapse],

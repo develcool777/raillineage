@@ -1,5 +1,5 @@
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
-import type { Playhead } from '@raillineage/engine/facts.types';
+import type { ChangeInfo, Playhead } from '@raillineage/engine/facts.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import type { MapProps, OverlayRequest } from '../transitMap.types';
 
@@ -28,14 +28,14 @@ export type FilmShot = {
 };
 
 /**
- * A change as a film plays it, seconds into the film: its network and its place in the history; when its
- * step starts, the camera setting off for it, starts to draw, and ends; and when each station it brings
- * on comes (`arrivalsOf`). What a video captions and sounds.
+ * A change as a film plays it, seconds into the film: its network and the change, as the network lists it; when
+ * its step starts, the camera setting off for it, starts to draw, and ends; and when each station it brings on
+ * comes (`arrivalsOf`). What a video captions, sounds and starts a chapter at.
  */
 export type FilmStep = {
   facts: NetworkFacts;
-  /** Its place in the history (`ChangeInfo.index`). */
-  index: number;
+  /** The change, as its network lists it (`NetworkFacts.changes`): its place in the history, its date, its line. */
+  change: ChangeInfo;
   start: number;
   drawStart: number;
   end: number;

@@ -761,8 +761,18 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     with the words written for it; and Kyiv's, Budapest's and Prague's 2070, each its plan and its thumbnail's hook, as
     their videos were published. Every video plays as it did: Warsaw 2070's film, its cues and its words, asked for by
     its project where its plan was named, and each thumbnail, as their projects make them, the same. **Done.** The
-    YouTube page: the title, description and chapters in the project, the chapters timed from the composition's
-    schedule, shown on the setup page.
+    YouTube page: a project's page on YouTube, as the video is published (`youtube`: its titles, up to three tested
+    against each other; its description, paragraph by paragraph, a paragraph its text or its lines, its chapters listed
+    once where they stand; its tags; `YoutubeWords`), each chapter its title and the one point it starts at
+    (`VideoPoint`): a part of the video (`VideoPart`, each clip's, `VideoClip.part`, which the timeline names,
+    `CLIP_LABELS`, where each clip carried its label), a day of its history or a line of its plan, checked against its
+    city (a plan's parts and lines only in a video that plays one, a line its plan builds on); the studio times each
+    where the video, as it is set up, comes to its point, a part's start or the step of a change, the map's film giving
+    each step the change it plays (`FilmStep.change`, which the caption and the score read, where each looked it up by
+    its place), and writes the description with them, in whole seconds as YouTube reads them, saying what YouTube would
+    refuse or drop (`youtubePageOf`, `YOUTUBE_LIMITS`); the setup page shows it under the timeline, each field copied at
+    a click (`VideoYoutube`), none for a Short; Warsaw 2070's page as it was published, its chapters timed by the
+    studio, the intro, six seconds long, under YouTube's ten, joined to the first. **Done.**
 28. Every picture of the map from the studio: the thumbnails, the landing pictures and the social cards, each a frame
     drawn with one Chrome harness; the explorer's recording hook, `--page explorer` and the pictures' own command go,
     and the recorder no longer knows the site: the contract between a page recorded and the recorder returns from
