@@ -1,4 +1,5 @@
-import type { LineId, Network, PlanId } from '@raillineage/parser/network.types';
+import type { City } from '@raillineage/parser/city.types';
+import type { LineId, PlanId } from '@raillineage/parser/network.types';
 import { buildPlan } from '@raillineage/parser/plan.utils';
 import type { NetworkStats } from '../facts/facts.types';
 import { trainRunsAt } from '../trains/routes.utils.ts';
@@ -28,14 +29,14 @@ export class NetworkEngine {
   private readonly sizes = new Map<number, NetworkStats>();
 
   /**
-   * @param network - The network: with its lines hidden left out (`withLinesHidden`).
+   * @param city - The city: with its lines hidden left out (`withLinesHidden`).
    * @param plan - One of its plans to build on it, or none.
    * @param today - Today, as a timestamp.
    * @param gaps - The stretches of time each line is left out: the years it was drawn as a line hidden.
    */
-  public constructor(network: Network, plan: PlanId | null, today: number, gaps: ReadonlyMap<LineId, readonly LineGap[]> = new Map()) {
-    const built = plan ? buildPlan(network, plan) : null;
-    this.index = new NetworkIndex(built?.network ?? network, { sections: built?.sections, gaps });
+  public constructor(city: City, plan: PlanId | null, today: number, gaps: ReadonlyMap<LineId, readonly LineGap[]> = new Map()) {
+    const built = plan ? buildPlan(city, plan) : null;
+    this.index = new NetworkIndex(built?.city ?? city, { sections: built?.sections, gaps });
     this.timeline = new Timeline(this.index);
     this.range = { start: this.timeline.start, end: Math.max(today, this.timeline.lastDate), today };
     this.playheads = new Playheads(this.timeline, this.range);

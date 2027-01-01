@@ -1,4 +1,4 @@
-import { stationId } from '@raillineage/parser/testing/ids';
+import { asCity, stationId } from '@raillineage/parser/testing/ids';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
 import type { LineSegment } from '../../../src/engine/engine.types';
@@ -15,7 +15,7 @@ const ONE_KM = 0.0144;
  * @returns Its line segments.
  */
 const redTrack = (): Map<number, LineSegment> => {
-  const index = new NetworkIndex(tinyNetwork());
+  const index = new NetworkIndex(asCity(tinyNetwork()));
   const red = index.lineSegments.filter(lineSegment => lineSegment.line === 'red' && lineSegment.section === null);
   return new Map(red.map(lineSegment => [Math.round(required(lineSegment.segment.coordinates[0], 'its west end')[0] / ONE_KM), lineSegment]));
 };

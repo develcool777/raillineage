@@ -12,8 +12,8 @@ const OBJECT_KEYS = new Map([
   ['fromEntries', 'fromEntriesOf'],
 ]);
 
-/** The types of a city's files, by name. */
-const FILE_TYPES = new Set(['Network', 'CityBoundary', 'CityStory', 'CityList']);
+/** The types of a city's files, by name, and of its network as the parser reads it (`City`). */
+const FILE_TYPES = new Set(['Network', 'City', 'CityBoundary', 'CityStory', 'CityList']);
 
 /** What fetches a file and is told its type. */
 const FETCHES = new Set(['useFetch', '$fetch']);
@@ -35,7 +35,7 @@ export const checkedIds = createRule({
     schema: [],
     messages: {
       asserted:
-        "An id is given by a check, never asserted: the parser's `readNetwork` for a city's file; `isStationIn`, `isLineIn`, `isPlanIn` (`facts.findStation`, `findLine`, `planToOpen`) for a string from outside; in a test, `stationId('a')` (`@raillineage/parser/testing/ids`).",
+        "An id is given by a check, never asserted: the parser's `readCity` for a city's file; `isStationIn`, `isLineIn`, `isPlanIn` (`facts.findStation`, `findLine`, `planToOpen`) for a string from outside; in a test, `stationId('a')` (`@raillineage/parser/testing/ids`).",
     },
     defaultOptions: [],
   },
@@ -146,10 +146,11 @@ export const brandedRecordKeys = createRule({
 });
 
 /**
- * A city's files become their types at the parser's two doors only: in Node, `readNetwork`,
- * `readBoundary`, `readStory` and `listedCities`, which check them; in the browser, `fetchNetwork`,
+ * A city's files become their types at the parser's two doors only: in Node, `readCity`,
+ * `readBoundary`, `readStory` and `listedCities`, which check them; in the browser, `fetchCity`,
  * `fetchBoundary` and the list it is built with, which trust what CI checked. No assertion anywhere else
- * says a value is one, nor a fetch's type argument, which is an assertion by another name.
+ * says a value is one, nor a city as the parser reads it (`City`), nor a fetch's type argument, which is
+ * an assertion by another name.
  */
 export const servedFiles = createRule({
   name: 'served-files',
@@ -159,14 +160,14 @@ export const servedFiles = createRule({
     schema: [],
     messages: {
       asserted:
-        "A city's file is typed at the parser's door: `readNetwork`/`readBoundary`/`readStory`/`listedCities` (`@raillineage/parser/stored.utils`) where it is read to be checked, `fetchNetwork`/`fetchBoundary` (`@raillineage/parser/served.utils`) where the browser reads what CI checked; in a test, `asNetwork` (`@raillineage/parser/testing/ids`).",
+        "A city's file is typed at the parser's door: `readCity`/`readBoundary`/`readStory`/`listedCities` (`@raillineage/parser/stored.utils`) where it is read to be checked, `fetchCity`/`fetchBoundary` (`@raillineage/parser/served.utils`) where the browser reads what CI checked; in a test, `asNetwork` for a network as its file is written, `asCity` for it as the parser reads it (`@raillineage/parser/testing/ids`).",
     },
     defaultOptions: [],
   },
   create: context => {
     const services = ESLintUtils.getParserServices(context);
     /**
-     * Whether a type is a city's file, or may be: `Network`, `CityBoundary | null`.
+     * Whether a type is a city's file, or may be, or the network as the parser reads it: `Network`, `City`, `CityBoundary | null`.
      *
      * @param type - The type.
      * @returns True for one.

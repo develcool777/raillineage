@@ -67,13 +67,14 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
 - **An id is its kind's** (`StationId`, `LineId`, `NetworkId`, `PlanId`: `Brand<string, …>`, in
   `parser`'s format): a line's id where a station's goes does not compile, and a map or set of them
   says which (`Map<StationId, number>`). A string becomes an id only where it is checked: the parser's
-  `readNetwork` for a city's file, `isStationIn`/`isLineIn`/`isPlanIn` (`facts.findStation`, `findLine`, `planToOpen`)
+  `readCity` for a city's file, `isStationIn`/`isLineIn`/`isPlanIn` (`facts.findStation`, `findLine`, `planToOpen`)
   for an address; never by `as` elsewhere, a template's expressions included (`house/checked-ids`). A
-  city's file becomes a `Network`, a `CityBoundary`, a `CityStory` or the `CityList` at the parser's door, which
-  alone knows where each is kept: in Node `readNetwork`/`readBoundary`/`readStory`/`listedCities`
-  (`@raillineage/parser/stored.utils`), which check it, and in the browser `fetchNetwork`/`fetchBoundary`
+  city's file becomes a `City` (its network, normalised), a `CityBoundary`, a `CityStory` or the `CityList` at
+  the parser's door, which alone knows where each is kept: in Node `readCity`/`readBoundary`/`readStory`/`listedCities`
+  (`@raillineage/parser/stored.utils`), which check it, and in the browser `fetchCity`/`fetchBoundary`
   (`@raillineage/parser/served.utils`), which trust what CI checked; never by `as` or a fetch's type argument
-  elsewhere (`house/served-files`). Nor does any other code name a city's file or the folder they are kept
+  elsewhere (`house/served-files`), and past the parser nothing takes the file's own form, `Network` and its
+  parts (`no-restricted-imports`). Nor does any other code name a city's file or the folder they are kept
   in, a path or an ending (`kyiv.boundary.json`, `.dark.webp`, `cities/`): it asks the parser, `servedAddressOf`
   for an address, `storedCity` for a city's files on disk, the parser's writers to write one (`house/data-files`).
   Each stored file's shape is strict, `z.strictObject` at every depth (`no-restricted-properties` refuses
@@ -84,9 +85,10 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   `keysOf`/`entriesOf` and made with `fromEntriesOf` (`@raillineage/utils/collection.utils`), which keep the
   key's kind, where `Object.keys` makes it `string` (`house/branded-record-keys`). An id key beside a
   spread, `{ ...plans, [id]: plan }`, is one TypeScript checks nothing under: copy, then set it by key
-  (`house/branded-spread-key`). A test names its ids with `stationId('a')`, `lineId('red')`, and writes a
-  network as its file is, `asNetwork({…})` (`@raillineage/parser/testing/ids`), helpers that trust what
-  they are given, which source never imports (`house/test-helpers`). The house's rules read types, and
+  (`house/branded-spread-key`). A test names its ids with `stationId('a')`, `lineId('red')`, writes a
+  network as its file is, `asNetwork({…})`, and makes it a city as the parser reads it, `asCity(…)`
+  (`@raillineage/parser/testing/ids`), helpers that trust what they are given, which source never imports
+  (`house/test-helpers`). The house's rules read types, and
   live, tested, in `packages/tooling/src/lint/`.
 - **A key left out is not a key given `undefined`** (`exactOptionalPropertyTypes`, in the packages):
   `{ plan?: string }` takes no `plan: undefined`; pass it on as `...(plan && { plan })`, and leave a

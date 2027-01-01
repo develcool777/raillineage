@@ -1,5 +1,5 @@
 import type { Mode, Network, StationId } from '@raillineage/parser/network.types';
-import { lineId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, stationId } from '@raillineage/parser/testing/ids';
 import { entriesOf, fromEntriesOf } from '@raillineage/utils/collection.utils';
 import { describe, expect, test } from 'vitest';
 import { NetworkIndex } from '../../../src/engine/index.service';
@@ -23,7 +23,7 @@ import { tinyNetwork } from '../../support/factories/tinyNetwork.utils';
  * @returns The routes.
  */
 const optionsOf = (from: StationId, to: StationId): Route[] => {
-  const index = new NetworkIndex(routeNetwork());
+  const index = new NetworkIndex(asCity(routeNetwork()));
   const timeline = new Timeline(index);
   return new RouteFinder(index, timeline).options(from, to, timeline.steps.length);
 };
@@ -50,7 +50,7 @@ const STOP_MINUTES = (TRAIN_PROFILES.metro.standSeconds + rideSeconds(TRAIN_PROF
  * @returns The finder, and every step played.
  */
 const finderOf = (network: Network) => {
-  const index = new NetworkIndex(network);
+  const index = new NetworkIndex(asCity(network));
   const timeline = new Timeline(index);
   return { finder: new RouteFinder(index, timeline), index, timeline, today: timeline.steps.length };
 };
@@ -161,7 +161,7 @@ describe('RouteFinder', () => {
 
     test('rides past a station its line does not call at, and finds nothing where nothing runs', () => {
       // On the small network, C is on red's track from 1910 but a stop only from 1920.
-      const index = new NetworkIndex(tinyNetwork());
+      const index = new NetworkIndex(asCity(tinyNetwork()));
       const timeline = new Timeline(index);
       const finder = new RouteFinder(index, timeline);
       expect(finder.options(stationId('b'), stationId('d'), timeline.cursorAt(Date.UTC(1915, 6, 1)))[0]?.legs).toMatchObject([{ stops: ['b', 'd'] }]);
@@ -173,7 +173,7 @@ describe('RouteFinder', () => {
 
   describe('reach', () => {
     test('times every station from the start, by its fastest route, soonest first', () => {
-      const index = new NetworkIndex(routeNetwork());
+      const index = new NetworkIndex(asCity(routeNetwork()));
       const timeline = new Timeline(index);
       const finder = new RouteFinder(index, timeline);
       const reach = finder.reach(stationId('a'), timeline.steps.length);
@@ -188,7 +188,7 @@ describe('RouteFinder', () => {
 
     test('reaches nothing from a station no line calls at on the date', () => {
       // On the small network, C is on red's track from 1910 but a stop only from 1920.
-      const index = new NetworkIndex(tinyNetwork());
+      const index = new NetworkIndex(asCity(tinyNetwork()));
       const timeline = new Timeline(index);
       expect(new RouteFinder(index, timeline).reach(stationId('c'), timeline.cursorAt(Date.UTC(1915, 6, 1))).size).toBe(0);
     });

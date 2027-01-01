@@ -1,5 +1,5 @@
-import type { Network } from '@raillineage/parser/network.types';
-import { readNetwork, storedCity } from '@raillineage/parser/stored.utils';
+import type { City } from '@raillineage/parser/city.types';
+import { readCity, storedCity } from '@raillineage/parser/stored.utils';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -37,12 +37,12 @@ export class ThumbnailShooter {
   /** Starts the browser. */
   private readonly launch: () => Promise<Browser>;
   /** A city's network. */
-  private readonly networkOf: (city: string) => Network;
+  private readonly networkOf: (city: string) => City;
 
   public constructor(options: ThumbnailOptions) {
     this.report = options.report;
     this.launch = options.launch ?? (() => chromium.launch({ channel: 'chrome' }));
-    this.networkOf = options.networkOf ?? (city => readNetwork(storedCity(city)));
+    this.networkOf = options.networkOf ?? (city => readCity(storedCity(city)));
   }
 
   /**

@@ -1,7 +1,6 @@
-import type { Line, LineId, SegmentLine, Station, Suspension } from '@raillineage/parser/network.types';
+import type { CityLine, CitySegmentLine, CityStation, CitySuspension } from '@raillineage/parser/city.types';
+import type { LineId } from '@raillineage/parser/network.types';
 import { entriesOf, fromEntriesOf } from '@raillineage/utils/collection.utils';
-import type { IsoDate } from '@raillineage/utils/date.types';
-import { toIsoDate, toTimestamp } from '@raillineage/utils/date.utils';
 import type { LineGap } from '../engine/engine.types';
 import { outsideGaps } from '../engine/gaps.utils.ts';
 
@@ -9,19 +8,18 @@ import { outsideGaps } from '../engine/gaps.utils.ts';
  * The years each line still shown was drawn as a line hidden (an alias): that line's history, which
  * goes with it. An alias runs from the one before it ends, or from the start, to its own end.
  *
- * @param lines - The network's lines.
+ * @param lines - The city's lines.
  * @param hidden - The lines hidden.
  * @returns Each line shown with any, its gaps in order.
  */
-export const gapsOf = (lines: Record<LineId, Line>, hidden: Set<LineId>): Map<LineId, LineGap[]> =>
+export const gapsOf = (lines: Record<LineId, CityLine>, hidden: Set<LineId>): Map<LineId, LineGap[]> =>
   new Map(
     entriesOf(lines).flatMap(([id, line]) => {
       if (hidden.has(id)) return [];
-      const aliases = line.aliases ?? [];
-      const gaps = aliases.flatMap((alias, position) => {
+      const gaps = line.aliases.flatMap((alias, position) => {
         if (!hidden.has(alias.as)) return [];
-        const before = aliases[position - 1];
-        return [{ from: before ? toTimestamp(before.until) : -Infinity, until: toTimestamp(alias.until) }];
+        const before = line.aliases[position - 1];
+        return [{ from: before?.until ?? -Infinity, until: alias.until }];
       });
       return gaps.length > 0 ? [[id, gaps] as const] : [];
     }),
@@ -34,11 +32,9 @@ export const gapsOf = (lines: Record<LineId, Line>, hidden: Set<LineId>): Map<Li
  * @param hidden - The lines hidden.
  * @returns The line, its aliases trimmed.
  */
-export const lineWithout = (line: Line, hidden: Set<LineId>): Line => {
-  const { aliases, ...own } = line;
-  const left = (aliases ?? []).filter(alias => !hidden.has(alias.as));
-  if (left.length === (aliases ?? []).length) return line;
-  return left.length > 0 ? { ...own, aliases: left } : own;
+export const lineWithout = (line: CityLine, hidden: Set<LineId>): CityLine => {
+  const aliases = line.aliases.filter(alias => !hidden.has(alias.as));
+  return aliases.length === line.aliases.length ? line : { ...line, aliases };
 };
 
 /**
@@ -48,8 +44,7 @@ export const lineWithout = (line: Line, hidden: Set<LineId>): Line => {
  * @param gaps - The line's gaps.
  * @returns True if some of it is outside them.
  */
-export const runsOutside = (run: SegmentLine, gaps: readonly LineGap[]): boolean =>
-  outsideGaps(toTimestamp(run.open), run.close ? toTimestamp(run.close) : null, gaps).length > 0;
+export const runsOutside = (run: CitySegmentLine, gaps: readonly LineGap[]): boolean => outsideGaps(run.open, run.close, gaps).length > 0;
 
 /**
  * Spells closed for a while outside a line's gaps: cut at each, one with no return dated left with none.
@@ -58,26 +53,18 @@ export const runsOutside = (run: SegmentLine, gaps: readonly LineGap[]): boolean
  * @param gaps - The line's gaps.
  * @returns The spells left, in order.
  */
-const spellsOutside = (spells: Suspension[], gaps: readonly LineGap[]): Suspension[] =>
-  spells.flatMap(spell =>
-    // A piece of a spell ends where a gap does, or where the spell does.
-    outsideGaps(toTimestamp(spell.from), spell.until ? toTimestamp(spell.until) : null, gaps).map(({ opens, closes }) => ({
-      from: toIsoDate(opens),
-      ...(closes !== null && { until: toIsoDate(closes) }),
-    })),
-  );
+const spellsOutside = (spells: CitySuspension[], gaps: readonly LineGap[]): CitySuspension[] =>
+  // A piece of a spell ends where a gap does, or where the spell does.
+  spells.flatMap(spell => outsideGaps(spell.from, spell.until, gaps).map(({ opens, closes }) => ({ from: opens, until: closes })));
 
 /**
  * The gap a day falls in, if any.
  *
- * @param day - The day, as an ISO date.
+ * @param time - The day's timestamp.
  * @param gaps - A line's gaps.
  * @returns The gap.
  */
-const gapAt = (day: IsoDate, gaps: readonly LineGap[]): LineGap | undefined => {
-  const time = toTimestamp(day);
-  return gaps.find(gap => gap.from <= time && time < gap.until);
-};
+const gapAt = (time: number, gaps: readonly LineGap[]): LineGap | undefined => gaps.find(gap => gap.from <= time && time < gap.until);
 
 /**
  * A station with what it says of lines with gaps outside them: a line opening there in one opens there
@@ -88,35 +75,26 @@ const gapAt = (day: IsoDate, gaps: readonly LineGap[]): LineGap | undefined => {
  * @param gaps - Each line's gaps.
  * @returns The station.
  */
-export const stationOutside = (station: Station, gaps: ReadonlyMap<LineId, readonly LineGap[]>): Station => {
-  const lines = [...gaps.keys()].filter(line => (station.infill?.[line] ?? station.closed?.[line] ?? station.suspended?.[line]) !== undefined);
+export const stationOutside = (station: CityStation, gaps: ReadonlyMap<LineId, readonly LineGap[]>): CityStation => {
+  const lines = [...gaps.keys()].filter(line => [station.infill, station.closed, station.suspended].some(byLine => Object.hasOwn(byLine, line)));
   if (lines.length === 0) return station;
   const gapsOfLine = (line: LineId) => gaps.get(line) ?? [];
-  const infill = entriesOf(station.infill ?? {}).map(([line, day]): [LineId, IsoDate] => {
-    const gap = gapAt(day, gapsOfLine(line));
-    return [line, gap ? toIsoDate(gap.until) : day];
-  });
-  const closings = entriesOf(station.closed ?? {}).map(([line, day]) => [line, day, gapAt(day, gapsOfLine(line))] as const);
-  const closed = closings.flatMap(([line, day, gap]): [LineId, IsoDate][] => {
-    if (!gap) return [[line, day]];
-    return Number.isFinite(gap.from) ? [[line, toIsoDate(gap.from)]] : [];
+  const infill = entriesOf(station.infill).map(([line, time]): [LineId, number] => [line, gapAt(time, gapsOfLine(line))?.until ?? time]);
+  const closings = entriesOf(station.closed).map(([line, time]) => [line, time, gapAt(time, gapsOfLine(line))] as const);
+  const closed = closings.flatMap(([line, time, gap]): [LineId, number][] => {
+    if (!gap) return [[line, time]];
+    return Number.isFinite(gap.from) ? [[line, gap.from]] : [];
   });
   const passing = closings.flatMap(([line, , gap]) => (gap && !Number.isFinite(gap.from) ? [line] : []));
-  const suspended = entriesOf(station.suspended ?? {}).flatMap(([line, spells]) => {
+  const suspended = entriesOf(station.suspended).flatMap(([line, spells]) => {
     const left = spellsOutside(spells, gapsOfLine(line));
     return left.length > 0 ? [[line, left] as const] : [];
   });
-  const passes = [...new Set([...(station.passes ?? []), ...passing])];
-  const out: Station = { ...station };
-  delete out.infill;
-  delete out.closed;
-  delete out.suspended;
-  delete out.passes;
   return {
-    ...out,
-    ...(infill.length > 0 && { infill: fromEntriesOf(infill) }),
-    ...(closed.length > 0 && { closed: fromEntriesOf(closed) }),
-    ...(suspended.length > 0 && { suspended: fromEntriesOf(suspended) }),
-    ...(passes.length > 0 && { passes }),
+    ...station,
+    infill: fromEntriesOf(infill),
+    closed: fromEntriesOf(closed),
+    suspended: fromEntriesOf(suspended),
+    passes: [...new Set([...station.passes, ...passing])],
   };
 };

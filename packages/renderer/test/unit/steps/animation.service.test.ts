@@ -2,7 +2,7 @@ import type { ChangeOnMap } from '@raillineage/engine/changeOnMap.types';
 import type { StationChange } from '@raillineage/engine/facts.types';
 import { awayWithNoReturn, tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { Network, StationId } from '@raillineage/parser/network.types';
-import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test } from 'vitest';
@@ -44,7 +44,7 @@ describe('StepAnimation', () => {
         ...network.stations[stationId('b')]!,
         suspended: { [lineId('red')]: [{ from: '1915-03-15', until: '1926-07-19' }] },
       };
-      const playback = playbackOf(network, { plan: planId('extension') });
+      const playback = playbackOf(asCity(network), { plan: planId('extension') });
       const { timeline } = playback;
       const kinds = new Set<string>();
       for (const step of timeline.steps) {
@@ -74,7 +74,7 @@ describe('StepAnimation', () => {
     });
 
     test("draws a plan's stretch as the map draws a plan, dashed, while it grows and once it has; built track it brings back, solid", () => {
-      const playback = playbackOf(awayWithNoReturn(), { plan: planId('extension') });
+      const playback = playbackOf(asCity(awayWithNoReturn()), { plan: planId('extension') });
       const { timeline } = playback;
       const state = renderStateOf(playback);
       const plannedOf = (step: (typeof timeline.steps)[number]) => {
@@ -110,7 +110,7 @@ describe('StepAnimation, opening a stretch', () => {
   });
 
   test('grows more slowly in 3D, where the camera follows it at street level', () => {
-    const playback = playbackOf(tinyNetwork(), { view: '3d' });
+    const playback = playbackOf(asCity(tinyNetwork()), { view: '3d' });
     playback.player.seek(playback.facts.playheads.on(toTimestamp('1905-01-01')));
     playback.player.skip();
     const pace = GROWTH_PACE['3d'];
@@ -376,7 +376,7 @@ describe('StepAnimation, the network under it', () => {
    * @returns Its animation.
    */
   const animationOf = (kind: ChangeOnMap['kind']): StepAnimation => {
-    const { facts, timeline } = playbackOf(tinyNetwork());
+    const { facts, timeline } = playbackOf(asCity(tinyNetwork()));
     const step = timeline.steps.find(candidate => candidate.kind === kind)!;
     return new StepAnimation(facts.changeOnMap(step.index), { geometry: facts, view: '2d' });
   };

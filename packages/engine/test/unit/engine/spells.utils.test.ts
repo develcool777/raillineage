@@ -1,4 +1,4 @@
-import { lineId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
@@ -22,7 +22,7 @@ import { awayWithNoReturn, tinyNetwork } from '../../support/factories/tinyNetwo
  * @returns The timeline, the cursor at the end of each year asked, and the two line segments.
  */
 const spellOnBlue = () => {
-  const index = new NetworkIndex(tinyNetwork());
+  const index = new NetworkIndex(asCity(tinyNetwork()));
   const timeline = new Timeline(index);
   const onBC = index.lineSegments.filter(lineSegment => lineSegment.segment.stationA === 'b' && lineSegment.segment.stationB === 'c');
   return {
@@ -89,7 +89,7 @@ describe('spells.utils', () => {
   });
 
   test('a line going out in a gap, drawn as a line hidden, has not closed for good', () => {
-    const index = new NetworkIndex(tinyNetwork(), {
+    const index = new NetworkIndex(asCity(tinyNetwork()), {
       gaps: new Map([[lineId('red'), [{ from: toTimestamp('1950-01-01'), until: toTimestamp('1960-01-01') }]]]),
     });
     const timeline = new Timeline(index);
@@ -108,7 +108,7 @@ describe('spells.utils', () => {
   });
 
   test('track away with no return dated is away for a spell, not for good, its return never dated', () => {
-    const index = new NetworkIndex(awayWithNoReturn());
+    const index = new NetworkIndex(asCity(awayWithNoReturn()));
     const timeline = new Timeline(index);
     const cursor = timeline.cursorAt(toTimestamp('2025-01-01'));
     const away = index.lineSegments.filter(lineSegment => inLineSpell(timeline, lineSegment, cursor));

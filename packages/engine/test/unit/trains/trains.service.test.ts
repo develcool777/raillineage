@@ -1,4 +1,4 @@
-import { stationId } from '@raillineage/parser/testing/ids';
+import { asCity, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { engineOf } from '../../../src/engine/engine.utils';
 import { NetworkFacts } from '../../../src/facts/facts.service';
@@ -22,7 +22,7 @@ const countsOf = (service: TrainService): number[] => Array.from({ length: 60 },
 
 describe('TrainService', () => {
   describe('on a network', () => {
-    const facts = NetworkFacts.create(tinyNetwork());
+    const facts = NetworkFacts.create(asCity(tinyNetwork()));
     const service = engineOf(facts).trainService(engineOf(facts).timeline.cursorAt(Date.UTC(1935, 0, 1)));
 
     test("runs at least a train on each of a network's routes, and counts them", () => {

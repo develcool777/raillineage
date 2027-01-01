@@ -1,15 +1,18 @@
 import { required } from '@raillineage/utils/required.utils';
 import STORED_LIST from '../../../../data/cities/cities.json' with { type: 'json' };
 import type { CityBoundary } from '../format/boundary.types';
+import type { City } from '../format/city.types';
 import type { Network } from '../format/network.types';
+import { cityOf } from '../normalise/city.utils.ts';
 import { SERVED_FOLDER } from './files.constants.ts';
 import type { CityFile, CityFolder } from './files.types';
 import { fileOf, listedFolders } from './files.utils.ts';
 
 // The one door for the data in the browser, and the only assertions to a city's files' types
 // (`house/served-files`). What the site serves is what the parser read and checked in CI
-// (`stored.utils`): trusted here. Parsing it again in a visitor's browser would take the largest city 110
-// to 160 ms and put Zod's 97 KB (gzipped) on every page, to catch nothing a build lets through.
+// (`stored.utils`): trusted here, and made a city as Node makes it (`cityOf`). Parsing it again in a
+// visitor's browser would take the largest city 110 to 160 ms and put Zod's 97 KB (gzipped) on every
+// page, to catch nothing a build lets through.
 
 /** Every city the site lists, by its folder, as the site is built with the list (bundled from `DATA_FOLDER`'s): checked in CI (`listedCities`), trusted here. */
 const LISTED: CityFolder[] = listedFolders(STORED_LIST);
@@ -38,16 +41,16 @@ const servedFolderOf = (city: string): CityFolder =>
 export const servedAddressOf = (city: string, file: CityFile): string => `${SERVED_FOLDER}/${fileOf(servedFolderOf(city), file)}`;
 
 /**
- * A city's network, fetched where the site serves it.
+ * A city's network, fetched where the site serves it and made a city (`City`), as Node reads it.
  *
  * @param url - Where: the base URL, then `servedAddressOf`'s path.
- * @returns The network.
+ * @returns The city.
  * @throws {Error} If nothing is served there.
  */
-export const fetchNetwork = async (url: string): Promise<Network> => {
+export const fetchCity = async (url: string): Promise<City> => {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`no network at ${url}: ${response.status}`);
-  return (await response.json()) as Network;
+  return cityOf((await response.json()) as Network);
 };
 
 /**

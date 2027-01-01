@@ -2,7 +2,7 @@ import { hiddenNetwork } from '@raillineage/engine/testing/hiddenNetwork';
 import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { Network } from '@raillineage/parser/network.types';
-import { lineId, networkId, planId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, networkId, planId } from '@raillineage/parser/testing/ids';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { useNetworkStore } from '~/features/explorer/network.store';
@@ -23,26 +23,26 @@ describe('NetworkStore', () => {
 
   test('opens the network as built, or with the plan asked for', () => {
     const network = useNetworkStore();
-    network.OPEN(tinyNetwork(), undefined);
+    network.OPEN(asCity(tinyNetwork()), undefined);
     expect(network.plan).toBeUndefined();
     expect(network.lines.map(line => line.id)).toContain('red');
-    network.OPEN(tinyNetwork(), 'extension');
+    network.OPEN(asCity(tinyNetwork()), 'extension');
     expect(network.plan).toBe('extension');
     expect(network.pickedPlan).toBe('extension');
   });
 
   test('opens a network never built on its first plan, unless another is asked for', () => {
     const network = useNetworkStore();
-    network.OPEN(planOnlyNetwork(), undefined);
+    network.OPEN(asCity(planOnlyNetwork()), undefined);
     expect(network.planOnly).toBe(true);
     expect(network.plan).toBe('first');
-    network.OPEN(planOnlyNetwork(), 'second');
+    network.OPEN(asCity(planOnlyNetwork()), 'second');
     expect(network.plan).toBe('second');
   });
 
   test('opens with the lines a network hides at first hidden, its eyes shut and its start not applied', () => {
     const network = useNetworkStore();
-    network.OPEN(olderHiddenNetwork(), undefined);
+    network.OPEN(asCity(olderHiddenNetwork()), undefined);
     expect(network.hidden).toEqual(['grey']);
     expect(network.lines.map(line => line.id)).not.toContain('grey');
     expect(network.networkChoices.flatMap(choice => choice.lines).filter(line => !line.shown)).toEqual([expect.objectContaining({ id: 'grey' })]);
@@ -51,7 +51,7 @@ describe('NetworkStore', () => {
 
   test('shows a line hidden at first, and hides it again', () => {
     const network = useNetworkStore();
-    network.OPEN(olderHiddenNetwork(), undefined);
+    network.OPEN(asCity(olderHiddenNetwork()), undefined);
     network.SHOW_LINES([lineId('grey')], true);
     expect(network.hidden).toEqual([]);
     expect(network.lines.map(line => line.id)).toContain('grey');
@@ -62,7 +62,7 @@ describe('NetworkStore', () => {
 
   test('hides lines and shows them again, keeping the plan picked', () => {
     const network = useNetworkStore();
-    network.OPEN(tinyNetwork(), 'extension');
+    network.OPEN(asCity(tinyNetwork()), 'extension');
     network.SHOW_LINES([lineId('blue'), lineId('green')], false);
     expect(network.hidden).toEqual(['blue', 'green']);
     network.SHOW_LINES([lineId('blue')], true);
@@ -72,7 +72,7 @@ describe('NetworkStore', () => {
 
   test('shows another plan with the same lines hidden, or the network as built', () => {
     const network = useNetworkStore();
-    network.OPEN(tinyNetwork(), undefined);
+    network.OPEN(asCity(tinyNetwork()), undefined);
     network.SHOW_LINES([lineId('green')], false);
     network.SHOW_PLAN(planId('extension'));
     expect(network.plan).toBe('extension');

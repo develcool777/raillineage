@@ -1,6 +1,6 @@
-import type { Station, StationId } from '@raillineage/parser/network.types';
+import type { CityStation } from '@raillineage/parser/city.types';
+import type { StationId } from '@raillineage/parser/network.types';
 import { entriesOf } from '@raillineage/utils/collection.utils';
-import { toTimestamp } from '@raillineage/utils/date.utils';
 import type { NetworkIndex } from './index.service';
 import { returnDated } from './spells.utils.ts';
 import type { StationStops } from './stops.service';
@@ -16,24 +16,22 @@ import type { DayChanges } from './timeline.types';
  * @param info - The station.
  * @param day - The changes of a day, made the first time asked for.
  */
-const collectStationDays = (index: NetworkIndex, stops: StationStops, station: StationId, info: Station, day: (time: number) => DayChanges): void => {
-  for (const [line, date] of entriesOf(info.infill ?? {})) {
-    const time = toTimestamp(date);
+const collectStationDays = (index: NetworkIndex, stops: StationStops, station: StationId, info: CityStation, day: (time: number) => DayChanges): void => {
+  for (const [line, time] of entriesOf(info.infill)) {
     // A station opening where its line had already gone for good is no event: the line passed by before it.
     const lineLater = index.lineSegmentsAt(station).some(lineSegment => lineSegment.line === line && (lineSegment.closes ?? Infinity) > time);
     if (lineLater) day(time).infills.push({ station, line });
     else stops.stopOf(station, line).never = true;
   }
-  for (const [line, date] of entriesOf(info.closed ?? {})) day(toTimestamp(date)).stationCloses.push({ station, line });
-  for (const [line, spells] of entriesOf(info.suspended ?? {}))
+  for (const [line, time] of entriesOf(info.closed)) day(time).stationCloses.push({ station, line });
+  for (const [line, spells] of entriesOf(info.suspended))
     for (const spell of spells) {
-      const [from, until] = [toTimestamp(spell.from), returnDated(spell)];
-      day(from).stationSuspends.push({ station, line, until });
-      day(until).stationResumes.push({ station, line, since: from });
+      const until = returnDated(spell);
+      day(spell.from).stationSuspends.push({ station, line, until });
+      day(until).stationResumes.push({ station, line, since: spell.from });
     }
-  for (const line of info.passes ?? []) stops.stopOf(station, line).never = true;
-  for (const former of info.formerNames ?? []) {
-    const time = toTimestamp(former.until);
+  for (const line of info.passes) stops.stopOf(station, line).never = true;
+  for (const { until: time } of info.formerNames) {
     // A name changed while no line runs there is no event: the station opens, or comes back, under the later name.
     const onMap = index.lineSegmentsAt(station).some(lineSegment => lineSegment.opens < time && (lineSegment.closes ?? Infinity) > time);
     if (!onMap) continue;
@@ -71,12 +69,11 @@ export const collectDays = (index: NetworkIndex, stops: StationStops): Map<numbe
     day(lineSegment.opens).opens.push(lineSegment);
     if (lineSegment.closes !== null) day(lineSegment.closes).closes.push(lineSegment);
   }
-  for (const [station, info] of entriesOf(index.network.stations)) collectStationDays(index, stops, station, info, day);
-  for (const [line, info] of entriesOf(index.network.lines))
-    for (const alias of info.aliases ?? []) {
-      const time = toTimestamp(alias.until);
+  for (const [station, info] of entriesOf(index.city.stations)) collectStationDays(index, stops, station, info, day);
+  for (const [line, info] of entriesOf(index.city.lines))
+    for (const { until, text } of info.aliases) {
       // A line going out as its alias ends comes back as itself: no step says so.
-      if (!index.goesOutAt(line, time)) day(time).identities.push({ line, text: alias.text });
+      if (!index.goesOutAt(line, until)) day(until).identities.push({ line, text });
     }
   return days;
 };
@@ -88,9 +85,9 @@ export const collectDays = (index: NetworkIndex, stops: StationStops): Map<numbe
  * @param stops - Its stations' stops, where a line that never calls at one is marked.
  */
 export const markLinesAfterClosure = (index: NetworkIndex, stops: StationStops): void => {
-  for (const [station, info] of entriesOf(index.network.stations)) {
-    const closed = info.closed ?? {};
-    const closes = Object.values(closed).map(toTimestamp);
+  for (const [station, info] of entriesOf(index.city.stations)) {
+    const { closed } = info;
+    const closes = Object.values(closed);
     if (closes.length === 0) continue;
     const lastClose = Math.max(...closes);
     const atStation = index.lineSegmentsAt(station);

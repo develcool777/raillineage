@@ -1,7 +1,6 @@
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { entriesOf, firstDifference, keysOf } from '@raillineage/utils/collection.utils';
-import type { IsoDate } from '@raillineage/utils/date.types';
-import { DAY_MS, toIsoDate } from '@raillineage/utils/date.utils';
+import { DAY_MS } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import type { LineSegment } from '../engine/engine.types';
 import type { NetworkIndex } from '../engine/index.service';
@@ -46,9 +45,9 @@ const inLineOrder = (index: NetworkIndex, timeline: Timeline, lines: readonly Li
  * The day something closed for a while is back, as the facts say it.
  *
  * @param until - The timestamp; `Infinity` while nobody has said.
- * @returns The date, or `null`.
+ * @returns The day, or `null`.
  */
-const returnDay = (until: number): IsoDate | null => (Number.isFinite(until) ? toIsoDate(until) : null);
+const returnDay = (until: number): number | null => (Number.isFinite(until) ? until : null);
 
 /**
  * Which of two closures comes back first: one with no return dated after any with one.
@@ -59,7 +58,7 @@ const returnDay = (until: number): IsoDate | null => (Number.isFinite(until) ? t
  */
 const soonestBack = ({ until: first }: ClosureInfo, { until: second }: ClosureInfo): number => {
   if (first === null || second === null) return Number(first === null) - Number(second === null);
-  return first.localeCompare(second);
+  return first - second;
 };
 
 /**
@@ -82,14 +81,14 @@ export const closuresAt = (index: NetworkIndex, timeline: Timeline, moment: Play
     kind: 'track',
     line: index.namedLine(line),
     ends: inLineOrder(index, timeline, timeline.linesDrawnAs(line, cursor), since, stretchEnds(lineSegments)),
-    since: toIsoDate(since),
+    since,
     until: returnDay(until),
     wholeLine: !running.has(line),
   }));
   // Lines drawn as one, closed at a station together, are one closure there.
   const stations = new Map<string, ClosureInfo>();
-  for (const [station, info] of entriesOf(index.network.stations))
-    for (const line of keysOf(info.suspended ?? {})) {
+  for (const [station, info] of entriesOf(index.city.stations))
+    for (const line of keysOf(info.suspended)) {
       const spell = timeline.stationSpellAt(station, line, cursor);
       if (!spell) continue;
       const drawn = timeline.drawnAs(line, cursor);
@@ -97,13 +96,13 @@ export const closuresAt = (index: NetworkIndex, timeline: Timeline, moment: Play
         kind: 'station',
         line: index.namedLine(drawn),
         ends: [station],
-        since: toIsoDate(spell.since),
+        since: spell.since,
         until: returnDay(spell.until),
         wholeLine: false,
       });
     }
   const lineOf = (closure: ClosureInfo): LineId => closure.line.id;
   return [...track, ...stations.values()].toSorted((first, second) =>
-    firstDifference(index.compareLines(lineOf(first), lineOf(second)), soonestBack(first, second), first.since.localeCompare(second.since)),
+    firstDifference(index.compareLines(lineOf(first), lineOf(second)), soonestBack(first, second), first.since - second.since),
   );
 };

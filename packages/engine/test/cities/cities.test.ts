@@ -134,7 +134,7 @@ describe('Every city', () => {
   const CITIES = storedCities().map(({ id }) => ({ id, network: cityNetwork(id) }));
 
   /** Every plan of every city. */
-  const PLANS = CITIES.flatMap(({ id, network }) => keysOf(network.plans ?? {}).map(plan => ({ id, network, plan })));
+  const PLANS = CITIES.flatMap(({ id, network }) => keysOf(network.plans).map(plan => ({ id, network, plan })));
 
   /** Every network a city shows: as built, if it was, and with each of its plans. */
   const SHOWN = [

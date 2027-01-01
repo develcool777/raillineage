@@ -1,6 +1,6 @@
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { Network } from '@raillineage/parser/network.types';
-import { planId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { distanceKm, latitudeOf, mercatorY } from '@raillineage/utils/geometry.utils';
@@ -192,11 +192,11 @@ describe('CoverageMeasure', () => {
     };
 
     test('shares out the stations of the network shown', () => {
-      expect(factsOf(network()).coverage(AROUND_TINY).stationsHeld()).toBe(0.5);
+      expect(factsOf(asCity(network())).coverage(AROUND_TINY).stationsHeld()).toBe(0.5);
     });
 
     test("shares out a plan's stations where nothing is built", () => {
-      const facts = factsOf(planOnlyNetwork());
+      const facts = factsOf(asCity(planOnlyNetwork()));
       const planned = Object.values(planOnlyNetwork().plans ?? {}).flatMap(plan => Object.values(plan.stations ?? {}));
       const city = cityOf([
         [
@@ -213,13 +213,13 @@ describe('CoverageMeasure', () => {
     });
 
     test('is none of no stations', () => {
-      const empty = { ...planOnlyNetwork(), plans: {} };
+      const empty = { ...asCity(planOnlyNetwork()), plans: {} };
       expect(factsOf(empty).coverage(AROUND_TINY).stationsHeld()).toBe(0);
     });
   });
 
   test("measures the city on the network at a cursor within a distance, named by its outline, as the grid's helpers do", () => {
-    const { index, timeline } = engineOf(factsOf(tinyNetwork()));
+    const { index, timeline } = engineOf(factsOf(asCity(tinyNetwork())));
     const measure = new CoverageMeasure(CITY, index, timeline, toTimestamp('1925-06-01'));
     const grid = new CoverageGrid(CITY);
     const cursor = timeline.cursorAt(toTimestamp('1915-01-01'));
@@ -234,7 +234,7 @@ describe('CoverageMeasure', () => {
   });
 
   test('counts only the bands within the distance asked for, the rest farther', () => {
-    const { index, timeline } = engineOf(factsOf(tinyNetwork()));
+    const { index, timeline } = engineOf(factsOf(asCity(tinyNetwork())));
     const measure = new CoverageMeasure(CITY, index, timeline, toTimestamp('1925-06-01'));
     const cursor = timeline.cursorAt(toTimestamp('1915-01-01'));
     const near = measure.info(cursor, 400);
@@ -247,7 +247,7 @@ describe('CoverageMeasure', () => {
   });
 
   test("draws what the coverage gains from one cursor to another: the first's cells, and the cells only the second reaches", () => {
-    const facts = factsOf(tinyNetwork(), planId('extension'));
+    const facts = factsOf(asCity(tinyNetwork()), planId('extension'));
     const { index, timeline } = engineOf(facts);
     const measure = facts.coverage(CITY);
     const today = facts.playheads.today().cursor;
@@ -267,7 +267,7 @@ describe('CoverageMeasure', () => {
   });
 
   test('works out the history within each distance from the timeline’s first year to today’s once, frames the city, and draws it cell by cell', () => {
-    const { index, timeline } = engineOf(factsOf(tinyNetwork()));
+    const { index, timeline } = engineOf(factsOf(asCity(tinyNetwork())));
     const measure = new CoverageMeasure(CITY, index, timeline, toTimestamp('1925-06-01'));
     const history = measure.history(COVERAGE_DEFAULT_METRES);
     const first = new Date(timeline.start).getUTCFullYear();

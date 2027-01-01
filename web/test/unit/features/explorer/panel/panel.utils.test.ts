@@ -2,6 +2,7 @@ import type { NamedChange } from '@raillineage/core/changes.types';
 import { changeAt } from '@raillineage/core/testing/change';
 import type { LineDetails, LineInfo, PlanInfo, StationInfo } from '@raillineage/engine/facts.types';
 import { lineId, networkId, planId, stationId } from '@raillineage/parser/testing/ids';
+import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { timeAt } from '@test/support/factories/timeState.utils';
 import type { SectionTopInput } from '~/features/explorer/panel/panel.types';
@@ -50,10 +51,10 @@ const sectionInput = (overrides: Partial<SectionTopInput>): SectionTopInput => (
 
 const STATION: StationInfo = {
   id: stationId('centre'),
-  opened: '1900-06-01',
+  opened: toTimestamp('1900-06-01'),
   lines: [
-    { id: lineId('blue'), name: 'Blue', otherNames: [], color: { light: '#0000ff', dark: '#0000ff' }, opened: '1950-03-01', calls: true },
-    { id: lineId('red'), name: 'Red', otherNames: [], color: { light: '#ff0000', dark: '#ff0000' }, opened: '1900-06-01', calls: true },
+    { id: lineId('blue'), name: 'Blue', otherNames: [], color: { light: '#0000ff', dark: '#0000ff' }, opened: toTimestamp('1950-03-01'), calls: true },
+    { id: lineId('red'), name: 'Red', otherNames: [], color: { light: '#ff0000', dark: '#ff0000' }, opened: toTimestamp('1900-06-01'), calls: true },
   ],
   formerNames: [],
   transfers: [],

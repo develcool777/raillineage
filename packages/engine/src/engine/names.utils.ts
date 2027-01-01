@@ -1,4 +1,4 @@
-import type { Station } from '@raillineage/parser/network.types';
+import type { CityStation } from '@raillineage/parser/city.types';
 import { entriesOf } from '@raillineage/utils/collection.utils';
 import type { Names } from '../facts/facts.types';
 
@@ -9,8 +9,8 @@ import type { Names } from '../facts/facts.types';
  * @param named - A station, a former name, a line or a plan.
  * @returns Its names.
  */
-export const namesOf = (named: Pick<Station, 'name' | 'names'>): Names => {
-  const otherNames = entriesOf(named.names ?? {})
+export const namesOf = (named: Pick<CityStation, 'name' | 'names'>): Names => {
+  const otherNames = entriesOf(named.names)
     .toSorted(([first], [second]) => first.localeCompare(second))
     .map(([, name]) => name)
     .filter(name => name !== named.name);

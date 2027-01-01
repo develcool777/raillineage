@@ -1,5 +1,5 @@
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { stationId } from '@raillineage/parser/testing/ids';
+import { asCity, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import {
@@ -31,7 +31,7 @@ const PADDING = { top: 10, right: 20, bottom: 30, left: 40 };
  * @returns The camera, the map, the step's animation and where each station is.
  */
 const stepAfter = (date: string) => {
-  const playback = playbackOf(tinyNetwork());
+  const playback = playbackOf(asCity(tinyNetwork()));
   playback.player.seek(playback.facts.playheads.on(toTimestamp(date)));
   playback.player.skip();
   const fake = fakeMap();

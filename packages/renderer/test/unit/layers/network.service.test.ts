@@ -1,5 +1,5 @@
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { lineId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { BOLD_PLANNED_DASHES, GONE_OPACITY, LAYERS, PAUSED_OPACITY, PLANNED_DASHES, SOURCES, UNFOCUSED_OPACITY } from '../../../src/layers/ids.constants';
@@ -19,7 +19,7 @@ describe('NetworkLayer', () => {
     const fake = fakeMap();
     const layer = new NetworkLayer(fake.map);
     layer.install();
-    const playback = playbackOf(tinyNetwork());
+    const playback = playbackOf(asCity(tinyNetwork()));
     playback.player.seek(playback.facts.playheads.on(toTimestamp('1955-01-01')));
     const snapshot = snapshotOf(playback);
     layer.update(snapshot);

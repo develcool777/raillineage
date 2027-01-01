@@ -1,4 +1,5 @@
 import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
+import { asCity } from '@raillineage/parser/testing/ids';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -123,7 +124,7 @@ const shooterWith = (launch: () => Promise<Browser>) => {
       report: line => {
         said.push(line);
       },
-      networkOf: planOnlyNetwork,
+      networkOf: () => asCity(planOnlyNetwork()),
     }),
     said,
   };

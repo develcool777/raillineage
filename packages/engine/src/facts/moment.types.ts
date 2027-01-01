@@ -1,5 +1,4 @@
 import type { LineId, StationId } from '@raillineage/parser/network.types';
-import type { IsoDate } from '@raillineage/utils/date.types';
 import type { NetworkIndex } from '../engine/index.service';
 import type { Playheads } from '../engine/playheads.service';
 import type { Timeline } from '../engine/timeline.service';
@@ -31,7 +30,7 @@ export type RecordsSource = Pick<MomentSource, 'index' | 'timeline'> & { opening
 export type DatedLine = {
   drawn: LineId;
   /** When it first called here (`callDatesAt`); `null` for a plan's, which has no date. */
-  opened: IsoDate | null;
+  opened: number | null;
   /** When it closed here, if it has. */
-  closed: IsoDate | undefined;
+  closed: number | undefined;
 };

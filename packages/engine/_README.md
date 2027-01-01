@@ -8,12 +8,13 @@ it (`../../ARCHITECTURE.md`).
 ```ts
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 
-const facts = NetworkFacts.create(network, { plan, hidden, today }); // a plan built on it, if one is asked for; lines hidden left out
+const facts = NetworkFacts.create(city, { plan, hidden, today }); // a City, as the parser reads it; a plan built on it, if one is asked for; lines hidden left out (those hidden at first, unless told)
 facts.range; // { start, end, today }: end is past today when a dated change is
 facts.summary(); // the city summed up, for a list of cities: its name and country, the year it opened, and what today().stats() counts
 facts.opening(); // its first opening, in facts: when the network opened, and with what (null for one never built); the summary's year is its
 facts.span(); // the days its history spans: the day it opened to its last dated change's (null for one never built)
 facts.sketch(); // each line's track open today, and the box round it, for a picture
+facts.attribution; // the credit for the city's data, as its map gives it
 facts.extent; // the network's extent: the box round its track as shown, a plan built on it included (null for none): what the map and a thumbnail frame the whole network at
 facts.coordinateOf(station); // where a station is, by its id
 facts.trackOf(segment); // where a segment's track runs, by the id an answer names it by, measured both ways: read from either end with utils' sliceFrom and pointFrom
@@ -58,6 +59,11 @@ and `required` are `@raillineage/utils`'s. A line's colour is a `LineColor`,
 `{ light, dark }`: no question takes a theme. `testing/*` exports the networks and outlines the tests
 share.
 
+It takes a city as the parser reads it (`City`, `@raillineage/parser/city.types`: `readCity` in Node,
+`fetchCity` in the browser, `asCity` in a test), its dates timestamps and its defaults given, and every date
+it answers with is a timestamp too, the day's UTC midnight: nothing here turns a date round or fills in what a
+file leaves out.
+
 Whatever names a station, a line or a plan does it as `Names`: its English `name`, and its
 `otherNames`, the network's other languages (`names`) by language code, those the same as the English
 left out (`namesOf`, `engine/names.utils.ts`, the one rule; `index.stationNames` and `index.namedLine`
@@ -69,7 +75,7 @@ shower's too, worded by `core` (`namesLed`), never here.
 A rename step says only its station; the name it had is read at its own cursor and date, before it
 plays (`StationChange.formerAt`).
 
-**Plans.** `NetworkFacts.create(network, { plan })` builds one of the network's `plans` on it
+**Plans.** `NetworkFacts.create(city, { plan })` builds one of the city's `plans` on it
 (`buildPlan` in `@raillineage/parser`). A plan is undated: the timeline puts its sections after every
 dated step, as `planned` steps at time `Infinity`, and the player plays them one by one once the
 clock reaches its end, the clock standing there. Their track is drawn dashed in its line's colour, growing too, a

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { isLineIn, isPlanIn, isStationIn } from '../../../src/validation/ids.utils';
 import { plannedNetwork } from '../../support/factories/plannedNetwork.utils';
-import { asNetwork } from '../../support/ids.utils';
+import { asCity } from '../../support/ids.utils';
 
 describe('IdsUtils', () => {
-  const network = asNetwork(plannedNetwork());
+  const network = asCity(plannedNetwork());
 
   describe('isStationIn', () => {
     test("is a station's id there, and nothing else: a line's, a plan's own station's, nor a key every object has", () => {
@@ -27,8 +27,7 @@ describe('IdsUtils', () => {
     test("is a plan's id there; none of a network without plans", () => {
       expect(isPlanIn(network, 'extension')).toBe(true);
       expect(isPlanIn(network, 'nowhere')).toBe(false);
-      const { plans: _plans, ...withoutPlans } = network;
-      expect(isPlanIn(withoutPlans, 'extension')).toBe(false);
+      expect(isPlanIn({ ...network, plans: {} }, 'extension')).toBe(false);
     });
   });
 });

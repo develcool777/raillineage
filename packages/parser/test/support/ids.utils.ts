@@ -1,8 +1,10 @@
 import type { z } from 'zod';
+import type { City } from '../../src/format/city.types';
 import type { LineId, Network, NetworkId, PlanId, StationId } from '../../src/format/network.types';
+import { cityOf } from '../../src/normalise/city.utils';
 import type { networkShape } from '../../src/validation/shape.schema';
 
-/** A network as its file is written: each id a plain string, as `parseNetwork` reads it. */
+/** A network as its file is written: each id a plain string, as `parseCity` reads it. */
 export type WrittenNetwork = z.input<typeof networkShape>;
 
 /** A segment as a file writes it. */
@@ -51,3 +53,13 @@ export const planId = (id: string): PlanId => id as PlanId;
  * @returns It, its ids typed.
  */
 export const asNetwork = (written: WrittenNetwork): Network => written as Network;
+
+/**
+ * A network a test writes, as its file would be, made a city as the parser makes every file one
+ * (`cityOf`): trusted, as the browser trusts what it is served, so a test can make one the parser would
+ * refuse.
+ *
+ * @param written - The network.
+ * @returns It, a city.
+ */
+export const asCity = (written: WrittenNetwork | Network): City => cityOf(written as Network);

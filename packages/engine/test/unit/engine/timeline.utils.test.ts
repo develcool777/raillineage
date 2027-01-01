@@ -1,5 +1,5 @@
 import type { StationId } from '@raillineage/parser/network.types';
-import { lineId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import type { LineSegment, TrackSegment } from '../../../src/engine/engine.types';
 import { engineOf } from '../../../src/engine/engine.utils';
@@ -51,7 +51,7 @@ describe('TimelineUtils', () => {
 
   describe('planGrowth', () => {
     test('grows out of stations already on the map, reaching new ones in order', () => {
-      const { index } = engineOf(factsOf(tinyNetwork()));
+      const { index } = engineOf(factsOf(asCity(tinyNetwork())));
       const growth = planGrowth(index.segments.slice(1), new Set([stationId('a'), stationId('b')]), station => index.coordOf(station), index.centre);
       expect(growth.reach.map(reached => [reached.station, reached.isNew])).toEqual([
         ['b', false],
@@ -135,7 +135,7 @@ describe('TimelineUtils', () => {
     });
 
     test('starts a stretch that touches nothing from its end nearest the centre', () => {
-      const { index } = engineOf(factsOf(tinyNetwork()));
+      const { index } = engineOf(factsOf(asCity(tinyNetwork())));
       const growth = planGrowth(index.segments, new Set(), station => index.coordOf(station), [0.05, 51.5]);
       expect(growth.reach[0]?.station).toBe('d');
     });

@@ -1,5 +1,5 @@
 import type { PlanId } from '@raillineage/parser/network.types';
-import { planId } from '@raillineage/parser/testing/ids';
+import { asCity, planId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { engineOf } from '../../../src/engine/engine.utils';
@@ -13,7 +13,7 @@ const TODAY = toTimestamp('2026-01-01');
 
 describe('Playheads', () => {
   test('stands at the end of a day with every change on it or before done', () => {
-    const facts = factsOf(tinyNetwork());
+    const facts = factsOf(asCity(tinyNetwork()));
     const { playheads } = facts;
     const engine = engineOf(facts);
     expect(playheads.on(toTimestamp('1905-06-01'))).toEqual({ cursor: 1, time: toTimestamp('1905-06-01'), progress: 0 });
@@ -22,7 +22,7 @@ describe('Playheads', () => {
   });
 
   test("puts the clock on the last change done's date, history's start for none, or the next one's while it is drawn", () => {
-    const facts = factsOf(tinyNetwork());
+    const facts = factsOf(asCity(tinyNetwork()));
     const { playheads, range } = facts;
     const engine = engineOf(facts);
     const [first, second] = engine.timeline.steps;
@@ -34,7 +34,7 @@ describe('Playheads', () => {
   });
 
   test('keeps to the timeline: no cursor past its changes, nothing to draw after the last', () => {
-    const facts = factsOf(tinyNetwork());
+    const facts = factsOf(asCity(tinyNetwork()));
     const { playheads, range } = facts;
     const engine = engineOf(facts);
     const count = engine.timeline.steps.length;
@@ -45,18 +45,18 @@ describe('Playheads', () => {
   });
 
   test("plays a plan's changes at the end of the range, the network ending with them all done", () => {
-    const facts = factsOf(tinyNetwork(), planId('extension'));
+    const facts = factsOf(asCity(tinyNetwork()), planId('extension'));
     const { playheads, range } = facts;
     const engine = engineOf(facts);
     const dated = engine.timeline.datedCount;
     expect(playheads.after(dated, 0.5)).toEqual({ cursor: dated, time: range.end, progress: 0.5 });
     expect(playheads.after(dated + 1).time).toBe(range.end);
     expect(playheads.end().cursor).toBe(engine.timeline.steps.length);
-    expect(playheads.end().cursor).toBeGreaterThan(factsOf(tinyNetwork()).playheads.end().cursor);
+    expect(playheads.end().cursor).toBeGreaterThan(factsOf(asCity(tinyNetwork())).playheads.end().cursor);
   });
 
   test('stands just before a change on its date, so playing plays it at once', () => {
-    const facts = factsOf(tinyNetwork(), planId('extension'));
+    const facts = factsOf(asCity(tinyNetwork()), planId('extension'));
     const { playheads } = facts;
     const engine = engineOf(facts);
     const { steps, datedCount } = engine.timeline;
@@ -66,7 +66,7 @@ describe('Playheads', () => {
   });
 
   test("holds a playhead to the history: its cursor to the timeline, its clock to its change's years, a part drawn on its date", () => {
-    const facts = factsOf(tinyNetwork());
+    const facts = factsOf(asCity(tinyNetwork()));
     const { playheads, range } = facts;
     const engine = engineOf(facts);
     const { steps } = engine.timeline;
@@ -81,14 +81,14 @@ describe('Playheads', () => {
   });
 
   test("starts playing from history's first date, or for a network with a plan from today, where its plan starts", () => {
-    const history = factsOf(tinyNetwork());
+    const history = factsOf(asCity(tinyNetwork()));
     expect(history.playheads.start()).toEqual({ cursor: 0, time: history.range.start, progress: 0 });
-    const planned = factsOf(tinyNetwork(), planId('extension'));
+    const planned = factsOf(asCity(tinyNetwork()), planId('extension'));
     expect(planned.playheads.start()).toEqual(planned.playheads.today());
   });
 
   test("plays a change on its own date, and a plan's at the end of the range", () => {
-    const facts = factsOf(tinyNetwork(), planId('extension'));
+    const facts = factsOf(asCity(tinyNetwork()), planId('extension'));
     const { playheads, range } = facts;
     const engine = engineOf(facts);
     const { steps, datedCount } = engine.timeline;
@@ -98,8 +98,8 @@ describe('Playheads', () => {
   });
 
   test('rests today, or for a network with a plan at the end, the plan built; and knows a playhead there, to the day', () => {
-    const history = factsOf(tinyNetwork()).playheads;
-    const planned = factsOf(tinyNetwork(), planId('extension')).playheads;
+    const history = factsOf(asCity(tinyNetwork())).playheads;
+    const planned = factsOf(asCity(tinyNetwork()), planId('extension')).playheads;
     expect(history.rest()).toEqual(history.today());
     expect(planned.rest()).toEqual(planned.end());
     expect(history.isRest({ ...history.today(), time: TODAY + 3_600_000 })).toBe(true);
@@ -109,7 +109,7 @@ describe('Playheads', () => {
   });
 
   test('lays a plan on the network with every dated change done and what has no return dated back, its own changes to come; with none, at the end', () => {
-    const facts = factsOf(awayWithNoReturn(), planId('extension'));
+    const facts = factsOf(asCity(awayWithNoReturn()), planId('extension'));
     const { timeline } = engineOf(facts);
     const laid = facts.playheads.laid();
     expect(laid).toEqual({ cursor: timeline.laidCount, time: facts.range.end, progress: 0 });
@@ -121,27 +121,27 @@ describe('Playheads', () => {
         .map(change => change.kind),
     ).toEqual(['resume']);
     expect(facts.changes()[laid.cursor]).toMatchObject({ kind: 'open', time: null });
-    const planned = factsOf(tinyNetwork(), planId('extension'));
+    const planned = factsOf(asCity(tinyNetwork()), planId('extension'));
     expect(planned.playheads.laid().cursor).toBe(engineOf(planned).timeline.datedCount);
-    const history = factsOf(tinyNetwork()).playheads;
+    const history = factsOf(asCity(tinyNetwork())).playheads;
     expect(history.laid()).toEqual(history.end());
   });
 
   test('is in a plan once a planned change is done, or being drawn, and never in a network without one', () => {
-    const facts = factsOf(tinyNetwork(), planId('extension'));
+    const facts = factsOf(asCity(tinyNetwork()), planId('extension'));
     const { playheads } = facts;
     const engine = engineOf(facts);
     const dated = engine.timeline.datedCount;
     expect(playheads.inPlan(playheads.today())).toBe(false);
     expect(playheads.inPlan(playheads.after(dated, 0.1))).toBe(true);
     expect(playheads.inPlan(playheads.end())).toBe(true);
-    const history = factsOf(tinyNetwork()).playheads;
+    const history = factsOf(asCity(tinyNetwork())).playheads;
     expect(history.inPlan(history.end())).toBe(false);
   });
 
   describe('moment, atMoment', () => {
     /** The hidden network's lines all shown: `blue` closes and `grey` opens on 1 January 1950, two changes on a day. */
-    const shown = (plan?: PlanId) => NetworkFacts.create(hiddenNetwork(), { ...(plan && { plan }), hidden: [], today: TODAY });
+    const shown = (plan?: PlanId) => NetworkFacts.create(asCity(hiddenNetwork()), { ...(plan && { plan }), hidden: [], today: TODAY });
     const day = toTimestamp('1950-01-01');
     /** The first of that day's changes. */
     const first = engineOf(shown()).timeline.cursorAt(day - 1);
@@ -171,7 +171,7 @@ describe('Playheads', () => {
     });
 
     test("names a plan's changes by how far through them, as they have no date", () => {
-      const facts = factsOf(tinyNetwork(), planId('extension'));
+      const facts = factsOf(asCity(tinyNetwork()), planId('extension'));
       const { playheads } = facts;
       const engine = engineOf(facts);
       const dated = engine.timeline.datedCount;
@@ -200,7 +200,7 @@ describe('Playheads', () => {
 
     test('stands on the same day on facts with other changes, as many of them done as it has', () => {
       const all = shown();
-      const hidden = NetworkFacts.create(hiddenNetwork(), { today: TODAY });
+      const hidden = NetworkFacts.create(asCity(hiddenNetwork()), { today: TODAY });
       expect(engineOf(hidden).timeline.cursorAt(day)).not.toBe(engineOf(all).timeline.cursorAt(day));
       expect(all.playheads.atMoment(hidden.playheads.moment(hidden.playheads.on(day)))).toEqual(all.playheads.on(day));
       const partway = all.playheads.moment(all.playheads.after(first + 1));

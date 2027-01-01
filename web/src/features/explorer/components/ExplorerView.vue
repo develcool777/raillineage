@@ -240,7 +240,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { Network } from '@raillineage/parser/network.types';
+  import type { City } from '@raillineage/parser/city.types';
   import { servedAddressOf } from '@raillineage/parser/served.utils';
   import { storeToRefs } from 'pinia';
   import { useTemplateRef } from 'vue';
@@ -262,7 +262,7 @@
 
   const props = defineProps<{
     /** The city's network, as its file holds it. */
-    network: Network;
+    network: City;
     /** The city, by its id. */
     city: string;
   }>();

@@ -1,7 +1,7 @@
 import type { Theme } from '@raillineage/engine/facts.types';
 import { LANDING_PICTURE_SIZE, LANDING_PICTURES, SOCIAL_CARD_SIZE } from '@raillineage/parser/files.constants';
 import type { StoredCity } from '@raillineage/parser/files.types';
-import { readNetwork, writePicture } from '@raillineage/parser/stored.utils';
+import { readCity, writePicture } from '@raillineage/parser/stored.utils';
 import type { StillRequest } from '@raillineage/renderer/basemapStill.types';
 import { build } from 'esbuild';
 import { readFileSync } from 'node:fs';
@@ -60,20 +60,20 @@ export class PreviewRenderer {
   public async drawCities(chosen: StoredCity[]): Promise<void> {
     try {
       await this.start();
-      for (const city of chosen) {
-        const network = readNetwork(city);
+      for (const stored of chosen) {
+        const city = readCity(stored);
         for (const theme of LANDING_PICTURES) {
-          const request = previewRequestOf(network, theme, LANDING_PICTURE_SIZE);
+          const request = previewRequestOf(city, theme, LANDING_PICTURE_SIZE);
           if (!request) continue;
           const picture = await this.render(theme, request);
-          writePicture(city, theme, picture);
-          this.report(`${city.id} ${theme}: ${Math.round(picture.length / 1024)} KB`);
+          writePicture(stored, theme, picture);
+          this.report(`${stored.id} ${theme}: ${Math.round(picture.length / 1024)} KB`);
         }
-        const social = previewRequestOf(network, SOCIAL_THEME, SOCIAL_CARD_SIZE);
+        const social = previewRequestOf(city, SOCIAL_THEME, SOCIAL_CARD_SIZE);
         if (!social) continue;
         const card = await this.render(SOCIAL_THEME, { ...social, format: 'image/jpeg' });
-        writePicture(city, 'social', card);
-        this.report(`${city.id} social: ${Math.round(card.length / 1024)} KB`);
+        writePicture(stored, 'social', card);
+        this.report(`${stored.id} social: ${Math.round(card.length / 1024)} KB`);
       }
     } finally {
       // Whatever started, Chrome or only the server, is closed, or the command would never end.

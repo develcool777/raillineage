@@ -1,6 +1,6 @@
 import type { Scene, SceneStation } from '@raillineage/engine/scene.types';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { lineId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, stationId } from '@raillineage/parser/testing/ids';
 import { fromEntriesOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
@@ -31,7 +31,7 @@ const servedBy = (lines: string[], more: Partial<SceneStation> = {}): SceneStati
 
 describe('NetworkSnapshotUtils', () => {
   describe('buildNetworkSnapshot', () => {
-    const playback = playbackOf(tinyNetwork());
+    const playback = playbackOf(asCity(tinyNetwork()));
     const { facts } = playback;
     const state = renderStateOf(playback);
     const [aToB, bToC, cToD] = [0, 1, 2].map(facts.trackOf);
@@ -145,7 +145,7 @@ describe('NetworkSnapshotUtils', () => {
     });
 
     test("makes the facts' scene at the player's moment its features, as a frame does: a spell's track paused, its pill, its badge and its station's words", () => {
-      const at1942 = playbackOf(tinyNetwork());
+      const at1942 = playbackOf(asCity(tinyNetwork()));
       at1942.player.seek(at1942.facts.playheads.on(toTimestamp('1942-01-01')));
       const snapshot = snapshotOf(at1942);
       expect({

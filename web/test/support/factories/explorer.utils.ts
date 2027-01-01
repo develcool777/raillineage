@@ -1,5 +1,6 @@
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { Network } from '@raillineage/parser/network.types';
+import { asCity } from '@raillineage/parser/testing/ids';
 import { createPinia, setActivePinia } from 'pinia';
 import type { ExplorerQuery } from '~/features/explorer/address/address.types';
 import { parseExplorerQuery } from '~/features/explorer/address/address.utils';
@@ -20,6 +21,6 @@ export const openExplorer = (
 ): ReturnType<typeof useExplorerStore> => {
   setActivePinia(createPinia());
   const explorer = useExplorerStore();
-  explorer.OPEN({ stored: network, asked: parseExplorerQuery(query), outline });
+  explorer.OPEN({ stored: asCity(network), asked: parseExplorerQuery(query), outline });
   return explorer;
 };

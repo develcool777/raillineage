@@ -1,4 +1,4 @@
-import { listedCities, readNetwork, readStory } from '@raillineage/parser/stored.utils';
+import { listedCities, readCity, readStory } from '@raillineage/parser/stored.utils';
 import { createError, defineEventHandler, getRouterParam } from 'h3';
 import { useRuntimeConfig } from 'nitropack/runtime';
 import { cityOverviewOf } from '~/features/overview/cityOverview.utils';
@@ -14,5 +14,5 @@ export default defineEventHandler(event => {
   const city = getRouterParam(event, 'city');
   const kept = listedCities(useRuntimeConfig(event).dataFolder).find(listed => listed.id === city);
   if (!kept) throw createError({ statusCode: 404, statusMessage: `No city ${String(city)}` });
-  return cityOverviewOf(kept.id, readNetwork(kept), readStory(kept));
+  return cityOverviewOf(kept.id, readCity(kept), readStory(kept));
 });

@@ -1,5 +1,4 @@
 import type { LineId, NetworkId, PlanId, PlanStatus, StationId } from '@raillineage/parser/network.types';
-import type { IsoDate } from '@raillineage/utils/date.types';
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 
 // The shapes of the answers: what the engine works out and everyone reads. Nothing here imports the
@@ -131,8 +130,9 @@ export type Names = {
 /** One line at a station, for a station panel. */
 export type StationLineInfo = NamedLine & {
   /** When it first called here: its track here opening, or the station on it, if later (`infill`); `null` for a plan's, which has no date. */
-  opened: IsoDate | null;
-  closed?: IsoDate;
+  opened: number | null;
+  /** When it stopped calling here, if it has. */
+  closed?: number;
   /** Whether it calls here at the moment asked for: its track here open, the station open on it, and not closed for a spell. */
   calls: boolean;
 };
@@ -141,7 +141,7 @@ export type StationLineInfo = NamedLine & {
 export type StationInfo = {
   id: StationId;
   /** When it opened: the day its first line called there, the earliest of its lines' (`lines`); `null` for a station only a plan's lines reach. */
-  opened: IsoDate | null;
+  opened: number | null;
   lines: StationLineInfo[];
   /** The names it had before the date shown, oldest first. */
   formerNames: FormerNameInfo[];
@@ -150,7 +150,7 @@ export type StationInfo = {
 };
 
 /** A name a station had, with its names in other languages, and the day it changed. */
-export type FormerNameInfo = Names & { until: IsoDate };
+export type FormerNameInfo = Names & { until: number };
 
 /** A line by its id, its name as people say it, and its colours. */
 export type NamedLine = Names & { id: LineId; color: LineColor };
@@ -170,9 +170,9 @@ export type ClosureInfo = {
   /** The stations where the stretch's track ends, in its order; the station itself, for a station. */
   ends: StationId[];
   /** The first day without its trains. */
-  since: IsoDate;
+  since: number;
   /** The day they return; `null` while nobody has said. */
-  until: IsoDate | null;
+  until: number | null;
   /** None of the line's track is open: it runs nowhere until something comes back. */
   wholeLine: boolean;
 };

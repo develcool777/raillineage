@@ -1,27 +1,28 @@
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { required } from '@raillineage/utils/required.utils';
-import type { LineId, Network, PlanSection, PlanTrack, Segment, Station, StationId } from '../format/network.types';
+import type { City, CitySegment, CityStation } from '../format/city.types';
+import type { LineId, PlanSection, PlanTrack, StationId } from '../format/network.types';
 import type { Heading, SectionWorks } from './build.types';
 import { curveBetween, headingOf, samePair, splitTrack } from './track.utils.ts';
 
 /**
- * Builds plan sections on a network, keeping track of segments as objects, so splitting one never
+ * Builds plan sections on a city, keeping track of segments as objects, so splitting one never
  * loses which sections run over it.
  */
 export class PlanBuilder {
-  /** The network being built on. */
-  public readonly network: Network;
+  /** The city being built on. */
+  public readonly city: City;
   /** Every section built so far, in order. */
   public readonly sections: SectionWorks[] = [];
   /** Where the plan's new track runs between two stations, where it says. */
   private readonly track: PlanTrack[];
   /** All the new track laid, each piece of what a station split on it. */
-  public readonly laid = new Set<Segment>();
+  public readonly laid = new Set<CitySegment>();
   /** The new track laid where the plan says none: straight until `curve` bends it through its line's stations. */
-  private readonly unsaid = new Set<Segment>();
+  private readonly unsaid = new Set<CitySegment>();
 
-  public constructor(network: Network, track: PlanTrack[] = []) {
-    this.network = network;
+  public constructor(city: City, track: PlanTrack[] = []) {
+    this.city = city;
     this.track = track;
   }
 
@@ -57,8 +58,8 @@ export class PlanBuilder {
    * @param stationB - The other.
    * @returns It, if there is one.
    */
-  private between(stationA: StationId, stationB: StationId): Segment | undefined {
-    return this.network.segments.find(segment => samePair(segment, { stationA, stationB }));
+  private between(stationA: StationId, stationB: StationId): CitySegment | undefined {
+    return this.city.segments.find(segment => samePair(segment, { stationA, stationB }));
   }
 
   /**
@@ -68,7 +69,7 @@ export class PlanBuilder {
    * @param line - The line id.
    * @returns True if it does.
    */
-  private runsOver(segment: Segment, line: LineId): boolean {
+  private runsOver(segment: CitySegment, line: LineId): boolean {
     return line in segment.lines || this.sections.some(section => section.line === line && section.segments.includes(segment));
   }
 
@@ -78,8 +79,8 @@ export class PlanBuilder {
    * @param station - Its id.
    * @returns The station.
    */
-  private stationOf(station: StationId): Station {
-    return required(this.network.stations[station], `station ${station}`);
+  private stationOf(station: StationId): CityStation {
+    return required(this.city.stations[station], `station ${station}`);
   }
 
   /**
@@ -89,12 +90,12 @@ export class PlanBuilder {
    * @param stationB - The other.
    * @returns The new segment, with no lines yet.
    */
-  private lay(stationA: StationId, stationB: StationId): Segment {
+  private lay(stationA: StationId, stationB: StationId): CitySegment {
     const given = this.track.find(track => samePair(track, { stationA, stationB }));
     let coordinates: LngLat[] = [this.stationOf(stationA).coordinate, this.stationOf(stationB).coordinate];
     if (given) coordinates = given.stationA === stationA ? [...given.coordinates] : given.coordinates.toReversed();
-    const segment: Segment = { stationA, stationB, lines: {}, coordinates };
-    this.network.segments.push(segment);
+    const segment: CitySegment = { stationA, stationB, coordinates, lines: {}, tracks: [] };
+    this.city.segments.push(segment);
     this.laid.add(segment);
     if (!given) this.unsaid.add(segment);
     return segment;
@@ -107,15 +108,15 @@ export class PlanBuilder {
    * @param segment - The segment.
    * @param station - The station to stand on it.
    */
-  private split(segment: Segment, station: StationId): void {
+  private split(segment: CitySegment, station: StationId): void {
     const place = this.stationOf(station).coordinate;
     const [first, second] = splitTrack(segment.coordinates, place);
     // The halves meet at the station itself, not beside it on the track.
-    const halves: Segment[] = [
+    const halves: CitySegment[] = [
       { ...segment, stationB: station, coordinates: [...first.slice(0, -1), place] },
       { ...segment, stationA: station, coordinates: [place, ...second.slice(1)] },
     ];
-    this.network.segments.splice(this.network.segments.indexOf(segment), 1, ...halves);
+    this.city.segments.splice(this.city.segments.indexOf(segment), 1, ...halves);
     for (const section of this.sections) section.segments = section.segments.flatMap(item => (item === segment ? halves : [item]));
     if (this.unsaid.delete(segment)) for (const half of halves) this.unsaid.add(half);
     if (this.laid.delete(segment)) for (const half of halves) this.laid.add(half);
@@ -128,7 +129,7 @@ export class PlanBuilder {
    * it runs straight on; where it meets track the plan said or the network had, it follows that.
    */
   public curve(): void {
-    const headings = new Map<Segment, [Heading, Heading]>();
+    const headings = new Map<CitySegment, [Heading, Heading]>();
     for (const segment of this.unsaid) {
       const line = this.sections.find(section => section.segments.includes(segment))?.line;
       if (line === undefined) continue;
@@ -157,13 +158,13 @@ export class PlanBuilder {
    * @param line - Its line.
    * @returns The heading.
    */
-  private headingThrough(station: StationId, segment: Segment, line: LineId): Heading {
-    const leaving = (track: Segment) => headingOf(track.stationA === station ? track.coordinates : track.coordinates.toReversed());
+  private headingThrough(station: StationId, segment: CitySegment, line: LineId): Heading {
+    const leaving = (track: CitySegment) => headingOf(track.stationA === station ? track.coordinates : track.coordinates.toReversed());
     // A laid segment's ends are two stations apart, so it heads somewhere.
     const own = required(leaving(segment) ?? undefined, `the heading through ${station}`);
-    if (this.network.stations[station]?.reverses?.includes(line)) return own;
+    if (this.city.stations[station]?.reverses.includes(line)) return own;
     let against: { heading: Heading; said: boolean } | null = null;
-    for (const other of this.network.segments) {
+    for (const other of this.city.segments) {
       if (other === segment || (other.stationA !== station && other.stationB !== station) || !this.runsOver(other, line)) continue;
       const heading = leaving(other);
       const dot = heading ? heading[0] * own[0] + heading[1] * own[1] : 0;

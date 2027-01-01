@@ -1,6 +1,5 @@
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import { fromEntriesOf } from '@raillineage/utils/collection.utils';
-import { toIsoDate, toTimestamp } from '@raillineage/utils/date.utils';
 import { statsDrawn } from '../engine/history.utils.ts';
 import type { NetworkIndex } from '../engine/index.service';
 import { directionsAt, lineLengthKm, lineRuns, lineStatusAt, stepChangesLine } from '../engine/lineDetails.utils.ts';
@@ -142,24 +141,23 @@ export class FactsAt {
     const dated = [...callDatesAt(this.index, this.timeline, id)].map(([line, dates]) => ({
       drawn: this.timeline.drawnAs(line, cursor),
       // A plan's has no date: Infinity.
-      opened: dates.opened === Infinity ? null : toIsoDate(dates.opened),
+      opened: dates.opened === Infinity ? null : dates.opened,
       // The line stopped calling here, or its track here closed.
-      closed: dates.closed === null ? undefined : toIsoDate(dates.closed),
+      closed: dates.closed ?? undefined,
     }));
     const lines = linesAsDrawn(dated).map(({ drawn, opened, closed }) => ({
       ...this.index.namedLine(drawn),
       opened,
-      ...(closed && { closed }),
+      ...(closed !== undefined && { closed }),
       calls: calling.has(drawn),
     }));
     const named = this.timeline.names.namedOn(id, cursor, time);
-    const opened = this.openings().get(id);
     return {
       id,
-      opened: opened === undefined ? null : toIsoDate(opened),
+      opened: this.openings().get(id) ?? null,
       lines: lines.toSorted(byOpening),
       // Only the names it had dropped by the moment.
-      formerNames: (info.formerNames ?? []).filter(former => toTimestamp(former.until) <= named).map(former => ({ ...namesOf(former), until: former.until })),
+      formerNames: info.formerNames.filter(former => former.until <= named).map(former => ({ ...namesOf(former), until: former.until })),
       transfers: this.transfersFrom(id),
     };
   }

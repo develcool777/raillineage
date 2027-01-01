@@ -1,5 +1,6 @@
 import type { Moment, Theme } from '@raillineage/engine/facts.types';
-import type { LineId, Network, PlanId, StationId } from '@raillineage/parser/network.types';
+import type { City } from '@raillineage/parser/city.types';
+import type { LineId, PlanId, StationId } from '@raillineage/parser/network.types';
 import type { ViewMode } from '@raillineage/renderer/transitMap.types';
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
@@ -171,7 +172,7 @@ export const useExplorerStore = defineStore(STORE_IDS.EXPLORER, () => {
    * @param opening.asked - What the address asks for.
    * @param opening.outline - Where the city's outline is served.
    */
-  const OPEN = (opening: { stored: Network; asked: ExplorerUrlState; outline: string }) => {
+  const OPEN = (opening: { stored: City; asked: ExplorerUrlState; outline: string }) => {
     const { stored, asked, outline } = opening;
     network.OPEN(stored, asked.plan);
     const facts = network.facts;

@@ -1,5 +1,6 @@
 import type { ChangeOnMap, ChangeStretch } from '@raillineage/engine/changeOnMap.types';
 import type { Network } from '@raillineage/parser/network.types';
+import { asCity } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { emptyDrawing } from '../../src/steps/animation.utils';
 import { playbackOf, renderStateOf, snapshotIn } from './playback.utils';
@@ -14,7 +15,7 @@ import type { FrameOptions, StartedStep } from './stepFrames.types';
  * @returns The step's animation, the state it starts in, and a way to draw its frames.
  */
 export const stepAfter = (network: Network, date: string): StartedStep => {
-  const playback = playbackOf(network);
+  const playback = playbackOf(asCity(network));
   playback.player.seek(playback.facts.playheads.on(toTimestamp(date)));
   playback.player.skip();
   const active = playback.player.active;

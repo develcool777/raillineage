@@ -12,6 +12,7 @@
   "exports": {
     "./boundary.types": "./src/format/boundary.types.ts",
     "./cities.types": "./src/format/cities.types.ts",
+    "./city.types": "./src/format/city.types.ts",
     "./files.constants": "./src/files/files.constants.ts",
     "./files.types": "./src/files/files.types.ts",
     "./files.utils": "./src/files/files.utils.ts",

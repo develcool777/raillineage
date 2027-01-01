@@ -4,7 +4,7 @@ import { namesLed } from '@raillineage/core/names.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { ChangeInfo } from '@raillineage/engine/facts.types';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
-import type { LineId, Network } from '@raillineage/parser/network.types';
+import type { LineId } from '@raillineage/parser/network.types';
 import type { TransitMap } from '@raillineage/renderer/transitMap.service';
 import type { Credit, TimeState, ViewMode } from '@raillineage/renderer/transitMap.types';
 import { playbackSeconds } from '@raillineage/renderer/transitMap.utils';
@@ -48,8 +48,8 @@ import { fetchAskedBoundary } from '~/utils/city.utils';
  */
 export const useVideoStore = defineStore(STORE_IDS.VIDEO, () => {
   // ---- State
-  /** The city's network as it is kept, which each plan is laid on. */
-  const network = shallowRef<Network | null>(null);
+  /** The city's network it was opened with, as it is kept, which each plan is laid on. */
+  const network = shallowRef<VideoOpening['network'] | null>(null);
   /** The city's network today, once opened. */
   const facts = shallowRef<NetworkFacts | null>(null);
   /** The video, beat by beat, once opened. */

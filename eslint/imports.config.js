@@ -30,6 +30,19 @@ const STEP_FACTS = {
     'Ask the facts: what a change does on the map (`NetworkFacts.changeOnMap`, @raillineage/engine/changeOnMap.types), and where its track runs (`NetworkGeometry`, @raillineage/engine/geometry.types).',
 };
 
+/**
+ * What source past the parser takes of the format: its ids and the parts the city keeps as written, never
+ * the file's own form (`Network` and its parts, its dates strings, its optional parts left out). A city's
+ * network is read as a `City`, normalised once, the same whoever reads it (`readCity`, `fetchCity`); a
+ * test writes one as its file is (`tinyNetwork()`) and makes it a city by `asCity`.
+ */
+const WRITTEN_FORMAT = {
+  group: ['@raillineage/parser/network.types'],
+  importNames: ['Network', 'NetworkInfo', 'Line', 'LineAlias', 'Station', 'FormerName', 'Suspension', 'Segment', 'SegmentLine', 'Plan'],
+  message:
+    "Past the parser a city's network is a `City` (`@raillineage/parser/city.types`), read by `readCity` or `fetchCity`: the file's own form is the parser's.",
+};
+
 /** The commands and the repo's tools run under Node's type stripping, which finds a file only by its whole name: a module's `.ts`, a JSON file's `.json`. */
 const NAMED_FILE = {
   regex: String.raw`^\.{1,2}/.*(?<!\.ts)(?<!\.json)$`,
@@ -80,7 +93,7 @@ const STORED_IN_PAGE = {
   regex: String.raw`^@raillineage/parser/stored\.utils$`,
   allowTypeImports: true,
   message:
-    "A page runs in the browser: it reads a city's files through `@raillineage/parser/served.utils` (`servedAddressOf`, `fetchNetwork`), as `stored.utils` reads the disk, in Node.",
+    "A page runs in the browser: it reads a city's files through `@raillineage/parser/served.utils` (`servedAddressOf`, `fetchCity`), as `stored.utils` reads the disk, in Node.",
 };
 
 /** What the modules shared with the page take at run time: one another only. */
@@ -143,23 +156,28 @@ export const importsConfig = [
   // Another package only through its exports; Vue only in the app, a map only in the renderer and the
   // commands that drive it; `NetworkEngine` only in the renderer
   // (the raw network it plays and draws: every fact comes from `NetworkFacts`), and of it the step
-  // animation takes only where the track runs; nothing of Nuxt in core;
+  // animation takes only where the track runs; nothing of Nuxt in core; past the parser, a city's
+  // network as the parser reads it, never as its file is written;
   // and in the code Node runs as it is (the commands, the repo's tools), each file by its whole name.
   {
     files: ['packages/**/*.ts', 'web/**/*.{ts,vue}'],
     rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES] }] },
   },
   {
-    files: ['packages/{utils,parser,engine}/src/**/*.ts'],
+    files: ['packages/{utils,parser}/src/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NAMED_FILE, NO_VUE, NO_MAP] }] },
   },
   {
+    files: ['packages/engine/src/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NAMED_FILE, NO_VUE, NO_MAP, WRITTEN_FORMAT] }] },
+  },
+  {
     files: ['packages/renderer/src/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NO_VUE] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NO_VUE, WRITTEN_FORMAT] }] },
   },
   {
     files: ['packages/renderer/src/steps/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NO_VUE, STEP_FACTS] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NO_VUE, STEP_FACTS, WRITTEN_FORMAT] }] },
   },
   // Where things are is the facts' answer, by id (`NetworkGeometry`): the renderer, its tests included,
   // reads none of it off the engine's index (`house/facts-geometry`).
@@ -174,12 +192,20 @@ export const importsConfig = [
     rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NETWORK_ENGINE, NO_MAP, NO_NUXT] }] },
   },
   {
+    files: ['packages/core/src/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NETWORK_ENGINE, NO_MAP, NO_NUXT, WRITTEN_FORMAT] }] },
+  },
+  {
     files: ['web/**/*.{ts,vue}', 'packages/{tooling,video}/test/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NETWORK_ENGINE] }] },
   },
   {
+    files: ['web/{src,server,modules}/**/*.{ts,vue}'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NETWORK_ENGINE, WRITTEN_FORMAT] }] },
+  },
+  {
     files: ['packages/{tooling,video}/src/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NETWORK_ENGINE, NAMED_FILE, NO_VUE] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NETWORK_ENGINE, NAMED_FILE, NO_VUE, WRITTEN_FORMAT] }] },
   },
   // Pure first: a `*.utils.ts` takes what it needs as arguments, so it runs and is tested anywhere.
   {

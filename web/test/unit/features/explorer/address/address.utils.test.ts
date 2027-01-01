@@ -1,13 +1,13 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { hiddenNetwork } from '@raillineage/engine/testing/hiddenNetwork';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { planId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, planId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { explorerAddressOf, formatExplorerQuery, linkedMomentOf, parseExplorerQuery, sameQuery } from '~/features/explorer/address/address.utils';
 
 /** The tiny network's playheads, today 1 January 2026, and with its plan built. */
-const { playheads } = NetworkFacts.create(tinyNetwork(), { today: Date.UTC(2026, 0, 1) });
-const planned = NetworkFacts.create(tinyNetwork(), { today: Date.UTC(2026, 0, 1), plan: planId('extension') }).playheads;
+const { playheads } = NetworkFacts.create(asCity(tinyNetwork()), { today: Date.UTC(2026, 0, 1) });
+const planned = NetworkFacts.create(asCity(tinyNetwork()), { today: Date.UTC(2026, 0, 1), plan: planId('extension') }).playheads;
 
 /** What an address with nothing in it asks for: every setting at its default. */
 const AT_DEFAULTS = parseExplorerQuery({});
@@ -265,8 +265,8 @@ describe('ExplorerUrlUtils', () => {
     });
 
     test('stands on the same date read against other facts: a line hidden when it was written is not in the address', () => {
-      const hiding = NetworkFacts.create(hiddenNetwork(), { today: Date.UTC(2026, 0, 1) }).playheads;
-      const shown = NetworkFacts.create(hiddenNetwork(), { today: Date.UTC(2026, 0, 1), hidden: [] }).playheads;
+      const hiding = NetworkFacts.create(asCity(hiddenNetwork()), { today: Date.UTC(2026, 0, 1) }).playheads;
+      const shown = NetworkFacts.create(asCity(hiddenNetwork()), { today: Date.UTC(2026, 0, 1), hidden: [] }).playheads;
       const day = Date.UTC(1975, 5, 1);
       expect(hiding.on(day).cursor).not.toBe(shown.on(day).cursor);
       expect(shown.atMoment(linkedMomentOf(hiding.on(day), hiding)!)).toEqual(shown.on(day));

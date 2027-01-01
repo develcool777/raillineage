@@ -1,5 +1,5 @@
 import type { Network, SegmentLine } from '@raillineage/parser/network.types';
-import { asNetwork, lineId, planId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, asNetwork, lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { fromEntriesOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
@@ -98,7 +98,7 @@ const trackOn = (scene: Scene, segment: number): string[] =>
 
 describe('scene.utils', () => {
   test('gathers what is on the map at a date, in the order the track reaches it, its shared track side by side', () => {
-    const scene = sceneOn(factsOf(tinyNetwork()), '1935-01-01');
+    const scene = sceneOn(factsOf(asCity(tinyNetwork())), '1935-01-01');
     expect([...scene.stations.keys()]).toEqual(['a', 'b', 'c', 'd']);
     expect(scene.sideBySide.get(1)).toEqual(['red', 'blue']);
     // Pink is drawn as red: one line on A – B.
@@ -107,13 +107,13 @@ describe('scene.utils', () => {
   });
 
   test('has the track on the map make room for a line an opening brings, once it has its say, before it is open', () => {
-    const { before, playing } = aroundChange(factsOf(tinyNetwork()), 'open', 'blue');
+    const { before, playing } = aroundChange(factsOf(asCity(tinyNetwork())), 'open', 'blue');
     expect([before.sideBySide.get(1), playing.sideBySide.get(1)]).toEqual([['red'], ['red', 'blue']]);
     expect(trackOn(playing, 1)).toEqual(['red open']);
   });
 
   test('leaves out the track a closure takes as it has its say, drawn gone, its stations only it served closing', () => {
-    const facts = factsOf(withGreenBranch({ close: '1980-01-01' }));
+    const facts = factsOf(asCity(withGreenBranch({ close: '1980-01-01' })));
     const { before, playing } = aroundChange(facts, 'close', 'green');
     expect([trackOn(before, 3), trackOn(playing, 3)]).toEqual([['green open'], ['green gone']]);
     expect([before.stations.get(stationId('e'))?.closing, playing.stations.get(stationId('e'))?.closing]).toEqual([false, true]);
@@ -128,12 +128,12 @@ describe('scene.utils', () => {
   });
 
   test('draws nothing gone where a line runs on, as a closure takes another', () => {
-    const { playing } = aroundChange(factsOf(tinyNetwork()), 'close', 'blue');
+    const { playing } = aroundChange(factsOf(asCity(tinyNetwork())), 'close', 'blue');
     expect(trackOn(playing, 1)).toEqual(['red open']);
   });
 
   test("has a plan's track planned, and a station only it reaches", () => {
-    const facts = factsOf(tinyNetwork(), planId('extension'));
+    const facts = factsOf(asCity(tinyNetwork()), planId('extension'));
     const scene = facts.scene({ cursor: facts.playheads.end().cursor, stepping: false });
     const extension = engineOf(facts).index.segments.length - 1;
     expect(scene.track.filter(track => track.state === 'planned').map(track => track.segment)).toEqual([extension]);
@@ -143,7 +143,7 @@ describe('scene.utils', () => {
   });
 
   test('links a transfer once both its stations are served, each an interchange for it, though one line calls at each', () => {
-    const facts = factsOf(tinyNetwork());
+    const facts = factsOf(asCity(tinyNetwork()));
     expect(sceneOn(facts, '1905-01-01').transfers).toEqual([]);
     const linked = sceneOn(facts, '1915-01-01');
     expect(linked.transfers).toEqual([['a', 'd']]);
@@ -151,7 +151,7 @@ describe('scene.utils', () => {
   });
 
   test('has track away for a spell paused, its line keeping its side, with its pill and its badge, until its line is back there', () => {
-    const facts = factsOf(tinyNetwork());
+    const facts = factsOf(asCity(tinyNetwork()));
     const awayOn = (date: string) => {
       const scene = sceneOn(facts, date);
       return {
@@ -173,7 +173,7 @@ describe('scene.utils', () => {
   });
 
   test('puts a badge beside a station some of whose lines are away, the way their track leaves it, and keeps it an interchange', () => {
-    const scene = sceneOn(factsOf(tinyNetwork()), '1942-01-01');
+    const scene = sceneOn(factsOf(asCity(tinyNetwork())), '1942-01-01');
     // Blue's track from B runs east, to C.
     expect(scene.badges.map(({ at, way }) => [at, way[0]])).toEqual([[[0.0144, 51.5], expect.closeTo(1)]]);
     expect(scene.stations.get(stationId('b'))).toMatchObject({ lines: [{ id: 'red' }], away: [{ id: 'blue' }], interchange: true });
@@ -181,7 +181,7 @@ describe('scene.utils', () => {
   });
 
   test("has the track a suspension takes paused as it has its say, its marks and its stations' statuses the change's", () => {
-    const { before, playing } = aroundChange(factsOf(tinyNetwork()), 'suspend', 'blue');
+    const { before, playing } = aroundChange(factsOf(asCity(tinyNetwork())), 'suspend', 'blue');
     expect([trackOn(before, 1), trackOn(playing, 1)]).toEqual([
       ['red open', 'blue open'],
       ['red open', 'blue paused'],
@@ -193,7 +193,7 @@ describe('scene.utils', () => {
   });
 
   test("has a return's marks, its pill and its badges, the change's as it has its say", () => {
-    const { before, playing } = aroundChange(factsOf(tinyNetwork()), 'resume', 'blue');
+    const { before, playing } = aroundChange(factsOf(asCity(tinyNetwork())), 'resume', 'blue');
     const marks = (scene: Scene) => [...scene.closures, ...scene.badges].map(mark => mark.stepping);
     expect([marks(before), marks(playing)]).toEqual([
       [false, false],
@@ -203,7 +203,7 @@ describe('scene.utils', () => {
   });
 
   test('says what each station is, where it is not simply served: partly away, closed with its stretch, or gone', () => {
-    const statusesOf = (network: Network, date: string) => fromEntriesOf(sceneOn(factsOf(network), date).statuses);
+    const statusesOf = (network: Network, date: string) => fromEntriesOf(sceneOn(factsOf(asCity(network)), date).statuses);
     expect(statusesOf(tinyNetwork(), '1942-01-01')).toEqual({ b: { kind: 'partly', away: [{ line: 'blue', until: toTimestamp('1945-01-01') }] } });
     expect(statusesOf(tinyNetwork(), '1935-01-01')).toEqual({});
     expect(statusesOf(withGreenBranch({ close: '1980-01-01' }), '1985-01-01')).toEqual({ e: { kind: 'gone', since: toTimestamp('1980-01-01') } });
@@ -217,7 +217,7 @@ describe('scene.utils', () => {
     const network = withGreenBranch({ suspended: [{ from: '1980-01-01', until: '1985-01-01' }] });
     const spell = [{ from: '1915-03-15', until: '1926-07-19' }];
     network.stations[stationId('b')] = { ...required(network.stations[stationId('b')], 'B'), suspended: { [lineId('red')]: spell, [lineId('pink')]: spell } };
-    const facts = factsOf(network);
+    const facts = factsOf(asCity(network));
     const outOfService = (date: string) =>
       [...sceneOn(facts, date).stations].filter(([, station]) => station.lines.length === 0).map(([station, { away }]) => [station, away]);
     // Pink is drawn as red then: one line.
@@ -229,7 +229,7 @@ describe('scene.utils', () => {
   });
 
   test('keeps an interchange one while a suspension takes the last of its lines calling, the others away already', () => {
-    const facts = factsOf(awayTogether());
+    const facts = factsOf(asCity(awayTogether()));
     const isInterchange = (scene: Scene) => scene.stations.get(stationId('p'))?.interchange;
     const first = aroundChange(facts, 'suspend', 'one');
     const second = aroundChange(facts, 'suspend', 'two');
@@ -245,7 +245,7 @@ describe('scene.utils', () => {
   });
 
   test('works a moment out once, the last few kept', () => {
-    const facts = factsOf(tinyNetwork());
+    const facts = factsOf(asCity(tinyNetwork()));
     const moment = { cursor: facts.playheads.today().cursor, stepping: false };
     const scene = facts.scene(moment);
     expect(facts.scene({ ...moment })).toBe(scene);

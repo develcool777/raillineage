@@ -1,7 +1,7 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { NetworkSketch, Theme } from '@raillineage/engine/facts.types';
+import type { City } from '@raillineage/parser/city.types';
 import type { PictureSize } from '@raillineage/parser/files.types';
-import type { Network } from '@raillineage/parser/network.types';
 import type { StillRequest, StillTrack } from '@raillineage/renderer/basemapStill.types';
 import { MAX_PREVIEW_ZOOM, PREVIEW_PADDING } from './preview.constants.ts';
 
@@ -20,13 +20,13 @@ const trackOf = (sketch: NetworkSketch, theme: Theme): StillTrack[] =>
  * The picture to take of a network: its sketch, framed by the box round the track it draws (the
  * sketch's `extent`), to fill the preview.
  *
- * @param network - The city's network.
+ * @param city - The city, as the parser reads it.
  * @param theme - The preview's theme.
  * @param size - The preview's size, in CSS pixels.
  * @returns The request, or `null` for a network with no track to show.
  */
-export const previewRequestOf = (network: Network, theme: Theme, size: PictureSize): StillRequest | null => {
-  const sketch = NetworkFacts.create(network).sketch();
+export const previewRequestOf = (city: City, theme: Theme, size: PictureSize): StillRequest | null => {
+  const sketch = NetworkFacts.create(city).sketch();
   if (!sketch.extent) return null;
   return { bounds: sketch.extent, padding: PREVIEW_PADDING, maxZoom: MAX_PREVIEW_ZOOM, ...size, track: trackOf(sketch, theme) };
 };

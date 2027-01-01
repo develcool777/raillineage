@@ -1,6 +1,6 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { routeNetwork } from '@raillineage/engine/testing/routeNetwork';
-import { stationId } from '@raillineage/parser/testing/ids';
+import { asCity, stationId } from '@raillineage/parser/testing/ids';
 import userEvent from '@testing-library/user-event';
 import { screen, within } from '@testing-library/vue';
 import { describe, expect, test, vi } from 'vitest';
@@ -10,7 +10,7 @@ import type { RouteStops } from '~/features/explorer/tools.types';
 import { namedStation, namedSummaries, stationNamerOf } from '~/utils/stationNames.utils';
 
 /** A network with several ways between two stations, today: its stations, and the ways from A to E, as the map finds them. */
-const today = NetworkFacts.create(routeNetwork()).today();
+const today = NetworkFacts.create(asCity(routeNetwork())).today();
 const routes = today.routes(stationId('a'), stationId('e'));
 const names = stationNamerOf(today, 'english');
 

@@ -1,5 +1,5 @@
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
-import { stationId } from '@raillineage/parser/testing/ids';
+import { asCity, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { describe, expect, test } from 'vitest';
@@ -163,7 +163,7 @@ describe('CoverageUtils', () => {
 
   describe('servedStations', () => {
     test('places the stations a line calls at, not one it only passes', () => {
-      const { index, timeline } = engineOf(factsOf(tinyNetwork()));
+      const { index, timeline } = engineOf(factsOf(asCity(tinyNetwork())));
       // In 1915 red runs through C, which opens on it only in 1920.
       expect(servedStations(index, timeline, timeline.cursorAt(toTimestamp('1915-01-01')))).toEqual(
         ['a', 'b', 'd'].map(station => index.coordOf(stationId(station))),
@@ -173,7 +173,7 @@ describe('CoverageUtils', () => {
 
   describe('coverageHistory', () => {
     test('measures the covered share at the end of each year, growing with the network', () => {
-      const { index, timeline } = engineOf(factsOf(tinyNetwork()));
+      const { index, timeline } = engineOf(factsOf(asCity(tinyNetwork())));
       const history = coverageHistory(index, timeline, new CoverageGrid(AROUND_TINY), [1899, 1925], 800);
       expect(history.map(entry => entry.year)).toEqual(Array.from({ length: 27 }, (_, position) => 1899 + position));
       const share = (year: number) => history.find(entry => entry.year === year)!.share;
@@ -186,7 +186,7 @@ describe('CoverageUtils', () => {
     });
 
     test('gives each year the share coverageOf finds at its end, from any first year', () => {
-      const { index, timeline } = engineOf(factsOf(tinyNetwork()));
+      const { index, timeline } = engineOf(factsOf(asCity(tinyNetwork())));
       const grid = new CoverageGrid(AROUND_TINY);
       for (const first of [1899, 1900, 1901, 1905, 1915]) {
         const history = coverageHistory(index, timeline, grid, [first, 1925], 800);
@@ -199,7 +199,7 @@ describe('CoverageUtils', () => {
     });
 
     test('shares nothing out of a city with no area', () => {
-      const { index, timeline } = engineOf(factsOf(tinyNetwork()));
+      const { index, timeline } = engineOf(factsOf(asCity(tinyNetwork())));
       const history = coverageHistory(index, timeline, new CoverageGrid({ ...AROUND_TINY, polygons: [] }), [1899, 1925], 800);
       expect(history.every(entry => entry.share === 0)).toBe(true);
     });

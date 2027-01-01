@@ -1,4 +1,4 @@
-import type { Network } from '@raillineage/parser/network.types';
+import type { City } from '@raillineage/parser/city.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { Browser } from 'playwright-core';
 
@@ -45,5 +45,5 @@ export type ThumbnailOptions = {
   /** Starts the browser: the Chrome installed on this machine, unless a test gives a stand-in. */
   launch?: () => Promise<Browser>;
   /** A city's network, by its id: read from the data by the parser, unless a test gives a stand-in. */
-  networkOf?: (city: string) => Network;
+  networkOf?: (city: string) => City;
 };

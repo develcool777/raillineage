@@ -1,6 +1,6 @@
 import { LANDING_PICTURE_SIZE, LANDING_PICTURES } from '@raillineage/parser/files.constants';
 import { fileOf } from '@raillineage/parser/files.utils';
-import { readNetwork, storedCities, storedCity } from '@raillineage/parser/stored.utils';
+import { readCity, storedCities, storedCity } from '@raillineage/parser/stored.utils';
 import { boundsOf } from '@raillineage/utils/geometry.utils';
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,12 +9,12 @@ import { MAX_PREVIEW_ZOOM, PREVIEW_PADDING } from '../../../../src/data/preview/
 import { previewRequestOf } from '../../../../src/data/preview/preview.utils.ts';
 
 /**
- * A city's network, by its id.
+ * A city kept, by its id, as the parser reads it.
  *
  * @param id - The city's folder.
- * @returns Its network.
+ * @returns The city.
  */
-const networkOf = (id: string) => readNetwork(storedCity(id));
+const keptCity = (id: string) => readCity(storedCity(id));
 
 /**
  * The track a preview of a city draws, in a theme.
@@ -23,18 +23,18 @@ const networkOf = (id: string) => readNetwork(storedCity(id));
  * @param theme - The preview's theme.
  * @returns The track by line, bottom first.
  */
-const trackOf = (id: string, theme: 'light' | 'dark') => previewRequestOf(networkOf(id), theme, LANDING_PICTURE_SIZE)?.track ?? [];
+const trackOf = (id: string, theme: 'light' | 'dark') => previewRequestOf(keptCity(id), theme, LANDING_PICTURE_SIZE)?.track ?? [];
 
 describe('PreviewUtils', () => {
   describe('previewRequestOf', () => {
     test("draws today's track in each theme's colours, the first line on top", () => {
-      const london = networkOf('london');
+      const london = keptCity('london');
       const dark = trackOf('london', 'dark');
       expect(dark.length).toBeGreaterThan(10);
       expect(dark.every(line => !line.dashed)).toBe(true);
       // The network's first line is drawn last, on top.
       const first = Object.values(london.lines)[0];
-      expect(dark.at(-1)?.color).toBe(first?.darkColor ?? first?.color);
+      expect(dark.at(-1)?.color).toBe(first?.darkColor);
     });
 
     test('draws a network never built as its first plan, dashed', () => {
@@ -44,14 +44,14 @@ describe('PreviewUtils', () => {
     });
 
     test('frames the box round the track it draws, at the preview size', () => {
-      const request = previewRequestOf(networkOf('kyiv'), 'dark', LANDING_PICTURE_SIZE);
+      const request = previewRequestOf(keptCity('kyiv'), 'dark', LANDING_PICTURE_SIZE);
       expect(request).toMatchObject({ ...LANDING_PICTURE_SIZE, padding: PREVIEW_PADDING, maxZoom: MAX_PREVIEW_ZOOM });
       expect(request?.bounds).toEqual(boundsOf(request?.track?.flatMap(line => line.paths.flat()) ?? []));
     });
 
     test('asks for no picture of a network with no track', () => {
-      const kyiv = networkOf('kyiv');
-      expect(previewRequestOf({ ...kyiv, lines: {}, stations: {}, segments: [], plans: {} }, 'dark', LANDING_PICTURE_SIZE)).toBeNull();
+      const kyiv = keptCity('kyiv');
+      expect(previewRequestOf({ ...kyiv, segments: [], plans: {} }, 'dark', LANDING_PICTURE_SIZE)).toBeNull();
     });
   });
 

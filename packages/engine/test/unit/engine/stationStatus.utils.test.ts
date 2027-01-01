@@ -1,5 +1,5 @@
 import type { Network, SegmentLine } from '@raillineage/parser/network.types';
-import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { fromEntriesOf } from '@raillineage/utils/collection.utils';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
@@ -38,7 +38,7 @@ const withGreenBranch = (dates: Omit<SegmentLine, 'open'>): Network => {
  * @returns The station's status on a day.
  */
 const statusIn = (network: Network) => {
-  const index = new NetworkIndex(network);
+  const index = new NetworkIndex(asCity(network));
   const timeline = new Timeline(index);
   return (station: string, date: string) => stationStatusAt(index, timeline, stationId(station), timeline.cursorAt(toTimestamp(date)));
 };
@@ -68,7 +68,7 @@ describe('stationStatus.utils', () => {
   test('a station its line is away from with no return dated is closed, not gone, and never said to have lost it', () => {
     const network = withGreenBranch({ suspended: [{ from: '2020-01-01' }] });
     expect(statusIn(network)('e', '2025-01-01')).toEqual({ kind: 'closed', until: Infinity });
-    const index = new NetworkIndex(network);
+    const index = new NetworkIndex(asCity(network));
     expect(callDatesAt(index, new Timeline(index), stationId('e')).get(lineId('green'))?.closed).toBeNull();
   });
 
@@ -81,7 +81,7 @@ describe('stationStatus.utils', () => {
   });
 
   test("each line's dates at a station: when it first called, and when it stopped, if it has", () => {
-    const index = new NetworkIndex(withGreenBranch({ close: '1980-01-01' }));
+    const index = new NetworkIndex(asCity(withGreenBranch({ close: '1980-01-01' })));
     const timeline = new Timeline(index);
     expect(fromEntriesOf(callDatesAt(index, timeline, stationId('e')))).toEqual({
       green: { opened: toTimestamp('1970-01-01'), closed: toTimestamp('1980-01-01') },
@@ -94,7 +94,7 @@ describe('stationStatus.utils', () => {
     const network = tinyNetwork();
     // Red alone on B – C, where the plan stands F.
     network.segments[1]!.lines = { [lineId('red')]: { open: '1910-01-01' } };
-    const { index, timeline } = engineOf(factsOf(network, planId('extension')));
+    const { index, timeline } = engineOf(factsOf(asCity(network), planId('extension')));
     const openings = stationOpenings(index, timeline);
     // D closed on red in 1960, which it had opened with in 1910.
     expect(fromEntriesOf(openings)).toEqual({
@@ -106,10 +106,10 @@ describe('stationStatus.utils', () => {
   });
 
   test('dates a line at a station opened on it later from that day, and one a plan opens on its track from none', () => {
-    const index = new NetworkIndex(tinyNetwork());
+    const index = new NetworkIndex(asCity(tinyNetwork()));
     // Red's track through C opened in 1910; C, on it, in 1920.
     expect(callDatesAt(index, new Timeline(index), stationId('c')).get(lineId('red'))?.opened).toBe(toTimestamp('1920-06-01'));
-    const planned = engineOf(factsOf(tinyNetwork(), planId('extension')));
+    const planned = engineOf(factsOf(asCity(tinyNetwork()), planId('extension')));
     // F is the plan's, on red's track between B and C.
     expect(callDatesAt(planned.index, planned.timeline, stationId('f')).get(lineId('red'))?.opened).toBe(Infinity);
   });

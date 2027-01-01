@@ -1,7 +1,7 @@
 import { engineOf } from '@raillineage/engine/engine.utils';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { PlanId } from '@raillineage/parser/network.types';
-import { planId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
 import { describe, expect, test, vi } from 'vitest';
@@ -27,7 +27,7 @@ import { PLAIN_TEXT } from '../../support/text.constants';
  * @returns The frames, the map, the playback and what the minimap was sent.
  */
 const framesOn = (date: string, plan?: PlanId) => {
-  const playback = playbackOf(tinyNetwork(), { ...(plan && { plan }) });
+  const playback = playbackOf(asCity(tinyNetwork()), { ...(plan && { plan }) });
   if (plan) playback.player.seek(playback.facts.playheads.end());
   else playback.player.seek(playback.facts.playheads.on(toTimestamp(date)));
   const fake = fakeMap();

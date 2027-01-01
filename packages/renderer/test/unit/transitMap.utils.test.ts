@@ -1,7 +1,7 @@
 import { engineOf } from '@raillineage/engine/engine.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { planId } from '@raillineage/parser/testing/ids';
+import { asCity, planId } from '@raillineage/parser/testing/ids';
 import { toTimestamp, YEAR_MS } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { CHASE_FLIGHT_MAX_MS } from '../../src/playback/camera.constants';
@@ -12,8 +12,8 @@ import type { ViewMode } from '../../src/transitMap.types';
 import { arrivalPlayhead, arrivalTimeOf, playbackSeconds, timeStateOf } from '../../src/transitMap.utils';
 
 const today = toTimestamp('2026-01-01');
-const asBuilt = () => NetworkFacts.create(tinyNetwork(), { today });
-const planned = () => NetworkFacts.create(tinyNetwork(), { plan: planId('extension'), today });
+const asBuilt = () => NetworkFacts.create(asCity(tinyNetwork()), { today });
+const planned = () => NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension'), today });
 
 describe('TransitMapUtils', () => {
   describe('arrivalPlayhead', () => {

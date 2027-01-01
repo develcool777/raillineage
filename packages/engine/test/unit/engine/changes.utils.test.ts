@@ -1,5 +1,5 @@
 import type { Network } from '@raillineage/parser/network.types';
-import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { changeOf, stationChangesOf } from '../../../src/engine/changes.utils';
@@ -15,7 +15,7 @@ import { factsOf } from '../../support/facts.utils';
  * @returns The change, and its engine.
  */
 const stepAfter = (network: Network, date: string) => {
-  const engine = engineOf(factsOf(network));
+  const engine = engineOf(factsOf(asCity(network)));
   return { step: engine.timeline.steps[engine.timeline.cursorAt(toTimestamp(date))]!, engine };
 };
 
@@ -140,7 +140,7 @@ describe('ChangesUtils', () => {
     test('dates neither what a plan brings back, its return not dated, nor its station', () => {
       const network = awayWithNoReturn();
       network.stations[stationId('b')] = { ...network.stations[stationId('b')]!, suspended: { [lineId('pink')]: [{ from: '2021-01-01' }] } };
-      const facts = factsOf(network, planId('extension'));
+      const facts = factsOf(asCity(network), planId('extension'));
       const back = facts.changes().filter(change => change.time === null && (change.kind === 'resume' || change.kind === 'stationResume'));
       expect(back.map(({ kind, time }) => [kind, time])).toEqual([
         ['resume', null],
@@ -286,7 +286,7 @@ describe('ChangesUtils', () => {
     });
 
     test('gives a station opening on lines already running no card: its name is new on the map', () => {
-      const { timeline } = engineOf(factsOf(tinyNetwork()));
+      const { timeline } = engineOf(factsOf(asCity(tinyNetwork())));
       const infill = timeline.steps.find(step => step.kind === 'infill');
       expect(infill).toBeDefined();
       expect(stationChangesOf(infill!)).toEqual([]);

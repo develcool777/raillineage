@@ -4,7 +4,7 @@ import { house, TOOL_CONFIGS } from './shared.js';
 const TEST_HELPERS = {
   group: ['@raillineage/*/testing/*'],
   message:
-    "Source never takes a test's helpers, which trust what they are given: a string becomes an id by `isStationIn`/`isLineIn`/`isPlanIn` (`@raillineage/parser/ids.utils`), a city's file a network by `readNetwork` (`@raillineage/parser/stored.utils`).",
+    "Source never takes a test's helpers, which trust what they are given: a string becomes an id by `isStationIn`/`isLineIn`/`isPlanIn` (`@raillineage/parser/ids.utils`), a city's file a city by `readCity` (`@raillineage/parser/stored.utils`).",
 };
 
 /**

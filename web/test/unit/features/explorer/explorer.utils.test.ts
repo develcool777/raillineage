@@ -1,6 +1,6 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import type { PanelView } from '~/features/explorer/explorer.types';
 import {
@@ -137,7 +137,7 @@ describe('ExplorerUtils', () => {
   describe('mapPropsOf', () => {
     test("names each station on the map by its English name first, the city's own after it, as the site's pages do", () => {
       const props = mapPropsOf({
-        facts: NetworkFacts.create(tinyNetwork()),
+        facts: NetworkFacts.create(asCity(tinyNetwork())),
         theme: 'dark',
         viewMode: '2d',
         stationNames: true,

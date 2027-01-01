@@ -48,6 +48,7 @@ const withBrands = (code: string): string => `${BRANDS}\n${code}`;
 /** A city's files' types, and things to try them on. */
 const FILES = `
 type Network = { stations: Record<string, number> };
+type City = { stations: Record<string, number> };
 type CityBoundary = { name: string };
 type CityStory = { title: string };
 type Summary = { name: string };
@@ -116,6 +117,8 @@ describe('IdRules', () => {
       ],
       invalid: [
         { name: 'a network asserted', code: `${FILES}\nconst network = json as Network;`, errors: [{ messageId: 'asserted' }] },
+        { name: 'a city asserted, as the parser reads it', code: `${FILES}\nconst city = json as City;`, errors: [{ messageId: 'asserted' }] },
+        { name: 'a fetch told a city', code: `${FILES}\nconst city = useFetch<City>('/city');`, errors: [{ messageId: 'asserted' }] },
         { name: 'an outline asserted', code: `${FILES}\nconst outline = <CityBoundary>json;`, errors: [{ messageId: 'asserted' }] },
         { name: 'a story asserted', code: `${FILES}\nconst story = json as CityStory;`, errors: [{ messageId: 'asserted' }] },
         { name: 'one or nothing, asserted', code: `${FILES}\nconst outline = json as CityBoundary | null;`, errors: [{ messageId: 'asserted' }] },

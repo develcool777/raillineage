@@ -29,8 +29,10 @@ moves what it settles into this file; until a step lands, this file describes th
   formatting, grouping a list A to Z, the search.
 - **`parser` holds the format and the door to the files, and nothing else.** It alone knows where each of a
   city's files is kept (`files/`), and it is the only code that reads or writes one: the commands, every
-  test, the video's thumbnail and the site's build ask it. Building a plan stays in it: its validation
-  builds every plan to check it fits, so `engine` cannot hold it without a cycle.
+  test, the video's thumbnail and the site's build ask it. A network is read as a `City`, normalised once
+  as it comes in, the same whoever reads it (`normalise/`, below): nothing past the parser reads the file's
+  own form. Building a plan stays in it: its validation builds every plan to check it fits, so `engine`
+  cannot hold it without a cycle.
 - **`renderer` draws and plays, and knows nothing it can ask `engine`.** The words it draws are the app's
   (`MapProps.text`): it names a station by its names as the facts answer them, and says what a station is, a
   closed stretch's pill, a station's card and a reach's times in the text's sentences, of the facts it has.
@@ -120,16 +122,27 @@ and `planToOpen` taking an address's (`isStationIn`, `isLineIn`, `isPlanIn` bene
 gives ids already typed, and every question takes them; a test names its own (`stationId('a')`,
 `@raillineage/parser/testing/ids`). A city's files have one door, the parser, which alone knows where
 each is kept. In Node it reads each checked whole, a key its shape does not know refused (each shape strict, and
-tied to its type by a type test), `readNetwork`, `readBoundary` and `readStory` (`@raillineage/parser/stored.utils`,
+tied to its type by a type test), `readCity`, `readBoundary` and `readStory` (`@raillineage/parser/stored.utils`,
 a city found by `storedCity`, the cities the site lists by `listedCities`), and writes each checked, `writeBoundary`
 and `writePicture`, so CI refuses what the parser does and a command never writes what it would refuse: the
 commands, every test (the city tests too), the video's thumbnail and the site's build read through it. The list of
 cities is written by hand alone. The browser takes what we serve at the door's other side, `servedAddressOf`
-(each city's folder from the list it is built with), `fetchNetwork` and `fetchBoundary`
+(each city's folder from the list it is built with), `fetchCity` and `fetchBoundary`
 (`@raillineage/parser/served.utils`): checked in CI, trusted there, as
 parsing the largest city again would take a visitor 110 to 160 ms and Zod's 97 KB (gzipped). No other code
 names a city's file or the folder they are kept in (`house/data-files`), and a page takes no Node reader
 (`house/browser-imports`).
+
+A city's network comes through either door as a `City` (`@raillineage/parser/city.types`), its file
+(`Network`) normalised once, by one function, `cityOf`, in Node after its check and in the browser as it is
+served, so the site, the build and the commands read the same city. Its parts are the file's, under the file's
+names, with three differences: a date is a timestamp, the day's UTC midnight; a part the file may leave out is
+there, with its default (none of a list, a line's `darkColor` its `color`), or `null` where it has none (a line's
+`fullName` and `way`, a plan's `description`, a spell's return, a run's close); and hiding is resolved: each
+network lists the lines a person may show or hide, and `hiddenAtFirst` the lines hidden when the city opens. The
+parser's checks between parts run on it too, each rule written once, on the form everything reads. Past the
+parser no source takes the file's form (`Network` and its parts: `no-restricted-imports`), nor asserts a
+`City` (`house/served-files`); a test writes a network as its file is and makes it a city by `asCity`.
 
 Every answer at a moment says what the map draws then: a line drawn as another (`LineAlias`) is that
 line, in a station's lines, a route's legs (riding from one to the other is no change), a line's stops

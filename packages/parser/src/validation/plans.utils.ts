@@ -1,31 +1,30 @@
 import { pairsOf, entriesOf, keysOf } from '@raillineage/utils/collection.utils';
 import { byCodeUnits } from '@raillineage/utils/text.utils';
-import type { Network, Plan, PlanTrack } from '../format/network.types';
+import type { City, CityPlan } from '../format/city.types';
+import type { PlanTrack } from '../format/network.types';
 import type { BuiltPlan } from '../plan/build.types';
 import { buildPlan } from '../plan/build.utils.ts';
 import { samePair } from '../plan/track.utils.ts';
 import type { TrackOut } from './checks.types';
-import { checkNetwork, datedTracksOut, pushTrack, segmentTurnProblem, throughStationProblems, tracksOut } from './checks.utils.ts';
+import { checkCity, datedTracksOut, pushTrack, segmentTurnProblem, throughStationProblems, tracksOut } from './checks.utils.ts';
 
 /**
  * A plan's ids that are already the network's, and its sections' lines and stations that are no one's.
  *
- * @param network - The network.
+ * @param city - The city.
  * @param plan - One of its plans.
  * @returns A problem for each.
  */
-const planReferenceProblems = (network: Network, plan: Plan): string[] => [
-  ...keysOf(plan.lines ?? {})
-    .filter(line => network.lines[line])
+const planReferenceProblems = (city: City, plan: CityPlan): string[] => [
+  ...keysOf(plan.lines)
+    .filter(line => city.lines[line])
     .map(line => `line ${line} is already in the network`),
-  ...keysOf(plan.stations ?? {})
-    .filter(station => network.stations[station])
+  ...keysOf(plan.stations)
+    .filter(station => city.stations[station])
     .map(station => `station ${station} is already in the network`),
   ...plan.sections.flatMap((section, position) => [
-    ...(network.lines[section.line] || plan.lines?.[section.line] ? [] : [`section ${position}: unknown line ${section.line}`]),
-    ...section.stations
-      .filter(station => !network.stations[station] && !plan.stations?.[station])
-      .map(station => `section ${position}: unknown station ${station}`),
+    ...(city.lines[section.line] || plan.lines[section.line] ? [] : [`section ${position}: unknown line ${section.line}`]),
+    ...section.stations.filter(station => !city.stations[station] && !plan.stations[station]).map(station => `section ${position}: unknown station ${station}`),
   ]),
 ];
 
@@ -34,20 +33,20 @@ const planReferenceProblems = (network: Network, plan: Plan): string[] => [
  * links, or two the network links already; or given twice. Where it is laid, the network built is
  * checked as any other: its ends on its stations, no turn sharper than its trains can.
  *
- * @param network - The network.
+ * @param city - The city.
  * @param plan - One of its plans.
  * @returns A problem for each.
  */
-const planTrackProblems = (network: Network, plan: Plan): string[] => {
+const planTrackProblems = (city: City, plan: CityPlan): string[] => {
   const links = plan.sections.flatMap(section => pairsOf(section.stations).map(([stationA, stationB]) => ({ stationA, stationB })));
   const seen: PlanTrack[] = [];
-  return (plan.track ?? []).flatMap(track => {
+  return plan.track.flatMap(track => {
     const pair = [track.stationA, track.stationB].toSorted(byCodeUnits).join(' – ');
-    const unknown = [track.stationA, track.stationB].filter(station => !network.stations[station] && !plan.stations?.[station]);
+    const unknown = [track.stationA, track.stationB].filter(station => !city.stations[station] && !plan.stations[station]);
     const problems = [
       ...unknown.map(station => `track ${pair}: unknown station ${station}`),
       ...(links.some(link => samePair(link, track)) ? [] : [`track ${pair}: between stations no section links`]),
-      ...(network.segments.some(segment => samePair(segment, track)) ? [`track ${pair}: between stations the network links already`] : []),
+      ...(city.segments.some(segment => samePair(segment, track)) ? [`track ${pair}: between stations the network links already`] : []),
       ...(seen.some(other => samePair(other, track)) ? [`track ${pair}: given twice`] : []),
     ];
     seen.push(track);
@@ -62,7 +61,7 @@ const planTrackProblems = (network: Network, plan: Plan): string[] => {
  * @param plan - One of the network's plans.
  * @returns A problem for each.
  */
-const planOrderProblems = (plan: Plan): string[] =>
+const planOrderProblems = (plan: CityPlan): string[] =>
   plan.sections.flatMap((section, position) => {
     const before = plan.sections[position - 1];
     const earlier = plan.sections.slice(0, position - 1).some(other => other.line === section.line);
@@ -97,16 +96,16 @@ const planStationOrderProblems = (built: BuiltPlan): string[] =>
  * @returns A problem for each.
  */
 const planCurveProblems = (built: BuiltPlan): string[] => {
-  const { network } = built;
+  const { city } = built;
   const problems = new Set<string>();
-  const leaving = datedTracksOut(network);
+  const leaving = datedTracksOut(city);
   const planned = new Set<TrackOut>();
   for (const section of built.sections) {
-    const mode = network.lines[section.line]?.mode;
+    const mode = city.lines[section.line]?.mode;
     if (!mode) continue;
     for (const position of section.segments) {
       // Within bounds: a built section's segments are the network's.
-      const segment = network.segments[position]!;
+      const segment = city.segments[position]!;
       const turn = segmentTurnProblem(segment, [mode]);
       if (turn) problems.add(turn);
       for (const { station, ...out } of tracksOut(segment, null)) {
@@ -116,7 +115,7 @@ const planCurveProblems = (built: BuiltPlan): string[] => {
     }
   }
   // Only where a plan's track leaves: the network's own turns are its own problems.
-  for (const message of throughStationProblems(network, leaving, out => planned.has(out))) problems.add(message);
+  for (const message of throughStationProblems(city, leaving, out => planned.has(out))) problems.add(message);
   return [...problems];
 };
 
@@ -124,20 +123,20 @@ const planCurveProblems = (built: BuiltPlan): string[] => {
  * Checks each plan as the network it would build: its own ids new, its references and dates sound.
  * A problem the network already has is reported once, not again for every plan.
  *
- * @param network - The network, its shape already valid.
+ * @param city - The city, its shape already valid.
  * @param problem - Reports one problem.
  */
-export const checkPlans = (network: Network, problem: (message: string) => void): void => {
+export const checkPlans = (city: City, problem: (message: string) => void): void => {
   const known = new Set<string>();
-  checkNetwork(network, message => known.add(message));
-  for (const [planId, plan] of entriesOf(network.plans ?? {})) {
-    const references = [...planReferenceProblems(network, plan), ...planTrackProblems(network, plan)];
+  checkCity(city, message => known.add(message));
+  for (const [planId, plan] of entriesOf(city.plans)) {
+    const references = [...planReferenceProblems(city, plan), ...planTrackProblems(city, plan)];
     for (const message of [...references, ...planOrderProblems(plan)]) problem(`plan ${planId}: ${message}`);
     // Built only once its ids are sound: building needs every station's place.
     if (references.length > 0) continue;
-    const built = buildPlan(network, planId);
+    const built = buildPlan(city, planId);
     for (const message of [...planStationOrderProblems(built), ...planCurveProblems(built)]) problem(`plan ${planId}: ${message}`);
-    checkNetwork(built.network, message => {
+    checkCity(built.city, message => {
       if (!known.has(message)) problem(`plan ${planId}: ${message}`);
     });
   }

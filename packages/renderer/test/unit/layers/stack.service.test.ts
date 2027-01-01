@@ -1,5 +1,5 @@
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { lineId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId } from '@raillineage/parser/testing/ids';
 import type { LayerSpecification } from 'maplibre-gl';
 import { describe, expect, test } from 'vitest';
 import { BASEMAP_BUILDINGS, BUILDINGS_OPACITY } from '../../../src/layers/buildings.constants';
@@ -40,7 +40,7 @@ const TRAIN: Mover = {
  */
 const installed = () => {
   const fake = fakeMap(BASEMAP);
-  const { facts, player } = playbackOf(tinyNetwork());
+  const { facts, player } = playbackOf(asCity(tinyNetwork()));
   const layers = new MapLayers(
     fake.map,
     () => facts,

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { checkNetwork } from '../../../src/validation/checks.utils';
+import { checkCity } from '../../../src/validation/checks.utils';
 import { plannedNetwork } from '../../support/factories/plannedNetwork.utils';
-import { asNetwork } from '../../support/ids.utils';
+import { asCity } from '../../support/ids.utils';
 import type { WrittenNetwork } from '../../support/ids.utils';
 
 /**
@@ -12,7 +12,7 @@ import type { WrittenNetwork } from '../../support/ids.utils';
  */
 const problemsOf = (network: WrittenNetwork): string[] => {
   const problems: string[] = [];
-  checkNetwork(asNetwork(network), message => {
+  checkCity(asCity(network), message => {
     problems.push(message);
   });
   return problems;

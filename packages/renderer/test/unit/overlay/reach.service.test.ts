@@ -1,6 +1,6 @@
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { StationId } from '@raillineage/parser/network.types';
-import { stationId } from '@raillineage/parser/testing/ids';
+import { asCity, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { LAYERS, NAME_SIDES, SOURCES } from '../../../src/layers/ids.constants';
@@ -16,7 +16,7 @@ import { PLAIN_TEXT } from '../../support/text.constants';
 
 /** How far one gets from A in 1955, when red runs A–B–C–D, the network it is found on, and its stations' names then. */
 const reachFromA = () => {
-  const playback = playbackOf(tinyNetwork());
+  const playback = playbackOf(asCity(tinyNetwork()));
   playback.player.seek(playback.facts.playheads.on(toTimestamp('1955-01-01')));
   const now = networkNow(playback);
   return { playback, reach: now.reach(stationId('a'))!, names: (station: StationId) => now.names(station) };

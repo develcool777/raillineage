@@ -1,6 +1,6 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { lineId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, stationId } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { PropsReconciler, stateChanges } from '../../../src/support/reconciler.service';
 import { DEFAULT_MAP_PROPS } from '../../../src/transitMap.constants';
@@ -8,7 +8,7 @@ import type { MapProps } from '../../../src/transitMap.types';
 import { PLAIN_TEXT } from '../../support/text.constants';
 
 /** The defaults, on the tiny network: the network first and its words last, as the map orders them. */
-const PROPS: MapProps = { facts: NetworkFacts.create(tinyNetwork()), ...DEFAULT_MAP_PROPS, text: PLAIN_TEXT };
+const PROPS: MapProps = { facts: NetworkFacts.create(asCity(tinyNetwork())), ...DEFAULT_MAP_PROPS, text: PLAIN_TEXT };
 
 /**
  * A reconciler whose effects say which props they ran for.
@@ -86,7 +86,7 @@ describe('ReconcilerUtils', () => {
 
     test('tells a network by its instance, never taken apart: the same network is no change, another one is', () => {
       expect(stateChanges(PROPS, { facts: PROPS.facts })).toEqual({});
-      const another = NetworkFacts.create(tinyNetwork());
+      const another = NetworkFacts.create(asCity(tinyNetwork()));
       expect(stateChanges(PROPS, { facts: another })).toEqual({ facts: another });
     });
   });

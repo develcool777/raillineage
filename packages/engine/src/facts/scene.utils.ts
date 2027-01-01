@@ -313,7 +313,7 @@ const stationsOf = (index: NetworkIndex, found: StationsFound): Map<StationId, S
  * @returns Each pair once, as the network has it.
  */
 const transfersOf = (index: NetworkIndex, stations: ReadonlyMap<StationId, SceneStation>): [StationId, StationId][] =>
-  (index.network.transfers ?? [])
+  index.city.transfers
     .filter(({ stationA, stationB }) => servedIn(stations, stationA) && servedIn(stations, stationB))
     .map(({ stationA, stationB }) => [stationA, stationB]);
 

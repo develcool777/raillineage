@@ -1,5 +1,6 @@
 import { planOnlyNetwork } from '@raillineage/engine/testing/planOnlyNetwork';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
+import { asCity } from '@raillineage/parser/testing/ids';
 import { entriesOf, fromEntriesOf } from '@raillineage/utils/collection.utils';
 import { describe, expect, test } from 'vitest';
 import { cityOverviewOf } from '~/features/overview/cityOverview.utils';
@@ -7,7 +8,7 @@ import { cityOverviewOf } from '~/features/overview/cityOverview.utils';
 describe('CityOverviewUtils', () => {
   describe('cityOverviewOf', () => {
     test('describes a network as built today: its first opening, its lines running, how it grew, every dated change and its plans', () => {
-      const overview = cityOverviewOf('test', tinyNetwork(), null);
+      const overview = cityOverviewOf('test', asCity(tinyNetwork()), null);
       expect(overview.city).toBe('test');
       expect(overview.opening).toMatchObject({ kind: 'open', time: Date.UTC(1900, 0, 1) });
       // Blue closed in 1950: only the lines that run today.
@@ -28,7 +29,7 @@ describe('CityOverviewUtils', () => {
     });
 
     test('describes a network never built by its first plan whole, with no history', () => {
-      const overview = cityOverviewOf('test', planOnlyNetwork(), null);
+      const overview = cityOverviewOf('test', asCity(planOnlyNetwork()), null);
       expect(overview.opening).toBeNull();
       expect(overview.growth).toBeNull();
       expect(overview.history).toEqual([]);

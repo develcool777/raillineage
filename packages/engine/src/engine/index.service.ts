@@ -1,7 +1,7 @@
-import type { Line, LineId, Network, Segment, SegmentLine, Station, StationId } from '@raillineage/parser/network.types';
+import type { City, CityLine, CitySegment, CitySegmentLine, CityStation } from '@raillineage/parser/city.types';
+import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { BuiltSection } from '@raillineage/parser/plan.types';
 import { entriesOf, keysOf, pushTo } from '@raillineage/utils/collection.utils';
-import { toTimestamp } from '@raillineage/utils/date.utils';
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import { boundsOf, cumulativeDistances } from '@raillineage/utils/geometry.utils';
 import { required } from '@raillineage/utils/required.utils';
@@ -21,8 +21,8 @@ import { returnDated } from './spells.utils.ts';
  * undated `LineSegment` per line its sections put on a segment.
  */
 export class NetworkIndex {
-  /** The normalized network this index was built from. */
-  public readonly network: Network;
+  /** The city this index was built from: as shown, its plan built on it, if one was asked for. */
+  public readonly city: City;
   /** Every track segment, in the network's order. */
   public readonly segments: TrackSegment[];
   /** Every line on every segment, one entry per period. */
@@ -50,23 +50,23 @@ export class NetworkIndex {
   public readonly gaps: ReadonlyMap<LineId, readonly LineGap[]>;
 
   /**
-   * @param network - The network: with a plan's track, if one is built on it (`buildPlan`).
+   * @param city - The city: with a plan's track, if one is built on it (`buildPlan`).
    * @param drawn - What else is drawn on it: none of either without.
    * @param drawn.sections - That plan's sections, in order.
    * @param drawn.gaps - The stretches of time each line is left out: the years it was drawn as a line hidden.
    */
   public constructor(
-    network: Network,
+    city: City,
     { sections = [], gaps = new Map() }: { sections?: BuiltSection[] | undefined; gaps?: ReadonlyMap<LineId, readonly LineGap[]> } = {},
   ) {
-    this.network = network;
+    this.city = city;
     this.sections = sections;
     this.gaps = gaps;
-    this.lineOrder = new Map(keysOf(network.lines).map((line, position) => [line, position]));
-    this.lineIds = entriesOf(network.lines)
+    this.lineOrder = new Map(keysOf(city.lines).map((line, position) => [line, position]));
+    this.lineIds = entriesOf(city.lines)
       .filter(([, line]) => !line.pseudo)
       .map(([id]) => id);
-    this.segments = network.segments.map((segment, index) => this.indexSegment(segment, index));
+    this.segments = city.segments.map((segment, index) => this.indexSegment(segment, index));
     for (const [position, section] of sections.entries()) {
       for (const segmentIndex of section.segments) {
         const segment = required(this.segments[segmentIndex], `segment ${segmentIndex}`);
@@ -80,7 +80,7 @@ export class NetworkIndex {
       [0, 0],
     ];
     this.centre = [(west + east) / 2, (south + north) / 2];
-    for (const { stationA, stationB } of network.transfers ?? []) {
+    for (const { stationA, stationB } of city.transfers) {
       pushTo(this.transfersByStation, stationA, stationB);
       pushTo(this.transfersByStation, stationB, stationA);
     }
@@ -122,8 +122,8 @@ export class NetworkIndex {
    * @param station - A station id.
    * @returns The station.
    */
-  public stationOf(station: StationId): Station {
-    return required(this.network.stations[station], `station ${station}`);
+  public stationOf(station: StationId): CityStation {
+    return required(this.city.stations[station], `station ${station}`);
   }
 
   /**
@@ -132,8 +132,8 @@ export class NetworkIndex {
    * @param line - A line id.
    * @returns The line.
    */
-  public lineOf(line: LineId): Line {
-    return required(this.network.lines[line], `line ${line}`);
+  public lineOf(line: LineId): CityLine {
+    return required(this.city.lines[line], `line ${line}`);
   }
 
   /**
@@ -199,10 +199,10 @@ export class NetworkIndex {
    */
   public lineOpens(line: LineId): number {
     if (this.lineOf(line).pseudo) {
-      const drawnAsIt = entriesOf(this.network.lines).filter(([, other]) => other.aliases?.some(alias => alias.as === line));
+      const drawnAsIt = entriesOf(this.city.lines).filter(([, other]) => other.aliases.some(alias => alias.as === line));
       return Math.min(...drawnAsIt.flatMap(([id]) => this.lineSegmentsOf(id).map(lineSegment => lineSegment.opens)));
     }
-    const ownFrom = Math.max(...(this.lineOf(line).aliases ?? []).map(alias => toTimestamp(alias.until)));
+    const ownFrom = Math.max(...this.lineOf(line).aliases.map(alias => alias.until));
     const runsAsItself = this.lineSegmentsOf(line).filter(lineSegment => lineSegment.closes === null || lineSegment.closes > ownFrom);
     return Math.min(...runsAsItself.map(lineSegment => Math.max(lineSegment.opens, ownFrom)));
   }
@@ -251,11 +251,11 @@ export class NetworkIndex {
   /**
    * Prepares one segment for drawing and indexes the lines running over it.
    *
-   * @param segment - The segment as the network has it.
-   * @param index - Its position in the network.
+   * @param segment - The segment as the city has it.
+   * @param index - Its position in the city's.
    * @returns The prepared segment; its `travel` is set afterwards, once all segments exist.
    */
-  private indexSegment(segment: Segment, index: number): TrackSegment {
+  private indexSegment(segment: CitySegment, index: number): TrackSegment {
     const reversedCoordinates = segment.coordinates.toReversed();
     const distances = cumulativeDistances(segment.coordinates);
     const trackSegment: TrackSegment = {
@@ -267,7 +267,7 @@ export class NetworkIndex {
       distances,
       reversedDistances: cumulativeDistances(reversedCoordinates),
       lengthKm: distances.at(-1) ?? 0,
-      tracks: segment.tracks ?? [],
+      tracks: segment.tracks,
       travel: 1,
     };
     for (const [line, dates] of entriesOf(segment.lines)) this.indexLineOnSegment(trackSegment, line, dates);
@@ -279,17 +279,16 @@ export class NetworkIndex {
    *
    * @param trackSegment - The prepared segment.
    * @param line - The line's id.
-   * @param dates - Its dates on the segment, as the network has them.
+   * @param dates - Its dates on the segment, as the city has them.
    */
-  private indexLineOnSegment(trackSegment: TrackSegment, line: LineId, dates: SegmentLine): void {
+  private indexLineOnSegment(trackSegment: TrackSegment, line: LineId, dates: CitySegmentLine): void {
     // Each spell without trains ends one period and starts the next: on no day, while nobody has said when they are back.
-    const starts = [toTimestamp(dates.open), ...(dates.suspended ?? []).map(returnDated)];
-    const ends = [...(dates.suspended ?? []).map(spell => spell.from), dates.close];
+    const starts = [dates.open, ...dates.suspended.map(returnDated)];
+    const ends = [...dates.suspended.map(spell => spell.from), dates.close];
     // The period before, while it ran up to the spell: one a gap cut short leaves the next apart.
     let previous: LineSegment | null = null;
     for (const [period, opens] of starts.entries()) {
-      const end = ends[period];
-      const closes = end ? toTimestamp(end) : null;
+      const closes = ends[period] ?? null;
       const pieces = outsideGaps(opens, closes, this.gaps.get(line) ?? []).map((piece): LineSegment => ({
         segment: trackSegment,
         line,
@@ -327,8 +326,8 @@ export class NetworkIndex {
    * @param time - The date's timestamp.
    * @returns What it was called then, with that name's other languages.
    */
-  public namedAt(station: StationId, time: number): Pick<Station, 'name' | 'names'> {
+  public namedAt(station: StationId, time: number): Pick<CityStation, 'name' | 'names'> {
     const info = this.stationOf(station);
-    return info.formerNames?.find(former => time < toTimestamp(former.until)) ?? info;
+    return info.formerNames.find(former => time < former.until) ?? info;
   }
 }

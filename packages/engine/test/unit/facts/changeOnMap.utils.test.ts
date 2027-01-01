@@ -1,5 +1,5 @@
 import type { Network } from '@raillineage/parser/network.types';
-import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
@@ -51,7 +51,7 @@ const withBlueToE = (): Network => {
 
 describe('changeOnMap.utils', () => {
   test("gives an opening's stretch as its front runs: from the network, segment by segment, stopping at each station it opens", () => {
-    expect(changeOn(factsOf(tinyNetwork()), '1910-01-01', 'open')).toMatchObject({
+    expect(changeOn(factsOf(asCity(tinyNetwork())), '1910-01-01', 'open')).toMatchObject({
       kind: 'open',
       brief: false,
       stationChanges: [],
@@ -77,7 +77,7 @@ describe('changeOnMap.utils', () => {
 
   test('names the lines as drawn, each once: a line drawn as another adds none of its own', () => {
     // Pink opens A – B with red, drawn as red until 1990.
-    expect(changeOn(factsOf(tinyNetwork()), '1900-01-01', 'open')).toMatchObject({
+    expect(changeOn(factsOf(asCity(tinyNetwork())), '1900-01-01', 'open')).toMatchObject({
       stretch: { segments: [{ segment: 0, lines: ['red'] }], stations: [{ lines: ['red'] }, { lines: ['red'] }] },
     });
   });
@@ -95,7 +95,7 @@ describe('changeOnMap.utils', () => {
         [3 * ONE_KM, 51.5],
       ],
     });
-    expect(changeOn(factsOf(network), '1910-01-01', 'open')).toMatchObject({
+    expect(changeOn(factsOf(asCity(network)), '1910-01-01', 'open')).toMatchObject({
       stretch: { segments: [{ segment: 1 }, { segment: 2 }, { segment: 3 }], path: [{ segment: 1 }, { segment: 2 }] },
     });
   });
@@ -103,14 +103,14 @@ describe('changeOnMap.utils', () => {
   test('links no transfer the map had linked already, nor one to a station off the map', () => {
     const network = tinyNetwork();
     network.transfers = [...(network.transfers ?? []), { stationA: stationId('b'), stationB: stationId('c') }];
-    const facts = factsOf(network);
+    const facts = factsOf(asCity(network));
     // In 1910 C is off the map, red running through it; by 1930 both are on red, linked.
     expect(changeOn(facts, '1910-01-01', 'open')).toMatchObject({ stretch: { transfers: [['d', 'a']] } });
     expect(changeOn(facts, '1930-01-01', 'open')).toMatchObject({ kind: 'open', stretch: { transfers: [] } });
   });
 
   test("gives a closure's stretch as it would grow from the network that stays, stopping where it takes a station off the map", () => {
-    expect(changeOn(factsOf(withBlueToE()), '1951-01-01', 'close')).toMatchObject({
+    expect(changeOn(factsOf(asCity(withBlueToE())), '1951-01-01', 'close')).toMatchObject({
       kind: 'close',
       stretch: {
         segments: [{ segment: 3, fromStationA: true, startKm: 0, lines: ['blue'] }],
@@ -125,7 +125,7 @@ describe('changeOnMap.utils', () => {
   });
 
   test("says a spell's suspension and its return play as one moment when nothing comes between them", () => {
-    const facts = factsOf(tinyNetwork());
+    const facts = factsOf(asCity(tinyNetwork()));
     expect([changeOn(facts, '1940-01-01', 'suspend'), changeOn(facts, '1945-01-01', 'resume')]).toMatchObject([
       { kind: 'suspend', brief: true, stationChanges: [] },
       { kind: 'resume', brief: true, stationChanges: [] },
@@ -133,7 +133,7 @@ describe('changeOnMap.utils', () => {
   });
 
   test("says a plan's track is a plan's, not the built track a plan brings back", () => {
-    const facts = factsOf(awayWithNoReturn(), planId('extension'));
+    const facts = factsOf(asCity(awayWithNoReturn()), planId('extension'));
     const planned = facts
       .changes()
       .filter(change => change.time === null)
@@ -144,12 +144,12 @@ describe('changeOnMap.utils', () => {
   });
 
   test('gives a station opening on lines running through it the lines that call there once it has', () => {
-    const change = changeOn(factsOf(tinyNetwork()), '1920-06-01', 'infill');
+    const change = changeOn(factsOf(asCity(tinyNetwork())), '1920-06-01', 'infill');
     expect(change).toEqual({ kind: 'infill', index: change.index, brief: false, stationChanges: [], station: 'c', lines: ['red'] });
   });
 
   test('says whether a station its lines stop calling at stays served by another', () => {
-    expect(changeOn(factsOf(tinyNetwork()), '1960-01-01', 'stationClose')).toMatchObject({
+    expect(changeOn(factsOf(asCity(tinyNetwork())), '1960-01-01', 'stationClose')).toMatchObject({
       station: 'd',
       staysServed: false,
       stationChanges: [{ kind: 'stationClose', station: 'd' }],
@@ -157,11 +157,11 @@ describe('changeOnMap.utils', () => {
     // Green on C – D from 1955, before red stops calling at D.
     const network = tinyNetwork();
     network.segments[2]!.lines[lineId('green')]!.open = '1955-01-01';
-    expect(changeOn(factsOf(network), '1960-01-01', 'stationClose')).toMatchObject({ station: 'd', staysServed: true });
+    expect(changeOn(factsOf(asCity(network)), '1960-01-01', 'stationClose')).toMatchObject({ station: 'd', staysServed: true });
   });
 
   test('gives a rename its station, and the card at it', () => {
-    const change = changeOn(factsOf(tinyNetwork()), '1925-01-01', 'rename');
+    const change = changeOn(factsOf(asCity(tinyNetwork())), '1925-01-01', 'rename');
     expect(change).toEqual({
       kind: 'rename',
       index: change.index,
@@ -175,6 +175,6 @@ describe('changeOnMap.utils', () => {
     // Pink reaches C – D only in 2000, after it took its own colour.
     const network = tinyNetwork();
     network.segments[2]!.lines[lineId('pink')] = { open: '2000-01-01' };
-    expect(changeOn(factsOf(network), '1990-01-01', 'identity')).toMatchObject({ kind: 'identity', track: [0] });
+    expect(changeOn(factsOf(asCity(network)), '1990-01-01', 'identity')).toMatchObject({ kind: 'identity', track: [0] });
   });
 });

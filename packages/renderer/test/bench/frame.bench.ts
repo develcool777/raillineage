@@ -1,4 +1,4 @@
-import { readNetwork, storedCities } from '@raillineage/parser/stored.utils';
+import { readCity, storedCities } from '@raillineage/parser/stored.utils';
 import { keysOf } from '@raillineage/utils/collection.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { benchAgainstLastRun } from '@raillineage/utils/testing/bench';
@@ -8,7 +8,7 @@ import { networkNow, playbackOf, snapshotOf, trainsOf } from '../support/playbac
 /** The largest network kept, by its stations: where a slow way of drawing a frame shows first. */
 const LARGEST = required(
   storedCities()
-    .map(readNetwork)
+    .map(readCity)
     .toSorted((first, second) => keysOf(second.stations).length - keysOf(first.stations).length)[0],
   'a city kept',
 );

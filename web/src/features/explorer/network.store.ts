@@ -1,6 +1,7 @@
 import { namedChangeOf } from '@raillineage/core/changes.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
-import type { LineId, Network, PlanId } from '@raillineage/parser/network.types';
+import type { City } from '@raillineage/parser/city.types';
+import type { LineId, PlanId } from '@raillineage/parser/network.types';
 import { defineStore } from 'pinia';
 import { computed, markRaw, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';
@@ -14,7 +15,7 @@ import { PAGE_NAME_LEAD } from '~/utils/stationNames.constants';
 export const useNetworkStore = defineStore(STORE_IDS.EXPLORER_NETWORK, () => {
   // ---- State
   /** The city's network as stored, every plan and line in it. */
-  const stored = shallowRef<Network | null>(null);
+  const stored = shallowRef<City | null>(null);
   /** The plan picked, if any: shown while every line it builds on is, and kept in the address either way. */
   const pickedPlan = shallowRef<PlanId | undefined>(undefined);
   /** The network shown, its facts: the plan picked built on it, the lines hidden left out. */
@@ -64,7 +65,7 @@ export const useNetworkStore = defineStore(STORE_IDS.EXPLORER_NETWORK, () => {
    * @param network - The network, as stored.
    * @param asked - The plan the address asks for, if any.
    */
-  const OPEN = (network: Network, asked: string | undefined) => {
+  const OPEN = (network: City, asked: string | undefined) => {
     stored.value = markRaw(network);
     pickedPlan.value = NetworkFacts.planToOpen(network, asked);
     MAKE(pickedPlan.value);

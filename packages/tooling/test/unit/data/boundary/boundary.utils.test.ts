@@ -1,6 +1,6 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
-import { readBoundary, readNetwork, storedCities, storedCity, writeBoundary } from '@raillineage/parser/stored.utils';
+import { readBoundary, readCity, storedCities, storedCity, writeBoundary } from '@raillineage/parser/stored.utils';
 import { cityApart } from '@raillineage/parser/testing/folders';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { required } from '@raillineage/utils/required.utils';
@@ -229,7 +229,7 @@ describe('BoundaryUtils', () => {
 
     test.each(storedCities().map(city => ({ name: `${city.country}/${city.id}`, city })))("$name: holds most of its stations, its own city's", ({ city }) => {
       const boundary = required(readBoundary(city) ?? undefined, `${city.id}'s outline`);
-      expect(NetworkFacts.create(readNetwork(city)).coverage(boundary).stationsHeld()).toBeGreaterThan(MIN_STATIONS_HELD);
+      expect(NetworkFacts.create(readCity(city)).coverage(boundary).stationsHeld()).toBeGreaterThan(MIN_STATIONS_HELD);
     });
   });
 });

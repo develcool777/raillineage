@@ -1,7 +1,7 @@
 import { counted } from '@raillineage/core/counts.utils';
 import { formatDay } from '@raillineage/core/dates.utils';
 import type { LineDetails, Names, PlanInfo, StationInfo } from '@raillineage/engine/facts.types';
-import { toTimestamp, yearOf } from '@raillineage/utils/date.utils';
+import { yearOf } from '@raillineage/utils/date.utils';
 import { PLAN_STATUSES } from '~/constants/plan.constants';
 import { SECTIONS } from '~/features/explorer/explorer.constants';
 import type { Section, SectionEntry } from '~/features/explorer/explorer.types';
@@ -19,7 +19,7 @@ import { formatPlanFacts, lineColor } from '~/utils/format.utils';
  */
 export const stationTop = (station: StationInfo, names: Names, backLabel: string): PanelTopContent => ({
   title: names,
-  context: station.opened ? `opened ${yearOf(toTimestamp(station.opened))}` : 'planned',
+  context: station.opened === null ? 'planned' : `opened ${yearOf(station.opened)}`,
   dots: station.lines.map(line => lineColor(line.color)),
   backLabel,
 });
