@@ -5,9 +5,9 @@ import { cityApart } from '@raillineage/parser/testing/folders';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test, vi } from 'vitest';
-import { MIN_STATIONS_HELD, USER_AGENT } from '../../../src/boundary/boundary.constants.ts';
-import type { NominatimPlace } from '../../../src/boundary/boundary.types.ts';
-import { boundaryArgsOf, boundaryOf, fetchBoundary, fetchBoundaries, lookupUrlOf, relationOf } from '../../../src/boundary/boundary.utils.ts';
+import { MIN_STATIONS_HELD, USER_AGENT } from '../../../../src/data/boundary/boundary.constants.ts';
+import type { NominatimPlace } from '../../../../src/data/boundary/boundary.types.ts';
+import { boundaryArgsOf, boundaryOf, fetchBoundary, fetchBoundaries, lookupUrlOf, relationOf } from '../../../../src/data/boundary/boundary.utils.ts';
 
 /**
  * A closed square ring.

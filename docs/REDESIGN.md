@@ -198,7 +198,8 @@ reads and saves them through the parser, so every change to a video is a reviewe
   Nothing refers to anything here by its name.
 - Prettier keeps a line a station and a stretch, as now.
 - The licence names each kind: the networks and the outlines hold OpenStreetMap's data (ODbL), and the pictures draw
-  it; the stories and the videos' projects are our own writing, under a licence to choose.
+  it; the stories and the videos' projects are our own writing, all rights reserved, as our part of the pictures is
+  (chosen in step 6: one licence for all our own work in `data/`).
 - A backend later: the files become its database and its file store, the parser's readers and writers call it, and
   nothing above the parser changes. What would change is how an edit is reviewed: today each is a diff in a pull
   request, and a backend would need a history and a review of its own.
@@ -365,7 +366,7 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
    come apart, its closures, its trains), read from inside it, so `testing/playback`'s hole closes; the renderer's,
    that every history and plan plays and draws. **Done.**
 6. The data at the root: `packages/data/cities/` to `data/cities/`, one path in the parser, the addresses unchanged;
-   the commands to `tooling`; the licence naming each kind; `packages/data` goes.
+   the commands to `tooling`; the licence naming each kind; `packages/data` goes. **Done.**
 7. The landing's counts worked out at build: `cities.json` keeps only the list; `SUMMARY_DAY` and `pnpm data:summaries`
    go.
 

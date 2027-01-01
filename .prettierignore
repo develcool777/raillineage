@@ -1,6 +1,6 @@
 pnpm-lock.yaml
 # City networks keep their own one-entry-per-line layout, as do their outlines and summaries.
-packages/data/cities/
+data/cities/
 dist/
 .nuxt/
 .output/

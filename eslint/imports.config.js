@@ -3,13 +3,14 @@ import { house } from './shared.js';
 
 /** A package is reached through its door (`exports`), never by a path into its folders. */
 const ACROSS_PACKAGES = {
-  regex: '(^|/)(utils|parser|network|renderer|data|tooling|video)/(src|test)/',
+  regex: '(^|/)(utils|parser|network|renderer|tooling|video)/(src|test)/',
   message: "Import another package by its exports (`@raillineage/<package>/…`, its tests' helpers from `@raillineage/<package>/testing/…`).",
 };
 
 /**
- * What `@raillineage/network/engine.*` is for: the renderer's, never the app's, the data commands' or the
- * video's, their tests' included, and `engineOf` is the only way to it from a network's facts. No package
+ * What `@raillineage/network/engine.*` is for: the renderer's, never the app's, the repo's tools' (the data's
+ * commands among them) or the video's, their tests' included, and `engineOf` is the only way to it from a
+ * network's facts. No package
  * hands it on: what no fact says (which stretch a step opens, a segment's direction, a line's track holding
  * together past a junction its trains pass) is checked inside the network, whose city tests read it from within.
  */
@@ -18,11 +19,11 @@ const NETWORK_ENGINE = {
   message: "Ask NetworkFacts (@raillineage/network/facts.service): NetworkEngine is the renderer's.",
 };
 
-/** The data commands run under Node's type stripping, which finds a file only by its whole name: a module's `.ts`, a JSON file's `.json`. */
+/** The commands and the repo's tools run under Node's type stripping, which finds a file only by its whole name: a module's `.ts`, a JSON file's `.json`. */
 const NAMED_FILE = {
   regex: String.raw`^\.{1,2}/.*(?<!\.ts)(?<!\.json)$`,
   allowTypeImports: true,
-  message: 'A runtime import names its file, `.ts` included: the data commands run this code under Node.',
+  message: 'A runtime import names its file, `.ts` included: Node runs this code as it is, its types stripped.',
 };
 
 /** The packages draw and answer for any page: Vue, its stores and Nuxt are the app's. */
@@ -125,7 +126,7 @@ export const importsConfig = [
   // Another package only through its exports; Vue only in the app, a map only in the renderer and the
   // commands that drive it; the network's engine only in the renderer
   // (`NetworkEngine` is the raw network it plays and draws, and every fact comes from `NetworkFacts`);
-  // and in the code the data commands run, each file by its whole name.
+  // and in the code Node runs as it is (the commands, the repo's tools), each file by its whole name.
   {
     files: ['packages/**/*.ts', 'web/**/*.{ts,vue}'],
     rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES] }] },
@@ -139,11 +140,11 @@ export const importsConfig = [
     rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NO_VUE] }] },
   },
   {
-    files: ['web/**/*.{ts,vue}', 'packages/{data,video}/test/**/*.ts'],
+    files: ['web/**/*.{ts,vue}', 'packages/{tooling,video}/test/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NETWORK_ENGINE] }] },
   },
   {
-    files: ['packages/{data,video}/src/**/*.ts'],
+    files: ['packages/{tooling,video}/src/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NETWORK_ENGINE, NAMED_FILE, NO_VUE] }] },
   },
   // Pure first: a `*.utils.ts` takes what it needs as arguments, so it runs and is tested anywhere.

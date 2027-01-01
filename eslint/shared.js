@@ -24,10 +24,11 @@ export const NO_CLASS_OUTSIDE_SERVICE = { selector: 'ClassDeclaration', message:
 export const TEST_FILES = ['packages/*/test/**/*.ts', 'web/test/**/*.ts'];
 
 /**
- * Commands run with node: `src/cli.<name>.ts`, or a feature's own, `src/<feature>/cli.ts`
- * (`pnpm data:boundary`), which only hands its arguments to the feature's service.
+ * Commands run with node: `src/cli.<name>.ts`, or a feature's own, `src/…/<feature>/cli.ts`
+ * (`pnpm data:boundary`, `packages/tooling/src/data/boundary/cli.ts`), which only hands its arguments to the
+ * feature's service.
  */
-export const CLI_FILES = ['packages/*/src/cli.*.ts', 'packages/*/src/*/cli.ts'];
+export const CLI_FILES = ['packages/*/src/cli.*.ts', 'packages/*/src/**/cli.ts'];
 
 /** Config files at a package root follow their tool's naming, not ours, and sit in no tsconfig. */
 export const TOOL_CONFIGS = ['**/*.config.{js,ts,mjs}', '**/nuxt.config.ts', '**/app.config.ts', 'vitest.*.ts'];

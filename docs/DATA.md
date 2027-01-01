@@ -3,11 +3,11 @@
 The rules a city's files keep, which the parser and the network's city tests hold them to. Read it before
 editing a city's network, plans or outline. [CONVENTIONS.md](CONVENTIONS.md) holds the code's conventions.
 
-`packages/data/cities/<country>/<city>/<city>.json` is the city's network and its source of truth: edit
+`data/cities/<country>/<city>/<city>.json` is the city's network and its source of truth: edit
 it directly (a date, a station name), keeping its layout (one station or segment per line), never
 regenerate it. The tests read every city through the parser, so one it refuses fails them, a key it
 does not know (a misspelt `formerNames`) included;
-`pnpm data:summaries` rewrites `cities/cities.json`, the site's one list of cities (the app's `CITIES`
+`pnpm data:summaries` rewrites `data/cities/cities.json`, the site's one list of cities (the app's `CITIES`
 is read from it), in its own order: a new city goes after the last of its country, and a city's
 folder is its `meta.country` as a slug. A test fails while it is out of date.
 A station's `name`, and each of its former names, is its English one, read first: the words saying what
@@ -81,9 +81,9 @@ Each city has its outline beside its network, `<city>.boundary.json` (`CityBound
 OpenStreetMap's administrative boundary, simplified): what the Coverage section measures within. It is
 the city's limits, or the county a network spans (Greater Manchester, Tyne and Wear), never a wider
 region: a plan running out to the next towns stays outside. `pnpm data:boundary <city> [relation]`
-fetches it (`src/boundary/`): again from the relation its `source` names, or from the OpenStreetMap
-relation given, for a new city; it writes nothing the parser refuses or that holds half the city's
-stations or fewer (its plans' where nothing is built). A test checks every city has one, in its
+fetches it (`packages/tooling/src/data/boundary/`): again from the relation its `source` names, or from the
+OpenStreetMap relation given, for a new city; it writes nothing the parser refuses or that holds half the
+city's stations or fewer (its plans' where nothing is built). A test checks every city has one, in its
 layout, holding more than half its stations.
 
 A city may have its story, `<city>.story.json` (`CityStory`): why its network is as it is, in chapters, then

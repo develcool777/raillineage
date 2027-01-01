@@ -1,6 +1,6 @@
 import { storedCities } from '@raillineage/parser/stored.utils';
 import { describe, expect, test } from 'vitest';
-import { citiesNamed } from '../../src/city.utils.ts';
+import { citiesNamed } from '../../../src/data/city.utils.ts';
 
 describe('CityUtils', () => {
   describe('citiesNamed', () => {

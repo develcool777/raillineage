@@ -1,5 +1,5 @@
-import { SOCIAL_SIZE } from '@raillineage/data/preview.constants';
 import type { CityIndexEntry } from '@raillineage/parser/cityIndex.types';
+import { SOCIAL_CARD_SIZE } from '@raillineage/parser/files.constants';
 import { servedAddressOf } from '@raillineage/parser/served.utils';
 import { STILL_PIXEL_RATIO } from '@raillineage/renderer/basemapStill.constants';
 import { cityNameOf } from '~/utils/city.utils';
@@ -10,7 +10,7 @@ import type { PageSeo } from './seo.types';
 const SITE_NAME = 'RailLineage';
 
 /** A social card's size in the picture's own pixels, as `pnpm data:previews` draws it. */
-const SOCIAL_CARD = { width: SOCIAL_SIZE.width * STILL_PIXEL_RATIO, height: SOCIAL_SIZE.height * STILL_PIXEL_RATIO };
+const SOCIAL_CARD = { width: SOCIAL_CARD_SIZE.width * STILL_PIXEL_RATIO, height: SOCIAL_CARD_SIZE.height * STILL_PIXEL_RATIO };
 
 /**
  * A page's absolute address, as the site serves it: a page with a slash (a static host serves its

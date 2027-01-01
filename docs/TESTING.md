@@ -26,9 +26,10 @@ packages/renderer/
                             playback/player.service.test.ts plays every city's history and plans to their end
   test/support/             fakeMap, playback.utils.ts (a player wired as the map wires it, and what the map draws)
   test/bench/               a frame of the largest city kept, timed (`pnpm test-bench`)
-packages/data/
-  test/unit/<feature>/      mirrors src/<feature>/: summary/, boundary/, preview/ (a command each)
-  test/unit/city.utils.test.ts  the cities a command is asked for
+packages/tooling/
+  test/unit/lint/           mirrors src/lint/: each house rule's own cases (RuleTester)
+  test/unit/data/<feature>/ mirrors src/data/<feature>/: summary/, boundary/, preview/ (a command each), and
+                            checks every city's files; data/city.utils.test.ts the cities a command is asked for
 web/test/unit/              mirrors web/src/ for its helpers (*.utils.ts), stores and components; they import as
                             the app does, from ~/, and test/support/ from @test/: a component's spec is named
                             for it, features/lines/components/LinesSection.spec.ts

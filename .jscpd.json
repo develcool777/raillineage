@@ -4,7 +4,6 @@
     "packages/parser/src",
     "packages/network/src",
     "packages/renderer/src",
-    "packages/data/src",
     "packages/tooling/src",
     "packages/video/src",
     "web/src"

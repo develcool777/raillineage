@@ -1,6 +1,6 @@
 ---
 name: city-research
-description: Required before adding a city, auditing one, adding or reworking a plan, or acting on a report (a video's comment, an issue) that a city's history is missing or wrong. Researches every kind of fact a city's file can hold, from the operator's and the city's own sources in their own language, into a ledger with a source for each fact and a reason for each left out, before the first edit in packages/data/cities.
+description: Required before adding a city, auditing one, adding or reworking a plan, or acting on a report (a video's comment, an issue) that a city's history is missing or wrong. Researches every kind of fact a city's file can hold, from the operator's and the city's own sources in their own language, into a ledger with a source for each fact and a reason for each left out, before the first edit in data/cities.
 ---
 
 # City research

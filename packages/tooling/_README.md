@@ -1,7 +1,8 @@
 # @raillineage/tooling
 
-The repo's own tools: the house's lint rules, which read types, and `pnpm test-mutation`. Nothing here
-ships; nothing in `src/` of another package imports it.
+The repo's own tools: the house's lint rules, which read types, `pnpm test-mutation`, and the commands
+that keep the data (`pnpm data:summaries`, `data:boundary`, `data:previews`). Nothing here ships; nothing
+in `src/` of another package imports it.
 
 ## The house's lint rules (`src/lint/`)
 
@@ -32,6 +33,23 @@ docs/CONVENTIONS.md (`rule.utils.ts`).
 folder's mirror in `test/unit/`), and adds the score to `test-reports/mutation-scores.json`, which is
 committed. With no folder, it lists those it can run with their last scores. Its options and the
 report's place are at the top of `cli.mutation.ts`.
+
+## The data's commands (`src/data/`)
+
+Each keeps some of the files in the repository's `data/` ([data/README.md](../../data/README.md) says what
+each file is): a folder, `src/data/<feature>/`, its `cli.ts` handing its arguments to the feature and
+saying what it reports, a function in its utils (or a service where it holds state: the previews'
+Chrome), and one types and one constants file. Only the parser knows where a file is kept and reads or
+writes it (`@raillineage/parser/stored.utils`): a command asks it for the cities and their files, checked,
+and writes what it makes through it, checked too, so nothing it writes is refused when it is read.
+
+```text
+src/data/city.utils.ts   the cities a command is asked for: one, or every city kept
+src/data/summary/        pnpm data:summaries                    writeSummaries     the list of cities, summed up
+src/data/boundary/       pnpm data:boundary [city [relation]]   fetchBoundaries    each outline, from OpenStreetMap
+src/data/preview/        pnpm data:previews [city]              PreviewRenderer    each city's pictures, in Chrome
+test/unit/data/          mirrors src/data/, and checks every city's files
+```
 
 ## Traps
 

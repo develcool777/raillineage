@@ -3,9 +3,6 @@ import type { StillRequest } from '@raillineage/renderer/basemapStill.types';
 import type { Browser } from 'playwright-core';
 import type { Report } from '../city.types.ts';
 
-/** A preview's size, in CSS pixels. */
-export type PreviewSize = { width: number; height: number };
-
 /** The preview page's window: what it offers the script driving it. */
 export type PreviewWindow = Window & { takePreview?: (theme: Theme, request: StillRequest) => Promise<string> };
 

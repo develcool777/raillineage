@@ -10,8 +10,8 @@ import { required } from '@raillineage/utils/required.utils';
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, expect, onTestFinished, test, vi } from 'vitest';
-import { SUMMARY_DAY } from '../../../src/summary/summary.constants.ts';
-import { inListOrder, summaryOf, writeSummaries } from '../../../src/summary/summary.utils.ts';
+import { SUMMARY_DAY } from '../../../../src/data/summary/summary.constants.ts';
+import { inListOrder, summaryOf, writeSummaries } from '../../../../src/data/summary/summary.utils.ts';
 
 /** Every city's network. */
 const CITIES = storedCities().map(city => ({ city: city.id, network: readNetwork(city) }));

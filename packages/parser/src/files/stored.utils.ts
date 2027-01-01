@@ -18,10 +18,11 @@ import { countryFolderOf, fileOf, formatBoundary, formatCityIndex } from './file
 // it is read.
 
 /**
- * The folder the data is kept in: each country's folder, each of its cities' in it, and the list of
- * cities beside them. The one path to it: whatever else needs it (the site serving it) asks here.
+ * The folder the cities are kept in, the repository's `data/cities/`: each country's folder, each of its
+ * cities' in it, and the list of cities beside them. The one path to it in Node: whatever else needs it (the
+ * site serving it) asks here; the browser's list of cities is bundled from the same folder (`served.utils`).
  */
-export const DATA_FOLDER = fileURLToPath(new URL('../../../data/cities/', import.meta.url));
+export const DATA_FOLDER = fileURLToPath(new URL('../../../../data/cities/', import.meta.url));
 
 /**
  * Every city kept, by country then city: each folder that holds a network named after it.
