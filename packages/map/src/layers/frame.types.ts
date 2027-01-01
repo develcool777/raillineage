@@ -2,18 +2,19 @@ import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { LineId } from '@raillineage/parser/network.types';
 import type { Minimap } from '../minimap/minimap.service';
 import type { MotionLayer } from '../motion/motion.service';
-import type { Player } from '../playback/player.service';
+import type { PlayPosition } from '../playback/position.service';
 import type { MapText } from '../transitMap.types';
 import type { ActiveStepLayer, NetworkLayer } from './network.service';
 import type { PillLayer } from './pills.service';
 import type { MoverKind } from './stack.types';
 import type { StationLayer } from './stations.service';
 
-/** What draws each frame: the network's facts, the player, and the layers drawn on. */
+/** What draws each frame: the network's facts, where its play stands, and the layers drawn on. */
 export type FrameParts = {
-  /** The network's facts: what the map draws at the player's moment, its trains, and what the `time` event tells of a playhead. */
+  /** The network's facts: what the map draws at the moment the play stands at, and its trains. */
   facts: NetworkFacts;
-  player: Player;
+  /** Where the play stands, at the time the map is given: what each frame draws. */
+  position: PlayPosition;
   network: NetworkLayer;
   activeStep: ActiveStepLayer;
   stations: StationLayer;

@@ -1,6 +1,6 @@
 import type { NamedChange } from '@raillineage/core/changes.types';
+import type { TimeState } from '@raillineage/core/clock.types';
 import type { LineInfo, Names } from '@raillineage/engine/facts.types';
-import type { TimeState } from '@raillineage/map/transitMap.types';
 import type { Section } from '~/features/explorer/explorer.types';
 import type { RouteStops } from '~/features/explorer/tools.types';
 import type { NamedStation } from '~/utils/stationNames.types';

@@ -6,8 +6,6 @@ export type TimelineScale = {
   start: number;
   /** The last date: today, or a later dated change. */
   end: number;
-  /** Changes with a date, which come first. */
-  datedCount: number;
   /** A plan's changes, after the dated ones: they share the plan zone at the right. */
   plannedCount: number;
 };
@@ -28,6 +26,3 @@ export type TimelineTick = {
 
 /** A year written under the timeline, or a place the map leaves for when it is clicked (`leaveTo`): today, or the end, the plan built. */
 export type TimelineLabel = { text: string; left: number; place: 'today' | 'end' | null };
-
-/** What a point on the timeline stands for. */
-export type TimelineTarget = { kind: 'date'; time: number } | { kind: 'change'; index: number } | { kind: 'planBuilt' };

@@ -2,7 +2,7 @@ import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { VIEW_TILT_MS, ZOOM_STEP_MS } from '../planning/camera.constants';
 import type { CameraPlan } from '../planning/camera.service';
-import type { CameraMove, CameraPose, CameraSetup, PlannedStep } from '../planning/camera.types';
+import type { CameraMove, CameraPose, CameraSetup, PlannedStep, StepPlanner } from '../planning/camera.types';
 import { paddingWith, seenAs, tiltOf } from '../planning/camera.utils';
 import { easeOf, flightOf } from '../planning/flight.utils';
 import { fitOf } from '../planning/mercator.utils';
@@ -11,7 +11,6 @@ import { NO_COVER } from '../transitMap.constants';
 import type { MapView, Padding } from '../transitMap.types';
 import type { CameraSettings, Transition } from './camera.types';
 import { samePose } from './camera.utils';
-import type { StepPlanner } from './player.types';
 
 /**
  * The main map's camera: where it opens, the room the panels over its edges take, and, each frame,
@@ -21,8 +20,9 @@ import type { StepPlanner } from './player.types';
  * frame; each change is planned as it starts, from where the plan has the camera, or from where it is
  * once anything else moved it. A command's move (a fit, a station come close to, a step in or out) and
  * a turn of the view take real time, on the frames' clock; a turn joins the plan as it moves on. A
- * person's hand on the map takes the camera, a command or a jump in time lets the plan go, and the
- * camera stays where it is left, never fought, until a change takes it from there.
+ * person's hand on the map takes the camera, a command or a jump in time (a playhead given as the map's
+ * `time`) lets the plan go, and the camera stays where it is left, never fought, until a change takes
+ * it from there.
  */
 export class CameraDirector {
   /** The map whose camera this moves. */
@@ -132,14 +132,14 @@ export class CameraDirector {
   }
 
   /**
-   * What plans each change's camera in a network's play as the player gets to its start: the plan shoots
-   * it from where it has the camera, or from where the camera is while it is not the plan's
-   * (`CameraPlan.shoot`), so the camera stays where it is until the play gets to a change it moves to.
-   * Once the plan has the camera, a move of its own stops where it is, and a turn of the view joining
+   * What plans each change's camera in a network's play as a clock plays to its start (`Schedule.reach`):
+   * the plan shoots it from where it has the camera, or from where the camera is while it is not the
+   * plan's (`CameraPlan.shoot`), so the camera stays where it is until the play gets to a change it moves
+   * to. Once the plan has the camera, a move of its own stops where it is, and a turn of the view joining
    * the plan goes on joining it.
    *
    * @param plan - The camera's plan for the play.
-   * @returns The network's player's `StepPlanner`.
+   * @returns The network's schedule's `StepPlanner`.
    */
   public plannerOf(plan: CameraPlan): StepPlanner {
     return step => {

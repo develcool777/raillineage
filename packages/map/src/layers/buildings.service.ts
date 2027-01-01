@@ -21,7 +21,9 @@ type BuildingsFade = { from: number; to: number; span: FrameSpan };
  * heights as the camera comes down, lit from one side. Hidden until the map is first seen in 3D, they
  * fade in as it tilts and out as it lies flat, never there one frame and gone the next: on the frames'
  * clock, from the frame the fade starts on, eased as the tilt is (`easedAt`), from wherever they stood,
- * a paint value each frame. Faded out, MapLibre draws none. A basemap without buildings has none.
+ * a paint value each frame it changes: MapLibre takes any value set as a change to paint, so a frame drawn
+ * again at its time asks for none (`TransitMap.drawn`). Faded out, MapLibre draws none. A basemap
+ * without buildings has none.
  */
 export class BuildingsLayer extends MapLayer {
   /** Their opacity as last drawn: 0 lying down, `BUILDINGS_OPACITY` standing. */
@@ -110,8 +112,10 @@ export class BuildingsLayer extends MapLayer {
     const { fade } = this;
     if (!fade) return;
     const share = fade.span.elapsed(now) / BUILDINGS_FADE_MS;
-    this.opacity = share < 1 ? fade.from + (fade.to - fade.from) * easedAt(share) : fade.to;
     if (share >= 1) this.fade = null;
-    this.map.setPaintProperty(LAYERS.buildings, 'fill-extrusion-opacity', this.opacity);
+    const opacity = share < 1 ? fade.from + (fade.to - fade.from) * easedAt(share) : fade.to;
+    if (opacity === this.opacity) return;
+    this.opacity = opacity;
+    this.map.setPaintProperty(LAYERS.buildings, 'fill-extrusion-opacity', opacity);
   }
 }

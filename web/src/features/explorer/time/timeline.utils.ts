@@ -1,9 +1,10 @@
 import type { NamedChange } from '@raillineage/core/changes.types';
 import { changeHeadingOf } from '@raillineage/core/changes.utils';
-import { yearOf } from '@raillineage/utils/date.utils';
+import type { Moment } from '@raillineage/engine/facts.types';
+import { dayOf, yearOf } from '@raillineage/utils/date.utils';
 import { clamp } from '@raillineage/utils/number.utils';
 import { PLAN_SHARE, MAX_TICK_LEVEL, TIMELINE_LABEL_YEARS } from '~/features/explorer/time/time.constants';
-import type { TimelineLabel, TimelineScale, TimelineTarget, TimelineTick } from '~/features/explorer/time/timeline.types';
+import type { TimelineLabel, TimelineScale, TimelineTick } from '~/features/explorer/time/timeline.types';
 import { changeMarkOf } from '~/utils/changes.utils';
 import { lineColor } from '~/utils/format.utils';
 
@@ -28,23 +29,31 @@ export const positionOf = (scale: TimelineScale, time: number): number => {
 };
 
 /**
- * Where the thumb sits: on the date, or in the plan zone, past the plan's changes built so far.
+ * Where a plan built so far sits in the plan zone.
  *
- * @param scale - The timeline's scale.
- * @param time - The clock.
- * @param cursor - Changes played so far.
- * @param inPlan - Whether the map shows the plan.
+ * @param scale - The timeline's scale, with a plan.
+ * @param built - How many of its changes are built, one drawn in part as far as it is.
  * @returns A fraction of the width.
  */
-export const thumbPosition = (scale: TimelineScale, time: number, cursor: number, inPlan: boolean): number => {
-  if (!inPlan || scale.plannedCount === 0) return positionOf(scale, time);
-  const built = Math.min(scale.plannedCount, Math.max(0, cursor - scale.datedCount));
-  return 1 - PLAN_SHARE + (PLAN_SHARE * built) / scale.plannedCount;
+const planPositionOf = (scale: TimelineScale, built: number): number => 1 - PLAN_SHARE + (PLAN_SHARE * built) / Math.max(1, scale.plannedCount);
+
+/**
+ * Where the thumb sits at a moment (`Playheads.moment`): on its day, or in the plan zone, as far
+ * through the plan's changes as it is; at its right end, the plan built.
+ *
+ * @param scale - The timeline's scale.
+ * @param moment - Where the map stands.
+ * @returns A fraction of the width.
+ */
+export const thumbPosition = (scale: TimelineScale, moment: Moment): number => {
+  if (moment.day !== null || scale.plannedCount === 0) return positionOf(scale, moment.day ?? scale.end);
+  const { partway } = moment;
+  return planPositionOf(scale, partway ? partway.done + partway.progress : scale.plannedCount);
 };
 
 /**
  * One mark per change: a dated one on its date, stacked over others of its year; a planned one
- * where the thumb stands once it is built.
+ * where the thumb stands once it is built, by its place among the plan's changes.
  *
  * @param scale - The timeline's scale.
  * @param changes - Every change, in timeline order.
@@ -52,10 +61,11 @@ export const thumbPosition = (scale: TimelineScale, time: number, cursor: number
  */
 export const timelineTicks = (scale: TimelineScale, changes: NamedChange[]): TimelineTick[] => {
   const perYear = new Map<number, number>();
+  let planned = 0;
   return changes.map(change => {
     if (change.time === null) {
-      const built = change.index - scale.datedCount + 1;
-      const left = 1 - PLAN_SHARE + (PLAN_SHARE * built) / Math.max(1, scale.plannedCount);
+      planned += 1;
+      const left = planPositionOf(scale, planned);
       return {
         index: change.index,
         left,
@@ -104,20 +114,20 @@ export const timelineLabels = (scale: TimelineScale, gap: number): TimelineLabel
 };
 
 /**
- * What a point on the timeline stands for: a date, or in the plan zone the plan built to the
- * nearest of its changes, all of them at the right end.
+ * The moment a point on the timeline stands for (`Playheads.atMoment`): a day, or in the plan zone the
+ * plan built to the nearest of its changes, all of them at the right end.
  *
  * @param scale - The timeline's scale.
  * @param fraction - Where, as a fraction of the width.
- * @returns The date or change to show.
+ * @returns The moment to show.
  */
-export const targetAt = (scale: TimelineScale, fraction: number): TimelineTarget => {
+export const momentAt = (scale: TimelineScale, fraction: number): Moment => {
   const share = datedShare(scale);
   if (scale.plannedCount > 0 && fraction > share) {
     const built = Math.round(((fraction - share) / PLAN_SHARE) * scale.plannedCount);
-    if (built >= scale.plannedCount) return { kind: 'planBuilt' };
-    if (built > 0) return { kind: 'change', index: scale.datedCount + built - 1 };
-    return { kind: 'date', time: scale.end };
+    if (built >= scale.plannedCount) return { day: null };
+    if (built > 0) return { day: null, partway: { done: built, progress: 0 } };
+    return { day: dayOf(scale.end) };
   }
-  return { kind: 'date', time: scale.start + (clamp(fraction, 0, share) / share) * (scale.end - scale.start) };
+  return { day: dayOf(scale.start + (clamp(fraction, 0, share) / share) * (scale.end - scale.start)) };
 };

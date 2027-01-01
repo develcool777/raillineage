@@ -5,12 +5,12 @@ import type { Minimap } from '../minimap/minimap.service';
 import type { CameraPlan } from '../planning/camera.service';
 import type { MapProps, TransitMapEvents } from '../transitMap.types';
 import type { CameraDirector } from './camera.service';
-import type { Player } from './player.service';
+import type { PlayPosition } from './position.service';
 
-/** What `Playback` draws one network with, made again for another: its facts, its player, its camera's plan, and its frames. */
+/** What `Playback` draws one network with, made again for another: its facts, where its play stands, its camera's plan, and its frames. */
 export type NetworkParts = {
   facts: NetworkFacts;
-  player: Player;
+  position: PlayPosition;
   plan: CameraPlan;
   frames: FrameRenderer;
 };
@@ -25,8 +25,6 @@ export type PlaybackOptions = {
   layers: MapLayers;
   /** The overview inset, if there is one. */
   minimap: Minimap | null;
-  /** Whether every tile in view has loaded. */
-  tilesLoaded: () => boolean;
   /** Raises an event, delivered at the end of the frame. */
   notify: <Name extends keyof TransitMapEvents>(event: Name, payload: TransitMapEvents[Name]) => void;
 };

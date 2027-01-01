@@ -21,10 +21,11 @@ it, `NetworkFacts.create(city, { plan, hidden, today })`, each way it is shown m
 and its plans, the scene the map draws at a moment among them, `facts.scene`, each change as it plays,
 `facts.changeOnMap`, and where everything is, by id, `facts.coordinateOf`, `trackOf` and the network's extent,
 `facts.extent`, the map's answers as much as the app's: the raw network they come from, `NetworkEngine`, is none of its exports),
-`packages/map` (drawing: the MapLibre engine, `TransitMap`, the facts' scene made features, its words the app's, `MapProps.text`),
+`packages/map` (drawing: the MapLibre engine, `TransitMap`, the facts' scene made features at the time it is given,
+`MapProps.time`, its schedule, `TransitMap.schedule`, its words the app's, `MapProps.text`),
 `packages/core` (what both apps are built on, nothing of Nuxt in it: so far the wording: which name leads,
 `namesLed`; each change said, of the engine's facts, `namedChangeOf`; the map's text, `mapTextOf`; counts, dates
-and durations), `packages/tooling` (the repo's own tools:
+and durations; and the clock both apps play the map with, `clock.utils`), `packages/tooling` (the repo's own tools:
 `pnpm test-mutation`, the house's typed lint rules, and the commands that keep the data, a folder each in
 `src/data/`: `boundary/`, `preview/`),
 `packages/video` (videos of the app: `pnpm video:record <city>` records its video page frame by frame,

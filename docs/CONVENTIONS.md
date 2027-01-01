@@ -14,7 +14,7 @@ parts, is [ARCHITECTURE.md](../ARCHITECTURE.md); how a test is written, [TESTING
 - **A store is a setup store, laid out as `dataroom-ui`'s**: `defineStore(STORE_IDS.NAME, () => …)`, its
   id in `STORE_IDS` (`web/src/constants/store.constants.ts`, where a test finds every store's); inside,
   in this order, each under its heading comment: `// ---- State`, its refs; `// ---- Getters`, its
-  computed; `// ---- Actions`, named in capitals (`OPEN`, `SET_TIME`, `RESET` where it needs one), so a
+  computed; `// ---- Actions`, named in capitals (`OPEN`, `SET_PLAYER`, `RESET` where it needs one), so a
   call reads as one wherever it is made; then what it returns, in the same order, all its state among
   it (`house/store-returns-state`): Pinia keeps only what a setup store returns, and a ref left out is
   invisible to its devtools and plugins, and lost in server rendering. The headings' order, each part

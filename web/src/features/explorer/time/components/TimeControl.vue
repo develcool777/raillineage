@@ -69,18 +69,18 @@
 
 <script setup lang="ts">
   import type { NamedChange } from '@raillineage/core/changes.types';
+  import type { TimeState } from '@raillineage/core/clock.types';
   import { pluralOf } from '@raillineage/core/counts.utils';
-  import type { TimeState } from '@raillineage/map/transitMap.types';
+  import type { Moment } from '@raillineage/engine/facts.types';
   import { computed } from 'vue';
   import type { PlayerSettings, TimeMode } from '~/features/explorer/explorer.types';
-  import type { TimelineTarget } from '~/features/explorer/time/timeline.types';
 
   const props = defineProps<{
     /** The timeline, or the player playing the history. */
     mode: TimeMode;
     /** On a phone: smaller, the change's title without its details. */
     phone: boolean;
-    /** Where the map is in its history, as it tells it; `null` until it does. */
+    /** Where the map stands in its history, as the clock says it; `null` with no network open. */
     time: TimeState | null;
     /** The network's changes, in order: the steps back and on, and the timeline's marks. */
     changes: NamedChange[];
@@ -100,11 +100,11 @@
     previous: [];
     skip: [];
     leave: [place: 'today' | 'end'];
-    pick: [target: TimelineTarget];
+    pick: [moment: Moment];
     settings: [change: Partial<PlayerSettings>];
   }>();
 
-  const playing = computed(() => props.mode === 'playing' && (props.time?.playing ?? false));
+  const playing = computed(() => props.mode === 'playing');
   const inPlan = computed(() => props.time?.inPlan === true);
   const atToday = computed(() => !props.time || props.time.atToday);
   // A network never built has no dates to slide through: it plays its plan, and steps through it.

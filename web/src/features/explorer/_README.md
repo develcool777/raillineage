@@ -36,10 +36,12 @@ way only (ARCHITECTURE.md, `web`):
   camera's commands (`ZOOM_IN`, `FIT_NETWORK`). Reads no store.
 - `layout.store.ts` (`useLayoutStore`): how the page fits the screen. A phone's or not, the tabs' names,
   the panel's width as dragged, the phone's sheet. No link says any of it. Reads no store.
-- `time/time.store.ts` (`useTimeStore`): how playback is set, where the history is (from a network
-  arriving, then as the map tells it) and the change playing, and from that what the time control shows (`timeMode`: the player
-  while the map plays, else the timeline); every command through time (`PLAY`, `SEEK`, `PICK`,
-  `STEP_TIME`…), sent to the map. Reads the network and the map.
+- `time/time.store.ts` (`useTimeStore`): how playback is set, and the clock (`core`'s `PlayClock`): where
+  the history is and the change playing, and from that what the time control shows (`timeMode`: the player
+  while the clock plays, else the timeline); each frame (`FRAME`), the clock on through the map's schedule
+  at the speed set, a change held where its camera arrives until the map's tiles there are in; every command
+  through time (`PLAY`, `SEEK`, `PICK`, `STEP_TIME`…), each a move of the clock, none sent to the map, which
+  draws where it stands. Reads the network and the map.
 - `tools.store.ts` (`useToolsStore`): the map's tools. A route's ends and the way drawn, the end a
   station clicked on the map fills (`routeAim`), a reach's start, coverage's distance, the city's
   outline and where its fetch stands (`LOAD_BOUNDARY`), and what the map found for the one drawn
@@ -98,13 +100,18 @@ map rests: today, or the plan built. Anything else opens at rest (`Playheads.mom
   moment time's store has (`facts.asOf(time)`). A line's colour comes in both themes; `lineColor`
   (`~/utils/format.utils.ts`, the video's too) makes it CSS that follows the page's.
 - **The map** is made and taken down by one effect (`useTransitMap`): it gives the map `mapProps`
-  and calls the stores' actions with what the map says (a station clicked: `CLICK_STATION`; the time:
-  `SET_TIME`). Commands reach the map only through actions: time's, and the map store's camera.
-- **A network** comes with where to stand on it: `mapProps` says both (`facts`, `arrival`, kept by
-  time's store), so it holds before the map is ready as after, and no command follows. `ARRIVE`, a
-  page opening's too, sets `arrival` and `time` as the map's next frame will: all that is read for a
-  moment is there before the map is, and nothing reads the last network's cursor against these
-  facts. A plan arrives at rest (built); lines shown or hidden at the moment shown.
+  and calls the stores' actions with what the map says (a station clicked: `CLICK_STATION`), and gives the
+  time store each frame (`FRAME`). Commands reach the map only through actions: the map store's camera.
+- **Time** is the time store's clock, which the map draws (`mapProps.time`, the clock's `at`): a playhead
+  where it was put (a jump, the camera left where it is), or seconds into the map's schedule while it plays
+  on. Seen in 3D or flat, the clock stands where it was on the schedule as now seen (`SEE`, from
+  `SET_VIEW_MODE`), a change playing going on from as far as it had got. A play played out stands at its
+  end, the whole network framed as the camera comes to rest (`END_PLAYBACK`).
+- **A network** comes with where to stand on it: `mapProps` says both (`facts`, and the clock's time on
+  them), so it holds before the map is ready as after, and no command follows. `ARRIVE`, a page opening's
+  too, stands the clock on the new network, paused, where the moment says: all that is read for a moment is
+  there before the map is, and nothing reads the last network's cursor against these facts. A plan arrives
+  at rest (built); lines shown or hidden at the moment shown.
 - **Components** take props and emit; the frame hands them the stores' values and their events to
   the stores' actions.
 

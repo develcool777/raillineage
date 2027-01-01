@@ -6,8 +6,8 @@ import { STORE_IDS } from '~/constants/store.constants';
 
 /**
  * The map, once mounted (`useTransitMap` makes it and hands it here), or that the browser cannot draw
- * one: what it owes credit to, where it looks, and the commands that move its camera. The time store sends it the commands that move it
- * through time; nothing else gives it any. It reads no other store.
+ * one: what it owes credit to, where it looks, and the commands that move its camera. No command moves
+ * it through time: the time store's clock gives it its time, through its props. It reads no other store.
  */
 export const useMapStore = defineStore(STORE_IDS.EXPLORER_MAP, () => {
   // ---- State
@@ -63,9 +63,13 @@ export const useMapStore = defineStore(STORE_IDS.EXPLORER_MAP, () => {
   const ZOOM_OUT = () => {
     map.value?.zoomOut();
   };
-  /** Frames the whole network. */
-  const FIT_NETWORK = () => {
-    map.value?.fitNetwork();
+  /**
+   * Frames the whole network.
+   *
+   * @param durationMs - How long the move takes; the map's own time for it unless told.
+   */
+  const FIT_NETWORK = (durationMs?: number) => {
+    map.value?.fitNetwork(durationMs);
   };
 
   return {

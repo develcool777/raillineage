@@ -3,9 +3,7 @@ import { lineId, planId, stationId } from '@raillineage/parser/testing/ids';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test } from 'vitest';
 import { openExplorer } from '@test/support/factories/explorer.utils';
-import { timeAt } from '@test/support/factories/timeState.utils';
-import { mapOnStandIn } from '@test/support/factories/transitMap.utils';
-import type { ExplorerQuery } from '~/features/explorer/address/address.types';
+import { standInMap } from '@test/support/factories/transitMap.utils';
 import type { PanelView } from '~/features/explorer/explorer.types';
 import { useLayoutStore } from '~/features/explorer/layout.store';
 import { useMapStore } from '~/features/explorer/map/map.store';
@@ -31,7 +29,8 @@ describe('ExplorerStore', () => {
     explorer.SET_TRAINS(true);
     expect(explorer.mapProps?.trains).toBe(true);
     expect(explorer.address.trains).toBe('on');
-    useTimeStore().SET_TIME(timeAt({ playing: true }));
+    useMapStore().ATTACH(standInMap(() => explorer.mapProps).map);
+    useTimeStore().PLAY();
     expect(explorer.mapProps?.trains).toBe(false);
     expect(explorer.trains).toBe(true);
     expect(openExplorer({ trains: 'on' }).trains).toBe(true);
@@ -106,90 +105,61 @@ describe('ExplorerStore', () => {
    */
   const shownFacts = () => required(useNetworkStore().facts ?? undefined, 'the facts');
 
-  /**
-   * The explorer opened, its stores told by `TransitMap` on a stand-in.
-   *
-   * @param query - The address's query.
-   * @returns The explorer, and the map: `show` gives it the props as the effect does.
-   */
-  const explorerOnMap = (query: ExplorerQuery = {}) => {
-    const explorer = openExplorer(query);
-    const timeStore = useTimeStore();
-    const props = () => required(explorer.mapProps ?? undefined, 'the props');
-    const { map, frame, ready } = mapOnStandIn(props(), {
-      time: time => timeStore.SET_TIME(time),
-      step: step => timeStore.SET_STEP(step),
-    });
-    useMapStore().ATTACH(map);
-    return { explorer, timeStore, map, frame, ready, show: () => map.update(props()) };
-  };
-
-  test('opens on the moment the address names, on the map itself', () => {
-    const { timeStore, ready } = explorerOnMap({ at: '1935-06-01' });
-    ready();
-    expect(timeStore.time).toMatchObject({ ...useNetworkStore().facts?.playheads.on(Date.UTC(1935, 5, 1)), atRest: false });
+  test('opens on the moment the address names, and gives the map that time to draw', () => {
+    const explorer = openExplorer({ at: '1935-06-01' });
+    const day = shownFacts().playheads.on(Date.UTC(1935, 5, 1));
+    expect(useTimeStore().time).toMatchObject({ ...day, atRest: false });
+    expect(explorer.mapProps?.time).toEqual(day);
   });
 
-  test('opens a plan picked before the map is ready built, no command needed', () => {
-    const { explorer, timeStore, show, ready } = explorerOnMap();
+  test('shows another plan with it built, and the network as built at today, the map given each with its time', () => {
+    const explorer = openExplorer();
     explorer.SHOW_PLAN(planId('extension'));
-    show();
-    ready();
-    expect(timeStore.time).toMatchObject({ ...useNetworkStore().facts?.playheads.end(), atRest: true, inPlan: true });
-  });
-
-  test('shows another plan with it built, and the network as built at today, once the map has its props', () => {
-    const { explorer, timeStore, show, frame, ready } = explorerOnMap();
-    ready();
-    explorer.SHOW_PLAN(planId('extension'));
-    show();
-    frame();
-    expect(timeStore.time).toMatchObject({ ...useNetworkStore().facts?.playheads.end(), atRest: true });
+    expect(useTimeStore().time).toMatchObject({ ...shownFacts().playheads.end(), atRest: true, inPlan: true });
+    expect(explorer.mapProps).toMatchObject({ facts: shownFacts(), time: shownFacts().playheads.end() });
     explorer.SHOW_PLAN(undefined);
-    show();
-    frame();
-    expect(timeStore.time).toMatchObject({ ...useNetworkStore().facts?.playheads.today(), atToday: true });
+    expect(useTimeStore().time).toMatchObject({ ...shownFacts().playheads.today(), atToday: true });
+    expect(explorer.mapProps).toMatchObject({ facts: shownFacts(), time: shownFacts().playheads.today() });
   });
 
   test('hides a line on the day shown, closing its view, and shows it again on that day', () => {
-    const { explorer, timeStore, map, show, frame, ready } = explorerOnMap({ line: 'blue' });
-    ready();
+    const explorer = openExplorer({ line: 'blue', at: '1935-01-01' });
     const day = Date.UTC(1935, 0, 1);
-    map.seek(shownFacts().playheads.on(day));
-    frame();
     explorer.SHOW_LINES([lineId('blue')], false);
     expect(useNetworkStore().hidden).toEqual(['blue']);
     // The line hidden is gone from what is open.
     expect(explorer.views).toEqual([]);
-    // Known at once, before any frame.
-    expect(timeStore.time?.time).toBe(day);
-    show();
-    frame();
-    expect(timeStore.time).toMatchObject(shownFacts().playheads.on(day));
+    expect(useTimeStore().time).toMatchObject(shownFacts().playheads.on(day));
     explorer.SHOW_LINES([lineId('blue')], true);
-    show();
-    frame();
-    expect(timeStore.time).toMatchObject(shownFacts().playheads.on(day));
-  });
-
-  test('keeps a day named by the address through a line shown before the map is ready', () => {
-    const { explorer, timeStore, show, ready } = explorerOnMap({ at: '1935-01-01' });
-    explorer.SHOW_LINES([lineId('blue')], false);
-    show();
-    ready();
-    expect(timeStore.time).toMatchObject(shownFacts().playheads.on(Date.UTC(1935, 0, 1)));
+    expect(useTimeStore().time).toMatchObject(shownFacts().playheads.on(day));
   });
 
   test('keeps a plan built as a line is hidden and shown: where the map rests stays its rest', () => {
-    const { explorer, timeStore, show, frame, ready } = explorerOnMap({ plan: 'extension' });
-    ready();
+    const explorer = openExplorer({ plan: 'extension' });
     explorer.SHOW_LINES([lineId('green')], false);
-    show();
-    frame();
     explorer.SHOW_LINES([lineId('green')], true);
-    show();
-    frame();
-    expect(timeStore.time).toMatchObject({ ...useNetworkStore().facts?.playheads.end(), atRest: true });
+    expect(useTimeStore().time).toMatchObject({ ...shownFacts().playheads.end(), atRest: true });
+  });
+
+  test('sees the map in 3D in the middle of a change: the clock as far through it as it had got', () => {
+    const explorer = openExplorer();
+    const { map } = standInMap(() => explorer.mapProps);
+    useMapStore().ATTACH(map);
+    const timeStore = useTimeStore();
+    const secondsNow = () => map.schedule.timeOf(required(timeStore.clock ?? undefined, 'the clock').at);
+    timeStore.SEEK(playheads => playheads.after(1, 0.5));
+    timeStore.PLAY();
+    timeStore.FRAME(0);
+    timeStore.FRAME(16);
+    const flat = { seconds: secondsNow(), step: map.schedule.pointAt(secondsNow()).step };
+    expect(flat.step).toMatchObject({ index: 1, phase: 'draw' });
+    explorer.SET_VIEW_MODE('3d');
+    expect(explorer.mapProps?.viewMode).toBe('3d');
+    // Drawn more slowly up close: further into the play, as far through the change.
+    expect(secondsNow()).toBeGreaterThan(flat.seconds);
+    const tilted = map.schedule.pointAt(secondsNow()).step;
+    expect(tilted).toMatchObject({ index: 1, phase: 'draw' });
+    expect(tilted?.progress).toBeCloseTo(flat.step?.progress ?? NaN);
   });
 
   test("wants the city's outline once Coverage is open, as the page opens or later", () => {

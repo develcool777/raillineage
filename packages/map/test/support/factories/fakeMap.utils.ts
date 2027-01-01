@@ -64,7 +64,7 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
     pitch: 0,
     moving: false,
     tilesLoaded: true,
-    styleLoaded: true,
+    loaded: true,
   };
   const data = new Map<string, unknown>();
   const light: FakeMap['light'] = { current: null };
@@ -254,7 +254,7 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
     },
     isMoving: () => view.moving,
     areTilesLoaded: () => view.tilesLoaded,
-    isStyleLoaded: () => view.styleLoaded,
+    loaded: () => view.loaded,
     // What the package needs of a whole map: its events, its canvas, and where it looks.
     on: (event: string, ...rest: unknown[]) => {
       const handler = rest.at(-1) as (payload: unknown) => void;

@@ -65,7 +65,12 @@ a summary to read, nothing moving but the camera's drift (`END_HOLD_MS`), its ow
 (`sceneMsOf`), so the outro is never talked over.
 
 Numbers roll on the app's reels, and there is one clock: a recorder replaces `performance.now` and
-`requestAnimationFrame`, and the store's frames and `CountingValues` both read them. So the date card is
+`requestAnimationFrame`, and the store's frames and `CountingValues` both read them. The history's own
+clock is `core`'s (`clockMoved`), moved on by each of the store's frames through the map's schedule at the
+beat's speed, never held for tiles, as a recorder waits for each frame to draw; each scene starts it where
+it says (`sceneClockOf`: ready at the end of the network it opens on, the history and the plan from their
+start), and the map draws where it stands (`mapProps.time`). The change playing is captioned from the
+clock's step, and its sounds and a year's come from where the clock moved (`playedSoundsOf`). So the date card is
 `CountingDate` on where the history is, counting as the explorer's does: its day, its month and its year
 each on its own reel, on one clock, so a day goes by on the day's reel alone, a jump turns all
 three as one movement, and as the history races the day and month spin, blurred, the year rolling as
@@ -83,7 +88,7 @@ the panel mounts, long before it shows.
 | Where                        | What                                                                                                                                                 |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `video.utils.ts`             | The rules: the script (`videoScriptOf`, each beat's scene, plan and framing), what shows when                                                        |
-| `video.store.ts`             | The state: walks the script, one beat at a time; `layers`, `insights` and `mapProps` follow the beat                                                 |
+| `video.store.ts`             | The state: walks the script, one beat at a time, and plays its clock; `layers`, `insights` and `mapProps` follow the beat                            |
 | `video.composable.ts`        | The effect: makes the map, gives the store each frame's clock, tells a recorder where it is, and when drawn                                          |
 | `components/`                | The frame, and what shows over the map: title, minimap, date, caption, the plan's name, the end cards                                                |
 | `insights/insights.utils.ts` | The panels' numbers, asked of the network, and how each panel comes in                                                                               |
@@ -105,7 +110,8 @@ those are the video's address, which only the app reads. The recorder's own rule
 longest, its defaults and where the video is, come from `@raillineage/video`'s `recording.constants.ts`
 and `recording.utils.ts`, which take nothing of Node's.
 
-A beat gives the map its props itself before what it commands (`ADVANCE`): a command acts on the props
-the map has, so the plan plays on the plan's network, and the whole network is framed flat.
+A beat stands its clock where its scene starts it, then gives the map its props itself, the time among
+them, before what it commands (`ADVANCE`): a command acts on the props the map has, so the plan plays on
+the plan's network from its first frame, and the whole network is framed flat.
 
 A new moment in a video is a beat in `videoScriptOf` and, if it needs one, a `VideoScene`.

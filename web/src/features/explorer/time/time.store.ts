@@ -1,9 +1,10 @@
-import { namedChangeOf } from '@raillineage/core/changes.utils';
+import type { NamedChange } from '@raillineage/core/changes.types';
+import type { PlayClock } from '@raillineage/core/clock.types';
+import { clockAt, clockMoved, clockPlayed, clockSeen, clockSkipped } from '@raillineage/core/clock.utils';
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
-import type { ChangeInfo, Moment, Playhead } from '@raillineage/engine/facts.types';
-import type { TimeState } from '@raillineage/map/transitMap.types';
-import { arrivalTimeOf } from '@raillineage/map/transitMap.utils';
-import { endOfYear, yearOf } from '@raillineage/utils/date.utils';
+import type { Moment, Playhead } from '@raillineage/engine/facts.types';
+import type { ViewMode } from '@raillineage/map/transitMap.types';
+import { endOfYear, YEAR_MS, yearOf } from '@raillineage/utils/date.utils';
 import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import { STORE_IDS } from '~/constants/store.constants';
@@ -12,15 +13,15 @@ import { linkedMomentOf } from '~/features/explorer/address/address.utils';
 import type { PlayerSettings, TimeMode } from '~/features/explorer/explorer.types';
 import { useMapStore } from '~/features/explorer/map/map.store';
 import { useNetworkStore } from '~/features/explorer/network.store';
-import { DEFAULT_PLAYER } from '~/features/explorer/time/time.constants';
-import type { TimelineTarget } from '~/features/explorer/time/timeline.types';
-import { PAGE_NAME_LEAD } from '~/utils/stationNames.constants';
+import { DEFAULT_PLAYER, END_OVERVIEW_MS } from '~/features/explorer/time/time.constants';
 
 /**
- * Time in the explorer: how playback is set, where the history is and the change playing, as the map
- * tells them, and so what the time control shows (the player while the map plays, else the timeline);
- * where the map stands on a network given it (`arrival`, a prop: the map reads it with the network);
- * and every command that moves through time, sent to the map. It reads the network shown and the map.
+ * Time in the explorer: its clock (`@raillineage/core/clock.utils`), whose time the map draws
+ * (`MapProps.time`) and never moves. How playback is set; where the history is and the change playing,
+ * and so what the time control shows (the player while the clock plays, else the timeline); each frame,
+ * the clock on through the map's schedule (`TransitMap.schedule`), a change held as its camera arrives
+ * until the map's tiles there are in; and every command that moves through time. It reads the network
+ * shown and the map.
  */
 export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
   const network = useNetworkStore();
@@ -29,22 +30,25 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
   // ---- State
   /** How playback is set: its speed, its camera, the minimap. */
   const player = ref<PlayerSettings>({ ...DEFAULT_PLAYER });
-  /** Where the history is, as the map will say on arriving and tells it from then on; `null` with no network open. */
-  const time = shallowRef<TimeState | null>(null);
-  /** The change playing, as the map tells it. */
-  const step = shallowRef<ChangeInfo | null>(null);
-  /** Where the map stands on the network shown as it is given it: the moment asked for, or `null` where it rests. */
-  const arrival = shallowRef<Moment | null>(null);
-  /** The map played to its end, and has not played since. */
+  /** The clock on the network shown; `null` with none open. */
+  const clock = shallowRef<PlayClock | null>(null);
+  /** When the last frame ran, ms on the page's clock; `null` before the first. */
+  const frameAt = ref<number | null>(null);
+  /** The clock played to its end, and has not played since. */
   const playedOut = ref(false);
 
   // ---- Getters
-  /** What the time control shows: the player while the map plays, which only the map knows; else the timeline. */
-  const timeMode = computed((): TimeMode => (time.value?.playing ? 'playing' : 'timeline'));
+  /** Where the history is, as the clock says it; `null` with no network open. */
+  const time = computed(() => clock.value?.time ?? null);
+  /** What the time control shows: the player while the clock plays; else the timeline. */
+  const timeMode = computed((): TimeMode => (clock.value?.playing ? 'playing' : 'timeline'));
   /** The time control shows the player. */
   const playerShown = computed(() => timeMode.value === 'playing');
   /** The change playing, its stations named, as its caption shows it; `null` while none plays. */
-  const caption = computed(() => (step.value && network.facts ? namedChangeOf(network.facts, step.value, PAGE_NAME_LEAD) : null));
+  const caption = computed((): NamedChange | null => {
+    const step = clock.value?.step ?? null;
+    return step === null ? null : (network.changes[step] ?? null);
+  });
   /** Where the history is, as the address names it. */
   const linkedMoment = computed(() => (time.value && network.facts ? linkedMomentOf(time.value, network.facts.playheads) : null));
   /** The year shown; `null` in a plan, or with no network open. */
@@ -52,19 +56,17 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
 
   // ---- Actions
   /**
-   * A network is shown: where the map stands on it, said with it, and from now where the history is on
-   * it, as the map's next frame will tell. A cursor means something only to its own network, so none of
-   * the last is ever read against this one, nor the change it was playing.
+   * A network is shown: the clock on it, paused where the moment says, or where the network rests. A
+   * cursor means something only to its own network, so none of the last is ever read against this one.
    *
    * @param moment - The moment; `null` for where the network rests.
    */
   const ARRIVE = (moment: Moment | null) => {
-    arrival.value = moment;
-    time.value = network.facts && arrivalTimeOf(network.facts, moment);
-    step.value = null;
+    const facts = network.facts;
+    clock.value = facts && clockAt(facts, moment ? facts.playheads.atMoment(moment) : facts.playheads.rest());
   };
   /**
-   * Sets time for a page opening: playback set as the address says, and arrived where in the history
+   * Sets time for a page opening: playback set as the address says, and the clock where in the history
    * it asks for, so all that is read for a moment is there before the map is.
    *
    * @param address - What the address asks for.
@@ -75,28 +77,35 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
     ARRIVE(address.at ?? null);
   };
   /**
-   * Moves the map to a playhead of the network shown.
+   * Moves the clock to a playhead of the network shown, playing on from there if it played: a jump in
+   * time, the map's camera left where it is until the next change takes it.
    *
    * @param where - Picks it from the network's playheads.
    */
   const SEEK = (where: (playheads: NetworkFacts['playheads']) => Playhead) => {
-    if (network.facts) mapStore.map?.seek(where(network.facts.playheads));
+    if (network.facts) clock.value = clockAt(network.facts, where(network.facts.playheads), clock.value?.playing ?? false);
   };
   /**
-   * The map moved through time.
-   *
-   * @param next - Where it is.
+   * The clock played to its end: the whole network back in view, as the camera comes to rest on it.
    */
-  const SET_TIME = (next: TimeState) => {
-    time.value = next;
+  const END_PLAYBACK = () => {
+    playedOut.value = true;
+    mapStore.FIT_NETWORK(END_OVERVIEW_MS);
   };
   /**
-   * A change started, or its caption should go.
+   * A frame: the clock on by it while it plays, through the map's schedule at the speed set, a change
+   * held as its camera arrives until the map's tiles there are in (`clockMoved`); at its end, played out.
    *
-   * @param next - The change, or `null`.
+   * @param now - The page's clock, ms.
    */
-  const SET_STEP = (next: ChangeInfo | null) => {
-    step.value = next;
+  const FRAME = (now: number) => {
+    const seconds = frameAt.value === null ? 0 : (now - frameAt.value) / 1000;
+    frameAt.value = now;
+    const { map } = mapStore;
+    if (!clock.value || !map || !network.facts) return;
+    const moved = clockMoved(network.facts, clock.value, map.schedule, { seconds, speed: player.value.speed, tilesLoaded: map.tilesLoaded });
+    clock.value = moved.clock;
+    if (moved.ended) END_PLAYBACK();
   };
   /**
    * Changes how playback is set.
@@ -107,22 +116,20 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
     player.value = { ...player.value, ...change };
   };
   /**
-   * Plays on from the date the timeline stands at, where it was dragged or paused (from the start
+   * Plays on from where the clock stands, where the timeline was dragged or paused (from the start
    * again once at its end); the panel stays on what is open in it (Changes, open, follows along).
    */
   const PLAY = () => {
+    const { map } = mapStore;
+    if (!clock.value || !map || !network.facts) return;
     playedOut.value = false;
-    mapStore.map?.play();
-  };
-  /** The map played to its end. */
-  const END_PLAYBACK = () => {
-    playedOut.value = true;
+    clock.value = clockPlayed(network.facts, clock.value, map.schedule);
   };
   /** Pauses where it is: the timeline, at the date reached. */
   const PAUSE = () => {
-    mapStore.map?.pause();
+    if (clock.value) clock.value = { ...clock.value, playing: false };
   };
-  /** Pauses while the map plays; else plays. */
+  /** Pauses while the clock plays; else plays. */
   const TOGGLE_PLAY = () => {
     if (playerShown.value) PAUSE();
     else PLAY();
@@ -134,35 +141,50 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
    * @param place - Where to, as `Playheads` names it.
    */
   const LEAVE_TO = (place: 'today' | 'rest' | 'end') => {
-    if (playerShown.value) mapStore.map?.stop();
+    if (playerShown.value) {
+      PAUSE();
+      mapStore.FIT_NETWORK();
+    }
     SEEK(playheads => playheads[place]());
   };
-  /** The change before the one shown; in the player, it plays again. */
+  /** To just before the change before the one playing, or the last played: in the player, it plays again. */
   const PREVIOUS_CHANGE = () => {
-    mapStore.map?.previousChange();
+    const now = clock.value;
+    if (now) SEEK(playheads => playheads.before(Math.max((now.step ?? now.time.cursor - 1) - 1, 0)));
   };
-  /** Finishes the change playing, or goes to the next one. */
+  /** Finishes the change playing, or goes on to the next one, its camera there (`clockSkipped`). */
   const NEXT_CHANGE = () => {
-    mapStore.map?.skip();
+    const { map } = mapStore;
+    if (!clock.value || !map || !network.facts) return;
+    const skipped = clockSkipped(network.facts, clock.value, map.schedule);
+    clock.value = skipped.clock;
+    if (skipped.ended) END_PLAYBACK();
   };
   /**
-   * Shows what the timeline was picked at: in the player, it plays on from there.
+   * Shows the moment the timeline was picked at: in the player, it plays on from there.
    *
-   * @param target - A date, a change, or the plan built.
+   * @param moment - A day, or how far through the plan.
    */
-  const PICK = (target: TimelineTarget) => {
-    if (target.kind === 'planBuilt') SEEK(playheads => playheads.end());
-    else if (target.kind === 'change') SEEK(playheads => playheads.after(target.index + 1));
-    else SEEK(playheads => playheads.on(target.time));
+  const PICK = (moment: Moment) => {
+    SEEK(playheads => playheads.atMoment(moment));
   };
   /**
-   * A change picked in a list: in the player, playback goes back to play it; otherwise the map shows it.
+   * A change picked in a line's history: the map shows it done; in the player, it plays on from there.
+   *
+   * @param index - The change.
+   */
+  const SHOW_CHANGE = (index: number) => {
+    SEEK(playheads => playheads.after(index + 1));
+  };
+  /**
+   * A change picked in the list of changes: in the player, playback goes back to play it; otherwise the
+   * map shows it done.
    *
    * @param index - The change.
    */
   const PICK_CHANGE = (index: number) => {
-    if (playerShown.value && network.facts) mapStore.map?.play(network.facts.playheads.before(index));
-    else SEEK(playheads => playheads.after(index + 1));
+    if (playerShown.value) SEEK(playheads => playheads.before(index));
+    else SHOW_CHANGE(index);
   };
   /**
    * A year back or on; in the player, the change before or the next.
@@ -170,10 +192,11 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
    * @param direction - Back (-1) or on (1).
    */
   const STEP_TIME = (direction: -1 | 1) => {
-    if (network.planOnly) return;
-    if (!playerShown.value) mapStore.map?.stepYear(direction);
-    else if (direction > 0) mapStore.map?.skip();
-    else mapStore.map?.previousChange();
+    const now = time.value;
+    if (network.planOnly || !now) return;
+    if (!playerShown.value) SEEK(playheads => playheads.on(now.time + direction * YEAR_MS));
+    else if (direction > 0) NEXT_CHANGE();
+    else PREVIOUS_CHANGE();
   };
   /**
    * A year picked on a chart: the map at its end (today, for this year), which the timeline shows.
@@ -183,15 +206,25 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
   const SHOW_YEAR = (year: number) => {
     SEEK(playheads => playheads.on(Math.min(endOfYear(year), playheads.today().time)));
   };
+  /**
+   * The map is to be seen another way: the clock where it stands on the map's schedule as now seen
+   * (`clockSeen`), before the map is given the view.
+   *
+   * @param view - 3D or flat.
+   */
+  const SEE = (view: ViewMode) => {
+    const { map } = mapStore;
+    if (clock.value && map) clock.value = clockSeen(clock.value, map.schedule, view);
+  };
 
   return {
     // State
     player,
-    time,
-    step,
-    arrival,
+    clock,
+    frameAt,
     playedOut,
     // Getters
+    time,
     timeMode,
     playerShown,
     caption,
@@ -201,8 +234,7 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
     OPEN,
     ARRIVE,
     SEEK,
-    SET_TIME,
-    SET_STEP,
+    FRAME,
     SET_PLAYER,
     PLAY,
     END_PLAYBACK,
@@ -212,8 +244,10 @@ export const useTimeStore = defineStore(STORE_IDS.EXPLORER_TIME, () => {
     PREVIOUS_CHANGE,
     NEXT_CHANGE,
     PICK,
+    SHOW_CHANGE,
     PICK_CHANGE,
     STEP_TIME,
     SHOW_YEAR,
+    SEE,
   };
 });

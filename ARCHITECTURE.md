@@ -9,16 +9,16 @@ moves what it settles into this file; until a step lands, this file describes th
 
 ## The packages: one job each
 
-| Package   | Job                                                                                                                                   | Depends on                                    |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `utils`   | **Helpers about nothing in rail**: dates, geometry, `required`, lists                                                                 | —                                             |
-| `parser`  | **The format and its door**: the files' types, their checks, where each is kept                                                       | utils                                         |
-| `engine`  | **The facts**: the network through time, and every number and answer about it                                                         | utils, parser                                 |
-| `map`     | **Drawing**: a network on a map, and playing its history                                                                              | utils, engine, parser, MapLibre               |
-| `core`    | **What both apps are built on**: so far, the wording: which name leads, the changes, the map's sentences, counts, dates and durations | utils, parser, engine, map                    |
-| `web`     | **The app**: what is open, the layout, how its pages present the facts                                                                | all but tooling                               |
-| `video`   | **Videos of the app**: a page of it recorded frame by frame, as an MP4                                                                | utils, parser, engine (a thumbnail's framing) |
-| `tooling` | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                       | utils, parser, engine, map (its commands)     |
+| Package   | Job                                                                                                                                                  | Depends on                                    |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `utils`   | **Helpers about nothing in rail**: dates, geometry, `required`, lists                                                                                | —                                             |
+| `parser`  | **The format and its door**: the files' types, their checks, where each is kept                                                                      | utils                                         |
+| `engine`  | **The facts**: the network through time, and every number and answer about it                                                                        | utils, parser                                 |
+| `map`     | **Drawing**: a network on a map at the time it is given, and the schedule its history plays on                                                       | utils, engine, parser, MapLibre               |
+| `core`    | **What both apps are built on**: so far, the wording (which name leads, the changes, the map's sentences, counts, dates and durations) and the clock | utils, parser, engine, map                    |
+| `web`     | **The app**: what is open, the layout, how its pages present the facts                                                                               | all but tooling                               |
+| `video`   | **Videos of the app**: a page of it recorded frame by frame, as an MP4                                                                               | utils, parser, engine (a thumbnail's framing) |
+| `tooling` | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                                      | utils, parser, engine, map (its commands)     |
 
 Each takes only those its row names, one way, and another only by its exports. ESLint judges an import by the
 folder it leads to, whatever it is written as (`import-x/no-restricted-paths`, the rows in
@@ -39,17 +39,24 @@ names every package of the workspace, by its folder, or the lint does not start.
   as it comes in, the same whoever reads it (`normalise/`, below): nothing past the parser reads the file's
   own form. Building a plan stays in it: its validation builds every plan to check it fits, so `engine`
   cannot hold it without a cycle.
-- **`map` draws and plays, and knows nothing it can ask `engine`.** The words it draws are the app's
+- **`map` draws the time it is given, and knows nothing it can ask `engine`.** When each change plays is its
+  schedule's (`TransitMap.schedule`), which the app's clock plays through; what it draws is where that clock
+  stands (`MapProps.time`), however it got there, and it never moves it. The words it draws are the app's
   (`MapProps.text`): it names a station by its names as the facts answer them, and says what a station is, a
   closed stretch's pill, a station's card and a reach's times in the text's sentences, of the facts it has.
 - **`core` says what both apps write, and takes nothing of Nuxt.** So far, which of a station's, a line's or a
   plan's names leads (`namesLed`, for the lead each page gives, `NameLead`); each change in the history, said
   of the facts the engine gives (`namedChangeOf`: what happened, to what, how long; its heading and its
   caption's words); the words a map draws (`mapTextOf`, given to it as its `text`: names, a station's status
-  and card, a closed stretch's pill, a reach's times); and how counts, dates and durations are written
-  (`counted`, `formatDay`, `durationSaid`, `formatMinutes`). The rest of the wording, the clock and the Vue
-  both apps share come to it step by step (`docs/REDESIGN.md`). Each of its modules imports what it uses, so it runs under Nuxt
-  and plain Vite alike: ESLint keeps out Nuxt (`#imports`, its modules) and MapLibre.
+  and card, a closed stretch's pill, a reach's times); how counts, dates and durations are written
+  (`counted`, `formatDay`, `durationSaid`, `formatMinutes`); and the clock both apps play the map with
+  (`clock.utils.ts`, a `PlayClock`): played on, paused, moved to a playhead, a change skipped, the map seen
+  another way, played to its end, through the map's schedule, frame by frame at the speed set, a change held
+  where its camera arrives while the map's tiles there come (the explorer's: a recorder waits for each frame
+  to draw), and where it stands said (`TimeState`: the playhead, the moment, the network's size). The rest of
+  the wording and the Vue both apps share come to it step by step (`docs/REDESIGN.md`). Each of its modules
+  imports what it uses, so it runs under Nuxt and plain Vite alike: ESLint keeps out Nuxt (`#imports`, its
+  modules) and MapLibre.
 - **`video` records, and knows nothing of what it records.** It takes a page of the app by its address,
   on a clock it moves a frame at a time; what a video shows is the app's, in `web`. The two meet on
   the page's `window`, in one contract `video` defines (`@raillineage/video/videoPage.types`): the
@@ -106,7 +113,7 @@ facts.growth(); // the network year by year, and how many stations opened in eac
 facts.scene({ cursor, stepping }); // the network as the map draws it at a moment, the change at the cursor having its say if asked: who each line is; each line's track and what it is, side by side; the stations, what each is, and whether an interchange; those gone; the transfers linked; each stretch closed for a spell and each line away from a station, where their marks go (the last few kept)
 facts.today(); // the questions below, for today
 facts.built(); // the same, for the network as it stands: today, or one never built, its first plan whole
-const then = facts.asOf(time); // a FactsAt; time: a Playhead { cursor, time, progress }, as the map's `time` event gives it
+const then = facts.asOf(time); // a FactsAt; time: a Playhead { cursor, time, progress }, as the app's clock stands at one (`TimeState`)
 then.stations(); // the stations on the map, by id, with how many lines call at each and their colours
 then.names(station); // a station's names then: every answer gives a station by its id, and this names it
 then.station(id); // its lines, when each first called there (from the day the station opened on it, if later; a plan's, with the plan) and stopped; when it opened, the one day of a station's opening, the records' and the decades' too; its former names, its transfers
@@ -114,7 +121,7 @@ then.heart(); // the station with the most lines to be had, there or a transfer 
 then.line(id); // what it is then (open, closed for a spell, not open yet, gone), its stops by branch with the other lines to be had at each, its km, its changes
 then.directions(id);
 then.records(5); // the stations open longest, by the day each opened; those most lines call at; the longest lines
-then.stats(); // how many stations, km and lines: a change partway counted as far as it is drawn, what the map's `time` says too
+then.stats(); // how many stations, km and lines: a change partway counted as far as it is drawn, what the clock's `TimeState` says too
 then.routes(from, to);
 then.reach(from);
 then.linesOpened(); // the lines opened as themselves by then; in a plan, every line
@@ -190,19 +197,20 @@ times and draws), a route's segments, a reach's `track` in its `bands`, coverage
 ## `map`: the contract
 
 Everything an app does with the map goes through exactly one of three channels; questions go to the
-engine's `NetworkFacts`. A feature picks its channel by what it is.
+engine's `NetworkFacts`, and when each change plays to the map's `schedule`. A feature picks its channel by
+what it is.
 
-| Channel      | What goes through it                                           | Who owns it | Shape               |
-| ------------ | -------------------------------------------------------------- | ----------- | ------------------- |
-| **Props**    | How the map is set: anything the app decides and the map shows | the app     | `map.update(props)` |
-| **Commands** | Moving through time; one-off camera moves                      | —           | methods             |
-| **Events**   | What happened: time moving, a click, a result worked out       | the map     | listeners           |
+| Channel      | What goes through it                                                                  | Who owns it | Shape               |
+| ------------ | ------------------------------------------------------------------------------------- | ----------- | ------------------- |
+| **Props**    | How the map is set: anything the app decides and the map shows, the time it draws too | the app     | `map.update(props)` |
+| **Commands** | One-off camera moves                                                                  | —           | methods             |
+| **Events**   | What happened: a click, a change's stations appearing, a result worked out            | the map     | listeners           |
 
 ### Props: `update(props: Partial<MapProps>)`
 
 `facts`, `text` (the words it draws, the app's, `MapText`: each station's names as its labels show them, and
 its sentences: a station's status and card, a closed stretch's pill, a reach's times),
-`arrival` (where the map stands on a network as it is given it), `padding`, `cover`, `theme`,
+`time` (where its play stands, the app's clock's), `padding`, `cover`, `theme`,
 `viewMode`, `stationLabels`, `streetLabels`, `boldPlans`, `trains`, `focusedLines`, `speed`, `camera`,
 `drift` (in 3D, the camera turning slowly while nothing else moves it), `boundary`,
 `selectedStation`, `overlay` (a route, a reach, coverage; coverage with `gain`, the network's as its plan is laid on it
@@ -214,30 +222,27 @@ and what the plan gains on it by the date shown, spreading over it as it comes i
   style loads too. The map compares each with what it last applied and acts on what differs, in the
   props' own order: the room the camera keeps first, what it frames last, so nothing cancels a move.
 - A prop names _what_, never _how_ or _when_: `selectedStation`, not `flyToStation`.
-- **What belongs together is said together.** A network and where to stand on it are two props in one
-  update, so no command has to catch the network up: `facts`' effect reads `arrival`, before the map is
-  ready as after. `focusedLines` are read as each frame draws them: a line drawn as another then is that
-  line, by whichever id it is named, so what is in focus is what is drawn. `arrival` is a moment (`Playheads.moment`), which means the same on any network, or
-  `null` for where the network rests (today, or a plan built). Read then and at no other time: moving
-  through time after that is a command's. The app reads the new network from the same moment, with
-  `arrivalTimeOf` (`@raillineage/map/transitMap.utils`): what the map's next `time` will say, so no
-  cursor of the last network is read against the new one's facts.
+- **The map draws the time it is given.** `time` is a `PlayTime`: a playhead (`facts.playheads`), a jump,
+  the camera left where it is until the next change takes it; or seconds into the schedule
+  (`TransitMap.schedule`), a clock playing on, the camera's plan kept. What it draws is the schedule's at
+  that time, however the clock got there, so seeking is exact. Its schedule plans each change's camera as
+  a clock plays to its start (`Schedule.reach`), from wherever the camera is then, so a person who moved the
+  map is never fought. Seconds are the schedule's as the props see it: seen another way, the app gives the
+  same place on that one (`schedule.seen(view).timeAt(schedule.pointAt(seconds))`, `core`'s `clockSeen`)
+  with the view.
+- **What belongs together is said together.** A network and the time to draw it at are two props in one
+  update: a playhead is the `facts`' given with it, so no cursor of one network is read against another's.
+  `focusedLines` are read as each frame draws them: a line drawn as another then is that line, by whichever
+  id it is named, so what is in focus is what is drawn.
 - **A command acts on the props the map has.** One that follows a prop its store just changed goes
   after `update`, which the store calls itself (a video's beat: `video.store.ts`); the effect gives the
   same props again, which does nothing. Never `nextTick`, which waits on a watcher in another file.
-  Before the map is ready `facts`' effect waits, but a command through time does not: it takes up the
-  network the props name there and then.
+  Before the map is ready `facts`' effect waits, but the schedule does not: it takes up the network, the
+  view and the time the props name there and then.
 
 ### Commands
 
 ```ts
-seek(playhead); // a Playhead { cursor, time, progress }, from facts.playheads or a TimeState; playing, it plays on
-play(playhead?); // on from here, or from a playhead; at the end, again from history's start (a plan's: today)
-pause();
-stop(); // stop: pause, the camera back to the whole network
-skip(); // on to the next change, framed and named, about to draw; from inside one, past it
-previousChange();
-stepYear(-1 | 1);
 zoomIn();
 zoomOut();
 fitNetwork(ms?); // the whole network, keeping the view's tilt
@@ -246,33 +251,35 @@ jumpTo(view);
 destroy();
 ```
 
-Time is the map's: the clock moves each frame while playing. The app does not hold the date; it
-hears it (`time`) and asks to move it.
+Time is the app's: its clock (`core`'s `clock.utils.ts`) stands somewhere on the map's schedule and moves
+on each frame while it plays; the map draws where it stands, and no command moves it.
 
 ### Events
 
-`status` (`ready`), `time`, `step` (the change whose step plays at the play's time, which the app captions), `stepProgress`, `end`,
-`stationClick`, `selectionGone`, `overlay` (what the overlay came to), `view`.
+`status` (`ready`), `stepProgress` (how many of the change playing's stations have appeared), `stationClick`,
+`selectionGone`, `overlay` (what the overlay came to), `view`.
 
 - **Delivered at the end of a frame, never inside a call.** A listener may call any method.
 - **Given at construction, and only then** (`on`), so nothing the map says while starting is missed:
   the map has no `on()` to subscribe later.
-- **`time` first comes once the map is ready**, its stats the network's, never zeros.
 - **An event is a fact, not a request.** `selectionGone`: the station left the map at this moment;
   its ring is hidden while it is away; the prop stays the app's.
 
 ### Lifecycle
 
 ```ts
-const map = new TransitMap({ container, props: { facts, … }, on: { time, step, … }, view, minimapContainer });
+const map = new TransitMap({ container, props: { facts, text, time, … }, on: { status, stepProgress, … }, view, minimapContainer });
 ```
 
 The network is a prop (`facts`), compared by instance: another (a plan shown, or none) is drawn on the
-same map, its player where `arrival` says, the camera where it was, the basemap kept. Loading, then ready (the style loaded, the layers drawn as the props say), then destroyed (`destroy`:
+same map, at the `time` given with it, the camera where it was, the basemap kept. Loading, then ready (the style loaded, the layers drawn as the props say), then destroyed (`destroy`:
 the frame loop, the map, the minimap and every listener gone; any later call does nothing). Props and
 commands are taken at once in any state. There is nothing else to call; to ask, `status`, `credits`,
-`drawn`: what the camera looks at now is drawn (the style, what was last sent to it and the tiles in
-view loaded, the minimap's too), moving or not, which is what a recorder holding its clock can wait for;
+`schedule` (when each change of the props' network plays, as they see it: what the app's clock plays
+through), `tilesLoaded` (every tile in view loaded, for a clock that holds a change where its camera
+arrives), `drawn`: what the camera looks at now is drawn (the style and all that was last sent to it loaded
+and painted, no change waiting for MapLibre's next paint, and the tiles in view loaded, the minimap's too),
+moving or not, which is what a recorder holding its clock can wait for, the time it moved to painted;
 and `settled`: drawn, and nothing moves on the frames' clock (the camera, by a hand or a move of its own,
 the buildings rising or lying down, coverage coming in), which needs the frames to run. A history playing
 can be settled: what it draws is its time's, and moves only as its time does.
@@ -287,12 +294,12 @@ where the map would be, with what fixes it, its panel kept and the map's own con
 ```text
 TransitMap            facade: owns MapLibre, the frame loop and the event queue; hands each call to its part
 ├─ PropsReconciler    the props, and one effect per prop, run in the props' order
-├─ Playback           the history on the map: each frame, each command through time, another network or view
+├─ Playback           the history on the map: each frame at the time the props give, another network or view
 │  ├─ NetworkParts       what one network is drawn with, made again for another (`facts`):
-│  │  ├─ Player             a time along the play's `Schedule`: the clock and each step's phases its answers there;
-│  │  │                     moved only by its commands and its frames, at the props' `speed`
-│  │  ├─ CameraPlan         where the camera is at each time of the play: each change's move planned as the
-│  │  │                     player gets to its start, from where the camera is then
+│  │  ├─ PlayPosition       where the play stands on its `Schedule` at the props' `time`: the changes done, the
+│  │  │                     clock, the step there and its phases; no clock of its own
+│  │  ├─ CameraPlan         where the camera is at each time of the play: each change's move planned as a
+│  │  │                     clock plays to its start, from where the camera is then
 │  │  └─ FrameRenderer      each frame on the layers; nothing sent when nothing changed
 │  └─ OverlayController  a route, a reach or coverage at the moment shown: drawn, framed when new, reported;
 │                         coverage brought in on the frames' clock, a plan's gain spreading over what it is laid on
@@ -334,7 +341,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   `web`; the map takes props, commands and listeners (`transitMap.types.ts`, `ARCHITECTURE.md`)
   and never imports Vue. A setting it shows is a prop, never a `setX` method, and the names and sentences it
   draws are the app's text (`MapProps.text`).
-- **Pure first.** All of `packages/engine`, the map's player, `planning/`, `steps/` and every `*.utils.ts`
+- **Pure first.** All of `packages/engine`, the map's play position, `planning/`, `steps/`, `core`'s clock and every `*.utils.ts`
   take no map: keep new logic there and test it (docs/TESTING.md). `planning/`, the play's schedule and
   its camera's plan (MapLibre's fits and flights in its own maths), worked out before anything draws,
   takes nothing of MapLibre nor, at run time, of the drawing
@@ -394,17 +401,18 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 - **Stores are the one source of truth.** Every value lives in exactly one store, with all that is
   worked out from it (its getters), and changes only by that store's actions; their rules are pure
   functions in `*.utils.ts`, tested, and each store is tested (`test/unit/…/<name>.store.test.ts`, on a
-  stand-in map, `@test/support/factories/transitMap.utils`). Stores read one another one way only,
+  stand-in map that plays the map's own schedule, `@test/support/factories/transitMap.utils`). Stores read one another one way only,
   never in a circle. The explorer's: `network.store.ts` (the network shown, its facts, the plan and
   the lines hidden), `map/map.store.ts` (the map, its credits, where it looks, its camera's commands)
   and `layout.store.ts` (how the page fits the screen: a phone's or not, the panel's width, the sheet)
-  read none; `time/time.store.ts` (the time control, playback, every command through time) reads the
-  network and the map; `tools.store.ts` (a route, a reach, coverage and the city's outline) the network;
+  read none; `time/time.store.ts` (the clock, `core`'s: the time control, playback, each frame and every
+  command through time, on the map's schedule) reads the network and the map; `tools.store.ts` (a route, a reach, coverage and the city's outline) the network;
   `explorer.store.ts` (what is open, how the map is seen, `mapProps`, `address`, and the actions that
   span the others: a page opening, a plan or lines shown, a station clicked, a network swapped: the
   facts, where to stand on them and `time`, in one action) reads them all; `panel/panel.store.ts` (getters only: what the panel shows) reads the rest, and nothing
   reads it. Buttons and keys call their
-  actions; time's and the map store's send the map its commands.
+  actions; the map store's send the map its camera's commands, and none sends one through time: the clock
+  is the time store's, and the map is given where it stands in `mapProps`.
 - **The address names a moment, never a cursor**: `at` is a day, and how far through its changes
   (`Playheads.moment`, `atMoment`), so it holds whatever lines are hidden, which it does not say, and
   however a city's file is edited.
@@ -414,7 +422,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   map, the browser, the keys, the address bar), reading stores and calling their actions; it holds no
   state and works nothing out (ESLint refuses a `ref`, `computed` or `reactive` in one).
   `map/transitMap.composable.ts` makes the map with `mapProps` and listeners that call the stores'
-  actions, gives it each change of `mapProps`, and destroys it;
+  actions, gives it each change of `mapProps`, gives the time store each frame (`FRAME`), and destroys it;
   `layout.composable.ts` gives the stores the screen and the theme, and drags the panel;
   `shortcuts.composable.ts` the keys; `address/address.composable.ts` writes the explorer's `address`
   to the address bar, its only writer; `recorded.composable.ts` gives a recorder its handle, under
@@ -426,18 +434,18 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 | ------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------ |
 | The network, its plans, its history, every answer                                     | `NetworkFacts` (`engine`)                         | —                                    |
 | Which of a name leads; a change, a station and the map said; counts, dates, durations | `core` (`namesLed`, `namedChangeOf`, `mapTextOf`) | each page: its lead                  |
-| The clock, the cursor, playing, the step playing                                      | `Player` (`map`), on its `Schedule`               | time's store: a copy, `time`, `step` |
+| The clock, the cursor, playing, the step playing                                      | the app's clock (`core`), on the map's `Schedule` | the map: the time last given         |
 | How the map is set (`MapProps`)                                                       | the explorer's store (`web`)                      | `TransitMap`: the props last applied |
 | Where the camera is                                                                   | `CameraPlan` (`map`), until a hand or a command   | the map store: a copy, `view`        |
 | What is open: tabs, panels, dialogs, the time card                                    | the explorer's and time's                         | the address                          |
 
 ## Adding a feature
 
-| You want                                    | Do                                                                                                                                                                                                                                                                                                                                                                                         | Never                                             |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| A number, a list, an answer about a network | a method on `NetworkFacts` (or `asOf`), tested in `engine`                                                                                                                                                                                                                                                                                                                                 | working it out in `web` or a command              |
-| A setting the user sees on the map          | a field in `MapProps`, its effect in `TransitMap`, a test; in the explorer store's `mapPropsOf`                                                                                                                                                                                                                                                                                            | a `setX` method; a watcher in the app             |
-| A new way to move through time              | a `Player` command, then a `TransitMap` command over it, a store action                                                                                                                                                                                                                                                                                                                    | the app driving the clock                         |
-| Something drawn over the network            | a kind of `OverlayRequest`/`OverlayResult`, in `OverlayController`                                                                                                                                                                                                                                                                                                                         | a layer the app shows and hides by hand           |
-| A new kind of change in the history         | `engine`: its step in the timeline, its facts (`changeOf`), what it does to the scene as it plays (`sceneChangeOf`) and on the map (`changeOnMapOf`); `core`: how it is said (`namedChangeOf`, and `stationChangeSaid` for a station's own); `map`: its row in `CHANGE_PLAYS` and a case in `StepAnimation` (what it frames, when it has its say over the network under it, what it draws) | a branch in the player, the frame or the snapshot |
-| Something a button opens or sets            | state and an action in the store; the button calls the action                                                                                                                                                                                                                                                                                                                              | a ref in a component that another part reads      |
+| You want                                    | Do                                                                                                                                                                                                                                                                                                                                                                                         | Never                                                    |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| A number, a list, an answer about a network | a method on `NetworkFacts` (or `asOf`), tested in `engine`                                                                                                                                                                                                                                                                                                                                 | working it out in `web` or a command                     |
+| A setting the user sees on the map          | a field in `MapProps`, its effect in `TransitMap`, a test; in the explorer store's `mapPropsOf`                                                                                                                                                                                                                                                                                            | a `setX` method; a watcher in the app                    |
+| A new way to move through time              | a rule in `core`'s clock (`clock.utils.ts`), tested on the map's schedule, and the time store's action                                                                                                                                                                                                                                                                                     | a command on the map; a clock of the map's own           |
+| Something drawn over the network            | a kind of `OverlayRequest`/`OverlayResult`, in `OverlayController`                                                                                                                                                                                                                                                                                                                         | a layer the app shows and hides by hand                  |
+| A new kind of change in the history         | `engine`: its step in the timeline, its facts (`changeOf`), what it does to the scene as it plays (`sceneChangeOf`) and on the map (`changeOnMapOf`); `core`: how it is said (`namedChangeOf`, and `stationChangeSaid` for a station's own); `map`: its row in `CHANGE_PLAYS` and a case in `StepAnimation` (what it frames, when it has its say over the network under it, what it draws) | a branch in the play position, the frame or the snapshot |
+| Something a button opens or sets            | state and an action in the store; the button calls the action                                                                                                                                                                                                                                                                                                                              | a ref in a component that another part reads             |

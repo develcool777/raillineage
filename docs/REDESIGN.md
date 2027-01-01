@@ -537,7 +537,21 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
 21. The map draws the time it is given: the clock moves to `core`; seeking is exact; ARCHITECTURE.md's "time is the
     map's" becomes "the app's"; the explorer's time bar takes where it stands as the playheads name a moment
     (`Playheads.moment`, `atMoment`: a day, or how far through a plan's changes), where it works out a plan's place
-    itself, from the cursor and its own count of the dated changes (`web`'s `timeline.utils`).
+    itself, from the cursor and its own count of the dated changes (`web`'s `timeline.utils`). The map takes its time
+    as a prop (`MapProps.time`, a `PlayTime`: a playhead, a jump that lets the camera's plan go, or seconds into its
+    schedule, a clock playing on) and answers the schedule it plays on (`TransitMap.schedule`: `reach`, which plans
+    each change's camera as a clock plays to its start, `skipFrom`, `timeOf`, `pointAt`, `playheadAt`, `seen`) and
+    whether its tiles are in (`tilesLoaded`); where its play stands is the schedule's at that time (`PlayPosition`,
+    where the `Player` kept a clock of its own), the same however the clock got there. The clock is `core`'s
+    (`clock.utils`: `clockAt`, `clockMoved`, `clockPlayed`, `clockSkipped`, `clockSeen`, a `PlayClock` and its
+    `TimeState`), the explorer's and the video's alike, each frame's real time capped, and in the explorer alone a
+    change held where its camera arrives while the tiles there come; a play played out stands at its end, and the
+    explorer frames the whole network as it does (`END_OVERVIEW_MS`), where the map did so for every app; a video's
+    caption and sounds come from its clock's step and time (`playedSoundsOf`), each scene starting it where it says
+    (`sceneClockOf`). The map is drawn once all it was given is painted (`drawn` reads MapLibre's `loaded`, which waits
+    for its next paint), so a recorder takes the time its clock moved to, where it took the frame before. The map's
+    commands through time (`seek`, `play`, `pause`, `stop`, `skip`, `previousChange`, `stepYear`), its `time`, `step`
+    and `end` events, `arrival` and `arrivalTimeOf` go. **Done.**
 
 ### What both apps share, and the studio
 

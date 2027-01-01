@@ -62,7 +62,7 @@
               :names
               :changes="lineChanges"
               @station="store.PICK_STATION"
-              @pickChange="timeStore.PICK({ kind: 'change', index: $event })" />
+              @pickChange="timeStore.SHOW_CHANGE" />
             <StationsSection v-else-if="section === 'stations'" :stations @open="store.PICK_STATION" />
             <LinesSection
               v-else-if="section === 'lines'"

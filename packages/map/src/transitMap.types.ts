@@ -1,11 +1,8 @@
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type {
-  ChangeInfo,
   CoverageDistance,
   CoverageInfo,
-  Moment,
   Names,
-  NetworkStats,
   Playhead,
   ReachInfo,
   RouteInfo,
@@ -17,6 +14,7 @@ import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
+import type { Schedule } from './planning/schedule.service';
 
 /** `follow` goes to each change and frames it, as close as it fits; `overview` the change plus the network so far; `free` leaves the camera alone. */
 export type CameraMode = 'follow' | 'overview' | 'free';
@@ -29,6 +27,21 @@ export type Padding = { top: number; bottom: number; left: number; right: number
 
 /** Where the map looks. */
 export type MapView = { center: LngLat; zoom: number };
+
+/**
+ * Where the map's play stands, as the app's clock has it (`MapProps.time`): a playhead of the network
+ * given with it, exactly, where the app goes in the history (a page opening, another network, a seek),
+ * the camera left where it is until a change takes it; or seconds at 1× into the play's schedule
+ * (`TransitMap.schedule`), as the app's clock plays it, the camera where its plan has it then.
+ */
+export type PlayTime = Playhead | number;
+
+/**
+ * A play's schedule, as the app's clock reads it (`TransitMap.schedule`): how long it lasts, where a time
+ * is on it and what is there, the same play seen another way, and the moves on through it, which plan
+ * each change's camera as the play gets to its start, so a time played to is where the map draws it.
+ */
+export type PlaySchedule = Pick<Schedule, 'view' | 'length' | 'timeOf' | 'pointAt' | 'playheadAt' | 'timeAt' | 'seen' | 'reach' | 'skipFrom'>;
 
 /**
  * The words the map draws, the app's to say: the map holds none of its own. Each is a function of what
@@ -55,18 +68,19 @@ export type MapText = {
 export type MapProps = {
   /**
    * The network drawn, its history and every fact about it: one instance, shared with the app. Another
-   * (the network with a plan, or without) is drawn on the same map, where `arrival` says, the camera left where it is.
+   * (the network with a plan, or without) is drawn on the same map, at the `time` given with it, the
+   * camera left where it is.
    */
   facts: NetworkFacts;
   /** The words it draws, the app's (`MapText`): a new one says every label, status, pill and card again. */
   text: MapText;
   /**
-   * Where the map stands on a network as it is given it, read then and at no other time, so the two are
-   * said together, before the map is ready as after: a moment (`Playheads.moment`), which means the same
-   * on any network, where a cursor means something only to its own; `null` for where the network rests
-   * (today, or a plan built). Moving through time after that is a command's.
+   * Where its play stands (`PlayTime`), the app's clock's, the map's own never: what it draws is the
+   * schedule's at that time, however the clock got there. A playhead is the `facts`' given with it; seconds
+   * are into the schedule as the props see it (`TransitMap.schedule`): seen another way, the app gives
+   * where the same place is on that one (`Schedule.timeAt`) with the view.
    */
-  arrival: Moment | null;
+  time: PlayTime;
   theme: Theme;
   /** Flat from above, or tilted in 3D, the buildings standing; playback then follows from close by. */
   viewMode: ViewMode;
@@ -84,7 +98,7 @@ export type MapProps = {
   selectedStation: StationId | null;
   /** What is drawn over the network, worked out again on each date and theme; `null` for nothing. */
   overlay: OverlayRequest | null;
-  /** The playback speed: 1 is normal. */
+  /** How fast the app's clock plays the map, 1 at 1×: the camera's moves take real time, so a change waits for one as long as it takes at that speed. */
   speed: number;
   /** How the camera follows playback. */
   camera: CameraMode;
@@ -136,8 +150,8 @@ export type MapPropsUpdate = { [Key in keyof MapProps]?: MapProps[Key] | undefin
 /** What a `TransitMap` is made with. */
 export type TransitMapOptions = {
   container: HTMLElement;
-  /** How it is set at first: the network it draws and its words, and the rest as given or the defaults (`DEFAULT_MAP_PROPS`). */
-  props: Pick<MapProps, 'facts' | 'text'> & MapPropsUpdate;
+  /** How it is set at first: the network it draws, its words and where its play stands, and the rest as given or the defaults (`DEFAULT_MAP_PROPS`). */
+  props: Pick<MapProps, 'facts' | 'text' | 'time'> & MapPropsUpdate;
   /** Its listeners, from the start. */
   on?: TransitMapListeners;
   /** Where the map opens. Without one it fits the whole network. */
@@ -159,22 +173,6 @@ export type TransitMapOptions = {
 
 /** One credit the map owes: the basemap's or the data's. */
 export type Credit = { text: string; url?: string };
-
-/**
- * Where playback is: its playhead (the changes done, the clock, how far the next change has been
- * drawn), which `seek` takes back as it is, and what stands round it, as `NetworkFacts.playheads` says.
- */
-export type TimeState = Playhead & {
-  /** The playhead is today's. */
-  atToday: boolean;
-  /** The playhead is where the map rests: today, or for a network with a plan the plan built. */
-  atRest: boolean;
-  /** The map shows a plan: a planned change done, or one being drawn. `time` is then the end of the dates. */
-  inPlan: boolean;
-  playing: boolean;
-  /** The network's size on the map, as the facts count it there (`FactsAt.stats`): the change being drawn as far as it is drawn, so a count moves as soon as its line does. */
-  stats: NetworkStats;
-};
 
 /**
  * What the map draws over the network, worked out again on each date and theme: one of the ways between
@@ -202,13 +200,6 @@ export type OverlayResult =
 export type TransitMapEvents = {
   /** The map is ready: its style loaded, its layers drawn as its props say. */
   status: 'ready';
-  /** The playhead, playing state or stats changed. */
-  time: TimeState;
-  /**
-   * The change whose step plays at the play's time (`ChangeInfo`), told as it starts or a jump lands in
-   * it; `null` once none does: between dates, where a step starts or ends, and once all has played.
-   */
-  step: ChangeInfo | null;
   /** How many of the current step's stations have appeared. */
   stepProgress: number;
   /** A station was clicked (its id), or the map away from any (`null`). */
@@ -217,8 +208,6 @@ export type TransitMapEvents = {
   selectionGone: StationId;
   /** The overlay drawn was worked out again, for a new request, date or theme; `null` once it is cleared. */
   overlay: OverlayResult | null;
-  /** Playback reached today. */
-  end: undefined;
   /** The map stopped moving, by the user's hand or the camera's: where it looks now. */
   view: MapView;
 };

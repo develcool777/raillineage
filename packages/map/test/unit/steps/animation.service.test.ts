@@ -15,7 +15,7 @@ import { STEPPING_BASE, UNTOUCHED_BASE } from '../../../src/steps/animation.cons
 import { StepAnimation } from '../../../src/steps/animation.service';
 import { emptyDrawing, sameBase } from '../../../src/steps/animation.utils';
 import type { ViewMode } from '../../../src/transitMap.types';
-import { playbackOf, renderStateOf, snapshotIn } from '../../support/playback.utils';
+import { playbackOf, renderStateOf, snapshotIn, standAt } from '../../support/playback.utils';
 import { ONE_KM } from '../../support/stepFrames.constants';
 import { stepAfter, stretchIn, withBranch } from '../../support/stepFrames.utils';
 
@@ -35,7 +35,7 @@ const everyKind = (view: ViewMode) => {
   };
   const playback = playbackOf(asCity(network), { plan: planId('extension'), view });
   return playback.facts.changes().map(change => {
-    playback.player.seek(playback.facts.playheads.before(change.index));
+    standAt(playback, playback.facts.playheads.before(change.index));
     const onMap = playback.facts.changeOnMap(change.index);
     const animation = new StepAnimation(onMap, stepTimingOf(onMap, view), playback.facts);
     const state = { ...renderStateOf(playback), base: animation.baseAt('draw', 0.5) };
@@ -105,7 +105,7 @@ describe('StepAnimation', () => {
       const changes = playback.facts.changes();
       const state = renderStateOf(playback);
       const plannedOf = (change: ChangeInfo) => {
-        playback.player.seek(playback.facts.playheads.before(change.index));
+        standAt(playback, playback.facts.playheads.before(change.index));
         const drawing = emptyDrawing();
         const onMap = playback.facts.changeOnMap(change.index);
         new StepAnimation(onMap, stepTimingOf(onMap, '2d'), playback.facts).draw(
@@ -454,8 +454,8 @@ describe('StepAnimation, a station renamed', () => {
     expect([...draw(0.5).highlighted]).toEqual(['d']);
     // Its ring from its drawing's start, on through the hold.
     expect(draw(1, { holdProgress: 0.5 }).since.get(stationId('d'))).toBeCloseTo(animation.timing.drawSeconds + animation.timing.holdSeconds / 2, 9);
-    const { change } = playback.player.active!;
-    const formerAt = { cursor: change.index, time: change.time! };
+    const { index } = playback.position.step!;
+    const formerAt = { cursor: index, time: playback.facts.changes()[index]!.time! };
     expect(draw(0.5).changed).toEqual(new Map([['d', { kind: 'rename', station: 'd', formerAt }]]));
     expect(playback.facts.namesAt(stationId('d'), formerAt).name).toBe('Old D');
   });

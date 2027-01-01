@@ -1,13 +1,15 @@
 # @raillineage/map
 
-Draws a network on a MapLibre basemap at any moment of its history, and plays that history step by
-step. It owns the map and nothing else: no buttons, no captions, no facts, no words. Every fact about the
+Draws a network on a MapLibre basemap at any moment of its history, the time the app's clock gives it,
+and says when each step of that history plays. It owns the map and nothing else: no buttons, no captions,
+no facts, no words, no clock. Every fact about the
 network (a station's lines, a route, a change) is `@raillineage/engine`'s, and every word it draws is the
 app's (`MapProps.text`, from `@raillineage/core`): a station's names, what it is, its card, a closed
 stretch's pill, a reach's times. Its contract (props,
 commands, events, lifecycle) is in `../../ARCHITECTURE.md`.
 
 ```ts
+import { clockAt, clockMoved } from '@raillineage/core/clock.utils';
 import { mapTextOf } from '@raillineage/core/mapText.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { TransitMap } from '@raillineage/map/transitMap.service';
@@ -15,17 +17,20 @@ import '@raillineage/map/transitMap.css';
 
 const facts = NetworkFacts.create(network, { plan });
 const text = mapTextOf('english'); // the words it draws (`MapText`), the app's: core's, for the lead a page gives
+let clock = clockAt(facts, facts.playheads.today()); // the app's clock (core's), where the map stands
 const map = new TransitMap({
   container,
-  props: { facts, text, theme: 'dark', selectedStation: 'north-square' }, // the network, its words and how it is set; the rest, DEFAULT_MAP_PROPS
-  on: { time: state => …, step: change => …, stationClick: id => …, overlay: result => … },
+  props: { facts, text, time: clock.at, theme: 'dark', selectedStation: 'north-square' }, // the network, its words, the time it draws and how it is set; the rest, DEFAULT_MAP_PROPS
+  on: { stationClick: id => …, stepProgress: appeared => …, overlay: result => … },
   minimapContainer,
 });
 map.update({ viewMode: '3d', overlay: { kind: 'route', from: 'north-square', to: 'riverside', option: 0 } });
-map.update({ facts: NetworkFacts.create(network, { plan: 'another' }), arrival: null }); // drawn on the same map, where it rests: `arrival`, a moment, says otherwise
-map.seek(facts.playheads.on(Date.UTC(1950, 0, 1))); // any Playhead: .after(cursor, progress), .before(cursor), .today(), .end(), a TimeState
-map.play(); // on from here; at the end, again from history's first date (a plan's: today); or play(playhead)
-map.pause(); map.skip(); map.previousChange(); map.stepYear(-1); map.stop();
+map.update({ time: facts.playheads.on(Date.UTC(1950, 0, 1)) }); // a jump: any Playhead, .after(cursor, progress), .before(cursor), .today(), .end()
+clock = clockAt(facts, facts.playheads.before(3), true); // playing, from just before a change
+clock = clockMoved(facts, clock, map.schedule, { seconds, speed }).clock; // each frame, through the map's schedule
+map.update({ time: clock.at }); // seconds into the schedule: the clock playing on
+const planned = NetworkFacts.create(network, { plan: 'another' });
+map.update({ facts: planned, time: planned.playheads.rest() }); // drawn on the same map, at the time given with it
 map.destroy();
 ```
 
@@ -39,24 +44,27 @@ slows steadily to 1.2 years/s over the last years before the next change, as man
 left (`clockSeconds`, and back, `clockYears`), so the date it shows is where its time says, at any frame
 rate.
 
-`Player` is a time along that schedule: `tick` moves it on at the props' speed, its commands move it
-anywhere, and all it says (the changes done, the clock, the step playing, its phase and how far through)
-is the schedule's at that time, however it got there: frame by frame, in one go or by a seek, nothing
-lost where a phase ends mid-frame. A step starts as the clock leaves its date and is done as its hold
-ends, so a playhead just before a change (`playheads.before`) is on its date with nothing of it played,
-and playing starts it on the next frame; the change it names (the map's `step`) is the one playing, inside
-its step: none on its date before it starts, nor where the one before it on that date ends. `skip` goes on from between two changes, or a change's date, to the next
-change as it starts to draw (`Schedule.skipFrom`), told as it starts, so the map frames and names it
-before any of it is drawn, paused or playing; from inside a change, past it. The camera's lead-in is its
-plan's: as the play gets to a change's start, the camera's move to it is planned, and the change waits as
-long as the move takes, from its start (the player's `StepPlanner`, `Schedule.setLeadIn`), every later
-step moving on as much, so a change draws as the camera gets there; a skip plans the change it goes to as
-it gets to its start, and lands where its move ends. The view turned on the way plans it again from there
-(`Player.retimeLeadIn`), and another view times the changes again, each lead-in kept, the play as far
-through its phase as it was (`Schedule.seen`, `timeAt`).
+The map has no clock: the app's (`@raillineage/core/clock.utils`) plays through the schedule
+(`TransitMap.schedule`) and gives the map where it stands (`MapProps.time`), a playhead or seconds into the
+schedule. `PlayPosition` is the play there: all it says (the changes done, the clock, the step playing, its
+phase and how far through) is the schedule's at that time, however the clock got there: frame by frame, in
+one go or by a jump, nothing lost where a phase ends mid-frame. A step starts as the clock leaves its date
+and is done as its hold ends, so a playhead just before a change (`playheads.before`) is on its date with
+nothing of it played, and a clock playing on from there starts it; the change it plays is the one inside
+its step: none on its date before it starts, nor where the one before it on that date ends. A skip
+(`Schedule.skipFrom`, the clock's `clockSkipped`) goes on from between two changes, or a change's date, to
+the next change as it starts to draw, so the map frames it before any of it is drawn, paused or playing;
+from inside a change, past it. The camera's lead-in is its plan's: as a clock plays to a change's start
+(`Schedule.reach`), the camera's move to it is planned, and the change waits as long as the move takes,
+from its start (the schedule's `StepPlanner`, `Schedule.setLeadIn`), every later step moving on as much, so
+a change draws as the camera gets there; a skip plans the change it goes to as it gets to its start, and
+lands where its move ends. The view turned on the way plans it again from there
+(`PlayPosition.retimeLeadIn`), and another view times the changes again, each lead-in kept: the app gives
+the map the same place on it, as far through its phase as it was (`Schedule.seen`, `timeAt`, the clock's
+`clockSeen`). A playhead given is a jump: the camera's plan let go until the next change takes it.
 
 Everything else a frame shows of the play is its time's too, so a frame is the same however the play got
-there, and a seek lands on it exactly. A station a step brings pops in, and one it marks rings, as long
+there, and a jump lands on it exactly. A station a step brings pops in, and one it marks rings, as long
 after the step got to it as the play's time says (`StepDrawing.since`, seconds at 1×: on a stretch, from
 when its front gets there, `frontSecondsAt`, the far end first for a closure ridden back; for a station's
 own change, from its drawing's start), the pop-in (`POP_IN_SECONDS`) and the ring (`PULSE_SECONDS`) pure
@@ -65,8 +73,10 @@ either view. What answers the view rather than the play runs on the frames' cloc
 that draws it (`FrameSpan`), paused or playing, as the camera's own moves do: the buildings rising into 3D and lying
 down again (`BUILDINGS_FADE_MS`, eased as the tilt is), and coverage coming in (below). MapLibre eases
 nothing on a clock of its own (`basemapOptions`: no paint `transition`, no label `fadeDuration`), so a
-value set is the one drawn. The map is `settled` once what the camera looks at is drawn and nothing moves
-on the frames' clock.
+value set is the one drawn. A layer sets a value only as it changes (the buildings' opacity, the coverage's,
+a station's look): MapLibre takes any value set as a change to paint, and the map is `drawn` only once it
+has painted every one (`loaded`), so a frame drawn again at its time asks for none. The map is `settled`
+once what the camera looks at is drawn and nothing moves on the frames' clock.
 
 ## The camera, planned
 
@@ -135,7 +145,7 @@ names make room for it (`PillLayer`), one for each stretch back on one day (`spe
 stretches `then.closures()` lists). They come as the suspension holds, once the colour has drained, and
 go as the return starts lighting up (`StepDrawing.marks`, a paint value each frame for the marks of the spell the
 step starts or ends, `SceneClosure.stepping`), never by MapLibre's transitions, which run on
-the browser's clock, not the player's. Its
+the browser's clock, not the play's. Its
 stations, and a station its lines skip for a spell, are out of service, not gone: they empty to a ring
 in their line's colour as a planned one is (`HOLLOW_FILL`), its pause (‖) in the ring, their names up but dimmed
 (`OUT_OF_SERVICE_NAME_DIM`), until a line calls again (`NetworkSnapshot.outOfService`,
@@ -151,7 +161,7 @@ closure for a spell ("trains pass until May 2022", "Red closed until August 2006
 stretch says nothing more, its stretch's pill saying it once; one gone for good is
 named by its grey dot all in grey, "closed 1973" under it, smaller, and placed after every other name, so it gives way (`stationLabel`). A spell whose return is the very next change is held only for its caption
 to be read (`BRIEF_SPELL_HOLD_SECONDS`): the return follows, as one event. A plan's stretch grows dashed, as
-the map draws a plan (`planned` on its features). The player's `progress` is linear: each kind of step moves through its time its own way. Every label naming a station, a route's stop or a reach's, is written one way (`namedLabel`,
+the map draws a plan (`planned` on its features). The play's `progress` is linear: each kind of step moves through its time its own way. Every label naming a station, a route's stop or a reach's, is written one way (`namedLabel`,
 `layers/label.utils.ts`): the name leading, as the app's text words a station's names (`MapProps.text`: English first on the site, the city's own in a video), under it
 its other names (the feature's `others`), smaller, in the basemap's italic and a shade softer
 (`otherNamesLabel`), so they read as the same name in another language. A name sits right of its dot; one the map may leave out for want of room (a station's label, a
@@ -167,8 +177,8 @@ every name is; a solid arrow (⬇) in the colour of a rename; its new name large
 all centred, the arrow between the names (`text-justify`), where any other card is flush left.
 Written in the map's own font, no strike-through character, which the font draws lost in a letter's
 own crossbar (н, и). A day's renames play one by one, each its own step. A station opening on lines
-already running has no card: its name is new on the map, in the look every new station's has. A station is named as the map shows the changes (`Player.shownAt`): those
-done and the one playing once it is on the map, past the camera's lead-in (`Player.drawing`), so one renamed later the same day keeps its old name until its turn
+already running has no card: its name is new on the map, in the look every new station's has. A station is named as the map shows the changes (`PlayPosition.shownAt`): those
+done and the one playing once it is on the map, past the camera's lead-in (`PlayPosition.drawing`), so one renamed later the same day keeps its old name until its turn
 (`NetworkFacts.namesAt`, the facts' one door to a station's names). A card stands clear of its dot and the ring round it (`text-radial-offset`), a name of
 some 30 letters on one line (`text-max-width`). The camera keeps room to the right of a change's cards
 (`framingOf`, `STATION_CARD_ROOM`); the box is one image MapLibre
@@ -239,31 +249,30 @@ from one segment to the next. Lines drawn as the same line (an alias) share a sl
 ## Structure
 
 A folder per subject; inside it, files are named for what they are, not for the folder again
-(`overlay/reach.service.ts` holds `ReachLayer`). What takes no map (`*.utils.ts`, the player, `planning/`, `steps/`)
+(`overlay/reach.service.ts` holds `ReachLayer`). What takes no map (`*.utils.ts`, the play position, `planning/`, `steps/`)
 runs in the unit tests as it is; the layers, the minimap, `BasemapStill` and `TransitMap` whole run on a
 stand-in map (`test/support/factories/fakeMap.utils.ts`, given as their `createMap`) with frames stepped
 by hand; what adds elements of its own (the minimap, `BasemapStill`) in happy-dom, as `*.spec.ts`. Every
 city kept plays, naming none: its whole history and each plan, to its end, drawing every station a change
-brings, each popped in and rung by the time its step ends (`test/unit/playback/player.service.test.ts`); and a frame of the largest is timed, its trains and its snapshot's
+brings, each popped in and rung by the time its step ends, a clock playing it through its schedule as an app's does (`test/unit/playback/position.service.test.ts`); and a frame of the largest is timed, its trains and its snapshot's
 features (`test/bench/`, `pnpm test-bench`; the scene they are made of, in the engine's).
 
 ```text
 src/
 ├── transitMap.service.ts      TransitMap: the facade; owns MapLibre, the props, the frame loop and the event queue,
 │                              and hands each command and effect to the part whose job it is
-├── transitMap.utils.ts        Where a network's map stands as it comes (`arrivalPlayhead`), what `time` says of a
-│                              playhead, and of a network just given (`arrivalTimeOf`, for the app); how long a play
-│                              lasts, every camera move in it planned ahead from where it opens (`playSecondsOf`); no map
+├── transitMap.utils.ts        How long a play lasts, every camera move in it planned ahead from where it opens
+│                              (`playSecondsOf`); no map
 ├── minimap/                   Minimap: the overview inset, and the box over it following the main camera's view
 │                              (`minimap.utils.ts` places it)
 ├── playback/
-│   ├── playback.service.ts    Playback: the history played on the map, each frame, each command and each jump: the
-│   │                          clock moved on (held for the tiles), each change framed and named as it plays, the moment drawn,
-│   │                          reported; another network or view taken up; it holds what one network is drawn with,
-│   │                          its camera's plan among it
-│   ├── player.service.ts      Player: a time along the play's schedule, moved on each frame and by its commands, the
-│   │                          clock and each step's phases the schedule's there, each change's camera planned as it
-│   │                          gets to its start (`StepPlanner`); pure
+│   ├── playback.service.ts    Playback: the history on the map, each frame at the time the props give, a playhead a
+│   │                          jump: each change framed as it plays, the moment drawn, reported; another network or
+│   │                          view taken up; it holds what one network is drawn with, its schedule and its camera's
+│   │                          plan among it
+│   ├── position.service.ts    PlayPosition: where the play stands on its schedule at the time given, the changes done,
+│   │                          the clock and each step's phases the schedule's there, the step's animation made as it
+│   │                          starts; no clock of its own; pure
 │   └── camera.service.ts      CameraDirector: the camera set each frame, at once: where its network's plan has it, on a
 │                              command's or a turn's move of its own, or left to a hand; where it opens and the panels
 │                              over the edges (`camera.utils.ts`)
@@ -292,11 +301,11 @@ src/
 └── still/basemap.service.ts   BasemapStill: pictures of the basemap with a track over it, for previews
 ```
 
-The player and the map only ever talk to `StepAnimation`, one class for every kind of step: each kind's
+The play position and the map only ever talk to `StepAnimation`, one class for every kind of step: each kind's
 play is a row of `CHANGE_PLAYS` (`planning/schedule.constants.ts`: ridden or not, its times: one ridden takes its stretch's), `baseAt` and `draw` a case each, and what it frames a case of `framingOf` (`planning/camera.utils.ts`).
 What the change does is the facts' (`NetworkFacts.changeOnMap`, a `ChangeOnMap`): the stretch its front runs, its
 segments, the way a camera follows, its stations and stops, the lines it brings, the transfers it links; a station's
-lines, or whether it stays served; lines' track as they take their own colour. The player plays the facts' changes
+lines, or whether it stays served; lines' track as they take their own colour. The play position plays the facts' changes
 (`NetworkFacts.changes`) as its schedule times them, builds each one's animation as it starts, from what it does on
 the map and its timing, and keeps the change it plays; the animation draws it. All the map knows of the network is what the facts answer, what they
 answer from none of the engine's exports: where things are, by the ids every answer names them by (`NetworkGeometry`:

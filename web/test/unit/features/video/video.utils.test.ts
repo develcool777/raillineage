@@ -28,6 +28,7 @@ import {
   historySpeedOf,
   pageStateOf,
   playSeenOf,
+  sceneClockOf,
   sceneEnded,
   sceneMsOf,
   shownFor,
@@ -224,6 +225,18 @@ describe('VideoUtils', () => {
     });
   });
 
+  describe('sceneClockOf', () => {
+    test("stands ready at the network's end, plays the history and a plan from their start, and leaves the clock where it is for the rest", () => {
+      const built = NetworkFacts.create(asCity(tinyNetwork()));
+      const planned = NetworkFacts.create(asCity(tinyNetwork()), { plan: planId('extension') });
+      expect(sceneClockOf('ready', planned)).toMatchObject({ at: planned.playheads.end(), playing: false, step: null });
+      expect(sceneClockOf('history', built)).toMatchObject({ at: built.playheads.start(), playing: true });
+      expect(sceneClockOf('plan', planned)).toMatchObject({ at: planned.playheads.start(), playing: true });
+      const rest = ['loading', 'title', 'overview', 'insights', 'end', 'outro', 'done'] as const;
+      expect(rest.map(scene => sceneClockOf(scene, built))).toEqual(rest.map(() => null));
+    });
+  });
+
   describe('videoPlanOf', () => {
     const plans = [planOf('now', 'under-construction'), planOf('idea', 'concept')];
 
@@ -393,13 +406,14 @@ describe('VideoUtils', () => {
   describe('videoMapPropsOf', () => {
     const facts = NetworkFacts.create(asCity(tinyNetwork()));
     const size = { width: 1920, height: 1080 };
-    const input = { facts, size, viewMode: '3d' as const, speed: VIDEO_SPEED, boundary: AROUND_TINY };
+    const input = { facts, size, viewMode: '3d' as const, time: facts.playheads.end(), speed: VIDEO_SPEED, boundary: AROUND_TINY };
 
     test("shows the network dark, seen as asked while it plays, following every change, never still, at the beat's pace, without street names, each station by its own name first, a plan bold, framing clear of what lies over it", () => {
       const props = videoMapPropsOf({ ...input, framing: 'playing' });
       expect(props).toEqual({
         facts,
         text: VIDEO_MAP_TEXT,
+        time: facts.playheads.end(),
         theme: 'dark',
         viewMode: '3d',
         overlay: null,

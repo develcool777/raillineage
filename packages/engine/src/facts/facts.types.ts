@@ -434,8 +434,8 @@ export type NetworkSummary = {
 /**
  * A position in the network's history, as a video's playhead is one in the video: the changes done, the
  * clock, and how far the next change has been drawn. The same in 2D and 3D and at any speed, which change
- * only how fast it moves: the map reports one (`TimeState`) and seeks one. It means something only to
- * the facts it came from: what outlives them, as an address does, holds a `Moment`.
+ * only how fast it moves: the app's clock stands at one, and the map draws the one it is given. It means
+ * something only to the facts it came from: what outlives them, as an address does, holds a `Moment`.
  */
 export type Playhead = {
   /** Changes done, a plan's too: the sequence number, as exact as a day is not (many changes share one). */

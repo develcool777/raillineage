@@ -69,7 +69,7 @@ export const usePanelStore = defineStore(STORE_IDS.EXPLORER_PANEL, () => {
   /** The reach's start on the network shown, named on the date shown. */
   const reachStop = computed(() => stopOf(tools.reachFromShown));
   /** The change the map is at, for the Changes list. */
-  const currentChange = computed(() => currentChangeIndex(network.changes, timeStore.time, timeStore.playerShown && timeStore.step !== null));
+  const currentChange = computed(() => currentChangeIndex(network.changes, timeStore.clock));
   /**
    * What a pushed view is called, for the back link over it.
    *

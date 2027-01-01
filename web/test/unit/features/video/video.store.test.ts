@@ -1,4 +1,3 @@
-import { changeAt } from '@raillineage/core/testing/change';
 import { COVERAGE_DEFAULT_METRES } from '@raillineage/engine/coverage.constants';
 import { AROUND_TINY } from '@raillineage/engine/testing/boundaries';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
@@ -9,7 +8,6 @@ import { keysOf } from '@raillineage/utils/collection.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, test, vi } from 'vitest';
-import { timeAt } from '@test/support/factories/timeState.utils';
 import { mapOnStandIn, standInMap } from '@test/support/factories/transitMap.utils';
 import { LOUDNESS, MUSIC_LEVELS, SOUND_VOICES } from '~/features/video/sound/sound.constants';
 import { instrumentOf, toneOf } from '~/features/video/sound/sound.utils';
@@ -38,11 +36,22 @@ describe('VideoStore', () => {
     setActivePinia(createPinia());
     const store = useVideoStore();
     store.OPEN({ network: asCity(network), size, viewMode: '3d', speed: 2, outline: OUTLINE, plan });
-    const { map, commands } = standInMap();
+    const { map, commands } = standInMap(() => store.mapProps);
     store.ATTACH(map);
     store.MAP_READY();
     await expect.poll(() => store.outlineSettled).toBe(true);
     return { store, commands };
+  };
+
+  /**
+   * Frames on, 50 ms each, the most a frame moves the clock, until the scene shown is over: the history or
+   * a plan played to its end.
+   *
+   * @param store - The video's store.
+   */
+  const playOut = (store: ReturnType<typeof useVideoStore>) => {
+    const playing = store.scene;
+    for (let frame = 0; frame < 20_000 && store.scene === playing; frame++) store.TICK(store.now + 50);
   };
 
   /**
@@ -59,14 +68,12 @@ describe('VideoStore', () => {
     expect(store.scene).toBe('ready');
     expect(store.pageState).toBe('ready');
     expect(store.boundary).toEqual(AROUND_TINY);
-    expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '3d' });
     const end = required(store.facts?.playheads.end(), 'the network');
+    expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '3d', time: end });
+    expect(store.clock?.playing).toBe(false);
     const heart = store.facts?.asOf(end).heart();
     expect(heart).toBe('a');
-    expect(commands.filter(command => command.name !== 'update')).toEqual([
-      { name: 'seek', args: [end] },
-      { name: 'closeUp', args: [heart, 0] },
-    ]);
+    expect(commands.filter(command => command.name !== 'update')).toEqual([{ name: 'closeUp', args: [heart, 0] }]);
   });
 
   test('opens on the whole network, at once, where it ends with no station on the map', async () => {
@@ -74,10 +81,8 @@ describe('VideoStore', () => {
     // Every line closed by 1999.
     for (const segment of network.segments) for (const line of Object.values(segment.lines)) line.close ??= '1999-01-01';
     const { store, commands } = await readyVideo(network);
-    expect(commands.filter(command => command.name !== 'update')).toEqual([
-      { name: 'seek', args: [store.facts?.playheads.end()] },
-      { name: 'fitNetwork', args: [0] },
-    ]);
+    expect(store.mapProps?.time).toEqual(store.facts?.playheads.end());
+    expect(commands.filter(command => command.name !== 'update')).toEqual([{ name: 'fitNetwork', args: [0] }]);
   });
 
   test('opens on the plan it plays built, close in, rises to it whole and flat, its title over it, and plays the history from its start on the network as built', async () => {
@@ -86,8 +91,7 @@ describe('VideoStore', () => {
     const { store, commands } = await readyVideo(network, named);
     const laid = store.planFacts;
     expect(laid?.plan).toBe(named);
-    expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '3d' });
-    expect(commands.find(command => command.name === 'seek')).toEqual({ name: 'seek', args: [laid?.playheads.end()] });
+    expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '3d', time: laid?.playheads.end() });
     expect(commands.at(-1)).toEqual({ name: 'closeUp', args: [laid?.asOf(laid.playheads.end()).heart(), 0] });
     store.START();
     expect(store.scene).toBe('title');
@@ -98,8 +102,8 @@ describe('VideoStore', () => {
     expect(store.layers.title).toBe(1);
     store.TICK(TITLE_MS);
     expect(store.scene).toBe('history');
-    expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '3d' });
-    expect(commands.at(-1)).toEqual({ name: 'play', args: [store.facts?.playheads.start()] });
+    expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '3d', time: store.facts?.playheads.start() });
+    expect(store.clock?.playing).toBe(true);
   });
 
   test('plays a Short in a tall frame: its history alone, as fast as fits it in, the whole network held flat, its camera free, then its end card', async () => {
@@ -114,18 +118,15 @@ describe('VideoStore', () => {
     expect(commands.at(-1)).toEqual({ name: 'fitNetwork', args: [OPENING_REVEAL_MS] });
     store.TICK(TITLE_MS);
     expect(store.scene).toBe('history');
-    expect(store.mapProps).toMatchObject({ viewMode: '2d', camera: 'free' });
-    expect(commands.at(-1)).toEqual({ name: 'play', args: [store.facts?.playheads.start()] });
-    store.END_PLAYBACK();
+    expect(store.mapProps).toMatchObject({ viewMode: '2d', camera: 'free', time: store.facts?.playheads.start() });
+    playOut(store);
     expect(store.scene).toBe('end');
-    store.TICK(TITLE_MS + END_MS);
+    store.TICK(store.now + END_MS);
     expect(store.pageState).toBe('done');
   });
 
   test("asks for its sounds once started, timed from then: a swell as its title rises, a tick as a year goes by, a change as it starts to draw, each station as it appears on its line's instrument, and no hum under a line growing", async () => {
     const { store } = await readyVideo();
-    const opening = changeAt(0, null);
-    store.SET_STEP(opening);
     store.SET_STATIONS_SHOWN(1);
     expect(store.score.cues).toEqual([]);
     store.TICK(500);
@@ -136,37 +137,32 @@ describe('VideoStore', () => {
     ]);
     store.TICK(500 + TITLE_MS);
     expect(store.scene).toBe('history');
-    /**
-     * A time into the history, as since the video started.
-     *
-     * @param intoHistory - How far into the history, ms.
-     * @returns Since the start, ms.
-     */
-    const since = (intoHistory: number) => intoHistory + TITLE_MS;
-    store.TICK(500 + since(1000));
-    store.SET_TIME(timeAt({ time: Date.UTC(1960, 5, 1), cursor: 0, progress: 0 }));
-    store.SET_TIME(timeAt({ time: Date.UTC(1960, 8, 1), cursor: 0, progress: 0 }));
-    store.SET_TIME(timeAt({ time: Date.UTC(1961, 0, 1), cursor: 0, progress: 0 }));
-    // The camera sets off: not yet.
-    store.SET_STEP(opening);
-    store.TICK(500 + since(2000));
-    store.SET_TIME(timeAt({ time: Date.UTC(1961, 0, 1), cursor: 0, progress: 0.01 }));
-    store.SET_TIME(timeAt({ time: Date.UTC(1961, 0, 1), cursor: 0, progress: 0.02 }));
+    // Frame by frame, as the camera sets off for the first change and gets there, until it starts to draw.
+    for (let frame = 0; frame < 6000 && (store.time?.progress ?? 0) === 0; frame++) store.TICK(store.now + 1000 / 60);
+    const drawsAt = store.now - 500;
+    expect(store.caption?.index).toBe(0);
     store.SET_STATIONS_SHOWN(1);
-    store.TICK(500 + since(2500));
+    store.TICK(store.now + 500);
     store.SET_STATIONS_SHOWN(3);
     store.SET_STATIONS_SHOWN(3);
-    store.TICK(500 + since(3000));
-    store.SET_TIME(timeAt({ time: Date.UTC(1961, 0, 1), cursor: 0, progress: 1 }));
+    store.TICK(store.now + 500);
     // The red line, the city's first, plays the first instrument.
-    const red = instrumentOf(lineId('red'), [lineId('red')]);
-    // A year is heard as it goes by, not as the clock moves within it; the change once, as it starts to
-    // draw; a station each time more appear; nothing as the line draws between them. After the title's swell and the music's level.
-    expect(store.score.cues.slice(2)).toEqual([
-      { atMs: since(1000), tone: SOUND_VOICES.year.tone, loudness: LOUDNESS[SOUND_VOICES.year.role] },
-      { atMs: since(2000), tone: toneOf('opens', 0, red), loudness: LOUDNESS[SOUND_VOICES.opens.role] },
-      { atMs: since(2000), tone: toneOf('station', 1, red), loudness: LOUDNESS[SOUND_VOICES.station.role] },
-      { atMs: since(2500), tone: toneOf('station', 2, red), loudness: LOUDNESS[SOUND_VOICES.station.role] },
+    const red = instrumentOf(
+      lineId('red'),
+      required(store.facts ?? undefined, 'the network')
+        .lines()
+        .map(line => line.id),
+    );
+    const played = store.score.cues.slice(2);
+    const years = played.filter(cue => 'tone' in cue && cue.tone === SOUND_VOICES.year.tone);
+    // A year is heard as it goes by, from the history's first on, not as the clock moves within it.
+    expect(years.length).toBeGreaterThan(0);
+    expect(years.every(cue => cue.atMs >= TITLE_MS && cue.atMs < drawsAt)).toBe(true);
+    // The change once, as it starts to draw; a station each time more appear; nothing as the line draws between them. After the title's swell and the music's level.
+    expect(played.filter(cue => !years.includes(cue))).toEqual([
+      { atMs: drawsAt, tone: toneOf('opens', 0, red), loudness: LOUDNESS[SOUND_VOICES.opens.role] },
+      { atMs: drawsAt, tone: toneOf('station', 1, red), loudness: LOUDNESS[SOUND_VOICES.station.role] },
+      { atMs: drawsAt + 500, tone: toneOf('station', 2, red), loudness: LOUDNESS[SOUND_VOICES.station.role] },
     ]);
     store.OPEN({ network: asCity(tinyNetwork()), size: { width: 1920, height: 1080 }, viewMode: '3d', speed: 2, outline: OUTLINE, plan: null });
     expect(store.score.cues).toEqual([]);
@@ -183,7 +179,7 @@ describe('VideoStore', () => {
     const video = await readyVideo(network, plan);
     video.store.START();
     video.store.TICK(TITLE_MS);
-    video.store.END_PLAYBACK();
+    playOut(video.store);
     return video;
   };
 
@@ -192,19 +188,21 @@ describe('VideoStore', () => {
     store.START();
     store.TICK(TITLE_MS);
     expect(store.scene).toBe('history');
-    expect(commands.at(-1)).toEqual({ name: 'play', args: [store.facts?.playheads.start()] });
+    expect(store.mapProps?.time).toEqual(store.facts?.playheads.start());
     // At the speed its address asked.
     expect(store.mapProps?.speed).toBe(2);
 
-    store.END_PLAYBACK();
+    playOut(store);
     expect(store.scene).toBe('overview');
+    // At the history's end, all of it played.
+    expect(store.time).toMatchObject(required(store.facts ?? undefined, 'the network').playheads.end());
     expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '2d', overlay: null });
     expect(commands.slice(-2)).toEqual([
       { name: 'update', args: [store.mapProps] },
       { name: 'fitNetwork', args: [WHOLE_FIT_MS] },
     ]);
 
-    let clock = TITLE_MS + OVERVIEW_MS;
+    let clock = store.now + OVERVIEW_MS;
     store.TICK(clock);
     expect(store.scene).toBe('insights');
     expect(store.mapProps).toMatchObject({ facts: store.facts, viewMode: '2d', overlay: { kind: 'coverage' } });
@@ -235,33 +233,35 @@ describe('VideoStore', () => {
       plan.names = { uk: 'Продовження' };
     }
     const { store, commands } = await pastHistory(network, named);
-    store.TICK(TITLE_MS + OVERVIEW_MS);
-    store.TICK(TITLE_MS + OVERVIEW_MS + INSIGHTS_MS);
+    const pastAt = store.now;
+    store.TICK(pastAt + OVERVIEW_MS);
+    store.TICK(pastAt + OVERVIEW_MS + INSIGHTS_MS);
     expect(store.scene).toBe('plan');
     expect(store.plan?.id).toBe(named);
     // Named in the city's own language first, as the video names everything, English under it.
     expect(store.plan).toMatchObject({ name: 'Продовження', otherNames: ['Extension'] });
     expect(store.mapProps).toMatchObject({ facts: store.planFacts, viewMode: '3d', overlay: null, boldPlans: true });
     const laid = store.planFacts;
-    expect(commands.slice(-2)).toEqual([
-      { name: 'update', args: [store.mapProps] },
-      { name: 'play', args: [laid?.playheads.start()] },
-    ]);
+    expect(commands.at(-1)).toEqual({ name: 'update', args: [store.mapProps] });
+    expect(store.mapProps?.time).toEqual(laid?.playheads.start());
+    expect(store.clock?.playing).toBe(true);
     // Its finale, without a cut: the camera rises slowly from the last change to the whole network,
     // lying flat as it goes, room kept for the end card, and stays there to the end, never framing it again;
     // the map shades today's coverage, and what the plan gains spreads over it.
-    store.END_PLAYBACK();
+    playOut(store);
     expect(store.scene).toBe('overview');
+    expect(store.mapProps?.time).toEqual(laid?.playheads.end());
     expect(store.planFacts).toBe(laid);
     expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '2d', overlay: { kind: 'coverage', metres: COVERAGE_DEFAULT_METRES, gain: true } });
     expect(store.planGain).toBeNull();
     expect(commands.at(-1)).toEqual({ name: 'fitNetwork', args: [FINALE_RISE_MS] });
     const fits = commands.filter(command => command.name === 'fitNetwork').length;
-    store.TICK(TITLE_MS + OVERVIEW_MS + INSIGHTS_MS + OVERVIEW_MS);
+    const finaleAt = store.now;
+    store.TICK(finaleAt + OVERVIEW_MS);
     expect(store.scene).toBe('end');
     expect(store.planGain?.map(gain => gain.label)).toContain('Stations');
     // The plan's card stays as the outro comes, to fade there, rather than the city's taking its place.
-    store.TICK(TITLE_MS + OVERVIEW_MS + INSIGHTS_MS + OVERVIEW_MS + END_MS);
+    store.TICK(finaleAt + OVERVIEW_MS + END_MS);
     expect(store.scene).toBe('outro');
     expect(store.planGain).not.toBeNull();
     expect(store.mapProps).toMatchObject({ facts: laid, viewMode: '2d' });
@@ -282,19 +282,24 @@ describe('VideoStore', () => {
       outline: 'http://127.0.0.1:9/outline.json',
       plan: named,
     });
-    const { map, frame, ready } = mapOnStandIn(required(store.mapProps ?? undefined, 'the props'), { time: time => store.SET_TIME(time) });
+    const { map, frame, ready } = mapOnStandIn(required(store.mapProps ?? undefined, 'the props'), {});
     store.ATTACH(map);
     ready();
     store.MAP_READY();
     await expect.poll(() => store.outlineSettled).toBe(true);
     store.START();
     store.TICK(TITLE_MS);
-    store.END_PLAYBACK();
-    store.TICK(TITLE_MS + OVERVIEW_MS);
-    store.TICK(TITLE_MS + OVERVIEW_MS + INSIGHTS_MS);
+    playOut(store);
+    const pastAt = store.now;
+    store.TICK(pastAt + OVERVIEW_MS);
+    store.TICK(pastAt + OVERVIEW_MS + INSIGHTS_MS);
     expect(store.scene).toBe('plan');
+    // A frame of the clock through the map's own schedule, then of the map: both on the plan's network.
+    store.TICK(store.now + 16);
     frame();
-    expect(store.time).toMatchObject({ cursor: store.planFacts?.playheads.start().cursor, playing: true, atRest: false });
+    expect(store.scene).toBe('plan');
+    expect(store.clock?.playing).toBe(true);
+    expect(store.time).toMatchObject({ cursor: store.planFacts?.playheads.start().cursor, atRest: false });
   });
 
   test("asks how long its plan's narration takes to say before it is ready, each name the city gives the sounds of marked with them, says it sentence by sentence from the plan's start, and slows the whole plan evenly to say it all", async () => {
@@ -313,7 +318,7 @@ describe('VideoStore', () => {
     });
     const store = useVideoStore();
     store.OPEN({ network: asCity(network), size: { width: 1920, height: 1080 }, viewMode: '3d', speed: 2, outline: OUTLINE, plan: named });
-    const { map } = standInMap();
+    const { map } = standInMap(() => store.mapProps);
     store.ATTACH(map);
     store.MAP_READY();
     await expect.poll(() => store.outlineSettled).toBe(true);
@@ -323,9 +328,9 @@ describe('VideoStore', () => {
     await expect.poll(() => store.pageState).toBe('ready');
     store.START();
     store.TICK(TITLE_MS);
-    store.END_PLAYBACK();
-    store.TICK(TITLE_MS + OVERVIEW_MS);
-    const planAt = TITLE_MS + OVERVIEW_MS + INSIGHTS_MS;
+    playOut(store);
+    store.TICK(store.now + OVERVIEW_MS);
+    const planAt = store.now + INSIGHTS_MS;
     store.TICK(planAt);
     expect(store.scene).toBe('plan');
     const { lead, breath } = NARRATION_GAPS;
@@ -364,16 +369,16 @@ describe('VideoStore', () => {
     });
     const store = useVideoStore();
     store.OPEN({ network: asCity(network), size: { width: 1920, height: 1080 }, viewMode: '2d', speed: VIDEO_SPEED, outline: OUTLINE, plan: named });
-    const { map } = standInMap();
+    const { map } = standInMap(() => store.mapProps);
     store.ATTACH(map);
     store.MAP_READY();
     await expect.poll(() => store.pageState).toBe('ready');
     expect(asked).toEqual([{ method: 'POST', body: { sentences: ['Red runs on.', 'Red gains a station.', 'It reaches more of the city.'] } }]);
     store.START();
     store.TICK(TITLE_MS);
-    store.END_PLAYBACK();
+    playOut(store);
     for (let second = 0; second < 60 && store.scene !== 'plan'; second++) store.TICK(store.now + 1000);
-    store.END_PLAYBACK();
+    playOut(store);
     for (let second = 0; second < 60 && store.scene !== 'end'; second++) store.TICK(store.now + 1000);
     const endAt = store.now;
     const { lead, breath } = NARRATION_GAPS;
@@ -413,13 +418,6 @@ describe('VideoStore', () => {
     vi.unstubAllGlobals();
   });
 
-  test('keeps where the history is, as the map tells it, for the date card to count to', async () => {
-    const { store } = await readyVideo();
-    const state = timeAt({ stats: { stations: 3, km: 7.6, lines: 1 } });
-    store.SET_TIME(state);
-    expect(store.time).toBe(state);
-  });
-
   test('lays the plan on by the beat alone, once for the beats that share it, and takes it off with the network', async () => {
     const network = tinyNetwork();
     const named = keysOf(network.plans ?? {})[0] ?? null;
@@ -451,10 +449,11 @@ describe('VideoStore', () => {
 
   test("gives the panels' charts the same numbers every frame, so none is drawn again", async () => {
     const { store } = await pastHistory();
-    store.TICK(TITLE_MS + OVERVIEW_MS);
+    const insightsAt = store.now + OVERVIEW_MS;
+    store.TICK(insightsAt);
     const series = store.insights?.stationYears;
     expect(series?.length).toBeGreaterThan(0);
-    store.TICK(TITLE_MS + OVERVIEW_MS + 1000);
+    store.TICK(insightsAt + 1000);
     expect(store.insights?.stationYears).toBe(series);
   });
 
@@ -476,14 +475,16 @@ describe('VideoStore', () => {
   test('has numbers only while the panels show', async () => {
     const { store } = await pastHistory();
     expect(store.insights).toBeNull();
-    store.TICK(TITLE_MS + OVERVIEW_MS);
+    store.TICK(store.now + OVERVIEW_MS);
     expect(store.insights?.stats).toEqual(store.facts?.today().stats());
   });
 
-  test('takes the map being ready once, and no end of playback outside the history or a plan', async () => {
+  test('takes the map being ready once, and plays nothing before the history', async () => {
     const { store } = await readyVideo();
+    const ready = store.clock;
     store.MAP_READY();
-    store.END_PLAYBACK();
+    store.TICK(store.now + 1000);
     expect(store.scene).toBe('ready');
+    expect(store.clock).toBe(ready);
   });
 });

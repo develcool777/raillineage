@@ -1,6 +1,5 @@
 import type { TrainService } from '@raillineage/engine/trains.service';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
-import { DAY_MS } from '@raillineage/utils/date.utils';
 import { clamp } from '@raillineage/utils/number.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { UNTOUCHED_BASE } from '../steps/animation.constants';
@@ -8,8 +7,6 @@ import type { StepAnimation } from '../steps/animation.service';
 import type { BaseNetwork, StepDrawing } from '../steps/animation.types';
 import { emptyDrawing, sameBase } from '../steps/animation.utils';
 import { NEW_LABEL_FADE_FRACTION } from '../transitMap.constants';
-import type { TimeState } from '../transitMap.types';
-import { timeStateOf } from '../transitMap.utils';
 import type { FrameOutcome, FrameParts } from './frame.types';
 import type { NetworkSnapshot, StationLines } from './snapshot.types';
 import { buildNetworkSnapshot } from './snapshot.utils';
@@ -54,7 +51,7 @@ const stationsOnMap = (snapshot: NetworkSnapshot, drawing: StepDrawing): Station
  * only the layers; what outlasts a network (what the layers and the minimap hold) stays with them.
  */
 export class FrameRenderer {
-  /** The network, its history, the player and the layers. */
+  /** The network, where its play stands, and the layers. */
   private readonly parts: FrameParts;
   /** Everything already on the map at the cursor. */
   private snapshot: NetworkSnapshot | null = null;
@@ -74,8 +71,6 @@ export class FrameRenderer {
   private revealed: { step: number | null; count: number } = { step: null, count: 0 };
   /** The trains the network runs at the cursor, until it moves; `null` to ask again. */
   private service: TrainService | null = null;
-  /** Clock day, cursor, progress to a hundredth and playing state at the last time state, to give one only on change. */
-  private lastTimeKey = '';
 
   public constructor(parts: FrameParts) {
     this.parts = parts;
@@ -92,13 +87,13 @@ export class FrameRenderer {
    * @returns The render state.
    */
   public renderState(): RenderState {
-    const { facts, player, baseColor } = this.parts;
+    const { facts, position, baseColor } = this.parts;
     return {
       geometry: facts,
       scene: moment => facts.scene(moment),
       lineName: line => facts.line(line).name,
-      cursor: player.cursor,
-      base: player.base,
+      cursor: position.cursor,
+      base: position.base,
       baseColor,
     };
   }
@@ -121,7 +116,7 @@ export class FrameRenderer {
    * @returns What the app is told.
    */
   public draw(now: number, selected: StationId | null): FrameOutcome {
-    const { player, stations: stationLayer, minimap } = this.parts;
+    const { position, stations: stationLayer, minimap } = this.parts;
     const state = this.renderState();
     const refreshed = this.stale || state.cursor !== this.cursor || !sameBase(state.base, this.base);
     if (refreshed) this.refreshSnapshot(state);
@@ -148,11 +143,11 @@ export class FrameRenderer {
         gone: snapshot.goneStations.features.map(feature => feature.properties.id),
         changed: drawing.changed,
         cards: new Map([...drawing.changed].map(([station, change]) => [station, this.parts.text().change(change)])),
-        newLabelOpacity: clamp((1 - player.holdProgress) / NEW_LABEL_FADE_FRACTION, 0, 1),
+        newLabelOpacity: clamp((1 - position.holdProgress) / NEW_LABEL_FADE_FRACTION, 0, 1),
       });
     }
 
-    const step = player.active?.change.index ?? null;
+    const step = position.step?.index ?? null;
     const count = drawing.highlighted.size;
     const before = step === this.revealed.step ? this.revealed.count : 0;
     this.revealed = { step, count };
@@ -161,21 +156,6 @@ export class FrameRenderer {
       selectionGone: selected !== null && !snapshot.stations.has(selected) && !drawing.reached.has(selected),
       refreshed,
     };
-  }
-
-  /**
-   * The playhead and the network's size, when the day, the cursor, the change's progress (to a
-   * hundredth) or the playing state changed since last asked.
-   *
-   * @returns The time state, or `null` when nothing changed.
-   */
-  public timeState(): TimeState | null {
-    const { player, facts } = this.parts;
-    const { playhead, playing } = player;
-    const key = `${Math.floor(playhead.time / DAY_MS)}|${playhead.cursor}|${facts.playheads.hundredths(playhead.progress)}|${playing}|${player.inPlan}`;
-    if (key === this.lastTimeKey) return null;
-    this.lastTimeKey = key;
-    return timeStateOf(facts, playhead, { inPlan: player.inPlan, playing });
   }
 
   /**
@@ -189,9 +169,9 @@ export class FrameRenderer {
    * @returns Whether it was drawn.
    */
   private drawStep(state: RenderState, snapshot: NetworkSnapshot, refreshed: boolean): boolean {
-    const { player, activeStep, minimap } = this.parts;
-    const animation = player.active?.animation ?? null;
-    const drawnAt = `${player.phase}|${player.progress}|${player.holdProgress}`;
+    const { position, activeStep, minimap } = this.parts;
+    const { animation } = position;
+    const drawnAt = `${position.phase}|${position.progress}|${position.holdProgress}`;
     if (!refreshed && animation === this.drawnAnimation && drawnAt === this.stepDrawnAt) return false;
     this.drawnAnimation = animation;
     this.stepDrawnAt = drawnAt;
@@ -211,10 +191,10 @@ export class FrameRenderer {
    * @returns The drawing.
    */
   private drawActive(state: RenderState, snapshot: NetworkSnapshot): StepDrawing {
-    const { player } = this.parts;
+    const { position } = this.parts;
     const drawing = emptyDrawing();
-    if (player.active && player.drawing)
-      player.active.animation.draw({ state, snapshot, progress: player.progress, holdProgress: player.holdProgress }, drawing);
+    if (position.animation && position.drawing)
+      position.animation.draw({ state, snapshot, progress: position.progress, holdProgress: position.holdProgress }, drawing);
     return drawing;
   }
 
@@ -262,12 +242,12 @@ export class FrameRenderer {
    * @param snapshot - The network on the map.
    */
   private drawTrains(now: number, state: RenderState, snapshot: NetworkSnapshot): void {
-    const { motion, facts, player, showTrains } = this.parts;
+    const { motion, facts, position, showTrains } = this.parts;
     if (!showTrains()) {
       motion.show('trains', []);
       return;
     }
-    this.service ??= facts.asOf(player.playhead).trains();
+    this.service ??= facts.asOf(position.playhead).trains();
     motion.show('trains', trainsAt(this.service.placesAt((now / 1000) * TRAIN_TIME_LAPSE), state, snapshot.sideBySide));
   }
 }

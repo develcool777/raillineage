@@ -67,22 +67,23 @@
 
 <script setup lang="ts">
   import type { NamedChange } from '@raillineage/core/changes.types';
+  import type { TimeState } from '@raillineage/core/clock.types';
   import { formatDay } from '@raillineage/core/dates.utils';
-  import type { TimeState } from '@raillineage/map/transitMap.types';
-  import { YEAR_MS, yearOf } from '@raillineage/utils/date.utils';
+  import type { Moment } from '@raillineage/engine/facts.types';
+  import { YEAR_MS, dayOf, yearOf } from '@raillineage/utils/date.utils';
   import { clamp } from '@raillineage/utils/number.utils';
   import { useElementSize } from '@vueuse/core';
   import { computed, ref, useTemplateRef } from 'vue';
   import { TICK_LOOK, TIMELINE_LABEL_GAP_PX } from '~/features/explorer/time/time.constants';
-  import type { TimelineScale, TimelineTarget, TimelineTick } from '~/features/explorer/time/timeline.types';
-  import { datedShare, targetAt, thumbPosition, timelineLabels, timelineTicks } from '~/features/explorer/time/timeline.utils';
+  import type { TimelineScale, TimelineTick } from '~/features/explorer/time/timeline.types';
+  import { datedShare, momentAt, thumbPosition, timelineLabels, timelineTicks } from '~/features/explorer/time/timeline.utils';
 
   const props = defineProps<{
     /** The network's changes, in order: a mark each. */
     changes: NamedChange[];
     /** The timeline's first date and its end, as timestamps. */
     range: { start: number; end: number };
-    /** Where the map is in its history, as it tells it; `null` until it does. */
+    /** Where the map stands in its history, as the clock says it; `null` with no network open. */
     time: TimeState | null;
     /** What it sets, for screen readers. */
     label: string;
@@ -91,23 +92,21 @@
     /** The plan shown, by name, for its label's tooltip. */
     planName?: string;
   }>();
-  const emit = defineEmits<{ pick: [target: TimelineTarget]; leave: [place: 'today' | 'end'] }>();
+  const emit = defineEmits<{ pick: [moment: Moment]; leave: [place: 'today' | 'end'] }>();
 
   const bar = useTemplateRef<HTMLElement>('bar');
   const dragging = ref(false);
 
-  const scale = computed<TimelineScale>(() => {
-    const plannedCount = props.changes.filter(change => change.time === null).length;
-    return { start: props.range.start, end: props.range.end, datedCount: props.changes.length - plannedCount, plannedCount };
-  });
+  const scale = computed<TimelineScale>(() => ({
+    start: props.range.start,
+    end: props.range.end,
+    plannedCount: props.changes.filter(change => change.time === null).length,
+  }));
   const ticks = computed(() => timelineTicks(scale.value, props.changes));
   const { width } = useElementSize(bar);
   const labels = computed(() => timelineLabels(scale.value, width.value > 0 ? TIMELINE_LABEL_GAP_PX / width.value : 0.1));
   const share = computed(() => datedShare(scale.value));
-  const thumb = computed(() => {
-    const now = props.time;
-    return now ? thumbPosition(scale.value, now.time, now.cursor, now.inPlan) : thumbPosition(scale.value, scale.value.end, 0, false);
-  });
+  const thumb = computed(() => (props.time ? thumbPosition(scale.value, props.time.moment) : share.value));
   const valueText = computed(() => {
     if (!props.time) return '';
     return props.time.inPlan ? 'Plan' : formatDay(props.time.time);
@@ -145,7 +144,7 @@
   const pickAt = (clientX: number) => {
     const rect = bar.value?.getBoundingClientRect();
     if (!rect || rect.width === 0) return;
-    emit('pick', targetAt(scale.value, (clientX - rect.left) / rect.width));
+    emit('pick', momentAt(scale.value, (clientX - rect.left) / rect.width));
   };
 
   const onPointerDown = (event: PointerEvent) => {
@@ -171,7 +170,7 @@
     // The page's own arrow keys would step again.
     event.preventDefault();
     event.stopPropagation();
-    emit('pick', { kind: 'date', time: clamp(next, scale.value.start, scale.value.end) });
+    emit('pick', { day: dayOf(clamp(next, scale.value.start, scale.value.end)) });
   };
 </script>
 

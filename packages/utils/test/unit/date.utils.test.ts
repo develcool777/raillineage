@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { DAY_MS, YEAR_MS, decadeOf, endOfYear, toIsoDate, toTimestamp, todayTimestamp, yearOf } from '../../src/date.utils';
+import { DAY_MS, YEAR_MS, dayOf, decadeOf, endOfYear, toIsoDate, toTimestamp, todayTimestamp, yearOf } from '../../src/date.utils';
 
 describe('DateUtils', () => {
   describe('toTimestamp', () => {
@@ -12,6 +12,14 @@ describe('DateUtils', () => {
     test('writes a timestamp as its UTC date, the way it was read', () => {
       expect(toIsoDate(Date.UTC(1968, 2, 7, 23, 59))).toBe('1968-03-07');
       expect(toIsoDate(toTimestamp('1900-07-30'))).toBe('1900-07-30');
+    });
+  });
+
+  describe('dayOf', () => {
+    test('gives the UTC midnight a timestamp falls on, whatever the hour, before 1970 too', () => {
+      expect(dayOf(Date.UTC(1968, 2, 7, 23, 59))).toBe(Date.UTC(1968, 2, 7));
+      expect(dayOf(Date.UTC(2026, 0, 1))).toBe(Date.UTC(2026, 0, 1));
+      expect(dayOf(Date.UTC(2026, 0, 1) - 1)).toBe(Date.UTC(2025, 11, 31));
     });
   });
 
