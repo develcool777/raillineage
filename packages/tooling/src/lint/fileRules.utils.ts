@@ -1,5 +1,7 @@
+import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 import type { TSESTree } from '@typescript-eslint/utils';
 import { existsSync } from 'node:fs';
+import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { createRule, withTemplate } from './rule.utils.ts';
 
 /** Where a package's tests sit, beside its code: `test/unit/` mirrors `src/`. */
@@ -136,5 +138,75 @@ export const dataFiles = createRule({
   },
 });
 
-/** The rules about files: a test and its source named for each other; a city's files named by the parser alone. */
-export const FILE_RULES = { 'mirrored-tests': mirroredTests, 'data-files': dataFiles };
+/** A path written from the file's own folder: `./…` or `../…`. */
+const RELATIVE = /^\.{1,2}(?:\/|$)/;
+
+/**
+ * Whether a path is a folder or in it.
+ *
+ * @param path - The path, whole.
+ * @param folder - The folder, whole.
+ * @returns True if it is.
+ */
+const isWithin = (path: string, folder: string): boolean => {
+  const rest = relative(folder, path);
+  return rest === '' || (!rest.startsWith('..') && !isAbsolute(rest));
+};
+
+/** What the rule is told: the repository's root, and each package's folder from it. */
+type PackageOptions = [{ root: string; packages: string[] }];
+
+/**
+ * Another package is reached through its door, its exports (`@raillineage/<package>/…`), never by a path into
+ * its folder, which would take what it keeps to itself: a path is judged by the folder it leads to, each
+ * package known by its own. What is in none of them is no package's: `data/`, which the parser alone reads
+ * (`house/data-files`), and the root's shared settings, which a tool's config takes by their path.
+ */
+export const packageDoors = createRule<PackageOptions, 'byPath'>({
+  name: 'package-doors',
+  meta: {
+    type: 'problem',
+    docs: { description: 'Another package is imported by its exports, never by a path into its folder.' },
+    messages: {
+      byPath:
+        "`{{folder}}` is another package: import it by its exports (`@raillineage/<package>/…`, its tests' helpers from `@raillineage/<package>/testing/…`), never by a path into its folder.",
+    },
+    schema: [
+      {
+        type: 'object',
+        properties: { root: { type: 'string' }, packages: { type: 'array', items: { type: 'string' } } },
+        required: ['root', 'packages'],
+        additionalProperties: false,
+      },
+    ],
+    defaultOptions: [{ root: '', packages: [] }],
+  },
+  create: (context, [{ root, packages }]) => {
+    const folders = packages.map(folder => resolve(root, folder));
+    const own = folders.find(folder => isWithin(context.filename, folder));
+    /**
+     * Reports a path that leads into another package's folder.
+     *
+     * @param node - Where it is written.
+     * @param path - What it says: a path, or anything else an import's source can be.
+     */
+    const check = (node: TSESTree.Node, path: unknown): void => {
+      if (typeof path !== 'string' || !RELATIVE.test(path)) return;
+      const target = resolve(dirname(context.filename), path);
+      const other = folders.find(folder => folder !== own && isWithin(target, folder));
+      if (other) context.report({ node, messageId: 'byPath', data: { folder: relative(root, other) } });
+    };
+    return {
+      ImportDeclaration: node => check(node.source, node.source.value),
+      ImportExpression: node => check(node.source, node.source.type === AST_NODE_TYPES.Literal ? node.source.value : null),
+      ExportAllDeclaration: node => check(node.source, node.source.value),
+      ExportNamedDeclaration: node => check(node.source ?? node, node.source?.value),
+    };
+  },
+});
+
+/**
+ * The rules about files: a test and its source named for each other; a city's files named by the parser alone;
+ * another package reached by its exports, never by a path into its folder.
+ */
+export const FILE_RULES = { 'mirrored-tests': mirroredTests, 'data-files': dataFiles, 'package-doors': packageDoors };

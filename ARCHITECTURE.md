@@ -16,9 +16,15 @@ moves what it settles into this file; until a step lands, this file describes th
 | `engine`   | **The facts**: the network through time, and every number and answer about it                                                         | utils, parser                                  |
 | `renderer` | **Drawing**: a network on a map, and playing its history                                                                              | utils, engine, parser, MapLibre                |
 | `core`     | **What both apps are built on**: so far, the wording: which name leads, the changes, the map's sentences, counts, dates and durations | utils, parser, engine, renderer                |
-| `web`      | **The app**: what is open, the layout, how its pages present the facts                                                                | all of them                                    |
+| `web`      | **The app**: what is open, the layout, how its pages present the facts                                                                | all but tooling                                |
 | `video`    | **Videos of the app**: a page of it recorded frame by frame, as an MP4                                                                | utils, parser, engine (a thumbnail's framing)  |
 | `tooling`  | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                       | utils, parser, engine, renderer (its commands) |
+
+Each takes only those its row names, one way, and another only by its exports. ESLint judges an import by the
+folder it leads to, whatever it is written as (`import-x/no-restricted-paths`, the rows in
+`eslint/imports.config.js`; `house/package-doors`, no path into another package's folder), and knip keeps
+each `package.json` to what its package imports, so a dependency outside its row fails either way. The table
+names every package of the workspace, by its folder, or the lint does not start.
 
 - **`data/` holds everything stored, and no code.** Every city's files and the list of cities, at the root,
   beside the packages, not one of them: the parser alone reads or writes them (`house/data-files`), so the

@@ -1,11 +1,59 @@
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
-import { house } from './shared.js';
+import { existsSync, readdirSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { house, ROOT } from './shared.js';
 
-/** A package is reached through its door (`exports`), never by a path into its folders. */
-const ACROSS_PACKAGES = {
-  regex: '(^|/)(utils|parser|engine|renderer|core|tooling|video)/(src|test)/',
-  message: "Import another package by its exports (`@raillineage/<package>/…`, its tests' helpers from `@raillineage/<package>/testing/…`).",
+/**
+ * The packages, each by its folder, and those it takes of the others: ARCHITECTURE.md's table of packages,
+ * its last column. One way, `utils ← parser ← engine ← renderer ← core ← web`, the video and the repo's
+ * tools beside them; none takes the tools, which the lint itself loads.
+ */
+const PACKAGES = {
+  'packages/utils': [],
+  'packages/parser': ['packages/utils'],
+  'packages/engine': ['packages/utils', 'packages/parser'],
+  'packages/renderer': ['packages/utils', 'packages/parser', 'packages/engine'],
+  'packages/core': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/renderer'],
+  'packages/video': ['packages/utils', 'packages/parser', 'packages/engine'],
+  'packages/tooling': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/renderer'],
+  web: ['packages/utils', 'packages/parser', 'packages/engine', 'packages/renderer', 'packages/core', 'packages/video'],
 };
+
+/** The workspace's packages, by folder, as pnpm-workspace.yaml has them: each of `packages/` with its package.json, and the app. */
+const WORKSPACE = [
+  ...readdirSync(join(ROOT, 'packages'))
+    .map(name => `packages/${name}`)
+    .filter(folder => existsSync(join(ROOT, folder, 'package.json'))),
+  'web',
+];
+
+/** Where the table and the workspace part: a package with no row, which nothing would hold, or a row with no package. */
+const UNMATCHED = [
+  ...WORKSPACE.filter(folder => !Object.hasOwn(PACKAGES, folder)).map(folder => `${folder} has no row`),
+  ...Object.keys(PACKAGES)
+    .filter(folder => !WORKSPACE.includes(folder))
+    .map(folder => `${folder} is no package`),
+];
+if (UNMATCHED.length > 0) {
+  throw new Error(
+    `The table of packages (ARCHITECTURE.md, \`PACKAGES\` in eslint/imports.config.js) holds every package, by its folder: ${UNMATCHED.join('; ')}.`,
+  );
+}
+
+/**
+ * What each package may not import: every other package its row does not name, by folder, so an import is
+ * judged by where it leads, whatever it is written as, its types too.
+ */
+const ONE_WAY = Object.entries(PACKAGES).map(([folder, takes]) => {
+  const taken = takes.length > 0 ? `only ${takes.map(each => basename(each)).join(', ')}` : 'none of the others';
+  return {
+    target: `./${folder}`,
+    from: Object.keys(PACKAGES)
+      .filter(other => other !== folder && !takes.includes(other))
+      .map(other => `./${other}`),
+    message: `${basename(folder)} takes ${taken}: the packages depend one way, each on those its row of ARCHITECTURE.md's table names.`,
+  };
+});
 
 /**
  * What source past the parser takes of the format: its ids and the parts the city keeps as written, never
@@ -130,46 +178,48 @@ export const importsConfig = [
     },
   },
 
-  // Another package only through its exports (the engine's are its answers: the raw network they come
-  // from is none of them); Vue only in the app, a map only in the renderer and the commands that drive
-  // it; nothing of Nuxt in core; past the parser, a city's network as the parser reads it, never as its
-  // file is written; and in the code Node runs as it is (the commands, the repo's tools), each file by
-  // its whole name.
+  // Each package takes only those its row of the table names, judged by the folder an import leads to,
+  // whatever it is written as, its types too; and another package only by its exports (the engine's are
+  // its answers: the raw network they come from is none of them), never by a path into its folder
+  // (`house/package-doors`), a name past its exports the type-check refusing.
   {
     files: ['packages/**/*.ts', 'web/**/*.{ts,vue}'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES] }] },
+    plugins: { house },
+    rules: {
+      'import-x/no-restricted-paths': ['error', { basePath: ROOT, zones: ONE_WAY }],
+      'house/package-doors': ['error', { root: ROOT, packages: Object.keys(PACKAGES) }],
+    },
   },
+  // Vue only in the app, a map only in the renderer and the commands that drive it; nothing of Nuxt in
+  // core; past the parser, a city's network as the parser reads it, never as its file is written; and in
+  // the code Node runs as it is (the commands, the repo's tools), each file by its whole name.
   {
     files: ['packages/{utils,parser}/src/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NAMED_FILE, NO_VUE, NO_MAP] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [NAMED_FILE, NO_VUE, NO_MAP] }] },
   },
   {
     files: ['packages/engine/src/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NAMED_FILE, NO_VUE, NO_MAP, WRITTEN_FORMAT] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [NAMED_FILE, NO_VUE, NO_MAP, WRITTEN_FORMAT] }] },
   },
   {
     files: ['packages/renderer/src/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NO_VUE, WRITTEN_FORMAT] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [NO_VUE, WRITTEN_FORMAT] }] },
   },
   {
     files: ['packages/core/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NO_MAP, NO_NUXT] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [NO_MAP, NO_NUXT] }] },
   },
   {
     files: ['packages/core/src/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NO_MAP, NO_NUXT, WRITTEN_FORMAT] }] },
-  },
-  {
-    files: ['web/**/*.{ts,vue}', 'packages/{tooling,video}/test/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [NO_MAP, NO_NUXT, WRITTEN_FORMAT] }] },
   },
   {
     files: ['web/{src,server,modules}/**/*.{ts,vue}'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, WRITTEN_FORMAT] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [WRITTEN_FORMAT] }] },
   },
   {
     files: ['packages/{tooling,video}/src/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [ACROSS_PACKAGES, NAMED_FILE, NO_VUE, WRITTEN_FORMAT] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [NAMED_FILE, NO_VUE, WRITTEN_FORMAT] }] },
   },
   // Pure first: a `*.utils.ts` takes what it needs as arguments, so it runs and is tested anywhere.
   {
