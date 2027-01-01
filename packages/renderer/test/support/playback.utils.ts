@@ -1,4 +1,3 @@
-import { engineOf } from '@raillineage/engine/engine.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { FactsAt } from '@raillineage/engine/moment.service';
 import type { TrainService } from '@raillineage/engine/trains.service';
@@ -15,7 +14,7 @@ import type { Playback, PlaybackOptions, PlayedHistory } from './playback.types'
 import { PLAIN_TEXT } from './text.constants';
 
 /**
- * A city's facts, its index and timeline, and a player at today, 1 January 2026, wired as `TransitMap` wires them.
+ * A city's facts and a player at today, 1 January 2026, wired as `TransitMap` wires them.
  *
  * @param city - The city.
  * @param options - What the playback is of.
@@ -26,9 +25,8 @@ import { PLAIN_TEXT } from './text.constants';
  */
 export const playbackOf = (city: City, { plan, hidden, view = '2d' }: PlaybackOptions = {}): Playback => {
   const facts = NetworkFacts.create(city, { ...(plan && { plan }), ...(hidden && { hidden }), today: Date.UTC(2026, 0, 1) });
-  const { index, timeline } = engineOf(facts);
   const player = playerOf(facts, () => ({ speed: 1, viewMode: view }));
-  return { facts, index, timeline, player };
+  return { facts, player };
 };
 
 /**
@@ -47,11 +45,11 @@ export const networkNow = (playback: Playback): FactsAt => playback.facts.asOf(p
  */
 export const renderStateOf = (playback: Playback): RenderState => ({
   geometry: playback.facts,
-  index: playback.index,
-  timeline: playback.timeline,
+  scene: moment => playback.facts.scene(moment),
+  lineName: line => playback.facts.line(line).name,
   cursor: playback.player.cursor,
   base: playback.player.base,
-  baseColor: line => playback.index.lineOf(line).color,
+  baseColor: line => playback.facts.colorOf(line).light,
 });
 
 /**

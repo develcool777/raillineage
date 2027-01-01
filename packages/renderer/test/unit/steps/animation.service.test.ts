@@ -1,5 +1,5 @@
 import type { ChangeOnMap } from '@raillineage/engine/changeOnMap.types';
-import type { StationChange } from '@raillineage/engine/facts.types';
+import type { ChangeInfo, StationChange } from '@raillineage/engine/facts.types';
 import { awayWithNoReturn, tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { Network, StationId } from '@raillineage/parser/network.types';
 import { asCity, lineId, planId, segmentId, stationId } from '@raillineage/parser/testing/ids';
@@ -45,11 +45,10 @@ describe('StepAnimation', () => {
         suspended: { [lineId('red')]: [{ from: '1915-03-15', until: '1926-07-19' }] },
       };
       const playback = playbackOf(asCity(network), { plan: planId('extension') });
-      const { timeline } = playback;
       const kinds = new Set<string>();
-      for (const step of timeline.steps) {
-        playback.player.seek(playback.facts.playheads.before(step.index));
-        const animation = new StepAnimation(playback.facts.changeOnMap(step.index), { geometry: playback.facts, view: '2d' as const });
+      for (const change of playback.facts.changes()) {
+        playback.player.seek(playback.facts.playheads.before(change.index));
+        const animation = new StepAnimation(playback.facts.changeOnMap(change.index), { geometry: playback.facts, view: '2d' as const });
         kinds.add(animation.change.kind);
         expect(animation.drawSeconds).toBeGreaterThan(0);
         expect(animation.holdSeconds).toBeGreaterThan(0);
@@ -75,22 +74,23 @@ describe('StepAnimation', () => {
 
     test("draws a plan's stretch as the map draws a plan, dashed, while it grows and once it has; built track it brings back, solid", () => {
       const playback = playbackOf(asCity(awayWithNoReturn()), { plan: planId('extension') });
-      const { timeline } = playback;
+      const changes = playback.facts.changes();
       const state = renderStateOf(playback);
-      const plannedOf = (step: (typeof timeline.steps)[number]) => {
-        playback.player.seek(playback.facts.playheads.before(step.index));
+      const plannedOf = (change: ChangeInfo) => {
+        playback.player.seek(playback.facts.playheads.before(change.index));
         const drawing = emptyDrawing();
-        new StepAnimation(playback.facts.changeOnMap(step.index), { geometry: playback.facts, view: '2d' }).draw(
+        new StepAnimation(playback.facts.changeOnMap(change.index), { geometry: playback.facts, view: '2d' }).draw(
           { state, snapshot: snapshotIn(playback, state), progress: 0.5, holdProgress: 0 },
           drawing,
         );
         return [...drawing.lines.features, ...drawing.growing.features].map(feature => feature.properties.planned);
       };
-      const openings = timeline.steps.filter(step => step.kind === 'open');
-      expect(openings.filter(step => step.planned).flatMap(plannedOf)).toContain(true);
-      expect(openings.filter(step => step.planned).flatMap(plannedOf)).not.toContain(false);
-      expect(openings.filter(step => !step.planned).flatMap(plannedOf)).not.toContain(true);
-      const back = timeline.steps.filter(step => step.kind === 'resume' && step.planned).flatMap(plannedOf);
+      const openings = changes.filter(change => change.kind === 'open');
+      // A plan's own have no date.
+      expect(openings.filter(change => change.time === null).flatMap(plannedOf)).toContain(true);
+      expect(openings.filter(change => change.time === null).flatMap(plannedOf)).not.toContain(false);
+      expect(openings.filter(change => change.time !== null).flatMap(plannedOf)).not.toContain(true);
+      const back = changes.filter(change => change.kind === 'resume' && change.time === null).flatMap(plannedOf);
       expect(new Set(back)).toEqual(new Set([false]));
     });
   });
@@ -298,11 +298,11 @@ describe('StepAnimation, closing track', () => {
   test('plays each connected stretch closing on one day as its own step', () => {
     // Blue closes B – C and D – E in 1950: two stretches, apart.
     const { playback } = stepAfter(withBranch(), '1949-01-01');
-    const closes = playback.timeline.steps.filter(step => step.kind === 'close' && step.time === toTimestamp('1950-01-01'));
-    expect(closes.map(step => step.kind === 'close' && step.lineSegments.map(({ segment }) => `${segment.stationA}–${segment.stationB}`))).toEqual([
-      ['b–c'],
-      ['e–d'],
-    ]);
+    const { facts } = playback;
+    const closes = facts.changes().filter(change => change.kind === 'close' && change.time === toTimestamp('1950-01-01'));
+    const stretchesOf = (change: ChangeInfo) =>
+      stretchIn(facts.changeOnMap(change.index)).segments.map(({ segment }) => `${facts.trackOf(segment).stationA}–${facts.trackOf(segment).stationB}`);
+    expect(closes.map(stretchesOf)).toEqual([['b–c'], ['e–d']]);
   });
 });
 
@@ -379,8 +379,8 @@ describe('StepAnimation, the network under it', () => {
    * @returns Its animation.
    */
   const animationOf = (kind: ChangeOnMap['kind']): StepAnimation => {
-    const { facts, timeline } = playbackOf(asCity(tinyNetwork()));
-    const step = timeline.steps.find(candidate => candidate.kind === kind)!;
+    const { facts } = playbackOf(asCity(tinyNetwork()));
+    const step = facts.changes().find(candidate => candidate.kind === kind)!;
     return new StepAnimation(facts.changeOnMap(step.index), { geometry: facts, view: '2d' });
   };
 
@@ -429,9 +429,10 @@ describe('StepAnimation, a station renamed', () => {
     const { animation, draw, playback } = stepAfter(tinyNetwork(), '1924-01-01');
     expect(animation.change.kind).toBe('rename');
     expect([...draw(0.5).highlighted]).toEqual(['d']);
-    const { step } = playback.player.active!;
-    expect(draw(0.5).changed).toEqual(new Map([['d', { kind: 'rename', station: 'd', formerAt: { cursor: step.index, time: step.time } }]]));
-    expect(playback.timeline.names.ofStation(stationId('d'), step.index, step.time).name).toBe('Old D');
+    const { change } = playback.player.active!;
+    const formerAt = { cursor: change.index, time: change.time! };
+    expect(draw(0.5).changed).toEqual(new Map([['d', { kind: 'rename', station: 'd', formerAt }]]));
+    expect(playback.facts.namesAt(stationId('d'), formerAt).name).toBe('Old D');
     expect(animation.cameraPoints()).toEqual([playback.facts.coordinateOf(stationId('d'))]);
     expect(animation.holdSeconds).toBe(CHANGE_PLAYS.rename.holdSeconds);
   });
@@ -442,8 +443,7 @@ describe('StepAnimation, a station renamed', () => {
     const { animation, draw, playback } = stepAfter(network, '1924-01-01');
     expect(animation.change.kind).toBe('rename');
     expect([...draw(0.5).highlighted]).toEqual(['b']);
-    const formerName = (station: StationId, change: StationChange) =>
-      change.kind === 'rename' ? playback.timeline.names.ofStation(station, change.formerAt.cursor, change.formerAt.time).name : null;
+    const formerName = (station: StationId, change: StationChange) => (change.kind === 'rename' ? playback.facts.namesAt(station, change.formerAt).name : null);
     expect([...draw(0.5).changed].map(([station, change]) => [station, formerName(station, change)])).toEqual([['b', 'Old B']]);
     expect(animation.cameraPoints()).toEqual([playback.facts.coordinateOf(stationId('b'))]);
     expect(animation.holdSeconds).toBe(CHANGE_PLAYS.rename.holdSeconds);

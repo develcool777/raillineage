@@ -1,4 +1,3 @@
-import { engineOf } from '@raillineage/engine/engine.utils';
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import { asCity, planId } from '@raillineage/parser/testing/ids';
@@ -56,10 +55,9 @@ describe('TransitMapUtils', () => {
      * @returns The seconds.
      */
     const changesSeconds = (facts: NetworkFacts, view: ViewMode) => {
-      const { timeline } = engineOf(facts);
       let seconds = 0;
-      for (const step of timeline.steps) {
-        const animation = new StepAnimation(facts.changeOnMap(step.index), { geometry: facts, view });
+      for (const change of facts.changes()) {
+        const animation = new StepAnimation(facts.changeOnMap(change.index), { geometry: facts, view });
         seconds += FREE_CAMERA_PRE_SECONDS + animation.drawSeconds + animation.holdSeconds;
       }
       return seconds;
@@ -70,7 +68,7 @@ describe('TransitMapUtils', () => {
       const years = (facts.playheads.end().time - facts.playheads.start().time) / YEAR_MS;
       const changes = changesSeconds(facts, '2d');
       // A tick that starts or ends a change, or the playback, counts whole.
-      const ticks = (2 * engineOf(facts).timeline.steps.length + 1) * MAX_FRAME_SECONDS;
+      const ticks = (2 * facts.changes().length + 1) * MAX_FRAME_SECONDS;
       const seconds = playbackSeconds(facts, { viewMode: '2d', camera: 'free' });
       expect(seconds).toBeGreaterThanOrEqual(changes + years / FAST_YEARS_PER_SECOND);
       expect(seconds).toBeLessThanOrEqual(changes + years / SLOW_YEARS_PER_SECOND + ticks);
@@ -91,8 +89,7 @@ describe('TransitMapUtils', () => {
      */
     const animationsOf = (view: ViewMode) => {
       const facts = asBuilt();
-      const { timeline } = engineOf(facts);
-      return timeline.steps.map(step => new StepAnimation(facts.changeOnMap(step.index), { geometry: facts, view }));
+      return facts.changes().map(change => new StepAnimation(facts.changeOnMap(change.index), { geometry: facts, view }));
     };
 
     test("following, each change waits for the camera to get there: flat, a framing at least the camera's beat", () => {

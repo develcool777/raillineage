@@ -1,4 +1,3 @@
-import { engineOf } from '@raillineage/engine/engine.utils';
 import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { PlanId } from '@raillineage/parser/network.types';
 import { asCity, planId, stationId } from '@raillineage/parser/testing/ids';
@@ -17,6 +16,7 @@ import { MotionLayer } from '../../../src/motion/motion.service';
 import { PAUSE_MARKS_FADE } from '../../../src/steps/animation.constants';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { playbackOf } from '../../support/playback.utils';
+import { stretchIn } from '../../support/stepFrames.utils';
 import { PLAIN_TEXT } from '../../support/text.constants';
 
 /**
@@ -52,7 +52,6 @@ const framesOn = (date: string, plan?: PlanId) => {
     stations,
     pills,
     motion,
-    trainService: cursor => engineOf(playback.facts).trainService(cursor),
     showTrains: () => trainsOn.shown,
     minimap: {
       setNetwork: snapshot => {
@@ -65,7 +64,7 @@ const framesOn = (date: string, plan?: PlanId) => {
         minimap.flushes.push(now);
       },
     },
-    baseColor: line => playback.index.lineOf(line).color,
+    baseColor: line => playback.facts.colorOf(line).light,
     text: () => PLAIN_TEXT,
   });
   return { frames, fake, playback, minimap, trainsOn };
@@ -77,14 +76,14 @@ const sendsOf = (fake: ReturnType<typeof fakeMap>) => Object.fromEntries(fake.se
 /**
  * Starts the first step of a kind and runs it into its drawing, a frame drawn on the way.
  *
- * @param kind - The kind of step.
+ * @param kind - The kind of change.
  * @param date - The date shown before it.
  * @returns The frames and what they draw on, the step, and the frame time reached.
  */
 const drawingStepOf = (kind: 'identity' | 'open', date: string) => {
   const drawn = framesOn(date);
   const { frames, playback } = drawn;
-  const step = playback.timeline.steps.find(candidate => candidate.kind === kind)!;
+  const step = playback.facts.changes().find(candidate => candidate.kind === kind)!;
   playback.player.seek(playback.facts.playheads.before(step.index));
   frames.draw(0, null);
   playback.player.play();
@@ -228,14 +227,15 @@ describe('FrameRenderer', () => {
   test('keeps a closing stretch solid while the camera gets there, and takes it from the network only as it starts retracting', () => {
     const { frames, fake, playback } = framesOn('1905-01-01');
     const { player } = playback;
-    const closure = playback.timeline.steps.find(step => step.kind === 'close')!;
-    const closing = new Set(closure.lineSegments.map(lineSegment => lineSegment.line));
+    const closure = playback.facts.changes().find(change => change.kind === 'close')!;
+    const { segments } = stretchIn(playback.facts.changeOnMap(closure.index));
+    const closing = new Set(segments.flatMap(part => part.lines));
     const trackIn = (source: string) =>
       fake
         .featuresIn<LineFeature>(source)
         .filter(feature => feature.properties.line !== '' && closing.has(feature.properties.line))
         .map(feature => feature.geometry.coordinates);
-    const track = closure.lineSegments.map(lineSegment => lineSegment.segment.coordinates);
+    const track = segments.map(part => playback.facts.trackOf(part.segment).coordinates);
     player.seek(playback.facts.playheads.before(closure.index));
     frames.draw(0, null);
     player.play();
@@ -253,7 +253,7 @@ describe('FrameRenderer', () => {
   test('rings a station as an interchange once the front reaches it with a new line to call there, and not before', () => {
     const { frames, fake, playback } = framesOn('1925-01-01');
     const { player } = playback;
-    const blue = playback.timeline.steps.find(step => step.kind === 'open' && step.lineSegments.some(lineSegment => lineSegment.line === 'blue'))!;
+    const blue = playback.facts.changes().find(change => change.kind === 'open' && change.line === 'blue')!;
     const ringed = () =>
       fake
         .featuresIn<PointFeature<StationProperties>>(SOURCES.stations)
@@ -281,7 +281,7 @@ describe('FrameRenderer', () => {
   test("shows a spell's marks as its suspension plays: its own none while its colour drains, all once it has held a while", () => {
     const { frames, fake, playback } = framesOn('1935-01-01');
     const { player } = playback;
-    const suspension = playback.timeline.steps.find(step => step.kind === 'suspend')!;
+    const suspension = playback.facts.changes().find(change => change.kind === 'suspend')!;
     const shown = () => fake.layers.get(LAYERS.pills)?.paint['text-opacity'];
     player.seek(playback.facts.playheads.before(suspension.index));
     frames.draw(0, null);
@@ -312,7 +312,7 @@ describe('FrameRenderer', () => {
     playback.player.play();
     playback.player.skip();
     frames.stepStarted();
-    expect(playback.player.active?.step.kind).toBe('rename');
+    expect(playback.player.active?.change.kind).toBe('rename');
     for (let tick = 1; tick <= 200; tick++) {
       playback.player.tick(1 / 60);
       frames.draw(tick * 16, null);
@@ -369,7 +369,7 @@ describe('FrameRenderer', () => {
 
   test("blends a line's colour on every frame while its identity changes", () => {
     const { frames, fake, playback } = framesOn('1989-06-01');
-    const identity = playback.timeline.steps.find(step => step.kind === 'identity')!;
+    const identity = playback.facts.changes().find(change => change.kind === 'identity')!;
     playback.player.seek(playback.facts.playheads.before(identity.index));
     frames.draw(0, null);
     playback.player.play();

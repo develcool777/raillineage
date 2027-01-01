@@ -1,13 +1,12 @@
-import type { Step } from '@raillineage/engine/engine.types';
-import { engineOf } from '@raillineage/engine/engine.utils';
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
-import type { Playhead } from '@raillineage/engine/facts.types';
+import type { ChangeInfo, Playhead } from '@raillineage/engine/facts.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import { FrameRenderer } from '../layers/frame.service';
 import { OverlayController } from '../overlay/controller.service';
 import { SELECTED_STATION_ZOOM, SELECT_FLY_MS } from '../transitMap.constants';
 import { arrivalPlayhead } from '../transitMap.utils';
 import { CLOSE_UP_ZOOM } from './camera.constants';
+import { overviewStationsOf } from './camera.utils';
 import { END_OVERVIEW_MS, MAX_TILE_WAIT_SECONDS } from './playback.constants';
 import type { NetworkParts, PlaybackOptions } from './playback.types';
 import type { Player } from './player.service';
@@ -221,21 +220,16 @@ export class Playback {
    */
   private partsFor(facts: NetworkFacts): NetworkParts {
     const { props, layers, minimap } = this.options;
-    const engine = engineOf(facts);
-    const { index, timeline } = engine;
     const player = playerOf(facts, props);
     player.seek(arrivalPlayhead(facts.playheads, props().arrival));
     const frames = new FrameRenderer({
       facts,
-      index,
-      timeline,
       player,
       network: layers.network,
       activeStep: layers.activeStep,
       motion: layers.motion,
       stations: layers.stations,
       pills: layers.pills,
-      trainService: cursor => engine.trainService(cursor),
       showTrains: () => props().trains,
       minimap,
       baseColor: line => facts.colorOf(line)[props().theme],
@@ -252,20 +246,20 @@ export class Playback {
   private handle(events: PlayerEvent[]): void {
     for (const event of events) {
       if (event.type === 'stepStart') this.onStepStart();
-      else if (event.type === 'stepEnd') this.onStepEnd(event.step);
+      else if (event.type === 'stepEnd') this.onStepEnd(event.change);
       else this.onPlaybackEnd();
     }
   }
 
   /** Redraws at once after a jump in time, nothing pulsing; the caption is the change left drawn in part, if any. */
   private jumped(): void {
-    const { player, frames, facts } = this.parts;
+    const { player, frames } = this.parts;
     const active = player.active;
     this.tileWait = 0;
     this.options.layers.stations.resetPulses();
     if (active) frames.stepStarted();
     frames.redraw(true);
-    this.options.notify('step', active ? facts.change(active.step.index) : null);
+    this.options.notify('step', active?.change ?? null);
   }
 
   /** Frames the change playing, as the view and camera are set, and waits for the camera before it draws. */
@@ -275,7 +269,7 @@ export class Playback {
     if (!active) return;
     const moveMs = this.options.camera.focusStep(
       active.animation,
-      engineOf(facts).timeline.stationsOnMap(player.cursor),
+      overviewStationsOf(facts, player.cursor),
       facts.coordinateOf,
       (active.preSeconds * 1000) / player.speed,
     );
@@ -285,25 +279,24 @@ export class Playback {
 
   /** Frames a starting change and announces it: it starts drawing as the camera arrives. */
   private onStepStart(): void {
-    const { player, frames, facts } = this.parts;
+    const { player, frames } = this.parts;
     const active = player.active;
     if (!active) return;
     frames.stepStarted();
     this.tileWait = 0;
     this.focusActive();
-    this.options.notify('step', facts.change(active.step.index));
+    this.options.notify('step', active.change);
   }
 
   /**
-   * Clears the caption when the next step is on another date.
+   * Clears the caption when the next change is on another date.
    *
-   * @param step - The step that ended.
+   * @param change - The change that ended.
    */
-  private onStepEnd(step: Step): void {
-    const { frames, facts } = this.parts;
+  private onStepEnd(change: ChangeInfo): void {
+    const { frames, player } = this.parts;
     frames.redraw();
-    const next = engineOf(facts).timeline.steps[step.index + 1];
-    if (next?.time !== step.time) this.options.notify('step', null);
+    if (player.next?.time !== change.time) this.options.notify('step', null);
   }
 
   /** Playback reached its end: the whole network in view. */

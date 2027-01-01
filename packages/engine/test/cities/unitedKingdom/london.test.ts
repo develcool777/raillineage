@@ -110,7 +110,7 @@ describe('London', () => {
     const change = facts.changeOnMap(extended.index);
     if (change.kind !== 'open') throw new Error('an extension opens a stretch');
     expect(change.stretch.stations[0]?.station).toBe('white-city');
-    const { subject } = facts.change(extended.index);
+    const { subject } = facts.changes()[extended.index]!;
     if (subject.kind !== 'stretch') throw new Error('an extension is a stretch');
     const after = facts.playheads.after(extended.index + 1);
     expect([facts.namesAt(subject.from, after).name, facts.namesAt(subject.to, after).name]).toEqual(['Wood Lane', 'Ealing Broadway']);

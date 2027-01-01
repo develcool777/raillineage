@@ -16,9 +16,9 @@ describe('PlayerUtils', () => {
       expect(player.speed).toBe(2);
       player.play(facts.playheads.start());
       while (!player.active) player.tick(0.05);
-      const { step, animation } = player.active;
-      expect(animation.change).toEqual(facts.changeOnMap(step.index));
-      const change = facts.changeOnMap(step.index);
+      const { animation } = player.active;
+      const change = facts.changeOnMap(player.active.change.index);
+      expect(animation.change).toEqual(change);
       expect(animation.drawSeconds).toBe(new StepAnimation(change, { geometry: facts, view: '3d' }).drawSeconds);
       props.viewMode = '2d';
       player.rebuild();

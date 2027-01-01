@@ -1,4 +1,3 @@
-import type { NetworkEngine } from '@raillineage/engine/engine.service';
 import type { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { LineId } from '@raillineage/parser/network.types';
 import type { Minimap } from '../minimap/minimap.service';
@@ -11,11 +10,9 @@ import type { PillLayer } from './pills.service';
 import type { MoverKind } from './stack.types';
 import type { StationLayer } from './stations.service';
 
-/** What draws each frame: the network, its history and the player, and the layers drawn on. */
+/** What draws each frame: the network's facts, the player, and the layers drawn on. */
 export type FrameParts = {
-  index: NetworkEngine['index'];
-  timeline: NetworkEngine['timeline'];
-  /** The network's facts, which say what the `time` event tells of a playhead. */
+  /** The network's facts: what the map draws at the player's moment, its trains, and what the `time` event tells of a playhead. */
   facts: NetworkFacts;
   player: Player;
   network: NetworkLayer;
@@ -25,8 +22,6 @@ export type FrameParts = {
   pills: PillLayer;
   /** What moves on the map every frame. */
   motion: MotionLayer<MoverKind>;
-  /** The trains the network runs at a moment. */
-  trainService: NetworkEngine['trainService'];
   /** Whether trains are to run. */
   showTrains: () => boolean;
   /** The overview inset, if there is one: it shows the network and the change playing. */

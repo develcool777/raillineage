@@ -3,7 +3,7 @@
 What both apps are built on: the site, and the studio once it exists (`../../docs/REDESIGN.md`). It sits
 above the map and below the apps (`utils ← parser ← engine ← renderer ← core ← web`), and takes nothing of
 Nuxt, each module importing what it uses, so it runs under Nuxt and plain Vite alike (ESLint: no
-`#imports`, no Nuxt module, no MapLibre, no `NetworkEngine`). So far it holds the wording: which of a name
+`#imports`, no Nuxt module, no MapLibre). So far it holds the wording: which of a name
 leads, each change in the history said, the words a map draws, and how counts, dates and durations are
 written. English only for now; another language later is a parameter here.
 
@@ -13,7 +13,7 @@ import { mapTextOf } from '@raillineage/core/mapText.utils';
 import { namesLed } from '@raillineage/core/names.utils';
 
 namesLed(line, 'local'); // its names in the order shown: the city's own first, English last; 'english' keeps the engine's order
-const change = namedChangeOf(facts, facts.change(index), 'english'); // a change said: "Extended", "after 5 years", "B – Old D", its stations named
+const change = namedChangeOf(facts, facts.changes()[index], 'english'); // a change said: "Extended", "after 5 years", "B – Old D", its stations named
 changeHeadingOf(change); // "Red line · Extended", where it is listed; captionKickerOf(change) beside a badge
 new TransitMap({ container, props: { facts, text: mapTextOf('english') } }); // the map's words: names, statuses, cards, pills, a reach's times
 ```

@@ -4,7 +4,6 @@ import { asCity, lineId, segmentId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { describe, expect, test } from 'vitest';
 import { atZoom, byZoom, colorsAsDrawn, highlightedOpacity, highlightedWidth, offsetFor, resolveLine, sideBySideOffset } from '../../../src/layers/style.utils';
-import { UNTOUCHED_BASE } from '../../../src/steps/animation.constants';
 import { playbackOf, renderStateOf } from '../../support/playback.utils';
 
 describe('LayerStyleUtils', () => {
@@ -50,9 +49,10 @@ describe('LineStyleUtils', () => {
       playback.player.seek(playback.facts.playheads.on(toTimestamp('2000-01-01')));
       expect(resolveLine(renderStateOf(playback), lineId('pink'))).toEqual({ id: 'pink', color: '#ff88cc' });
       // Pink's own colour fades in from red's as its identity step plays.
-      const identity = playback.timeline.steps.find(step => step.kind === 'identity')!;
+      const identity = playback.facts.changes().find(change => change.kind === 'identity')!;
       playback.player.seek(playback.facts.playheads.before(identity.index));
-      const blended = (progress: number) => resolveLine({ ...renderStateOf(playback), base: { ...UNTOUCHED_BASE, blend: progress } }, lineId('pink')).color;
+      // As the step has its say, drawing.
+      const blended = (progress: number) => resolveLine({ ...renderStateOf(playback), base: { stepping: true, blend: progress } }, lineId('pink')).color;
       expect([blended(0), blended(0.5), blended(1)]).toEqual(['#ff0000', '#ff4466', '#ff88cc']);
     });
   });
@@ -66,7 +66,7 @@ describe('LineStyleUtils', () => {
         ...state,
         baseColor: line => {
           asked.push(line);
-          return playback.index.lineOf(line).color;
+          return playback.facts.colorOf(line).light;
         },
       });
       const pink = { id: lineId('pink'), previousId: lineId('red') };

@@ -2,6 +2,7 @@ import type { SegmentTrack } from '@raillineage/engine/geometry.types';
 import type { LineIdentity } from '@raillineage/engine/scene.types';
 import type { LineId } from '@raillineage/parser/network.types';
 import { channelsOf } from '@raillineage/utils/color.utils';
+import { required } from '@raillineage/utils/required.utils';
 import type { ExpressionSpecification } from 'maplibre-gl';
 import { UNFOCUSED_OPACITY } from './ids.constants';
 import { CITY_ZOOM, CLOSE_GROWTH, CLOSE_ZOOM, SIDE_BY_SIDE_PX, STREET_ZOOM } from './style.constants';
@@ -93,14 +94,15 @@ const mixColors = (from: string, to: string, fraction: number): string => {
 };
 
 /**
- * Who a line is in this frame: the one rule for what it is drawn as, which its features and the lines
- * in focus both go by.
+ * Who a line is in this frame, as the scene at its moment says (`Scene.identities`): the one rule for
+ * what it is drawn as, which its features and the lines in focus both go by.
  *
  * @param state - The frame's render state.
  * @param line - The line id.
  * @returns Its identity, the line it was before while it changes.
  */
-const identityIn = (state: RenderState, line: LineId) => state.timeline.identityOf(line, state.cursor, state.base.blend !== null);
+const identityIn = (state: RenderState, line: LineId): LineIdentity =>
+  required(state.scene({ cursor: state.cursor, stepping: state.base.stepping }).identities.get(line), `line ${line}`);
 
 /**
  * Lines as this frame draws them: one drawn as another is that line, and two drawn as one are one.

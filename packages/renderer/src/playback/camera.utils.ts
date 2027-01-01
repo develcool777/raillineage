@@ -1,3 +1,5 @@
+import type { NetworkFacts } from '@raillineage/engine/facts.service';
+import type { StationId } from '@raillineage/parser/network.types';
 import { RADIANS_PER_DEGREE } from '@raillineage/utils/geometry.constants';
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import { offsetKm } from '@raillineage/utils/geometry.utils';
@@ -116,6 +118,17 @@ export const driftOf = (drift: Drift, seconds: number): Drift => {
  */
 export const ridesAlong = (seen: Pick<CameraSettings, 'viewMode' | 'camera'>, animation: Pick<StepAnimation, 'ridden'>): boolean =>
   seen.viewMode === '3d' && seen.camera === 'follow' && animation.ridden;
+
+/**
+ * The stations an overview frames a change with, beside what the change touches: those the map draws
+ * before the change has its say (the facts' scene), one out of service for a spell among them.
+ *
+ * @param facts - The network.
+ * @param cursor - The changes done before it.
+ * @returns Their ids.
+ */
+export const overviewStationsOf = (facts: Pick<NetworkFacts, 'scene'>, cursor: number): Iterable<StationId> =>
+  facts.scene({ cursor, stepping: false }).stations.keys();
 
 /**
  * How long the camera's move to frame a change takes, ms: as long as asked, never a jolt.

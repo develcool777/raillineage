@@ -2,7 +2,6 @@ import { dirname } from 'node:path';
 import tseslint from 'typescript-eslint';
 import { ASSERTION_RULES } from '../packages/tooling/src/lint/assertionRules.utils.ts';
 import { CITY_RULES } from '../packages/tooling/src/lint/cityRules.utils.ts';
-import { FACTS_RULES } from '../packages/tooling/src/lint/factsRules.utils.ts';
 import { FILE_RULES } from '../packages/tooling/src/lint/fileRules.utils.ts';
 import { ID_RULES } from '../packages/tooling/src/lint/idRules.utils.ts';
 import { STORE_RULES } from '../packages/tooling/src/lint/storeRules.utils.ts';
@@ -50,7 +49,6 @@ export const house = {
     'test-helpers': tseslint.plugin.rules['no-restricted-imports'],
     ...ASSERTION_RULES,
     ...CITY_RULES,
-    ...FACTS_RULES,
     ...FILE_RULES,
     ...ID_RULES,
     ...STORE_RULES,

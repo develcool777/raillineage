@@ -123,8 +123,8 @@ while the camera moves, and such a name would be missing until then, as a video'
 
 When a step has its say over the network under it is the step's to say, by phase (`StepAnimation.baseAt`, a
 `BaseNetwork`): whether it has yet, and how far its lines have blended. What it does then is the engine's: the
-scene at the moment (`NetworkFacts.scene`, a `Scene`), what is on the map and what each piece of it is, the
-change's say and all. The snapshot only makes features of the scene, in the theme's colours and the app's words, and
+scene at the moment (`NetworkFacts.scene`, a `Scene`), what is on the map and what each piece of it is, who
+each line is (`Scene.identities`, the one rule its features and the lines in focus go by), the change's say and all. The snapshot only makes features of the scene, in the theme's colours and the app's words, and
 knows no kind of step: a closure takes its stretch out as it starts retracting, an opening has the track make room
 from the start, an identity step gives a blend as it draws.
 
@@ -223,11 +223,13 @@ The player and the map only ever talk to `StepAnimation`, one class for every ki
 play is a row of `CHANGE_PLAYS` (ridden or not, its times: one ridden takes its stretch's), and `cameraPoints`, `baseAt` and `draw` a case each.
 What the change does is the facts' (`NetworkFacts.changeOnMap`, a `ChangeOnMap`): the stretch its front runs, its
 segments, the way a camera follows, its stations and stops, the lines it brings, the transfers it links; a station's
-lines, or whether it stays served; lines' track as they take their own colour. The player builds each animation from
-it (`playerOf`) and keeps the step it plays; the animation times it and draws it, taking nothing of `NetworkEngine`
-(ESLint). Where things are, the renderer asks of the facts, by the ids every answer names them by (`NetworkGeometry`:
-`facts.coordinateOf`, `trackOf`, `extent`), never the engine's index (`house/facts-geometry`); a network with no track
-has nothing to frame, and the map, the minimap and a fit leave the camera where it is.
+lines, or whether it stays served; lines' track as they take their own colour. The player plays the facts' changes
+(`NetworkFacts.changes`), builds each one's animation from what it does on the map (`playerOf`) and keeps the change it
+plays; the animation times it and draws it. All the renderer knows of the network is what the facts answer, what they
+answer from none of the engine's exports: where things are, by the ids every answer names them by (`NetworkGeometry`:
+`facts.coordinateOf`, `trackOf`, `extent`); the stations an overview frames a change with, the scene's before the change
+has its say; the lines' order (`compareLines`) and names (`line`); the trains at a moment (`facts.asOf(moment).trains()`).
+A network with no track has nothing to frame, and the map, the minimap and a fit leave the camera where it is.
 
 ## Limits
 

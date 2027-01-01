@@ -20,7 +20,7 @@ writes one, checked in Node, trusted in the browser, `plan/` building a plan on 
 it, `NetworkFacts.create(city, { plan, hidden, today })`, each way it is shown made once, every answer about the network, its history
 and its plans, the scene the map draws at a moment among them, `facts.scene`, each change as it plays,
 `facts.changeOnMap`, and where everything is, by id, `facts.coordinateOf`, `trackOf` and the network's extent,
-`facts.extent`; `NetworkEngine`, `engineOf(facts)`, the raw network the renderer plays its changes on),
+`facts.extent`, the renderer's answers as much as the app's: the raw network they come from, `NetworkEngine`, is none of its exports),
 `packages/renderer` (drawing: the MapLibre engine, `TransitMap`, the facts' scene made features, its words the app's, `MapProps.text`),
 `packages/core` (what both apps are built on, nothing of Nuxt in it: so far the wording: which name leads,
 `namesLed`; each change said, of the engine's facts, `namedChangeOf`; the map's text, `mapTextOf`; counts, dates
