@@ -56,7 +56,7 @@ tester.run('data-files', dataFiles, {
 });
 
 /** The packages, each by its folder from the repository's root, as the house's config tells the rule. */
-const FOLDERS = { root: ROOT, packages: ['packages/utils', 'packages/parser', 'packages/engine', 'web'] };
+const FOLDERS = { root: ROOT, packages: ['packages/utils', 'packages/parser', 'packages/engine', 'apps/site'] };
 
 tester.run('package-doors', packageDoors, {
   valid: [
@@ -101,15 +101,15 @@ tester.run('package-doors', packageDoors, {
     },
     {
       name: 'the app, from a package',
-      code: "import type { ExplorerTab } from '../../../../web/src/features/explorer/explorer.types';",
+      code: "import type { ExplorerTab } from '../../../../apps/site/src/features/explorer/explorer.types';",
       filename: `${ROOT}packages/engine/src/facts/facts.service.ts`,
       options: [FOLDERS],
-      errors: [{ messageId: 'byPath', data: { folder: 'web' } }],
+      errors: [{ messageId: 'byPath', data: { folder: 'apps/site' } }],
     },
     {
       name: "a package's test helpers, from the app's tests",
-      code: "import { stationId } from '../../../packages/parser/test/support/ids.utils';",
-      filename: `${ROOT}web/test/unit/explorer.utils.test.ts`,
+      code: "import { stationId } from '../../../../packages/parser/test/support/ids.utils';",
+      filename: `${ROOT}apps/site/test/unit/explorer.utils.test.ts`,
       options: [FOLDERS],
       errors: [{ messageId: 'byPath', data: { folder: 'packages/parser' } }],
     },

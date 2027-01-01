@@ -20,19 +20,19 @@ Answer these, from the code, and say the answers in the reply in a line or two e
    it? If not, the cause is that: make the owner, move the concept there, and have the rest read it. "This path reads X
    wrongly" is never the cause.
 3. **Every occurrence.** Search (`grep`, not memory) for the concept's siblings, not the line's: every reader and writer
-   of the data, every copy of the pattern, in every package and in `web`. A change to what stored data means (a city
+   of the data, every copy of the pattern, in every package and every app. A change to what stored data means (a city
    file's shape, a unit, who writes it) lists every reader before any code is written: the parser, the engine, the
-   map, `web`, the data's commands (`tooling`), `video`. Fix them in the same change.
+   map, the site (`apps/site`), the data's commands (`tooling`), `video`. Fix them in the same change.
 4. **The reach.** Does the change make one layer act on another by side effect: a composable holding state, the map
    moving the time the app gives it, a store reading one that reads it back? Dependencies go one way; a lower package never
-   reaches up (`utils` ← `parser` ← `engine` ← `map` ← `core` ← `web`).
+   reaches up (`utils` ← `parser` ← `engine` ← `map` ← `core` ← `site`).
 
 ## Patch signs: stop and redesign
 
 - The same guard, condition or helper copied into a second place (a helper two packages need moves to `utils`; jscpd
   fails a copy).
 - A condition added to an existing `if` at the line the report names, and nothing else.
-- A fact about the network worked out in `web`, a command or the map, rather than asked of `NetworkFacts`.
+- A fact about the network worked out in the site, a command or the map, rather than asked of `NetworkFacts`.
 - A function that only passes a call on: its whole body another owner's answer, one call or a chain of them, nothing
   decided of its own (`openingStationOf = facts => facts.asOf(facts.playheads.end()).heart()`), or two calls joined
   that its one caller could join. Call the owner where the answer is needed. A function earns its name with a rule of
@@ -59,11 +59,11 @@ Answer these, from the code, and say the answers in the reply in a line or two e
   for framing track); drawing is the map's; the wording both apps share is `core`'s (which name leads, a line's
   names said, each change said, the map's sentences, the reach's and coverage's bands, a plan's status, counts,
   shares, sizes, decades, dates and durations): the engine gives a change, a line's names and a band in facts and
-  says none, and `web` writes none of it by hand; the Vue both apps show is `core`'s too (rolling numbers and
+  says none, and the site writes none of it by hand; the Vue both apps show is `core`'s too (rolling numbers and
   dates, names, captions, the charts, the city picker, the map's credits, the theme), each component importing what
   it uses and given what it shows, never a copy in each app, and so is mounting the map (`useTransitMap`, its
   MapLibre worker the map's: no app takes MapLibre), each app giving it its stores; presentation only the site has
-  is `web`'s; a city's data is `data/`'s, edited by hand ([docs/DATA.md](../../../docs/DATA.md)).
+  is its own (`apps/site`); a city's data is `data/`'s, edited by hand ([docs/DATA.md](../../../docs/DATA.md)).
 - Pure first: rules go in `*.utils.ts` or a map-free class, tested without a map; a map layer is tested on the stand-in
   map.
 - Conventions, with the ESLint rule that checks each: [docs/CONVENTIONS.md](../../../docs/CONVENTIONS.md).

@@ -30,28 +30,28 @@ decades, dates and durations; the clock both apps play the map with, `clock.util
 component importing what it uses, Nuxt UI's by their path: rolling numbers and dates, names, captions, the charts and
 the city picker; the map, made and taken down by the one composable both apps mount it with, `useTransitMap`, its
 MapLibre worker the map's own, `WORKER_URL`, so no app takes MapLibre, and its credits, `MapCredits`; and the theme,
-`theme.css` and `THEME`, which the site takes by tag and with its own looks added, `web/modules/core.ts`), `packages/tooling` (the repo's own tools:
+`theme.css` and `THEME`, which the site takes by tag and with its own looks added, `apps/site/modules/core.ts`), `packages/tooling` (the repo's own tools:
 `pnpm test-mutation`, the house's typed lint rules, and the commands that keep the data, a folder each in
 `src/data/`: `boundary/`, `preview/`),
 `packages/video` (videos of the app: `pnpm video:record <city>` records its video page frame by frame,
 on a clock only it moves, into an MP4 with ffmpeg, after a rehearsal that fetches every map tile the
 camera will look at into Chrome's own cache; it knows a page by its handle alone, which starts it, says
 when it is over, and says a frame is drawn, the map answering: the tiles in view, never motion, which
-stands still with the clock; what a video shows stays in `web`; `pnpm video:thumbnail <city> [--plan <id>]`
+stands still with the clock; what a video shows stays in `apps/site`; `pnpm video:thumbnail <city> [--plan <id>]`
 takes a video's thumbnail, the explorer map only at 4K with its words over it, the network framed by its
 facts' extent (`NetworkFacts.extent`, read from `data/` through the parser), its words the facts' too (the network's name, the year it opened: `NetworkFacts.summary`), what `video` asks of a city; `pnpm video:youtube-check <video>` makes a recording's copy as
 YouTube streams it at 1080p and scores each frame against it, so a change to how a video looks is measured;
 `pnpm video:say "<sentence>"` says a sentence in the videos' voice, Kokoro run locally, as a recording says a page's
-sentences, each kept by its words in `.cache/voice/`) and `web` (the app: the Nuxt 4 + Nuxt UI
-explorer; its list of cities, each summed up from its network as the site is built (`web/modules/cities.ts`,
+sentences, each kept by its words in `.cache/voice/`) and `apps/site` (the site: the Nuxt 4 + Nuxt UI
+explorer; its list of cities, each summed up from its network as the site is built (`apps/site/modules/cities.ts`,
 the pages' `virtual:cities`); each city's overview, `/<city>/overview/`, its network on one page to read, prerendered
-from its facts by the build's own server, `web/server/api/overviews/`, as the site is static files;
+from its facts by the build's own server, `apps/site/server/api/overviews/`, as the site is static files;
 and a city's video, under `pnpm dev` only: `/<city>/video/preview`, what is recorded, in 3D or flat
 with `?view=2d`, at another speed with `?speed=`, its Short in a tall frame (`--size 1080x1920`); `pnpm video:record <city> --query "plan=<id>"`
 records a plan of the city's as its ending; or open `/<city>/video/`, its setup page, its city picked
 in the header as the explorer's is, which sets the plan, view, speed, size and the rest beside the video
 framed at the size it records at, and records, through `video`'s `RecordingJobs`,
-`web/modules/videoRecorder.ts` carrying its requests).
+`apps/site/modules/videoRecorder.ts` carrying its requests).
 `README.md` has the commands; `ARCHITECTURE.md` the contract between the parts;
 `packages/engine/_README.md` steps and cursors; `packages/map/_README.md` the frame model.
 
@@ -64,12 +64,12 @@ to undo. Until a step lands, this file describes the code as it is.
 `pnpm type-check` (each package's own, by `pnpm -r`: a new package gives itself one), `pnpm test-unit-ci`,
 `pnpm eslint-check`, `pnpm format-check`, `pnpm code-quality:dead-code` (knip),
 `pnpm code-quality:duplication` (jscpd: a helper copied rather than moved to `utils` fails it),
-`pnpm audit` and `pnpm --filter @raillineage/web test-e2e` (the built site in Chromium, `web/test/e2e/`) must
+`pnpm audit` and `pnpm --filter @raillineage/site test-e2e` (the built site in Chromium, `apps/site/test/e2e/`) must
 all pass; CI runs them on every pull request. An advisory with no fix to take is listed under
 `auditConfig` in `pnpm-workspace.yaml` with its reason, never left failing. Node 24.15 or later
 (`.nvmrc` the line CI installs, `engines` its floor) and pnpm 11.9 (`packageManager`), required, not
 warned of (`engineStrict`): on an older Node, pnpm runs nothing.
-ESLint reads every file with its package's types (web's from `.nuxt/`, which `pnpm install` writes),
+ESLint reads every file with its package's types (the site's from `.nuxt/`, which `pnpm install` writes),
 so the rules that need them hold too; `pnpm eslint-fix` sorts imports and fixes what a rule can.
 Nothing is a warning: a rule is an error, or off with its reason, and `pnpm eslint-check` fails on a
 warning too (`--max-warnings 0`), so a plugin's rule left on `warn` cannot slip by. Nor is a rule turned
@@ -87,7 +87,7 @@ follow it: the owner and every occurrence come before the first edit.
 Read the one a change touches before writing it:
 
 - [docs/CONVENTIONS.md](docs/CONVENTIONS.md): how the code is written, each convention with the ESLint
-  rule that checks it; files and folders, the web app's layout, Vue and Tailwind.
+  rule that checks it; files and folders, the site's layout, Vue and Tailwind.
 - [ARCHITECTURE.md](ARCHITECTURE.md): the packages' jobs, the contract between them, where a change goes
   (a fact is `engine`'s, the map has no UI, pure first, steps, layers, movers, trains), the stores
   and effects, and who owns what.

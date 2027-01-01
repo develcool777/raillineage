@@ -1,7 +1,7 @@
 # @raillineage/core
 
 What both apps are built on: the site, and the studio once it exists (`../../docs/REDESIGN.md`). It sits
-above the map and below the apps (`utils ← parser ← engine ← map ← core ← web`), and takes nothing of
+above the map and below the apps (`utils ← parser ← engine ← map ← core ← site`), and takes nothing of
 Nuxt, each module importing what it uses, so it runs under Nuxt and plain Vite alike (ESLint: no
 `#imports`, no Nuxt module, no MapLibre, no tag a component does not import). It holds the wording: which of
 a name leads, a line's names as people say them, each change in the history said, the words a map draws, a
@@ -70,7 +70,7 @@ useTransitMap(
 The components each import what they use, Nuxt UI's by their path (`@nuxt/ui/components/Chart.vue`), and
 are given what they show; none reads a store or fetches. An app takes the theme, `theme.css` in its stylesheet
 and `THEME` as its Nuxt UI options, and adds its own pages' looks to both; the site takes the components by
-tag, as its own (`web/modules/core.ts`: their folders as Nuxt's components, the icons they name in its
+tag, as its own (`apps/site/modules/core.ts`: their folders as Nuxt's components, the icons they name in its
 bundle, and one Nuxt UI under both, `resolve.dedupe`), and a plain Vue app imports them.
 
 ```ts
@@ -147,7 +147,7 @@ src/
 
 Its tests take the engine's made-up networks (`@raillineage/engine/testing/tinyNetwork`) and say each kind
 of change of their facts; a change already said, for a test of what shows it, is `changeAt`
-(`@raillineage/core/testing/change`), which `web`'s tests take too. The clock's play the map's own schedule
+(`@raillineage/core/testing/change`), which the site's tests take too. The clock's play the map's own schedule
 (`@raillineage/map/testing/schedule`, `scheduleOf`), its camera's moves as scheduled, so what they say of a
 frame is what the map does. The map composable's spec mounts the map where it cannot be drawn, as in a browser
 with no WebGL2 (happy-dom): what a drawn map does is the site's browser tests'. A component's spec renders it in plain Vue, as the studio will (`renderInApp`,

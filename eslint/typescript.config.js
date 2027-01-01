@@ -10,7 +10,7 @@ export const typescriptConfig = [
     files: ['**/*.{js,ts,vue}'],
     languageOptions: {
       // Types for every rule that needs them (a promise left floating, a condition that is always true):
-      // each file is read with its own package's tsconfig, web's from `.nuxt/` (`nuxt prepare`, on install).
+      // each file is read with its own package's tsconfig, the site's from `.nuxt/` (`nuxt prepare`, on install).
       parserOptions: { projectService: true, tsconfigRootDir: ROOT, extraFileExtensions: ['.vue'] },
     },
     rules: {

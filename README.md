@@ -6,7 +6,7 @@ it could become.
 
 Live at **https://raillineage.com/**: `main` is built with `nuxt generate` and published on Cloudflare when
 the Deploy workflow is run by hand (Actions → Deploy → Run workflow; `.github/workflows/deploy.yml`,
-`web/wrangler.jsonc`): merging to `main` does not deploy.
+`apps/site/wrangler.jsonc`): merging to `main` does not deploy.
 
 ## Getting started
 
@@ -18,7 +18,7 @@ pnpm dev                 # http://localhost:5180
 ## Commands
 
 ````bash
-pnpm dev                 # the web app
+pnpm dev                 # the site (apps/site)
 pnpm build               # production build of the Nuxt app
 pnpm type-check          # every package (each its own `type-check`, run by pnpm -r)
 pnpm test-unit           # Vitest, every package, watch mode (pnpm test-unit-ci: once; pnpm test-unit-coverage)
@@ -27,7 +27,7 @@ pnpm format              # Prettier (pnpm format-check to check)
 pnpm code-quality:dead-code   # knip
 pnpm code-quality:duplication # jscpd: a copy within or between packages
 pnpm audit               # known advisories in the dependencies (exemptions in pnpm-workspace.yaml)
-pnpm --filter @raillineage/web test-e2e   # the built site in Chromium (Playwright; test-e2e-ui to watch)
+pnpm --filter @raillineage/site test-e2e  # the built site in Chromium (Playwright; test-e2e-ui to watch)
 pnpm test-mutation packages/parser   # Stryker: which deliberate bugs the folder's tests miss (no folder: the list, with scores)
 pnpm test-bench          # how long opening London, a route, coverage, its scene and a frame take, beside the last run
 
@@ -57,8 +57,8 @@ pnpm video:say "Line D runs south."  # a sentence in the videos' voice (Kokoro, 
 
 ## How it's built
 
-A pnpm workspace of TypeScript packages, each keeping its tests beside its code, and the data they read,
-stored at the root in `data/`.
+A pnpm workspace of TypeScript packages and the apps built on them, each keeping its tests beside its code,
+and the data they read, stored at the root in `data/`.
 
 ```text
 raillineage/
@@ -73,21 +73,23 @@ raillineage/
 │   │                its city tests (test/cities/), each city's own facts and what every city holds
 │   ├── map/         TransitMap: draws a network on MapLibre and plays its history; no UI,
 │   │                and its words the app's
-│   ├── core/        what both apps are built on: so far the wording (which name leads, each change said,
-│   │                the map's sentences, counts, dates and durations)
+│   ├── core/        what both apps are built on: the wording (which name leads, each change said, the
+│   │                map's sentences, counts, dates and durations), the Vue they share, the map mounted
+│   │                (useTransitMap) and the theme
 │   ├── tooling/     the repo's own tools: the house's lint rules, pnpm test-mutation, and the data's
 │   │                commands (pnpm data:boundary, data:previews)
 │   └── video/       videos of the app: pnpm video:record, a page recorded frame by frame into an MP4;
 │                    pnpm video:thumbnail, the picture a video's thumbnail is made on;
 │                    pnpm video:youtube-check, a recording as YouTube streams it at 1080p;
 │                    pnpm video:say, a sentence in the videos' voice
-├── web/             the app: Nuxt 4 and Nuxt UI around the map; src/ by surface (features/explorer,
+├── apps/
+│   └── site/        the website: Nuxt 4 and Nuxt UI around the map; src/ by surface (features/explorer,
 │                    features/landing, features/seo), shared code at its top
 └── .github/         CI (checks on every pull request) and the Cloudflare deploy
 ````
 
 A city's network flows one way: `data/` → `parser` reads and checks it → `engine` answers about it →
-`map` draws it → `core` words it → `web` puts controls around it, and gives the map its words from `core`.
+`map` draws it → `core` words it → `site` puts controls around it, and gives the map its words from `core`.
 The landing page reads only the list of cities, summed up as the site is built; a city's page loads its own network.
 
 | What         | Used                                                                         |
@@ -101,7 +103,7 @@ More: [ARCHITECTURE.md](ARCHITECTURE.md) (the parts and the contract between the
 [docs/CONVENTIONS.md](docs/CONVENTIONS.md) (how the code is written), [docs/TESTING.md](docs/TESTING.md)
 and [docs/DATA.md](docs/DATA.md); and each package's README: [utils](packages/utils/_README.md) (the helpers), [parser](packages/parser/_README.md) (the format and its doors),
 [engine](packages/engine/_README.md) (the facts, steps and cursors),
-[map](packages/map/_README.md) (frames), [core](packages/core/_README.md) (the wording both apps share), [tooling](packages/tooling/_README.md) (the house's lint
+[map](packages/map/_README.md) (frames), [core](packages/core/_README.md) (the wording, the Vue and the theme both apps share), [tooling](packages/tooling/_README.md) (the house's lint
 rules, mutation testing, the data's commands) and [video](packages/video/_README.md) (recording); and the
 data's, [data/README.md](data/README.md) (each city's files).
 

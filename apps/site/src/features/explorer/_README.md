@@ -27,7 +27,7 @@ work with: its composables, utilities, types and constants, named `<thing>.<role
 
 At the top, what every part shares or what ties them together. **The stores are the one source of
 truth**: every value in one, with all worked out from it, changed only by its actions, and read one
-way only (ARCHITECTURE.md, `web`):
+way only (ARCHITECTURE.md, `site`):
 
 - `network.store.ts` (`useNetworkStore`): the network shown. The city's network as stored, the plan
   picked, and the facts made from them with the lines hidden left out (`OPEN`, `SHOW_PLAN`,
@@ -126,7 +126,7 @@ map rests: today, or the plan built. Anything else opens at rest (`Playheads.mom
   (`explorer.constants.ts`), a branch in `sectionTop` (`panel/panel.utils.ts`), and its tag in
   `ExplorerView`'s panel.
 - **A decision** (what the panel's top says, when the timeline opens): a pure function in the
-  part's `*.utils.ts`, tested in `web/test/unit/features/explorer/<part>/`, used by a store's getter
+  part's `*.utils.ts`, tested in `apps/site/test/unit/features/explorer/<part>/`, used by a store's getter
   or action. A value goes in the one store that owns it; a composable holds none.
 - **A fact** (a count, a station's neighbours, what a plan adds): `@raillineage/engine`, never here.
 - **Something the map shows**: a field in the explorer store's `mapPropsOf` (and in the map's `MapProps`).

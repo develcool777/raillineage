@@ -17,7 +17,7 @@ const SOURCE_FILE = '+([a-z])*([a-zA-Z0-9])?(.@(service|utils|composable|store))
 /**
  * What a test file may be called: the source file it tests, `<camelName>.<role>`, then `.test.ts`, run
  * in node, or `.spec.ts`, in happy-dom (`vitest.shared.ts`); a benchmark's `<camelName>.bench.ts`,
- * timed (`pnpm test-bench`); the site's in a browser, `<camelName>.e2e.ts` (`web/playwright.config.ts`),
+ * timed (`pnpm test-bench`); the site's in a browser, `<camelName>.e2e.ts` (`apps/site/playwright.config.ts`),
  * named for the surface it opens; or a support file's `.utils.ts`/`.types.ts`/`.constants.ts`.
  */
 const TEST_FILE = '+([a-z])*([a-zA-Z0-9])?(.@(service|utils|constants|schema|composable|store|entry)).@(test|spec|bench|e2e|utils|types|constants)';
@@ -31,11 +31,11 @@ export const filesConfig = [
   // convention says: a file's doc comments are what a reader has to get through. A test is exempt: it
   // lists cases, one after another, and a long list of them reads no harder than a short one.
   {
-    files: ['packages/*/src/**/*.{ts,vue}', 'web/src/**/*.{ts,vue}'],
+    files: ['packages/*/src/**/*.{ts,vue}', 'apps/*/src/**/*.{ts,vue}'],
     rules: { 'max-lines': ['error', { max: 500, skipBlankLines: false, skipComments: false }] },
   },
   {
-    files: ['packages/*/src/**/*.ts', 'web/src/**/*.ts'],
+    files: ['packages/*/src/**/*.ts', 'apps/*/src/**/*.ts'],
     ignores: [...TOOL_CONFIGS, ...CLI_FILES],
     plugins: { 'check-file': checkFile },
     rules: {
@@ -75,7 +75,7 @@ export const filesConfig = [
   },
   // A component's spec takes the component's name, in place of a test's (the later block wins).
   {
-    files: ['packages/core/test/unit/**/components/*.spec.ts', 'web/test/unit/**/components/*.spec.ts'],
+    files: ['packages/core/test/unit/**/components/*.spec.ts', 'apps/*/test/unit/**/components/*.spec.ts'],
     plugins: { 'check-file': checkFile },
     rules: { 'check-file/filename-naming-convention': ['error', { '**/*.ts': COMPONENT_SPEC }] },
   },
@@ -83,7 +83,12 @@ export const filesConfig = [
   // (`house/mirrored-tests`): every test names a source file that is there, and each service, utils
   // and store, where the logic is, has its test. A rename or a delete that leaves either behind fails.
   {
-    files: ['packages/*/src/**/*.{service,utils,store}.ts', 'web/src/**/*.{service,utils,store}.ts', 'packages/*/test/unit/**/*.ts', 'web/test/unit/**/*.ts'],
+    files: [
+      'packages/*/src/**/*.{service,utils,store}.ts',
+      'apps/*/src/**/*.{service,utils,store}.ts',
+      'packages/*/test/unit/**/*.ts',
+      'apps/*/test/unit/**/*.ts',
+    ],
     ignores: CLI_FILES,
     plugins: { house },
     rules: { 'house/mirrored-tests': 'error' },
@@ -94,7 +99,7 @@ export const filesConfig = [
     rules: { 'check-file/filename-naming-convention': ['error', { '**/*.ts': SCRIPT_FILE }] },
   },
   {
-    files: ['packages/core/src/**/components/**/*.vue', 'web/src/**/components/**/*.vue'],
+    files: ['packages/core/src/**/components/**/*.vue', 'apps/*/src/**/components/**/*.vue'],
     plugins: { 'check-file': checkFile },
     rules: { 'check-file/filename-naming-convention': ['error', { '**/*.vue': 'PASCAL_CASE' }] },
   },
@@ -119,7 +124,7 @@ export const filesConfig = [
   // What the app writes of a measure is `core`'s (`house/measures-by-core`): a length, an area, a walk or a time,
   // written once the same everywhere, never a value with its unit after it where it is shown.
   {
-    files: ['web/{src,server,modules}/**/*.{ts,vue}'],
+    files: ['apps/*/{src,server,modules}/**/*.{ts,vue}'],
     plugins: { house },
     rules: { 'house/measures-by-core': 'error' },
   },

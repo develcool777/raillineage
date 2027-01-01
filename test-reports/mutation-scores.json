@@ -1,4 +1,30 @@
 {
+  "apps/site/src/features/explorer/time": [
+    {
+      "date": "2026-12-30",
+      "score": 85.6,
+      "killed": 95,
+      "survived": 16,
+      "noCoverage": 0,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-30",
+      "score": 90.1,
+      "killed": 100,
+      "survived": 11,
+      "noCoverage": 0,
+      "fresh": false
+    },
+    {
+      "date": "2026-12-30",
+      "score": 90.1,
+      "killed": 100,
+      "survived": 11,
+      "noCoverage": 0,
+      "fresh": true
+    }
+  ],
   "packages/core/src/captions": [
     {
       "date": "2026-12-30",
@@ -485,28 +511,12 @@
       "fresh": false
     }
   ],
-  "web/src/features/explorer/time": [
+  "packages/tooling/src/mutation": [
     {
       "date": "2026-12-30",
-      "score": 85.6,
-      "killed": 95,
-      "survived": 16,
-      "noCoverage": 0,
-      "fresh": false
-    },
-    {
-      "date": "2026-12-30",
-      "score": 90.1,
-      "killed": 100,
-      "survived": 11,
-      "noCoverage": 0,
-      "fresh": false
-    },
-    {
-      "date": "2026-12-30",
-      "score": 90.1,
-      "killed": 100,
-      "survived": 11,
+      "score": 100,
+      "killed": 123,
+      "survived": 0,
       "noCoverage": 0,
       "fresh": true
     }

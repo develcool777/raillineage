@@ -587,7 +587,19 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     source); `MapCredits` is `core`'s, the site's link to its About page in its slot; the video's handle for a recorder
     an effect of its own (`useRecordedVideo`), as the explorer's is; lint: no MapLibre in `web`, no state in `core`'s
     composables. **Done.**
-23. `web/` moves to `apps/site/` (CI, the deploy, the tests).
+23. `web/` moves to `apps/site/` (CI, the deploy, the tests). The site is the workspace's first app,
+    `@raillineage/site` (where it was `@raillineage/web`), in `apps/`, which the workspace takes whole (`apps/*`), as
+    it takes `packages/*`. What holds a package's code holds an app's by the same globs (`apps/*/src`, `apps/*/test`,
+    each app's `vitest.config.ts`): the lint's conventions, Vitest's projects and its coverage, the mutation tool's
+    folders (an app's plain helpers only, as the site's were); the lint's table of packages finds each in `packages/`
+    and `apps/`, where it added the app by hand; and what is the site's alone names it: its Nuxt types for the import
+    resolver, its Tailwind entry, its knip entries, jscpd's folders, and the CI's and the deploy's filters and folders
+    (the build, the browser tests and their report, Playwright's version for the browser's cache, Wrangler's folder).
+    Its code moves unchanged: it reaches the data and core's code through the parser's and core's own folders
+    (`DATA_FOLDER`, `SOURCE_FOLDER`), so only its Vitest config climbs a folder more to the root's shared options, as
+    each package's does. The lockfile's importer moves with it, resolved again: older duplicate patch versions go
+    (Babel's, `@nuxt/kit` 4.6.4, chokidar 6.0.0, exsolve 1.2.0), their users on the copies already locked, nothing
+    added. **Done.**
 24. The video moves out: `features/video`, its pages, the recorder module and `packages/video` leave for `apps/studio`
     (Vue + Vite, on `core` and the map), so there is never a second copy of it; the recorder records the studio, and a
     video recorded before and after is compared frame by frame (the YouTube check's scoring).

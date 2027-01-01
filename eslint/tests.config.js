@@ -74,7 +74,7 @@ export const testsConfig = [
   },
   // A file's name picks its environment in every package: its projects come from `projectsOf`.
   {
-    files: ['packages/*/vitest.config.ts', 'web/vitest.config.ts'],
+    files: ['packages/*/vitest.config.ts', 'apps/*/vitest.config.ts'],
     rules: {
       'no-restricted-syntax': [
         'error',

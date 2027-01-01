@@ -5,7 +5,7 @@ import { house, ROOT } from './shared.js';
 
 /**
  * The packages, each by its folder, and those it takes of the others: ARCHITECTURE.md's table of packages,
- * its last column. One way, `utils ← parser ← engine ← map ← core ← web`, the video and the repo's
+ * its last column. One way, `utils ← parser ← engine ← map ← core ← site`, the video and the repo's
  * tools beside them; none takes the tools, which the lint itself loads.
  */
 const PACKAGES = {
@@ -16,16 +16,15 @@ const PACKAGES = {
   'packages/core': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map'],
   'packages/video': ['packages/utils', 'packages/parser', 'packages/engine'],
   'packages/tooling': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map'],
-  web: ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map', 'packages/core', 'packages/video'],
+  'apps/site': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map', 'packages/core', 'packages/video'],
 };
 
-/** The workspace's packages, by folder, as pnpm-workspace.yaml has them: each of `packages/` with its package.json, and the app. */
-const WORKSPACE = [
-  ...readdirSync(join(ROOT, 'packages'))
-    .map(name => `packages/${name}`)
+/** The workspace's packages, by folder, as pnpm-workspace.yaml has them: each of `packages/` and `apps/` with its package.json. */
+const WORKSPACE = ['packages', 'apps'].flatMap(parent =>
+  readdirSync(join(ROOT, parent))
+    .map(name => `${parent}/${name}`)
     .filter(folder => existsSync(join(ROOT, folder, 'package.json'))),
-  'web',
-];
+);
 
 /** Where the table and the workspace part: a package with no row, which nothing would hold, or a row with no package. */
 const UNMATCHED = [
@@ -144,7 +143,7 @@ const STORED_IN_PAGE = {
 /** Where core's code is, for an app's build, in Node (`SOURCE_FOLDER`): what runs in the browser, a page or core's own, never takes it. */
 const SOURCES_IN_BROWSER = {
   regex: String.raw`(^@raillineage/core/|/)sources\.constants(\.ts)?$`,
-  message: "This runs in the browser: where core's code is (`SOURCE_FOLDER`) is for an app's build, in Node (`web/modules/core.ts`).",
+  message: "This runs in the browser: where core's code is (`SOURCE_FOLDER`) is for an app's build, in Node (`apps/site/modules/core.ts`).",
 };
 
 /** What the modules shared with the page take at run time: one another only. */
@@ -166,7 +165,7 @@ export const importsConfig = [
       'import-x/ignore': [String.raw`[/\\]\.nuxt[/\\]`, String.raw`[/\\]kokoro-js[/\\]`],
       'import-x/resolver-next': [
         createTypeScriptImportResolver({
-          project: ['packages/*/tsconfig.json', 'web/.nuxt/tsconfig.app.json', 'web/.nuxt/tsconfig.node.json'],
+          project: ['packages/*/tsconfig.json', 'apps/site/.nuxt/tsconfig.app.json', 'apps/site/.nuxt/tsconfig.node.json'],
           noWarnOnMultipleProjects: true,
         }),
       ],
@@ -209,7 +208,7 @@ export const importsConfig = [
   // its answers: the raw network they come from is none of them), never by a path into its folder
   // (`house/package-doors`), a name past its exports the type-check refusing.
   {
-    files: ['packages/**/*.{ts,vue}', 'web/**/*.{ts,vue}'],
+    files: ['packages/**/*.{ts,vue}', 'apps/**/*.{ts,vue}'],
     plugins: { house },
     rules: {
       'import-x/no-restricted-paths': ['error', { basePath: ROOT, zones: ONE_WAY }],
@@ -247,7 +246,7 @@ export const importsConfig = [
     rules: { 'vue/no-undef-components': 'error' },
   },
   {
-    files: ['web/{src,server,modules}/**/*.{ts,vue}'],
+    files: ['apps/*/{src,server,modules}/**/*.{ts,vue}'],
     rules: { 'no-restricted-imports': ['error', { patterns: [NO_MAPLIBRE, WRITTEN_FORMAT] }] },
   },
   {
@@ -256,7 +255,7 @@ export const importsConfig = [
   },
   // Pure first: a `*.utils.ts` takes what it needs as arguments, so it runs and is tested anywhere.
   {
-    files: ['packages/*/src/**/*.utils.ts', 'web/src/**/*.utils.ts'],
+    files: ['packages/*/src/**/*.utils.ts', 'apps/*/src/**/*.utils.ts'],
     plugins: { house },
     rules: { 'house/pure-utils': ['error', { patterns: [IMPURE] }] },
   },
@@ -269,7 +268,7 @@ export const importsConfig = [
   // The pages run in the browser: what they take of the video package and the parser at run time, and
   // what that takes, takes nothing of Node's.
   {
-    files: ['web/src/**/*.{ts,vue}'],
+    files: ['apps/*/src/**/*.{ts,vue}'],
     plugins: { house },
     rules: { 'house/browser-imports': ['error', { patterns: [VIDEO_IN_PAGE, STORED_IN_PAGE, SOURCES_IN_BROWSER] }] },
   },

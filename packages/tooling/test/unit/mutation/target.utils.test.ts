@@ -24,19 +24,20 @@ describe('TargetUtils', () => {
   });
 
   describe('sourceDirOf', () => {
-    test("takes a package as its src/, and a folder in a package's or the web app's src/ as it is", () => {
+    test("takes a package as its src/, and a folder in a package's or an app's src/ as it is", () => {
       expect(sourceDirOf('packages/parser')).toBe('packages/parser/src');
       expect(sourceDirOf('./packages/map/src/steps/')).toBe('packages/map/src/steps');
       expect(sourceDirOf('packages/parser/src')).toBe('packages/parser/src');
-      expect(sourceDirOf('web/src/utils')).toBe('web/src/utils');
+      expect(sourceDirOf('apps/site/src/utils')).toBe('apps/site/src/utils');
     });
 
     test('refuses a path outside the code', () => {
       expect(() => sourceDirOf('packages/parser/test/unit')).toThrow('No code in packages/parser/test/unit');
-      expect(() => sourceDirOf('web')).toThrow('No code in web');
+      expect(() => sourceDirOf('apps/site')).toThrow('No code in apps/site');
       expect(() => sourceDirOf('src/route')).toThrow('No code in src/route');
       expect(() => sourceDirOf('old/packages/parser')).toThrow('No code in old/packages/parser');
-      expect(() => sourceDirOf('old/web/src/utils')).toThrow('No code in old/web/src/utils');
+      expect(() => sourceDirOf('old/apps/site/src/utils')).toThrow('No code in old/apps/site/src/utils');
+      expect(() => sourceDirOf('site/src/utils')).toThrow('No code in site/src/utils');
     });
   });
 
@@ -44,7 +45,7 @@ describe('TargetUtils', () => {
     test('mirrors src/ under test/unit/, the top of it too', () => {
       expect(testDirOf('packages/map/src/steps')).toBe('packages/map/test/unit/steps');
       expect(testDirOf('packages/parser/src')).toBe('packages/parser/test/unit');
-      expect(testDirOf('web/src/utils')).toBe('web/test/unit/utils');
+      expect(testDirOf('apps/site/src/utils')).toBe('apps/site/test/unit/utils');
     });
   });
 
@@ -62,10 +63,10 @@ describe('TargetUtils', () => {
       });
     });
 
-    test("keeps every test's run apart from an ordinary one, and mutates only the web app's plain helpers", () => {
-      const target = targetOf(['web/src/utils'], { fresh: false, disableBail: true, concurrency: 6 });
-      expect(target.incrementalFile).toBe('test-reports/stryker-incremental/web-src-utils.all-tests.json');
-      expect(target.mutate[0]).toBe('web/src/utils/**/*.utils.ts');
+    test("keeps every test's run apart from an ordinary one, and mutates only an app's plain helpers", () => {
+      const target = targetOf(['apps/site/src/utils'], { fresh: false, disableBail: true, concurrency: 6 });
+      expect(target.incrementalFile).toBe('test-reports/stryker-incremental/apps-site-src-utils.all-tests.json');
+      expect(target.mutate[0]).toBe('apps/site/src/utils/**/*.utils.ts');
     });
   });
 

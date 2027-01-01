@@ -21,8 +21,8 @@ export const SHARED_SYNTAX = [
 /** Outside a `*.service.ts`, a class is in the wrong file. */
 export const NO_CLASS_OUTSIDE_SERVICE = { selector: 'ClassDeclaration', message: 'Classes live in a `*.service.ts` file.' };
 
-/** Each package's tests, beside its code: `test/unit/` mirrors `src/`, `test/support/` is what they share. */
-export const TEST_FILES = ['packages/*/test/**/*.ts', 'web/test/**/*.ts'];
+/** Each package's and app's tests, beside its code: `test/unit/` mirrors `src/`, `test/support/` is what they share. */
+export const TEST_FILES = ['packages/*/test/**/*.ts', 'apps/*/test/**/*.ts'];
 
 /**
  * Commands run with node: `src/cli.<name>.ts`, or a feature's own, `src/…/<feature>/cli.ts`

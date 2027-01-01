@@ -16,7 +16,7 @@ moves what it settles into this file; until a step lands, this file describes th
 | `engine`  | **The facts**: the network through time, and every number and answer about it                                                                                                                        | utils, parser                                 |
 | `map`     | **Drawing**: a network on a map at the time it is given, and the schedule its history plays on                                                                                                       | utils, engine, parser, MapLibre               |
 | `core`    | **What both apps are built on**: the Vue they share (its components, the map mounted, the theme), the wording (which name leads, a line's names, the changes, sizes, dates, durations) and the clock | utils, parser, engine, map, Vue, Nuxt UI      |
-| `web`     | **The app**: what is open, the layout, how its pages present the facts                                                                                                                               | all but tooling                               |
+| `site`    | **The website** (`apps/site`): what is open, the layout, how its pages present the facts                                                                                                             | all but tooling                               |
 | `video`   | **Videos of the app**: a page of it recorded frame by frame, as an MP4                                                                                                                               | utils, parser, engine (a thumbnail's framing) |
 | `tooling` | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                                                                                      | utils, parser, engine, map (its commands)     |
 
@@ -30,8 +30,8 @@ names every package of the workspace, by its folder, or the lint does not start.
   beside the packages, not one of them: the parser alone reads or writes them (`house/data-files`), so the
   day they move to a backend, the parser's readers and writers change and nothing above them does.
 - **A fact is asked of `engine`, never worked out where it is needed.** A count, a length, a
-  station's neighbours, a route, a change in the history, what a plan adds: `web` and the data's commands ask
-  `engine`, which gives each in facts and says none (`core` does). What stays in `web` is presentation:
+  station's neighbours, a route, a change in the history, what a plan adds: `site` and the data's commands ask
+  `engine`, which gives each in facts and says none (`core` does). What stays in `site` is presentation:
   how it looks, grouping a list A to Z, the search.
 - **`parser` holds the format and the door to the files, and nothing else.** It alone knows where each of a
   city's files is kept (`files/`), and it is the only code that reads or writes one: the commands, every
@@ -73,15 +73,15 @@ names every package of the workspace, by its folder, or the lint does not start.
   uses, a component Nuxt UI's by their path, so it runs under Nuxt and plain Vite alike: ESLint keeps out
   Nuxt (`#imports`, `#components`, its modules; Nuxt UI is both apps') and MapLibre, and a tag no import
   names (`vue/no-undef-components`). The site takes its components by tag as its own
-  (`web/modules/core.ts`: their folders, the icons they name in the site's bundle, one Nuxt UI under both).
+  (`apps/site/modules/core.ts`: their folders, the icons they name in the site's bundle, one Nuxt UI under both).
 - **`video` records, and knows nothing of what it records.** It takes a page of the app by its address,
-  on a clock it moves a frame at a time; what a video shows is the app's, in `web`. The two meet on
+  on a clock it moves a frame at a time; what a video shows is the app's, in `site`. The two meet on
   the page's `window`, in one contract `video` defines (`@raillineage/video/videoPage.types`): the
   recorder's clock, and the page's handle saying where it is, starting it, and saying when a frame is
   drawn. The video page and the explorer each keep one, so `--page` only picks an address. The video
-  page's Record button records through `video` too: `web/modules/videoRecorder.ts`, under `pnpm dev`
+  page's Record button records through `video` too: `apps/site/modules/videoRecorder.ts`, under `pnpm dev`
   only, carries its requests to `RecordingJobs`, which runs each recording as the command, a process of
-  its own. `video` owns recording whole, its arguments, defaults, checks and status; `web` sends a city
+  its own. `video` owns recording whole, its arguments, defaults, checks and status; `site` sends a city
   and its page's query. Beside the app, served, it takes Chrome and ffmpeg.
 - **A video's thumbnail is `video`'s too, and the one thing it asks of a city is its network's extent.**
   `pnpm video:thumbnail` photographs the explorer, map only, bare and tinted, with the whole network
@@ -91,7 +91,7 @@ names every package of the workspace, by its folder, or the lint does not start.
   date, a distance, a bounding box, `clamp`, `pushTo`, `required`, and the coordinate and date types.
   Within one package, one helper too; and what both apps write or show is written once, in `core`: counts,
   shares, sizes, dates and durations are its `wording/` (`counted`, `formatShare`, `formatKm`, `formatDay`,
-  `durationSaid`), a rolling number, a caption and a chart its components, never again in `web`.
+  `durationSaid`), a rolling number, a caption and a chart its components, never again in `site`.
 
 ## `engine`: the facts
 
@@ -340,14 +340,14 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 ## Where a change goes
 
 - **A fact is `engine`'s.** A count, a length, a station's neighbours, a route, a change: a method
-  on `NetworkFacts` (or the `FactsAt` its `asOf` gives, `facts/moment.service.ts`), tested in `packages/engine`; `web` and the data's
+  on `NetworkFacts` (or the `FactsAt` its `asOf` gives, `facts/moment.service.ts`), tested in `packages/engine`; `site` and the data's
   commands ask it, never work it out, and so does the map: what the facts answer from (`NetworkEngine`) is not
   among the engine's exports, and the engine's own tests read it from within, its city tests among them.
   Every answer at a moment says what the map draws then: a line drawn as another (`LineAlias`) is that line, in a
   station, a route (with no change between them), a line and the records (`Timeline.drawnAs`). No
   answer takes a theme: a line's colour is a `LineColor` in both, and what shows it picks one. No answer
   names a station either: it gives the station's id, and its names at a moment are an answer of their
-  own (`FactsAt.names`, `NetworkFacts.namesAt`), which `web` names it by in one place (`stationNamerOf`,
+  own (`FactsAt.names`, `NetworkFacts.namesAt`), which `site` names it by in one place (`stationNamerOf`,
   `utils/stationNames.utils.ts`), so how a name is shown, and the order a list goes in by name, are
   decided there. Which name leads, a station's, a line's or a plan's, `core` says (`namesLed`), for the
   lead the page gives: English on the explorer and the overview (`PAGE_NAME_LEAD`), the city's own in a video
@@ -359,10 +359,10 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   name: it gives a line's names as the network has them (`LineNames`: its own, short, "Red"; its full name where
   "Red line" is not how people say it, an acronym, a brand, or a line standing for those drawn as it, said by its
   name alone; its others), and `core` says it (`lineNamesSaid`); nor a band of a reach or of coverage, given by
-  its edges and its colour, `core` saying each (`reachBandSaid`, `coverageBandSaid`). `web` keeps presentation:
+  its edges and its colour, `core` saying each (`reachBandSaid`, `coverageBandSaid`). `site` keeps presentation:
   how it looks, grouping, the search.
 - **The map has no UI and no facts.** Controls, captions and panels are Nuxt UI components in
-  `web`, those both apps show in `core`; the map takes props, commands and listeners (`transitMap.types.ts`,
+  `site`, those both apps show in `core`; the map takes props, commands and listeners (`transitMap.types.ts`,
   `ARCHITECTURE.md`) and never imports Vue, nor does any package below `core`. A setting it shows is a
   prop, never a `setX` method, and the names and sentences it draws are the app's text (`MapProps.text`).
 - **Pure first.** All of `packages/engine`, the map's play position, `planning/`, `steps/`, `core`'s clock and every `*.utils.ts`
@@ -410,17 +410,17 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
   line's track, not a point, so it sits where its line is drawn on shared track, a mover of `MotionLayer`'s. The map's `trains` prop turns
   them on, the app takes them off while history plays, and where lines are brought forward only theirs run.
 
-## `web`: stores, and effects
+## `site`: stores, and effects
 
 - **The site is static files**: every page is prerendered (`nuxt generate`), and Cloudflare serves
   nothing but files. A page that is read rather than used, a city's overview, is there whole before any
   script runs: its facts, and the city's story where it has one, are asked as the site is built, of the build's own server
-  (`web/server/api/overviews/`, the cities' files its server assets), and written into the page with it,
+  (`apps/site/server/api/overviews/`, the cities' files its server assets), and written into the page with it,
   so a visitor's browser never loads the network to read it. That server is the build's alone: nothing
   it answers is published but in the pages. What it asks is in `cityOverview.utils.ts`, apart from the
   page's helpers, as a server knows no browser. The list of cities every page has (the menu, the landing's
   cards) is worked out as the site is built too, each city listed summed up by `engine` on the build's day
-  (`web/modules/cities.ts`, the pages' `virtual:cities`), and bundled with them: what is prerendered says the
+  (`apps/site/modules/cities.ts`, the pages' `virtual:cities`), and bundled with them: what is prerendered says the
   build's day; the explorer, which works out its own facts in the browser, the visitor's.
 - **Stores are the one source of truth.** Every value lives in exactly one store, with all that is
   worked out from it (its getters), and changes only by that store's actions; their rules are pure
@@ -460,7 +460,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 | Which of a name leads; a change, a station and the map said; counts, dates, durations | `core` (`namesLed`, `namedChangeOf`, `mapTextOf`) | each page: its lead                  |
 | The clock, the cursor, playing, the step playing                                      | the app's clock (`core`), on the map's `Schedule` | the map: the time last given         |
 | The look both apps share: the theme, the components both show                         | `core` (`theme.css`, `THEME`, its `components/`)  | each app: its own pages' looks       |
-| How the map is set (`MapProps`)                                                       | the explorer's store (`web`)                      | `TransitMap`: the props last applied |
+| How the map is set (`MapProps`)                                                       | the explorer's store (`site`)                     | `TransitMap`: the props last applied |
 | Where the camera is                                                                   | `CameraPlan` (`map`), until a hand or a command   | the map store: a copy, `view`        |
 | What is open: tabs, panels, dialogs, the time card                                    | the explorer's and time's                         | the address                          |
 
@@ -468,7 +468,7 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 
 | You want                                    | Do                                                                                                                                                                                                                                                                                                                                                                                         | Never                                                    |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
-| A number, a list, an answer about a network | a method on `NetworkFacts` (or `asOf`), tested in `engine`                                                                                                                                                                                                                                                                                                                                 | working it out in `web` or a command                     |
+| A number, a list, an answer about a network | a method on `NetworkFacts` (or `asOf`), tested in `engine`                                                                                                                                                                                                                                                                                                                                 | working it out in `site` or a command                    |
 | A setting the user sees on the map          | a field in `MapProps`, its effect in `TransitMap`, a test; in the explorer store's `mapPropsOf`                                                                                                                                                                                                                                                                                            | a `setX` method; a watcher in the app                    |
 | A new way to move through time              | a rule in `core`'s clock (`clock.utils.ts`), tested on the map's schedule, and the time store's action                                                                                                                                                                                                                                                                                     | a command on the map; a clock of the map's own           |
 | Something drawn over the network            | a kind of `OverlayRequest`/`OverlayResult`, in `OverlayController`                                                                                                                                                                                                                                                                                                                         | a layer the app shows and hides by hand                  |

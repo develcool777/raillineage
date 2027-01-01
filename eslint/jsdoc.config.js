@@ -6,7 +6,7 @@ const JSDOC_FUNCTIONS = ['FunctionDeclaration', 'FunctionExpression', 'ArrowFunc
 /** A JSDoc on every class, member, module-level constant and type, each mirroring its signature. */
 export const jsdocConfig = [
   {
-    files: ['packages/*/src/**/*.ts', '**/test/support/**/*.ts', 'web/src/**/*.ts'],
+    files: ['packages/*/src/**/*.ts', '**/test/support/**/*.ts', 'apps/*/src/**/*.ts'],
     plugins: { jsdoc },
     rules: {
       'jsdoc/require-jsdoc': [
@@ -31,7 +31,7 @@ export const jsdocConfig = [
   },
   // …and every JSDoc, a component's too, mirroring its signature.
   {
-    files: ['packages/*/src/**/*.{ts,vue}', '**/test/support/**/*.ts', 'web/src/**/*.{ts,vue}'],
+    files: ['packages/*/src/**/*.{ts,vue}', '**/test/support/**/*.ts', 'apps/*/src/**/*.{ts,vue}'],
     plugins: { jsdoc },
     rules: {
       // A `@param <name> - <what>` for each parameter and none for one gone; a `@returns` for a value,
