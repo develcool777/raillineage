@@ -1,5 +1,5 @@
 import type { LineId, StationId } from '@raillineage/parser/network.types';
-import { entriesOf, keysOf, pushTo } from '@raillineage/utils/collection.utils';
+import { countWhile, entriesOf, keysOf, pushTo } from '@raillineage/utils/collection.utils';
 import { required } from '@raillineage/utils/required.utils';
 import type { LineIdentity } from '../facts/scene.types';
 import { collectDays, markLinesAfterClosure } from './days.utils.ts';
@@ -95,15 +95,7 @@ export class Timeline {
    * @returns The cursor.
    */
   public cursorAt(time: number): number {
-    let low = 0;
-    let high = this.datedCount;
-    while (low < high) {
-      const middle = (low + high) >> 1;
-      // Within bounds: low <= middle < high <= datedCount <= steps.length.
-      if (this.steps[middle]!.time <= time) low = middle + 1;
-      else high = middle;
-    }
-    return low;
+    return countWhile(this.steps, step => !step.planned && step.time <= time);
   }
 
   /**

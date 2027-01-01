@@ -1,10 +1,33 @@
 import type { ChangeOnMap, ChangeStretch } from '@raillineage/engine/changeOnMap.types';
+import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
 import type { Network } from '@raillineage/parser/network.types';
-import { asCity } from '@raillineage/parser/testing/ids';
+import { asCity, lineId, stationId } from '@raillineage/parser/testing/ids';
 import { toTimestamp } from '@raillineage/utils/date.utils';
 import { emptyDrawing } from '../../src/steps/animation.utils';
-import { playbackOf, renderStateOf, snapshotIn } from './playback.utils';
+import { playbackOf, renderStateOf, snapshotIn, startNext } from './playback.utils';
+import { ONE_KM } from './stepFrames.constants';
 import type { FrameOptions, StartedStep } from './stepFrames.types';
+
+/**
+ * The tiny network with blue also on a branch from D to a station E of its own, drawn from E, which
+ * closes with blue's B – C in 1950: E is left with no line.
+ *
+ * @returns The network.
+ */
+export const withBranch = (): Network => {
+  const network = tinyNetwork();
+  network.stations[stationId('e')] = { name: 'E', coordinate: [4 * ONE_KM, 51.5] };
+  network.segments.push({
+    stationA: stationId('e'),
+    stationB: stationId('d'),
+    lines: { [lineId('blue')]: { open: '1930-01-01', close: '1950-01-01' } },
+    coordinates: [
+      [4 * ONE_KM, 51.5],
+      [3 * ONE_KM, 51.5],
+    ],
+  });
+  return network;
+};
 
 /**
  * The first step after a date, started as the player starts it, and its frames drawn as the map
@@ -17,10 +40,7 @@ import type { FrameOptions, StartedStep } from './stepFrames.types';
 export const stepAfter = (network: Network, date: string): StartedStep => {
   const playback = playbackOf(asCity(network));
   playback.player.seek(playback.facts.playheads.on(toTimestamp(date)));
-  playback.player.skip();
-  const active = playback.player.active;
-  if (!active) throw new Error(`No step after ${date}`);
-  const { animation } = active;
+  const { animation } = startNext(playback);
   const state = renderStateOf(playback);
   const draw = (progress: number, { holdProgress = 0 }: FrameOptions = {}) => {
     const drawing = emptyDrawing();

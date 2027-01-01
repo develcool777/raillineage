@@ -29,14 +29,31 @@ map.pause(); map.skip(); map.previousChange(); map.stepYear(-1); map.stop();
 map.destroy();
 ```
 
-## A step, frame by frame
+## A step, on its schedule
 
-`Player` gives each step three phases, in seconds at 1×: **pre** (the camera moves, up to 1 s, in 3D up to 3 s as it flies across the city, and never quicker than 0.7 s of real time; a beat where the camera already frames the change, following, or has it in view, in overview, so it stays), **draw**
-(the change animates) and **hold** (what changed stays marked). The clock stops on the step's date
-for all three. Between dates it runs at 4 years/s through quiet periods and slows steadily to 1.2
-years/s over the last years before the next change.
+A play's times are worked out before anything draws, in closed form (`Schedule`, `planning/`): each change's
+step on its date, in three phases, in seconds at 1×: **pre** (the camera moves, up to 1 s, in 3D up to 3 s as it flies across the city, and never quicker than 0.7 s of real time; a beat where the camera already frames the change, following, or has it in view, in overview, so it stays), **draw**
+(the change animates, as long as its kind plays, `stepTimingOf`) and **hold** (what changed stays marked). The
+clock stops on the step's date for all three. Between dates it runs at 4 years/s through quiet periods and
+slows steadily to 1.2 years/s over the last years before the next change, as many years a second as are
+left (`clockSeconds`, and back, `clockYears`), so the date it shows is where its time says, at any frame
+rate.
 
-A new stretch grows as a train runs (`steps/animation.utils.ts`): it speeds up out of a station, runs at
+`Player` is a time along that schedule: `tick` moves it on at the props' speed, its commands move it
+anywhere, and all it says (the changes done, the clock, the step playing, its phase and how far through)
+is the schedule's at that time, however it got there: frame by frame, in one go or by a seek, nothing
+lost where a phase ends mid-frame. A step starts as the clock leaves its date and is done as its hold
+ends, so a playhead just before a change (`playheads.before`) is on its date with nothing of it played,
+and playing starts it on the next frame; a frame tells each step it starts and ends, in order, a plan's
+changes back to back in one. `skip` goes on from between two changes, or a change's date, to the next
+change as it starts to draw (`Schedule.skipFrom`), told as it starts, so the map frames and names it
+before any of it is drawn, paused or playing; from inside a change, past it. The camera's lead-in is the
+schedule's too, a beat until the camera says how long its move takes as the step starts, then the move
+from when it sets off, however far into the step that is (`Player.retimeLeadIn`, `Schedule.setLeadIn`),
+so a change draws as the camera gets there, every later step moving on as much; another view times the
+changes again, each lead-in kept, the play as far through its phase as it was (`Schedule.seen`, `timeAt`).
+
+A new stretch grows as a train runs (`planning/growth.utils.ts`): it speeds up out of a station, runs at
 one pace (`GROWTH_PACE`: 2.5 km/s from above, 0.8 km/s in 3D), brakes into the next new station and
 waits there a beat (0.3 s, 0.6 s in 3D). Its time is its length and its stations, never squeezed or
 stretched, and every stretch, 500 m or 5 km, moves alike. A station the track only passes, opening
@@ -53,7 +70,7 @@ video's 1080p copy smears. How each kind of change plays is said once, for every
 the explorer's and a video's alike (`CHANGE_PLAYS`): whether it is ridden, and its times. Following,
 the camera goes to every change, one after another, and frames the change itself as close as it fits,
 down to street level (`CLOSE_UP_ZOOM`), on the flat map and in 3D: in 3D it rides along a stretch
-opening or closing for good (`StepAnimation.ridden`), and frames any other, a spell's stretch, a
+opening or closing for good (`StepTiming.ridden`), and frames any other, a spell's stretch, a
 station, a station renamed, lines' colours, as the flat map does, still tilted. A spell's stretch is the
 same both ways, so from a spell to its return the camera stays put. Told to drift
 (`drift`), it turns slowly round what it looks at whenever playback plays and the line stands still
@@ -178,7 +195,7 @@ from one segment to the next. Lines drawn as the same line (an alias) share a sl
 ## Structure
 
 A folder per subject; inside it, files are named for what they are, not for the folder again
-(`overlay/reach.service.ts` holds `ReachLayer`). What takes no map (`*.utils.ts`, the player, `steps/`)
+(`overlay/reach.service.ts` holds `ReachLayer`). What takes no map (`*.utils.ts`, the player, `planning/`, `steps/`)
 runs in the unit tests as it is; the layers, the minimap, `BasemapStill` and `TransitMap` whole run on a
 stand-in map (`test/support/factories/fakeMap.utils.ts`, given as their `createMap`) with frames stepped
 by hand; what adds elements of its own (the minimap, `BasemapStill`) in happy-dom, as `*.spec.ts`. Every
@@ -199,13 +216,19 @@ src/
 │   ├── playback.service.ts    Playback: the history played on the map, each frame, each command and each jump: the
 │   │                          clock moved on (held for the tiles), each change framed and captioned, the moment drawn,
 │   │                          reported; another network or view taken up; it holds what one network is drawn with
-│   ├── player.service.ts      Player: the clock and each step's phases, moved by its commands; pure
-│   │                          (`player.utils.ts`: a map's player, `playerOf`, and how long a change waits, `leadInSeconds`)
+│   ├── player.service.ts      Player: a time along the play's schedule, moved on each frame and by its commands, the
+│   │                          clock and each step's phases the schedule's there; pure (`player.utils.ts`: how long
+│   │                          a change waits for the camera, `leadInSeconds`)
 │   └── camera.service.ts      CameraDirector: every move of the camera: where it opens (`camera.utils.ts`), the panels
 │                              over the edges, one-off moves, framing a step; in 3D, following its line as it grows
-├── steps/                     StepAnimation, one class for every kind of step: how long it takes, what it frames, when it
-│                              has its say over the network under it, what it draws; how a stretch's front runs, and the
-│                              camera along the way it follows (`animation.utils.ts`)
+├── planning/                  Schedule: a play's times, closed-form: each change's step on its date, its lead-in, its
+│                              drawing and its hold (`stepTimingOf`, each kind's play, `CHANGE_PLAYS`), and the clock's
+│                              run between dates (`schedule.utils.ts`); how a stretch's front runs, stop by stop
+│                              (`growth.utils.ts`); nothing of MapLibre, nor at run time of the drawing
+│                              (`house/planning-imports`), so it runs and is tested anywhere
+├── steps/                     StepAnimation, one class for every kind of step: what it frames, when it has its say over
+│                              the network under it, what it draws, at the times its schedule gives it; the camera along
+│                              the way a stretch's front runs (`animation.utils.ts`)
 ├── layers/                    MapLayers (`stack.service.ts`): the groups in their order, installed and themed together;
 │                              MapLayer; the network's layers and the active step, the stations, a spell's pills, the buildings;
 │                              FrameRenderer, the snapshot (the facts' scene made features, `snapshot.utils.ts`), the line
@@ -220,12 +243,12 @@ src/
 ```
 
 The player and the map only ever talk to `StepAnimation`, one class for every kind of step: each kind's
-play is a row of `CHANGE_PLAYS` (ridden or not, its times: one ridden takes its stretch's), and `cameraPoints`, `baseAt` and `draw` a case each.
+play is a row of `CHANGE_PLAYS` (`planning/schedule.constants.ts`: ridden or not, its times: one ridden takes its stretch's), and `cameraPoints`, `baseAt` and `draw` a case each.
 What the change does is the facts' (`NetworkFacts.changeOnMap`, a `ChangeOnMap`): the stretch its front runs, its
 segments, the way a camera follows, its stations and stops, the lines it brings, the transfers it links; a station's
 lines, or whether it stays served; lines' track as they take their own colour. The player plays the facts' changes
-(`NetworkFacts.changes`), builds each one's animation from what it does on the map (`playerOf`) and keeps the change it
-plays; the animation times it and draws it. All the map knows of the network is what the facts answer, what they
+(`NetworkFacts.changes`) as its schedule times them, builds each one's animation as it starts, from what it does on
+the map and its timing, and keeps the change it plays; the animation draws it. All the map knows of the network is what the facts answer, what they
 answer from none of the engine's exports: where things are, by the ids every answer names them by (`NetworkGeometry`:
 `facts.coordinateOf`, `trackOf`, `extent`); the stations an overview frames a change with, the scene's before the change
 has its say; the lines' order (`compareLines`) and names (`line`); the trains at a moment (`facts.asOf(moment).trains()`).

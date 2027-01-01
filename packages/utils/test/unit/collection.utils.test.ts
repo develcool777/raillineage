@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { entriesOf, firstDifference, fromEntriesOf, keysOf, pairsOf, pushTo } from '../../src/collection.utils';
+import { countWhile, entriesOf, firstDifference, fromEntriesOf, keysOf, pairsOf, pushTo } from '../../src/collection.utils';
 
 describe('CollectionUtils', () => {
   describe('pushTo', () => {
@@ -23,6 +23,24 @@ describe('CollectionUtils', () => {
       ]);
       expect(pairsOf(['a'])).toEqual([]);
       expect(pairsOf([])).toEqual([]);
+    });
+  });
+
+  describe('countWhile', () => {
+    test('counts the first run of items a condition holds for, however long, none and all among them', () => {
+      const days = [1, 3, 3, 4, 9, 12];
+      expect([0, 1, 3, 4, 8, 12, 99].map(day => countWhile(days, item => item <= day))).toEqual([0, 1, 3, 4, 4, 6, 6]);
+      expect(countWhile([], () => true)).toBe(0);
+      // It asks the condition of a few, never of every item.
+      const asked: number[] = [];
+      countWhile(
+        Array.from({ length: 1000 }, (_, index) => index),
+        item => {
+          asked.push(item);
+          return item < 700;
+        },
+      );
+      expect(asked.length).toBeLessThanOrEqual(10);
     });
   });
 

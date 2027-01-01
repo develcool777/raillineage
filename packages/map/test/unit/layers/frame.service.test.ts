@@ -15,7 +15,7 @@ import { TRAIN_STYLE } from '../../../src/layers/trains.constants';
 import { MotionLayer } from '../../../src/motion/motion.service';
 import { PAUSE_MARKS_FADE } from '../../../src/steps/animation.constants';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
-import { playbackOf } from '../../support/playback.utils';
+import { playbackOf, startNext } from '../../support/playback.utils';
 import { stretchIn } from '../../support/stepFrames.utils';
 import { PLAIN_TEXT } from '../../support/text.constants';
 
@@ -87,7 +87,7 @@ const drawingStepOf = (kind: 'identity' | 'open', date: string) => {
   playback.player.seek(playback.facts.playheads.before(step.index));
   frames.draw(0, null);
   playback.player.play();
-  playback.player.skip();
+  playback.player.tick(1 / 60);
   frames.stepStarted();
   for (let tick = 0; tick < 200 && playback.player.progress < 0.3; tick++) playback.player.tick(1 / 60);
   frames.draw(16, null);
@@ -150,7 +150,7 @@ describe('FrameRenderer', () => {
     const { frames, fake, playback, minimap } = framesOn('1905-01-01');
     frames.draw(0, null);
     playback.player.play();
-    playback.player.skip();
+    startNext(playback);
     frames.stepStarted();
     const revealed: number[] = [];
     let now = 0;
@@ -209,7 +209,7 @@ describe('FrameRenderer', () => {
     const before = frames.timeState()?.stats;
     const after = playback.facts.asOf(playback.facts.playheads.after(playback.player.cursor + 1)).stats();
     playback.player.play();
-    playback.player.skip();
+    startNext(playback);
     frames.stepStarted();
     for (let tick = 0; tick < 2000 && playback.player.progress < 0.5; tick++) playback.player.tick(1 / 60);
     frames.draw(16, null);
@@ -239,7 +239,7 @@ describe('FrameRenderer', () => {
     player.seek(playback.facts.playheads.before(closure.index));
     frames.draw(0, null);
     player.play();
-    player.skip();
+    player.tick(1 / 60);
     frames.stepStarted();
     frames.draw(16, null);
     expect(player.phase).toBe('pre');
@@ -263,7 +263,7 @@ describe('FrameRenderer', () => {
     player.seek(playback.facts.playheads.before(blue.index));
     frames.draw(0, null);
     player.play();
-    player.skip();
+    player.tick(1 / 60);
     frames.stepStarted();
     frames.draw(16, null);
     // Pink is drawn as red: B has one line until blue calls there; A and D are linked by their transfer.
@@ -286,7 +286,7 @@ describe('FrameRenderer', () => {
     player.seek(playback.facts.playheads.before(suspension.index));
     frames.draw(0, null);
     player.play();
-    player.skip();
+    player.tick(1 / 60);
     frames.stepStarted();
     for (let tick = 0; tick < 400 && (player.phase === 'pre' || player.progress < 0.5); tick++) player.tick(1 / 60);
     frames.draw(16, null);
@@ -310,7 +310,7 @@ describe('FrameRenderer', () => {
     frames.draw(0, null);
     const lines = fake.sends.get(SOURCES.lines);
     playback.player.play();
-    playback.player.skip();
+    startNext(playback);
     frames.stepStarted();
     expect(playback.player.active?.change.kind).toBe('rename');
     for (let tick = 1; tick <= 200; tick++) {

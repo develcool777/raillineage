@@ -3,11 +3,13 @@ import type { FactsAt } from '@raillineage/engine/moment.service';
 import type { TrainService } from '@raillineage/engine/trains.service';
 import type { City } from '@raillineage/parser/city.types';
 import type { PlanId } from '@raillineage/parser/network.types';
+import { required } from '@raillineage/utils/required.utils';
 import type { NetworkSnapshot } from '../../src/layers/snapshot.types';
 import { buildNetworkSnapshot } from '../../src/layers/snapshot.utils';
 import type { RenderState } from '../../src/layers/style.types';
 import { trainsAt } from '../../src/layers/trains.utils';
-import { playerOf } from '../../src/playback/player.utils';
+import { Player } from '../../src/playback/player.service';
+import type { ActivePlayback } from '../../src/playback/player.types';
 import type { StepDrawing } from '../../src/steps/animation.types';
 import { emptyDrawing } from '../../src/steps/animation.utils';
 import type { Playback, PlaybackOptions, PlayedHistory } from './playback.types';
@@ -25,8 +27,28 @@ import { PLAIN_TEXT } from './text.constants';
  */
 export const playbackOf = (city: City, { plan, hidden, view = '2d' }: PlaybackOptions = {}): Playback => {
   const facts = NetworkFacts.create(city, { ...(plan && { plan }), ...(hidden && { hidden }), today: Date.UTC(2026, 0, 1) });
-  const player = playerOf(facts, () => ({ speed: 1, viewMode: view }));
+  const player = new Player(facts, () => ({ speed: 1, viewMode: view }));
   return { facts, player };
+};
+
+/** How far into its lead-in a change is once a frame has started it, seconds at 1×. */
+const FRAME_SECONDS = 1 / 60;
+
+/**
+ * Starts the change after the player's place, as playing starts it: on to its date, then a frame into
+ * its lead-in, playing or paused as before.
+ *
+ * @param playback - The pieces from `playbackOf`, its player before the change.
+ * @returns The step playing.
+ */
+export const startNext = (playback: Playback): Readonly<ActivePlayback> => {
+  const { facts, player } = playback;
+  const { playing } = player;
+  player.seek(facts.playheads.before(player.cursor));
+  player.play();
+  player.tick(FRAME_SECONDS);
+  if (!playing) player.pause();
+  return required(player.active ?? undefined, 'the change started');
 };
 
 /**
@@ -97,15 +119,9 @@ const drawnStep = (playback: Playback): StepDrawing | null => {
   return drawing;
 };
 
-/** A frame's length when a history is played out, seconds at 1×: 20 frames a second. */
-const FRAME_SECONDS = 1 / 20;
-
-/** How long a history may play at 1× before it is cut off as one that never ends, seconds: the longest kept plays under an hour. */
-const LONGEST_PLAY_SECONDS = 2 * 60 * 60;
-
 /**
- * Plays a network at 1× from where its player stands until it ends, drawing every fifth frame of each
- * step as the map would.
+ * Plays a network at 1× from where its player stands to its end, in one go, as its schedule times it;
+ * then draws each change as its hold starts, drawn whole, as the map would.
  *
  * @param playback - The pieces from `playbackOf`, its player placed where to start.
  * @param skipped - Changes before the start, left out of the count.
@@ -114,30 +130,26 @@ const LONGEST_PLAY_SECONDS = 2 * 60 * 60;
 const playOut = (playback: Playback, skipped: number): PlayedHistory => {
   const { facts, player } = playback;
   player.play();
-  let seconds = 0;
-  let started = 0;
-  let mostHighlighted = 0;
-  let frame = 0;
-  while (player.playing && seconds < LONGEST_PLAY_SECONDS) {
-    started += player.tick(FRAME_SECONDS).filter(event => event.type === 'stepStart').length;
-    seconds += FRAME_SECONDS;
-    frame += 1;
-    if (frame % 5 !== 0 || player.phase === 'pre') continue;
-    mostHighlighted = Math.max(mostHighlighted, drawnStep(playback)?.highlighted.size ?? 0);
-  }
+  const events = player.tick(Infinity);
+  const ended = !player.playing;
+  const cursor = player.cursor - skipped;
   const changes = facts.changes().slice(skipped);
+  const highlighted = changes.map(change => {
+    player.seek({ cursor: change.index, time: 0, progress: 1 });
+    return drawnStep(playback)?.highlighted.size ?? 0;
+  });
   return {
     steps: changes.length,
-    started,
-    cursor: player.cursor - skipped,
-    ended: !player.playing,
-    mostHighlighted,
+    started: events.filter(event => event.type === 'stepStart').length,
+    cursor,
+    ended,
+    mostHighlighted: Math.max(0, ...highlighted),
     mostBrought: Math.max(0, ...changes.map(change => change.stations.length)),
   };
 };
 
 /**
- * Plays a city's whole history at 1×, from its first day, drawing frames as the map would.
+ * Plays a city's whole history at 1×, from its first day, drawing each change as the map would.
  *
  * @param city - The city.
  * @param options - What is played: a plan built on it, played after its history, and its lines hidden; without them, as the app opens it.

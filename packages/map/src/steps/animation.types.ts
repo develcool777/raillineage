@@ -1,14 +1,10 @@
 import type { StretchSegment } from '@raillineage/engine/changeOnMap.types';
 import type { StationChange } from '@raillineage/engine/facts.types';
-import type { NetworkGeometry, SegmentTrack } from '@raillineage/engine/geometry.types';
+import type { SegmentTrack } from '@raillineage/engine/geometry.types';
 import type { StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import type { FeatureCollection, HeadProperties, LineFeature, NetworkSnapshot, PointFeature, StationLines } from '../layers/snapshot.types';
 import type { RenderState } from '../layers/style.types';
-import type { ViewMode } from '../transitMap.types';
-
-/** The phases of a playing step: the camera moves, the change animates, the result stays highlighted. */
-export type Phase = 'pre' | 'draw' | 'hold';
 
 /**
  * The network under a step, as the step has it at its phase: whether the step has its say over the map
@@ -23,45 +19,11 @@ export type BaseNetwork = {
   blend: number | null;
 };
 
-/** What a step animation draws with besides its change, fixed when it starts. */
-export type StepContext = {
-  /** Where the network's track and stations are, by id (the facts'). */
-  geometry: NetworkGeometry;
-  /** How the map is seen as the step plays: a stretch grows more slowly followed up close in 3D. */
-  view: ViewMode;
-};
-
-/**
- * How a kind of change plays, on every map that plays it, the explorer's and a video's alike: ridden as
- * a train runs, its time its length's and stations' (`GROWTH_PACE`), or drawn in a fixed time; then
- * held, what changed still marked. Whatever it is, the camera goes to it and frames it as close as it
- * fits, down to street level; one ridden, in 3D, it rides along.
- */
-export type ChangePlay = { ridden: true; holdSeconds: number } | { ridden: false; drawSeconds: number; holdSeconds: number };
-
 /** One segment of a change's stretch as the map draws it: as the facts give it (`StretchSegment`), with its track. */
 export type StretchTrack = StretchSegment & { track: SegmentTrack };
 
-/** How fast a new stretch grows: its time is its length and its stations, never squeezed or stretched. */
-export type GrowthPace = {
-  /** Km a second the growth front runs at between stations, at 1×. */
-  kmPerSecond: number;
-  /** Seconds at 1× it takes to speed up from a stop to that pace, and to brake from it into one. */
-  rampSeconds: number;
-  /** Seconds at 1× the front stops at each new station, for it to be seen opening. */
-  stationSeconds: number;
-};
-
 /** Where a camera following a growing line looks from, and the way it faces: from `behind` to `ahead`. */
 export type ChaseTarget = { center: LngLat; behind: LngLat; ahead: LngLat };
-
-/** One run of a growing stretch: from where the front left to where it next stops, or the end. */
-export type GrowthMove = {
-  fromKm: number;
-  km: number;
-  /** It ends at a new station, where the front waits. */
-  stops: boolean;
-};
 
 /** One frame of a playing step. */
 export type StepFrame = {

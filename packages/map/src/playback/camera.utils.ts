@@ -4,7 +4,7 @@ import { RADIANS_PER_DEGREE } from '@raillineage/utils/geometry.constants';
 import type { Bounds, LngLat } from '@raillineage/utils/geometry.types';
 import { offsetKm } from '@raillineage/utils/geometry.utils';
 import type { MapOptions } from 'maplibre-gl';
-import type { StepAnimation } from '../steps/animation.service';
+import type { StepTiming } from '../planning/schedule.types';
 import type { ChaseTarget } from '../steps/animation.types';
 import { OPENING_MAX_ZOOM, OPENING_SIDE_PADDING } from '../transitMap.constants';
 import type { MapView, Padding } from '../transitMap.types';
@@ -109,15 +109,15 @@ export const driftOf = (drift: Drift, seconds: number): Drift => {
 
 /**
  * Whether the camera comes down to street level for a change, to ride along it as it is drawn: in 3D,
- * following, a stretch ridden as a train runs (`StepAnimation.ridden`). Any other is framed as on the
+ * following, a stretch ridden as a train runs (`StepTiming.ridden`). Any other is framed as on the
  * flat map, the view still tilted.
  *
  * @param seen - How the map is seen, and how its camera follows playback.
- * @param animation - The change's animation.
+ * @param timing - How the change plays.
  * @returns Whether it flies down to where the change starts.
  */
-export const ridesAlong = (seen: Pick<CameraSettings, 'viewMode' | 'camera'>, animation: Pick<StepAnimation, 'ridden'>): boolean =>
-  seen.viewMode === '3d' && seen.camera === 'follow' && animation.ridden;
+export const ridesAlong = (seen: Pick<CameraSettings, 'viewMode' | 'camera'>, timing: Pick<StepTiming, 'ridden'>): boolean =>
+  seen.viewMode === '3d' && seen.camera === 'follow' && timing.ridden;
 
 /**
  * The stations an overview frames a change with, beside what the change touches: those the map draws

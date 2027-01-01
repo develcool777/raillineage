@@ -2,8 +2,8 @@ import type { ChangeInfo } from '@raillineage/engine/facts.types';
 import type { StepAnimation } from '../steps/animation.service';
 import type { MapProps } from '../transitMap.types';
 
-/** What the player reads from the map's props. */
-export type PlayerSettings = Pick<MapProps, 'speed'>;
+/** What the player reads from the map's props: how fast it plays, and how the map is seen, which sets the pace a stretch grows at. */
+export type PlayerSettings = Pick<MapProps, 'speed' | 'viewMode'>;
 
 /** The step playing now. */
 export type ActivePlayback = {
@@ -17,11 +17,8 @@ export type ActivePlayback = {
   preSeconds: number;
 };
 
-/** What happened during a tick. */
-export type PlayerEvent = { type: 'stepStart'; playback: ActivePlayback } | { type: 'stepEnd'; change: ChangeInfo } | { type: 'end' };
-
-/** Builds the animation for a change as the network stands at its cursor. */
-export type AnimationFactory = (change: ChangeInfo) => StepAnimation;
+/** What happened as the player moved on: a change's step started or ended, or the play reached its end. */
+export type PlayerEvent = { type: 'stepStart' | 'stepEnd'; change: ChangeInfo } | { type: 'end' };
 
 /** Where the map is, as its stations are named: the steps it shows made, the one playing included, and the clock. */
 export type ShownAt = { cursor: number; time: number };

@@ -164,7 +164,7 @@ export class CameraDirector {
     if (this.mode === 'overview') for (const station of stationsOnMap) points.push(coordinateOf(station));
     const bounds = boundsOf(points);
     if (!bounds) return 0;
-    if (ridesAlong(this.settings(), animation)) return this.flyToStart(animation, bounds, durationMs);
+    if (ridesAlong(this.settings(), animation.timing)) return this.flyToStart(animation, bounds, durationMs);
     const maxZoom = this.closestZoom;
     if (this.settled(points, bounds, maxZoom, animation.cameraRoom)) return 0;
     const moveMs = framingMsOf(durationMs);

@@ -1,76 +1,61 @@
 import type { ChangeOnMap, ChangeStretch } from '@raillineage/engine/changeOnMap.types';
+import type { NetworkGeometry } from '@raillineage/engine/geometry.types';
 import type { LineId, StationId } from '@raillineage/parser/network.types';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { pointFrom, sliceFrom } from '@raillineage/utils/geometry.utils';
 import { clamp } from '@raillineage/utils/number.utils';
 import { lineFeature, pointFeature } from '../layers/snapshot.utils';
 import { offsetFor } from '../layers/style.utils';
+import { frontKmAt } from '../planning/growth.utils';
+import type { Phase, StepTiming } from '../planning/schedule.types';
 import { easeInOut } from '../support/drawing.utils';
 import type { Padding } from '../transitMap.types';
-import {
-  BRIEF_SPELL_HOLD_SECONDS,
-  CHANGE_PLAYS,
-  GROWTH_PACE,
-  MIN_DRAW_SECONDS,
-  PAUSE_MARKS_FADE,
-  STATION_CARD_ROOM,
-  STEPPING_BASE,
-  UNTOUCHED_BASE,
-} from './animation.constants';
-import type { BaseNetwork, Phase, StepContext, StepDrawing, StepFrame, StretchTrack } from './animation.types';
-import { arrivalSeconds, chaseAlong, chaseKmAt, frontKmAt, growthSeconds, stopsAlong, withTrack } from './animation.utils';
+import { PAUSE_MARKS_FADE, STATION_CARD_ROOM, STEPPING_BASE, UNTOUCHED_BASE } from './animation.constants';
+import type { BaseNetwork, StepDrawing, StepFrame, StretchTrack } from './animation.types';
+import { chaseAlong, chaseKmAt, withTrack } from './animation.utils';
 
 /**
- * How a step plays, whatever its kind: how long it takes, what the camera frames, what it asks of the
- * network under it at each phase, and what it draws each frame. A stretch opening grows along its track
- * as a train runs, linking its interchanges as it gets there; a stretch closing retracts the same way,
- * back to the network that stays; a stretch suspended for a spell drains to its faded colour in one
- * sweep, its marks showing as it holds, and lights up along it again as it comes back; a station appears, fades, or pulses under a new name;
- * lines blend into their own colours. What the change does is the facts' (`NetworkFacts.changeOnMap`):
- * this only times it and draws it. How each kind plays is `CHANGE_PLAYS`'s, a stretch opening or
- * closing for good taking its length's and stations' time.
+ * How a step draws, whatever its kind: what the camera frames, what it asks of the network under it at
+ * each phase, and what it draws each frame, at the times its schedule gives it (`StepTiming`). A stretch
+ * opening grows along its track as a train runs, linking its interchanges as it gets there; a stretch
+ * closing retracts the same way, back to the network that stays; a stretch suspended for a spell drains
+ * to its faded colour in one sweep, its marks showing as it holds, and lights up along it again as it
+ * comes back; a station appears, fades, or pulses under a new name; lines blend into their own colours.
+ * What the change does is the facts' (`NetworkFacts.changeOnMap`), and when it does it the schedule's:
+ * this only draws it.
  */
 export class StepAnimation {
   /** The change being played, as the map plays it (`NetworkFacts.changeOnMap`). */
   public readonly change: ChangeOnMap;
-  /** Seconds at 1× for the change to animate. */
-  public readonly drawSeconds: number;
-  /** Seconds at 1× what changed stays marked afterwards. */
-  public readonly holdSeconds: number;
-  /** Whether it runs as a train does, so a camera can ride along it (`CHANGE_PLAYS`). */
-  public readonly ridden: boolean;
+  /** When it plays: ridden or not, how long it draws and is held, its front's stops, when it gets to each, and its pace. */
+  public readonly timing: StepTiming;
   /** Room the camera keeps beside what it frames, pixels, for what the step writes there: its stations' cards. */
   public readonly cameraRoom: Partial<Padding>;
-  /** What it draws with besides its change. */
-  private readonly context: StepContext;
+  /** Where the network's track and stations are, by id (the facts'). */
+  private readonly geometry: NetworkGeometry;
   /** The stretch an opening grows or a closure retracts, for good or for a spell: `null` for any other kind. */
   private readonly stretch: ChangeStretch | null;
   /** The stretch's segments, with their track. */
   private readonly segments: StretchTrack[];
   /** The way a camera follows through it, with its track. */
   private readonly path: StretchTrack[];
-  /** Where its front stops, km along the way it runs (`stopsAlong`). */
-  private readonly stops: number[];
   /** It retracts: its front runs from the stretch's far end back to the network that stays. */
   private readonly retracts: boolean;
 
-  public constructor(change: ChangeOnMap, context: StepContext) {
+  /**
+   * @param change - The change, as the map plays it.
+   * @param timing - When it plays, as its schedule times it (`Schedule.timing`).
+   * @param geometry - Where the network's track and stations are, by id.
+   */
+  public constructor(change: ChangeOnMap, timing: StepTiming, geometry: NetworkGeometry) {
     this.change = change;
-    this.context = context;
+    this.timing = timing;
+    this.geometry = geometry;
     this.stretch = 'stretch' in change ? change.stretch : null;
     this.retracts = change.kind === 'close' || change.kind === 'suspend';
-    this.segments = withTrack(this.stretch?.segments ?? [], context.geometry);
-    this.path = withTrack(this.stretch?.path ?? [], context.geometry);
-    this.stops = this.stretch ? stopsAlong(this.stretch, this.retracts) : [];
-    const play = CHANGE_PLAYS[change.kind];
-    this.ridden = play.ridden;
+    this.segments = withTrack(this.stretch?.segments ?? [], geometry);
+    this.path = withTrack(this.stretch?.path ?? [], geometry);
     this.cameraRoom = change.stationChanges.length > 0 ? STATION_CARD_ROOM : {};
-    // A spell whose return comes next is held only for its caption to be read: the return follows.
-    const brief = (change.kind === 'suspend' || change.kind === 'stationSuspend') && change.brief;
-    this.holdSeconds = brief ? BRIEF_SPELL_HOLD_SECONDS : play.holdSeconds;
-    this.drawSeconds = play.ridden
-      ? Math.max(MIN_DRAW_SECONDS, growthSeconds(this.stops, this.stretch?.totalKm ?? 0, GROWTH_PACE[context.view]))
-      : play.drawSeconds;
   }
 
   /**
@@ -117,8 +102,7 @@ export class StepAnimation {
    * @returns Points around the change.
    */
   public cameraPoints(): LngLat[] {
-    const { change } = this;
-    const { geometry } = this.context;
+    const { change, geometry } = this;
     switch (change.kind) {
       case 'open':
       case 'resume':
@@ -245,8 +229,9 @@ export class StepAnimation {
    * @returns The distance.
    */
   private frontRunKm(totalKm: number, seconds: number): number {
-    if (this.ridden) return frontKmAt(seconds, this.stops, totalKm, GROWTH_PACE[this.context.view]);
-    return totalKm * easeInOut(clamp(seconds / this.drawSeconds, 0, 1));
+    const { ridden, stops, pace, drawSeconds } = this.timing;
+    if (ridden) return frontKmAt(seconds, stops, totalKm, pace);
+    return totalKm * easeInOut(clamp(seconds / drawSeconds, 0, 1));
   }
 
   /**
@@ -259,11 +244,12 @@ export class StepAnimation {
    * @param drawing - Filled in place.
    */
   private drawOpening(stretch: ChangeStretch, frame: StepFrame, drawing: StepDrawing): void {
-    const elapsed = frame.progress * this.drawSeconds;
+    const { ridden, drawSeconds } = this.timing;
+    const elapsed = frame.progress * drawSeconds;
     const frontAt = (seconds: number) => this.frontRunKm(stretch.totalKm, seconds);
     const frontKm = frontAt(elapsed);
     for (const part of this.segments) this.drawSegment(frame, drawing, part, frontKm);
-    if (this.ridden && this.path.length > 0) drawing.chase = chaseAlong(this.path, chaseKmAt(elapsed, this.drawSeconds, frontAt));
+    if (ridden && this.path.length > 0) drawing.chase = chaseAlong(this.path, chaseKmAt(elapsed, drawSeconds, frontAt));
     for (const reached of stretch.stations) {
       if (reached.km > frontKm + 1e-9) break;
       for (const line of reached.lines) this.reach(frame, drawing, reached.station, line);
@@ -307,7 +293,7 @@ export class StepAnimation {
    * @param drawing - Filled in place.
    */
   private linkTransfers(stretch: ChangeStretch, frame: StepFrame, drawing: StepDrawing): void {
-    const { geometry } = this.context;
+    const { geometry } = this;
     const onMap = (station: StationId) => frame.snapshot.stations.has(station) || drawing.reached.has(station);
     for (const [station, other] of stretch.transfers) {
       if (!onMap(station) || !onMap(other)) continue;
@@ -328,17 +314,16 @@ export class StepAnimation {
    * @param drawing - Filled in place.
    */
   private drawClosing(stretch: ChangeStretch, frame: StepFrame, drawing: StepDrawing): void {
-    const elapsed = frame.progress * this.drawSeconds;
+    const { ridden, drawSeconds, arrivals, pace } = this.timing;
+    const elapsed = frame.progress * drawSeconds;
     const frontAt = (seconds: number) => stretch.totalKm - this.frontRunKm(stretch.totalKm, seconds);
     const frontKm = frontAt(elapsed);
     for (const part of this.segments) this.drawSegment(frame, drawing, part, frontKm);
     const { closingOnly } = frame.snapshot;
-    if (this.ridden) {
-      const pace = GROWTH_PACE[this.context.view];
-      if (this.path.length > 0) drawing.chase = chaseAlong(this.path, chaseKmAt(elapsed, this.drawSeconds, frontAt), true);
-      // The stations it takes off the map, in the order the front gets to them: the stops, each with its time.
+    if (ridden) {
+      if (this.path.length > 0) drawing.chase = chaseAlong(this.path, chaseKmAt(elapsed, drawSeconds, frontAt), true);
+      // The stations it takes off the map, in the order the front gets to them: the stops, each with when the front gets there.
       const leaving = stretch.stations.filter(station => station.stop).toReversed();
-      const arrivals = arrivalSeconds(this.stops, stretch.totalKm, pace);
       for (const [order, { station }] of leaving.entries()) {
         const arrived = arrivals[order];
         if (arrived !== undefined && closingOnly.has(station)) drawing.fading.set(station, 1 - clamp((elapsed - arrived) / pace.stationSeconds, 0, 1));

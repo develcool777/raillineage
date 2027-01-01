@@ -1,31 +1,8 @@
-import { NetworkFacts } from '@raillineage/engine/facts.service';
-import { tinyNetwork } from '@raillineage/engine/testing/tinyNetwork';
-import { asCity } from '@raillineage/parser/testing/ids';
 import { describe, expect, test } from 'vitest';
 import { FREE_CAMERA_PRE_SECONDS } from '../../../src/playback/player.constants';
-import { leadInSeconds, playerOf } from '../../../src/playback/player.utils';
-import { StepAnimation } from '../../../src/steps/animation.service';
-import type { MapProps } from '../../../src/transitMap.types';
+import { leadInSeconds } from '../../../src/playback/player.utils';
 
 describe('PlayerUtils', () => {
-  describe('playerOf', () => {
-    test('draws each change at the pace of the view the props say as it starts, at the speed they say', () => {
-      const facts = NetworkFacts.create(asCity(tinyNetwork()));
-      const props: Pick<MapProps, 'speed' | 'viewMode'> = { speed: 2, viewMode: '3d' };
-      const player = playerOf(facts, () => props);
-      expect(player.speed).toBe(2);
-      player.play(facts.playheads.start());
-      while (!player.active) player.tick(0.05);
-      const { animation } = player.active;
-      const change = facts.changeOnMap(player.active.change.index);
-      expect(animation.change).toEqual(change);
-      expect(animation.drawSeconds).toBe(new StepAnimation(change, { geometry: facts, view: '3d' }).drawSeconds);
-      props.viewMode = '2d';
-      player.rebuild();
-      expect(player.active.animation.drawSeconds).toBe(new StepAnimation(change, { geometry: facts, view: '2d' }).drawSeconds);
-    });
-  });
-
   describe('leadInSeconds', () => {
     test("waits as long as the camera's move, at 1×, or just a beat for a camera that does not move", () => {
       expect(leadInSeconds(2000, 1.5)).toBe(3);
