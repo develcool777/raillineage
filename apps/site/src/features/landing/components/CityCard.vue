@@ -8,7 +8,7 @@
     variant="outline"
     class="group hover:ring-accented duration-200 hover:shadow-lg"
     :ui="{ header: 'overflow-hidden', footer: 'px-0 pb-0' }">
-    <!-- The city's picture in each theme, drawn ahead by `pnpm data:previews`. Each loads lazily, as it comes into view:
+    <!-- The city's picture in each theme, drawn ahead by `pnpm data:pictures`. Each loads lazily, as it comes into view:
          an image hidden by the theme then never loads, where one loaded eagerly would, the browser fetching it from the
          page's HTML before any style says it is hidden. -->
     <template #header>

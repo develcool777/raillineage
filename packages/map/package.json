@@ -18,7 +18,6 @@
     "./animation.constants": "./src/steps/animation.constants.ts",
     "./transitMap.css": "./src/transitMap.css",
     "./worker.constants": "./src/worker.constants.ts",
-    "./basemapStill.constants": "./src/still/basemap.constants.ts",
     "./basemapStill.service": "./src/still/basemap.service.ts",
     "./basemapStill.types": "./src/still/basemap.types.ts",
     "./testing/fakeMap": "./test/support/factories/fakeMap.utils.ts",

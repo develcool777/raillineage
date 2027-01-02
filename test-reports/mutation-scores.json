@@ -33,6 +33,26 @@
       "fresh": true
     }
   ],
+  "apps/site/src/features/seo": [
+    {
+      "date": "2027-01-02",
+      "score": 60,
+      "killed": 57,
+      "survived": 24,
+      "noCoverage": 14,
+      "fresh": true
+    }
+  ],
+  "apps/studio/src/features/pictures": [
+    {
+      "date": "2027-01-02",
+      "score": 100,
+      "killed": 7,
+      "survived": 0,
+      "noCoverage": 0,
+      "fresh": true
+    }
+  ],
   "apps/studio/src/features/video": [
     {
       "date": "2026-12-31",
@@ -205,6 +225,14 @@
       "survived": 12,
       "noCoverage": 2,
       "fresh": true
+    },
+    {
+      "date": "2027-01-02",
+      "score": 89.6,
+      "killed": 121,
+      "survived": 12,
+      "noCoverage": 2,
+      "fresh": true
     }
   ],
   "apps/studio/src/node/jobs": [
@@ -215,6 +243,16 @@
       "survived": 19,
       "noCoverage": 3,
       "fresh": false
+    }
+  ],
+  "apps/studio/src/node/pictures": [
+    {
+      "date": "2027-01-02",
+      "score": 100,
+      "killed": 41,
+      "survived": 0,
+      "noCoverage": 0,
+      "fresh": true
     }
   ],
   "apps/studio/src/node/recorder": [
@@ -286,6 +324,22 @@
       "date": "2027-01-01",
       "score": 87.1,
       "killed": 559,
+      "survived": 80,
+      "noCoverage": 3,
+      "fresh": true
+    },
+    {
+      "date": "2027-01-02",
+      "score": 86.9,
+      "killed": 559,
+      "survived": 81,
+      "noCoverage": 3,
+      "fresh": true
+    },
+    {
+      "date": "2027-01-02",
+      "score": 87.1,
+      "killed": 560,
       "survived": 80,
       "noCoverage": 3,
       "fresh": true
@@ -378,6 +432,14 @@
       "date": "2027-01-01",
       "score": 98.9,
       "killed": 90,
+      "survived": 0,
+      "noCoverage": 1,
+      "fresh": true
+    },
+    {
+      "date": "2027-01-02",
+      "score": 98.9,
+      "killed": 91,
       "survived": 0,
       "noCoverage": 1,
       "fresh": true
@@ -536,6 +598,14 @@
       "killed": 23,
       "survived": 14,
       "noCoverage": 13,
+      "fresh": true
+    },
+    {
+      "date": "2027-01-02",
+      "score": 51.5,
+      "killed": 34,
+      "survived": 16,
+      "noCoverage": 16,
       "fresh": true
     }
   ],
@@ -720,6 +790,24 @@
       "killed": 1292,
       "survived": 144,
       "noCoverage": 15,
+      "fresh": true
+    }
+  ],
+  "packages/map/src/minimap": [
+    {
+      "date": "2027-01-02",
+      "score": 82.9,
+      "killed": 121,
+      "survived": 24,
+      "noCoverage": 1,
+      "fresh": true
+    },
+    {
+      "date": "2027-01-02",
+      "score": 83.6,
+      "killed": 122,
+      "survived": 23,
+      "noCoverage": 1,
       "fresh": true
     }
   ],
@@ -943,6 +1031,32 @@
       "fresh": false
     }
   ],
+  "packages/map/src/still": [
+    {
+      "date": "2027-01-02",
+      "score": 81,
+      "killed": 47,
+      "survived": 9,
+      "noCoverage": 2,
+      "fresh": true
+    },
+    {
+      "date": "2027-01-02",
+      "score": 96.6,
+      "killed": 56,
+      "survived": 1,
+      "noCoverage": 1,
+      "fresh": true
+    },
+    {
+      "date": "2027-01-02",
+      "score": 98.3,
+      "killed": 57,
+      "survived": 0,
+      "noCoverage": 1,
+      "fresh": true
+    }
+  ],
   "packages/map/src/support": [
     {
       "date": "2026-12-29",
@@ -951,6 +1065,22 @@
       "survived": 12,
       "noCoverage": 1,
       "fresh": false
+    },
+    {
+      "date": "2027-01-02",
+      "score": 87.9,
+      "killed": 94,
+      "survived": 12,
+      "noCoverage": 1,
+      "fresh": true
+    },
+    {
+      "date": "2027-01-02",
+      "score": 87.9,
+      "killed": 94,
+      "survived": 12,
+      "noCoverage": 1,
+      "fresh": true
     }
   ],
   "packages/parser/src": [
@@ -974,6 +1104,14 @@
   "packages/parser/src/files": [
     {
       "date": "2027-01-01",
+      "score": 91.7,
+      "killed": 133,
+      "survived": 10,
+      "noCoverage": 2,
+      "fresh": true
+    },
+    {
+      "date": "2027-01-02",
       "score": 91.7,
       "killed": 133,
       "survived": 10,
@@ -1051,6 +1189,22 @@
       "survived": 45,
       "noCoverage": 105,
       "fresh": false
+    },
+    {
+      "date": "2027-01-02",
+      "score": 83.1,
+      "killed": 98,
+      "survived": 15,
+      "noCoverage": 5,
+      "fresh": true
+    },
+    {
+      "date": "2027-01-02",
+      "score": 89.8,
+      "killed": 106,
+      "survived": 7,
+      "noCoverage": 5,
+      "fresh": true
     }
   ],
   "packages/tooling/src/lint": [

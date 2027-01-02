@@ -69,6 +69,21 @@ useTransitMap(
 );
 ```
 
+A still of the basemap, a city's picture, is mounted the same way, by a composable of its own: on mount, its element
+laid out, the app opens what it shows, and the still is made with it and MapLibre's worker, handed to the app, and
+taken down on unmount (`BasemapStillBinding`).
+
+```ts
+import { useBasemapStill } from '@raillineage/core/still.composable';
+
+useBasemapStill(container, {
+  open: () => store.OPEN(network, picture), // its element laid out: the app opens what it shows, before the still is made
+  shown: () => store.shown, // what it shows: its theme, the box it frames, the track over it; none made while null
+  attach: still => store.ATTACH(still), // made: kept, for whether it is drawn
+  detach: () => store.DETACH(), // being taken down
+});
+```
+
 The components each import what they use, Nuxt UI's by their path (`@nuxt/ui/components/Chart.vue`), and
 are given what they show; none reads a store or fetches. An app takes the theme, `theme.css` in its stylesheet
 and `THEME` as its Nuxt UI options, and adds its own pages' looks to both; the site takes the components by
@@ -131,6 +146,7 @@ src/
 │   └── motion.utils.ts    easedOut, fadedIn: how a part moves, of the page's clock, never a CSS transition
 ├── map/
 │   ├── map.composable.ts  useTransitMap: the map made on mount with the app's props and listeners, its worker the map's, and taken down; map.types.ts, TransitMapBinding
+│   ├── still.composable.ts useBasemapStill: the map's still of the basemap made on mount in its element, its worker the map's, and taken down; BasemapStillBinding
 │   └── components/        MapCredits: what the map owes, each linked to its source, the app's own after them
 ├── theme/
 │   ├── theme.css          Tailwind and Nuxt UI, the brand's palette, type and corners, core's classes scanned
@@ -165,6 +181,7 @@ and the plugin is tested on a Vite dev server of its own: a change to the data m
 The icons the components name are found as an app's build finds them (`coreIconsOf`): those of a collection the app has
 installed, none of what the scan reads as an icon in a class.
 The map composable's spec mounts the map where it cannot be drawn, as in a browser
-with no WebGL2 (happy-dom): what a drawn map does is the site's browser tests'. A component's spec renders it in plain Vue, as the studio does (`renderInApp`,
+with no WebGL2 (happy-dom), and the still's spec the still: what a drawn map does is the site's browser tests', and a
+drawn still the studio's pictures' (each city's kept picture drawn of its network, not of nothing). A component's spec renders it in plain Vue, as the studio does (`renderInApp`,
 `test/support/component.utils.ts`: in `<UApp>`, on Nuxt UI's Vue plugin, its icons bundled, never fetched),
 and finds it as a visitor would, by role and name.

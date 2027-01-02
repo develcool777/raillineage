@@ -37,14 +37,15 @@ packages/core/
                             the tiny network's facts; clock/clock.utils.test.ts plays the clock on the map's own
                             schedule; <subject>/components/<Component>.spec.ts renders a component in plain Vue
                             (`vitest.config.ts`: Vue's plugin and Nuxt UI's, its icons bundled);
-                            map/map.composable.spec.ts mounts the map where it cannot be drawn
+                            map/map.composable.spec.ts mounts the map where it cannot be drawn, and
+                            map/still.composable.spec.ts the still
   test/support/             factories/change.utils.ts, a change said (`changeAt`), the site's tests' too
                             (`@raillineage/core/testing/change`); component.utils.ts, a component rendered
                             in `<UApp>` on Nuxt UI's Vue plugin (`renderInApp`)
 packages/tooling/
   test/unit/lint/           mirrors src/lint/: each house rule's own cases (RuleTester)
-  test/unit/data/<feature>/ mirrors src/data/<feature>/: boundary/, preview/ (a command each), and
-                            checks every city's files; data/city.utils.test.ts the cities a command is asked for
+  test/unit/data/<feature>/ mirrors src/data/<feature>/: boundary/ (a command each), and checks every
+                            city's outline
 apps/site/
   test/unit/                mirrors src/ for its helpers (*.utils.ts), stores and components; they import as
                             the app does, from ~/, and test/support/ from @test/: a component's spec is named
@@ -79,8 +80,8 @@ apps/studio/
 - `pnpm test-unit` at the root runs every project (`vitest.config.ts`); options shared by all are in
   `vitest.shared.ts`: mocks reset between tests, random order, node.
 - **A test file's name picks its environment**, as in dataroom-ui: `*.test.ts` runs in node, `*.spec.ts`
-  in happy-dom, for code that makes elements of its own (the minimap's box, `BasemapStill`'s hidden
-  container); each is a project of its own (`projectsOf` in `vitest.shared.ts`), in every package and
+  in happy-dom, for code that needs a page's elements (the minimap's box, the element `BasemapStill` is drawn
+  in); each is a project of its own (`projectsOf` in `vitest.shared.ts`), in every package and
   app (ESLint refuses `defineProject` there). Never a `@vitest-environment` comment.
 - **A component's spec** (`apps/site/test/unit/**/components/<Component>.spec.ts`) renders it in the app itself:
   the site's specs run in Nuxt, booted in happy-dom (`@nuxt/test-utils`, `apps/site/vitest.config.ts`), so it finds

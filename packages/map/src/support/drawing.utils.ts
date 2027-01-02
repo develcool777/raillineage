@@ -1,3 +1,15 @@
+import type { Map as MapLibreMap } from 'maplibre-gl';
+
+/**
+ * Whether a MapLibre map has drawn all it was given: its style and all that was last sent to it loaded and painted,
+ * no change waiting for its next paint (`loaded`), and the tiles in view loaded. The map's, the minimap's and a
+ * still's alike.
+ *
+ * @param map - The map.
+ * @returns Whether it is drawn.
+ */
+export const isDrawn = (map: Pick<MapLibreMap, 'loaded' | 'areTilesLoaded'>): boolean => map.loaded() && map.areTilesLoaded();
+
 /**
  * A value a layer is set to each frame, as it is set: to a hundredth, finer than a frame shows, so one
  * that moves less is not set again.

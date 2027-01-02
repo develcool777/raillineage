@@ -22,7 +22,7 @@
     "code-quality:dead-code": "knip",
     "code-quality:duplication": "jscpd",
     "data:boundary": "pnpm --filter @raillineage/tooling boundary",
-    "data:previews": "pnpm --filter @raillineage/tooling previews",
+    "data:pictures": "pnpm --filter @raillineage/studio pictures",
     "video:record": "pnpm --filter @raillineage/studio record",
     "video:say": "pnpm --filter @raillineage/studio say",
     "video:thumbnail": "pnpm --filter @raillineage/studio thumbnail",

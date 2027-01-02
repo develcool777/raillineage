@@ -1,12 +1,10 @@
 import { NetworkFacts } from '@raillineage/engine/facts.service';
 import type { CityBoundary } from '@raillineage/parser/boundary.types';
 import type { StoredCity } from '@raillineage/parser/files.types';
-import { readBoundary, readCity, writeBoundary } from '@raillineage/parser/stored.utils';
+import { readBoundary, readCity, storedCities, storedCity, writeBoundary } from '@raillineage/parser/stored.utils';
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { Report } from '../city.types.ts';
-import { citiesNamed } from '../city.utils.ts';
 import { BOUNDARY_DECIMALS, MIN_STATIONS_HELD, NOMINATIM_LOOKUP, NOMINATIM_PAUSE_MS, SIMPLIFY_DEGREES, USER_AGENT } from './boundary.constants.ts';
-import type { BoundaryArgs, NominatimPlace, OutlineGeometry } from './boundary.types.ts';
+import type { BoundaryArgs, NominatimPlace, OutlineGeometry, Report } from './boundary.types.ts';
 
 /**
  * The OpenStreetMap relation an outline was taken from, as its source names it.
@@ -113,7 +111,7 @@ export const fetchBoundary = async (city: StoredCity, relationGiven: number | nu
  */
 export const fetchBoundaries = async (cityId: string | undefined, relation: number | null, report: Report): Promise<void> => {
   if (relation !== null && cityId === undefined) throw new Error('a relation is of one city: name it');
-  const chosen = citiesNamed(cityId);
+  const chosen = cityId === undefined ? storedCities() : [storedCity(cityId)];
   const failed: string[] = [];
   for (const [position, city] of chosen.entries()) {
     // Nominatim's usage policy: a request a second at most.

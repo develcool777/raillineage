@@ -55,7 +55,7 @@ describe('ThumbnailShooter', () => {
     await shooter.shoot(thumbnail);
     expect(seen.setups).toEqual([{ viewport: THUMBNAIL_VIEWPORT, profile: null }]);
     expect(seen.loads).toEqual(['http://localhost:5181/test/thumbnail?video=test-video']);
-    expect(seen.shotOptions).toEqual([{ type: 'jpeg', quality: THUMBNAIL_QUALITY }]);
+    expect(seen.shotOptions).toEqual([expect.objectContaining({ format: 'jpeg', quality: THUMBNAIL_QUALITY })]);
     expect(readFileSync(thumbnail.out)).toEqual(FRAME);
     expect(said).toEqual([`${thumbnail.out}: 3840 × 2160`]);
     expect(seen.closes).toBe(1);

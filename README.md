@@ -33,7 +33,7 @@ pnpm --filter @raillineage/site test-e2e  # the built site in Chromium (Playwrig
 pnpm test-mutation packages/parser   # Stryker: which deliberate bugs the folder's tests miss (no folder: the list, with scores)
 pnpm test-bench          # how long opening London, a route, coverage, its scene and a frame take, beside the last run
 
-pnpm data:previews london  # draw its card's pictures (needs Chrome)
+pnpm data:pictures london  # draw the site's pictures of it (its pages in pnpm studio, in Chrome)
 pnpm data:boundary london  # fetch its outline from OpenStreetMap again; add a relation id for a new city
 
 pnpm video:record kyiv     # record its video (/kyiv/preview, from pnpm studio, in 3D; --query "view=2d" for flat,
@@ -81,10 +81,10 @@ raillineage/
 │   │                and its words the app's
 │   ├── core/        what both apps are built on: the wording (which name leads, each change said, the
 │   │                map's sentences, counts, dates and durations), the Vue they share, the map mounted
-│   │                (useTransitMap), the theme, the list of cities as each app is built, and the contract
-│   │                between a page recorded and the recorder, a side of which each app keeps
+│   │                (useTransitMap) and its still (useBasemapStill), the theme, and the list of cities as
+│   │                each app is built
 │   └── tooling/     the repo's own tools: the house's lint rules, pnpm test-mutation, and the data's
-│                    commands (pnpm data:boundary, data:previews)
+│                    command (pnpm data:boundary)
 ├── apps/
 │   ├── site/        the website: Nuxt 4 and Nuxt UI around the map; src/ by surface (features/explorer,
 │   │                features/landing, features/seo), shared code at its top
@@ -92,6 +92,7 @@ raillineage/
 │                    video set up beside its preview and recorded (features/video), under pnpm studio; and
 │                    its Node side (src/node/): pnpm video:record, a page recorded frame by frame into an
 │                    MP4; pnpm video:thumbnail, a video's thumbnail, its page taken in the same Chrome;
+│                    pnpm data:pictures, the site's pictures of a city (features/pictures), taken so too;
 │                    pnpm video:youtube-check, a recording as YouTube streams it at 1080p;
 │                    pnpm video:say, a sentence in the videos' voice
 └── .github/         CI (checks on every pull request) and the Cloudflare deploy

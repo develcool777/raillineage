@@ -9,16 +9,16 @@ moves what it settles into this file; until a step lands, this file describes th
 
 ## The packages: one job each
 
-| Package   | Job                                                                                                                                                                                                                                            | Depends on                                |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `utils`   | **Helpers about nothing in rail**: dates, geometry, `required`, lists                                                                                                                                                                          | —                                         |
-| `parser`  | **The format and its door**: the files' types, their checks, where each is kept                                                                                                                                                                | utils                                     |
-| `engine`  | **The facts**: the network through time, and every number and answer about it                                                                                                                                                                  | utils, parser                             |
-| `map`     | **Drawing**: a network on a map at the time it is given, and the schedule its history plays on                                                                                                                                                 | utils, engine, parser, MapLibre           |
-| `core`    | **What both apps are built on**: the Vue they share (its components, the map mounted, the theme), the wording (which name leads, a line's names, the changes, sizes, dates, durations), the clock, and the list of cities as each app is built | utils, parser, engine, map, Vue, Nuxt UI  |
-| `site`    | **The website** (`apps/site`): what is open, the layout, how its pages present the facts                                                                                                                                                       | all but tooling                           |
-| `studio`  | **The video studio** (`apps/studio`): a city's video set up beside its preview and played as it is recorded, and its Node side, which records it, says its words and checks it as YouTube streams it                                           | all but tooling                           |
-| `tooling` | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                                                                                                                                | utils, parser, engine, map (its commands) |
+| Package   | Job                                                                                                                                                                                                                                                               | Depends on                               |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `utils`   | **Helpers about nothing in rail**: dates, geometry, `required`, lists                                                                                                                                                                                             | —                                        |
+| `parser`  | **The format and its door**: the files' types, their checks, where each is kept                                                                                                                                                                                   | utils                                    |
+| `engine`  | **The facts**: the network through time, and every number and answer about it                                                                                                                                                                                     | utils, parser                            |
+| `map`     | **Drawing**: a network on a map at the time it is given, and the schedule its history plays on                                                                                                                                                                    | utils, engine, parser, MapLibre          |
+| `core`    | **What both apps are built on**: the Vue they share (its components, the map mounted, the theme), the wording (which name leads, a line's names, the changes, sizes, dates, durations), the clock, and the list of cities as each app is built                    | utils, parser, engine, map, Vue, Nuxt UI |
+| `site`    | **The website** (`apps/site`): what is open, the layout, how its pages present the facts                                                                                                                                                                          | all but tooling                          |
+| `studio`  | **The video studio** (`apps/studio`): a city's video set up beside its preview and played as it is recorded, and the site's pictures of it; its Node side, which records the one and takes the others, says the video's words and checks it as YouTube streams it | all but tooling                          |
+| `tooling` | **The repo's own tools**: lint rules, `pnpm test-mutation`, the data's commands                                                                                                                                                                                   | utils, parser, engine (its commands)     |
 
 Each takes only those its row names, one way, and another only by its exports. ESLint judges an import by the
 folder it leads to, whatever it is written as (`import-x/no-restricted-paths`, the rows in
@@ -68,7 +68,10 @@ names every package of the workspace, by its folder, or the lint does not start.
   them, and listeners, its MapLibre worker the map's own (`WORKER_URL`), and handed to the app; a browser that
   cannot draw it is said to an app with something to show in its place (`unavailable`); each frame the page's
   clock goes to the app, which moves its clock and with it the map's time; on unmount the map is let go and
-  taken down. It holds nothing: every value is the app's stores' (`TransitMapBinding`). The credits it leaves
+  taken down. It holds nothing: every value is the app's stores' (`TransitMapBinding`). The map's still of the
+  basemap, a city's picture, is mounted the same way (`map/still.composable.ts`, `useBasemapStill`): made on mount
+  in its element with what the app shows, its worker the map's, handed to the app, and taken down; it holds nothing
+  either (`BasemapStillBinding`). The credits it leaves
   off the map, the app shows (`MapCredits`, the app's own link after them). Each of its modules imports what it
   uses, a component Nuxt UI's by their path, so it runs under Nuxt and plain Vite alike: ESLint keeps out
   Nuxt (`#imports`, `#components`, its modules; Nuxt UI is both apps') and MapLibre, and a tag no import
@@ -83,8 +86,8 @@ names every package of the workspace, by its folder, or the lint does not start.
   where `pnpm studio` serves it (`STUDIO_ORIGIN`, or `--origin`, read in one place, `originOf`); what a video shows is
   its pages'. They meet on the page's `window`, in one contract, the Chrome's (`src/node/chrome/page.types.ts`, which
   the pages read too): its clock, and the page's handle (`PageHandle`) saying where it is, starting it, saying when a
-  frame is drawn, and what it asks to be heard. Each page the Chrome draws offers one, the video and its thumbnail,
-  through the studio's one effect for it (`useRecordedPage`, `src/utils/`). The video page's Record button records
+  frame is drawn, and what it asks to be heard. Each page the Chrome draws offers one, the video, its thumbnail and a
+  city's pictures, through the studio's one effect for it (`useRecordedPage`, `src/utils/`). The video page's Record button records
   through it too: the studio's dev server (`recorderPlugin`, in its `vite.config.ts`) carries its requests to
   `RecordingJobs`, which runs each recording as the command, a process of its own, its page where the request was sent.
   The Node side owns recording whole, its arguments, defaults, checks and status; the pages send a city and the page's
@@ -99,6 +102,13 @@ names every package of the workspace, by its folder, or the lint does not start.
   fitted whole to one side of the picture by the map's own rule (the room its padding keeps, `fitNetwork`, by the
   facts' extent), its basemap bare (`MapProps.basemap`) and tinted, its words on the other side, the project's or
   the facts' where it gives none. The command asks a city only for its videos, to refuse one it has not.
+- **A city's pictures are pages of the studio's, taken in the same Chrome.** `pnpm data:pictures` opens each city's
+  picture pages (`/<city>/picture/<picture>`: its landing card's, dark and light, and its social card) in a window of
+  each picture's size, drawn at the scale they are kept at (the parser's `CITY_PICTURES`, `PICTURE_SCALE`), takes
+  each once the page says it is drawn, in its file's format, and writes it through the parser (`writePicture`). The
+  page draws the map's still (`BasemapStill`, mounted by core's `useBasemapStill`): the basemap in the picture's
+  theme, standing still, framed on the facts' extent, today's track over it, a network never built its first plan
+  dashed (`NetworkFacts.sketch`). The command asks a city of nothing: what a picture shows is its page's.
 - **A helper used in two packages lives once, in `utils`, the bottom of the stack.** Never a copy: a
   date, a distance, a bounding box, `clamp`, `pushTo`, `required`, and the coordinate and date types.
   Within one package, one helper too; and what both apps write or show is written once, in `core`: counts,
@@ -125,7 +135,7 @@ facts.plans(); // every plan, with what it would add to the network it is laid o
 facts.summary(); // the city summed up, for a list of cities: its name and country, the year it opened (opening()'s), and what today().stats() counts (a network never built: its first plan whole)
 facts.opening(); // its first opening, a change in facts: when the network opened, and with what; null for one never built
 facts.span(); // the days its history spans, the day it opened to its last dated change's; null for one never built
-facts.sketch(); // each line's track open today (a network never built: its first plan's), and the box round it, for a picture
+facts.sketch(); // each line's track open today (a network never built: its first plan's), and the box round it, for a city's pictures
 facts.extent; // the network's extent: the box round its track as shown, a plan built on it included, by the one rule that frames track; null for none
 facts.coordinateOf(station); // where a station is, by its id
 facts.trackOf(segment); // where a segment's track runs, by the id the answers name it by (the scene's, a change on the map's, a route's, a reach's): measured both ways
@@ -172,9 +182,9 @@ gives ids already typed, and every question takes them; a test names its own (`s
 each is kept. In Node it reads each checked whole, a key its shape does not know refused (each shape strict, and
 tied to its type by a type test), `readCity`, `readBoundary` and `readStory` (`@raillineage/parser/stored.utils`,
 a city found by `storedCity`, the cities the site lists by `listedCities`), and a city's videos, each project
-checked against its network, with the pronunciations they share (`readVideos`, `CityVideos`), and writes each
-checked, `writeBoundary` and `writePicture`, so CI refuses what the parser does and a command never writes what it
-would refuse: the commands, every test (the city tests too), the video's thumbnail, the studio's dev server and the
+checked against its network, with the pronunciations they share (`readVideos`, `CityVideos`), and writes an
+outline checked (`writeBoundary`), so CI refuses what the parser does and a command never writes what it would
+refuse, and a picture where it is kept (`writePicture`): the commands, every test (the city tests too), the video's thumbnail, the studio's dev server and the
 site's build read through it. The list of cities is written by hand alone, and so are the videos' projects. The
 browser takes what we serve at the door's other side, `servedAddressOf` (each city's folder from the list it is
 built with), `fetchCity` and `fetchBoundary` (`@raillineage/parser/served.utils`): checked in CI, trusted there, as
@@ -484,19 +494,22 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 - **The studio is Vue on Vite, under `pnpm studio` alone**: never built nor published. Its pages are vue-router's, by
   their addresses (`pages/pages.constants.ts`): every city listed, to pick one; a city's video set up beside it, played
   on its timeline (`/<city>/`), as it is recorded (`/<city>/preview`, `videoPagePathOf`), and its thumbnail
-  (`/<city>/thumbnail`, `thumbnailPagePathOf`), each only for a city listed (its route matches their ids), the missing
+  (`/<city>/thumbnail`, `thumbnailPagePathOf`), and its pictures (`/<city>/picture/<picture>`, `picturePagePathOf`),
+  each only for a city listed (its route matches their ids), the missing
   page at any other address; each page loaded as it opens. Its dev server serves the data where the site serves it
   (`/data/`), the list of cities as the site's build makes it (`citiesPlugin`), the recorder, the voice and a city's
   videos (`recorderPlugin`, its Node side's, `src/node/`, which records its pages and reads each city's projects through
   the parser as they are asked for, `projectsAnswerOf`), the page opened again as a project changes; Nuxt UI is its Vite
   plugin, its fonts fetched as the site's are (fontless, which the site's Nuxt Fonts is built on, with core's
   `THEME_FONTS`), so a video's words are drawn as the site draws them.
-- **Stores and effects as the site's.** The video's state, `features/video/video.store.ts`; the city shown,
-  `city.store.ts`, its network and its videos, which the setup page lists its videos of and the preview plays, as the
-  one its address names (`video=<id>`); the recorder, `record/record.store.ts`. The map is core's (`useTransitMap`),
+- **Stores and effects as the site's.** The video's state, `features/video/video.store.ts`; the city shown, every
+  city page's (`utils/city.store.ts`, fetched as its address names it, `useShownCity`), its network and its videos,
+  which the setup page lists its videos of and the preview plays, as the one its address names (`video=<id>`); the
+  recorder, `record/record.store.ts`; a city's picture, `features/pictures/pictures.store.ts`, what it shows
+  (`pictureOf`, of the facts' sketch) and its still once made, mounted by core's (`useBasemapStill`). The map is core's (`useTransitMap`),
   given the video store's props and frames; the video's handle for a recorder is an effect of its own
-  (`useRecordedVideo`), offered through the studio's (`useRecordedPage`), as the thumbnail's is
-  (`useRecordedThumbnail`), by the page recorded alone (`PreviewPage`), as the setup page shows the video too. Its sound
+  (`useRecordedVideo`), offered through the studio's (`useRecordedPage`), as the thumbnail's and a picture's are
+  (`useRecordedThumbnail`, `useRecordedPicture`), by the page recorded alone (`PreviewPage`), as the setup page shows the video too. Its sound
   where it is watched is an effect too (`useVideoSound`), the setup page's alone: it gives the video store's score,
   words and playback to its player (`SoundPlayer`), which plays the soundtrack on the browser's audio clock, and moves
   nothing of the store's. Each id from the studio's own `STORE_IDS`, every store's (`house/store-ids`).
@@ -526,19 +539,20 @@ whole on the stand-in map (`test/unit/transitMap.service.spec.ts`).
 
 ## Ownership
 
-| Fact                                                                                  | Owner                                                                                  | Others                                                                       |
-| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| The network, its plans, its history, every answer                                     | `NetworkFacts` (`engine`)                                                              | —                                                                            |
-| Which of a name leads; a change, a station and the map said; counts, dates, durations | `core` (`namesLed`, `namedChangeOf`, `mapTextOf`)                                      | each page: its lead                                                          |
-| The clock, the cursor, playing, the step playing                                      | the app's clock (`core`), on the map's `Schedule`                                      | the map: the time last given                                                 |
-| The look both apps share: the theme, the components both show                         | `core` (`theme.css`, `THEME`, its `components/`)                                       | each app: its own pages' looks                                               |
-| The cities listed, each summed up as the app is built; where the site is published    | `core` (`LISTED_CITIES`, made by `citiesPlugin`; `SITE_URL`)                           | each app's build: the plugin                                                 |
-| A page the studio's Chrome draws: the page's handle, the Chrome's clock               | the studio (`page.types`, `useRecordedPage`)                                           | each page: its handle; the recorder, the thumbnail                           |
-| How the map is set (`MapProps`)                                                       | the explorer's store (`site`)                                                          | `TransitMap`: the props last applied                                         |
-| Where the camera is                                                                   | `CameraPlan` (`map`), until a hand or a command; a video's film                        | the map store: a copy, `view`                                                |
-| What a video shows at a time: its frame, its caption, its panels, its sounds          | its composition (`compositionOf`): its project's clips on a film of the map's (`Film`) | the studio's store: the seconds                                              |
-| A video's sound: its mix, any stretch of it                                           | the studio's Node side (`soundtrackOf`, `soundtrack.*`)                                | the recorder: the whole; the setup page: a stretch at a time (`SoundPlayer`) |
-| What is open: tabs, panels, dialogs, the time card                                    | the explorer's and time's                                                              | the address                                                                  |
+| Fact                                                                                  | Owner                                                                                                                | Others                                                                       |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| The network, its plans, its history, every answer                                     | `NetworkFacts` (`engine`)                                                                                            | —                                                                            |
+| Which of a name leads; a change, a station and the map said; counts, dates, durations | `core` (`namesLed`, `namedChangeOf`, `mapTextOf`)                                                                    | each page: its lead                                                          |
+| The clock, the cursor, playing, the step playing                                      | the app's clock (`core`), on the map's `Schedule`                                                                    | the map: the time last given                                                 |
+| The look both apps share: the theme, the components both show                         | `core` (`theme.css`, `THEME`, its `components/`)                                                                     | each app: its own pages' looks                                               |
+| The cities listed, each summed up as the app is built; where the site is published    | `core` (`LISTED_CITIES`, made by `citiesPlugin`; `SITE_URL`)                                                         | each app's build: the plugin                                                 |
+| A page the studio's Chrome draws: the page's handle, the Chrome's clock               | the studio (`page.types`, `useRecordedPage`)                                                                         | each page: its handle; the recorder, the thumbnail, the pictures             |
+| A city's pictures: what each shows; its size, scale and format                        | its picture page (the studio's `pictureOf`, of `NetworkFacts.sketch`); the parser (`CITY_PICTURES`, `PICTURE_SCALE`) | the site: their sizes, as it lays them out and says its social card's        |
+| How the map is set (`MapProps`)                                                       | the explorer's store (`site`)                                                                                        | `TransitMap`: the props last applied                                         |
+| Where the camera is                                                                   | `CameraPlan` (`map`), until a hand or a command; a video's film                                                      | the map store: a copy, `view`                                                |
+| What a video shows at a time: its frame, its caption, its panels, its sounds          | its composition (`compositionOf`): its project's clips on a film of the map's (`Film`)                               | the studio's store: the seconds                                              |
+| A video's sound: its mix, any stretch of it                                           | the studio's Node side (`soundtrackOf`, `soundtrack.*`)                                                              | the recorder: the whole; the setup page: a stretch at a time (`SoundPlayer`) |
+| What is open: tabs, panels, dialogs, the time card                                    | the explorer's and time's                                                                                            | the address                                                                  |
 
 ## Adding a feature
 

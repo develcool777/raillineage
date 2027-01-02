@@ -4,6 +4,7 @@ import { basemapOptions, recolorBasemap } from '../layers/basemap.utils';
 import type { FeatureCollection, LineFeature, NetworkSnapshot } from '../layers/snapshot.types';
 import { emptyCollection } from '../layers/snapshot.utils';
 import type { Palette } from '../layers/theme.types';
+import { isDrawn } from '../support/drawing.utils';
 import {
   MINIMAP_BASEMAP,
   MINIMAP_LAYERS,
@@ -77,9 +78,9 @@ export class Minimap {
     this.placeViewport();
   }
 
-  /** Whether the inset is drawn: its style and all that was last sent to it loaded and painted (`loaded`), and its tiles loaded. */
+  /** Whether the inset is drawn: its style and all that was last sent to it loaded and painted, and its tiles loaded (`isDrawn`). */
   public get drawn(): boolean {
-    return this.map.loaded() && this.map.areTilesLoaded();
+    return isDrawn(this.map);
   }
 
   /**

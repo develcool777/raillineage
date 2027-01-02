@@ -1,5 +1,5 @@
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
-import type { CustomLayerInterface, CustomRenderMethodInput, LayerSpecification, Map as MapLibreMap } from 'maplibre-gl';
+import type { CustomLayerInterface, CustomRenderMethodInput, LayerSpecification, Map as MapLibreMap, SourceSpecification } from 'maplibre-gl';
 import type { FakeLayer, FakeMap } from '../fakeMap.types';
 import { fakeGl } from './fakeGl.utils';
 
@@ -81,7 +81,7 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
   const context = fakeGl();
   // A projection taking the world's Mercator units straight to the screen's, as a frame's would at some view.
   const frameArgs = { defaultProjectionData: { mainMatrix: [2, 0, 0, 0, 0, -2, 0, 0, 0, 0, 1, 0, -1, 1, 0, 1] } } as unknown as CustomRenderMethodInput;
-  const canvas: FakeMap['canvas'] = { style: {}, toDataURL: (format, quality) => `data:${format};quality=${quality}` };
+  const canvas: FakeMap['canvas'] = { style: {} };
   // MapLibre refuses a layer the style spec does not allow (an expression it cannot read, a value not
   // among its options): checked as each is added or changed. A basemap layer's own tiles are a stand-in.
   const assertValid = (layer: FakeLayer): void => {
@@ -132,6 +132,8 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
     };
     const across = (view.width - padding.left - padding.right) / (east - west);
     const down = (view.height - padding.top - padding.bottom) / ((north - south) * LATITUDE_STRETCH);
+    // A padding that leaves no room frames nothing: MapLibre gives no camera, and a fit to it does not move.
+    if (across < 0 || down < 0) return;
     const zoom = Math.min(options.maxZoom ?? MOST_ZOOM, Math.log2(Math.min(across, down) / PIXELS_PER_DEGREE));
     const scale = PIXELS_PER_DEGREE * 2 ** zoom;
     return {
@@ -143,12 +145,16 @@ export const fakeMap = (style: LayerSpecification[] = []): FakeMap => {
     };
   };
   const map = {
-    addSource: (id: string, source: { type: string; data?: unknown; url?: string; coordinates?: unknown }) => {
+    addSource: (id: string, source: SourceSpecification) => {
       if (data.has(id) || images.has(id)) throw new Error(`source ${id} already added`);
+      // MapLibre refuses a source the style spec does not allow (a type it has not), as it does a layer.
+      const refused = validateStyleMin({ version: 8, sources: { [id]: source }, layers: [] });
+      if (refused.length > 0) throw new Error(`source ${id}: ${refused.map(error => error.message).join('; ')}`);
       if (source.type === 'image') {
         images.set(id, { url: source.url ?? '', coordinates: source.coordinates });
         return;
       }
+      if (source.type !== 'geojson') throw new Error(`source ${id}: the stand-in holds GeoJSON and images, not ${source.type}`);
       featuresOf(id, source.data);
       data.set(id, source.data);
     },

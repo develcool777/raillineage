@@ -805,8 +805,23 @@ ARCHITECTURE.md, CLAUDE.md, the skills and the READMEs where the contract change
     effect every page the Chrome draws offers its handle with (`useRecordedPage`, the studio's `src/utils/`), tested in
     a DOM, the studio's first (happy-dom, in plain Vue); `core` keeps nothing of recording. Every recording the same,
     frame for frame and in its sound, and the thumbnail byte for byte. **Done.** The landing pictures and the social
-    cards: each a page of the studio's, drawn by the map in it, written through the parser (`writePicture`) by a command
-    of the studio's, where `pnpm data:previews` drew them in its own Chrome (`tooling`'s `preview/`).
+    cards: each a page of the studio's (`/<city>/picture/<picture>`, `PictureView`: what it shows `pictureOf`, of the
+    facts' sketch, in the picture's theme), the map's still drawn in it (`BasemapStill`, made in the element it is given
+    and framed at once on the network's extent, drawn once its style and its tiles are in, by the rule the map and the
+    minimap are drawn by too, `isDrawn`), mounted by core's `useBasemapStill` as the map is by `useTransitMap`, its
+    worker the map's; taken by the studio's Chrome in a window of the picture's size at the scale the pictures are kept
+    at, in its file's format, by Chrome's own capture (`frame(format, quality)`, `Page.captureScreenshot`, a WebP too,
+    which Playwright takes none in), and written through the parser by a command of the studio's (`pnpm data:pictures`,
+    `PictureTaker`: every city listed, or the one named); what each picture is kept as is the parser's (`CITY_PICTURES`,
+    its size and format, drawn at `PICTURE_SCALE`), where the site read the map's pixel ratio (`STILL_PIXEL_RATIO`);
+    where `pnpm data:previews` drew them in tooling's own Chrome, on a page it bundled with esbuild and served itself,
+    the still queued in a hidden element and read back from its canvas (`preview/`, `PreviewRenderer`, the map's
+    `StillRequest` and `STILL_TIMEOUT_MS`), which go, with tooling's esbuild, Playwright and map, its fake browser and
+    its cities helper; the studio's city store is its pages' at its top (`utils/city.store.ts`, `useShownCity`,
+    `CityLoading`), as a second feature's page shows a city. Every picture drawn again: a city's whose track or first
+    plan changed since it was drawn shows the change (Kyiv's South Bridge stretch, closed since 27 October; the first
+    plans of the nine networks never built, checked on 18 December), the rest the same but for the live basemap; a frame
+    of a video, a Short, a thumbnail or a card the same, byte for byte, as Playwright took it. **Done.**
 
 ### Edits and figures
 

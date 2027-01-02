@@ -1,4 +1,4 @@
-import type { CityFile, LandingPicture, PictureSize } from './files.types';
+import type { CityFile, CityPicture, KeptPicture, LandingPicture, PictureSize } from './files.types';
 
 /** How each of a city's files is named: the city's id, then this (`<city>.json`, `<city>.boundary.json`, `<city>.dark.webp`). */
 export const FILE_ENDINGS: Readonly<Record<CityFile, string>> = {
@@ -18,6 +18,20 @@ export const LANDING_PICTURE_SIZE: PictureSize = { width: 400, height: 170 };
 
 /** A social card's size, CSS pixels: drawn at twice that, 1200 × 630, as link previews want. */
 export const SOCIAL_CARD_SIZE: PictureSize = { width: 600, height: 315 };
+
+/** The device pixels a picture is drawn with to each of its CSS pixels, each way: sharp on a high-density screen. */
+export const PICTURE_SCALE = 2;
+
+/**
+ * Each of a city's pictures as it is kept, in the order they are drawn: its size, CSS pixels, drawn at
+ * `PICTURE_SCALE`, and the format its file is in (`FILE_ENDINGS`): the landing's WebP, the social card JPEG, as link
+ * previews take.
+ */
+export const CITY_PICTURES: Readonly<Record<CityPicture, KeptPicture>> = {
+  dark: { size: LANDING_PICTURE_SIZE, format: 'webp' },
+  light: { size: LANDING_PICTURE_SIZE, format: 'webp' },
+  social: { size: SOCIAL_CARD_SIZE, format: 'jpeg' },
+};
 
 /** The list of cities, beside the countries' folders. */
 export const CITY_LIST_FILE = 'cities.json';

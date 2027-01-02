@@ -4,6 +4,9 @@ import type { RecordedWindow } from './page.types.ts';
 /** The window a page is drawn in: its size in its own pixels (CSS's), what it lays out for, and the pixels drawn to each of them, each way. */
 export type ChromeViewport = { width: number; height: number; scale: number };
 
+/** The format a frame is taken in: JPEG, a video's frames and a thumbnail's, or WebP. */
+export type FrameFormat = 'jpeg' | 'webp';
+
 /** How Chrome is started: its window, and its profile. */
 export type ChromeSetup = {
   viewport: ChromeViewport;

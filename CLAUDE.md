@@ -37,8 +37,8 @@ the city picker; the map, made and taken down by the one composable both apps mo
 MapLibre worker the map's own, `WORKER_URL`, so no app takes MapLibre, and its credits, `MapCredits`; and the theme,
 `theme.css` and `THEME`, which the site takes by tag and with its own looks added, `apps/site/modules/core.ts`, and the
 studio by its import; the icons its components name, for each app's bundle, `coreIconsOf`), `packages/tooling` (the repo's own tools:
-`pnpm test-mutation`, the house's typed lint rules, and the commands that keep the data, a folder each in
-`src/data/`: `boundary/`, `preview/`), `apps/site` (the site: the Nuxt 4 + Nuxt UI
+`pnpm test-mutation`, the house's typed lint rules, and the command that keeps the cities' outlines,
+`src/data/boundary/`), `apps/site` (the site: the Nuxt 4 + Nuxt UI
 explorer; its list of cities, core's, made as the site is built (`citiesPlugin`, in its Nuxt config); each city's overview, `/<city>/overview/`, its network on one page to read, prerendered
 from its facts by the build's own server, `apps/site/server/api/overviews/`, as the site is static files)
 and `apps/studio` (the studio, Vue and Vite, never built nor published: `pnpm studio`, port 5181; a city's video,
@@ -60,7 +60,11 @@ takes a video's thumbnail in the same Chrome, the studio's thumbnail page (`/<ci
 at rest as the engine opens it (`NetworkFacts.planToOpen`, with the plan its project names built), framed whole by
 the map to the picture's right side (the room its padding keeps, `fitNetwork`), on a bare basemap (`MapProps.basemap`),
 its words over it the project's, or the facts' where it gives none (the network's name, the year it opened:
-`NetworkFacts.summary`); `pnpm video:youtube-check <video>`
+`NetworkFacts.summary`); `pnpm data:pictures [city]` takes the site's pictures of a city in the same Chrome, its
+landing card's, dark and light, and its social card, each the studio's picture page (`/<city>/picture/<picture>`):
+the map's still of the basemap (`BasemapStill`, mounted by core's `useBasemapStill`), framed on the network, today's
+track over it (`NetworkFacts.sketch`), written through the parser (`writePicture`) at the size, scale and format it
+keeps each at (`CITY_PICTURES`); `pnpm video:youtube-check <video>`
 makes a recording's copy as YouTube streams it at 1080p and scores each frame against it, so a change to how a video
 looks is measured; `pnpm video:say "<sentence>"` says a sentence in the videos' voice, Kokoro run locally, as a
 recording says a page's sentences, each kept by its words in the studio's `.cache/voice/`; the videos go in its
@@ -92,7 +96,7 @@ warning too (`--max-warnings 0`), so a plugin's rule left on `warn` cannot slip 
 off by a comment in the code (`noInlineConfig`): an exemption is a block in `eslint/`, with its reason.
 After adding a city, list it in `data/cities/cities.json`, under its country (what the landing page and the
 menu show of it is worked out from its network as the site is built); after changing its track or lines'
-colours, run `pnpm data:previews <city>` (it draws the landing page's pictures in Chrome).
+colours, run `pnpm data:pictures <city>` with `pnpm studio` running (the studio draws the site's pictures of it).
 
 ## Conventions
 

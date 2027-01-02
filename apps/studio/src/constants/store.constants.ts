@@ -4,8 +4,9 @@
  * merged. Each is a store's, made with it from here, and no two are alike (`house/store-ids`).
  */
 export const STORE_IDS = {
+  CITY: 'city',
+  PICTURE: 'picture',
   VIDEO: 'video',
-  VIDEO_CITY: 'videoCity',
   VIDEO_RECORD: 'videoRecord',
   VIDEO_THUMBNAIL: 'videoThumbnail',
 } as const;

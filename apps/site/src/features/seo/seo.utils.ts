@@ -1,16 +1,15 @@
 import { counted } from '@raillineage/core/counts.utils';
 import { cityNameOf } from '@raillineage/core/listed.utils';
 import type { NetworkSummary } from '@raillineage/engine/facts.types';
-import { STILL_PIXEL_RATIO } from '@raillineage/map/basemapStill.constants';
-import { SOCIAL_CARD_SIZE } from '@raillineage/parser/files.constants';
+import { PICTURE_SCALE, SOCIAL_CARD_SIZE } from '@raillineage/parser/files.constants';
 import { servedAddressOf } from '@raillineage/parser/served.utils';
 import type { PageSeo } from './seo.types';
 
 /** The site's name, as titles end with it. */
 const SITE_NAME = 'RailLineage';
 
-/** A social card's size in the picture's own pixels, as `pnpm data:previews` draws it. */
-const SOCIAL_CARD = { width: SOCIAL_CARD_SIZE.width * STILL_PIXEL_RATIO, height: SOCIAL_CARD_SIZE.height * STILL_PIXEL_RATIO };
+/** A social card's size in the picture's own pixels, as it is kept: its room, drawn at the pictures' scale. */
+const SOCIAL_CARD = { width: SOCIAL_CARD_SIZE.width * PICTURE_SCALE, height: SOCIAL_CARD_SIZE.height * PICTURE_SCALE };
 
 /**
  * A page's absolute address, as the site serves it: a page with a slash (a static host serves its

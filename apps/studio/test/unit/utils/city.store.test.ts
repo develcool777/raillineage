@@ -6,8 +6,8 @@ import { createPinia, setActivePinia } from 'pinia';
 import { describe, expect, test } from 'vitest';
 import type { ServedAnswer } from '@test/support/server.utils';
 import { serveRoutes } from '@test/support/server.utils';
-import { PROJECTS_ROUTE } from '~/features/video/city.constants';
-import { useCityStore } from '~/features/video/city.store';
+import { PROJECTS_ROUTE } from '~/constants/city.constants';
+import { useCityStore } from '~/utils/city.store';
 
 /**
  * Where the studio serves a city's network, from its base URL.

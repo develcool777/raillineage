@@ -26,10 +26,10 @@
   import { computed, ref } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import StudioHeader from '~/components/StudioHeader.vue';
-  import { useShownCity } from '~/features/video/city.composable';
   import VideoRecordSetup from '~/features/video/record/components/VideoRecordSetup.vue';
   import { useVideoSound } from '~/features/video/sound/sound.composable';
   import { videoAskedOf, videoSetupAddressOf } from '~/features/video/video.utils';
+  import { useShownCity } from '~/utils/city.composable';
 
   const props = defineProps<{
     /** The city, by its id. */

@@ -14,7 +14,7 @@ const PACKAGES = {
   'packages/engine': ['packages/utils', 'packages/parser'],
   'packages/map': ['packages/utils', 'packages/parser', 'packages/engine'],
   'packages/core': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map'],
-  'packages/tooling': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map'],
+  'packages/tooling': ['packages/utils', 'packages/parser', 'packages/engine'],
   'apps/site': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map', 'packages/core'],
   'apps/studio': ['packages/utils', 'packages/parser', 'packages/engine', 'packages/map', 'packages/core'],
 };

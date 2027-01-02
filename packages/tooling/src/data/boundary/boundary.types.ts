@@ -22,3 +22,6 @@ export type BoundaryArgs = {
   /** The relation to fetch it from; none for the one its outline names. */
   relation: number | null;
 };
+
+/** How the command says what it did, a line at a time: it gives the console, as its helpers know nothing of it. */
+export type Report = (line: string) => void;

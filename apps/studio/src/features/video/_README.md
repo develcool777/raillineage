@@ -135,8 +135,6 @@ the panel mounts, long before it shows.
 | `composition/pieces.utils.ts`      | What shows over the map when: each piece's runs over the clips that show it (`runsOf`), and how much of each shows at a time (`videoLayersOf`)                                                                                               |
 | `composition/composition.utils.ts` | The composition: the clips placed on the film, their pieces' runs, the changes captioned and the score (`compositionOf`); the clip at a time (`clipIndexAt`)                                                                                 |
 | `video.store.ts`                   | The state: the video at its time, its project and its composition, the clip it is in, its map's props, its caption, its panels, its score, its words said and whether it is heard                                                            |
-| `city.store.ts`                    | The city shown: its network, fetched where the studio serves the data, and its videos, each project as its dev server reads it through the parser (`fetchVideos`, `PROJECTS_ROUTE`), with the pronunciations they share                      |
-| `city.composable.ts`               | The effect: the city a page shows, fetched as its address names it (`useShownCity`), the setup, preview and thumbnail pages'; `components/CityLoading` in its place until then                                                               |
 | `recorded.composable.ts`           | The effect: the handle a recorder knows the page by (`PageHandle`), offered through the studio's `useRecordedPage` by the page recorded alone (`PreviewPage`); the map is `core`'s (`useTransitMap`), given the store by the frame           |
 | `components/`                      | The frame (`VideoView`, given what it shows by its page, `VideoAsked`), and what shows over the map: title, minimap, date, caption, the plan's name, the end cards                                                                           |
 | `insights/insights.utils.ts`       | The panels' numbers, asked of the network, and how each panel comes in                                                                                                                                                                       |
@@ -154,7 +152,8 @@ records and starts itself, and which, watched, plays as soon as it is ready; and
 (`record/components/VideoRecordSetup.vue`), which shows the video itself, as it plays there too, laid out at the
 size it records at and scaled to fit, watched, never handled, as the camera is the film's, its timeline under it;
 its city is picked in the header (`CitySelect`, `core`'s), and its video among the city's, or none, its history alone
-(`city.store.ts`: each page fetches the city's network and its videos as it is shown); under the timeline, its
+(the studio's city store, `~/utils/city.store.ts`: each page fetches the city's network and its videos as it is
+shown, `useShownCity`, `CityLoading` in its place until then); under the timeline, its
 page on YouTube (`VideoYoutube`), timed as the video is set up, its speed, its view and its words said, the
 problems YouTube would have with it above it; none for a Short, which takes none of its project's. What a video
 shows, which of the city's videos, its view and speed (`VideoAsked`), is both pages' address, read by `videoAskedOf` and

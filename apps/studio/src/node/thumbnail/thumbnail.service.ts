@@ -46,7 +46,7 @@ export class ThumbnailShooter {
       // A fresh profile, thrown away: a recording may have the studio's own open.
       await chrome.open({ viewport: THUMBNAIL_VIEWPORT, profile: null });
       await chrome.load(thumbnailAddressOf(thumbnail), STILL_FPS);
-      const picture = await chrome.frame(THUMBNAIL_QUALITY);
+      const picture = await chrome.frame('jpeg', THUMBNAIL_QUALITY);
       mkdirSync(dirname(thumbnail.out), { recursive: true });
       writeFileSync(thumbnail.out, picture);
       const { width, height, scale } = THUMBNAIL_VIEWPORT;

@@ -111,7 +111,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   they belong to (`camera.types.ts` next to `camera.service.ts`): when code merges, its types and
   constants merge into the merged file's. No `types/` folders, no barrels (`check-file`). No source file
   passes 500 lines, comments counted (`max-lines`; a test may): a subject that big splits by job, never by role.
-  A page's script bundled for the browser is a `*.entry.ts` (`preview/page.entry.ts`), typed as any other. A `*.utils.ts` is pure: it takes no store,
+  Where an app's pages start, in the browser, is a `*.entry.ts` (the studio's `studio.entry.ts`), typed as any other. A `*.utils.ts` is pure: it takes no store,
   composable, Vue or map at run time (`house/pure-utils`), only their types. The map's planning
   (`packages/map/src/planning/`, a play's schedule, worked out before anything draws) takes nothing of
   MapLibre, its types neither, and at run time only its own modules and the packages beneath the map,
@@ -138,7 +138,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
   `process.exitCode = 1`. The feature knows nothing of the command: it takes typed arguments, says how it
   goes through the `report` it is given, throws what went wrong, and closes what it opened; only a
   `cli.ts` touches the console (`no-console`). A function in the feature's utils, or a service where it
-  holds state (`PreviewRenderer`: a server, Chrome, a page); beside it one types and one constants file.
+  holds state (`VideoRecorder`: its encoder, running, and what it said); beside it one types and one constants file.
 - **Erasable TypeScript only** (`erasableSyntaxOnly`): scripts run directly under Node's type
   stripping, so no enums or constructor parameter properties; and in the code they run (the `src/` of
   `utils`, `parser`, `engine` and `tooling`, and the studio's Node side) a runtime import names its file, `.ts`
@@ -230,11 +230,16 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
 
   ```text
   pages/                  its pages, a component each (CitiesPage, SetupPage, PreviewPage, ThumbnailPage,
-                          MissingPage), and their addresses, `pages.constants.ts`, vue-router's routes
-  components/  css/       what more than one page uses (StudioHeader: the mark and the city picker); styles
-  constants/              its store ids
-  utils/                  what more than one page uses besides: the effect every page the studio's Chrome
-                          draws offers it its handle with (`useRecordedPage`)
+                          PicturePage, MissingPage), and their addresses, `pages.constants.ts`, vue-router's
+                          routes
+  components/  css/       what more than one page uses (StudioHeader: the mark and the city picker;
+                          CityLoading, in a page's place while its city comes); styles
+  constants/              its store ids, and where a city's pages ask the dev server for its videos
+  utils/                  what more than one page uses besides: the city a page shows, a store
+                          (`city.store.ts`: its network, and its videos as the dev server reads them
+                          through the parser), fetched as its address names it (an effect, `useShownCity`);
+                          and the effect every page the studio's Chrome draws offers it its handle with
+                          (`useRecordedPage`)
   features/video/         a city's history as a video, to record, made of its project's clips, worked out
                           up front (composition/: `videoProjectOf`, `videoClipsOf`): its title, the history
                           to today, the whole network flat, its numbers on `insights/` panels round it, its
@@ -248,9 +253,7 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
                           on a film of the map's (`compositionOf`), all it shows the composition's at its
                           time; its state a store, `video.store.ts`, its rules in `video.utils.ts`, its map
                           core's, as the explorer's, its handle for a recorder an
-                          effect, `recorded.composable.ts`, offered through the studio's (`useRecordedPage`); the
-                          city shown a store, `city.store.ts`: its network, and its videos as the dev
-                          server reads them through the parser;
+                          effect, `recorded.composable.ts`, offered through the studio's (`useRecordedPage`);
                           its setup page's part, `record/` (`/<city>/`), sets it up beside it, framed, and
                           records it, and plays its sound as it plays there (an effect, `useVideoSound`);
                           its page on YouTube, `youtube/`, its chapters timed from the composition;
@@ -258,6 +261,10 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
                           what it moves itself is worked out from the page's clock each frame, never a CSS
                           transition, which no recorder can step;
                           its components in components/, the rest flat beside them
+  features/pictures/      the site's pictures of a city (`/<city>/picture/<picture>`): the basemap in the
+                          picture's theme, standing still, framed on the network, today's track over it
+                          (`pictureOf`, of its sketch), the map's still mounted by core's
+                          (`useBasemapStill`); its state a store, its handle an effect
   node/                   its Node side, run by Node as it is, never in a page: the Chrome its pages are
                           drawn in, on a clock only it moves, and its contract with them, a page's handle
                           (chrome/: `page.types`, the pages' too), the recorder (recorder/: its
@@ -267,8 +274,9 @@ nameCompare)` (`@raillineage/utils/collection.utils`), not `a - b || nameCompare
                           for them, for the voice and for a city's videos (requests/: `recorderPlugin`), the voice (voice/:
                           Kokoro, and the names marked by their sounds, `marks.*`, the page's too), a
                           video's thumbnail (thumbnail/: its command, and its page's address,
-                          `thumbnailPage.utils`, the page's too) and the check as YouTube streams it (youtube/); a
-                          feature's command its `cli.ts`, as tooling's are
+                          `thumbnailPage.utils`, the page's too), the site's pictures of a city (pictures/:
+                          its command, which writes them through the parser) and the check as YouTube
+                          streams it (youtube/); a feature's command its `cli.ts`, as tooling's are
   ```
 
   Every component is imported by its path, as core's are (`~/features/video/components/VideoView.vue`, Nuxt UI's

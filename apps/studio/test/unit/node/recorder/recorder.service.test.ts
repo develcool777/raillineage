@@ -5,7 +5,7 @@ import { describe, expect, onTestFinished, test, vi } from 'vitest';
 import { chromeWith, FRAME } from '@test/support/chrome.utils';
 import { OPEN_TIMEOUT_MS, WARM_UP_SECONDS } from '~/node/chrome/chrome.constants';
 import type { SoundCue } from '~/node/chrome/page.types';
-import { BROWSER_PROFILE } from '~/node/recorder/recorder.constants';
+import { BROWSER_PROFILE, FRAME_QUALITY } from '~/node/recorder/recorder.constants';
 import { VideoRecorder } from '~/node/recorder/recorder.service';
 import type { Recording, RecordingPhase, RecordingStatus } from '~/node/recorder/recorder.types';
 import { pageUrlOf, recordingOf, soundFilesOf, writingOf } from '~/node/recorder/recorder.utils';
@@ -114,7 +114,7 @@ describe('VideoRecorder', () => {
     expect(launch).not.toHaveBeenCalled();
   });
 
-  test('rehearses, no frame taken, then loads the page afresh and takes each frame, until the page says it is over, in Chrome on its profile at the size asked', async () => {
+  test('rehearses, no frame taken, then loads the page afresh and takes each frame as a JPEG, until the page says it is over, in Chrome on its profile at the size asked', async () => {
     const { launch, seen } = chromeWith({ playsFor: 2000 });
     const { recording, ffmpeg } = recordingApart(KEEPS_FRAMES);
     const said: string[] = [];
@@ -127,6 +127,7 @@ describe('VideoRecorder', () => {
     expect(seen.loads).toEqual([pageUrlOf(recording), pageUrlOf(recording)]);
     expect(seen.starts).toBe(2);
     expect(seen.shots).toBe(frames);
+    expect(seen.shotOptions).toEqual(Array.from({ length: frames }, () => expect.objectContaining({ format: 'jpeg', quality: FRAME_QUALITY })));
     expect(readFileSync(recording.out)).toEqual(Buffer.concat(Array.from({ length: frames }, () => FRAME)));
     expect(said).toEqual(['rehearsing, to fetch the tiles the camera will look at', 'rehearsed 2 s; recording', `${recording.out}: ${frames} frames, 2.0 s`]);
     expect(seen.closes).toBe(1);

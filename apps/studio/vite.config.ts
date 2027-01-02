@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import sirv from 'sirv';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vite';
-import { PROJECTS_ROUTE } from './src/features/video/city.constants.ts';
+import { PROJECTS_ROUTE } from './src/constants/city.constants.ts';
 import { RECORD_ROUTE } from './src/features/video/record/record.constants.ts';
 import { THUMBNAIL_TYPE } from './src/features/video/thumbnail/thumbnail.constants.ts';
 import { VOICE_ROUTE } from './src/features/video/voice/voice.constants.ts';

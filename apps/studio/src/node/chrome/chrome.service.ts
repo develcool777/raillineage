@@ -1,8 +1,8 @@
 import { required } from '@raillineage/utils/required.utils';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { type BrowserContext, chromium, type Page } from 'playwright-core';
+import { type BrowserContext, type CDPSession, chromium, type Page } from 'playwright-core';
 import { DRAWN_POLL_MS, DRAWN_TIMEOUT_MS, OPEN_TIMEOUT_MS, WARM_UP_SECONDS } from './chrome.constants.ts';
-import type { ChromeLauncher, ChromeOptions, ChromeSetup } from './chrome.types.ts';
+import type { ChromeLauncher, ChromeOptions, ChromeSetup, ChromeViewport, FrameFormat } from './chrome.types.ts';
 import { drawnOnceHeld, installRecordingClock, launchOptionsOf, untilDrawn } from './chrome.utils.ts';
 import type { PageState, RecordedWindow, SoundCue } from './page.types.ts';
 
@@ -17,7 +17,8 @@ const launchChrome: ChromeLauncher = setup => chromium.launchPersistentContext(s
 
 /**
  * The Chrome the studio draws its pages in, the one installed on this machine, and takes their frames of: each
- * frame of a video (`VideoRecorder`), a thumbnail's one (`ThumbnailShooter`). Its page runs on a clock only it
+ * frame of a video (`VideoRecorder`), a thumbnail's one (`ThumbnailShooter`), each of a city's pictures'
+ * (`PictureTaker`). Its page runs on a clock only it
  * moves (`installRecordingClock`): a frame is the clock moved on by its time and held there until the page says
  * all of it is drawn, so a slow frame takes longer to take, and comes out as every other does. It knows a page by
  * its handle alone (`PageHandle`): loaded until it says it is ready, started if it plays, drawn, and what it
@@ -31,8 +32,8 @@ export class StudioChrome {
   private readonly launch: ChromeLauncher;
   /** Chrome, once started. */
   private context: BrowserContext | null = null;
-  /** Its page, once started. */
-  private opened: Page | null = null;
+  /** Its page, once started, the window it is drawn in, and Chrome's own session with it, which takes its frames. */
+  private opened: { page: Page; viewport: ChromeViewport; session: CDPSession } | null = null;
   /** Loads of the page asked for, not yet come: a document loaded beyond them is a load nobody asked for. */
   private loadsAsked = 0;
   /** The page loaded again when not asked to: what it showed is gone. */
@@ -66,7 +67,7 @@ export class StudioChrome {
     );
     // Run in the page as written, on its own `window`, before any of its scripts, each time it loads.
     await page.addInitScript({ content: `(${installRecordingClock.toString()})(window);` });
-    this.opened = page;
+    this.opened = { page, viewport: setup.viewport, session: await this.context.newCDPSession(page) };
   }
 
   /**
@@ -125,13 +126,19 @@ export class StudioChrome {
   }
 
   /**
-   * The page's picture as it stands: a JPEG, drawn at the window's scale.
+   * The page's picture as it stands, the whole window drawn at its scale, as Chrome has drawn it: in a format
+   * Playwright takes none in too (WebP), so Chrome is asked for it itself.
    *
-   * @param quality - Its JPEG quality, 0..100.
+   * @param format - Its format.
+   * @param quality - Its quality, 0..100.
    * @returns The picture.
+   * @throws {Error} Before Chrome has started.
    */
-  public frame(quality: number): Promise<Buffer> {
-    return this.page.screenshot({ type: 'jpeg', quality });
+  public async frame(format: FrameFormat, quality: number): Promise<Buffer> {
+    const { viewport, session } = this.started;
+    const { width, height, scale } = viewport;
+    const shot = await session.send('Page.captureScreenshot', { format, quality, clip: { x: 0, y: 0, width, height, scale }, captureBeyondViewport: false });
+    return Buffer.from(shot.data, 'base64');
   }
 
   /**
@@ -156,6 +163,15 @@ export class StudioChrome {
    * @returns The page.
    */
   private get page(): Page {
+    return this.started.page;
+  }
+
+  /**
+   * The page, its window and Chrome's session with it, once Chrome has started.
+   *
+   * @returns Them.
+   */
+  private get started(): NonNullable<StudioChrome['opened']> {
     return required(this.opened ?? undefined, 'the page: open Chrome first');
   }
 }

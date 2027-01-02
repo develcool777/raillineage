@@ -11,7 +11,7 @@ if (CITY_NAMES.length === 0) throw new Error('No city kept: the cities the packa
 
 /**
  * What a source file may be called: `<camelName>.<role>.ts`, or `<camelName>.<role>.types.ts` for the
- * types of one file. A `.entry.ts` is a page's script, which esbuild bundles for the browser.
+ * types of one file. A `.entry.ts` is where an app's pages start, which Vite serves (the studio's `studio.entry.ts`).
  */
 const SOURCE_FILE = '+([a-z])*([a-zA-Z0-9])?(.@(service|utils|composable|store)).@(service|utils|constants|types|schema|composable|store|entry)';
 /**

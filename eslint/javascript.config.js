@@ -152,17 +152,16 @@ export const javascriptConfig = [
       'unicorn/prefer-simple-condition-first': 'off',
     },
   },
-  // The data's commands and the studio's Node side drive one browser page, or a service that asks for a pause
-  // between requests, and a recorder steps its page a frame at a time: their awaits wait in turn on purpose.
+  // The data's commands ask a service that wants a pause between requests, and the studio's Node side drives its
+  // Chrome's one page, a frame at a time: their awaits wait in turn on purpose.
   { files: ['packages/tooling/src/data/**/*.ts', STUDIO_NODE], rules: { 'no-await-in-loop': 'off' } },
   // A command says what it did on the console, a feature through what the command gives it (`report`);
   // and the test setup watches it, failing a test that warns.
   { files: [...CLI_FILES, 'vitest.setup.ts'], rules: { 'no-console': 'off' } },
-  // A page's script (`*.entry.ts`) offers the command driving it what it can do on `window`, and a page the studio's
-  // Chrome draws offers it its handle there, through the studio's one effect for it (`useRecordedPage`): that is
-  // their contract.
+  // A page the studio's Chrome draws offers it its handle on `window`, through the studio's one effect for it
+  // (`useRecordedPage`): that is their contract.
   {
-    files: ['packages/*/src/**/*.entry.ts', 'apps/studio/src/utils/recorded.composable.ts'],
+    files: ['apps/studio/src/utils/recorded.composable.ts'],
     rules: { 'unicorn/no-global-object-property-assignment': 'off' },
   },
   // A class outside a service file is in the wrong place.

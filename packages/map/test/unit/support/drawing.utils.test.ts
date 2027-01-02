@@ -1,7 +1,14 @@
 import { describe, expect, test } from 'vitest';
-import { easeOutBack, toHundredth } from '../../../src/support/drawing.utils';
+import { easeOutBack, isDrawn, toHundredth } from '../../../src/support/drawing.utils';
 
 describe('DrawingUtils', () => {
+  describe('isDrawn', () => {
+    test('says a map drawn once all it was given is painted and its tiles are in, and not while either waits', () => {
+      const mapThat = (loaded: boolean, tiles: boolean) => ({ loaded: () => loaded, areTilesLoaded: () => tiles });
+      expect([mapThat(true, true), mapThat(false, true), mapThat(true, false)].map(isDrawn)).toEqual([true, false, false]);
+    });
+  });
+
   describe('easeOutBack', () => {
     test('overshoots on the way, then settles on 1', () => {
       expect(easeOutBack(0)).toBeCloseTo(0);
