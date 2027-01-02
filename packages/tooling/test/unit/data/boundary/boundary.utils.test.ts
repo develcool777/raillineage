@@ -5,7 +5,7 @@ import { cityApart } from '@raillineage/parser/testing/folders';
 import type { LngLat } from '@raillineage/utils/geometry.types';
 import { required } from '@raillineage/utils/required.utils';
 import { describe, expect, test, vi } from 'vitest';
-import { MIN_STATIONS_HELD, USER_AGENT } from '../../../../src/data/boundary/boundary.constants.ts';
+import { MIN_STATIONS_HELD, NOMINATIM_PAUSE_MS, USER_AGENT } from '../../../../src/data/boundary/boundary.constants.ts';
 import type { NominatimPlace } from '../../../../src/data/boundary/boundary.types.ts';
 import { boundaryArgsOf, boundaryOf, fetchBoundary, fetchBoundaries, lookupUrlOf, relationOf } from '../../../../src/data/boundary/boundary.utils.ts';
 
@@ -212,6 +212,26 @@ describe('BoundaryUtils', () => {
       await expect(fetchBoundaries('atlantis', null, vi.fn())).rejects.toThrow('no city atlantis');
       await expect(fetchBoundaries(undefined, 42, vi.fn())).rejects.toThrow('a relation is of one city: name it');
       expect(answer).not.toHaveBeenCalled();
+    });
+
+    test('fetches every city kept for none named, a pause apart, and names each not written', async () => {
+      // The pauses between requests (node:timers/promises), on a clock the test moves.
+      vi.useFakeTimers({ toFake: ['setTimeout', 'Date'], fakeNodeBuiltins: true });
+      try {
+        const answer = nominatimAnswering([], 503);
+        const ids = storedCities().map(({ id }) => id);
+        const start = Date.now();
+        const said: { line: string; after: number }[] = [];
+        const report = (line: string) => {
+          said.push({ line, after: Date.now() - start });
+        };
+        const [fetched] = await Promise.allSettled([fetchBoundaries(undefined, null, report), vi.runAllTimersAsync()]);
+        expect(fetched).toEqual({ status: 'rejected', reason: new Error(`outlines not written: ${ids.join(', ')}`) });
+        expect(answer).toHaveBeenCalledTimes(ids.length);
+        expect(said).toEqual(ids.map((id, position) => ({ line: expect.stringMatching(`^${id}: not written: `), after: position * NOMINATIM_PAUSE_MS })));
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     test('says why a city was not written, and names it', async () => {

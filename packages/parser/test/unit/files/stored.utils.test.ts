@@ -1,8 +1,9 @@
+import { keysOf } from '@raillineage/utils/collection.utils';
 import { required } from '@raillineage/utils/required.utils';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { CITY_LIST_FILE, PRONUNCIATIONS_FILE } from '../../../src/files/files.constants';
+import { CITY_LIST_FILE, CITY_PICTURES, PRONUNCIATIONS_FILE } from '../../../src/files/files.constants';
 import type { CityFile, StoredCity } from '../../../src/files/files.types';
 import { countryFolderOf, fileOf, formatBoundary, listedFolders, projectFileOf, pronunciationsFileOf } from '../../../src/files/files.utils';
 import {
@@ -233,7 +234,7 @@ describe('StoredUtils', () => {
   describe('writePicture', () => {
     test("writes each picture as drawn, beside the city's network", () => {
       const city = testCityIn();
-      const pictures = ['dark', 'light', 'social'] as const;
+      const pictures = keysOf(CITY_PICTURES);
       for (const picture of pictures) writePicture(city, picture, new TextEncoder().encode(`${picture} picture`));
       expect(pictures.map(picture => textOf(city, picture))).toEqual(['dark picture', 'light picture', 'social picture']);
     });

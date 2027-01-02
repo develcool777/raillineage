@@ -1,3 +1,5 @@
+import type { BasemapStill } from '@raillineage/map/basemapStill.service';
+import type { StillShown } from '@raillineage/map/basemapStill.types';
 import type { TransitMap } from '@raillineage/map/transitMap.service';
 import type { MapView, TransitMapListeners, TransitMapOptions } from '@raillineage/map/transitMap.types';
 import type { ShallowRef } from 'vue';
@@ -43,4 +45,16 @@ export type TransitMapBinding = {
    * has nothing to show without the map gives none, and the error stands.
    */
   unavailable?: () => void;
+};
+
+/** What an app gives its still of the basemap (`useBasemapStill`), and does with it, each its stores'. */
+export type BasemapStillBinding = {
+  /** The still's element is laid out, before the still is made: the app opens what it shows here. */
+  open: () => void;
+  /** What the still shows, read as it is made, once opened; none is made while it is `null`. */
+  shown: () => StillShown | null;
+  /** The still is made: the app keeps it, to ask whether it is drawn. */
+  attach: (still: BasemapStill) => void;
+  /** The still is being taken down: the app lets it go. */
+  detach: () => void;
 };

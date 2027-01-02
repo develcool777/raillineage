@@ -11,11 +11,11 @@
 <script setup lang="ts">
   import { computed } from 'vue';
   import { useRoute } from 'vue-router';
-  import { useShownCity } from '~/features/video/city.composable';
-  import CityLoading from '~/features/video/components/CityLoading.vue';
+  import CityLoading from '~/components/CityLoading.vue';
   import ThumbnailView from '~/features/video/thumbnail/components/ThumbnailView.vue';
   import { useRecordedThumbnail } from '~/features/video/thumbnail/recorded.composable';
   import { thumbnailAskedOf } from '~/node/thumbnail/thumbnailPage.utils';
+  import { useShownCity } from '~/utils/city.composable';
 
   const props = defineProps<{
     /** The city, by its id. */

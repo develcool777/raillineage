@@ -7,8 +7,8 @@ lines, stations, track, history and plans), its outline, its story and its pictu
 only it reads or writes the files: in Node checked (`@raillineage/parser/stored.utils`), in the browser
 as the site serves them (`served.utils`), so the day they move elsewhere, the parser alone changes. The
 rules each file keeps are in [docs/DATA.md](../docs/DATA.md); its licence, by kind, in
-[LICENSE.md](LICENSE.md); the commands that keep them are the repo's tools (`pnpm data:boundary` and
-`data:previews`, in `packages/tooling/src/data/`).
+[LICENSE.md](LICENSE.md); the commands that keep them write through the parser: a city's outline the repo's
+tools' (`pnpm data:boundary`, in `packages/tooling/src/data/`), its pictures the studio's (`pnpm data:pictures`).
 
 ```text
 data/
@@ -59,13 +59,14 @@ build's day and never goes stale.
 ## The pictures
 
 Each city's card shows a picture of its network: the map's own basemap in the theme's colours, with
-today's track over it (a network never built: its first plan, dashed). `pnpm data:previews [city]`
+today's track over it (a network never built: its first plan, dashed). `pnpm data:pictures [city]`
 draws them, `<city>.dark.webp` and `<city>.light.webp` beside the network, and its social card,
-`<city>.social.jpg`, the picture a link to its page shows, in the Chrome installed on the machine
-(Playwright drives it) with `map`'s `BasemapStill`, in a page bundled from
-`packages/tooling/src/data/preview/page.entry.ts`, which frames what it is given as the map frames a
-network; it needs the network for the basemap's tiles. Run it after changing a city's track or its lines'
-colours. The pictures are committed, as the networks are; a test fails while a city has none.
+`<city>.social.jpg`, the picture a link to its page shows: each a page of the studio's
+(`/<city>/picture/<picture>`, served by `pnpm studio`), the map's still framed on the network, taken in the
+studio's Chrome, the one installed on the machine, at twice its size on the site, and written through the parser;
+it needs the network for the basemap's tiles. With no city, it draws every city listed. Run it after changing a
+city's track or its lines' colours. The pictures are committed, as the networks are; a test fails while a city
+has none, or has one of nothing.
 
 ## A city's network
 
@@ -101,7 +102,7 @@ Track and stations come from OpenStreetMap.
 
 A new city is a new network in the same format, in `cities/<country>/<city>/` (its `meta.country` as a
 slug: `United Kingdom`, `united-kingdom`), then its id in `cities/cities.json`, under its country, to list it,
-`pnpm data:previews <city>` to draw its card's pictures and `pnpm data:boundary <city> <relation>` for
+`pnpm data:pictures <city>` to draw its card's pictures and `pnpm data:boundary <city> <relation>` for
 its outline: it gets a card on the landing page and its own page at `/<city>`. Its history is tested with
 every city's (`packages/engine/test/cities/cities.test.ts`), which lists each date a line comes apart, with
 why (`SPLITS`): a works closure or a stretch opening on its own is history, but a wrong date parts a line just

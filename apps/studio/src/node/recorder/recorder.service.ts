@@ -171,7 +171,7 @@ export class VideoRecorder {
       // The first drawn where it was started, its clock where it stood.
       await chrome.step(played === 0 ? 0 : frameMs);
       if (played > 0 && played % recording.fps === 0 && !(await this.playsOn(chrome, recording, played, take !== null))) break;
-      if (take && !(await take(await chrome.frame(FRAME_QUALITY)))) break;
+      if (take && !(await take(await chrome.frame('jpeg', FRAME_QUALITY)))) break;
       played++;
     }
     return played;

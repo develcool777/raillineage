@@ -13,7 +13,7 @@ facts.range; // { start, end, today }: end is past today when a dated change is
 facts.summary(); // the city summed up, for a list of cities: its name and country, the year it opened, and what today().stats() counts
 facts.opening(); // its first opening, in facts: when the network opened, and with what (null for one never built); the summary's year is its
 facts.span(); // the days its history spans: the day it opened to its last dated change's (null for one never built)
-facts.sketch(); // each line's track open today, and the box round it, for a picture
+facts.sketch(); // each line's track open today, and the box round it, for a city's pictures (the studio's)
 facts.attribution; // the credit for the city's data, as its map gives it
 facts.extent; // the network's extent: the box round its track as shown, a plan built on it included (null for none): what the map and a thumbnail frame the whole network at
 facts.coordinateOf(station); // where a station is, by its id

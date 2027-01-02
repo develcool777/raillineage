@@ -5,8 +5,9 @@ What of the studio runs in Node, never in a page: a city's video page (the studi
 command. What a video shows is the studio's pages' (`../features/video/`); its Node side only records a page, by
 its city and its address's query, where `pnpm studio` serves it (`STUDIO_ORIGIN`, or `--origin`). And a video's
 thumbnail (`pnpm video:thumbnail`), the studio's thumbnail page
-(`/<city>/thumbnail`) taken once; a page of each drawn in the studio's one Chrome (`chrome/`); and a recording
-checked as YouTube streams it (`pnpm video:youtube-check`). What it keeps between runs is in the studio's
+(`/<city>/thumbnail`) taken once; the site's pictures of each city (`pnpm data:pictures`), its picture pages
+(`/<city>/picture/<picture>`) taken once each; a page of each drawn in the studio's one Chrome (`chrome/`); and a
+recording checked as YouTube streams it (`pnpm video:youtube-check`). What it keeps between runs is in the studio's
 `.cache/`, and the videos in its `videos/`, both left out of git and unwatched by its dev server (`vite.config.ts`).
 
 ```bash
@@ -18,6 +19,8 @@ pnpm video:record kyiv --scale 1                 # 1080p a pixel to a pixel, fas
 pnpm video:record kyiv --size 1080x1920          # its Short, in a tall frame
 pnpm video:record kyiv --music ~/Music/calm.mp3  # a track under the page's own sounds
 pnpm video:thumbnail kyiv --video kyiv-2070                     # its thumbnail, its project's words: videos/kyiv-kyiv-2070.thumbnail.jpg
+pnpm data:pictures kyiv                                          # the site's pictures of it: data/cities/ukraine/kyiv/kyiv.{dark,light}.webp, kyiv.social.jpg
+pnpm data:pictures                                               # every listed city's
 pnpm video:youtube-check kyiv.mp4 --from 120 --seconds 20       # 20 s of it as YouTube streams it: videos/kyiv.check/
 pnpm video:say "Line D runs south."                              # a sentence in the videos' voice: videos/say.wav
 ```
@@ -43,6 +46,9 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 | `thumbnail/thumbnail.utils.ts`     | Pure: the arguments, a video the city has not refused before the page would draw it, the page's address                                                                                                                           |
 | `thumbnail/thumbnailPage.utils.ts` | Pure, and the page's too: where the thumbnail page is, and what its address asks it to draw                                                                                                                                       |
 | `thumbnail/cli.ts`                 | `pnpm video:thumbnail`: the arguments in                                                                                                                                                                                          |
+| `pictures/pictures.service.ts`     | `PictureTaker`: a city's pictures, the site's, each the studio's picture page taken once drawn, in its Chrome, and written through the parser                                                                                     |
+| `pictures/pictures.utils.ts`       | Pure: the arguments, a city the site lists, where its picture page is (`picturePagePathOf`)                                                                                                                                       |
+| `pictures/cli.ts`                  | `pnpm data:pictures`: the arguments in                                                                                                                                                                                            |
 | `youtube/check.service.ts`         | `YouTubeChecker`: a recording's copy made as YouTube streams it at 1080p, each frame scored against it                                                                                                                            |
 | `youtube/check.utils.ts`           | Pure: the arguments, ffmpeg's for each step, the scores read, the findings and what is said of them                                                                                                                               |
 | `youtube/cli.ts`                   | `pnpm video:youtube-check`: the arguments in                                                                                                                                                                                      |
@@ -54,7 +60,7 @@ page's alike, are `recording.constants.ts`'s, which takes nothing of Node's, so 
 ## The studio's Chrome (`chrome/chrome.service.ts`, `StudioChrome`)
 
 Every page the studio takes a picture of is drawn in one Chrome, the one installed on this machine: each frame of
-a video (`VideoRecorder`), a thumbnail's one (`ThumbnailShooter`).
+a video (`VideoRecorder`), a thumbnail's one (`ThumbnailShooter`), each of a city's pictures (`PictureTaker`).
 
 - **A clock only it moves.** The page runs on a clock it installs before any of the page's scripts
   (`installRecordingClock`): its time stands still, and the frames it asks for wait, until the clock is moved on by
@@ -68,8 +74,11 @@ a video (`VideoRecorder`), a thumbnail's one (`ThumbnailShooter`).
   dev server does not reload it; a page that loads again by itself anyway is said, at its next frame, rather than
   left waiting on a page that has started over.
 - **Its profile, or a fresh one.** A recording keeps Chrome's profile between runs (the studio's `.cache/`), its
-  cache the map's tiles; a thumbnail starts on a fresh one, thrown away as it closes, which never waits for the
-  profile a recording has open.
+  cache the map's tiles; a thumbnail and the pictures start on a fresh one, thrown away as it closes, which never
+  waits for the profile a recording has open.
+- **Taken as it is kept.** A frame is taken by Chrome itself (DevTools' `Page.captureScreenshot`), the page's window
+  at its scale, in the format asked and at its quality (`FrameFormat`): the recorder's and the thumbnail's JPEG, a
+  picture's the format its file is kept in, a WebP written as Chrome encodes it.
 
 ## How it records (`recorder.service.ts`, `VideoRecorder`)
 
@@ -198,6 +207,26 @@ page reads back, `thumbnailAskedOf`).
   core's (`LogoMark`, `LogoWordmark`). `--no-words` leaves the map alone, for a design of one's own.
 - **Taken once drawn.** The page's handle (`useRecordedThumbnail`) says it is ready once its map is, the network
   framed, and its words' type loaded, and when it is drawn, as a video's does; a still, it has nothing to start.
+
+## A city's pictures (`pictures.service.ts`, `PictureTaker`)
+
+The site's pictures of a city, beside its network (`data/cities/<country>/<city>/`): its landing card's, dark and
+light, and its social card, the one a link to it shows. Each is the studio's picture page (`/<city>/picture/<picture>`,
+`PictureView`, in `../features/pictures/`): the basemap in the picture's theme, standing still (`BasemapStill`, the
+map's), framed on the network's extent with today's track over it, a network never built its first plan dashed
+(`NetworkFacts.sketch`), taken once in the studio's Chrome and written through the parser (`writePicture`). What it
+shows is the page's; what each picture is kept as is the parser's (`CITY_PICTURES`: its size, the room the site lays
+it out in, and its format, drawn at `PICTURE_SCALE`, twice it).
+
+- **A city the site lists.** `pnpm data:pictures <city>` draws one; with none, every city listed
+  (`data/cities/cities.json`); one not listed is refused, as the site shows no picture of it.
+- **A Chrome for each size.** The landing's pictures in a window of theirs, the social card in its own, each
+  city's page drawn in turn in it, on a fresh profile, thrown away as it closes.
+- **Taken once drawn.** The page's handle (`useRecordedPicture`) says it is ready once its still is made, and
+  drawn once the still's style is in and its tiles are; a network with no track has nothing to frame, and its
+  page says so and never gets ready, which the command says rather than write a picture of nothing.
+- **Only while the studio is served**: the pictures are the studio's pages, so `pnpm studio` is running (port
+  5181, or `--origin`).
 
 ## A check as YouTube streams it (`check.service.ts`, `YouTubeChecker`)
 

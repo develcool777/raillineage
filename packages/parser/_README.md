@@ -30,7 +30,9 @@ src/
                 as they read, a chapter's day a timestamp
   files/        where each file is kept (files.utils.ts: fileOf, a city's file at <country>/<city>/;
                 projectFileOf and pronunciationsFileOf, a city's videos' at <city>/ among the videos';
-                an outline's layout, a ring to a line; the folders a list names), and the door below:
+                an outline's layout, a ring to a line; the folders a list names), what each of a city's
+                pictures is kept as (files.constants.ts: CITY_PICTURES, its size, the room the site lays
+                it out in, and its format, drawn at PICTURE_SCALE), and the door below:
                 stored.utils.ts in Node, served.utils.ts in the browser
   plan/         PlanBuilder, buildPlan: a plan's sections laid on a city, built track split where
                 a plan's station sits on it, new track curved through its stations (track.utils.ts),
@@ -53,6 +55,7 @@ readCity(storedCity(id)); // Node: read and checked whole, throws Zod's error wi
 listedCities(); // Node: the cities the site lists, in the menu's order, each found where the list says
 readVideos(storedCity(id)); // Node: a city's videos, each project checked against its network, in their ids' order, and their pronunciations
 writeBoundary(stored, outline); // Node: checked, then written in its layout; false if it held this already
+writePicture(stored, 'social', bytes); // Node: one of its pictures, as drawn (the studio's pnpm data:pictures), where it is kept
 fetchCity(`${baseURL}${servedAddressOf(id, 'network')}`); // the browser: trusted, as CI checked it; a City
 fetchVideos(`${route}/${id}`); // the studio's pages: a city's videos as its dev server read them, trusted
 isStationIn(city, 'north-square'); // a string from an address becomes a StationId only here

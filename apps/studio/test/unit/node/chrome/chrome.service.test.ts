@@ -40,15 +40,20 @@ describe('StudioChrome', () => {
     expect(seen.loads).toEqual([ADDRESS]);
   });
 
-  test('loads a still until it is ready, and a little more, each frame drawn, and takes its picture as a JPEG at the quality asked, nothing started', async () => {
+  test('loads a still until it is ready, and a little more, each frame drawn, and takes its picture, the whole window at its scale, in the format and quality asked, nothing started', async () => {
     const { launch, seen } = chromeWith({ still: true, readyAfter: 3, drawnAfter: 2 });
     const chrome = new StudioChrome({ pageError: vi.fn(), launch });
     await chrome.open(SETUP);
     await chrome.load(ADDRESS, FPS);
     await chrome.start();
-    await expect(chrome.frame(92)).resolves.toBe(FRAME);
+    await expect(chrome.frame('jpeg', 92)).resolves.toEqual(FRAME);
+    await expect(chrome.frame('webp', 85)).resolves.toEqual(FRAME);
     expect(seen.frameTimes).toEqual(Array.from({ length: 3 + WARM_UP_SECONDS * FPS }, () => 1000 / FPS));
-    expect(seen.shotOptions).toEqual([{ type: 'jpeg', quality: 92 }]);
+    const window = { x: 0, y: 0, width: 512, height: 288, scale: 7.5 };
+    expect(seen.shotOptions).toEqual([
+      { format: 'jpeg', quality: 92, clip: window, captureBeyondViewport: false },
+      { format: 'webp', quality: 85, clip: window, captureBeyondViewport: false },
+    ]);
     expect(seen.shotsUndrawn).toBe(0);
     expect(seen.starts).toBe(0);
     await expect(chrome.state()).resolves.toBe('ready');
@@ -89,7 +94,7 @@ describe('StudioChrome', () => {
     const chrome = new StudioChrome({ pageError: vi.fn(), launch });
     await chrome.open(SETUP);
     await chrome.step(16);
-    await expect(chrome.frame(92)).resolves.toBe(FRAME);
+    await expect(chrome.frame('jpeg', 92)).resolves.toEqual(FRAME);
     expect(seen.shotsUndrawn).toBe(1);
   });
 
@@ -143,6 +148,6 @@ describe('StudioChrome', () => {
     await chrome.open(SETUP);
     await chrome.close();
     expect(seen.closes).toBe(1);
-    expect(() => chrome.frame(92)).toThrow('Missing the page: open Chrome first');
+    await expect(chrome.frame('jpeg', 92)).rejects.toThrow('Missing the page: open Chrome first');
   });
 });

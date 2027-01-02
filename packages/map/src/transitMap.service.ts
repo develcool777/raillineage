@@ -7,6 +7,7 @@ import { Minimap } from './minimap/minimap.service';
 import { CameraDirector } from './playback/camera.service';
 import { openingOf } from './playback/camera.utils';
 import { Playback } from './playback/playback.service';
+import { isDrawn } from './support/drawing.utils';
 import { EventEmitter } from './support/eventEmitter.service';
 import { PropsReconciler } from './support/reconciler.service';
 import { DEFAULT_MAP_PROPS, FIT_NETWORK_MS } from './transitMap.constants';
@@ -196,7 +197,7 @@ export class TransitMap {
    */
   public get drawn(): boolean {
     if (this.life !== 'ready') return false;
-    return this.map.loaded() && this.map.areTilesLoaded() && (this.minimap?.drawn ?? true);
+    return isDrawn(this.map) && (this.minimap?.drawn ?? true);
   }
 
   /**

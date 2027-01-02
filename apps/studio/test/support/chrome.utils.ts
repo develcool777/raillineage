@@ -28,7 +28,7 @@ type ChromeSeen = {
   shots: number;
   /** Pictures taken before the page said it was drawn. */
   shotsUndrawn: number;
-  /** How each picture was asked for. */
+  /** How each picture was asked of Chrome (`Page.captureScreenshot`). */
   shotOptions: unknown[];
   /** How long the page had played as each picture was taken, ms. */
   shotsAt: number[];
@@ -168,13 +168,17 @@ export const chromeWith = ({
       if (script !== `(${drawnOnceHeld.toString()})(window)`) throw new Error(`what is this? ${script}`);
       return Promise.resolve(drawnOnceHeld(scope));
     },
-    screenshot: async (options: unknown) => {
+  };
+  /** Chrome's own session with the page, which takes its pictures. */
+  const session = {
+    send: async (method: string, options: unknown) => {
+      if (method !== 'Page.captureScreenshot') throw new Error(`what is this? ${method}`);
       seen.shots += 1;
       seen.shotOptions.push(options);
       seen.shotsAt.push(playedMs);
       if (timesAsked <= drawnAfter) seen.shotsUndrawn += 1;
       await sleep(shotMs);
-      return picture;
+      return { data: picture.toString('base64') };
     },
   };
   let opened = !blank;
@@ -184,6 +188,10 @@ export const chromeWith = ({
       seen.pagesOpened += 1;
       opened = true;
       return Promise.resolve(page);
+    },
+    newCDPSession: (sessionPage: unknown) => {
+      if (sessionPage !== page) throw new Error('a session with another page');
+      return Promise.resolve(session);
     },
     close: () => {
       seen.closes += 1;

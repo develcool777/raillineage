@@ -52,8 +52,8 @@ export type FakeMap = {
     /** Whether the style and all that was last sent to it have loaded and been painted, as `loaded` answers: not while a change waits for the next paint. */
     loaded: boolean;
   };
-  /** The map's one canvas: the cursor set on its style, and the picture `toDataURL` gives (its format and quality). Replace `toDataURL` to fail it. */
-  canvas: { style: Record<string, string>; toDataURL: (format?: string, quality?: number) => string };
+  /** The map's one canvas: the cursor set on its style. */
+  canvas: { style: Record<string, string> };
   /** What `queryRenderedFeatures` answers. */
   rendered: { properties: Record<string, unknown> }[];
   /** Fires a map event, as MapLibre would: `style.load`, `click`, `moveend` (a hand's carries the hand's own event, `originalEvent`); a repaint fires `idle` once the tiles are in. */

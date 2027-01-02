@@ -18,8 +18,14 @@ export type LandingPicture = 'dark' | 'light';
 /** A city's pictures, drawn from its network: the landing's, dark and light, and its social card. */
 export type CityPicture = LandingPicture | 'social';
 
-/** A picture's size, CSS pixels: the room the site lays it out in, drawn at the map's still pixel ratio. */
+/** A picture's size, CSS pixels: the room the site lays it out in, drawn at `PICTURE_SCALE`. */
 export type PictureSize = { width: number; height: number };
+
+/** The format a picture's file is in. */
+export type PictureFormat = 'webp' | 'jpeg';
+
+/** One of a city's pictures as it is kept: its size, and its file's format (`CITY_PICTURES`). */
+export type KeptPicture = { size: PictureSize; format: PictureFormat };
 
 /** Each file a city keeps, by what it holds: its network, its outline, its story, its pictures. */
 export type CityFile = 'network' | 'boundary' | 'story' | CityPicture;

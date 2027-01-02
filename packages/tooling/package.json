@@ -7,22 +7,18 @@
   "scripts": {
     "type-check": "tsc --noEmit",
     "boundary": "node src/data/boundary/cli.ts",
-    "previews": "node src/data/preview/cli.ts",
     "test-unit": "vitest",
     "test-unit-ci": "vitest run"
   },
   "devDependencies": {
     "@raillineage/engine": "workspace:*",
-    "@raillineage/map": "workspace:*",
     "@raillineage/parser": "workspace:*",
     "@raillineage/utils": "workspace:*",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
     "@typescript-eslint/rule-tester": "^8.75.0",
     "@typescript-eslint/utils": "^8.75.0",
-    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
-    "playwright-core": "^1.66.0",
     "typescript": "6.0.3",
     "vitest": "^5.1.2"
   }

@@ -41,6 +41,7 @@
     "./LogoMark.vue": "./src/brand/components/LogoMark.vue",
     "./LogoWordmark.vue": "./src/brand/components/LogoWordmark.vue",
     "./map.composable": "./src/map/map.composable.ts",
+    "./still.composable": "./src/map/still.composable.ts",
     "./map.types": "./src/map/map.types.ts",
     "./MapCredits.vue": "./src/map/components/MapCredits.vue",
     "./mapText.utils": "./src/wording/mapText.utils.ts",

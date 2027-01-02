@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "pictures": "node src/node/pictures/cli.ts",
     "record": "node src/node/recorder/cli.ts",
     "say": "node src/node/voice/cli.ts",
     "test-unit": "vitest",

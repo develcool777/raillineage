@@ -385,9 +385,6 @@ importers:
       '@raillineage/engine':
         specifier: workspace:*
         version: link:../engine
-      '@raillineage/map':
-        specifier: workspace:*
-        version: link:../map
       '@raillineage/parser':
         specifier: workspace:*
         version: link:../parser
@@ -406,15 +403,9 @@ importers:
       '@typescript-eslint/utils':
         specifier: ^8.75.0
         version: 8.75.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
-      esbuild:
-        specifier: ^0.28.2
-        version: 0.28.2
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
-      playwright-core:
-        specifier: ^1.66.0
-        version: 1.66.0
       typescript:
         specifier: ^6.0.3
         version: 6.0.3

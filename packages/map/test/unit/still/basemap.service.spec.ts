@@ -1,159 +1,149 @@
-import { describe, expect, test, vi } from 'vitest';
+import { getWorkerUrl, type LayerSpecification, type MapOptions, setWorkerUrl } from 'maplibre-gl';
+import { describe, expect, test } from 'vitest';
+import { basemapOptions } from '../../../src/layers/basemap.utils';
+import { LINE_LAYOUT } from '../../../src/layers/ids.constants';
 import { PALETTES } from '../../../src/layers/theme.constants';
-import { STILL_FORMAT, STILL_QUALITY, STILL_TIMEOUT_MS, STILL_TRACK } from '../../../src/still/basemap.constants';
+import { STILL_LINE_WIDTH, STILL_TRACK } from '../../../src/still/basemap.constants';
 import { BasemapStill } from '../../../src/still/basemap.service';
-import type { StillRequest } from '../../../src/still/basemap.types';
+import type { StillShown } from '../../../src/still/basemap.types';
 import { fakeMap } from '../../support/factories/fakeMap.utils';
 import { LAND_LAYER } from '../../support/fakeMap.constants';
 
-/** A still of a small view: a box round its middle. */
-const REQUEST: StillRequest = {
+/** A still of a small view, light: a box round its middle, its track a line each way, the second not built. */
+const SHOWN: StillShown = {
+  theme: 'light',
   bounds: [
     [0.4, 51.4],
     [0.6, 51.6],
   ],
   padding: 18,
   maxZoom: 11,
-  width: 400,
-  height: 225,
+  track: [
+    {
+      color: '#ff0000',
+      paths: [
+        [
+          [0, 51],
+          [1, 52],
+        ],
+      ],
+    },
+    {
+      color: '#0000ff',
+      paths: [
+        [
+          [0, 52],
+          [1, 51],
+        ],
+      ],
+      dashed: true,
+    },
+  ],
 };
 
+/** The basemap's street names and its roads, each shown only on a full basemap, the names only where asked for. */
+const STREETS: LayerSpecification[] = [
+  { id: 'road', type: 'line', source: 'tiles', 'source-layer': 'transportation' },
+  { id: 'road-name', type: 'symbol', source: 'tiles', 'source-layer': 'transportation_name' },
+];
+
 /**
- * A still-taker on a stand-in, its basemap one background layer.
+ * A still on a stand-in, its basemap a background layer, its roads and their names, drawn in an element laid out at
+ * 400 × 225.
  *
- * @returns It, and its stand-in.
+ * @param shown - What it shows, over the test's own.
+ * @param workerUrl - The worker it gives MapLibre, if any.
+ * @returns It, its stand-in, the element, what its map was made with, and the basemap's land colour.
  */
-const stillOf = () => {
-  const fake = fakeMap([LAND_LAYER]);
-  Object.assign(fake.view, { width: REQUEST.width, height: REQUEST.height });
-  const still = new BasemapStill({ theme: 'light', createMap: () => fake.map });
-  return { still, fake, land: () => fake.layers.get(LAND_LAYER.id)?.paint['background-color'] };
+const stillOf = (shown: Partial<StillShown> = {}, workerUrl?: string) => {
+  const fake = fakeMap([LAND_LAYER, ...STREETS]);
+  Object.assign(fake.view, { width: 400, height: 225 });
+  const made: MapOptions[] = [];
+  const container = document.createElement('div');
+  const still = new BasemapStill({
+    ...SHOWN,
+    ...shown,
+    ...(workerUrl !== undefined && { workerUrl }),
+    container,
+    createMap: options => {
+      made.push(options);
+      return fake.map;
+    },
+  });
+  return { still, fake, container, made, land: () => fake.layers.get(LAND_LAYER.id)?.paint['background-color'] };
 };
 
 describe('BasemapStill', () => {
-  test("takes a still once the basemap has loaded, in the theme's colours: the view, the size and the track asked for", async () => {
-    const { still, fake, land } = stillOf();
-    const picture = still.take({
-      ...REQUEST,
-      track: [
-        {
-          color: '#ff0000',
-          paths: [
-            [
-              [0, 51],
-              [1, 52],
-            ],
-          ],
-        },
-        {
-          color: '#0000ff',
-          paths: [
-            [
-              [0, 52],
-              [1, 51],
-            ],
-          ],
-          dashed: true,
-        },
-      ],
-    });
+  test('is made in the element given, the basemap still and its credits left to the page, framed at once round its box', () => {
+    const { fake, container, made } = stillOf();
+    expect(made).toEqual([{ container, ...basemapOptions(), transformStyle: expect.any(Function), interactive: false, attributionControl: false }]);
+    expect(fake.moves).toEqual([expect.objectContaining({ kind: 'jump', target: [expect.closeTo(0.5), expect.closeTo(51.5)] })]);
+  });
+
+  test('frames its box inside the padding asked for, no closer than its `maxZoom`', () => {
+    const zoomOf = (shown: Partial<StillShown>) => Number(stillOf(shown).fake.moves.at(-1)?.options.zoom);
+    const room = (padding: number) => (225 - padding * 2) / (0.2 * 1.6);
+    expect(zoomOf({ maxZoom: 20 })).toBeCloseTo(Math.log2(room(18) / (512 / 360)));
+    expect(zoomOf({ maxZoom: 20, padding: 60 })).toBeCloseTo(Math.log2(room(60) / (512 / 360)));
+    expect(zoomOf({ maxZoom: 7 })).toBe(7);
+  });
+
+  test('refuses a box its padding leaves no room to frame', () => {
+    expect(() => stillOf({ padding: 120 })).toThrow('Missing a view of the box');
+  });
+
+  test("gives MapLibre the worker it is given, and leaves MapLibre's alone without one", () => {
+    const before = getWorkerUrl();
+    try {
+      // MapLibre's own, whatever another test left.
+      setWorkerUrl('blob:maplibres-own-worker');
+      stillOf();
+      expect(getWorkerUrl()).toBe('blob:maplibres-own-worker');
+      stillOf({}, 'blob:the-maps-worker');
+      expect(getWorkerUrl()).toBe('blob:the-maps-worker');
+    } finally {
+      setWorkerUrl(before);
+    }
+  });
+
+  test("draws its track over the basemap once its style has loaded, in the theme's colours: solid, and dashed where not built", () => {
+    const { fake, land } = stillOf();
+    expect(fake.layers.has(STILL_TRACK.solid)).toBe(false);
     fake.fire('style.load');
-    await expect(picture).resolves.toBe(`data:${STILL_FORMAT};quality=${STILL_QUALITY}`);
     expect(land()).toBe(PALETTES.light.background);
-    expect(fake.moves.at(-1)).toMatchObject({ kind: 'jump', target: [expect.closeTo(0.5), expect.closeTo(51.5)] });
-    expect(fake.resizes()).toBe(1);
     expect(fake.featuresIn(STILL_TRACK.source).map(feature => feature.properties)).toEqual([
       { color: '#ff0000', dashed: false },
       { color: '#0000ff', dashed: true },
     ]);
-    expect([...fake.layers.keys()]).toEqual([LAND_LAYER.id, STILL_TRACK.solid, STILL_TRACK.dashed]);
+    expect([...fake.layers.keys()]).toEqual([LAND_LAYER.id, ...STREETS.map(({ id }) => id), STILL_TRACK.solid, STILL_TRACK.dashed]);
+    const solid = { 'line-color': ['get', 'color'], 'line-width': STILL_LINE_WIDTH };
+    expect(fake.layers.get(STILL_TRACK.solid)).toMatchObject({ layout: LINE_LAYOUT, paint: solid });
+    // Its dashes square, as round caps would run one into the next.
+    expect(fake.layers.get(STILL_TRACK.dashed)).toMatchObject({ layout: { 'line-join': 'round' }, paint: { ...solid, 'line-dasharray': [2, 1.6] } });
+    expect(fake.layers.get(STILL_TRACK.dashed)?.layout).not.toHaveProperty('line-cap');
   });
 
-  test('frames its box inside the padding asked for, no closer than its `maxZoom`', async () => {
-    const zoomOf = async (request: Partial<StillRequest>) => {
-      const { still, fake } = stillOf();
-      fake.fire('style.load');
-      await still.take({ ...REQUEST, ...request });
-      return Number(fake.moves.at(-1)?.options.zoom);
-    };
-    const room = (padding: number) => (REQUEST.height - padding * 2) / (0.2 * 1.6);
-    const padded = await zoomOf({ maxZoom: 20 });
-    expect(padded).toBeCloseTo(Math.log2(room(18) / (512 / 360)));
-    await expect(zoomOf({ maxZoom: 20, padding: 60 })).resolves.toBeCloseTo(Math.log2(room(60) / (512 / 360)));
-    await expect(zoomOf({ maxZoom: 7 })).resolves.toBe(7);
-  });
-
-  test('takes each still in turn, each with only its own track, and in the format asked for', async () => {
-    const { still, fake } = stillOf();
+  test('shows the whole basemap, its roads and their names', () => {
+    const { fake } = stillOf();
     fake.fire('style.load');
-    const first = still.take({
-      ...REQUEST,
-      track: [
-        {
-          color: '#ff0000',
-          paths: [
-            [
-              [0, 51],
-              [1, 52],
-            ],
-          ],
-        },
-      ],
-    });
-    const second = still.take({
-      ...REQUEST,
-      bounds: [
-        [0.2, 51.2],
-        [0.2, 51.2],
-      ],
-      format: 'image/jpeg',
-    });
-    await expect(Promise.all([first, second])).resolves.toEqual([`data:${STILL_FORMAT};quality=${STILL_QUALITY}`, `data:image/jpeg;quality=${STILL_QUALITY}`]);
-    expect(fake.moves.map(move => move.target)).toEqual([
-      [expect.closeTo(0.5), expect.closeTo(51.5)],
-      [0.2, 51.2],
-    ]);
-    expect(fake.featuresIn(STILL_TRACK.source)).toEqual([]);
+    expect(STREETS.map(({ id }) => fake.layers.get(id)?.layout.visibility)).toEqual(['visible', 'visible']);
   });
 
-  test('a still that fails does not hold up the rest', async () => {
+  test('is drawn once its style has loaded, its track over it, and all of it is painted, its tiles in', () => {
     const { still, fake } = stillOf();
+    const drawnNow = () => still.drawn;
+    expect(drawnNow()).toBe(false);
     fake.fire('style.load');
-    const picture = fake.canvas.toDataURL;
-    fake.canvas.toDataURL = () => {
-      fake.canvas.toDataURL = picture;
-      throw new Error('tainted canvas');
-    };
-    const failed = still.take(REQUEST);
-    const next = still.take(REQUEST);
-    await expect(failed).rejects.toThrow('tainted canvas');
-    await expect(next).resolves.toBe(`data:${STILL_FORMAT};quality=${STILL_QUALITY}`);
-  });
-
-  test('takes the still anyway once it has waited long enough for tiles that never load', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    const { still, fake } = stillOf();
+    expect(drawnNow()).toBe(true);
     fake.view.tilesLoaded = false;
-    fake.fire('style.load');
-    let taken = false;
-    const takeAndTell = async () => {
-      await still.take(REQUEST);
-      taken = true;
-    };
-    const picture = takeAndTell();
-    await vi.advanceTimersByTimeAsync(STILL_TIMEOUT_MS - 1);
-    expect(taken).toBe(false);
-    await vi.advanceTimersByTimeAsync(1);
-    await picture;
-    expect(taken).toBe(true);
-    vi.useRealTimers();
+    expect(drawnNow()).toBe(false);
+    Object.assign(fake.view, { tilesLoaded: true, loaded: false });
+    expect(drawnNow()).toBe(false);
   });
 
-  test('takes itself down: the hidden map removed, and its container off the page', () => {
+  test('takes itself down', () => {
     const { still, fake } = stillOf();
-    const container = document.body.lastElementChild;
-    expect(container?.isConnected).toBe(true);
     still.destroy();
-    expect([fake.isRemoved(), container?.isConnected]).toEqual([true, false]);
+    expect(fake.isRemoved()).toBe(true);
   });
 });
